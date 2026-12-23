@@ -52,6 +52,7 @@ function serve() {
     for (let i = 0; i < 8; i++) { await p.page.waitForTimeout(9000); await p.shot('traffic-' + i); }
     const lines = p.logs.filter(l => /\[Traffic\]/.test(l)); lines.slice(0, 40).forEach(l => console.log('   ', l.slice(0, 200))); for (const l of lines) { const m = /active=(\d+)/.exec(l); if (m) best = Math.max(best, +m[1]); }
     check('traffic: its models were read', lines.filter(l => /model \w+: triangles/.test(l)).length === 13 && !p.logs.some(l => /no model file/.test(l)), `${lines.filter(l => /model \w+: triangles/.test(l)).length} of 13`); check('traffic: vehicles are on the road', best >= 5, `at most ${best} at once`);
+    p.logs.filter(l => /\[TrafficNet\]|\[Parked\]/.test(l)).slice(-6).forEach(l => console.log('   ', l.slice(0, 240))); check('traffic: the city drives in the style asked for', p.logs.some(l => /drivers hurried/.test(l))); check('traffic: empty cars are parked', p.logs.some(l => /\[Parked\]/.test(l)));
     check('traffic: no exception', !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();
   });
   let next = 0; await Promise.all([0].map(async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); console.log(`  (${Math.round((Date.now() - t00) / 1000)} s)`); } catch (e) { check('a scene ended early', false, String(e).slice(0, 300)); } } }));      // one page at a time: a frame of the software renderer takes a second or more, and a second page doubled it

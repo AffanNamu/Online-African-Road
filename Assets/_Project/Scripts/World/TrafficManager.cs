@@ -34,6 +34,7 @@ namespace ARO.World
         NetTrafficSim _net;        // network traffic (traffic.network routes only)
         readonly Dictionary<int, View> _views = new Dictionary<int, View>();
         readonly Dictionary<string, Stack<View>> _pool = new Dictionary<string, Stack<View>>(); int _pooled;   // by model, so a returned saloon is a saloon again
+        public bool ModelsReady => _modelsReady;
         bool _modelsReady;                          // the traffic models are read one a frame when the drive starts; until then nothing is spawned from them
         float[] _limits;           // per segment speed limit (m/s)
         float[] _cum;
