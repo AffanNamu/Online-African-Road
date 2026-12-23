@@ -100,27 +100,35 @@ def build():
 
 
 def route(c, main):
-    mc = main.curve; r = E.base_route(RID, "Lagos: Third Mainland Bridge, Ring Road, the Marina and Lagos Island",
-        "LAGOS, phase 1. The southern 3.4 km of the Third Mainland Bridge, the elevated Ring Road, the Marina and the main streets of Lagos Island, true to scale and position (shoreline, bridges and main roads from a free Sentinel-2 picture); the lanes between the main streets are left out and the street pattern is simplified. Landmarks are interpretations from photographs. Not a survey.", 7321, dict(E.TERRAIN, hillAmplitude=0.25))
-    r = E.fix_meta(r); r["meta"].update({"from": "Third Mainland Bridge", "to": "Lagos Island", "status": "planned", "worldMapRouteId": "lagos-ibadan", "realRoadKm": 11.8, "gameLengthKm": round(mc.length / 1000, 2), "networkKm": round(sum(s.curve.length for s in c.streets) / 1000, 1),
-                                          "elevationSource": "design (near-flat island, bridge decks estimated)", "notes": "docs/LAGOS_CITY.md. " + DATA["source"]})
-    r["profiles"] = list(c.prof.values()); s1 = main.split; prof = lambda s: "lagos_bridge" if s < s1 - 1 else "lagos_marina"
-    r["controlPoints"] = [dict(id="m_%d" % i, x=x, z=z, elevation=y, zone="highway" if s < 1800 else "urban", surface="good", profile=prof(s)) for i, ((x, z), y, s) in enumerate(zip(main.pts, main.ys, mc.knots))]
-    e = s1; 
+    """This district's own facts; what every district of Lagos shares is in finish()."""
+    s1 = main.split; mc = main.curve; e = s1
     while mc.height(e) < Y + 1.6: e -= 2.0
-    r["bridges"] = [dict(id="tmb", name="Third Mainland Bridge and the elevated Ring Road", startS=0.5, endS=round(e, 1), valleyDepth=0.0, deckThickness=1.6, pierSpacing=36.0, pierGaps=c.gaps, overRoad=True)]
+    way = lambda i, n, p: dict(id=i, name=n, kind="district", s=round(mc.nearest(p)[0], 1)); return finish(c, main, "Lagos: Third Mainland Bridge, Ring Road, the Marina and Lagos Island",
+        "LAGOS, phase 1. The southern 3.4 km of the Third Mainland Bridge, the elevated Ring Road, the Marina and the main streets of Lagos Island, true to scale and position (shoreline, bridges and main roads from a free Sentinel-2 picture); the lanes between the main streets are left out and the street pattern is simplified. Landmarks are interpretations from photographs. Not a survey.", 7321,
+        {"from": "Third Mainland Bridge", "to": "Lagos Island", "status": "planned", "worldMapRouteId": "lagos-ibadan", "realRoadKm": 11.8, "gameLengthKm": round(mc.length / 1000, 2), "networkKm": round(sum(s.curve.length for s in c.streets) / 1000, 1),
+                                          "elevationSource": "design (near-flat island, bridge decks estimated)", "notes": "docs/LAGOS_CITY.md. " + DATA["source"]},
+        DATA, "lagos_skyline.json", lambda s: "lagos_bridge" if s < s1 - 1 else "lagos_marina", lambda s: "highway" if s < 1800 else "urban",
+        [dict(id="tmb", name="Third Mainland Bridge and the elevated Ring Road", startS=0.5, endS=round(e, 1), valleyDepth=0.0, deckThickness=1.6, pierSpacing=36.0, pierGaps=c.gaps, overRoad=True)],
+        [dict(id="wp_tmb", name="Third Mainland Bridge", kind="district", s=0.0), way("wp_ring", "Ring Road, Lagos Island", (-640, 610)), way("wp_marina", "Marina", (-500, -1070)), way("wp_obalende", "Obalende", (1650, -500))], ZONES)
+
+
+def finish(c, main, name, about, seed, meta, data, skyline, prof, zone, bridges, waypoints, zones):
+    """The route file of one district: the parts every district of Lagos shares."""
+    mc = main.curve; r = E.fix_meta(E.base_route(c.id, name, about, seed, dict(E.TERRAIN, hillAmplitude=0.25))); r["meta"].update(meta)
+    r["profiles"] = list(c.prof.values())
+    r["controlPoints"] = [dict(id="m_%d" % i, x=x, z=z, elevation=y, zone=zone(s), surface="good", profile=prof(s)) for i, ((x, z), y, s) in enumerate(zip(main.pts, main.ys, mc.knots))]
+    r["bridges"] = bridges
     r["roads"] = c.roads(); r["rings"] = c.ring_specs(); r["frontage"] = c.rules
     kano = json.loads((G.ROUTES / "ng-kano-city.route.json").read_text())["propRules"]; keep = {p["id"]: p for p in kano}; pr = []
     for k in ("lights_arterial_median", "lights_collector", "lights_local", "trees_arterial", "trees_collector", "cars_parked", "shelters_collector", "lights_ramp"): pr.append(dict(keep[k]))
     pr[4].update(spacingMin=70.0, spacingMax=120.0)
     pr.append(dict(keep["lights_arterial_median"], id="lights_bridge", profiles="lagos_bridge,lagos_marina")); pr.append(dict(keep["lights_collector"], id="lights_bridge2", profiles="lagos_bridge2")); pr.append(dict(keep["trees_arterial"], id="trees_marina", profiles="lagos_marina", spacingMin=16.0, spacingMax=24.0)); pr.append(dict(keep["shelters_arterial"], id="shelters_marina", profiles="lagos_marina"))
     r["propRules"] = pr; r["traffic"] = dict(densityScale=0.9, speedLimitScale=1.0, vehicleMix=["saloon_car", "minibus", "motorcycle", "tricycle_taxi", "truck"], network=True)
-    way = lambda i, n, p: dict(id=i, name=n, kind="district", s=round(mc.nearest(p)[0], 1))
-    r["waypoints"] = [dict(id="wp_tmb", name="Third Mainland Bridge", kind="district", s=0.0), way("wp_ring", "Ring Road, Lagos Island", (-640, 610)), way("wp_marina", "Marina", (-500, -1070)), way("wp_obalende", "Obalende", (1650, -500))]
-    near = [ring for ring in DATA["rings"] if area(ring) < 0]                                             # clockwise = land; the small inland ponds are left out
+    r["waypoints"] = waypoints
+    near = [ring for ring in data["rings"] if area(ring) < 0]                                             # clockwise = land; the small inland ponds are left out
     r["water"] = dict(level=WATER_Y, bed=WATER_Y - 5.0, bank=7.0, land=[dict(xz=[v for p in ring for v in p]) for ring in near])
-    sky = Path(__file__).parent / "data" / "lagos_skyline.json"                                         # the tall buildings the game itself places (written by tests' SkylineTool, checked by LagosRouteTests)
-    r["skyline"] = (json.loads(sky.read_text()) if sky.is_file() else []) + backdrop(near)
+    sky = Path(__file__).parent / "data" / skyline                                         # the tall buildings the game itself places (written by tests' SkylineTool, checked by LagosRouteTests)
+    r["skyline"] = (json.loads(sky.read_text()) if sky.is_file() else []) + backdrop(near, zones)
     return r
 
 
@@ -141,13 +149,16 @@ def inside(rings, x, z, margin):
     return hit
 
 
-def backdrop(rings):
-    """The far shores, where no road of this phase leads: Ikoyi, Victoria Island, Apapa and the mainland, as distant buildings only (their simplest shape), denser and taller where the real ones are."""
+T = lambda *n: ["lagos_tower_%s_a" % k for k in n]
+ZONES = [("ikoyi", (1950, -1850, 4500, 500), 95.0, 0.55, T("luxe", "flats", "white") + ["lagos_office_mid_a", "lagos_office_mid_b"] * 2), ("victoria island", (1250, -4200, 4500, -2100), 90.0, 0.62, T("glass_twin", "blue", "black", "luxe", "white", "flats") + ["lagos_office_mid_a"] * 3),
+         ("apapa", (-2400, -2750, 260, -1350), 85.0, 0.55, ["rg_ngn_warehouse_hall_a", "rg_ngn_warehouse_hall_b", "rg_ngn_factory_a"] * 2 + ["lagos_office_mid_a", "lagos_tenement_d", "lagos_tower_old_a"]),
+         ("ebute metta", (-2400, 700, 400, 4900), 80.0, 0.62, ["lagos_tenement_%s" % k for k in "abdef"] * 2 + ["lagos_office_mid_a", "lagos_office_mid_b", "lagos_tower_flats_a"])]
+
+
+def backdrop(rings, zones):
+    """The far shores, where no road of this district leads, as distant buildings only (their simplest shape), denser and taller where the real ones are."""
     import random
-    rnd = random.Random(20261223); out = {}; T = lambda *n: ["lagos_tower_%s_a" % k for k in n]
-    zones = [("ikoyi", (1950, -1850, 4500, 500), 95.0, 0.55, T("luxe", "flats", "white") + ["lagos_office_mid_a", "lagos_office_mid_b"] * 2), ("victoria island", (1250, -4200, 4500, -2100), 90.0, 0.62, T("glass_twin", "blue", "black", "luxe", "white", "flats") + ["lagos_office_mid_a"] * 3),
-             ("apapa", (-2400, -2750, 260, -1350), 85.0, 0.55, ["rg_ngn_warehouse_hall_a", "rg_ngn_warehouse_hall_b", "rg_ngn_factory_a"] * 2 + ["lagos_office_mid_a", "lagos_tenement_d", "lagos_tower_old_a"]),
-             ("ebute metta", (-2400, 700, 400, 4900), 80.0, 0.62, ["lagos_tenement_%s" % k for k in "abdef"] * 2 + ["lagos_office_mid_a", "lagos_office_mid_b", "lagos_tower_flats_a"])]
+    rnd = random.Random(20261223); out = {}
     for name, (x0, z0, x1, z1), step, share, props in zones:
         x = x0
         while x < x1:
@@ -160,8 +171,8 @@ def backdrop(rings):
     return [dict(prop=k, beyond=True, at=v) for k, v in sorted(out.items())]
 
 
-def main():
-    c, m = build(); mc = m.curve
+def save(c, m, make):
+    mc = m.curve
     # no pier of the elevated road may stand on a street below it
     c.gaps = []
     for st in c.streets:
@@ -169,7 +180,7 @@ def main():
         for a, b in mc.crossings(st.curve):
             if mc.height(a) - st.curve.height(b) > 4.0: d, e = mc.dir(a), st.curve.dir(b); w = (c.geo[st.profile]["formation"] + 2.5) / max(0.35, abs(d[0] * e[1] - d[1] * e[0])) + 3.0; c.gaps.append({"from": round(a - w, 1), "to": round(a + w, 1)})
     c.gaps.sort(key=lambda g: g["from"])
-    r = route(c, m); p = G.ROUTES / (RID + ".route.json"); old = p.read_text() if p.is_file() else ""; n = G.write(r, p); new = p.read_text()
+    r = make(c, m); p = G.ROUTES / (c.id + ".route.json"); old = p.read_text() if p.is_file() else ""; n = G.write(r, p); new = p.read_text()
     if "--check" in sys.argv: p.write_text(old); print("up to date" if old == new else "OUT OF DATE"); return 0 if old == new else 1
     print("wrote", p.name, n // 1024, "KB:", len(r["roads"]), "roads,", len(r["rings"]), "roundabouts,", r["meta"]["networkKm"], "km,", len(r["frontage"]), "building stretches", round(sum(f["sTo"] - f["sFrom"] for f in r["frontage"]) / 1000, 1), "km of frontage")
     for w in c.warn: print("  note:", w)
@@ -178,4 +189,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(save(*build(), route))

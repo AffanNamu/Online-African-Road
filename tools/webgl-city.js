@@ -12,6 +12,9 @@ const PAGES = [
   { id: 'marina', start: 6700, hour: '10', bumper: true, cams: [['shore', -760, 26, -1330, 62, -4], ['aerial', -900, 150, -1450, 55, 20], ['cathedral', -285, 12.5, -1235, 32, -8], ['street', -330, 11.8, -1108, 123, -7]] },
   { id: 'broad', corridor: 'broad_0', start: 1500, hour: '15', bumper: true, cams: [['mosque', -530, 12.5, -205, 302, -10], ['tinubu', -400, 22, -560, 145, 8]] },
   { id: 'tenements', corridor: 'idumagbo_1', start: 700, hour: '11', bumper: true, cams: [['roofs', 40, 42, 190, 200, 16], ['lane', 144, 11.8, 120, 178, -3]] },
+  { id: 'link', route: 'ng-lagos-victoria', start: 1620, hour: '9', bumper: true, cams: [['deck', 6920, 20.5, -1008, 266, -14], ['shore', 6420, 30, -1290, 52, -6]] },
+  { id: 'victoria', route: 'ng-lagos-victoria', start: 8300, hour: '15', bumper: true, cams: [['aerial', 3330, 95, -2450, 172, 14], ['street', 2300, 12.2, -3184, 95, -5]] },
+  { id: 'lekki', route: 'ng-lagos-victoria', corridor: 'lk_ew_b_1', start: 300, hour: '11', bumper: true, cams: [['homes', 7480, 48, -2010, 118, 18]] },
   { id: 'night', start: 6900, hour: 'night', bumper: true, cams: [['aerial', -700, 90, -1420, 62, 10]] },
 ];
 const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, detail: d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
@@ -24,8 +27,8 @@ const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, de
     const wait = async (re, secs, from = 0) => { for (let i = 0; i < secs * 4; i++) { if (logs.slice(from).some(l => re.test(l))) return true; await page.waitForTimeout(250); } return false; };
     const shoot = async name => { const f = `${prefix}-${name}.png`; await page.screenshot({ path: f }); shots.push(f); console.log('  wrote ' + f); };
     console.log(`\n=== ${pl.id} (start ${pl.start} m${pl.corridor ? ' on ' + pl.corridor : ''}, hour ${pl.hour}, ${quality}) ===`);
-    await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&hold=1&quality=${quality}&route=ng-lagos-island&start=${pl.start}${pl.corridor ? '&corridor=' + pl.corridor : ''}&hour=${pl.hour}&cams=${pl.cams.map(c => c.slice(1).join(',')).join('~')}`);
-    const up = await wait(/\[Area\] ng-lagos-island is driven in areas/, 150); if (up && pl.id === 'marina') { await page.waitForTimeout(3500); await shoot('loadingmap'); }
+    await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&hold=1&quality=${quality}&route=${pl.route || 'ng-lagos-island'}&start=${pl.start}${pl.corridor ? '&corridor=' + pl.corridor : ''}&hour=${pl.hour}&cams=${pl.cams.map(c => c.slice(1).join(',')).join('~')}`);
+    const up = await wait(/\[Area\] ng-lagos-[a-z]+ is driven in areas/, 150); if (up && pl.id === 'marina') { await page.waitForTimeout(3500); await shoot('loadingmap'); }
     const ready = up && await wait(/\[Area\] loading map \d+ was up/, 240), held = ready && await wait(/\[Drive\] smoke hold: vehicle frozen/, 90);
     check(`${pl.id}: the area was prepared`, ready, (logs.find(l => /\[Area\] prepared/.test(l)) || '').slice(0, 220)); check(`${pl.id}: the vehicle stood on real ground and was held`, held, (logs.filter(l => /\[Drive\] (ground|no ground)/.test(l)).pop() || '').slice(0, 160));
     if (held) {

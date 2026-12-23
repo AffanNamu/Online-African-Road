@@ -6,14 +6,15 @@ using System.Text.Json;
 using ARO.NetCore;
 using Xunit;
 
-/// <summary>Lagos Island (tools/cities/lagos.py, docs/LAGOS_CITY.md): the route the player can choose, its lagoon, its far skyline and the areas it is driven in.</summary>
-public class LagosRouteTests
+/// <summary>What every district of Lagos must be (docs/LAGOS_CITY.md): a route the player can choose, with its lagoon, its far skyline and its buildings on dry ground. One class per district below; T only keeps their caches apart.</summary>
+public abstract class LagosDistrict<T>
 {
-    const string Id = "ng-lagos-island"; static RouteSpec Load() => JsonSerializer.Deserialize<RouteSpec>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, Id + ".route.json")), Fx.Opt);
-    static RouteModel _m; static RouteModel M => _m ??= RouteModel.Build(Load());
-    static Dictionary<string, PropDef> _defs; static Dictionary<string, PropDef> Defs => _defs ??= Fx.LoadCatalog().props.ToDictionary(p => p.id);
+    protected abstract string Id { get; } protected abstract string SkylineFile { get; } protected abstract float OnTheBridge { get; }
+    protected RouteSpec Load() => JsonSerializer.Deserialize<RouteSpec>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, Id + ".route.json")), Fx.Opt);
+    static RouteModel _m; protected RouteModel M => _m ??= RouteModel.Build(Load());
+    static Dictionary<string, PropDef> _defs; protected static Dictionary<string, PropDef> Defs => _defs ??= Fx.LoadCatalog().props.ToDictionary(p => p.id);
 
-    static List<FrontagePlacement> _lots; static List<FrontagePlacement> Lots()
+    static List<FrontagePlacement> _lots; protected List<FrontagePlacement> Lots()
     {
         if (_lots == null) { _lots = new List<FrontagePlacement>(); for (int i = 0; i < M.Spec.frontage.Length; i++) _lots.AddRange(FrontagePlacer.Lots(M, i, 0f, FrontagePlacer.CorridorOf(M, M.Spec.frontage[i]).Length, 1f)); }
         return _lots;
@@ -23,13 +24,13 @@ public class LagosRouteTests
     public void TheRouteIsValidAndItsNetworkIsSound()
     {
         Assert.Empty(RouteSpecValidator.Validate(Load(), Defs.Keys.ToHashSet())); Assert.Empty(PropCatalogValidator.Validate(Fx.LoadCatalog())); Assert.Empty(M.CheckNetwork());
-        Assert.InRange(M.Main.Length, 9000f, 12000f); Assert.True(M.HasLevels); Assert.True(M.AllCorridors.Count() >= 60);
+        Assert.InRange(M.Main.Length, 9000f, 13000f); Assert.True(M.HasLevels); Assert.True(M.AllCorridors.Count() >= 60);
     }
 
     [Fact]
-    public void TheDriveStartsOnTheBridgeOverWaterAndTheIslandIsDry()
+    public void TheBridgeStandsOverWaterAndEveryOtherRoadIsDry()
     {
-        var p = M.Main.Spline.PositionAt(600f); Assert.True(M.Water.Shore(p.X, p.Z) < 0f); Assert.True(p.Y > M.Water.Spec.level + 6f); Assert.Equal(M.Water.Spec.bed, M.Terrain.NaturalAt(p.X, p.Z), 1);
+        var p = M.Main.Spline.PositionAt(OnTheBridge); Assert.True(M.Water.Shore(p.X, p.Z) < 0f); Assert.True(p.Y > M.Water.Spec.level + 6f); Assert.Equal(M.Water.Spec.bed, M.Terrain.NaturalAt(p.X, p.Z), 1);
         foreach (var r in M.Rings) Assert.True(M.Water.Shore(r.Cx, r.Cz) > 0f, r.Id);
         int ground = 0; foreach (var c in M.AllCorridors) for (float s = 5f; s < c.Length; s += 25f) { if (c.InBridge(s, out _)) continue; var q = c.Spline.PositionAt(s); ground++; Assert.True(q.Y > M.Water.Spec.level + 1f && M.Water.OnLand(q.X, q.Z), c.Id + " at " + s + " runs on the ground in the water"); }
         Assert.True(ground > 1000);
@@ -47,21 +48,13 @@ public class LagosRouteTests
         Assert.True(hits == 0, hits + " pairs of buildings overlap, first: " + first);
     }
 
-    [Fact]
-    public void TheCityHasItsTowersChurchesAndMosques()
-    {
-        var n = new Dictionary<string, int>(); foreach (var p in Lots()) { n.TryGetValue(p.Prop, out int k); n[p.Prop] = k + 1; }
-        int Of(Func<string, bool> f) => n.Where(k => f(k.Key)).Sum(k => k.Value);
-        Assert.Equal(1, n["lmk_lagos_cathedral_marina_a"]); Assert.Equal(1, n["lmk_lagos_central_mosque_a"]); Assert.True(Of(k => k.Contains("_tower_")) >= 200, "towers " + Of(k => k.Contains("_tower_")));
-        Assert.True(Of(k => k.Contains("church") || k.Contains("chapel")) >= 25, "churches"); Assert.True(Of(k => k.Contains("mosque")) >= 12, "mosques " + Of(k => k.Contains("mosque")));
-        Assert.True(Of(k => Defs[k].heightM > 25f) > 400, "tall buildings");
-    }
+    protected int Placed(Func<string, bool> f) => Lots().Count(p => f(p.Prop));
 
     /// <summary>The far skyline in the route file is exactly what the game places, so a building never jumps when its chunk loads. After a layout change: ARO_WRITE_SKYLINE=1 dotnet test, then run tools/cities/lagos.py again.</summary>
     [Fact]
     public void TheFarSkylineIsWhatTheGamePlaces()
     {
-        var want = Skyline(M, Defs); if (Environment.GetEnvironmentVariable("ARO_WRITE_SKYLINE") == "1") { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "lagos_skyline.json"), JsonSerializer.Serialize(want.Select(k => new { prop = k.Key, at = k.Value }))); return; }
+        var want = Skyline(M, Defs); if (Environment.GetEnvironmentVariable("ARO_WRITE_SKYLINE") == "1") { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, SkylineFile), JsonSerializer.Serialize(want.Select(k => new { prop = k.Key, at = k.Value }))); return; }
         var have = Load().skyline.Where(s => !s.beyond).ToDictionary(s => s.prop, s => s.at); Assert.Equal(want.Keys.OrderBy(k => k, StringComparer.Ordinal), have.Keys.OrderBy(k => k, StringComparer.Ordinal));
         foreach (var k in want) { Assert.Equal(k.Value.Count, have[k.Key].Length); for (int i = 0; i < k.Value.Count; i++) Assert.True(Math.Abs(k.Value[i] - have[k.Key][i]) < 0.6f, k.Key + " value " + i); }
         foreach (var s in Load().skyline.Where(s => s.beyond)) for (int i = 0; i < s.at.Length; i += 4) Assert.True(M.Water.Shore(s.at[i], s.at[i + 2]) > 20f, s.prop + " of the far shore stands in the water");
@@ -77,12 +70,38 @@ public class LagosRouteTests
             }
         return res;
     }
-    static (float x0, float z0, float x1, float z1) Bounds(RouteModel m = null)
+    static (float x0, float z0, float x1, float z1) Bounds(RouteModel m)
     {
-        m ??= M; float x0 = 1e9f, z0 = 1e9f, x1 = -1e9f, z1 = -1e9f; foreach (var c in m.AllCorridors) for (float s = 0f; s < c.Length; s += 50f) { var p = c.Spline.PositionAt(s); x0 = Math.Min(x0, p.X); x1 = Math.Max(x1, p.X); z0 = Math.Min(z0, p.Z); z1 = Math.Max(z1, p.Z); }
+        float x0 = 1e9f, z0 = 1e9f, x1 = -1e9f, z1 = -1e9f; foreach (var c in m.AllCorridors) for (float s = 0f; s < c.Length; s += 50f) { var p = c.Spline.PositionAt(s); x0 = Math.Min(x0, p.X); x1 = Math.Max(x1, p.X); z0 = Math.Min(z0, p.Z); z1 = Math.Max(z1, p.Z); }
         return (x0, z0, x1, z1);
     }
     static IEnumerable<(float, float)> Chunks((float x0, float z0, float x1, float z1) b) { for (int i = (int)Math.Floor(b.x0 / 200f) - 1; i <= b.x1 / 200f + 1; i++) for (int j = (int)Math.Floor(b.z0 / 200f) - 1; j <= b.z1 / 200f + 1; j++) yield return (i * 200f, j * 200f); }
+}
+
+/// <summary>Lagos Island and the Third Mainland Bridge (tools/cities/lagos.py).</summary>
+public class LagosRouteTests : LagosDistrict<LagosRouteTests>
+{
+    protected override string Id => "ng-lagos-island"; protected override string SkylineFile => "lagos_skyline.json"; protected override float OnTheBridge => 600f;
+
+    [Fact]
+    public void TheIslandHasItsTowersChurchesAndMosques()
+    {
+        Assert.Equal(1, Placed(k => k == "lmk_lagos_cathedral_marina_a")); Assert.Equal(1, Placed(k => k == "lmk_lagos_central_mosque_a")); Assert.True(Placed(k => k.Contains("_tower_")) >= 200, "towers");
+        Assert.True(Placed(k => k.Contains("church") || k.Contains("chapel")) >= 25, "churches"); Assert.True(Placed(k => k.Contains("mosque")) >= 12, "mosques"); Assert.True(Placed(k => Defs[k].heightM > 25f) > 400, "tall buildings");
+    }
+}
+
+/// <summary>Lekki, the Link Bridge, Ikoyi and Victoria Island (tools/cities/lagos_vi.py).</summary>
+public class LagosVictoriaTests : LagosDistrict<LagosVictoriaTests>
+{
+    protected override string Id => "ng-lagos-victoria"; protected override string SkylineFile => "lagos_vi_skyline.json"; protected override float OnTheBridge => 1900f;
+
+    [Fact]
+    public void TheDistrictHasItsBridgesTowersChurchesAndMosques()
+    {
+        Assert.Equal(2, M.Spec.bridges.Length); Assert.True(Placed(k => k.Contains("_tower_")) >= 300, "towers"); Assert.True(Placed(k => k.Contains("church") || k.Contains("chapel")) >= 25, "churches"); Assert.True(Placed(k => k.Contains("mosque")) >= 12, "mosques");
+        Assert.True(Placed(k => k.Contains("villa") || k.Contains("duplex")) >= 300, "homes");
+    }
 }
 
 /// <summary>Open water (Water.cs), the far shell and the loading-map areas (AreaPlan.cs), on small made-up cases.</summary>

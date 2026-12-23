@@ -2,7 +2,7 @@
 from __future__ import annotations
 from transport_kit.registry import spec
 from transport_kit.registry import SPECS as _R
-from . import patterns, towers as T, streets as S, worship as W        # noqa: F401  (patterns registers the facades and colours)
+from . import patterns, towers as T, streets as S, worship as W, bridge as B        # noqa: F401  (patterns registers the facades and colours)
 from aro_blender import materials as AM
 from transport_kit import surface as SB
 AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
@@ -37,6 +37,8 @@ spec("lmk_lagos_central_mosque_a", "buildings", W.central_mosque_a, [(-25.0, -19
 spec("rg_ngs_church_parish_a", "buildings", W.church_parish_a, [(-6.5, -9.0, 0.0, 6.5, 15.0, 8.0), (-2.6, -13.6, 0.0, 2.6, -8.6, 17.0)], "parish church: cream render, a blue roof, a bell tower with a spire, lancet windows (generic)", target=[21, 33, 28], surface=SM, version=1)
 spec("rg_ngs_church_hall_a", "buildings", W.church_hall_a, [(-14.0, -8.0, 0.0, 14.0, 18.0, 10.0)], "modern assembly church: a wide hall with a glazed gable, white fins and a large cross (generic)", target=[34, 40, 17], surface=SM, version=1)
 spec("rg_ngs_chapel_a", "buildings", W.chapel_a, [(-5.0, -5.0, 0.0, 5.0, 7.5, 5.0)], "small street church with a stepped gable and a red cross (generic)", target=[12, 14, 9], surface=(512, 256, 128), version=1)
+spec("lmk_lagos_link_tower_a", "buildings", B.link_leg, [(-3.2, -9.0, 0.0, 3.2, 3.2, 26.0)], "one leg of the Link Bridge's tower with its half of the crossbeams, from the creek bed to the top (two make the tower)", target=[11, 29, 95], surface=(512, 256, 128), version=1); _R["lmk_lagos_link_tower_a"]["tall"] = True
+for _i, _f in (("lmk_lagos_link_stays_near_a", B.stays_near), ("lmk_lagos_link_stays_far_a", B.stays_far)): spec(_i, "buildings", _f, [], "the Link Bridge's stay cables, white, half of the fan on one side of the tower", target=None, surface=None, version=1)
 
 from transport_kit import common as _C
 for _id, _sp in _R.items():
