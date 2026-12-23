@@ -47,6 +47,13 @@ function serve() {
       const p = await open(id, 'night', '&hour=21&quality=medium&hold=1'); await p.waitFor(/smoke hold: vehicle frozen/, 60); await p.page.mouse.click(640, 200); await p.page.keyboard.press('l', { delay: 900 }); await p.page.waitForTimeout(3000); await p.shot('night'); await p.view('1', 'Cockpit'); await p.page.waitForTimeout(4000); await p.shot('night-cockpit'); await p.page.close();
     });
   }
+  if (!process.env.VEH_ONLY) jobs.splice(4, 0, async () => {      // the traffic: a parked car on the city's main road, the others drive past it
+    const p = await open('car_saloon_01', 'traffic', '&hour=16&quality=medium&hold=1&orbit=20:14:11'); await p.waitFor(/\[Review\] shot 0 /, 60); let best = 0;
+    for (let i = 0; i < 8; i++) { await p.page.waitForTimeout(9000); await p.shot('traffic-' + i); }
+    const lines = p.logs.filter(l => /\[Traffic\]/.test(l)); lines.slice(0, 40).forEach(l => console.log('   ', l.slice(0, 200))); for (const l of lines) { const m = /active=(\d+)/.exec(l); if (m) best = Math.max(best, +m[1]); }
+    check('traffic: its models were read', lines.filter(l => /model \w+: triangles/.test(l)).length === 8 && !p.logs.some(l => /no model file/.test(l)), `${lines.filter(l => /model \w+: triangles/.test(l)).length} of 8`); check('traffic: vehicles are on the road', best >= 5, `at most ${best} at once`);
+    check('traffic: no exception', !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();
+  });
   let next = 0; await Promise.all([0, 1].map(async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); } catch (e) { check('a scene ended early', false, String(e).slice(0, 300)); } } }));      // two pages side by side: the runner has four cores
   fs.writeFileSync(`${prefix}-log.txt`, allLogs.filter(l => /\[(Vehicles|Camera|Light|Render|Review|Smoke|Perf|Drive)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 400)).slice(0, 1500).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   await browser.close(); server.close(); process.exit(results.every(r => r.ok) ? 0 : 1);
