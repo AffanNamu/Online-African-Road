@@ -1,11 +1,16 @@
-"""The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They register in the transport kit's registry, in a process of their own (build_lagos)."""
+"""The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They are kept in a table of their own (_R), apart from the transport kit's."""
 from __future__ import annotations
-from transport_kit.registry import spec
-from transport_kit.registry import SPECS as _R
+from transport_kit import registry as _REG
 from . import patterns, towers as T, streets as S, worship as W, bridge as B        # noqa: F401  (patterns registers the facades and colours)
 from aro_blender import materials as AM
 from transport_kit import surface as SB
 AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
+
+_R: dict[str, dict] = {}
+
+
+def spec(asset_id, *a, **k): _REG.spec(asset_id, *a, **k); _R[asset_id] = _REG.SPECS.pop(asset_id)
+
 
 SZ, SM = (1024, 512, 256), (1024, 256, 128)
 _T = [  # id, builder, half width, front y, back y, height, note, target

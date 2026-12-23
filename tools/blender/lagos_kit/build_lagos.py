@@ -31,7 +31,7 @@ def main() -> int:
         r = BT.produce(root, SPECS[i], not a.no_export); report.append(r); s = r["stats"]
         print(f"{'PASS' if r['passed'] else 'FAIL'} {i}: tris {s.get('lod_triangles')} size {s.get('size_m')} materials {len(s.get('materials', []))} errors {[e['message'] for e in r['errors']]} inside-out {r['inside_out_shells']} warnings {[w['message'] for w in r['warnings']]}")
     if a.report: Path(a.report).write_text(json.dumps(report, indent=1))
-    if a.catalog: Path(a.catalog).write_text(json.dumps({"schemaVersion": 1, "props": [r["catalog_entry"] for r in report if r["passed"]], "collision": BT.collision_section({r["id"] for r in report if r["passed"]})}, indent=1))
+    if a.catalog: Path(a.catalog).write_text(json.dumps({"schemaVersion": 1, "props": [r["catalog_entry"] for r in report if r["passed"]], "collision": BT.collision_section({r["id"] for r in report if r["passed"]}, SPECS)}, indent=1))
     return 0 if report and all(r["passed"] for r in report) else 1
 
 

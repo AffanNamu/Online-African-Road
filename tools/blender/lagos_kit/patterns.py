@@ -32,7 +32,7 @@ def _facade(X, c, s):
     lw = 0.05 / (bay * (wx1 - wx0)); lh = 0.05 / (sh * (wz1 - wz0)); fr = (u < lw) | (u > 1 - lw) | (pv < lh) | (pv > 1 - lh) | (np.abs((u * pw) % 1.0 - 0.5) > 0.5 - lw * pw * 0.5)
     if s.get("transom"): fr |= np.abs(pv - s["transom"]) < lh * 0.6
     g = np.where(fr[:, None], np.asarray(s["frame"])[None, :], g)
-    rgb = np.where(win[:, None], g, rgb); hgt = np.where(win, np.where(fr, -0.03, -0.06), hgt); smo = np.where(win, np.where(fr, 0.4, 0.88), smo)
+    rgb = np.where(win[:, None], g, rgb); hgt = np.where(win, np.where(fr, -0.03, -0.048), hgt); smo = np.where(win, np.where(fr, 0.4, 0.88), smo)
     # spandrel panel under or between the windows
     if s.get("spandrel") is not None:
         sp = inx & ~inz & body & (X["edge"] > 0.25); m = SB.fbm(P, 0.7, 2, seed + 21) - 0.5; q = np.asarray(s["spandrel"])[None, :] * (1.0 + 0.12 * m + 0.06 * (SB.cell_hash(bi, fl, 1, seed) - 0.5))[:, None]
@@ -44,7 +44,7 @@ def _facade(X, c, s):
     if s.get("ac", 0.0) > 0.0:
         r = SB.cell_hash(bi, fl, X["fid"], seed + 41); u0 = 0.30 + 0.35 * SB.cell_hash(bi, fl, 5, seed + 43); w = 0.85 / bay; h = 0.55 / sh; top = wz0 - 0.03
         ac = body & (r < s["ac"]) & (np.abs(fa - u0) < w / 2) & (fz > top - h) & (fz < top); gr = 0.5 + 0.5 * np.cos((fz * sh) * 60.0)
-        rgb = np.where(ac[:, None], np.array([0.78, 0.77, 0.73])[None, :] * (0.72 + 0.2 * gr)[:, None], rgb); hgt = np.where(ac, 0.05, hgt)
+        rgb = np.where(ac[:, None], np.array([0.78, 0.77, 0.73])[None, :] * (0.72 + 0.2 * gr)[:, None], rgb); hgt = np.where(ac, 0.048, hgt)
         st = body & (r < s["ac"]) & (np.abs(fa - u0) < w / 3) & (fz < top - h); rgb = rgb * (1.0 - 0.18 * (st & ~win))[:, None]
     return rgb, hgt, smo
 
@@ -99,7 +99,7 @@ def _pointed(X, c, frame=(0.82, 0.82, 0.80), dark=(0.07, 0.08, 0.10), louvre=Fal
     o = inside(0.0); i = inside(0.11); n = len(u); wall = np.asarray(_c4())[None, :] if frame[0] > 0.8 and not louvre else np.asarray(c)[None, :]; rgb = np.repeat(np.asarray(c)[None, :], n, axis=0)
     rgb = np.where(o[:, None], np.asarray(frame)[None, :], rgb); g = np.asarray(dark)[None, :] * (1.0 + 0.9 * SB.smooth(0.0, 1.0, v / fh))[:, None]
     bar = (np.abs(u) < 0.035) | (np.abs((v / 0.55) % 1.0 - 0.5) > 0.46)
-    g = np.where(bar[:, None], np.asarray(frame)[None, :] * 0.8, g); rgb = np.where(i[:, None], g, rgb); return rgb, np.where(i, -0.06, np.where(o, 0.03, 0.0)), np.where(i & ~bar, 0.8, 0.25)
+    g = np.where(bar[:, None], np.asarray(frame)[None, :] * 0.8, g); rgb = np.where(i[:, None], g, rgb); return rgb, np.where(i, -0.048, np.where(o, 0.03, 0.0)), np.where(i & ~bar, 0.8, 0.25)
 
 
 for _k, _c in {"lancet_grey": RENDER["cathedral_grey"], "lancet_cream": RENDER["church_cream"], "lancet_brick": RENDER["church_brick"], "lancet_white": RENDER["lag_white"]}.items():
@@ -111,7 +111,7 @@ def _round_arch(X, c, wall):
     fw = np.maximum(X["fw"], 1e-6); fh = np.maximum(X["fh"], 1e-6); u = X["u"] - fw / 2; v = X["v"]; w = fw * 0.5 - 0.06; spring = fh - w - 0.05
     def ins(m): return np.where(v > spring, np.hypot(u, np.maximum(v - spring, 0)) < w - m, np.abs(u) < w - m)
     o = ins(0.0); i = ins(0.14); rgb = np.repeat(np.asarray(wall)[None, :], len(u), axis=0); rgb = np.where(o[:, None], np.array([0.83, 0.79, 0.68])[None, :], rgb)
-    rgb = np.where(i[:, None], np.array([0.07, 0.065, 0.06])[None, :] * (1.5 - 0.6 * v / fh)[:, None], rgb); return rgb, np.where(i, -0.08, np.where(o, 0.02, 0.0)), np.full(len(u), 0.2)
+    rgb = np.where(i[:, None], np.array([0.07, 0.065, 0.06])[None, :] * (1.5 - 0.6 * v / fh)[:, None], rgb); return rgb, np.where(i, -0.048, np.where(o, 0.02, 0.0)), np.full(len(u), 0.2)
 
 
 for _k, _w in {"arch_ochre": RENDER["mosque_ochre"], "arch_pink": RENDER["lag_pink"], "arch_sand": RENDER["lag_sand"], "arch_white": RENDER["lag_white"], "arch_green": RENDER["lag_green"], "arch_yellow": RENDER["lag_yellow"]}.items():

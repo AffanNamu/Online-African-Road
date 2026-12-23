@@ -81,11 +81,11 @@ CATALOG_NOTE = ("catalogue entries measured from the models plus the light heads
                 "(the pumps are read by the game's service points since 2026-11-14, the rest is data for later phases); collision = the collision boxes of each spec in the game's axes (min x, y, z, max x, y, z)")
 
 
-def collision_section(ids):
+def collision_section(ids, specs=None):
     """id -> the spec's collision boxes in the game's axes (x right, y up, z forward; Blender (x, y, z) -> (-x, z, -y)), as [x0, y0, z0, x1, y1, z1]. Pure data: the same boxes the export writes as collision."""
     out = {}
     for aid in sorted(ids):
-        cols = SPECS[aid].get("cols") or []
+        cols = (SPECS if specs is None else specs)[aid].get("cols") or []
         r = lambda v: round(float(v), 3) + 0.0                                                               # + 0.0: never a "-0.0" in the file
         if cols: out[aid] = [[r(-c[3]), r(c[2]), r(-c[4]), r(-c[0]), r(c[5]), r(-c[1])] for c in cols]
     return out
