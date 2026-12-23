@@ -12,7 +12,7 @@ concurrency: { group: online-play, cancel-in-progress: true }
 jobs:
   turn:
     name: Wait until nobody else needs the Unity licence
-    # A run that joins the queue of the unity-license group cancels the one already waiting there. So this waits outside the queue until it is empty.
+    # A run that joins the queue of the unity-license group cancels the one already waiting there. So this waits outside the queue until nobody waits in it (one build may be running: this one is next).
     runs-on: ubuntu-latest
     timeout-minutes: 355
     permissions: { actions: read }
@@ -23,7 +23,7 @@ jobs:
             busy=""
             for s in in_progress queued pending waiting; do
               for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=$s&per_page=50" --jq ".workflow_runs[]|select(.id != $GITHUB_RUN_ID)|.id"); do
-                busy="$busy $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=60" --jq '.jobs[]|select(.status != "completed")|select(.name|test("Unity|WebGL build|import";"i"))|select(.name|test("boots in a browser")|not)|"\(.run_id):\(.name)"')"
+                busy="$busy $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=60" --jq '.jobs[]|select(.status != "completed" and .status != "in_progress")|select(.name|test("Unity|WebGL build|import";"i"))|select(.name|test("boots in a browser")|not)|"\(.run_id):\(.name)"')"
               done
             done
             if [ -z "$(echo $busy)" ]; then echo "the licence is free"; exit 0; fi
