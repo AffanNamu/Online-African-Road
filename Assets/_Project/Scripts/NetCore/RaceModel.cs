@@ -24,11 +24,14 @@ namespace ARO.NetCore
 
     /// <summary>
     /// The race set-up (owner, 2026-12-23: a player "will win only based on his car, if his car have the most powerful engine"). In a race, and only there, every vehicle of a class races at the class weight, with
-    /// the same race gearbox, and its top speed follows from its engine power alone. So the engine's power is the one thing that separates two cars. Ordinary driving reads the catalog as before.
+    /// the same race gearbox, tyres and shape of engine curve, and its top speed follows from its engine power alone. So the engine's power is the one thing that separates two cars. Ordinary driving reads the catalog as before.
     /// </summary>
     public static class RaceTune
     {
         public const float ClassMassCarKg = 1500f, ClassMassHeavyKg = 8000f;
+        /// <summary>Race tyres, the same for everyone (the stiffness of the wheels, as VehicleSpec.Grip).</summary>
+        public const float Tyres = 1.8f;
+        const float IdleShare = 0.12f, UpShare = 0.915f, DownShare = 0.42f;      // of the highest engine speed. A diesel turns slower than a sports engine, but both pull over the same part of their range
         const float SpeedCar = 40f, SpeedHeavy = 21f;            // km/h per cube root of a kilowatt: air drag grows with the square of the speed, so the power it takes grows with the cube
         const float Useful = 0.90f;                              // of the engine's power reaches the wheels at the best engine speed
         static readonly float[] Box = { 3.70f, 2.40f, 1.75f, 1.38f, 1.15f, 1.0f };
@@ -44,11 +47,12 @@ namespace ARO.NetCore
         public static VehicleSpec For(VehicleSpec s, int stage, float wheelRadius)
         {
             float kw = EngineUpgrades.PowerKw(s, stage), peak = 0f, r = Math.Max(0.15f, wheelRadius);
-            for (float rpm = s.IdleRpm; rpm <= s.UpshiftRpm; rpm += 25f) peak = Math.Max(peak, s.TorqueNm * TorqueShare(s, rpm) * rpm * (float)Math.PI / 30f / 1000f);
-            var t = s.Copy(); t.PowerKw = kw; t.TopSpeedKmh = TopSpeed(s, kw);
+            var t = s.Copy(); t.IdleRpm = s.MaxRpm * IdleShare; t.UpshiftRpm = s.MaxRpm * UpShare; t.DownshiftRpm = s.MaxRpm * DownShare; t.Grip = Tyres; t.PowerKw = kw;
+            for (int i = 0; i <= 200; i++) { float rpm = t.IdleRpm + (t.UpshiftRpm - t.IdleRpm) * i / 200f; peak = Math.Max(peak, s.TorqueNm * TorqueShare(t, rpm) * rpm * (float)Math.PI / 30f / 1000f); }
+            t.TopSpeedKmh = TopSpeed(s, kw);
             t.TorqueNm = s.TorqueNm * (kw * Useful / peak) * (s.MassKg / ClassMass(s));
             float wheelRpm = t.TopSpeedKmh / 3.6f / (2f * (float)Math.PI * r) * 60f;
-            t.Gears = (float[])Box.Clone(); t.FinalDrive = s.UpshiftRpm * 0.97f / wheelRpm;          // the top gear reaches the top speed just before the engine would change up
+            t.Gears = (float[])Box.Clone(); t.FinalDrive = t.UpshiftRpm * 0.97f / wheelRpm;          // the top gear reaches the top speed just before the engine would change up
             t.ReverseRatio = s.ReverseRatio * s.FinalDrive / t.FinalDrive;
             return t;
         }
@@ -83,14 +87,14 @@ namespace ARO.NetCore
         static RaceRival Rv(string name, string id, int stage, float r, float g, float b) => new RaceRival { Name = name, VehicleId = id, Stage = stage, R = r, G = g, B = b };
         static readonly RaceEvent[] _all =
         {
-            new RaceEvent { Id = "street", Name = "Street race", Rivals = new[] { Rv("Tunde", "van_danfo_01", 2, 0.93f, 0.62f, 0.04f), Rv("Musa", "car_saloon_01", 0, 0.05f, 0.16f, 0.42f), Rv("Amina", "suv_sahel_01", 0, 0.72f, 0.72f, 0.70f) } },
-            new RaceEvent { Id = "city", Name = "City cup", Rivals = new[] { Rv("Chidi", "car_saloon_01", 2, 0.75f, 0.76f, 0.78f), Rv("Halima", "suv_sahel_01", 2, 0.03f, 0.20f, 0.12f), Rv("Emeka", "car_saloon_01", 3, 0.02f, 0.02f, 0.025f) } },
-            new RaceEvent { Id = "kings", Name = "Kings of Kano", Rivals = new[] { Rv("Bello", "suv_sahel_01", 3, 0.02f, 0.02f, 0.025f), Rv("Zainab", "car_sport_01", 0, 0.82f, 0.82f, 0.80f), Rv("Danladi", "car_sport_01", 1, 0.02f, 0.10f, 0.42f) } },
+            new RaceEvent { Id = "street", Name = "Street race", Rivals = new[] { Rv("Tunde", "van_danfo_01", 2, 0.93f, 0.62f, 0.04f), Rv("Musa", "car_hatch_01", 2, 0.05f, 0.16f, 0.42f), Rv("Amina", "suv_sahel_01", 0, 0.72f, 0.72f, 0.70f) } },
+            new RaceEvent { Id = "city", Name = "City cup", Rivals = new[] { Rv("Chidi", "car_saloon_01", 2, 0.75f, 0.76f, 0.78f), Rv("Halima", "suv_family_01", 1, 0.03f, 0.20f, 0.12f), Rv("Emeka", "car_lux_01", 0, 0.02f, 0.02f, 0.025f) } },
+            new RaceEvent { Id = "kings", Name = "Kings of Kano", Rivals = new[] { Rv("Bello", "car_lux_01", 1, 0.02f, 0.02f, 0.025f), Rv("Zainab", "car_coupe_01", 2, 0.82f, 0.82f, 0.80f), Rv("Danladi", "car_sport_01", 1, 0.02f, 0.10f, 0.42f) } },
         };
         public static IReadOnlyList<RaceEvent> All => _all;
         public static RaceEvent Find(string id) => _all.FirstOrDefault(e => e.Id == id);
         /// <summary>The cars a player can race today (cars and vans; the truck class comes with its own rivals).</summary>
-        public static readonly string[] Cars = { "van_danfo_01", "car_saloon_01", "suv_sahel_01", "car_sport_01" };
+        public static readonly string[] Cars = { "van_danfo_01", "car_hatch_01", "pickup_01", "car_saloon_01", "van_family_01", "suv_sahel_01", "suv_family_01", "car_coupe_01", "car_lux_01", "car_sport_01" };
     }
 
     /// <summary>Who drives a car in a race: the player on this device, the computer, or another player over the network (their car's place then comes from their own game, RaceSim.Place).</summary>

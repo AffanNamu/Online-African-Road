@@ -6,6 +6,8 @@ on:
     branches: ['work/races']
     paths-ignore: ['docs/**', '**/*.md']
 
+concurrency: { group: races, cancel-in-progress: true }
+
 jobs:
   tests:
     name: Rules and routes (.NET tests)
@@ -17,9 +19,31 @@ jobs:
         with: { dotnet-version: 8.0.x }
       - run: dotnet test tests/NetCore.Tests -c Release
 
+  turn:
+    name: Queue behind every other build
+    # A run that joins the queue of the unity-license group cancels the one already waiting there. So this waits outside the queue until it is empty (as online.yml does; its own waiting job counts as ahead of this one).
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions: { actions: read }
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for i in $(seq 1 340); do
+            busy=""
+            for s in in_progress queued pending waiting; do
+              for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=$s&per_page=50" --jq ".workflow_runs[]|select(.id != $GITHUB_RUN_ID)|.id"); do
+                busy="$busy $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=60" --jq '.jobs[]|select(.status != "completed")|select(.name|test("Unity|WebGL build|import";"i"))|select(.name|test("boots in a browser")|not)|"\(.run_id):\(.name)"')"
+              done
+            done
+            if [ -z "$(echo $busy)" ]; then echo "the licence is free"; exit 0; fi
+            [ $((i % 5)) -eq 1 ] && echo "waiting for: $busy"; sleep 60
+          done
+          echo "::error::the licence was never free"; exit 1
+
   build:
     name: WebGL build
-    needs: tests
+    needs: turn
     runs-on: ubuntu-latest
     timeout-minutes: 90
     if: ${{ vars.UNITY_CI_ENABLED == 'true' }}

@@ -84,6 +84,8 @@ namespace ARO.Game
             _carRb = _car.GetComponent<Rigidbody>(); Fit(me, _car);
             var normal = _car.GetComponent<KeyboardVehicleInput>(); var driver = _car.gameObject.AddComponent<RaceDriver>(); driver.Init(this, normal, _car); driver.Auto = SmokeMode.RaceEvent != null; _car.SetInput(driver);
             var d = _car.definition; d.maxSpeedKmh = me.Tuned.TopSpeedKmh; d.stats.torqueNm = me.Tuned.TorqueNm; d.stats.gears = (float[])me.Tuned.Gears.Clone(); d.stats.finalDrive = me.Tuned.FinalDrive; d.stats.reverseRatio = me.Tuned.ReverseRatio;
+            d.idleRpm = me.Tuned.IdleRpm; d.maxRpm = me.Tuned.MaxRpm; d.upshiftRpm = me.Tuned.UpshiftRpm; d.downshiftRpm = me.Tuned.DownshiftRpm;
+            foreach (var a in _car.axles) foreach (var w in new[] { a.left, a.right }) { var f = w.forwardFriction; f.stiffness = RaceTune.Tyres; w.forwardFriction = f; } _car.Initialize();      // everyone on the same race tyres
 
             foreach (var r in Sim.Racers) if (!r.IsPlayer) AddRival(r);
             if (_start != null) _start.Lamps(0, false);
