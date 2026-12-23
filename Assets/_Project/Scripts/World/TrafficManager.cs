@@ -35,7 +35,7 @@ namespace ARO.World
         MaterialPropertyBlock _mpb;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), ColorId = Shader.PropertyToID("_Color");
 
-        class View { public GameObject go; public Rigidbody rb; public Renderer[] renders; public string key; public float lift; public int lamps; public TrafficModelFactory.Body body; public Vector3 last; }
+        class View { public GameObject go; public Rigidbody rb; public Renderer[] renders; public string key; public float lift; public int lamps; public TrafficModelFactory.Body body; public Vector3 last; public float front, rear, half; public int turn; }
 
         static readonly Color[] CarColours = { new Color(.75f,.75f,.78f), new Color(.1f,.1f,.12f), new Color(.7f,.12f,.1f), new Color(.15f,.3f,.6f), new Color(.9f,.9f,.9f), new Color(.25f,.45f,.3f) };
 
@@ -188,14 +188,30 @@ namespace ARO.World
             v.key = key; v.go.SetActive(true);
             if (model == null) Tint(v, kind == TrafficKind.Taxi || kind == TrafficKind.Minibus ? new Color(0.95f, 0.75f, 0.1f) : CarColours[id % CarColours.Length]);
             // teleport so the kinematic body does not sweep across the world from its old position
-            pos.y += v.lift; v.go.transform.SetPositionAndRotation(pos, rot); v.last = pos;
+            pos.y += v.lift; v.go.transform.SetPositionAndRotation(pos, rot); v.last = pos; v.front = v.rear = 0f; v.turn = id;
             return v;
         }
 
+        static readonly RaycastHit[] Under = new RaycastHit[8];
         void Return(View v) { v.go.SetActive(false); if (!_pool.TryGetValue(v.key, out var s)) _pool[v.key] = s = new Stack<View>(); s.Push(v); _pooled++; }
 
-        static void Place(View v, Vector3 pos, Quaternion rot)
+        /// <summary>
+        /// Puts a vehicle where the sim says. The sim follows the road's centre line, but a real road falls away to its sides and dips where it is worn, and a wheel that hangs in the air shows: near the player
+        /// the ground under the front and the rear axle is felt for (one ray per vehicle every fifth step), and the body settles on it.
+        /// </summary>
+        void Place(View v, Vector3 pos, Quaternion rot)
         {
+            if (v.body != null)
+            {
+                if (++v.turn % 5 == 0 && (player == null || (player.position - pos).sqrMagnitude < 150f * 150f))
+                {
+                    bool front = v.turn % 10 == 0; var at = pos + rot * new Vector3(0f, 0f, front ? v.half : -v.half); float y = front ? v.front : v.rear;
+                    int n = Physics.RaycastNonAlloc(new Ray(at + Vector3.up * 0.9f, Vector3.down), Under, 1.8f, ~0, QueryTriggerInteraction.Ignore); float best = float.MinValue;
+                    for (int i = 0; i < n; i++) if (Under[i].rigidbody == null) best = Mathf.Max(best, Under[i].point.y);      // the ground only, not another vehicle
+                    if (best > float.MinValue) { float d = best - pos.y; y = Mathf.Abs(d - y) > 0.4f ? d : Mathf.Lerp(y, d, 0.5f); if (front) v.front = y; else v.rear = y; }
+                }
+                pos.y += (v.front + v.rear) * 0.5f; rot *= Quaternion.Euler(-Mathf.Atan2(v.front - v.rear, 2f * v.half) * Mathf.Rad2Deg, 0f, 0f);
+            }
             v.rb.MovePosition(pos); v.rb.MoveRotation(rot);
             if (v.body != null) v.body.Roll(Vector3.Dot(pos - v.last, rot * Vector3.forward)); v.last = pos;
         }
@@ -211,7 +227,7 @@ namespace ARO.World
         {
             var b = TrafficModelFactory.Create(model, paint, quality, transform); var rb = b.Go.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.mass = model.Size.z > 6f ? 9000f : model.Id == "van_danfo_01" ? 3500f : model.Size.x < 1f ? 200f : 1400f;
-            return new View { go = b.Go, rb = rb, renders = b.Bodies, body = b, lamps = b.Lamps };
+            return new View { go = b.Go, rb = rb, renders = b.Bodies, body = b, lamps = b.Lamps, half = Mathf.Max(0.4f, model.Size.z * 0.3f) };
         }
 
         void Tint(View v, Color c)
