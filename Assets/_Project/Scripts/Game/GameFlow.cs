@@ -18,6 +18,9 @@ namespace ARO.Game
         GameServices _svc; DrivingSession _drive; Hud _hud; BusSession _bus;
         Canvas _canvas; RectTransform _panel; Text _toast; float _toastUntil;
         bool _busy;
+        RaceSession _race;
+        /// <summary>Races (docs/RACES.md): the race button takes the player to the race ground with the same world reload as choosing a region.</summary>
+        public RaceSession Race { set { _race = value; if (value != null) value.GoToRegion = SwitchRegion; } }
         bool _sessionLost;                                 // set by SupabaseClient.SessionExpired; handled on the main loop
 
         public void Init(GameServices svc, DrivingSession drive, Hud hud, BusSession bus)
@@ -54,8 +57,10 @@ namespace ARO.Game
             {
                 await Task.Yield();
                 Debug.Log("[Smoke] drive scenario: skipping sign-in");
+                if (SmokeMode.RaceEvent != null && _race != null) { _canvas.gameObject.SetActive(false); _hud.SetVisible(true); _race.BeginSmoke(); return; }
                 _drive.Enter(new OwnedVehicleDto { id = "smoke-truck", definition_id = SmokeMode.VehicleId ?? "truck_light_01", fuel_l = 120, damage_pct = 0 });
                 _canvas.gameObject.SetActive(false); _hud.SetVisible(SmokeMode.Orbit == null); _drive.Pause(false);
+                if (SmokeMode.RaceMenu && _race != null) _race.OpenMenu();
                 if (SmokeMode.Orbit != null) VehicleReviewCam.Add(_drive, SmokeMode.Orbit);
                 return;
             }

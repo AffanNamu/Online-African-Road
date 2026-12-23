@@ -215,9 +215,10 @@ namespace ARO.Game
             _speed.text = Mathf.Clamp(Mathf.RoundToInt(SettingsEffect.SpeedFor(_smoothSpeed, ARO.Core.RuntimeSettings.SpeedMph)), 0, 999).ToString();
             _unit.text = SettingsEffect.SpeedUnit(ARO.Core.RuntimeSettings.SpeedMph);
             _gear.text = v.CurrentGear < 0 ? "R" : "D" + v.CurrentGear;
-            float frac = Gauge.Fraction(_smoothSpeed, 0f, MaxDialKmh);
+            float dialMax = Mathf.Max(MaxDialKmh, Mathf.Ceil(def.maxSpeedKmh / 20f) * 20f);      // a car faster than the dial (a sports car, a race engine): the whole sweep is then its own top speed
+            float frac = Gauge.Fraction(_smoothSpeed, 0f, dialMax);
             _arc.fillAmount = 0.75f * frac; _arc.color = frac > 0.85f ? UIKit.Bad : UIKit.Accent;
-            _needle.localRotation = Quaternion.Euler(0, 0, Gauge.Angle(_smoothSpeed, 0f, MaxDialKmh, 135f, -135f));
+            _needle.localRotation = Quaternion.Euler(0, 0, Gauge.Angle(_smoothSpeed, 0f, dialMax, 135f, -135f));
 
             SetBar(_fuelFill, v.fuelL / Mathf.Max(1f, def.fuelCapacityL), UIKit.Good, UIKit.Bad);
             SetBar(_dmgFill, 1f - v.damagePct / 100f, UIKit.Good, UIKit.Bad);
