@@ -57,11 +57,12 @@ Shader "ARO/Vehicle"
                 return o;
             }
 
-            // Fine relief of leather and cloth, faded out before it can shimmer
-            float3 Relief(float3 n, float3 p, float scale, float amount)
+            // Fine relief of leather and cloth, laid on from the side the surface faces, faded out before it can shimmer
+            float3 Relief(float3 n, float3 on, float3 p, float scale, float amount)
             {
-                float2 a = p.xz * scale + p.y * scale * 0.7, b = p.xy * scale + p.z * scale * 0.7;
-                return normalize(n + float3(Noise(a) - 0.5, Noise(b) - 0.5, Noise(a.yx + 17.0) - 0.5) * amount);
+                float3 a = abs(on); float2 q = (a.y > a.x && a.y > a.z ? p.xz : a.x > a.z ? p.zy : p.xy) * scale;
+                float h = Noise(q), hx = Noise(q + float2(0.6, 0)), hy = Noise(q + float2(0, 0.6)); float2 g = float2(h - hx, h - hy) * amount;
+                return normalize(n + TransformObjectToWorldDir(a.y > a.x && a.y > a.z ? float3(g.x, 0, g.y) : a.x > a.z ? float3(0, g.y, g.x) : float3(g.x, g.y, 0), false));
             }
 
             float4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
@@ -74,7 +75,7 @@ Shader "ARO/Vehicle"
                 col *= lerp(lerp(lerp(float3(1, 1, 1), _BaseColor.rgb, saturate(mask)), _Paint2.rgb, saturate(mask - 1.0)), _Accent.rgb, saturate(mask - 2.0));
                 float isCoat = saturate(kind - 3.0) * step(3.5, kind), isRubber = step(2.5, kind) * step(kind, 3.5), isCloth = step(1.5, kind) * step(kind, 2.5), isLeather = step(0.5, kind) * step(kind, 1.5);
                 float close = saturate(1.0 - dist / 4.0);
-                if (close > 0.0 && isLeather + isCloth > 0.5) n = Relief(n, i.local, isCloth > 0.5 ? 1100.0 : 420.0, (isCloth > 0.5 ? 0.55 : 0.30) * close);
+                if (close > 0.0 && isLeather + isCloth > 0.5) n = Relief(n, TransformWorldToObjectDir(n), i.local, isCloth > 0.5 ? 1100.0 : 520.0, (isCloth > 0.5 ? 0.5 : 0.42) * close);
                 if (isRubber > 0.5) { float w = Noise(i.local.yz * 60.0); smooth *= 0.7 + 0.5 * w; col *= 0.92 + 0.16 * w; }
 
                 float ndv = saturate(dot(n, v)); if (ndv < 0.02) ndv = 0.02;
@@ -92,7 +93,7 @@ Shader "ARO/Vehicle"
                 lit += diffuse * amb;
                 float hide = saturate(ao * ao * 1.4);
                 float fr = Fresnel(ndv);
-                spec += (f0 + (max(smooth.xxx, f0) - f0) * fr) * Surroundings(reflect(-v, n), rough, i.world) * hide * lerp(0.35, 1.0, smooth);
+                spec += (f0 + (max(smooth.xxx, f0) - f0) * fr) * Surroundings(reflect(-v, n), rough, i.world) * hide * lerp(0.35, 1.0, smooth) * (1.0 - isCoat * 0.7);
 
                 #if defined(_ADDITIONAL_LIGHTS)
                 uint count = GetAdditionalLightsCount();
@@ -109,9 +110,10 @@ Shader "ARO/Vehicle"
                 float3 c0 = lit + spec;
                 if (isCoat > 0.0)
                 {   // the clear lacquer over the paint: a thin mirror of its own
-                    float f = 0.045 + 0.90 * fr; c0 = c0 * (1.0 - f * isCoat) + isCoat * f * Surroundings(reflect(-v, n), 0.02, i.world) * hide;
+                    float f = 0.075 + 0.88 * fr; c0 = c0 * (1.0 - f * isCoat) + isCoat * f * White(Surroundings(reflect(-v, n), 0.02, i.world)) * hide * 1.35;
                     c0 += isCoat * 0.045 * sunLight * ndl * Highlight(n, v, sun.direction, 0.09) * 2.0;
                 }
+                c0 += lin * 0.45 * _Lamp;                                                           // a lamp glass catches light from all sides, so it reads as a lamp by day too
                 c0 += Lin(_EmissionColor.rgb) * (0.35 + 0.65 * lin) * _Lamp;
                 float3 shown = Shown(c0);
                 return float4(MixFog(shown, i.lightFog.w), 1.0);

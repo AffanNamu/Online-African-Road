@@ -1,7 +1,7 @@
 // The windows of a vehicle file. From outside: tinted, with the sky and the houses in them, more the flatter one looks. From inside (back faces) nothing is drawn, so the road ahead stays sharp.
 Shader "ARO/VehicleGlass"
 {
-    Properties { _Tint ("Tint", Color) = (0.035, 0.045, 0.05, 0.52) }
+    Properties { _Tint ("Tint", Color) = (0.03, 0.04, 0.045, 0.36) }
     SubShader
     {
         Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Transparent" "Queue" = "Transparent" }

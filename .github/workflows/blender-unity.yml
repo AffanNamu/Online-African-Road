@@ -20,6 +20,8 @@ on:
   push:
     paths:
       - 'tools/blender/**'
+      - '!tools/blender/vehicle_kit/**'                  # vehicles have their own build (vehicles.yml)
+      - '!tools/blender/tests/test_vehicle_kit.py'
       - 'Assets/_Project/Scripts/Editor/BlenderImport/**'
       - 'Assets/_Project/Scripts/World/KanoReviewScene.cs'
       - 'Assets/_Project/Scripts/World/KanoReviewStats.cs'

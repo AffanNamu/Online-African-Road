@@ -9,7 +9,7 @@ from people_kit.rig import Rig, _rot_between
 from . import core as K
 
 FINGERS = ["index", "middle", "ring", "pinky"]
-THUMB = [26, 18, 16, 22]                      # how the thumb closes over the rim: roll, then the bend of its three joints (degrees)
+THUMB = [0.024, 0.055, 0.30]                  # where the thumb's last joint and its tip lie along the rim from the middle of the grip (metres), and how far to the outside the joint sits
 BONES = ["body", "upper_l", "fore_l", "hand_l", "upper_r", "fore_r", "hand_r"]
 
 
@@ -140,9 +140,13 @@ def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14
         ax = np.cross(d0, n0); flex = [58, 62, 42] if tube > 0.018 else [64, 70, 46]
         for f_, more in zip(FINGERS, (-4, 0, 3, 7)):
             for j, a in enumerate(flex): P.local[f"{f_}_0{j + 1}_{k}"] = rot(ax, a + more)
-        P.local[f"thumb_01_{k}"] = rot(ax, THUMB[1]) @ rot(d0, THUMB[0] * s); P.local[f"thumb_02_{k}"] = rot(ax, THUMB[2]); P.local[f"thumb_03_{k}"] = rot(ax, THUMB[3])
         seat = kn + n0 * (0.020 + tube) - d0 * 0.006                                                # where the rim lies in the closed hand, at rest
         wrist = pt + G @ (rig.head[rig.index[f"hand_{k}"]] - seat); grips[k] = (G, wrist)
+        # the thumb lies along the front of the rim, a little up it: three bones laid on two points of the rim's surface
+        w0 = rig.head[rig.index[f"hand_{k}"]]; j = [rig.head[rig.index[f"thumb_0{i}_{k}"]] for i in (1, 2, 3)] + [rig.tail[rig.index[f"thumb_03_{k}"]]]; ln = [np.linalg.norm(j[i + 1] - j[i]) for i in range(3)]
+        J1 = wrist + G @ (j[0] - w0); F_ = unit(A * 0.86 + O * THUMB[2]); J3 = pt + Tn * THUMB[0] + F_ * (tube + 0.013); tip = pt + Tn * THUMB[1] + unit(A * 0.9 - O * 0.1) * (tube + 0.007)
+        J2 = elbow(J1, J3, ln[0], ln[1], unit(A * 0.8 + O * 0.9)); J3 = J2 + unit(J3 - J2) * ln[1]
+        for i, (p, q) in enumerate(((J1, J2), (J2, J3), (J3, tip))): P.g[f"thumb_0{i + 1}_{k}"] = _rot_between(G @ unit(j[i + 1] - j[i]), unit(q - p)) @ G
     # the arms: shoulder to wrist with the elbow down and out
     info = {}
     for s, k in ((1, "l"), (-1, "r")):
@@ -238,6 +242,7 @@ def build(outfit, seed, skin, hip, recline, wheel, **kw):
     for p in fig.parts:
         rw = weights(rig, p, fig); v = skin_part(rig, p, rw, tr); w = _bones_of(rig, p, rw); f = [t for q in p["faces"] for t in ([(q[0], q[i], q[i + 1]) for i in range(1, len(q) - 1)])]
         f = np.array(f, np.int64); par = np.tile(np.array(KIND[p["kind"]], np.float32), (len(v), 1)); nrm = F._normals(v, p["faces"]); col = np.asarray(p["colours"], np.float32)
+        if p["kind"] == "skin": par[col.max(1) < 0.17, 1] = 0.08                                      # close-cropped hair does not shine
         if p["name"] == "body":                                                                     # split the head from the hands
             up = p["verts"][:, 1] > fig.shoulder_y - 0.06 * fig.k; hd = up & (np.abs(p["verts"][:, 0]) < 0.14 * fig.k); fh = hd[f].all(1)
             buckets["head"].append((v, f[fh], nrm, col, par, w)); buckets["body"].append((v, f[~fh], nrm, col, par, w))

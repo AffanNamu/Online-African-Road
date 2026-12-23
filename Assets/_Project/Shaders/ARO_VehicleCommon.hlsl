@@ -40,6 +40,9 @@ float3 Surroundings(float3 d, float rough, float3 p)
     return Lin(lerp(road, sky, smoothstep(-soft, soft * 0.6, d.y)));
 }
 
+// A blue sky in red lacquer turns it pink on a screen, which an eye on the street corrects for: the reflection keeps its light and gives up half its colour.
+float3 White(float3 c) { return lerp(dot(c, float3(0.3, 0.59, 0.11)).xxx, c, 0.45); }
+
 float Fresnel(float ndv) { float a = 1.0 - ndv; float b = a * a; return b * b * a; }
 
 // GGX highlight, clamped: a phone's 16-bit floats and a mirror-smooth surface do not go together.

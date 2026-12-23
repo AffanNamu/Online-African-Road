@@ -65,6 +65,9 @@ def load(spec, cache):
     for w in spec["wheels"]:
         for o in descendants(ob[w["node"]]): owner[o] = ("hub" if K.match(o.name, w.get("still", [])) else "wheel", w["node"])
     for o in descendants(ob[spec["steering"]["node"]]): owner.setdefault(o, ("steering", "steering"))
+    plates = []
+    for c in spec.get("caps", []):                                                                  # a plain round plate where a badge was taken off (its place is read before the parts are taken apart)
+        o = ob[c["node"]]; v = np.array([(xf @ o.matrix_world) @ q.co for q in o.data.vertices]); mid = (v.min(0) + v.max(0)) / 2; plates.append((o, mid, np.linalg.svd(v - v.mean(0), full_matrices=False)[2][2], float(np.linalg.norm(v - mid, axis=1).max()) * c.get("grow", 1.0), c["surface"]))
     for o in meshes:
         o.parent = None; o.matrix_world = world[o]
     for o in meshes:
@@ -81,6 +84,9 @@ def load(spec, cache):
         if o.data.users > 1: o.data = o.data.copy()
         K.paint_object(o, surfs); K.decimate(o, ratio)
         parts.setdefault(role, []).append(o)
+    for o, mid, n, r, look in plates:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=r, depth=0.006); d = bpy.context.object; d.matrix_world = Matrix.Translation(Vector(mid)) @ Vector((0, 0, 1)).rotation_difference(Vector(n)).to_matrix().to_4x4(); bpy.context.view_layer.update()
+        K.paint_object(d, material_surface(None, look)); K.shade(d, 40); parts.setdefault(owner.get(o, ("body", "body")), []).append(d)
     for o in gone: bpy.data.objects.remove(o, do_unlink=True)
     return parts
 
