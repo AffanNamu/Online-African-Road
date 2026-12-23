@@ -112,7 +112,7 @@ jobs:
     # Needs repository secrets UNITY_LICENSE (the .ulf contents), UNITY_EMAIL and UNITY_PASSWORD (a Unity ID WITH a password, no 2FA). Run 'Unity license check' first: it tells you if the secrets look right.
     if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
     # One Unity activation at a time (a Personal serial has a small seat limit).
-    concurrency: { group: unity-license, cancel-in-progress: false }
+    concurrency: { group: unity-license, cancel-in-progress: false, queue: max }
     # The test runner publishes its results as a check run (run 27: 'Resource not accessible by integration' without this).
     permissions: { contents: read, checks: write }
     steps:

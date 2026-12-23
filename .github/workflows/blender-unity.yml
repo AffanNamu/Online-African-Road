@@ -34,7 +34,7 @@ jobs:
     name: FBX and GLB import test in Unity 6
     runs-on: ubuntu-latest
     if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
-    concurrency: { group: unity-license, cancel-in-progress: false }      # one Unity activation at a time, shared with the main CI job
+    concurrency: { group: unity-license, cancel-in-progress: false, queue: max }      # one Unity activation at a time, shared with the main CI job
     permissions: { contents: read, checks: write }
     timeout-minutes: 120
     steps:
