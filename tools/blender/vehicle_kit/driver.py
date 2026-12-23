@@ -9,7 +9,7 @@ from people_kit.rig import Rig, _rot_between
 from . import core as K
 
 FINGERS = ["index", "middle", "ring", "pinky"]
-THUMB = [0.024, 0.055, 0.30]                  # where the thumb's last joint and its tip lie along the rim from the middle of the grip (metres), and how far to the outside the joint sits
+THUMB = [0.034, 0.064, 0.30]                  # where the thumb's last joint and its tip lie along the rim from the middle of the grip (metres), and how far to the outside the joint sits
 BONES = ["body", "upper_l", "fore_l", "hand_l", "upper_r", "fore_r", "hand_r"]
 
 
@@ -114,6 +114,20 @@ def hand_frame(rig, k):
     return d, u, n, kn
 
 
+PALM = [0.020, 0.0135]                        # the rim's middle lies this far behind the knuckle joints, its surface this far out of the palm (metres)
+
+
+def close_finger(P, rig, f_, k, ax, u, c, reach):
+    """Closes a finger round the rim the way a hand does: each bone turns until it lies against the rim (its axis `reach` from the rim's middle), then the next one goes on round it."""
+    names = [f"{f_}_0{j}_{k}" for j in (1, 2, 3)]; q = [rig.head[rig.index[n]] for n in names] + [rig.tail[rig.index[names[2]]]]; flat = lambda v: v - u * (v @ u); at, turned = q[0], 0.0
+    for j, (n, most) in enumerate(zip(names, (100, 110, 85))):
+        bone = q[j + 1] - q[j]; best = most
+        for a in range(0, most + 1, 1):
+            b = rot(ax, turned + a) @ bone; w = flat(c - at); e = flat(b); t = max(0.0, min(1.0, (w @ e) / max(e @ e, 1e-9)))
+            if np.linalg.norm(w - e * t) <= reach and a > 0: best = a; break
+        P.local[n] = rot(ax, best); turned += best; at = at + rot(ax, turned) @ bone
+
+
 def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14.0, grip_beta=32.0, lean=0.0, knee_out=0.10):
     """Seats the figure: `hip` = the middle of the hip joints; `wheel` = dict(c=centre, a=axis towards the driver, up=in-plane up, point(phi) -> (rim point, tube radius))."""
     rig = Rig(fig.h); P = Pose(rig); left = np.array([1.0, 0, 0])
@@ -139,10 +153,8 @@ def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14
         d = -A * math.cos(b) - O * math.sin(b); n = -O * math.cos(b) + A * math.sin(b)
         d0, u0, n0, kn = hand_frame(rig, k); G = np.column_stack([d, Tn, n]) @ np.column_stack([d0, u0, n0]).T
         assert np.linalg.det(G) > 0.9, "a mirrored hand"
-        ax = np.cross(d0, n0); flex = [58, 62, 42] if tube > 0.018 else [64, 70, 46]
-        for f_, more in zip(FINGERS, (-4, 0, 3, 7)):
-            for j, a in enumerate(flex): P.local[f"{f_}_0{j + 1}_{k}"] = rot(ax, a + more)
-        seat = kn + n0 * (0.020 + tube) - d0 * 0.006                                                # where the rim lies in the closed hand, at rest
+        ax = np.cross(d0, n0); seat = kn + n0 * (PALM[1] + tube) - d0 * PALM[0]                     # where the rim lies in the closed hand, at rest: across the palm, just behind the knuckles
+        for f_, thick in zip(FINGERS, (0.0088, 0.0090, 0.0086, 0.0078)): close_finger(P, rig, f_, k, ax, u0, seat, tube + thick)
         wrist = pt + G @ (rig.head[rig.index[f"hand_{k}"]] - seat); grips[k] = (G, wrist)
         # the thumb lies along the front of the rim, a little up it: three bones laid on two points of the rim's surface
         w0 = rig.head[rig.index[f"hand_{k}"]]; j = [rig.head[rig.index[f"thumb_0{i}_{k}"]] for i in (1, 2, 3)] + [rig.tail[rig.index[f"thumb_03_{k}"]]]; ln = [np.linalg.norm(j[i + 1] - j[i]) for i in range(3)]
