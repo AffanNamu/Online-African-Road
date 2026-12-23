@@ -37,11 +37,12 @@ namespace ARO.NetCore
                 case "apartment_block": Block(mb, w, d, h, detail); break;
                 case "shop_row": ShopRow(mb, w, d, h, detail); break;
                 case "kiosk": Kiosk(mb, w, d, h, detail); break;
-                case "market_stall": Stall(mb, w, d, h, detail); break;
+                case "market_stall": case "lagos_street_traders_a": case "lagos_street_traders_b": Stall(mb, w, d, h, detail); break;
                 case "warehouse": Warehouse(mb, w, d, h, detail); break;
                 case "fuel_station": FuelStation(mb, w, d, h, detail); break;
                 case "bus_stop": BusStop(mb, w, d, h, detail); break;
                 case "utility_pole": Pole(mb, h, 0.2f, detail); Box(mb, PropSub.Trunk, 0, h - 0.7f, 0, 2.2f, 0.12f, 0.12f); break;
+                case "lagos_power_pole_a": Box(mb, PropSub.Trunk, 0, 0, 0, 0.25f, h, 0.25f); if (detail > 0) Box(mb, PropSub.Trunk, 0, h - 0.55f, 0, w, 0.12f, 0.12f); if (detail > 1) Box(mb, PropSub.Trunk, 0, h - 1.35f, 0, w, 0.12f, 0.12f); break;
                 case "street_light": StreetLight(mb, h, w, detail); break;
                 case "street_light_village": VillageLight(mb, h, w, detail); break;
                 case "highway_light": HighwayLight(mb, h, w, detail); break;
