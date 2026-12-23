@@ -249,9 +249,9 @@ def top4(W):
     o = np.argsort(-W, 1)[:, :4]; ww = np.take_along_axis(W, o, 1); ww = ww / ww.sum(1, keepdims=True); wb = np.round(ww * 255).astype(np.int32); wb[:, 0] += 255 - wb.sum(1); return o.astype(np.uint8), wb.astype(np.uint8)
 
 
-def build(outfit, seed, skin, hip, recline, wheel, **kw):
+def build(outfit, seed, skin, hip, recline, wheel, top=None, **kw):
     """Returns (body mesh, head mesh, bone joints, info): meshes as buffers in the game's axes, the head apart so that the driver's own eyes do not look through it."""
-    fig = OUTFITS[outfit](seed, skin); rig, P, info = seated(fig, hip, recline, wheel, **kw); tr = P.solve()
+    fig = OUTFITS[outfit](seed, skin, **({"c": (tuple(top),) + OUTFITS[outfit].__defaults__[0][1:]} if top else {})); rig, P, info = seated(fig, hip, recline, wheel, **kw); tr = P.solve()
     buckets = {"body": [], "head": []}
     for p in fig.parts:
         rw = weights(rig, p, fig); v = skin_part(rig, p, rw, tr); w = _bones_of(rig, p, rw); f = [t for q in p["faces"] for t in ([(q[0], q[i], q[i + 1]) for i in range(1, len(q) - 1)])]

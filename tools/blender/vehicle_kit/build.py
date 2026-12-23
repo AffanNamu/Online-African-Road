@@ -78,7 +78,7 @@ def traffic_file(path, veh, first=1):
     moved = lambda m: dict(m["data"], pos=m["data"]["pos"] + np.array(m.get("pivot", (0, 0, 0)), np.float32)); out = []
     for l in range(3):
         src = l + first; near = [moved(at("body", src))]
-        if l < 2 or first == 0: near += [clustered(stacked([at(n, 0)["data"] for n in ("driver", "driver_head") if n in by]), (0.018, 0.055, 0.10)[l])] if "driver" in by else []      # a rider out in the open is seen from afar too
+        if "driver" in by and (l < 2 or first == 0): out.append(dict(node="driver", role="driver", lod=l, data=clustered(stacked([at(n, 0)["data"] for n in ("driver", "driver_head") if n in by]), (0.018, 0.055, 0.10)[l])))      # apart, so a parked car can stand empty; a rider out in the open is seen from afar too
         if l < 2: near += [moved(at(n, 0)) for n in ("left", "right", "reverse") if n in by]
         if l == 0 and "steering" in by: near += [clustered(moved(at("steering", 0)), 0.02)]
         out.append(dict(node="body", role="body", lod=l, data=stacked(near)))
@@ -137,7 +137,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
         wheels.append(dict(left=hub[0] > 0, steer=w["steer"], drive=w["drive"], hub=K.to_game(hub), radius=rad, width=float(hi[0] - lo[0]))); nd = f"wheel_{len(wheels) - 1}"
         add(nd, "wheel", o, pivot=tuple(hub), levels=range(4), ratios=spec.get("wheel_lods", (1.0, 0.3, 0.1, 0.03)))
         if ("hub", w["node"]) in ob: add(f"hub_{len(wheels) - 1}", "hub", ob[("hub", w["node"])], pivot=tuple(hub))
-    dr = spec["driver"]; bm, hm, bones, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, **dr.get("pose", {}))
+    dr = spec["driver"]; bm, hm, bones, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), **dr.get("pose", {}))
     for node, role, d in (("driver", "driver", bm), ("driver_head", "driver_head", hm)): meshes.append(dict(node=node, role=role, lod=0, data=d)); tris[0] += len(d["idx"]) // 3
     e = info["eye"]; steer_to_eye = W["c"]
     body = verts([ob[("body", "body")]]); lo, hi = body.min(0), body.max(0); hw = max(abs(lo[0]), hi[0])
@@ -179,7 +179,7 @@ def build_traffic_only(vid, spec, parts, out, ao_samples):
         o = ob[("wheel", w["node"])]; v = verts([o]); lo, hi = v.min(0), v.max(0); hub = (lo + hi) / 2; wheels.append(dict(left=hub[0] > 0, steer=w["steer"], drive=w["drive"], hub=K.to_game(hub), radius=float(hi[2] - lo[2]) / 2, width=float(hi[0] - lo[0]))); add(f"wheel_{i}", "wheel", o, tuple(hub), spec.get("wheel_lods", (1.0, 0.35, 0.12)))
     for dr in spec["riders"]:
         W = dict(a=(0, 0.5, -1), up=(0, 1, 0), c=np.zeros(3), grips={k: (np.array([s * g[0], g[1], g[2]]), g[3], np.array(dr.get("fingers", [0, -0.45, 0.9])), np.array(dr.get("palm", [0, -0.9, -0.45]))) for s, k in ((1, "l"), (-1, "r")) for g in [dr["grips"]]})
-        bm, hm, _, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, **dr.get("pose", {})); meshes += [dict(node="driver", role="driver", lod=0, data=bm), dict(node="driver_head", role="driver_head", lod=0, data=hm)]
+        bm, hm, _, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), **dr.get("pose", {})); meshes += [dict(node="driver", role="driver", lod=0, data=bm), dict(node="driver_head", role="driver_head", lod=0, data=hm)]
     body = verts([ob[("body", "body")]]); lo, hi = body.min(0), body.max(0); P = lambda n, p: points.append((n, tuple(float(x) for x in p), (0.0, 0.0)))
     P("size", (hi[0] - lo[0], spec.get("height", hi[2]), hi[1] - lo[1])); P("box_min", (-hi[0], 0.12, -hi[1])); P("box_max", (-lo[0], spec.get("height", hi[2]), -lo[1])); [P(n, spec[n]) for n in ("paint1", "paint2", "accent")]
     out = Path(out); out.mkdir(parents=True, exist_ok=True); size = traffic_file(out / f"{vid}_traffic.bytes", dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes), first=0)

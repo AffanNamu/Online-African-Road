@@ -15,7 +15,9 @@ namespace ARO.NetCore
         static readonly float[,] TruckPaints = { { .60f, .07f, .05f }, { .10f, .24f, .48f }, { .84f, .84f, .82f }, { .78f, .47f, .05f }, { .12f, .32f, .19f } };
 
         /// <summary>Every model the traffic can wear (loaded one by one when a drive starts).</summary>
-        public static readonly IReadOnlyList<string> Models = new[] { "car_saloon_01", "car_hatch_01", "keke_01", "okada_01", "van_danfo_01", "suv_sahel_01", "truck_light_01", "truck_medium_01", "bus_city_01" };
+        public static readonly IReadOnlyList<string> Models = new[] { "car_saloon_01", "car_hatch_01", "van_family_01", "suv_family_01", "pickup_01", "car_lux_01", "keke_01", "okada_01", "van_danfo_01", "suv_sahel_01", "truck_light_01", "truck_medium_01", "bus_city_01" };
+
+        static readonly (int upTo, string model)[] Cars = { (36, "car_saloon_01"), (56, "car_hatch_01"), (69, "van_family_01"), (81, "suv_family_01"), (90, "pickup_01"), (95, "suv_sahel_01"), (100, "car_lux_01") };
 
         static int Mix(int id) { unchecked { uint x = (uint)id * 2654435761u; x ^= x >> 15; x *= 2246822519u; x ^= x >> 13; return (int)(x & 0x7fffffff); } }
 
@@ -28,7 +30,9 @@ namespace ARO.NetCore
                 case TrafficKind.Minibus: return h % 100 < 82 ? new Look("van_danfo_01") : new Look("van_danfo_01", Paints[1, 0], Paints[1, 1], Paints[1, 2]);
                 case TrafficKind.Taxi: return town && h % 100 < 75 ? new Look("keke_01") : new Look("car_saloon_01", .90f, .60f, .03f);
                 case TrafficKind.Truck: return h % 100 < 45 ? new Look("truck_medium_01", TruckPaints[t, 0], TruckPaints[t, 1], TruckPaints[t, 2]) : h % 100 < 75 ? new Look("truck_light_01", TruckPaints[t, 0], TruckPaints[t, 1], TruckPaints[t, 2]) : new Look("bus_city_01");
-                default: return new Look(h % 100 < 45 ? "car_saloon_01" : h % 100 < 78 ? "car_hatch_01" : "suv_sahel_01", Paints[p, 0], Paints[p, 1], Paints[p, 2]);
+                default:        // what one meets on a Nigerian street: mostly saloons and small cars, then family vans, crossovers and pickups, here and there an off-roader or a big saloon
+                    string car = "car_saloon_01"; int q = h % 100; foreach (var (upTo, id2) in Cars) if (q < upTo) { car = id2; break; }
+                    if (car == "car_lux_01") p = p % 3 == 0 ? 2 : p % 3 == 1 ? 0 : 3; return new Look(car, Paints[p, 0], Paints[p, 1], Paints[p, 2]);
             }
         }
     }

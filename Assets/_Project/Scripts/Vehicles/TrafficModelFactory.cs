@@ -20,7 +20,7 @@ namespace ARO.Vehicles
         public sealed class Model
         {
             public string Id; public Vector3 Size, Centre; public Color Paint1, Paint2, Accent;
-            public readonly Mesh[] Levels = new Mesh[3]; public readonly int[][] Parts = new int[3][];        // which materials the parts of a level use, in order: 0 bodywork, 1 head, 2 tail, 3 glass
+            public readonly Mesh[] Levels = new Mesh[3]; public readonly int[][] Parts = new int[3][];        // which materials the parts of a level use, in order: 0 bodywork, 1 head, 2 tail, 3 glass, 4 the driver (always last)
             public Mesh NearBody; public int[] NearParts;                                                        // the nearest level without wheels
             public Mesh MidBody; public int[] MidParts;                                                          // the second one without wheels: the nearest level of the lighter quality settings
             public readonly List<(Mesh near, Mesh mid, Vector3 at, float radius)> Wheels = new List<(Mesh, Mesh, Vector3, float)>();
@@ -71,9 +71,9 @@ namespace ARO.Vehicles
             VehicleAsset.MeshData At(string node, int lod) { VehicleAsset.MeshData best = null; if (nodes.TryGetValue(node, out var l)) foreach (var d in l) if (d.Lod <= lod && (best == null || d.Lod > best.Lod)) best = d; return best; }
             for (int l = 0; l < 3; l++)
             {
-                var parts = new List<VehicleAsset.MeshData>[] { new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>() };
+                var parts = new List<VehicleAsset.MeshData>[] { new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>() };
                 void Add(int k, string node) { var d = At(node, l); if (d != null) parts[k].Add(d); }
-                Add(0, "body"); Add(1, "head"); Add(2, "brake"); if (l < 2) Add(3, "glass");
+                Add(0, "body"); Add(1, "head"); Add(2, "brake"); if (l < 2) Add(3, "glass"); if (l < 2 || At("driver", 2)?.Lod == 2) Add(4, "driver");      // behind glass and far away nobody sees the driver
                 if (l == 0) m.NearBody = Join(a.Id + "_near", parts, Vector3.zero, out m.NearParts); else if (l == 1) m.MidBody = Join(a.Id + "_mid", parts, Vector3.zero, out m.MidParts);
                 for (int i = 0; i < a.Wheels.Count; i++) Add(0, "wheel_" + i);
                 m.Levels[l] = Join(a.Id + "_" + l, parts, Vector3.zero, out m.Parts[l]);
@@ -124,21 +124,22 @@ namespace ARO.Vehicles
         /// <summary>The light of every head and tail lamp in the traffic (they share two materials).</summary>
         public static void SetLamps(Color head, Color tail) { if (_head != null) _head.SetColor(Emission, head); if (_tail != null) _tail.SetColor(Emission, tail); }
 
-        static Renderer Draw(Transform parent, string name, Vector3 at, Mesh mesh, int[] parts, Material paint, bool shadow)
+        static Renderer Draw(Transform parent, string name, Vector3 at, Mesh mesh, int[] parts, Material paint, bool shadow, bool empty = false)
         {
+            if (empty && parts[parts.Length - 1] == 4) Array.Resize(ref parts, parts.Length - 1);      // a part without a material is not drawn: nobody at the wheel
             var g = new GameObject(name); g.transform.SetParent(parent, false); g.transform.localPosition = at; g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); var ms = new Material[parts.Length];
-            for (int i = 0; i < ms.Length; i++) ms[i] = parts[i] == 0 ? paint : parts[i] == 1 ? LampOf(ref _head, "ARO_TrafficHeadLamps") : parts[i] == 2 ? LampOf(ref _tail, "ARO_TrafficTailLamps") : VehicleModelFactory.GlassMaterial;
+            for (int i = 0; i < ms.Length; i++) ms[i] = parts[i] == 0 || parts[i] == 4 ? paint : parts[i] == 1 ? LampOf(ref _head, "ARO_TrafficHeadLamps") : parts[i] == 2 ? LampOf(ref _tail, "ARO_TrafficTailLamps") : VehicleModelFactory.GlassMaterial;
             r.sharedMaterials = ms; r.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off; r.receiveShadows = true; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; return r;
         }
 
-        /// <summary>`quality` 0 low, 1 medium, 2 high: the lighter settings start at the second level of detail and change to the last one sooner.</summary>
-        public static Body Create(Model m, Color? paint, int quality, Transform parent)
+        /// <summary>`quality` 0 low, 1 medium, 2 high: the lighter settings start at the second level of detail and change to the last one sooner. `empty` leaves the driver out: a parked car.</summary>
+        public static Body Create(Model m, Color? paint, int quality, Transform parent, bool empty = false)
         {
             var go = new GameObject("Traffic_" + m.Id); go.transform.SetParent(parent, false); var mat = PaintOf(m, paint ?? m.Paint1); bool fine = quality >= 2; var wheels = new Transform[m.Wheels.Count]; var near = new Renderer[1 + wheels.Length];
-            near[0] = Draw(go.transform, "near", Vector3.zero, fine ? m.NearBody : m.MidBody, fine ? m.NearParts : m.MidParts, mat, true); var one = new[] { 0 };
+            near[0] = Draw(go.transform, "near", Vector3.zero, fine ? m.NearBody : m.MidBody, fine ? m.NearParts : m.MidParts, mat, true, empty); var one = new[] { 0 };
             for (int i = 0; i < wheels.Length; i++) { near[i + 1] = Draw(go.transform, "wheel", m.Wheels[i].at, fine ? m.Wheels[i].near : m.Wheels[i].mid, one, mat, false); wheels[i] = near[i + 1].transform; }
-            var far = Draw(go.transform, "far", Vector3.zero, m.Levels[2], m.Parts[2], mat, quality > 0); LOD[] levels;
-            if (fine) { var mid = Draw(go.transform, "mid", Vector3.zero, m.Levels[1], m.Parts[1], mat, true); levels = new[] { new LOD(0.20f, near), new LOD(0.07f, new[] { mid }), new LOD(0.005f, new[] { far }) }; }
+            var far = Draw(go.transform, "far", Vector3.zero, m.Levels[2], m.Parts[2], mat, quality > 0, empty); LOD[] levels;
+            if (fine) { var mid = Draw(go.transform, "mid", Vector3.zero, m.Levels[1], m.Parts[1], mat, true, empty); levels = new[] { new LOD(0.20f, near), new LOD(0.07f, new[] { mid }), new LOD(0.005f, new[] { far }) }; }
             else levels = new[] { new LOD(quality == 0 ? 0.12f : 0.08f, near), new LOD(0.006f, new[] { far }) };
             var g = go.AddComponent<LODGroup>(); g.SetLODs(levels); g.fadeMode = LODFadeMode.None; g.RecalculateBounds();
             var b = new Body { Go = go, Model = m, Wheels = wheels, Bodies = near, Lamps = 4 };

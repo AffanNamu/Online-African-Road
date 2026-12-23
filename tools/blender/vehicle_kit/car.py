@@ -60,7 +60,7 @@ def build(spec):
     o = lower(c); up = H.solid(0.0, step=0.05); cut(o, up, "UNION"); skin = Skin(o); K.shade(o, 34)
     y0i, y1i = c["inside"]; low = box((-W + 0.085, y0i, floor), (W - 0.085, y1i, belt + 0.02), c.get("lining2", "lining_dark"), 0.03); hi = H.solid(0.035, belt - 0.06, roof - 0.035, c.get("lining", "lining"), 0.05)
     oy = lambda P: [(p[0], p[1]) for p in P]; ws = lambda: round_poly(oy(h["screen"]), 0.07, 6); rw = lambda: round_poly(oy(h["rear_screen"]), 0.07, 6); sw = [(lambda q=q: round_poly(oy(q), 0.045, 5)) for q in h["windows"]]
-    wins = [prism(ws(), "y", -4, 0.1, "seal"), prism(rw(), "y", 0.6 if not suv else 1.6, 4, "seal")] + [prism(f(), "x", a, z, "seal") for f in sw for a, z in ((0.40, 1.3), (-1.3, -0.40))]
+    wins = [prism(ws(), "y", -4, 0.1, "seal"), prism(rw(), "y", c.get("rear_from", 0.6 if not suv else 1.6), 4, "seal")] + [prism(f(), "x", a, z, "seal") for f in sw for a, z in ((0.40, 1.3), (-1.3, -0.40))]
     g = H.solid(0.008, belt - 0.05, roof - 0.02, "glass", 0.05); cut(g, H.solid(0.012, belt - 0.08, roof - 0.005, "glass", 0.05)); j = K.join([S.copy(w) for w in wins], "w"); cut(g, j, "INTERSECT")
     import bmesh; bm = bmesh.new(); bm.from_mesh(g.data); tree = Skin(up_copy := H.solid(0.010, belt - 0.05, roof - 0.01, "glass", 0.05))
     def outward(f):
@@ -71,7 +71,11 @@ def build(spec):
     gaps = [gap(d, "side", sg) for d in c["doors"] for sg in (1, -1)] + [gap(c["bonnet_line"], "top"), gap(c["boot_line"], "back")]
     cut(o, [low, hi]); cut(o, wins); cut(o, arches)
     for x in gaps: cut(o, x)
-    K.shade(o, 34); b.append(o)
+    if c.get("bed"):
+        by0, by1, bz = c["bed"]; bw = W - 0.075; cut(o, box((-bw, by0, bz), (bw, by1, 3), "black", 0.02)); b.append(box((-bw + 0.002, by0, bz - 0.01), (bw - 0.002, by1, bz + 0.012), "black", 0.004)); b += [box((x - 0.022, by0 + 0.02, bz + 0.010), (x + 0.022, by1 - 0.02, bz + 0.024), "plastic", 0.005) for x in np.linspace(-bw + 0.10, bw - 0.10, 9)]
+        for y in (axr,): b += [soft((sg * bw - (0.22 if sg > 0 else 0), y - R - 0.05, bz), (sg * bw + (0 if sg > 0 else 0.22), y + R + 0.05, bz + 0.20), "black", 0.04) for sg in (1, -1)]
+        yb = by0 + 0.13; zb = h["z"][-1] + 0.02; b += [tube(smooth_path([(-bw + 0.05, yb + 0.05, bz), (-bw + 0.07, yb, belt + 0.18), (-0.62, yb - 0.02, zb - 0.06), (-0.50, yb - 0.02, zb), (0.50, yb - 0.02, zb), (0.62, yb - 0.02, zb - 0.06), (bw - 0.07, yb, belt + 0.18), (bw - 0.05, yb + 0.05, bz)], 6), 0.030, "chrome", 12)] + [tube([(sg * 0.63, yb, zb - 0.10), (sg * (bw - 0.03), by0 + 0.75, belt + 0.02)], 0.024, "chrome", 10) for sg in (1, -1)]
+    S.fine(o, c.get("fine", 0.16)); K.shade(o, 34); b.append(o)          # small enough faces, so the baked shadows do not smear across a door
     # ---- wheel housings, so no arch looks into the cabin
     for y in (axf, axr):
         r, n = R + c.get("arch", 0.055) + 0.004, 18; v = [(x, y + r * math.cos(a), R + 0.01 + r * math.sin(a)) for a in np.linspace(math.radians(-8), math.radians(188), n + 1) for x in (W - 0.37, W - 0.015)]; f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)] + [tuple(2 * i for i in range(n, -1, -1))]
@@ -133,6 +137,8 @@ def build(spec):
     if c.get("rails"): [b.append(tube(smooth_path([(sg * c["rails"][0], c["rails"][1], skin.tz(c["rails"][0], c["rails"][1])), (sg * c["rails"][0], c["rails"][1] + 0.12, skin.tz(c["rails"][0], c["rails"][1] + 0.12) + 0.06), (sg * c["rails"][0], c["rails"][2] - 0.12, skin.tz(c["rails"][0], c["rails"][2] - 0.12) + 0.06), (sg * c["rails"][0], c["rails"][2], skin.tz(c["rails"][0], c["rails"][2]))], 7), 0.015, "aluminium", 8)) for sg in (1, -1)]
     if c.get("spare"):
         y, z = c["rear"] + 0.13, c["spare"]; q = S.car_wheel(R * 0.95, 0.23, R * 0.58, 1, 6, "alloy"); [place(p, rot=(0, 0, 90)) for p in q]; [place(p, (0.10, y, z)) for p in q]; b += q
+    if c.get("spoiler"):
+        y, z, w_ = c["spoiler"]; b.append(tube(smooth_path([(-w_, y, (skin.tz(w_, y) or z) + 0.02), (-w_ * 0.6, y + 0.05, z + 0.06), (0, y + 0.06, z + 0.065), (w_ * 0.6, y + 0.05, z + 0.06), (w_, y, (skin.tz(w_, y) or z) + 0.02)], 8), 0.075, "gloss_black", 12, flat=0.16, up=(0, 0, 1))); [b.append(box((sg * w_ * 0.5 - 0.012, y - 0.02, z - 0.05), (sg * w_ * 0.5 + 0.012, y + 0.07, z + 0.06), "gloss_black", 0.004)) for sg in (1, -1)]
     if c.get("snorkel"): b.append(tube(smooth_path([(-W - 0.03, -1.05, belt - 0.12), (-W - 0.035, -0.98, belt + 0.06), (-0.90, -0.80, belt + 0.35), (-0.84, -0.62, roof - 0.12), (-0.82, -0.58, roof + 0.04)], 7), 0.034, "black", 12)); b.append(soft((-0.87, -0.68, roof + 0.0), (-0.76, -0.52, roof + 0.13), "black", 0.03))
     if c.get("bar"):
         y = c["front"] - 0.13; b.append(tube(smooth_path([(-0.52, y + 0.10, 0.42), (-0.50, y, 0.56), (-0.42, y - 0.01, 0.90), (0.42, y - 0.01, 0.90), (0.50, y, 0.56), (0.52, y + 0.10, 0.42)], 8), 0.030, "black", 12)); b.append(tube([(-0.50, y - 0.005, 0.64), (0.50, y - 0.005, 0.64)], 0.022, "black", 10)); [b.append(place(lathe([(0.0, 0.0), (0.05, 0.06), (0.08, 0.085), (0.085, 0.085), (0.088, 0.075), (0.088, 0.0)], "black", 24, "y"), (x, y + 0.02, 0.985), (0, 0, 180))) for x in (-0.25, 0.25)]; [b.append(cyl((x, y - 0.074, 0.985), (x, y - 0.068, 0.985), 0.072, "reflector", 24)) for x in (-0.25, 0.25)]
@@ -158,7 +164,8 @@ def IN(c, b, screen, skin, H):
     b.append(tube([(x, dy - 0.030 + k_(x), dz - 0.125) for x in np.linspace(-x1 + 0.01, dx - 0.25, 20)], 0.024, T, 8, flat=0.2, up=(0, 1, 0))); b.append(soft((-x1 + 0.03, dy - 0.16, dz - 0.33), (-0.20, dy - 0.055, dz - 0.17), D2, 0.03)); b.append(tube([(x, dy - 0.022 + k_(x), dz - 0.095) for x in np.linspace(-x1 + 0.01, dx - 0.25, 20)], 0.003, "chrome", 5))
     # the middle: screen, vents, climate, console
     b.append(soft((-0.155, dy - 0.10, dz - 0.36), (0.145, dy - 0.012, dz - 0.05), D2, 0.03)); b.append(box((-0.135, dy - 0.035, dz - 0.030), (0.125, dy - 0.012, dz + 0.120), "gloss_black", 0.008, rot=(-6, 0, 0))); b.append(box((-0.122, dy - 0.0125, dz - 0.015), (0.112, dy - 0.0095, dz + 0.105), "screen", 0, rot=(-6, 0, 0)))
-    for q in ([(-0.10, 0.06, "green"), (-0.03, 0.05, "lamp_white"), (0.04, 0.05, "accent")]): b.append(box((q[0], dy - 0.0098, dz + 0.02), (q[0] + 0.05, dy - 0.0086, dz + 0.02 + q[1]), q[2], 0, rot=(-6, 0, 0)))
+    onscreen = lambda x0, z0, x1, z1, mm, up=0.0: place(box((x0, 0, z0), (x1, 0.0010 + up, z1), mm, 0), (-0.005, dy - 0.0095, dz + 0.045), (-6, 0, 0))      # a street map with the way ahead, the time bar under it
+    b += [onscreen(-0.112, -0.056, 0.112, 0.056, "map_ground")] + [onscreen(*q, "map_street", 0.0003) for q in ((-0.112, 0.020, 0.112, 0.027), (-0.112, -0.022, 0.112, -0.016), (-0.070, -0.036, -0.064, 0.056), (0.012, -0.036, 0.020, 0.056), (0.074, -0.036, 0.080, 0.056))] + [onscreen(*q, "map_way", 0.0006) for q in ((0.0125, -0.036, 0.0195, 0.0235), (0.0125, 0.0205, 0.0770, 0.0265), (0.0745, 0.0205, 0.0795, 0.056))] + [onscreen(-0.112, -0.056, 0.112, -0.037, "gloss_black", 0.0008), onscreen(-0.104, -0.050, -0.070, -0.043, "lamp_white", 0.0011), onscreen(0.060, -0.050, 0.104, -0.043, "plastic_grey", 0.0011), onscreen(0.011, -0.012, 0.021, -0.002, "lamp_white", 0.0011)]
     for vx in (-0.075, 0.065): b.append(box((vx - 0.055, dy - 0.03, dz - 0.105), (vx + 0.055, dy - 0.008, dz - 0.055), "seal", 0.004)); [b.append(box((vx - 0.050, dy - 0.016, dz - 0.098 + i * 0.012), (vx + 0.050, dy - 0.004, dz - 0.095 + i * 0.012), "plastic_grey", 0.001, rot=(16, 0, 0))) for i in range(4)]; b.append(tube(round_poly3(vx, dy - 0.006, dz - 0.080, 0.057, 0.027), 0.003, "chrome", 6, True, up=(0, 1, 0)))
     for i in range(3): x = -0.085 + i * 0.08; b.append(cyl((x, dy - 0.03, dz - 0.165), (x, dy + 0.012, dz - 0.165), 0.024, "black", 22, 0.004)); b.append(cyl((x, dy + 0.004, dz - 0.165), (x, dy + 0.015, dz - 0.165), 0.0195, "chrome", 22, 0.003))
     for i in range(6): b.append(box((-0.125 + i * 0.041, dy - 0.03, dz - 0.225), (-0.090 + i * 0.041, dy - 0.006, dz - 0.205), "black", 0.003))
@@ -175,8 +182,13 @@ def IN(c, b, screen, skin, H):
     ry, rz = s["rear"]; hw = x1 - 0.06; b.append(soft((-hw, ry - 0.50, rz - 0.15), (hw, ry + 0.02, rz), ST, 0.05, (3, 0, 0))); q = [soft((-hw, -0.07, 0), (hw, 0.07, s.get("rback", 0.56)), ST, 0.05)] + [soft((x - 0.21, -0.088, 0.05), (x + 0.21, 0.0, 0.48), SM, 0.03) for x in (-hw * 0.53, hw * 0.53)] + [soft((x - 0.11, -0.05, s.get("rback", 0.56) + 0.0), (x + 0.11, 0.05, s.get("rback", 0.56) + 0.13), ST, 0.04) for x in (-hw * 0.53, hw * 0.53)]
     for p in q: place(p, rot=(-s.get("rrecline", 20), 0, 0)); place(p, (0, ry, rz - 0.03)); b.append(p)
     [b.append(soft((x - 0.22, ry - 0.47, rz - 0.02), (x + 0.22, ry - 0.06, rz + 0.012), SM, 0.03, (3, 0, 0))) for x in (-hw * 0.53, hw * 0.53)]
-    if c["style"] != "suv": b.append(box((-x1, ry + 0.10, belt - 0.05), (x1, y1 + 0.02, belt - 0.02), "lining_dark", 0.005))
-    my, mz = c["glass_mirror"]; b.append(soft((-0.115, my - 0.03, mz - 0.032), (0.115, my + 0.004, mz + 0.032), "black", 0.014)); b.append(box((-0.104, my + 0.003, mz - 0.024), (0.104, my + 0.008, mz + 0.024), "mirror", 0.002)); b.append(tube([(0, my - 0.01, mz + 0.02), (0, my - 0.05, mz + 0.075)], 0.008, "black", 6)); [b.append(S.uv_ball((0.0, my - 0.005, mz - 0.045 - 0.012 * i), 0.0055, "wood" if i % 3 else "gold")) for i in range(9)]
+    if s.get("third"):
+        ty, tz = s["third"]; b += [soft((-hw, ty - 0.46, tz - 0.14), (hw, ty + 0.02, tz), ST, 0.05, (3, 0, 0)), place(soft((-hw, -0.06, 0), (hw, 0.06, 0.50), ST, 0.05), (0, ty, tz - 0.03), (-14, 0, 0))]
+    if c["style"] in ("saloon", "coupe"): b.append(box((-x1, ry + 0.10, belt - 0.05), (x1, y1 + 0.02, belt - 0.02), "lining_dark", 0.005))
+    my, mz = c["glass_mirror"]; b.append(soft((-0.115, my - 0.03, mz - 0.032), (0.115, my + 0.004, mz + 0.032), "black", 0.014)); b.append(box((-0.104, my + 0.003, mz - 0.024), (0.104, my + 0.008, mz + 0.024), "mirror", 0.002)); b.append(tube([(0, my - 0.01, mz + 0.02), (0, my - 0.05, mz + 0.075)], 0.008, "black", 6)); charm = c.get("charm", "beads")
+    if charm == "beads": [b.append(S.uv_ball((0.0, my - 0.005, mz - 0.045 - 0.012 * i), 0.0055, "wood" if i % 3 else "gold")) for i in range(9)]
+    elif charm == "tree": b.append(tube([(0, my - 0.005, mz - 0.03), (0, my - 0.005, mz - 0.075)], 0.0012, "white", 5)); b.append(prism([(x_, mz - z_) for x_, z_ in ((0, 0.072), (0.013, 0.092), (0.007, 0.092), (0.020, 0.112), (0.010, 0.112), (0.026, 0.134), (0.005, 0.134), (0.005, 0.146), (-0.005, 0.146), (-0.005, 0.134), (-0.026, 0.134), (-0.010, 0.112), (-0.020, 0.112), (-0.007, 0.092), (-0.013, 0.092))], "y", my - 0.006, my - 0.004, c.get("charm_col", "green")))
+    elif charm == "flag": b.append(tube([(0, my - 0.005, mz - 0.03), (0, my - 0.005, mz - 0.06)], 0.0012, "white", 5)); [b.append(box((x_, my - 0.006, mz - 0.095), (x_ + 0.018, my - 0.004, mz - 0.06), mm, 0)) for x_, mm in ((-0.027, "green"), (-0.009, "white"), (0.009, "green"))]
     for x, w in ((dx + 0.04, 0.034), (dx - 0.12, 0.026)): b.append(box((x - w, y0 + 0.16, fl + 0.10), (x + w, y0 + 0.175, fl + 0.18), "steel", 0.003, rot=(-35, 0, 0)))
 
 
