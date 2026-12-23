@@ -22,7 +22,6 @@ jobs:
   turn:
     name: Queue behind every other build
     # A run that joins the queue of the unity-license group cancels the one already waiting there. So this waits outside the queue until it is empty (as online.yml does; its own waiting job counts as ahead of this one).
-    needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 355
     permissions: { actions: read }
@@ -43,7 +42,7 @@ jobs:
 
   build:
     name: WebGL build
-    needs: turn
+    needs: [tests, turn]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
