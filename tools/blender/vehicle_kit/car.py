@@ -78,7 +78,7 @@ def build(spec):
         for m in (lambda q: q, mirror): h_ = S.obj("housing", v, f + [q[::-1] for q in f], "black", 60); b.append(m(h_))
     # ---- a darker lower edge front and rear, and the groove where the bumper starts
     if c.get("valance"):
-        z0, z1, x_ = c["valance"]; b.append(skin.lay(grid_panel(-x_, x_, z0, z1, 0.010, "black", nx=22, nz=3), "back", 0.0, near=True)); [b.append(skin.lay(grid_panel(sg * 0.60 - 0.09, sg * 0.60 + 0.09, z1 + 0.05, z1 + 0.085, 0.008, "lamp_red", nx=6, nz=1), "back", 0.0, near=True)) for sg in (1, -1)]
+        z0, z1, x_ = c["valance"]; w_ = W * 0.875; b.append(skin.lay(grid_panel(-w_, w_, z1 + 0.012, z1 + 0.235, 0.026, "paint", nx=40, nz=6), "back", 0.0, near=True)); b.append(skin.lay(grid_panel(-w_, w_, z1 + 0.236, z1 + 0.246, 0.010, "seal", nx=40, nz=1), "back", 0.0, near=True)); b.append(skin.lay(grid_panel(-x_, x_, z0, z1, 0.010, "black", nx=22, nz=3), "back", 0.0, near=True)); [b.append(skin.lay(grid_panel(sg * 0.60 - 0.09, sg * 0.60 + 0.09, z1 + 0.05, z1 + 0.085, 0.034, "lamp_red", nx=6, nz=1), "back", 0.0, near=True)) for sg in (1, -1)]
     # ---- floor pan
     b.append(box((-W + 0.06, c["front"] + 0.35, c["sill"] + 0.01), (W - 0.06, axf - R - 0.08, c["sill"] + 0.06), "frame", 0)); b.append(box((-W + 0.38, axf - R - 0.1, c["sill"]), (W - 0.38, axr + R + 0.1, floor), "frame", 0.01)); [b.append(cyl((-0.7, y, R * 0.9), (0.7, y, R * 0.9), 0.045, "frame", 12)) for y in (axf, axr)]; b.append(cyl((0.45, c["rear"] - 0.4, c["sill"] + 0.03), (0.45, c["rear"] + 0.02, c["sill"] + 0.03), 0.030, "chrome", 16))
     # ---- window rubbers, trim
@@ -92,7 +92,7 @@ def build(spec):
     b.append(lathe([(0, 0.0), (0.005, 0.030), (0.0, 0.048), (-0.012, 0.050)], "chrome", 28, "y", closed=False)); place(b[-1], (0, skin.fy(0, (gz0 + gz1) / 2) - 0.022, (gz0 + gz1) / 2), (0, 0, 180)); b.append(text(c.get("letter", "A"), "gloss_black", 0.055, (0, skin.fy(0, (gz0 + gz1) / 2) - 0.0285, (gz0 + gz1) / 2), (90, 0, 0), 0.003, xb))
     for sg in (1, -1):
         L = [(sg * x, z) for x, z in f["lamp"]]; lp = round_poly(L, f.get("lamp_r", 0.04), 5); xs, zs = [p[0] for p in L], [p[1] for p in L]; cx, cz = sum(xs) / len(xs), sum(zs) / len(zs)
-        pod = prism(dense(lp), "y", -0.002, 0.03, "gloss_black"); b.append(skin.lay(S.apply(pod, "TRIANGULATE"), "front", 0.0)); fr = ring(dense(lp), 0.010, "y", -0.008, 0.02, f.get("lamp_frame", "chrome")); b.append(skin.lay(fr, "front", 0.0))
+        pod = grid_panel(min(xs) - 0.01, max(xs) + 0.01, min(zs) - 0.01, max(zs) + 0.01, 0.02, f.get("pod", "gloss_black"), nx=26, nz=14); cut(pod, prism(lp, "y", -1, 1, "gloss_black"), "INTERSECT"); b.append(skin.lay(pod, "front", 0.004)); fr = ring(dense(lp), 0.010, "y", -0.008, 0.02, f.get("lamp_frame", "chrome")); b.append(skin.lay(fr, "front", 0.0))
         for dx, r in f["bulbs"]:
             x = sg * dx; q = skin.fy(x, cz); b.append(place(lathe([(-0.004, r * 0.55), (-0.010, r * 0.80), (-0.013, r), (-0.018, r), (-0.018, r + 0.007), (0.0, r + 0.008)], "reflector", 28, "y"), (x, q, cz))); head.append(cyl((x, q - 0.013, cz), (x, q, cz), r * 0.62, "lamp_white", 20, 0.004))
         if f.get("strip"): head.append(skin.lay(grid_panel(sg * f["strip"][0] if sg > 0 else -f["strip"][1], sg * f["strip"][1] if sg > 0 else -f["strip"][0], f["strip"][2], f["strip"][2] + 0.014, -0.006, "lamp_white", nx=10, nz=1), "front", 0.003))
@@ -115,7 +115,7 @@ def build(spec):
     for sg in (1, -1):
         m = (lambda q: q) if sg > 0 else mirror
         for y, z in c["handles"]: b.append(skin.lay(soft((-0.006, y - 0.085, z - 0.014), (0.022, y + 0.085, z + 0.014), c.get("handle", "paint"), 0.008), "side", 0.0, sg)); b.append(skin.lay(grid_panel(y - 0.06, y + 0.06, z - 0.022, z + 0.022, 0.002, "seal", nx=4, nz=2, axis="x"), "side", 0.0, sg))
-        my, mz = c["mirror"]; mx = skin.sx(my, mz) or W - 0.1; b.append(m(soft((mx + 0.045, my - 0.075, mz - 0.02), (mx + 0.235, my + 0.035, mz + 0.125), c.get("mirror_col", "paint"), 0.045, levels=2))); b.append(m(box((mx + 0.065, my + 0.036, mz - 0.002), (mx + 0.215, my + 0.042, mz + 0.108), "mirror", 0.003))); b.append(m(tube([(mx - 0.03, my, mz + 0.01), (mx + 0.09, my - 0.01, mz + 0.03)], 0.022, "black", 10)))
+        my, mz = c["mirror"]; mx = skin.sx(my, mz) or W - 0.1; b.append(m(soft((mx + 0.045, my - 0.085, mz - 0.02), (mx + 0.235, my + 0.035, mz + 0.125), c.get("mirror_col", "paint"), 0.05, levels=2, shape=None if c.get("style") == "suv" else (lambda p: (p[0] * (1 - 0.20 * max(0, -p[1])), p[1], p[2] * (0.90 - 0.16 * p[0] - 0.30 * max(0, -p[1]))))))); b.append(m(box((mx + 0.09, my - 0.088, mz + 0.030), (mx + 0.20, my - 0.074, mz + 0.040), "lamp_amber", 0.003))); b.append(m(box((mx + 0.065, my + 0.036, mz - 0.002), (mx + 0.215, my + 0.042, mz + 0.108), "mirror", 0.003))); b.append(m(tube([(mx - 0.03, my, mz + 0.01), (mx + 0.09, my - 0.01, mz + 0.03)], 0.022, "black", 10)))
         for y in (axf, axr):
             r = R + c.get("arch", 0.055)
             if c.get("flares"):
