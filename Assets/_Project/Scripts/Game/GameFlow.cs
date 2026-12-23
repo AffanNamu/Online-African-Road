@@ -29,7 +29,7 @@ namespace ARO.Game
             // The server writes the payout / level-up / achievement notifications itself; we only refresh what we show.
             _drive.JobCompleted += async r => { if (r != null) Toast($"Job complete: +{r.reward:N0} coins, +{r.xp:N0} XP", 5f); await _svc.RefreshPlayer(); _ = _svc.Notifications.RefreshUnread(); };
             _bus.RunCompleted += async result => { await _svc.RefreshPlayer(); _ = _svc.Notifications.RefreshUnread(); };
-            _svc.Session.StateChanged += (st, msg) => { if (!string.IsNullOrEmpty(msg)) Toast(msg, 6f); };
+            _svc.Session.StateChanged += (st, msg) => { if (!string.IsNullOrEmpty(msg) && !_svc.Session.IsStreet) Toast(msg, 6f); };      // a street comes and goes by itself: only a convoy's trouble is the player's business
             _svc.Api.SessionExpired += () => _sessionLost = true;
             _ = StartUp();
         }
@@ -107,7 +107,7 @@ namespace ARO.Game
         }
 
         /// <summary>What the player is doing right now, as the presence service reports it to the server.</summary>
-        string Activity() => _bus.Active && _drive.Active ? "bus" : _drive.Active ? "driving" : _svc.Session.State == ARO.NetCore.SessionState.InSession ? "convoy" : "menu";
+        string Activity() => _bus.Active && _drive.Active ? "bus" : _drive.Active ? "driving" : _svc.Session.State == ARO.NetCore.SessionState.InSession && !_svc.Session.IsStreet ? "convoy" : "menu";
         string CurrentRouteCode() => _drive.Active && _drive.Route != null && _drive.Route.Spec != null && _drive.Route.Spec.meta != null ? _drive.Route.Spec.meta.worldMapRouteId : null;
 
         /// <summary>The server rejected our session and it could not be refreshed: back to sign-in, with the reason.</summary>
@@ -244,7 +244,7 @@ namespace ARO.Game
             Convoy = () => { if (_dash != null) _dash.OpenMultiplayer(); }, ConvoyDrive = c => _ = ConvoyDriveFlow(c), Bus = () => { if (_dash != null) _dash.OpenBusRoutes(); }, StartBus = StartBusRoute, Profile = () => { if (_dash != null) _dash.OpenProfile(); },
             FreeDrive = () => { if (_drive.Vehicle != null) Resume(); else { HideMenus(); StartDrive(null); } },
             Resume = Resume,
-            SignOut = () => { _ = _svc.Presence.EndSession(); _svc.Api.SignOut(); _svc.ClearPlayerCaches(); if (_dash != null) Destroy(_dash.gameObject); ShowLogin(null); },
+            SignOut = () => { _ = StreetOnline.StandDown(); _ = _svc.Presence.EndSession(); _svc.Api.SignOut(); _svc.ClearPlayerCaches(); if (_dash != null) Destroy(_dash.gameObject); ShowLogin(null); },
             AcceptJob = job => _ = AcceptJob(job),
             QuickJob = () => _ = QuickJob(),
             WorldMap = OpenWorldMap,
@@ -310,6 +310,7 @@ namespace ARO.Game
             _busy = true; if (_dash != null && c.is_leader && !c.Driving) _dash.SetStarting(true);
             try
             {
+                await StreetOnline.StandDown();                          // the convoy has a live session of its own
                 if (c.is_leader && !c.Driving)
                 {
                     Toast("Starting the convoy...");
@@ -341,7 +342,7 @@ namespace ARO.Game
         /// Drive the chosen region. The one already loaded: free drive as before. Another one: the choice is stored and the world is reloaded (every world system is built for one route); the saved
         /// session signs the player straight back in and the drive starts. Not while a job, a bus route or a convoy is running.
         /// </summary>
-        void SwitchRegion(string routeId)
+        async void SwitchRegion(string routeId)
         {
             var target = DriveRegions.Get(routeId);
             if (target.RouteId == DriveRegionStore.Current.RouteId) { CloseMap(); if (_drive.Vehicle != null) Resume(); else { HideMenus(); StartDrive(null); } return; }
@@ -351,6 +352,8 @@ namespace ARO.Game
             DriveRegionStore.Choose(target.RouteId);
             Debug.Log("[Route] switching to " + target.Name + " (" + target.RouteId + "): reloading the world");
             Toast("Loading " + target.Name + "...", 30f);
+            if (_busy) return; _busy = true;
+            await StreetOnline.StandDown(stay: true);                         // say goodbye to the players of this world before it goes
             _ = _svc.Presence.EndSession();
             Time.timeScale = 1f;                                              // static too: a paused drive must not leave the reloaded world frozen
             var nm = Unity.Netcode.NetworkManager.Singleton;                  // it keeps itself across scene loads; with no live session the reloaded scene's own one takes over

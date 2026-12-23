@@ -98,6 +98,7 @@ namespace ARO.Editor
             go.AddComponent<NetworkObject>();
             var nt = go.AddComponent<OwnerNetworkTransform>(); nt.Interpolate = true;
             nt.SyncScaleX = nt.SyncScaleY = nt.SyncScaleZ = false;
+            nt.UseQuaternionSynchronization = true; nt.UseQuaternionCompression = true; nt.PositionThreshold = 0.02f; nt.RotAngleThreshold = 0.2f;      // a parked car sends nothing, a moving one about 40 bytes a time
             go.AddComponent<NetworkVehicle>();
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Root}/Prefabs/NetworkPlayer.prefab");
             Object.DestroyImmediate(go);
@@ -109,7 +110,7 @@ namespace ARO.Editor
 
             var nmGo = new GameObject("NetworkManager");
             var nm = nmGo.AddComponent<NetworkManager>(); var utp = nmGo.AddComponent<UnityTransport>();
-            nm.NetworkConfig = new NetworkConfig { NetworkTransport = utp, PlayerPrefab = prefab, EnableSceneManagement = false, ConnectionApproval = false };
+            nm.NetworkConfig = new NetworkConfig { NetworkTransport = utp, PlayerPrefab = prefab, EnableSceneManagement = false, ConnectionApproval = false, TickRate = ARO.NetCore.StreetRules.TicksPerSecond };
             nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(list);
         }
 

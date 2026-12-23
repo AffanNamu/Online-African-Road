@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using ARO.Backend;
 using ARO.NetCore;
 using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Multiplayer;
@@ -40,52 +42,79 @@ namespace ARO.Multiplayer
             _initialised = true;
         }
 
+        /// <summary>True while the session (or the attempt to get one) is a street where players simply meet, not a convoy.</summary>
+        public bool IsStreet { get; private set; }
+
         /// <summary>Create a Relay-backed session as host. Returns the join code (null on failure; see Message).</summary>
-        public async Task<string> CreateAsync(string name)
+        public async Task<string> CreateAsync(string name) =>
+            await Open(false, ConnectTimeoutSeconds, "create", async () => await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { MaxPlayers = MaxPlayers, Name = name, IsPrivate = true }.WithRelayNetwork())) ? _session.Code : null;
+
+        public Task<bool> JoinByCodeAsync(string code) => Open(false, ConnectTimeoutSeconds, "join", () => MultiplayerService.Instance.JoinSessionByCodeAsync(code));
+
+        /// <summary>
+        /// Meet whoever drives the same world: join an open street with that key, or open one and be its host. `street` comes from <see cref="StreetRules.Key"/>. No server of ours is asked and nothing is stored.
+        /// </summary>
+        public Task<bool> JoinStreetAsync(string street) => Open(true, StreetTimeoutSeconds, "street", () =>
         {
-            if (!_life.BeginConnect()) return null;
-            var gate = new Gate(); var work = CreateCore(name, gate);
-            var finished = await Task.WhenAny((Task)work, Wait.Seconds(ConnectTimeoutSeconds));
-            if (finished == (Task)work) return await work;
-            gate.Abandoned = true;                                         // the service never answered: the caller must not wait forever (the convoy goes back to the lobby)
-            Debug.LogWarning($"[Session] create timed out after {ConnectTimeoutSeconds:0} s");
-            _life.OnConnectFailed("The multiplayer service did not answer in time. Try again in a moment.");
-            return null;
-        }
+            var find = new QuickJoinOptions
+            {
+                Filters = new List<FilterOption> { new FilterOption(FilterField.StringIndex1, street, FilterOperation.Equal), new FilterOption(FilterField.AvailableSlots, "1", FilterOperation.GreaterOrEqual) },
+                Timeout = TimeSpan.FromSeconds(5), CreateSession = true
+            };
+            var make = new SessionOptions
+            {
+                MaxPlayers = StreetRules.PlayersPerStreet, Name = street, IsPrivate = false,
+                SessionProperties = new Dictionary<string, SessionProperty> { ["street"] = new SessionProperty(street, VisibilityPropertyOptions.Public, PropertyIndex.String1) }
+            }.WithRelayNetwork();
+            return MultiplayerService.Instance.MatchmakeSessionAsync(find, make);
+        });
 
         /// <summary>Set when the caller has given up: a session that is created after that is left again, never kept.</summary>
         sealed class Gate { public bool Abandoned; }
-        public const float ConnectTimeoutSeconds = 25f;
+        Gate _attempt; Task _work;
+        public const float ConnectTimeoutSeconds = 25f, StreetTimeoutSeconds = 60f;
 
-        async Task<string> CreateCore(string name, Gate gate)
-        {
-            try
-            {
-                await EnsureServices();
-                var opts = new SessionOptions { MaxPlayers = MaxPlayers, Name = name, IsPrivate = true }.WithRelayNetwork();
-                var s = await MultiplayerService.Instance.CreateSessionAsync(opts);
-                if (gate.Abandoned) { try { await s.LeaveAsync(); } catch (Exception e) { Debug.LogWarning("[Session] late session leave: " + e.Message); } return null; }
-                _session = s; Hook(_session); _life.OnConnected();
-                return _session.Code;
-            }
-            catch (Exception e) { Debug.LogWarning("[Session] create failed: " + e); if (!gate.Abandoned) _life.OnConnectFailed(Friendly(e)); return null; }
-        }
-
-        public async Task<bool> JoinByCodeAsync(string code)
+        /// <summary>Every way into a session: one attempt at a time, never waiting for ever, and a session that arrives after the caller gave up is left again.</summary>
+        async Task<bool> Open(bool street, float timeout, string what, Func<Task<ISession>> open)
         {
             if (!_life.BeginConnect()) return false;
+            IsStreet = street; var gate = _attempt = new Gate(); var work = OpenCore(what, open, gate); _work = work;
+            if (await Task.WhenAny((Task)work, Wait.Seconds(timeout)) == (Task)work) return await work;
+            if (gate.Abandoned) return false;                              // left while connecting
+            gate.Abandoned = true;                                         // the service never answered: the caller must not wait forever (the convoy goes back to the lobby)
+            Debug.LogWarning($"[Session] {what} timed out after {timeout:0} s");
+            _life.OnConnectFailed("The multiplayer service did not answer in time. Try again in a moment.");
+            return false;
+        }
+
+        async Task<bool> OpenCore(string what, Func<Task<ISession>> open, Gate gate)
+        {
             try
             {
-                await EnsureServices();
-                _session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
-                Hook(_session); _life.OnConnected(); return true;
+                Application.runInBackground = true;                        // a player who looks at another window must not stop the street for everyone
+                await EnsureServices(); PrepareTransport();
+                var s = await open();
+                if (gate.Abandoned) { try { await s.LeaveAsync(); } catch (Exception e) { Debug.LogWarning("[Session] late session leave: " + e.Message); } return false; }
+                _session = s; Hook(_session); _life.OnConnected();
+                Debug.Log($"[Session] {what} ok as {(s.IsHost ? "host" : "guest")}, {s.PlayerCount} of {s.MaxPlayers} players");
+                return true;
             }
-            catch (Exception e) { Debug.LogWarning("[Session] join failed: " + e); _life.OnConnectFailed(Friendly(e)); return false; }
+            catch (Exception e) { Debug.LogWarning($"[Session] {what} failed: " + e); if (!gate.Abandoned) _life.OnConnectFailed(Friendly(e)); return false; }
+        }
+
+        /// <summary>Browsers have no UDP: the web build talks to the relay over secure WebSockets, and the transport must be told so before the session starts it.</summary>
+        static void PrepareTransport()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            var nm = NetworkManager.Singleton; if (nm != null && nm.TryGetComponent(out UnityTransport utp)) utp.UseWebSockets = true;
+#endif
         }
 
         public async Task LeaveAsync()
         {
             _intentionalLeave = true;
+            if (_attempt != null) _attempt.Abandoned = true;               // an attempt still under way must not end in a session nobody wants
+            if (_work != null && !_work.IsCompleted) await Task.WhenAny(_work, Wait.Seconds(ConnectTimeoutSeconds));
             var s = _session; _session = null;
             try { if (s != null) await s.LeaveAsync(); } catch (Exception e) { Debug.LogWarning("[Session] leave: " + e.Message); }
             _life.OnDisconnected(DisconnectReason.Intentional);
@@ -105,6 +134,9 @@ namespace ARO.Multiplayer
             if (state == SdkState.Disconnected) HandleLoss(DisconnectReason.TransportFailure);
             else if (state == SdkState.Deleted) HandleLoss(DisconnectReason.HostLeft);
         }
+
+        /// <summary>The live connection itself, whatever the session record says: a host whose browser closed leaves the record behind for a while.</summary>
+        public bool NetworkAlive { get { var nm = NetworkManager.Singleton; return nm != null && nm.IsListening && (nm.IsServer || nm.IsConnectedClient); } }
 
         async void HandleLoss(DisconnectReason reason)
         {

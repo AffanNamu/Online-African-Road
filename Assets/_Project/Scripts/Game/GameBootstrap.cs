@@ -64,8 +64,11 @@ namespace ARO.Game
             // Networked puppets are built from the same definitions/materials as the local vehicle.
             NetVisualContext.Definitions = defs; NetVisualContext.BodyMaterial = truckBody; NetVisualContext.WheelMaterial = truckWheel;
             NetVisualContext.LocalVehicle = () => drive.Vehicle;
-            NetVisualContext.LocalName = () => svc.Profile != null ? svc.Profile.display_name : "Driver";
-            NetVisualContext.LocalVehicleDefinitionId = () => drive.Vehicle != null && drive.Vehicle.definition != null ? drive.Vehicle.definition.id : "truck_light_01";
+            NetVisualContext.LocalName = () => svc.Profile != null ? svc.Profile.display_name : SmokeMode.NetName ?? "Driver";
+            NetVisualContext.LocalLook = () => ARO.NetCore.DriverLook.For(svc.Profile != null ? svc.Profile.id : SmokeMode.NetName);
+            NetVisualContext.InConvoy = () => !svc.Session.IsStreet;
+            drive.VehicleSpawned += v => DriverDresser.Dress(v.gameObject, NetVisualContext.LocalLook());      // the player's own arms wear what the others see
+            new GameObject("StreetOnline").AddComponent<StreetOnline>().Init(svc, drive);      // real players on the same road (docs/MULTIPLAYER.md)
             if (haveModel) new GameObject("AdService").AddComponent<AdService>().Init(svc, route, streamer, SmokeMode.AdTest);      // advertising is optional: off without a backend, silent when the service is down
             var hud = new GameObject("Hud").AddComponent<Hud>(); hud.Init(drive, svc);
             var bus = new GameObject("BusSession").AddComponent<BusSession>(); bus.Init(svc, drive); hud.Bus = bus;
