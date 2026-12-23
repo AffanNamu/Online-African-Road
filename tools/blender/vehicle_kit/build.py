@@ -5,7 +5,7 @@ import argparse, importlib, io, json, math, os, sys, time
 from pathlib import Path
 import bpy, numpy as np
 from mathutils import Vector
-from . import core as K, intake, pack, driver as D
+from . import core as K, intake, pack, skin, driver as D
 
 CACHE = Path(os.environ.get("ARO_VEHICLE_CACHE", Path.home() / ".aro" / "vehicle_cache"))
 
@@ -77,12 +77,14 @@ def traffic_file(path, veh, first=1):
     at = lambda n, l: by[n][max(k for k in by[n] if k <= l)] if n in by else None
     moved = lambda m: dict(m["data"], pos=m["data"]["pos"] + np.array(m.get("pivot", (0, 0, 0)), np.float32)); out = []
     for l in range(3):
-        src = l + first; near = [moved(at("body", src))]
+        src = l + first; near = [moved(at("body", src))]; skinned = at("body", src).get("skin", False)
+        if skinned: bare = lambda d: dict(d, uv=np.full((len(d["pos"]), 2), -1, np.float32))
+        else: bare = lambda d: d
         if "driver" in by and (l < 2 or first == 0): out.append(dict(node="driver", role="driver", lod=l, data=clustered(stacked([at(n, 0)["data"] for n in ("driver", "driver_head") if n in by]), (0.018, 0.055, 0.10)[l])))      # apart, so a parked car can stand empty; a rider out in the open is seen from afar too
         if l == 0 and "wave" in veh: out.append(dict(node="driver_hand", role="driver", lod=0, data=clustered(stacked(veh["wave"]), 0.02)))      # the same driver with a hand out of the window: shown in place of the other for a moment
-        if l < 2: near += [moved(at(n, 0)) for n in ("left", "right", "reverse") if n in by]
-        if l == 0 and "steering" in by: near += [clustered(moved(at("steering", 0)), 0.02)]
-        out.append(dict(node="body", role="body", lod=l, data=stacked(near)))
+        if l < 2: near += [bare(moved(at(n, 0))) for n in ("left", "right", "reverse") if n in by]
+        if l == 0 and "steering" in by: near += [bare(clustered(moved(at("steering", 0)), 0.02))]
+        out.append(dict(node="body", role="body", lod=l, data=stacked(near), skin=skinned))
     for l in range(2):
         if "glass" in by: m = at("glass", l + first); out.append(dict(node="glass", role="glass", lod=l, data=moved(m)))
     for n in ("head", "brake"):
@@ -90,7 +92,7 @@ def traffic_file(path, veh, first=1):
     for i in range(len(veh["wheels"])):
         for l in range(3): m = at(f"wheel_{i}", l + first); out.append(dict(m, lod=l))
     out = [m for m in out if len(m["data"]["idx"])]; keep = ("size", "box_min", "box_max", "paint1", "paint2", "accent")
-    size = pack.write(path, dict(veh, points=[p for p in veh["points"] if p[0] in keep], meshes=out, bones=[], images=[])); tri = [0, 0, 0]
+    size = pack.write(path, dict(veh, points=[p for p in veh["points"] if p[0] in keep], meshes=out, bones=[], images=[i for i in veh.get("images", []) if i[0] == "skin"])); tri = [0, 0, 0]
     for m in out:
         for l in range(3):
             if m["lod"] == max(q["lod"] for q in out if q["node"] == m["node"] and q["lod"] <= l): tri[l] += len(m["data"]["idx"]) // 3
@@ -171,25 +173,35 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
 
 def build_traffic_only(vid, spec, parts, out, ao_samples):
     """A vehicle only the traffic uses (the keke, the okada with its rider): no cabin to look into, no instruments. `spec["grips"]` holds the ends of the handlebar (left, up, forward)."""
-    t0 = time.time(); ob = {k: K.join(v, f"{k[0]}_{k[1]}") for k, v in parts.items() if v}; hidden = [o for (r, _), o in ob.items() if r in ("glass", "head", "brake")]; K.bake_ao([o for (r, _), o in ob.items() if r in ("body", "wheel")], hidden, ao_samples, spec.get("ao_distance", 0.4))
+    t0 = time.time(); source = parts.pop("source", None); near = []; ob = {k: K.join(v, f"{k[0]}_{k[1]}") for k, v in parts.items() if v}; hidden = [o for (r, _), o in ob.items() if r in ("glass", "head", "brake")]; K.bake_ao([o for (r, _), o in ob.items() if r in ("body", "wheel")], hidden, ao_samples, spec.get("ao_distance", 0.4))
     meshes, wheels, points = [], [], []
+    if source:
+        for (r, _), o in ob.items():
+            if r in ("body", "wheel"): skin.tidy(o); K.shade(o, 50)
     def add(node, role, o, pivot=(0, 0, 0), ratios=(1.0,)):
         for l, r in enumerate(ratios):
             c = o
-            if r < 0.999: c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); K.decimate(c, r, inward=(0.03 if r > 0.2 else 0.10) if role == "body" else 0.0)
+            if r < 0.999: c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); K.decimate(c, r, inward=(0.03 if r > 0.2 else 0.10) if role == "body" and not source else 0.0, normals=not source)
+            if source and r < 0.999 and role in ("body", "wheel"): K.shade(c, 50)
+            if source and l == 0 and role in ("body", "wheel"): near.append((node, role, c, pivot)); continue                  # waits for its picture
             meshes.append(dict(node=node, role=role, lod=l, pivot=K.to_game(pivot), data=K.buffers(c, pivot)))
     for (role, key), o in ob.items():
         if role == "body": add("body", "body", o, ratios=spec["lods"])
         elif role in ("glass", "head", "brake"): add(role, role, o)
     for i, w in enumerate(spec["wheels"]):
         o = ob[("wheel", w["node"])]; v = verts([o]); lo, hi = v.min(0), v.max(0); hub = (lo + hi) / 2; wheels.append(dict(left=hub[0] > 0, steer=w["steer"], drive=w["drive"], hub=K.to_game(hub), radius=float(hi[2] - lo[2]) / 2, width=float(hi[0] - lo[0]))); add(f"wheel_{i}", "wheel", o, tuple(hub), spec.get("wheel_lods", (1.0, 0.35, 0.12)))
-    for dr in spec["riders"]:
+    images = []
+    if near:
+        images.append(("skin", skin.bake([c for _, _, c, _ in near], source, spec["skin"].get("side", 1024))))
+        for node, role, c, pivot in near: meshes.append(dict(node=node, role=role, lod=0, pivot=K.to_game(pivot), data=K.buffers(c, pivot, keep_uv=True), skin=True))
+    wave, info = None, {}
+    for dr in spec.get("riders", []):
         W = dict(a=(0, 0.5, -1), up=(0, 1, 0), c=np.zeros(3), grips={k: (np.array([s * g[0], g[1], g[2]]), g[3], np.array(dr.get("fingers", [0, -0.45, 0.9])), np.array(dr.get("palm", [0, -0.9, -0.45]))) for s, k in ((1, "l"), (-1, "r")) for g in [dr["grips"]]})
         bm, hm, _, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), **dr.get("pose", {})); meshes += [dict(node="driver", role="driver", lod=0, data=bm), dict(node="driver_head", role="driver_head", lod=0, data=hm)]
         wave = waving(dr, W)
     body = verts([ob[("body", "body")]]); lo, hi = body.min(0), body.max(0); P = lambda n, p: points.append((n, tuple(float(x) for x in p), (0.0, 0.0)))
     P("size", (hi[0] - lo[0], spec.get("height", hi[2]), hi[1] - lo[1])); P("box_min", (-hi[0], 0.12, -hi[1])); P("box_max", (-lo[0], spec.get("height", hi[2]), -lo[1])); [P(n, spec[n]) for n in ("paint1", "paint2", "accent")]
-    out = Path(out); out.mkdir(parents=True, exist_ok=True); size = traffic_file(out / f"{vid}_traffic.bytes", dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, wave=wave), first=0)
+    out = Path(out); out.mkdir(parents=True, exist_ok=True); size = traffic_file(out / f"{vid}_traffic.bytes", dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, images=images, **(dict(wave=wave) if wave else {})), first=0)
     rep = dict(id=vid, traffic_bytes=size, size=[round(float(x), 2) for x in points[0][1]], riders=[{k: round(v["reach"], 3) for k, v in info.items() if k in ("l", "r")}], seconds=round(time.time() - t0, 1)); print("[vehicle]", json.dumps(rep)); return None, rep
 
 

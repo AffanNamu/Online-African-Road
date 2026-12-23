@@ -17,10 +17,10 @@ namespace ARO.Vehicles
     {
         [StructLayout(LayoutKind.Sequential)] struct Vertex { public Vector3 pos; public sbyte nx, ny, nz, nw; public Color32 col, par; }
 
-        sealed class Built { public VehicleAsset Asset; public readonly Dictionary<VehicleAsset.MeshData, Mesh> Meshes = new Dictionary<VehicleAsset.MeshData, Mesh>(); public Texture2D Dash; }
+        sealed class Built { public VehicleAsset Asset; public readonly Dictionary<VehicleAsset.MeshData, Mesh> Meshes = new Dictionary<VehicleAsset.MeshData, Mesh>(); public Texture2D Dash, Skin; }
         static readonly Dictionary<string, Built> _built = new Dictionary<string, Built>();
         static Material _body, _glass, _dash; static bool _looked;
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), Paint2 = Shader.PropertyToID("_Paint2"), Accent = Shader.PropertyToID("_Accent"), Lamp = Shader.PropertyToID("_Lamp"), BaseMap = Shader.PropertyToID("_BaseMap");
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), Paint2 = Shader.PropertyToID("_Paint2"), Accent = Shader.PropertyToID("_Accent"), Lamp = Shader.PropertyToID("_Lamp"), SkinMap = Shader.PropertyToID("_Skin"), SkinOn = Shader.PropertyToID("_SkinOn"), BaseMap = Shader.PropertyToID("_BaseMap");
 
         /// <summary>The screen height share at which each level of detail gives way to the next (the last value: where the vehicle is no longer drawn).</summary>
         static readonly float[] LodHeights = { 0.26f, 0.10f, 0.035f, 0.004f };
@@ -35,6 +35,7 @@ namespace ARO.Vehicles
                 {
                     b = new Built { Asset = VehicleAsset.Parse(file.bytes) };
                     if (b.Asset.Images.TryGetValue("dash", out var png)) { b.Dash = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = id + "_dash", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Dash.LoadImage(png, true)) b.Dash = null; }
+                    b.Skin = SkinOf(b.Asset);
                     Debug.Log($"[Vehicles] {id} read from its vehicle file: {b.Asset.Meshes.Count} meshes, triangles {b.Asset.TrianglesAt(0)}/{b.Asset.TrianglesAt(1)}/{b.Asset.TrianglesAt(2)}/{b.Asset.TrianglesAt(3)}, {file.bytes.Length / 1024} KB");
                 }
                 catch (FormatException e) { Debug.LogError($"[Vehicles] {id}: {e.Message}"); b = null; }
@@ -64,7 +65,7 @@ namespace ARO.Vehicles
             if (b.Meshes.TryGetValue(d, out var m)) return m;
             m = new Mesh { name = $"{b.Asset.Id}_{d.Node}_{d.Lod}" }; int n = d.VertexCount; m.indexFormat = n > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;      // a finely modelled body has more points than 16 bits can number
             var tris = new int[d.Tris.Length]; for (int i = 0; i < tris.Length; i += 3) { tris[i] = d.Tris[i]; tris[i + 1] = d.Tris[i + 2]; tris[i + 2] = d.Tris[i + 1]; }       // the file winds its faces the modelling way, the engine the other way
-            if (d.Bone == null && d.Uv == null)
+            if (d.Bone == null && (d.Uv == null || d.Role != VehicleMeshRole.Screen))
             {
                 var v = new NativeArray<Vertex>(n, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
                 for (int i = 0; i < n; i++) v[i] = new Vertex { pos = new Vector3(d.Pos[i * 3], d.Pos[i * 3 + 1], d.Pos[i * 3 + 2]), nx = d.Nrm[i * 3], ny = d.Nrm[i * 3 + 1], nz = d.Nrm[i * 3 + 2], col = C(d.Col, i), par = C(d.Par, i) };
@@ -86,9 +87,26 @@ namespace ARO.Vehicles
                     m.bindposes = bind;
                 }
             }
+            if (d.Role != VehicleMeshRole.Screen) SkinPlaces(m, n, new[] { new List<VehicleAsset.MeshData> { d } });
             m.SetIndices(tris, MeshTopology.Triangles, 0, true); m.RecalculateBounds();
             if (d.Bone == null) m.UploadMeshData(true);
             b.Meshes[d] = m; return m;
+        }
+
+        /// <summary>The picture of a model that brought its looks as pictures (ARO 3D Studio, scanners), or null: most vehicles keep their colours in their corners.</summary>
+        internal static Texture2D SkinOf(VehicleAsset a)
+        {
+            if (!a.Images.TryGetValue("skin", out var file)) return null;
+            var t = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = a.Id + "_skin", wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 }; return t.LoadImage(file, true) ? t : null;
+        }
+        internal static void Dress(Material m, Texture2D skin) { if (skin == null) return; m.SetTexture(SkinMap, skin); m.SetFloat(SkinOn, 1f); }
+
+        /// <summary>Where each corner lies on that picture (the second set of places; -1 where the corner keeps its own colour). Does nothing when no part has any.</summary>
+        internal static void SkinPlaces(Mesh m, int vertices, List<VehicleAsset.MeshData>[] lists)
+        {
+            bool any = false; foreach (var l in lists) foreach (var d in l) any |= d.Uv != null; if (!any) return;
+            var uv = new Vector2[vertices]; int at = 0; foreach (var l in lists) foreach (var d in l) for (int i = 0; i < d.VertexCount; i++, at++) uv[at] = d.Uv != null ? new Vector2(d.Uv[i * 2], d.Uv[i * 2 + 1]) : new Vector2(-1f, -1f);
+            m.SetUVs(1, uv);
         }
         static Color32 C(byte[] a, int i) => new Color32(a[i * 4], a[i * 4 + 1], a[i * 4 + 2], a[i * 4 + 3]);
 
@@ -104,7 +122,7 @@ namespace ARO.Vehicles
             var a = b.Asset; if (a.Wheels.Count < 4 || a.Wheels.Count % 2 != 0) { Debug.LogError($"[Vehicles] {def.id}: {a.Wheels.Count} wheels cannot be driven"); return null; }
             var spec = VehicleCatalog.Find(def.id) ?? new VehicleSpec { MassKg = def.stats.massKg };
             var go = new GameObject(def.displayName); go.transform.SetPositionAndRotation(pos, rot); var root = go.transform; var rig = go.AddComponent<VehicleRig>();
-            var paint = new Material(_body) { name = a.Id + "_paint" }; paint.SetColor(BaseColor, Paint(a, "paint1", Color.white)); paint.SetColor(Paint2, Paint(a, "paint2", Color.black)); paint.SetColor(Accent, Paint(a, "accent", Color.grey));
+            var paint = new Material(_body) { name = a.Id + "_paint" }; paint.SetColor(BaseColor, Paint(a, "paint1", Color.white)); paint.SetColor(Paint2, Paint(a, "paint2", Color.black)); paint.SetColor(Accent, Paint(a, "accent", Color.grey)); Dress(paint, b.Skin);
             var lamp = new Material(paint) { name = a.Id + "_lamp" }; lamp.SetFloat(Lamp, 1f);
             var anim = go.AddComponent<VehicleAnimator>();
 

@@ -18,6 +18,17 @@ The game asks in that order (prefab, vehicle file, placeholder boxes), so old an
 
 The model needs separate wheels and a separate steering wheel, metres, and preferably a modelled cabin. The kit does the rest: levels of detail, soft shadows baked into the corners, the driver with hands closed round this wheel's own rim, camera places, the instrument face.
 
+### A model from ARO 3D Studio (one skin, colours in pictures)
+A generated or scanned model usually has no parts and brings its colours as pictures. Three more lines in the spec make it a vehicle of the traffic:
+
+- `"wheels": [{"node": "fl", "cut": {"at": [x, y, z], "radius": r, "width": w}, ...}]` cuts a wheel out of the skin at that place (metres, front at -y), so it can roll and steer.
+- `"skin": {"side": 1024}` gives the near level one small picture of its own, painted again from the original's pictures. The levels further away keep their colours in their corners and need no picture.
+- `"remove": [".*_LOD[123]"]` leaves the Studio's own lighter copies out: the kit makes its own.
+
+Cracks and crumbs are closed and swept, and what no light reaches (the inner side of a double skin) goes. The first test was the Studio's keke: 115,000 faces came down to 13,000, about 1.8 MB with its picture. `"surfaces": {".*": {"smooth": 0.42, "metal": 0}}` calms the shine, which generated pictures often overdo.
+
+Such a model needs an address the build can fetch it from (`source.url` with its SHA-256); models never go into this repository. Until the Studio's models have one, `ARO_VEHICLE_SPECS=<folder>` with `"source": {"file": "..."}` builds one on your own machine.
+
 ## What is in the file
 The format is written down at the top of `vehicle_kit/pack.py` and read by `ARO.NetCore.VehicleAsset`, which refuses a bad file with the reason. The look of a surface travels in its vertices (colour, shadow, metal, smoothness, which paint, what kind of material), so bodywork, wheels, cabin and driver share one material (`ARO/Vehicle`): a car is about fifteen draw calls and no texture atlas. Glass and the instrument face have their own small shaders. The paints are material colours (`_BaseColor`, `_Paint2`, `_Accent`), so the Garage recolours it.
 

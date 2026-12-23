@@ -19,7 +19,7 @@ namespace ARO.Vehicles
 
         public sealed class Model
         {
-            public string Id; public Vector3 Size, Centre; internal Mesh HandBody; public Color Paint1, Paint2, Accent;
+            public string Id; public Vector3 Size, Centre; internal Mesh HandBody; internal Texture2D Skin; public Color Paint1, Paint2, Accent;
             public readonly Mesh[] Levels = new Mesh[3]; public readonly int[][] Parts = new int[3][];        // which materials the parts of a level use, in order: 0 bodywork, 1 head, 2 tail, 3 glass, 4 the driver (always last)
             public Mesh NearBody; public int[] NearParts;                                                        // the nearest level without wheels
             public Mesh MidBody; public int[] MidParts;                                                          // the second one without wheels: the nearest level of the lighter quality settings
@@ -73,7 +73,7 @@ namespace ARO.Vehicles
         {
             Color P(string n) { var p = a.Find(n); return p == null ? Color.grey : new Color(p.X, p.Y, p.Z, 1f); }
             var lo = a.Find("box_min"); var hi = a.Find("box_max"); if (lo == null || hi == null) throw new FormatException("no size");
-            var m = new Model { Id = a.Id, Size = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z), Centre = new Vector3((lo.X + hi.X) / 2f, (lo.Y + hi.Y) / 2f, (lo.Z + hi.Z) / 2f), Paint1 = P("paint1"), Paint2 = P("paint2"), Accent = P("accent") };
+            var m = new Model { Id = a.Id, Size = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z), Centre = new Vector3((lo.X + hi.X) / 2f, (lo.Y + hi.Y) / 2f, (lo.Z + hi.Z) / 2f), Paint1 = P("paint1"), Paint2 = P("paint2"), Accent = P("accent"), Skin = VehicleModelFactory.SkinOf(a) };
             var nodes = new Dictionary<string, List<VehicleAsset.MeshData>>(); foreach (var d in a.Meshes) { if (!nodes.TryGetValue(d.Node, out var l)) nodes[d.Node] = l = new List<VehicleAsset.MeshData>(); l.Add(d); }
             VehicleAsset.MeshData At(string node, int lod) { VehicleAsset.MeshData best = null; if (nodes.TryGetValue(node, out var l)) foreach (var d in l) if (d.Lod <= lod && (best == null || d.Lod > best.Lod)) best = d; return best; }
             for (int l = 0; l < 3; l++)
@@ -117,6 +117,7 @@ namespace ARO.Vehicles
             if (nv > 65535) { m.SetIndexBufferParams(ni, IndexFormat.UInt32); m.SetIndexBufferData(idx, 0, 0, ni); }
             else { var s = new ushort[ni]; for (int i = 0; i < ni; i++) s[i] = (ushort)idx[i]; m.SetIndexBufferParams(ni, IndexFormat.UInt16); m.SetIndexBufferData(s, 0, 0, ni); }
             m.subMeshCount = subs.Count; for (int i = 0; i < subs.Count; i++) m.SetSubMesh(i, subs[i]);
+            VehicleModelFactory.SkinPlaces(m, nv, lists);
             m.RecalculateBounds(); m.UploadMeshData(true); used = parts.ToArray(); return m;
         }
         static Color32 C(byte[] a, int i) => new Color32(a[i * 4], a[i * 4 + 1], a[i * 4 + 2], a[i * 4 + 3]);
@@ -124,7 +125,7 @@ namespace ARO.Vehicles
         static Material PaintOf(Model m, Color c)
         {
             var key = (m.Id, (Color32)c); if (_paints.TryGetValue(key, out var p) && p != null) return p;
-            p = new Material(VehicleModelFactory.BodyMaterial) { name = m.Id + "_traffic" }; p.SetColor(BaseColor, c); p.SetColor(Paint2, m.Paint2); p.SetColor(Accent, m.Accent); _paints[key] = p; return p;
+            p = new Material(VehicleModelFactory.BodyMaterial) { name = m.Id + "_traffic" }; p.SetColor(BaseColor, c); p.SetColor(Paint2, m.Paint2); p.SetColor(Accent, m.Accent); VehicleModelFactory.Dress(p, m.Skin); _paints[key] = p; return p;
         }
 
         static Material LampOf(ref Material m, string name) { if (m == null) { m = new Material(VehicleModelFactory.BodyMaterial) { name = name }; m.SetFloat(Lamp, 1f); } return m; }
