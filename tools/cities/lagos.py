@@ -35,8 +35,8 @@ WORSHIP = [L("rg_ngs_chapel_a", 1.2, "chapel"), L("rg_ngs_church_parish_a", 0.7,
 CIVIC = [L("kano_government_offices_a", 0.8, "government"), L("kano_school_a", 0.8, "school"), L("kano_hospital_general_a", 0.5, "hospital"), tower("flats", 0.7), tower("crate", 0.5), L("rg_ngs_church_hall_a", 0.5, "church_hall"), L("kano_midrise_apartments_a", 0.7, "apartments"), tower("luxe", 0.4), L("kano_hotel_a", 0.4, "hotel")]
 S = lambda mix, setback, gap, block, presence, anchors=None, every=0, **k: dict(fixed=True, mix=mix, setback=setback, gap=gap, block=block, presence=presence, anchors=anchors, every=every, **k)
 STYLES = {
-    "marina": S(MARINA, (4.0, 9.0), (2.0, 7.0), 170.0, 0.97), "broad": S(BROAD, (3.0, 5.5), (0.6, 3.0), 150.0, 0.97), "old": S(OLD, (2.0, 3.0), (0.3, 1.6), 120.0, 0.98, WORSHIP[:1] + WORSHIP[2:4], 3, rows=2), "oldmix": S(OLDMIX, (2.5, 4.0), (0.5, 2.5), 120.0, 0.97, WORSHIP, 2),
-    "tight": S(TEN + [L("lagos_brazilian_house_a", 0.4, "brazilian")], (2.0, 2.6), (0.2, 1.2), 100.0, 0.98, rows=3), "flats": S(FLATS, (4.0, 7.0), (2.0, 6.0), 130.0, 0.95, WORSHIP, 3), "civic": S(CIVIC, (5.0, 9.0), (3.0, 9.0), 170.0, 0.92),
+    "marina": S(MARINA, (4.0, 9.0), (2.0, 7.0), 170.0, 0.97), "broad": S(BROAD, (3.0, 5.5), (0.6, 3.0), 150.0, 0.97), "old": S(OLD, (2.6, 3.4), (0.3, 1.6), 120.0, 0.98, WORSHIP[:1] + WORSHIP[2:4], 3, rows=2), "oldmix": S(OLDMIX, (2.5, 4.0), (0.5, 2.5), 120.0, 0.97, WORSHIP, 2),
+    "tight": S(TEN + [L("lagos_brazilian_house_a", 0.4, "brazilian")], (2.6, 3.2), (0.2, 1.2), 100.0, 0.98, rows=3), "flats": S(FLATS, (4.0, 7.0), (2.0, 6.0), 130.0, 0.95, WORSHIP, 3), "civic": S(CIVIC, (5.0, 9.0), (3.0, 9.0), 170.0, 0.92),
 }
 
 
@@ -46,6 +46,7 @@ def profiles():
     out.append(dict(base, id="lagos_bridge", roadClass="expressway", lanesPerDirection=3, laneWidth=3.5, medianWidth=1.0, medianStyle="jersey", shoulderWidth=1.0, innerShoulderWidth=0.5, vergeWidth=0.6, kerbHeight=0.0, kerbPaint="none", sidewalkWidth=0.0, drainWidth=0.0, centreLineColor="white"))
     out.append(dict(base, id="lagos_marina", roadClass="arterial", lanesPerDirection=3, laneWidth=3.4, medianWidth=1.0, medianStyle="jersey", shoulderWidth=0.7, innerShoulderWidth=0.5, vergeWidth=0.8, kerbHeight=0.14, kerbPaint="black_white", sidewalkWidth=2.6, drainWidth=0.3, centreLineColor="white"))
     out.append(dict(next(p for p in out if p["id"] == "kano_collector"), id="lagos_bridge2", roadClass="arterial", lanesPerDirection=2, laneWidth=3.4, centreLine="double_solid", centreLineColor="yellow", shoulderWidth=0.8, vergeWidth=0.6, kerbHeight=0.0, sidewalkWidth=0.0, drainWidth=0.0))
+    out.append(dict(next(p for p in out if p["id"] == "kano_local"), id="lagos_market")); out.append(dict(next(p for p in out if p["id"] == "kano_collector"), id="lagos_market_wide"))      # the market streets: the same road, with traders along the kerb
     return out
 
 
@@ -73,8 +74,8 @@ def build():
     A("broad", "Broad Street and Adeniji Adele Road", [(915, -1610), (800, -1600)] + [q for q in reversed(shore) if q[0] < 690] + [(-1090, -400), (-1190, -310), (-1265, -190), (-1290, -40), (-1240, 90), (-1090, 260), (-860, 385), (-600, 490), (-300, 560), (50, 545), (400, 470), (700, 350), (950, 215), (1250, 120), (1560, 40), (1700, -60), OBALENDE], "kano_collector", left=["broad", "old", "tight"], right=["broad", "old", "tight"])
     A("marina_in", "Marina", offset(mc, b0 + 95, at((600, -1840)), 62.0) + [(760, -1795), (905, -1770)], "kano_collector", left=["marina", "broad"])
     A("igbosere", "Igbosere Road", [tinubu, (0, -640), (350, -640), (760, -640), (1200, -600), (1640, -560)], "kano_collector", left=["oldmix", "tight"], right=["oldmix", "tight"])
-    A("idumagbo", "Idumagbo Avenue", [(-1275, -30), (-1130, 10), (-900, 110), (-690, 200), (-380, 290), (0, 300), (380, 230), (800, 60), (1300, -60), (1560, -150), OBALENDE], "kano_collector", left=["old", "tight"], right=["old", "tight"])
-    A("tokunbo", "Tokunbo Street", [(-520, -330), (-250, -280), (0, -300), (400, -330), (800, -330), (1250, -340), (1680, -380)], "kano_collector", left=["oldmix", "tight"], right=["old", "tight"])
+    A("idumagbo", "Idumagbo Avenue", [(-1275, -30), (-1130, 10), (-900, 110), (-690, 200), (-380, 290), (0, 300), (380, 230), (800, 60), (1300, -60), (1560, -150), OBALENDE], "lagos_market_wide", left=["old", "tight"], right=["old", "tight"])
+    A("tokunbo", "Tokunbo Street", [(-520, -330), (-250, -280), (0, -300), (400, -330), (800, -330), (1250, -340), (1680, -380)], "lagos_market_wide", left=["oldmix", "tight"], right=["old", "tight"])
     A("campbell", "Campbell Street", [(-60, -960), (200, -950), (560, -960), (900, -950), (1570, -930)], "kano_collector", left=["flats", "tight"], right=["flats", "tight"])
     A("force", "Force Road", [(690, -1350), (930, -1330), (1200, -1290), (1490, -1290)], "kano_collector", left="civic", right=["civic", "flats"])
     # streets from the Marina up into the island: the station of the Marina, then where each goes on
@@ -82,13 +83,13 @@ def build():
            (390, [(585, -950), (565, -640), (554, -100), (564, 410)], "l"), (600, [(745, -1335)], "c")]
     for k, (x0, rest, w) in enumerate(ups):
         s = at((x0, -900 - (x0 + 900) * 0.66)); (x, z), d = mc.at(s), mc.dir(s); n = (-d[1], d[0]); p = lambda q: (x + n[0] * q, z + n[1] * q)
-        A("up%d" % k, "street up from the Marina", [p(0), p(62), p(162), p(262)] + rest, "kano_local" if w == "l" else "kano_collector", left=["broad", "oldmix", "tight"], right=["broad", "oldmix", "tight"])
+        A("up%d" % k, "street up from the Marina", [p(0), p(62), p(162), p(262)] + rest, "lagos_market" if w == "l" else "kano_collector", left=["broad", "oldmix", "tight"], right=["broad", "oldmix", "tight"])
     for nm, x, bot, top in (("b", 150, -640, 530), ("e", 770, -955, 315), ("f", 1020, -625, 190), ("g", 1260, -940, 118)):
-        A("ns_%s" % nm, "street of the old town", [(x, bot), (x, -480), (x - 6, -100), (x + 4, top)], "kano_local", left="tight", right="tight")
-    A("isale", "street through Isale Eko", [(-640, 20), (-450, 60), (-250, 40), (50, 0), (420, -60), (800, -130)], "kano_local", left="tight", right="tight")
+        A("ns_%s" % nm, "street of the old town", [(x, bot), (x, -480), (x - 6, -100), (x + 4, top)], "lagos_market", left="tight", right="tight")
+    A("isale", "street through Isale Eko", [(-640, 20), (-450, 60), (-250, 40), (50, 0), (420, -60), (800, -130)], "lagos_market", left="tight", right="tight")
     A("moloney", "Moloney Street", [(1210, -1290), (1200, -1100), (1190, -940)], "kano_local", left=["flats", "tight"], right=["flats", "tight"])
-    A("balogun", "Balogun Street", [(-1215, -300), (-1080, -250), (-880, -190), (-620, -110)], "kano_local", left="tight", right="tight")
-    A("ereko", "market street", [(-1110, 20), (-1080, -120), (-1050, -260), (-1010, -455)], "kano_local", left="tight", right="tight")
+    A("balogun", "Balogun Street", [(-1215, -300), (-1080, -250), (-880, -190), (-620, -110)], "lagos_market", left="tight", right="tight")
+    A("ereko", "market street", [(-1110, 20), (-1080, -120), (-1050, -260), (-1010, -455)], "lagos_market", left="tight", right="tight")
     c.network(); c.water(DATA["rings"]); c.close_roads()
     # ---- the landmarks choose their ground first
     c.landmark("lmk_lagos_cathedral_marina_a", *SIZE["lmk_lagos_cathedral_marina_a"], "marina_in", (-215, -1130), -1, 5.0, "cathedral"); c.landmark("lmk_lagos_central_mosque_a", *SIZE["lmk_lagos_central_mosque_a"], "carter", (-600, -150), 1, 4.0, "central_mosque")
@@ -123,6 +124,13 @@ def finish(c, main, name, about, seed, meta, data, skyline, prof, zone, bridges,
     for k in ("lights_arterial_median", "lights_collector", "lights_local", "trees_arterial", "trees_collector", "cars_parked", "shelters_collector", "lights_ramp"): pr.append(dict(keep[k]))
     pr[4].update(spacingMin=70.0, spacingMax=120.0)
     pr.append(dict(keep["lights_arterial_median"], id="lights_bridge", profiles="lagos_bridge,lagos_marina")); pr.append(dict(keep["lights_collector"], id="lights_bridge2", profiles="lagos_bridge2")); pr.append(dict(keep["trees_arterial"], id="trees_marina", profiles="lagos_marina", spacingMin=16.0, spacingMax=24.0)); pr.append(dict(keep["shelters_arterial"], id="shelters_marina", profiles="lagos_marina"))
+    wide = {"kano_local": "kano_local,lagos_market", "kano_collector": "kano_collector,lagos_market_wide"}
+    if "lagos_market" in c.prof and any(st.profile.startswith("lagos_market") for st in c.streets):
+        for q in pr:
+            if q["id"] != "cars_parked": q["profiles"] = wide.get(q["profiles"], q["profiles"])
+        for i, prop, side, a, b, n in (("traders_left", "lagos_street_traders_a", "left", 14.0, 30.0, 9.6), ("traders_right", "lagos_street_traders_b", "right", 13.0, 27.0, 7.6)):
+            pr.append(dict(keep["cars_parked"], id=i, prop=prop, side=side, profiles="lagos_market,lagos_market_wide", offsetMin=1.25, offsetMax=1.4, spacingMin=a, spacingMax=b, presence=0.72, exclusionMargin=0.1, clearLength=n, clearDepth=2.0))
+        pr.append(dict(keep["lights_local"], id="power_poles", prop="lagos_power_pole_a", side="right", profiles="lagos_market,lagos_market_wide", offsetMin=0.15, offsetMax=0.25, spacingMin=34.0, spacingMax=42.0, exclusionMargin=0.05))
     r["propRules"] = pr; r["traffic"] = dict(densityScale=0.9, speedLimitScale=1.0, vehicleMix=["saloon_car", "minibus", "motorcycle", "tricycle_taxi", "truck"], network=True)
     r["waypoints"] = waypoints
     near = [ring for ring in data["rings"] if area(ring) < 0]                                             # clockwise = land; the small inland ponds are left out
@@ -180,8 +188,8 @@ def save(c, m, make):
         for a, b in mc.crossings(st.curve):
             if mc.height(a) - st.curve.height(b) > 4.0: d, e = mc.dir(a), st.curve.dir(b); w = (c.geo[st.profile]["formation"] + 2.5) / max(0.35, abs(d[0] * e[1] - d[1] * e[0])) + 3.0; c.gaps.append({"from": round(a - w, 1), "to": round(a + w, 1)})
     c.gaps.sort(key=lambda g: g["from"])
-    r = make(c, m); p = G.ROUTES / (c.id + ".route.json"); old = p.read_text() if p.is_file() else ""; n = G.write(r, p); new = p.read_text()
-    if "--check" in sys.argv: p.write_text(old); print("up to date" if old == new else "OUT OF DATE"); return 0 if old == new else 1
+    r = make(c, m); p = G.MASTER / (c.id + ".route.json"); old = p.read_text() if p.is_file() else ""; n = G.write(r, p); new = p.read_text()
+    if "--check" in sys.argv: p.write_text(old); G.pack(p); print("up to date" if old == new else "OUT OF DATE"); return 0 if old == new else 1
     print("wrote", p.name, n // 1024, "KB:", len(r["roads"]), "roads,", len(r["rings"]), "roundabouts,", r["meta"]["networkKm"], "km,", len(r["frontage"]), "building stretches", round(sum(f["sTo"] - f["sFrom"] for f in r["frontage"]) / 1000, 1), "km of frontage")
     for w in c.warn: print("  note:", w)
     if "--plan" in sys.argv: G.picture(c, sys.argv[sys.argv.index("--plan") + 1], 0.42)

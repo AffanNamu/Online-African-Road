@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "e5")); sys.path.insert(0, str(ROOT / "tools" / "kano"))
 import gen_e5_routes as E                                              # noqa: E402  profiles, roundabout sizes
 ROUTES = ROOT / "Assets" / "_Project" / "Resources" / "Routes"
+MASTER = ROOT / "tools" / "cities" / "routes"                             # the readable route files of the cities made here; the game ships them packed (Resources/Routes/<id>.route.bytes, NetCore/PackedText.cs)
 CATALOG = ROOT / "Assets" / "_Project" / "Resources" / "Props" / "prop_catalog.json"
 Y = 10.0
 
@@ -260,7 +261,15 @@ def write(route, path):
         g = {k: v for k, v in f.items() if k not in ("mix", "anchors") and not (k in FRONTAGE_DEFAULTS and FRONTAGE_DEFAULTS[k] == v)}; g["mixId"] = name(f["mix"])
         if f.get("anchors"): g["anchorsId"] = name(f["anchors"])
         fr.append(g)
-    route = dict(route, frontage=fr, mixes=mixes); text = json.dumps(route, separators=(",", ":"), ensure_ascii=False) + "\n"; Path(path).write_text(text); return len(text)
+    route = dict(route, frontage=fr, mixes=mixes); text = json.dumps(route, separators=(",", ":"), ensure_ascii=False) + "\n"; Path(path).write_text(text); pack(path); return len(text)
+
+
+def pack(path):
+    """The shipped copy beside the game's other routes: gzip without a date or a name, so the same text always gives the same file here."""
+    import gzip
+    out = ROUTES / (Path(path).name[:-len(".json")] + ".bytes"); data = Path(path).read_bytes()
+    if out.is_file() and gzip.decompress(out.read_bytes()) == data: return
+    out.write_bytes(gzip.compress(data, 9, mtime=0))
 
 
 def picture(city, path, scale=0.5, extra=()):

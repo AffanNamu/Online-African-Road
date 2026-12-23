@@ -16,12 +16,12 @@ def main():
     if files[:1] == ["--kit"]: kit, files = files[1], files[2:]
     props, col = [], {}
     for f in files: j = json.loads(Path(f).read_text()); props += j["props"]; col.update(j["collision"])
-    props.sort(key=lambda p: p["id"]); slim = [{k: p[k] for k in ("id", "heightM", "widthM", "depthM", "lodTriangles", "tags")} for p in props]
+    props.sort(key=lambda p: p["id"]); slim = [{k: p[k] for k in ("id", "category", "collider", "heightM", "widthM", "depthM", "lodTriangles", "tags")} for p in props]
     (Path(__file__).parent / "data" / (kit + "_catalog.json")).write_text(json.dumps(dict(schemaVersion=1, props=slim, collision={k: col[k] for k in sorted(col)}), indent=1) + "\n")
     cat = json.loads(CATALOG.read_text()); have = {p["id"]: p for p in cat["props"]}; order = [p["id"] for p in cat["props"]]
     for p in slim:
-        e = dict(id=p["id"], category="buildings", status="dev", description="DEVELOPMENT PLACEHOLDER (a box of the real size) until the production prefab with this id is staged: the model of tools/blender/" + ("lagos_kit" if kit == "lagos_kit" else "outside_kit") + ", staged by the playable build. Placed by the city plans (tools/cities).",
-                 source="dev:" + p["id"], collider="box", heightM=round(p["heightM"], 2), widthM=round(p["widthM"], 2), depthM=round(p["depthM"], 2), cullDistance=cull(p), lodTriangles=p["lodTriangles"], castShadow=True, tags=sorted(set(p["tags"] + (["lagos_city"] if kit == "lagos_kit" else []))))
+        e = dict(id=p["id"], category=p["category"], status="dev", description="DEVELOPMENT PLACEHOLDER (a box of the real size) until the production prefab with this id is staged: the model of tools/blender/" + ("lagos_kit" if kit == "lagos_kit" else "outside_kit") + ", staged by the playable build. Placed by the city plans (tools/cities).",
+                 source="dev:" + p["id"], collider=p["collider"], heightM=round(p["heightM"], 2), widthM=round(p["widthM"], 2), depthM=round(p["depthM"], 2), cullDistance=cull(p) if p["category"] == "buildings" else 260.0 if p["heightM"] > 6 else 130.0, lodTriangles=p["lodTriangles"], castShadow=True, tags=sorted(set(p["tags"] + (["lagos_city"] if kit == "lagos_kit" else []))))
         if p["id"] not in have: order.append(p["id"])
         have[p["id"]] = e
     cat["props"] = [have[k] for k in order]; CATALOG.write_text(json.dumps(cat, indent=1, ensure_ascii=False)); print(len(slim), "kit buildings;", len(order), "catalogue entries")

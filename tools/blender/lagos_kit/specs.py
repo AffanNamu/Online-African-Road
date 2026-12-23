@@ -1,7 +1,7 @@
 """The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They are kept in a table of their own (_R), apart from the transport kit's."""
 from __future__ import annotations
 from transport_kit import registry as _REG
-from . import patterns, towers as T, streets as S, worship as W, bridge as B        # noqa: F401  (patterns registers the facades and colours)
+from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR        # noqa: F401  (patterns registers the facades and colours)
 from aro_blender import materials as AM
 from transport_kit import surface as SB
 AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
@@ -44,6 +44,9 @@ spec("rg_ngs_church_hall_a", "buildings", W.church_hall_a, [(-14.0, -8.0, 0.0, 1
 spec("rg_ngs_chapel_a", "buildings", W.chapel_a, [(-5.0, -5.0, 0.0, 5.0, 7.5, 5.0)], "small street church with a stepped gable and a red cross (generic)", target=[12, 14, 9], surface=(512, 256, 128), version=1)
 spec("lmk_lagos_link_tower_a", "buildings", B.link_leg, [(-3.2, -9.0, 0.0, 3.2, 3.2, 26.0)], "one leg of the Link Bridge's tower with its half of the crossbeams, from the creek bed to the top (two make the tower)", target=[11, 29, 95], surface=(512, 256, 128), version=1); _R["lmk_lagos_link_tower_a"]["tall"] = True
 for _i, _f in (("lmk_lagos_link_stays_near_a", B.stays_near), ("lmk_lagos_link_stays_far_a", B.stays_far)): spec(_i, "buildings", _f, [], "the Link Bridge's stay cables, white, half of the fan on one side of the tower", target=None, surface=None, version=1)
+spec("lagos_street_traders_a", "props", TR.traders_a, [], "street traders under four umbrellas: tables of produce, basins on the kerb (generic)", target=[9.6, 2.3, 2.6], surface=(512, 256, 128), version=1)
+spec("lagos_street_traders_b", "props", TR.traders_b, [], "street traders: two umbrellas, clothes rails, a row of shoes (generic)", target=[7.5, 2.3, 2.6], surface=(512, 256, 128), version=1)
+spec("lagos_power_pole_a", "props", TR.power_pole_a, [(-0.17, -0.17, 0.0, 0.17, 0.17, 9.6)], "concrete power pole with crossarms, a fuse box and coils of wire", target=[2.2, 0.6, 9.8], surface=(256, 128, 64), version=1)
 
 from transport_kit import common as _C
 for _id, _sp in _R.items():

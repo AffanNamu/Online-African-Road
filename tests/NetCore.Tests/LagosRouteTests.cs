@@ -104,6 +104,28 @@ public class LagosVictoriaTests : LagosDistrict<LagosVictoriaTests>
     }
 }
 
+/// <summary>The packed route files the game ships (PackedText.cs) against the readable ones.</summary>
+public class PackedTextTests
+{
+    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")]
+    public void TheShippedFileIsTheReadableOne(string id)
+    {
+        string F(string ext) => Path.Combine(AppContext.BaseDirectory, id + ".route" + ext); var packed = File.ReadAllBytes(F(".bytes")); Assert.True(PackedText.IsPacked(packed)); Assert.Equal(File.ReadAllText(F(".json")), PackedText.Read(packed));
+        Assert.True(packed.Length < 110_000, id + " is " + packed.Length + " bytes packed");
+        packed[packed.Length / 2] ^= 0x55; Assert.ThrowsAny<Exception>(() => PackedText.Read(packed));
+    }
+
+    [Fact]
+    public void EveryKindOfBlockUnpacksAndPlainTextPassesThrough()
+    {
+        var rnd = new Random(5); var noise = new byte[70000]; rnd.NextBytes(noise);
+        foreach (var data in new[] { new byte[0], System.Text.Encoding.UTF8.GetBytes("Lagos"), System.Text.Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("Third Mainland Bridge ", 4000))), noise })
+            foreach (var level in new[] { System.IO.Compression.CompressionLevel.NoCompression, System.IO.Compression.CompressionLevel.Fastest, System.IO.Compression.CompressionLevel.Optimal })
+            { var ms = new MemoryStream(); using (var z = new System.IO.Compression.GZipStream(ms, level, true)) z.Write(data, 0, data.Length); if (ms.Length > 18) Assert.Equal(data, PackedText.Unzip(ms.ToArray())); }
+        Assert.Equal("{\"a\":1}", PackedText.Read(System.Text.Encoding.UTF8.GetBytes("{\"a\":1}"))); Assert.Equal("é", PackedText.Read(new byte[] { 0xEF, 0xBB, 0xBF, 0xC3, 0xA9 }));
+    }
+}
+
 /// <summary>Open water (Water.cs), the far shell and the loading-map areas (AreaPlan.cs), on small made-up cases.</summary>
 public class WaterAndAreaTests
 {
