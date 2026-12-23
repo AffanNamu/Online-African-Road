@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
-    concurrency: { group: unity-license, cancel-in-progress: false }      # one Unity activation at a time, shared with ci.yml
+    concurrency: { group: unity-license, cancel-in-progress: false, queue: max }      # one Unity activation at a time, shared with ci.yml
     steps:
       - uses: actions/checkout@v4
         with: { lfs: true }

@@ -32,7 +32,7 @@ namespace ARO.Game
             foreach (var a in NetworkVehicle.Active)
             {
                 if (a.IsMine || a.Shown == null) continue; float d = Vector3.Distance(from, a.transform.position);
-                sb.Append("<color=#5ecb7c>●</color> ").Append(a.PlayerNameText.Replace('<', ' ')).Append("  ").Append(d >= 1000f ? (d / 1000f).ToString("0.0") + " km" : Mathf.RoundToInt(d) + " m").Append('\n');
+                sb.Append(a.PlayerNameText.Replace('<', ' ')).Append("  ").Append(d >= 1000f ? (d / 1000f).ToString("0.0") + " km" : Mathf.RoundToInt(d) + " m").Append('\n');
             }
             return sb.ToString();
         }

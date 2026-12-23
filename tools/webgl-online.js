@@ -6,7 +6,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), prefix = process.argv[3] || 'webgl-online';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
 const results = []; const check = (n, ok, d) => { results.push({ n, ok: !!ok, d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); return !!ok; };
-const PLAYERS = { Musa: { vehicle: 'car_sport_01', start: 400, extra: '' }, Ada: { vehicle: 'suv_sahel_01', start: 440, extra: '&facing=back' } };
+const PLAYERS = { Musa: { vehicle: 'car_sport_01', start: 400, extra: '' }, Ada: { vehicle: 'suv_sahel_01', start: 422, extra: '&facing=back' } };
 const num = '(-?[\\d.]+)', SELF = new RegExp(`\\[Online\\] at=(\\d+) self \\w+ pos=\\(${num},${num},${num}\\) kmh=${num}`), SEES = new RegExp(`\\[Online\\] at=(\\d+) sees (\\w+) in (\\w+) pos=\\(${num},${num},${num}\\) kmh=${num} drawn=(\\w+)`);
 
 function serve() {
@@ -61,8 +61,9 @@ if (process.argv.includes('--selftest')) {
       const end = apart(self.slice(-3), seen.slice(-3)); check('standing still, both agree on the place', Math.hypot(self[self.length - 1].x - seen[seen.length - 1].x, self[self.length - 1].z - seen[seen.length - 1].z) < 25, `${end.map(x => x.toFixed(1))}`);
       console.log('--- the host leaves'); const from = b.logs.length; await a.browser.close(); const again = await b.waitFor(/\[Online\] on street/, 200, from); check('Ada finds a street again after the host left', again, again || b.logs.slice(from).filter(l => /\[(Session|Online)\]/.test(l) && !/at=\d/.test(l)).slice(-2).join(' | ')); check("Musa's car is gone for Ada", !SEES.test(b.logs.slice(-3).join('\n')));
       check('no exception', !a.errors.length && !b.errors.length && ![...a.logs, ...b.logs].some(l => /Exception/.test(l) && !/\[Session\]/.test(l)), ([...a.logs, ...b.logs].find(l => /Exception/.test(l)) || a.errors[0] || b.errors[0] || '').slice(0, 300)); await b.browser.close();
-      console.log('--- pictures of each other'); const q = await meet('pictures', '&quality=medium&netcam=1&people=1');
-      if (q.ok) for (const s of [0, 1]) for (const p of [q.a, q.b]) { const l = await p.waitFor(new RegExp(`\\[Online\\] shot ${s}`), 150); check(`${p.name}: picture ${s}`, l); await p.page.waitForTimeout(5000); await p.shot(`${s === 0 ? '4-car' : '5-driver'}-of-${other(p.name).toLowerCase()}`); }
+      console.log('--- pictures of each other'); const q = await meet('pictures', '&quality=low&netcam=1', { width: 640, height: 360 });       // small while they shake hands: the software renderer needs seconds for a large frame
+      if (q.ok) for (const p of [q.a, q.b]) await p.page.setViewportSize({ width: 1280, height: 720 });
+      if (q.ok) for (const s of [0, 1]) for (const p of [q.a, q.b]) { const l = await p.waitFor(new RegExp(`\\[Online\\] shot ${s}`), 150); check(`${p.name}: picture ${s}`, l); await p.page.waitForTimeout(6000); await p.shot(`${s === 0 ? '4-car' : '5-driver'}-of-${other(p.name).toLowerCase()}`); }
     }
   } catch (e) { check('the test ran to its end', false, String(e).slice(0, 400)); }
   const keep = all.filter(l => /\[(Online|Session|Vehicles|Smoke|Perf)\]|HTTP|WEBSOCKET|REQUESTFAILED|PAGEERROR|rror|xception|arning/.test(l)).map(l => l.slice(0, 500)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 4000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
