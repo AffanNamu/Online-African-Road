@@ -16,7 +16,7 @@ namespace ARO.Vehicles
         readonly List<Hub> _hubs = new List<Hub>(); readonly List<WheelAxle> _axles = new List<WheelAxle>(); readonly Arm[] _arms = new Arm[2]; bool _hands;
         Transform _wheel; Vector3 _axis = Vector3.back, _centre; float _turnDeg, _turn, _dialKmh = 200f, _dialRpm = 6000f, _kmh, _rpm; Material _dash, _cabin; VehicleController _vc; LODGroup _lod; DriverRig _driver; bool _cabinLit;
         static readonly int Speed = Shader.PropertyToID("_Speed"), Rpm = Shader.PropertyToID("_Rpm"), CabinAt = Shader.PropertyToID("_CabinAt"), CabinFwd = Shader.PropertyToID("_CabinFwd"), CabinTint = Shader.PropertyToID("_CabinTint");
-        static readonly Vector4 Day = new Vector4(0.115f, 0.108f, 0.100f), Night = new Vector4(0.115f, 0.082f, 0.056f);      // linear light: grey daylight off seats and roof, the warm glow of the dials
+        static readonly Vector4 Day = new Vector4(0.115f, 0.108f, 0.100f), Night = new Vector4(0.42f, 0.31f, 0.21f);      // linear light: grey daylight off seats and roof, the warm glow of the dials
 
         public void AddAxle(WheelAxle a, Transform leftHub, Transform rightHub)
         {

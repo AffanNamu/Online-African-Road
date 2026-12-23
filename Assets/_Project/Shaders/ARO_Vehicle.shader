@@ -82,6 +82,12 @@ Shader "ARO/Vehicle"
                 if (close > 0.0 && isLeather + isCloth > 0.5) n = Relief(n, TransformWorldToObjectDir(n), i.local, isCloth > 0.5 ? 1100.0 : 520.0, (isCloth > 0.5 ? 0.5 : 0.42) * close);
                 if (isRubber > 0.5) { float w = Noise(i.local.yz * 60.0); smooth *= 0.7 + 0.5 * w; col *= 0.92 + 0.16 * w; }
 
+                if (_Lamp > 0.5)
+                {   // a lamp glass is moulded in rows of small lenses with a darker rim round each: near to, that is what tells a lamp from a coloured block
+                    float3 on = abs(TransformWorldToObjectDir(n)); float2 q = (on.x > on.z ? i.local.zy : i.local.xy) * float2(46.0, 62.0); float2 in1 = frac(q) - 0.5; float r2 = dot(in1, in1);
+                    float near1 = saturate(1.4 - dist / 9.0); col *= lerp(0.86, 1.12 - 1.7 * r2, near1); n = normalize(n + TransformObjectToWorldDir(on.x > on.z ? float3(0, in1.y, in1.x) : float3(in1, 0), false) * 0.55 * near1);
+                }
+
                 float ndv = saturate(dot(n, v)); if (ndv < 0.02) ndv = 0.02;
                 float3 lin = Lin(col), f0 = lerp(float3(0.04, 0.04, 0.04), lin, metal), diffuse = lin * (1.0 - metal * 0.92);
                 float rough = 1.0 - smooth;
