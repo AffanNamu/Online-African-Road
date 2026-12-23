@@ -37,7 +37,8 @@ namespace ARO.NetCore
                 case "apartment_block": Block(mb, w, d, h, detail); break;
                 case "shop_row": ShopRow(mb, w, d, h, detail); break;
                 case "kiosk": Kiosk(mb, w, d, h, detail); break;
-                case "market_stall": case "lagos_street_traders_a": case "lagos_street_traders_b": Stall(mb, w, d, h, detail); break;
+                case "market_stall": Stall(mb, w, d, h, detail); break;
+                case "lagos_street_traders_a": case "lagos_street_traders_b": if (detail > 0) Stall(mb, w, d, h, detail); else Box(mb, PropSub.Wall, 0, h - 0.4f, 0, w, 0.4f, d); break;
                 case "warehouse": Warehouse(mb, w, d, h, detail); break;
                 case "fuel_station": FuelStation(mb, w, d, h, detail); break;
                 case "bus_stop": BusStop(mb, w, d, h, detail); break;
