@@ -12,15 +12,23 @@ from .truck import FONT, mirror
 
 def lower(c, inset=0.0, m="paint"):
     """The lower body from stations along the car."""
-    y0, y1, w = c["front"], c["rear"], c["width"]; top = np.array(c["bonnet"]); ef, er = c.get("nose", 0.34), c.get("tail", 0.26); st = np.unique(np.concatenate([y0 + ef * (1 - np.cos(np.linspace(0, math.pi / 2, 9))), np.linspace(y0 + ef, y1 - er, 34), y1 - er * (1 - np.cos(np.linspace(0, math.pi / 2, 8)))])); rows = []
-    crease = c.get("crease", [0.62, 0.018])
+    y0, y1, w = c["front"], c["rear"], c["width"]; top = np.array(c["bonnet"]); ef, er = c.get("nose", 0.34), c.get("tail", 0.26); st = np.unique(np.concatenate([y0 + ef * (1 - np.cos(np.linspace(0, math.pi / 2, 20))), np.linspace(y0 + ef, y1 - er, 64), y1 - er * (1 - np.cos(np.linspace(0, math.pi / 2, 16)))])); rows = []
+    crease = c.get("crease", [0.62, 0.018]); axles, R, lip = c["axles"], c["radius"], c.get("lip", 0.014); rise, sculpt = c.get("rise", 0.022), c.get("sculpt", 1.0); ease = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(min(1.0, max(0.0, (v - a) / (b - a))))
+    def press(y, z, zb, zt, s):
+        """The lines pressed into the side: a fold below the windows that climbs towards the back, sharp underneath; a softer one above the sill between the wheels; the metal drawn out round the arches."""
+        cz = min(crease[0] + rise * (y - axles[0]), zt - 0.045); t = z - cz; near = min(math.hypot(y - a, z - R - 0.01) - R - c.get("arch", 0.055) for a in axles); d = crease[1] * ease(0.0, 0.17, near) * (math.exp(-t / 0.11) if t >= 0 else math.exp(t / 0.028)); mid = ease(axles[0] + R + 0.02, axles[0] + R + 0.42, y) * (1 - ease(axles[1] - R - 0.38, axles[1] - R - 0.02, y))
+        lz = c["sill"] + 0.19 + 0.035 * (y - axles[0]); u = z - lz; d += sculpt * mid * 0.017 * (math.exp(u / 0.16) if u < 0 else math.exp(-u / 0.035))
+        if lz < z < cz: d -= sculpt * (0.35 + 0.65 * mid) * 0.013 * math.sin(math.pi * (z - lz) / (cz - lz))
+        for a in axles:
+            e = math.hypot(y - a, z - R - 0.01) - R - c.get("arch", 0.055); d += lip * math.exp(-(max(0.0, e) / 0.055) ** 2) * ease(c["sill"] - 0.02, c["sill"] + 0.12, z)
+        return d * s
     for y in st:
         d0, d1 = (y - y0) / ef, (y1 - y) / er; s = min(1.0, math.sqrt(max(0.0, 1 - (1 - min(d0, 1)) ** 2.4)), math.sqrt(max(0.0, 1 - (1 - min(d1, 1)) ** 2.6))); front = d0 < 1
         ww = w * (1 - (c.get("nose_in", 0.20) if front else c.get("tail_in", 0.12)) * (1 - s)) * (1 - c.get("taper", 0.035) * max(0, (abs(y - 0.1) / 2.2) ** 3)) - inset; zt = float(np.interp(y, top[:, 0], top[:, 1])) - (c.get("nose_drop", 0.10) if front else c.get("tail_drop", 0.05)) * (1 - s) - inset; zb = c["sill"] + 0.05 * (1 - s) + inset
         rt, rb = c.get("shoulder", 0.10), 0.05; P = [(0.0, zb), (ww * 0.45, zb)] + [(ww - rb + rb * math.sin(a), zb + rb - rb * math.cos(a)) for a in np.linspace(0, math.pi / 2, 5)]
-        n = 9; z0, z1 = zb + rb, zt - rt
-        for k in range(1, n): t = k / n; z = z0 + (z1 - z0) * t; P.append((ww + c.get("belly", 0.018) * math.sin(math.pi * t) - 0.012 * t + (crease[1] * max(0, 1 - abs(z - crease[0]) / 0.09)), z))
-        P += [(ww - 0.012 - rt + rt * math.cos(a), zt - rt + rt * math.sin(a)) for a in np.linspace(0, math.pi / 2, 7)]; cr = c.get("crown", 0.035); iw = ww - 0.012 - rt; P += [(iw * t, zt + cr * (1 - t * t)) for t in (0.8, 0.6, 0.4, 0.2)] + [(0.0, zt + cr)]
+        n = 26; z0, z1 = zb + rb, zt - rt
+        for k in range(1, n): t = k / n; z = z0 + (z1 - z0) * t; P.append((ww + c.get("belly", 0.018) * math.sin(math.pi * t) - 0.012 * t + press(y, z, zb, zt, s), z))
+        P += [(ww - 0.012 - rt + rt * math.cos(a), zt - rt + rt * math.sin(a)) for a in np.linspace(0, math.pi / 2, 7)]; cr = c.get("crown", 0.035); iw = ww - 0.012 - rt; dome = c.get("dome", 0.010) * (1 - ease(axles[0] + 0.45, axles[0] + 0.75, y)) * s; P += [(iw * t, zt + cr * (1 - t * t) + dome * (1 if t < 0.55 else 0)) for t in (0.92, 0.8, 0.68, 0.60, 0.54, 0.4, 0.2)] + [(0.0, zt + cr + dome)]
         half = [(x, y, z) for x, z in P]; rows.append(half + [(-x, y, z) for x, _, z in half[-2:0:-1]])
     return S.slices(rows, m, "lower")
 
@@ -57,8 +65,8 @@ def dense(outline, step=0.04):
 def build(spec):
     K.clear(); c = spec["car"]; h = c["cabin"]; H = Hull(h["z"], h["front"], h["back"], h["wide"], h.get("crown", 0.12), h.get("rf", 0.25), h.get("rb", 0.2)); b, glass, head, brake, ind, rev, screen = [], [], [], [], [], [], []; bold, xb = FONT / "Montserrat-Bold.ttf", FONT / "Montserrat-ExtraBold.ttf"
     axf, axr = spec["wheels"][0]["at"][0], spec["wheels"][2]["at"][0]; R, belt, floor, roof = c["radius"], c["belt"], c["floor"], h["z"][-1]; suv = c.get("style") == "suv"; W = c["width"]
-    o = lower(c); up = H.solid(0.0, step=0.05); cut(o, up, "UNION"); skin = Skin(o); K.shade(o, 34)
-    y0i, y1i = c["inside"]; low = box((-W + 0.085, y0i, floor), (W - 0.085, y1i, belt + 0.02), c.get("lining2", "lining_dark"), 0.03); hi = H.solid(0.035, belt - 0.06, roof - 0.035, c.get("lining", "lining"), 0.05)
+    c["axles"] = (axf, axr); o = lower(c); up = H.solid(0.0, step=0.05); cut(o, up, "UNION"); skin = Skin(o); K.shade(o, 34)
+    y0i, y1i = c["inside"]; iw = c.get("in_x", W - 0.09) + 0.005; low = box((-iw, y0i, floor), (iw, y1i, belt + c.get("low_top", 0.02)), c.get("lining2", "lining_dark"), 0.03); hi = H.solid(0.035, belt - 0.06, roof - 0.035, c.get("lining", "lining"), 0.05)
     oy = lambda P: [(p[0], p[1]) for p in P]; ws = lambda: round_poly(oy(h["screen"]), 0.07, 6); rw = lambda: round_poly(oy(h["rear_screen"]), 0.07, 6); sw = [(lambda q=q: round_poly(oy(q), 0.045, 5)) for q in h["windows"]]
     wins = [prism(ws(), "y", -4, 0.1, "seal"), prism(rw(), "y", c.get("rear_from", 0.6 if not suv else 1.6), 4, "seal")] + [prism(f(), "x", a, z, "seal") for f in sw for a, z in ((0.40, 1.3), (-1.3, -0.40))]
     g = H.solid(0.008, belt - 0.05, roof - 0.02, "glass", 0.05); cut(g, H.solid(0.012, belt - 0.08, roof - 0.005, "glass", 0.05)); j = K.join([S.copy(w) for w in wins], "w"); cut(g, j, "INTERSECT")
@@ -78,7 +86,7 @@ def build(spec):
     S.fine(o, c.get("fine", 0.16)); K.shade(o, 34); b.append(o)          # small enough faces, so the baked shadows do not smear across a door
     # ---- wheel housings, so no arch looks into the cabin
     for y in (axf, axr):
-        r, n = R + c.get("arch", 0.055) + 0.004, 18; v = [(x, y + r * math.cos(a), R + 0.01 + r * math.sin(a)) for a in np.linspace(math.radians(-8), math.radians(188), n + 1) for x in (W - 0.37, W - 0.015)]; f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)] + [tuple(2 * i for i in range(n, -1, -1))]
+        r, n = R + c.get("arch", 0.055) + 0.004, 30; v = [(x, y + r * math.cos(a), R + 0.01 + r * math.sin(a)) for a in np.linspace(math.radians(-8), math.radians(188), n + 1) for x in (W - 0.37, min(W - 0.015, (skin.sx(y + (r + 0.02) * math.cos(a), max(R + 0.01 + (r + 0.02) * math.sin(a), c["sill"] + 0.09)) or W) - 0.014))]; f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)] + [tuple(2 * i for i in range(n, -1, -1))]
         for m in (lambda q: q, mirror): h_ = S.obj("housing", v, f + [q[::-1] for q in f], "black", 60); b.append(m(h_))
     # ---- a darker lower edge front and rear, and the groove where the bumper starts
     if c.get("valance"):
@@ -88,6 +96,9 @@ def build(spec):
     # ---- window rubbers, trim
     b.append(skin.lay(ring(dense(ws()), 0.020, "y", 0, 0.02, "seal"), "front", 0.003)); b.append(skin.lay(ring(dense(rw()), 0.018, "y", -0.02, 0.0, "seal"), "back", 0.004))
     for f in sw: [b.append(skin.lay(ring(dense(f()), 0.013, "x", -0.016, 0.004, "seal"), "side", 0, sg)) for sg in (1, -1)]
+    for q0, q1 in zip(h["windows"], h["windows"][1:]):                                              # the posts between the side windows, blacked out
+        a0, a1 = max(p[0] for p in q0), min(p[0] for p in q1); z0, z1 = max(min(p[1] for p in q0), min(p[1] for p in q1)), min(max(p[1] for p in q0 if p[0] > a0 - 0.02), max(p[1] for p in q1 if p[0] < a1 + 0.02))
+        if a1 - a0 < 0.16 and z1 - z0 > 0.12 and c.get("posts", "gloss_black"): b += [skin.lay(grid_panel(a0 + 0.004, a1 - 0.004, z0 + 0.004, z1 - 0.004, 0.003, c.get("posts", "gloss_black"), nx=3, nz=12, axis="x"), "side", 0.001, sg) for sg in (1, -1)]
     if c.get("belt_trim"): [b.append(skin.lay(grid_panel(c["belt_trim"][0], c["belt_trim"][1], belt + 0.012, belt + 0.026, 0.006, c["belt_trim"][2], nx=24, nz=1, axis="x"), "side", 0.001, sg)) for sg in (1, -1)]
     # ---- face
     f = c["face"]; gx, gz0, gz1 = f["grille"]; gp = round_poly([(-gx * f.get("grille_in", 0.9), gz0), (gx * f.get("grille_in", 0.9), gz0), (gx, gz1), (-gx, gz1)], 0.035, 5); b.append(skin.lay(grid_panel(-gx * 0.93, gx * 0.93, gz0 + 0.008, gz1 - 0.008, 0.01, "black", nx=16, nz=6), "front", 0.002)); b.append(skin.lay(ring(dense(gp), 0.014, "y", -0.016, 0.01, f.get("frame", "chrome")), "front", 0.0))
@@ -100,9 +111,21 @@ def build(spec):
         for dx, r in f["bulbs"]:
             x = sg * dx; q = skin.fy(x, cz); b.append(place(lathe([(-0.004, r * 0.55), (-0.010, r * 0.80), (-0.013, r), (-0.018, r), (-0.018, r + 0.007), (0.0, r + 0.008)], "reflector", 28, "y"), (x, q, cz))); head.append(cyl((x, q - 0.013, cz), (x, q, cz), r * 0.62, "lamp_white", 20, 0.004))
         if f.get("strip"): head.append(skin.lay(grid_panel(sg * f["strip"][0] if sg > 0 else -f["strip"][1], sg * f["strip"][1] if sg > 0 else -f["strip"][0], f["strip"][2], f["strip"][2] + 0.014, -0.006, "lamp_white", nx=10, nz=1), "front", 0.003))
+        if f.get("lamp_blinker", True): p1, p2 = f["lamp"][1:3]; f["blinker"] = [(p1[0] + p2[0]) / 2 - 0.036, (p1[1] + p2[1]) / 2, 0.016]      # the indicator sits in the outer end of the lamp
+        fp = f.get("pocket")                                                                          # a dark recess in the corner of the bumper, the fog lamp in it
+        if fp:
+            q = round_poly([(sg * x, z) for x, z in fp], 0.02, 4); x_, z_ = [v[0] for v in fp], [v[1] for v in fp]; pan = grid_panel(min(sg * min(x_), sg * max(x_)) - 0.01, max(sg * min(x_), sg * max(x_)) + 0.01, min(z_) - 0.01, max(z_) + 0.01, 0.02, "black", nx=16, nz=10); cut(pan, prism(q, "y", -1, 1, "black"), "INTERSECT"); b.append(skin.lay(pan, "front", 0.002)); b.append(skin.lay(ring(dense(q), 0.007, "y", -0.007, 0.012, f.get("pocket_trim", "gloss_black")), "front", 0.0))
         ix, iz, iw = f["blinker"]; b.append(skin.lay(soft((sg * ix - iw, -0.010, iz - 0.022), (sg * ix + iw, 0.02, iz + 0.022), "lamp_amber", 0.01), "front", 0.0))
         fx, fz, fr_ = f["fog"]; q = skin.fy(sg * fx, fz) or c["front"]; b.append(place(lathe([(-0.004, fr_ * 0.4), (-0.010, fr_), (-0.014, fr_), (-0.014, fr_ + 0.012), (0.004, fr_ + 0.014)], "reflector", 24, "y"), (sg * fx, q, fz))); b.append(cyl((sg * fx, q - 0.012, fz), (sg * fx, q, fz), fr_ * 0.6, "lamp_white", 16, 0.003))
     ax, az0, az1 = f["intake"]; b.append(skin.lay(grid_panel(-ax, ax, az0, az1, -0.006, "black", nx=18, nz=3), "front", 0.001)); [b.append(tube([(x, (skin.fy(x, z) or 0) - 0.010, z) for x in np.linspace(-ax * 0.95, ax * 0.95, 11)], 0.005, "plastic_grey", 6)) for z in np.linspace(az0 + 0.02, az1 - 0.02, 3)]
+    if f.get("seam"):                                                                                # where the bumper meets the wings and the bonnet
+        zs, C = f["seam"], Vector((0.0, c["front"] + 0.95, f["seam"]))
+        for sg in (1, -1):
+            line = []
+            for a in np.linspace(0.12, 1.75, 60):
+                d = Vector((sg * math.sin(a), -math.cos(a), 0)); q = skin.hit(C + d * 4, -d)
+                if q and abs(q.x) > gx + 0.02 and q.y < axf - R - c.get("arch", 0.055) - 0.004: line.append((q.x + d.x * 0.0005, q.y + d.y * 0.0005, zs))
+            if len(line) > 4: b.append(tube(line, 0.0042, "seal", 6))
     pz = c.get("plate_z", [0.44, 0.60]); q = min(skin.fy(-0.24, pz[0]), skin.fy(0, pz[0])) - 0.012; b.append(box((-0.24, q - 0.008, pz[0] - 0.052), (0.24, q, pz[0] + 0.052), "white", 0.003)); b.append(text(c.get("plate", "ARO-777 AB"), "red" if c.get("red_plate") else "paint2" if False else "green", 0.066, (0, q - 0.0095, pz[0]), (90, 0, 0), 0.002, bold))
     q = max(skin.by(0, pz[1]), skin.by(-0.24, pz[1])) + 0.004; b.append(box((-0.24, q, pz[1] - 0.052), (0.24, q + 0.008, pz[1] + 0.052), "white", 0.003)); b.append(text(c.get("plate", "ARO-777 AB"), "green", 0.066, (0, q + 0.0095, pz[1]), (90, 0, 180), 0.002, bold))
     # ---- tail
@@ -155,7 +178,7 @@ def build(spec):
 
 def IN(c, b, screen, skin, H):
     """The cabin: carpet, dash with screen and vents, console, doors, seats, mirror, visors. `c` picks the materials."""
-    W, fl, belt = c["width"], c["floor"], c["belt"]; y0, y1 = c["inside"]; dx = c["wheel_at"][0]; D, D2, A, T = c.get("dash", "dash"), c.get("dash2", "dash"), "accent", c.get("trim", "gloss_black"); ST, SM = c.get("seat", "seat"), c.get("seat_mid", "accent"); x1 = W - 0.09; dy, dz = c["dash_at"]
+    W, fl, belt = c["width"], c["floor"], c["belt"]; y0, y1 = c["inside"]; dx = c["wheel_at"][0]; D, D2, A, T = c.get("dash", "dash"), c.get("dash2", "dash"), "accent", c.get("trim", "gloss_black"); ST, SM = c.get("seat", "seat"), c.get("seat_mid", "accent"); x1 = c.get("in_x", W - 0.09); dy, dz = c["dash_at"]
     b.append(box((-x1, y0, fl), (x1, y1, fl + 0.012), "carpet", 0)); b.append(soft((-0.13, y0 + 0.3, fl), (0.13, y1 - 0.5, fl + 0.20), "carpet", 0.04))
     prof = round_poly([(y0 - 0.02, dz - 0.02), (dy - 0.26, dz + 0.012), (dy - 0.10, dz + 0.005), (dy - 0.03, dz - 0.05), (dy - 0.035, dz - 0.17), (dy - 0.10, dz - 0.27), (dy - 0.20, dz - 0.42), (y0 - 0.02, dz - 0.42)], [0.01, 0.08, 0.05, 0.03, 0.03, 0.04, 0.03, 0.01], 4); n = 26; rows = []
     for i in range(n + 1): x = -x1 + 2 * x1 * i / n; k = 0.07 * max(0, (abs(x) - 0.42) / 0.4) ** 2 - 0.02 * math.exp(-(x / 0.2) ** 2) * 0; rows.append([(x, y + (k if y > y0 + 0.1 else 0), z) for y, z in prof])
