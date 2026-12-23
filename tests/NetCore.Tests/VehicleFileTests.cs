@@ -51,7 +51,7 @@ public class VehicleFileTests
     [Fact] public void Bad_content_is_refused_with_a_reason()
     {
         string Why(byte[] f) => Assert.Throws<FormatException>(() => VehicleAsset.Parse(f)).Message;
-        Assert.Contains("version", Why(File(version: 9))); Assert.Contains("radius", Why(File(radius: 9f))); Assert.Contains("wheels", Why(File(wheels: 2)));
+        Assert.Contains("version", Why(File(version: 9))); Assert.Contains("radius", Why(File(radius: 9f))); Assert.Contains("wheels", Why(File(wheels: 1)));
         Assert.Contains("no mesh for wheel", Why(File(w => { for (int i = 0; i < 3; i++) Mesh(w, "wheel_" + i, VehicleMeshRole.Wheel, 0); }, 3)));
         Assert.Contains("beyond", Why(File(w => Mesh(w, "body", VehicleMeshRole.Body, 0, index: 3), 1))); Assert.Contains("role", Why(File(w => Mesh(w, "body", (VehicleMeshRole)77, 0), 1)));
         Assert.Contains("size", Why(File(w => Mesh(w, "body", VehicleMeshRole.Body, 0, ext: 900f), 1))); Assert.Contains("detail", Why(File(w => Mesh(w, "body", VehicleMeshRole.Body, 9), 1)));

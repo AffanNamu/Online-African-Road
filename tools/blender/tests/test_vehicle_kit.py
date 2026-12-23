@@ -29,6 +29,8 @@ def test_every_spec_is_complete(vid):
     if "source" in s:
         assert s["source"]["url"].startswith("https://") and len(s["source"]["sha256"]) == 64 and s["source"]["licence"] and s["credit"]
         reg = (Path(__file__).parents[3] / "docs" / "ASSET_LICENSES.md").read_text(); assert vid in reg and s["source"]["sha256"] in reg, "record the model in docs/ASSET_LICENSES.md first"
+    if s.get("only_traffic"):
+        assert len(s["lods"]) == 3 and s["riders"] and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); fleet = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/TrafficFleet.cs").read_text(); assert f'"{vid}"' in fleet, "nothing in the traffic uses it"; return
     assert s["lods"][0] == 1.0 and len(s["lods"]) == 4 and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); assert s["dial_kmh"] % 20 == 0 and s["dial_rpm"] % 1000 == 0
     cat = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/VehicleCatalog.cs").read_text(); assert f'Id = "{vid}"' in cat, "give it its figures in VehicleCatalog"
 
@@ -36,3 +38,16 @@ def test_every_spec_is_complete(vid):
 def test_a_changed_model_is_refused(tmp_path, monkeypatch):
     src = dict(url="https://example.invalid/x.glb", sha256="0" * 64); (tmp_path / ("0" * 16 + ".glb")).write_bytes(b"other"); 
     with pytest.raises(SystemExit): intake.fetch(src, tmp_path)
+
+
+def test_the_traffic_uses_only_models_that_exist():
+    import re
+    fleet = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/TrafficFleet.cs").read_text(); used = set(re.findall(r'"(\w+_\d\d)"', fleet)); assert used
+    for vid in used: s = intake.read_spec(vid); assert s.get("traffic") or s.get("only_traffic"), f"{vid} writes no traffic file"
+
+
+def test_a_small_copy_keeps_the_shape():
+    from vehicle_kit import build as B
+    g = np.stack(np.meshgrid(np.linspace(0, 1, 30), np.linspace(0, 1, 30), indexing="ij"), -1).reshape(-1, 2); n = 30; q = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(n - 1) for j in range(n - 1)]; t = np.array([x for a, b, c, d in q for x in ((a, b, c), (a, c, d))], np.uint32)
+    d = dict(pos=np.column_stack([g, np.zeros(len(g))]).astype(np.float32), nrm=np.tile(np.array([0, 0, 127], np.int8), (len(g), 1)), col=np.full((len(g), 4), 200, np.uint8), par=np.full((len(g), 4), 9, np.uint8), uv=np.zeros((len(g), 2), np.float32), idx=t.ravel())
+    s = B.clustered(d, 0.1); assert len(s["pos"]) < 140 and len(s["idx"]) < len(d["idx"]) / 5 and s["idx"].max() < len(s["pos"]); np.testing.assert_allclose(s["pos"].max(0)[:2], 1, atol=0.06); assert (s["nrm"][:, 2] == 127).all() and (s["col"] == 200).all()

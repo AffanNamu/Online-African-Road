@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+
+namespace ARO.NetCore
+{
+    /// <summary>
+    /// Which vehicle file a vehicle of the traffic wears and in which paint. Chosen from the agent's number, so the same agent always looks the same. In town (a street network) most taxis are kekes; on
+    /// the long roads between towns, where a keke does not go, they are yellow saloons.
+    /// </summary>
+    public static class TrafficFleet
+    {
+        public readonly struct Look { public readonly string Model; public readonly float R, G, B; public readonly bool OwnPaint; public Look(string m, float r, float g, float b) { Model = m; R = r; G = g; B = b; OwnPaint = false; } public Look(string m) { Model = m; R = G = B = 1f; OwnPaint = true; } }
+
+        // Everyday paints: silver, white, black, grey, dark red, blue, green, gold
+        static readonly float[,] Paints = { { .62f, .63f, .65f }, { .86f, .86f, .84f }, { .05f, .05f, .06f }, { .27f, .28f, .30f }, { .38f, .03f, .03f }, { .06f, .13f, .32f }, { .07f, .20f, .13f }, { .55f, .46f, .30f } };
+        static readonly float[,] TruckPaints = { { .60f, .07f, .05f }, { .10f, .24f, .48f }, { .84f, .84f, .82f }, { .78f, .47f, .05f }, { .12f, .32f, .19f } };
+
+        /// <summary>Every model the traffic can wear (loaded one by one when a drive starts).</summary>
+        public static readonly IReadOnlyList<string> Models = new[] { "car_saloon_01", "keke_01", "okada_01", "van_danfo_01", "suv_sahel_01", "truck_light_01", "truck_medium_01", "bus_city_01" };
+
+        static int Mix(int id) { unchecked { uint x = (uint)id * 2654435761u; x ^= x >> 15; x *= 2246822519u; x ^= x >> 13; return (int)(x & 0x7fffffff); } }
+
+        public static Look For(TrafficKind kind, int id, bool town)
+        {
+            int h = Mix(id), p = h / 101 % 8, t = h / 101 % 5;
+            switch (kind)
+            {
+                case TrafficKind.Motorcycle: return new Look("okada_01", p % 3 == 0 ? .05f : p % 3 == 1 ? .50f : .05f, p % 3 == 2 ? .12f : .03f, p % 3 == 0 ? .05f : p % 3 == 1 ? .03f : .35f);
+                case TrafficKind.Minibus: return h % 100 < 82 ? new Look("van_danfo_01") : new Look("van_danfo_01", Paints[1, 0], Paints[1, 1], Paints[1, 2]);
+                case TrafficKind.Taxi: return town && h % 100 < 75 ? new Look("keke_01") : new Look("car_saloon_01", .90f, .60f, .03f);
+                case TrafficKind.Truck: return h % 100 < 45 ? new Look("truck_medium_01", TruckPaints[t, 0], TruckPaints[t, 1], TruckPaints[t, 2]) : h % 100 < 75 ? new Look("truck_light_01", TruckPaints[t, 0], TruckPaints[t, 1], TruckPaints[t, 2]) : new Look("bus_city_01");
+                default: return new Look(h % 100 < 72 ? "car_saloon_01" : "suv_sahel_01", Paints[p, 0], Paints[p, 1], Paints[p, 2]);
+            }
+        }
+    }
+}

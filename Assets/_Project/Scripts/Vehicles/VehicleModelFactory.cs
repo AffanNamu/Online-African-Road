@@ -55,6 +55,10 @@ namespace ARO.Vehicles
             return _body != null;
         }
 
+        /// <summary>The bodywork and glass materials, shared with the traffic; null when the vehicle shaders do not run here.</summary>
+        public static Material BodyMaterial => Look() ? _body : null;
+        public static Material GlassMaterial => Look() ? _glass : null;
+
         static Mesh MeshOf(Built b, VehicleAsset.MeshData d)
         {
             if (b.Meshes.TryGetValue(d, out var m)) return m;
@@ -98,7 +102,8 @@ namespace ARO.Vehicles
         public static VehicleRig Create(VehicleDefinition def, Vector3 pos, Quaternion rot)
         {
             var b = Load(def.id); if (b == null || !Look()) return null;
-            var a = b.Asset; var spec = VehicleCatalog.Find(def.id) ?? new VehicleSpec { MassKg = def.stats.massKg };
+            var a = b.Asset; if (a.Wheels.Count < 4 || a.Wheels.Count % 2 != 0) { Debug.LogError($"[Vehicles] {def.id}: {a.Wheels.Count} wheels cannot be driven"); return null; }
+            var spec = VehicleCatalog.Find(def.id) ?? new VehicleSpec { MassKg = def.stats.massKg };
             var go = new GameObject(def.displayName); go.transform.SetPositionAndRotation(pos, rot); var root = go.transform; var rig = go.AddComponent<VehicleRig>();
             var paint = new Material(_body) { name = a.Id + "_paint" }; paint.SetColor(BaseColor, Paint(a, "paint1", Color.white)); paint.SetColor(Paint2, Paint(a, "paint2", Color.black)); paint.SetColor(Accent, Paint(a, "accent", Color.grey));
             var lamp = new Material(paint) { name = a.Id + "_lamp" }; lamp.SetFloat(Lamp, 1f);
@@ -205,8 +210,8 @@ namespace ARO.Vehicles
         }
 
         /// <summary>
-        /// The three vehicles that existed before keep their driving: the springs, tyres, wheelbase and centre of mass TruckFactory gave the boxes (only the track is 7 cm narrower a side, where the drawn wheels stand) (the boxes rode 0.125 m above the road,
-        /// the models stand on it, so the heights are written 0.125 m higher). Where a model has two rear axles, they share the load and the spring of the one the box had.
+        /// The three vehicles that existed before keep their driving: the springs, tyres, wheelbase and centre of mass TruckFactory gave the boxes (only the track is 7 cm narrower a side, where the drawn wheels stand). The boxes rode 0.125 m above the road,
+        /// the models stand on it, so the heights are written 0.125 m higher. Where a model has two rear axles, they share the load and the spring of the one the box had.
         /// </summary>
         static WheelCollider Unchanged(Transform root, VehicleAsset.Wheel w, VehicleSpec s, int behind)
         {

@@ -23,5 +23,8 @@ The format is written down at the top of `vehicle_kit/pack.py` and read by `ARO.
 
 `VehicleModelFactory` builds the vehicle, `VehicleAnimator` turns the steering wheel with the driver's arms on it, steers the brake calipers and moves the needles, `VehicleSky` tells the shaders what sky to reflect.
 
+## The traffic
+A spec with `"traffic": true` also writes `<id>_traffic.bytes`: three lighter levels of detail of the same model, everything that does not move joined together. A spec with `"only_traffic": true` writes only that (the keke, the okada with its rider). `ARO.NetCore.TrafficFleet` says which model and paint an agent of the traffic wears, `TrafficModelFactory` draws it (one mesh per level, wheels of its own only in the nearest level), and `TrafficManager` moves it exactly as it moved the boxes. A model that is missing falls back to the box.
+
 ## Checks
 `tests/NetCore.Tests/VehicleFileTests.cs` (format, figures, arms, car cameras), `tools/blender/tests/test_vehicle_kit.py` (build), `tools/webgl-vehicles.js` (the real game, with pictures). Binaries are never committed: CI builds the files from the specs.

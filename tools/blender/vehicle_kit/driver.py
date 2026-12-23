@@ -132,7 +132,10 @@ def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14
         P.g[f"clavicle_{k}"] = rot([0, 1, 0], -s * 10) @ P.g["spine_03"]                             # the shoulders come a little forward
         phi = math.radians(hands_deg); L = np.cross(U, A) if np.cross(U, A)[0] > 0 else -np.cross(U, A)
         O = math.cos(phi) * s * L + math.sin(phi) * U; Tn = -math.sin(phi) * s * L + math.cos(phi) * U
-        pt, tube = wheel["point"](O); b = math.radians(grip_beta)
+        b = math.radians(grip_beta)
+        if "grips" in wheel:                                                                        # handlebars: each hand has its own bar, thumbs inwards
+            pt, tube, d, n = wheel["grips"][k]; d, n = unit(d), unit(n); A, O, Tn = -d * math.cos(b) + n * math.sin(b), -d * math.sin(b) - n * math.cos(b), np.array([-float(s), 0.0, 0.0])
+        else: pt, tube = wheel["point"](O)
         d = -A * math.cos(b) - O * math.sin(b); n = -O * math.cos(b) + A * math.sin(b)
         d0, u0, n0, kn = hand_frame(rig, k); G = np.column_stack([d, Tn, n]) @ np.column_stack([d0, u0, n0]).T
         assert np.linalg.det(G) > 0.9, "a mirrored hand"

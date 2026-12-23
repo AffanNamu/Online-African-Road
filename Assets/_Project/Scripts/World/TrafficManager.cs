@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ARO.NetCore;
+using ARO.Vehicles;
 using UnityEngine;
 
 namespace ARO.World
@@ -22,18 +23,19 @@ namespace ARO.World
         [Range(0, 2)] public int quality = 1;          // 0 low, 1 medium, 2 high (set from QualitySettings by ApplyQuality)
 
         public int ActiveCount => _views.Count;
-        public int PooledCount => _pool.Count;
+        public int PooledCount => _pooled;
 
         TrafficSim _sim;
         NetTrafficSim _net;        // network traffic (traffic.network routes only)
         readonly Dictionary<int, View> _views = new Dictionary<int, View>();
-        readonly Stack<View> _pool = new Stack<View>();
+        readonly Dictionary<string, Stack<View>> _pool = new Dictionary<string, Stack<View>>(); int _pooled;   // by model, so a returned saloon is a saloon again
+        bool _modelsReady;                          // the traffic models are read one a frame when the drive starts; until then nothing is spawned from them
         float[] _limits;           // per segment speed limit (m/s)
         float[] _cum;
         MaterialPropertyBlock _mpb;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), ColorId = Shader.PropertyToID("_Color");
 
-        class View { public GameObject go; public Rigidbody rb; public Renderer[] renders; public TrafficKind kind; }
+        class View { public GameObject go; public Rigidbody rb; public Renderer[] renders; public string key; public float lift; public int lamps; public TrafficModelFactory.Body body; public Vector3 last; }
 
         static readonly Color[] CarColours = { new Color(.75f,.75f,.78f), new Color(.1f,.1f,.12f), new Color(.7f,.12f,.1f), new Color(.15f,.3f,.6f), new Color(.9f,.9f,.9f), new Color(.25f,.45f,.3f) };
 
@@ -48,7 +50,13 @@ namespace ARO.World
             cfg.MaxAgents = quality == 0 ? 20 : quality == 1 ? 40 : 80;
         }
 
-        void Start()
+        System.Collections.IEnumerator Start()
+        {
+            foreach (var id in TrafficFleet.Models) { TrafficModelFactory.Load(id); yield return null; }      // one a frame: reading a model takes some tens of milliseconds on a phone
+            _modelsReady = true; Begin();
+        }
+
+        void Begin()
         {
             if (route == null || route.nodes.Length < 2) { enabled = false; return; }
             route.Rebuild(); _mpb = new MaterialPropertyBlock();
@@ -95,12 +103,13 @@ namespace ARO.World
         float _nextTrafficLog;
         void FixedUpdate()
         {
+            if (!_modelsReady) return;
             if (_net != null) { NetStep(); return; }
             if (_sim == null) return;
             if (Time.unscaledTime >= _nextTrafficLog && !string.IsNullOrEmpty(Application.absoluteURL) && Application.absoluteURL.Contains("smoke="))
             {   // smoke pages only: how many traffic bodies are alive and whether they carry the shared lit lamp materials (CI reads this)
-                _nextTrafficLog = Time.unscaledTime + 5f; int lamps = 0; foreach (var v in _views.Values) if (v.go != null) lamps += v.go.transform.childCount;
-                Debug.Log($"[Traffic] active={_views.Count} pooled={_pool.Count} lampBoxes={lamps} lampMaterials={(StreetLightSystem.TrafficHead != null ? "ok" : "none")}");
+                _nextTrafficLog = Time.unscaledTime + 5f; int lamps = 0; foreach (var v in _views.Values) lamps += v.lamps;
+                Debug.Log($"[Traffic] active={_views.Count} pooled={_pooled} lampBoxes={lamps} lampMaterials={(StreetLightSystem.TrafficHead != null ? "ok" : "none")}");
             }
             float ps = player != null ? route.Project(player.position, out _) : 0f;
             if (player != null)
@@ -126,8 +135,8 @@ namespace ARO.World
             _net.Step(Time.fixedDeltaTime);
             if (Time.unscaledTime >= _nextNetLog && !string.IsNullOrEmpty(Application.absoluteURL) && Application.absoluteURL.Contains("smoke="))
             {   // smoke pages only: where the traffic is (the CI city drives read this)
-                _nextNetLog = Time.unscaledTime + 5f; var st = _net.Stats(); int lamps = 0; foreach (var v in _views.Values) if (v.go != null) lamps += v.go.transform.childCount;
-                Debug.Log($"[Traffic] active={_views.Count} pooled={_pool.Count} lampBoxes={lamps} lampMaterials={(StreetLightSystem.TrafficHead != null ? "ok" : "none")}");
+                _nextNetLog = Time.unscaledTime + 5f; var st = _net.Stats(); int lamps = 0; foreach (var v in _views.Values) lamps += v.lamps;
+                Debug.Log($"[Traffic] active={_views.Count} pooled={_pooled} lampBoxes={lamps} lampMaterials={(StreetLightSystem.TrafficHead != null ? "ok" : "none")}");
                 Debug.Log($"[TrafficNet] agents={st.Agents} main={st.OnMain} roads={st.OnRoads} rings={st.OnRings} junctions={st.InJunctions} waiting={st.Waiting} target={_net.Target}");
             }
             var alive = new HashSet<int>();
@@ -136,8 +145,8 @@ namespace ARO.World
                 alive.Add(a.Id); _net.Pose(a, out var p, out var fw);
                 var pos = new Vector3(p.X, p.Y, p.Z); var rot = Quaternion.LookRotation(new Vector3(fw.X, 0f, fw.Z), Vector3.up);
                 if (!_views.TryGetValue(a.Id, out var v)) { v = Rent(a.Kind, a.Id, pos, rot); _views[a.Id] = v; }
-                pos.y += v.go.transform.localScale.y * 0.5f + 0.35f;
-                v.rb.MovePosition(pos); v.rb.MoveRotation(rot);
+                pos.y += v.lift;
+                Place(v, pos, rot);
             }
             List<int> gone = null;
             foreach (var id in _views.Keys) if (!alive.Contains(id)) (gone ?? (gone = new List<int>())).Add(id);
@@ -156,8 +165,8 @@ namespace ARO.World
                 Vector3 right = Vector3.Cross(Vector3.up, tan);
                 float off = route.Model != null ? route.LaneOffset(centre, a.Id) : laneOffset;   // centre of a real lane (multi-lane roads spread by agent id)
                 Vector3 pos = route.PositionAt(centre) + right * off;            // drive on the right of own direction of travel
-                pos.y += v.go.transform.localScale.y * 0.5f + 0.35f;
-                v.rb.MovePosition(pos); v.rb.MoveRotation(Quaternion.LookRotation(tan, Vector3.up));
+                pos.y += v.lift;
+                Place(v, pos, Quaternion.LookRotation(tan, Vector3.up));
             }
             List<int> gone = null;
             foreach (var id in _views.Keys) if (!alive.Contains(id)) (gone ?? (gone = new List<int>())).Add(id);
@@ -172,18 +181,38 @@ namespace ARO.World
 
         View Rent(TrafficKind kind, int id, Vector3 pos, Quaternion rot)
         {
-            View v = null;
-            while (_pool.Count > 0 && v == null) { var c = _pool.Pop(); if (c.go != null && c.kind == kind) v = c; else if (c.go != null) Destroy(c.go); }
-            if (v == null) v = Build(kind);
-            v.go.SetActive(true);
-            var col = kind == TrafficKind.Taxi || kind == TrafficKind.Minibus ? new Color(0.95f, 0.75f, 0.1f) : CarColours[id % CarColours.Length];
-            Tint(v, col);
+            var look = TrafficFleet.For(kind, id, _net != null); var model = TrafficModelFactory.Load(look.Model); string key = model != null ? look.Model : "box_" + kind; View v = null;
+            if (_pool.TryGetValue(key, out var free)) while (free.Count > 0 && v == null) { _pooled--; var c = free.Pop(); if (c.go != null) v = c; }
+            Color? paint = look.OwnPaint ? (Color?)null : new Color(look.R, look.G, look.B);
+            if (v == null) v = model != null ? Build(model, paint) : Build(kind); else if (model != null) TrafficModelFactory.Repaint(v.body, paint);
+            v.key = key; v.go.SetActive(true);
+            if (model == null) Tint(v, kind == TrafficKind.Taxi || kind == TrafficKind.Minibus ? new Color(0.95f, 0.75f, 0.1f) : CarColours[id % CarColours.Length]);
             // teleport so the kinematic body does not sweep across the world from its old position
-            v.go.transform.SetPositionAndRotation(pos, rot);
+            pos.y += v.lift; v.go.transform.SetPositionAndRotation(pos, rot); v.last = pos;
             return v;
         }
 
-        void Return(View v) { v.go.SetActive(false); _pool.Push(v); }
+        void Return(View v) { v.go.SetActive(false); if (!_pool.TryGetValue(v.key, out var s)) _pool[v.key] = s = new Stack<View>(); s.Push(v); _pooled++; }
+
+        static void Place(View v, Vector3 pos, Quaternion rot)
+        {
+            v.rb.MovePosition(pos); v.rb.MoveRotation(rot);
+            if (v.body != null) v.body.Roll(Vector3.Dot(pos - v.last, rot * Vector3.forward)); v.last = pos;
+        }
+
+        static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        void Update()
+        {   // the lamps of the traffic follow the street lights' level, as the lamp boxes did
+            if (StreetLightSystem.TrafficHead != null && StreetLightSystem.TrafficTail != null) TrafficModelFactory.SetLamps(StreetLightSystem.TrafficHead.GetColor(EmissionId), StreetLightSystem.TrafficTail.GetColor(EmissionId));
+        }
+
+        /// <summary>A vehicle of the traffic from a vehicle file. Heavier kinds weigh what the boxes weighed.</summary>
+        View Build(TrafficModelFactory.Model model, Color? paint)
+        {
+            var b = TrafficModelFactory.Create(model, paint, quality, transform); var rb = b.Go.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.mass = model.Size.z > 6f ? 9000f : model.Id == "van_danfo_01" ? 3500f : model.Size.x < 1f ? 200f : 1400f;
+            return new View { go = b.Go, rb = rb, renders = b.Bodies, body = b, lamps = b.Lamps };
+        }
 
         void Tint(View v, Color c)
         {
@@ -215,6 +244,7 @@ namespace ARO.World
             var r = g.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
         }
 
+        /// <summary>The plain box that stands in when a vehicle file is missing (a build without the generated content).</summary>
         View Build(TrafficKind kind)
         {
             Vector3 size = kind == TrafficKind.Truck ? new Vector3(2.5f, 3.0f, 12f) : kind == TrafficKind.Minibus ? new Vector3(2.0f, 2.4f, 7f)
@@ -225,7 +255,7 @@ namespace ARO.World
             rb.mass = kind == TrafficKind.Truck ? 9000f : kind == TrafficKind.Minibus ? 3500f : kind == TrafficKind.Motorcycle ? 200f : 1400f;
             var r = go.GetComponent<Renderer>(); if (bodyTemplate != null) r.sharedMaterial = bodyTemplate;
             AddLamps(go, size, kind);
-            return new View { go = go, rb = rb, renders = new[] { r }, kind = kind };
+            return new View { go = go, rb = rb, renders = new[] { r }, lift = size.y * 0.5f + 0.35f, lamps = go.transform.childCount };
         }
     }
 }
