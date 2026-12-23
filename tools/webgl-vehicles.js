@@ -4,7 +4,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), prefix = process.argv[3] || 'webgl-veh';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
-const ALL = ['car_sport_01', 'truck_light_01', 'bus_city_01', 'suv_sahel_01', 'van_danfo_01', 'car_saloon_01', 'truck_medium_01'], IDS = process.env.VEH_ONLY ? process.env.VEH_ONLY.split(',') : ALL;
+const ALL = ['car_sport_01', 'truck_light_01', 'bus_city_01', 'suv_sahel_01', 'van_danfo_01', 'car_saloon_01', 'truck_medium_01'], IDS = process.env.VEH_ONLY ? process.env.VEH_ONLY.split(',').filter(v => v !== 'traffic') : ALL;
 const REACH = { truck_light_01: 1.65, truck_medium_01: 2.0, bus_city_01: 2.3, suv_sahel_01: 1.12, van_danfo_01: 1.12 };      // how much further back the outside pictures stand for a long vehicle
 const orbit = id => [[32, 9, 6.2], [148, 11, 6.2], [90, 4, 6.6], [-28, 3, 5.0]].map(([y, h, d]) => `${y}:${h}:${(d * (REACH[id] || 1)).toFixed(1)}`).join(',');
 const STREET = '&route=ng-kano-city&corridor=fi02_street_1&start=400';
@@ -14,7 +14,7 @@ function serve() {
     if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { a.writeHead(404); a.end(); return; } a.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(a); }).listen(0, '127.0.0.1', () => r(s)); });
 }
 (async () => {
-  const { chromium } = require('playwright'); const server = await serve(), port = server.address().port; const allLogs = [];
+  const t00 = Date.now(); const { chromium } = require('playwright'); const server = await serve(), port = server.address().port; const allLogs = [];
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
   async function open(id, tag, query) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); const logs = [], errors = []; page.on('console', m => { logs.push(m.text()); allLogs.push(`${id}/${tag} ${m.text()}`); }); page.on('pageerror', e => errors.push(String(e)));
@@ -22,7 +22,7 @@ function serve() {
     await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&vehicle=${id}${STREET}${query}`);
     const ok = await waitFor(/\[Smoke\] drive scenario/, 150) && await waitFor(/\[Drive\] ground ready/, 120);
     const view = async (key, name) => { for (let i = 0; i < 4; i++) { const n = logs.length; await page.keyboard.press(key, { delay: 900 }); if (await waitFor(new RegExp('\\[Camera\\] view=' + name), 8, n)) return true; } return false; };
-    return { page, logs, errors, waitFor, view, ok, shot: n => page.screenshot({ path: `${prefix}-${id}-${n}.png` }) };
+    return { page, logs, errors, waitFor, view, ok, shot: n => page.screenshot({ path: `${prefix}${prefix.endsWith(id) || id === 'car_saloon_01' && n.startsWith('traffic') ? '' : '-' + id}-${n}.png` }) };
   }
   const jobs = [];
   for (const id of IDS) {
@@ -47,14 +47,14 @@ function serve() {
       const p = await open(id, 'night', '&hour=21&quality=medium&hold=1'); await p.waitFor(/smoke hold: vehicle frozen/, 60); await p.page.mouse.click(640, 200); await p.page.keyboard.press('l', { delay: 900 }); await p.page.waitForTimeout(3000); await p.shot('night'); await p.view('1', 'Cockpit'); await p.page.waitForTimeout(4000); await p.shot('night-cockpit'); await p.page.close();
     });
   }
-  if (!process.env.VEH_ONLY) jobs.splice(4, 0, async () => {      // the traffic: a parked car on the city's main road, the others drive past it
+  if (!process.env.VEH_ONLY || process.env.VEH_ONLY === 'traffic') jobs.splice(4, 0, async () => {      // the traffic: a parked car on the city's main road, the others drive past it
     const p = await open('car_saloon_01', 'traffic', '&hour=16&quality=medium&hold=1&orbit=20:14:11'); await p.waitFor(/\[Review\] shot 0 /, 60); let best = 0;
     for (let i = 0; i < 8; i++) { await p.page.waitForTimeout(9000); await p.shot('traffic-' + i); }
     const lines = p.logs.filter(l => /\[Traffic\]/.test(l)); lines.slice(0, 40).forEach(l => console.log('   ', l.slice(0, 200))); for (const l of lines) { const m = /active=(\d+)/.exec(l); if (m) best = Math.max(best, +m[1]); }
     check('traffic: its models were read', lines.filter(l => /model \w+: triangles/.test(l)).length === 8 && !p.logs.some(l => /no model file/.test(l)), `${lines.filter(l => /model \w+: triangles/.test(l)).length} of 8`); check('traffic: vehicles are on the road', best >= 5, `at most ${best} at once`);
     check('traffic: no exception', !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();
   });
-  let next = 0; await Promise.all([0, 1].map(async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); } catch (e) { check('a scene ended early', false, String(e).slice(0, 300)); } } }));      // two pages side by side: the runner has four cores
+  let next = 0; await Promise.all([0, 1].map(async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); console.log(`  (${Math.round((Date.now() - t00) / 1000)} s)`); } catch (e) { check('a scene ended early', false, String(e).slice(0, 300)); } } }));      // two pages side by side: the runner has four cores
   fs.writeFileSync(`${prefix}-log.txt`, allLogs.filter(l => /\[(Vehicles|Camera|Light|Render|Review|Smoke|Perf|Drive)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 400)).slice(0, 1500).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   await browser.close(); server.close(); process.exit(results.every(r => r.ok) ? 0 : 1);
 })();
