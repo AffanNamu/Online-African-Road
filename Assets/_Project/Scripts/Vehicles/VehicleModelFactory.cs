@@ -62,7 +62,7 @@ namespace ARO.Vehicles
         static Mesh MeshOf(Built b, VehicleAsset.MeshData d)
         {
             if (b.Meshes.TryGetValue(d, out var m)) return m;
-            m = new Mesh { name = $"{b.Asset.Id}_{d.Node}_{d.Lod}" }; int n = d.VertexCount;
+            m = new Mesh { name = $"{b.Asset.Id}_{d.Node}_{d.Lod}" }; int n = d.VertexCount; m.indexFormat = n > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;      // a finely modelled body has more points than 16 bits can number
             var tris = new int[d.Tris.Length]; for (int i = 0; i < tris.Length; i += 3) { tris[i] = d.Tris[i]; tris[i + 1] = d.Tris[i + 2]; tris[i + 2] = d.Tris[i + 1]; }       // the file winds its faces the modelling way, the engine the other way
             if (d.Bone == null && d.Uv == null)
             {
@@ -74,7 +74,6 @@ namespace ARO.Vehicles
             }
             else
             {
-                m.indexFormat = n > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
                 var p = new Vector3[n]; var nr = new Vector3[n]; var c = new Color32[n]; for (int i = 0; i < n; i++) { p[i] = new Vector3(d.Pos[i * 3], d.Pos[i * 3 + 1], d.Pos[i * 3 + 2]); nr[i] = new Vector3(d.Nrm[i * 3], d.Nrm[i * 3 + 1], d.Nrm[i * 3 + 2]) / 127f; c[i] = C(d.Col, i); }
                 m.vertices = p; m.normals = nr; m.colors32 = c;
                 if (d.Uv != null) { var uv = new Vector2[n]; for (int i = 0; i < n; i++) uv[i] = new Vector2(d.Uv[i * 2], d.Uv[i * 2 + 1]); m.uv = uv; }
