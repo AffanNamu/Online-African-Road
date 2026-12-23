@@ -129,8 +129,15 @@ def finish(c, main, name, about, seed, meta, data, skyline, prof, zone, bridges,
         for q in pr:
             if q["id"] != "cars_parked": q["profiles"] = wide.get(q["profiles"], q["profiles"])
         for i, prop, side, a, b, n in (("traders_left", "lagos_street_traders_a", "left", 14.0, 30.0, 9.6), ("traders_right", "lagos_street_traders_b", "right", 13.0, 27.0, 7.6)):
-            pr.append(dict(keep["cars_parked"], id=i, prop=prop, side=side, profiles="lagos_market,lagos_market_wide", offsetMin=1.25, offsetMax=1.4, spacingMin=a, spacingMax=b, presence=0.72, exclusionMargin=0.1, clearLength=n, clearDepth=2.0))
-        pr.append(dict(keep["lights_local"], id="power_poles", prop="lagos_power_pole_a", side="right", profiles="lagos_market,lagos_market_wide", offsetMin=0.15, offsetMax=0.25, spacingMin=34.0, spacingMax=42.0, exclusionMargin=0.05))
+            pr.append(dict(keep["cars_parked"], id=i, prop=prop, side=side, profiles="lagos_market,lagos_market_wide", offsetMin=1.25, offsetMax=1.4, spacingMin=a, spacingMax=b, presence=0.72, exclusionMargin=0.1, clearLength=n, clearDepth=2.0, clearOfPoles=True))
+        pr.insert(len(pr) - 2, dict(keep["lights_local"], id="power_poles", prop="lagos_power_pole_a", side="right", profiles="lagos_market,lagos_market_wide", offsetMin=0.15, offsetMax=0.25, spacingMin=34.0, spacingMax=42.0, exclusionMargin=0.05))
+    for q in pr:
+        if q["prop"] == "palm_tree": q["prop"] = "lagos_palm_coconut_a"
+    pr.append(dict(next(q for q in pr if q["id"] == "trees_marina"), id="palms_marina_b", prop="lagos_palm_coconut_b", spacingMin=34.0, spacingMax=52.0, presence=0.7))
+    park = dict(keep["cars_parked"], exclusionMargin=0.1, clearOfPoles=True)
+    pr[pr.index(next(q for q in pr if q["id"] == "cars_parked"))] = dict(park, clearDepth=1.8)
+    pr.append(dict(park, id="danfos", prop="lagos_danfo_rank_a", side="both", profiles="kano_collector,lagos_market_wide,kano_arterial", offsetMin=1.1, offsetMax=1.25, spacingMin=34.0, spacingMax=60.0, presence=0.9, clearLength=15.6, clearDepth=2.1))
+    pr.append(dict(park, id="kiosks", prop="lagos_kiosks_a", side="both", profiles="kano_local,kano_collector", offsetMin=1.15, offsetMax=1.3, spacingMin=30.0, spacingMax=60.0, presence=0.75, clearLength=9.3, clearDepth=2.2))
     r["propRules"] = pr; r["traffic"] = dict(densityScale=0.9, speedLimitScale=1.0, vehicleMix=["saloon_car", "minibus", "motorcycle", "tricycle_taxi", "truck"], network=True)
     r["waypoints"] = waypoints
     near = [ring for ring in data["rings"] if area(ring) < 0]                                             # clockwise = land; the small inland ponds are left out

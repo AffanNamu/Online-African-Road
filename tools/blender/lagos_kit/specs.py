@@ -1,7 +1,7 @@
 """The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They are kept in a table of their own (_R), apart from the transport kit's."""
 from __future__ import annotations
 from transport_kit import registry as _REG
-from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR        # noqa: F401  (patterns registers the facades and colours)
+from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K        # noqa: F401  (patterns registers the facades and colours)
 from aro_blender import materials as AM
 from transport_kit import surface as SB
 AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
@@ -47,6 +47,10 @@ for _i, _f in (("lmk_lagos_link_stays_near_a", B.stays_near), ("lmk_lagos_link_s
 spec("lagos_street_traders_a", "props", TR.traders_a, [], "street traders under four umbrellas: tables of produce, basins on the kerb (generic)", target=[9.6, 2.3, 2.6], surface=(512, 256, 128), version=1)
 spec("lagos_street_traders_b", "props", TR.traders_b, [], "street traders: two umbrellas, clothes rails, a row of shoes (generic)", target=[7.5, 2.3, 2.6], surface=(512, 256, 128), version=1)
 spec("lagos_power_pole_a", "props", TR.power_pole_a, [(-0.17, -0.17, 0.0, 0.17, 0.17, 9.6)], "concrete power pole with crossarms, a fuse box and coils of wire", target=[2.2, 0.6, 9.8], surface=(256, 128, 64), version=1)
+spec("lagos_danfo_rank_a", "props", K.danfo_rank_a, [(-7.7, -0.9, 0.0, -3.0, 0.9, 1.95), (-2.35, -0.9, 0.0, 2.4, 0.9, 1.95), (3.0, -0.9, 0.0, 7.75, 0.9, 1.95)], "three yellow minibuses with black stripes waiting at the kerb (generic, no make)", target=[15.6, 2.1, 2.6], surface=(512, 256, 128), version=1)
+spec("lagos_kiosks_a", "props", K.kiosks_a, [(-4.6, -0.75, 0.0, 4.4, 0.95, 2.5)], "three painted steel lock-up kiosks, two open over their counters (generic)", target=[9.3, 2.7, 2.7], surface=(512, 256, 128), version=1)
+spec("lagos_palm_coconut_a", "vegetation", K.palm_a, [(-0.2, -0.2, 0.0, 0.2, 0.2, 6.0)], "coconut palm, about 11 m, leaning", target=[7.5, 6.5, 11.5], surface=(512, 256, 128), version=1)
+spec("lagos_palm_coconut_b", "vegetation", K.palm_b, [(-0.2, -0.2, 0.0, 0.2, 0.2, 5.0)], "coconut palm, about 8.5 m", target=[6.5, 6.5, 9.0], surface=(512, 256, 128), version=1)
 
 from transport_kit import common as _C
 for _id, _sp in _R.items():

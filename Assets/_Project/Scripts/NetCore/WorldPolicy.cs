@@ -432,6 +432,7 @@ namespace ARO.NetCore
             var near = new HashSet<RoadCorridor>();
             for (float x = minX - 130f; x <= maxX + 130f + 1f; x += 64f) for (float z = minZ - 130f; z <= maxZ + 130f + 1f; z += 64f) foreach (var c in m.CorridorsNear(x, z)) near.Add(c);
             var rings = new HashSet<RoadCorridor>(); foreach (var rb in m.Rings) if (rb.Corridor != null) rings.Add(rb.Corridor);
+            int first = res.Count;
             foreach (var c in m.Sides)                                                       // in the spec's order, never the set's: the result is the same list on every client
             {
                 if (!near.Contains(c) || rings.Contains(c)) continue;
@@ -469,6 +470,7 @@ namespace ARO.NetCore
                             if (x < minX || x >= maxX || z < minZ || z >= maxZ) continue;
                             if (m.Terrain.InsideFormation(x, z, margin)) continue;
                             if (r.clearLength > 0f && !ClearAlong(m, c, s, side * off, r.clearLength, margin + r.clearDepth * 0.5f)) continue;
+                            if (r.clearOfPoles && !ClearOfPoles(res, first, x, z, fwd, r.clearLength * 0.5f + 0.35f, r.clearDepth * 0.5f + 0.25f)) continue;
                             float towardRoad = (float)(Math.Atan2(-right.X * side, -right.Z * side) * 180.0 / Math.PI);
                             float yaw = (r.faceRoad ? towardRoad : Mathx.Hash01(seed, k, 5) * 360f) + (Mathx.Hash01(seed, k, side + 13) * 2f - 1f) * r.yawJitterDeg;
                             res.Add(new PropInstance { Prop = r.prop, Origin = r.id, Pos = new V3(x, m.Terrain.HeightAt(x, z), z), YawDeg = yaw, Scale = Mathx.Lerp(r.scaleMin, r.scaleMax, Mathx.Hash01(seed, k, side + 19)) });
@@ -487,6 +489,16 @@ namespace ARO.NetCore
                 float si = s + i * length * 0.25f; if (si < 0f || si > c.Length) return false;
                 c.Spline.FrameAt(si, out var p, out _, out var right);
                 if (m.Terrain.InsideFormation(p.X + right.X * lat, p.Z + right.Z * lat, margin)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>No light, pole, shelter or other long street piece placed so far in this chunk stands inside the box round (x, z), `halfLength` along the road and `halfDepth` across it. The list starts at `first`: the side roads' own props.</summary>
+        static bool ClearOfPoles(List<PropInstance> res, int first, float x, float z, V3 fwd, float halfLength, float halfDepth)
+        {
+            for (int i = first; i < res.Count; i++)
+            {
+                float dx = res[i].Pos.X - x, dz = res[i].Pos.Z - z, along = Math.Abs(dx * fwd.X + dz * fwd.Z), across = Math.Abs(dx * fwd.Z - dz * fwd.X); if (along < halfLength && across < halfDepth) return false;
             }
             return true;
         }
