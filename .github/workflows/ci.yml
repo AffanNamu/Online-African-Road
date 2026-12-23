@@ -197,12 +197,21 @@ jobs:
         with: { name: webgl-build, path: Builds/WebGL, if-no-files-found: error }   # BuildScript writes Builds/WebGL (run 29: the old path build/WebGL was empty)
 
   city-pictures:
-    name: Lagos in the real game (pictures and the loading map)
+    name: Lagos in the real game (${{ matrix.part.id }})
     needs: unity
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
-    permissions: { contents: write }   # only to publish the pictures to the ci-cities branch
+    strategy:
+      fail-fast: false      # every part shows its pictures, also when another part fails
+      matrix:
+        part:
+          - { id: island-west, pages: "bridge,ringroad" }
+          - { id: island-marina, pages: "marina,broad" }
+          - { id: island-oldtown, pages: "tenements,night" }
+          - { id: victoria, pages: "link,victoria,lekki" }
+          - { id: speed, pages: "" }
+    permissions: { contents: read }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -213,23 +222,35 @@ jobs:
         run: |
           npm install --no-save playwright@1.49.1 pngjs@7.0.0
           npx playwright install --with-deps chromium
-      - name: Lagos from the bridge, the Ring Road, the Marina and the old town, by day and night, and the loading map (docs/LAGOS_CITY.md)
-        run: node tools/webgl-city.js Builds/WebGL webgl-city medium
+      - name: The places of this part, by day and night, and the loading map (docs/LAGOS_CITY.md)
+        if: matrix.part.pages != ''
+        run: node tools/webgl-city.js Builds/WebGL "webgl-city-${{ matrix.part.id }}" medium "${{ matrix.part.pages }}"
       - name: "Drive through an area change on the Marina (the loading map must come up, the drive must go on; informational until two runs agree)"
-        if: always()
+        if: matrix.part.id == 'speed'
         continue-on-error: true
         env: { DRIVE_QUERY: "&route=ng-lagos-island&start=6200&quality=low&hour=11&areametres=260" }
         run: node tools/webgl-drive.js Builds/WebGL webgl-city-ride
       - name: "Freezes while driving Kano, with and without the loading map (informational: the slow stage and [Area] lines of the two logs)"
-        if: always()
+        if: matrix.part.id == 'speed'
         continue-on-error: true
         run: |
           DRIVE_QUERY="&route=ng-kano-city&start=2200&hour=11&area=1" node tools/webgl-drive.js Builds/WebGL webgl-city-kano-area || true
           DRIVE_QUERY="&route=ng-kano-city&start=2200&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-kano-plain || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "city-pictures-${{ matrix.part.id }}", path: "webgl-city*", if-no-files-found: ignore }
+
+  city-pictures-publish:
+    name: Publish the city pictures
+    needs: city-pictures
+    runs-on: ubuntu-latest
+    if: ${{ always() && vars.UNITY_CI_ENABLED == 'true' && vars.ASSETS_REPO == '' && needs.city-pictures.result != 'skipped' }}
+    permissions: { contents: write }   # only to publish the pictures to the ci-cities branch
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "city-pictures-*", path: /tmp/shots, merge-multiple: true }
       - name: Publish the pictures to the ci-cities branch (reviewable without downloading artifacts)
-        if: always() && vars.ASSETS_REPO == ''
         run: |
-          mkdir -p /tmp/shots && cp webgl-city*.png webgl-city*.json /tmp/shots/ 2>/dev/null || true
           cd /tmp/shots
           echo "run ${{ github.run_id }} commit ${{ github.sha }}" > README.txt
           git init -q && git checkout -q -b ci-cities
