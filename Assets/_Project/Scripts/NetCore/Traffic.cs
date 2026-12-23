@@ -72,6 +72,7 @@ namespace ARO.NetCore
         public float MinSpawnGap = 35f;
         public int MaxAgents = 80;
         public int Seed = 7;
+        public DrivingStyle Style = DrivingStyle.Calm;      // how the drivers of this place drive (network traffic: all of it; one corridor: distances and speeds)
     }
 
     /// <summary>
@@ -118,7 +119,7 @@ namespace ARO.NetCore
                 for (int i = 0; i < lane.Count; i++)
                 {
                     var a = lane[i]; if (a.External) continue;
-                    float desired = Math.Min(a.P.DesiredSpeed * a.DesiredFactor, SpeedLimit(Clamp(a.S, 0, RouteLength)) * 1.05f);
+                    float desired = Math.Min(a.P.DesiredSpeed * a.DesiredFactor, SpeedLimit(Clamp(a.S, 0, RouteLength)) * Cfg.Style.OverLimit);
                     float gap = float.PositiveInfinity, lv = 0;
                     if (i + 1 < lane.Count) { var l = lane[i + 1]; gap = (l.Rear - a.S) * dir; lv = l.Speed; }
                     accel[i] = Idm.Acceleration(a.P, a.Speed, desired, gap, lv);
@@ -159,9 +160,9 @@ namespace ARO.NetCore
                 float s = pick < (aheadHi - aheadLo) ? aheadLo + pick : behindLo + (pick - (aheadHi - aheadLo));
                 if (s < 5 || s > RouteLength - 5) continue;
                 var kind = PickKind();
-                var p = IdmParams.For(kind);
+                var p = Cfg.Style.Tune(IdmParams.For(kind));
                 if (!SpawnClear(dir, s, p.Length)) continue;
-                float factor = 0.85f + (float)_rng.NextDouble() * 0.25f;
+                float factor = Cfg.Style.FactorLow + (float)_rng.NextDouble() * (Cfg.Style.FactorHigh - Cfg.Style.FactorLow);
                 float v = Math.Min(p.DesiredSpeed * factor, SpeedLimit(s)) * 0.8f;
                 var agent = new TrafficAgent { Id = _nextId++, Kind = kind, Dir = dir, S = s, Speed = v, DesiredFactor = factor, P = p };
                 // do not spawn faster than the car in front
@@ -185,8 +186,7 @@ namespace ARO.NetCore
 
         TrafficKind PickKind()
         {
-            int r = _rng.Next(100);
-            return r < 45 ? TrafficKind.Car : r < 60 ? TrafficKind.Taxi : r < 75 ? TrafficKind.Minibus : r < 90 ? TrafficKind.Truck : TrafficKind.Motorcycle;
+            return Cfg.Style.Pick(_rng.Next(100));
         }
 
         static float Clamp(float v, float lo, float hi) => v < lo ? lo : v > hi ? hi : v;

@@ -64,12 +64,13 @@ def join(objs, name):
     o = bpy.context.view_layer.objects.active; o.name = name; o.data.name = name; return o
 
 
-def decimate(o, ratio, weld=True, keep_edges=False):
+def decimate(o, ratio, weld=True, keep_edges=False, inward=0.0):
     """Collapses to `ratio` of the triangles in place (UVs and corner attributes are interpolated, sharp edges are kept by the normals of the source)."""
     if ratio >= 0.999: return
     bpy.context.view_layer.objects.active = o
     if weld:
         w = o.modifiers.new("w", "WELD"); w.merge_threshold = 1e-5; bpy.ops.object.modifier_apply(modifier="w")
+    if inward > 0.0: tuck(o, inward)
     if keep_edges:                                                                                  # panel gaps and cut lines keep their exact shape: only the inside of a surface gives up triangles
         import bmesh
         bm = bmesh.new(); bm.from_mesh(o.data); inner = [v.index for v in bm.verts if not v.is_boundary]; share = len(inner) / max(len(bm.verts), 1); bm.free()
@@ -84,6 +85,32 @@ def decimate(o, ratio, weld=True, keep_edges=False):
     if ratio >= 0.1:
         t = o.modifiers.new("n", "DATA_TRANSFER"); t.object = src; t.use_loop_data = True; t.data_types_loops = {"CUSTOM_NORMAL"}; t.loop_mapping = "NEAREST_POLYNOR"; bpy.ops.object.modifier_apply(modifier="n")
     bpy.data.objects.remove(src, do_unlink=True)
+
+
+def tuck(o, depth, thin=0.09):
+    """Before a double skin (body panel and lining, a few centimetres apart) gives up triangles, its inner side moves `depth` further in. Otherwise the coarser lining comes out through the coarser paint in
+    patches. A face belongs to the inner side when it looks towards the middle of the vehicle and another skin lies close behind its back; points that also belong to the outside stay. Only shells the size of
+    a cab or a body count: a roof rail is thin too."""
+    from mathutils.bvhtree import BVHTree
+    me = o.data; mw = o.matrix_world; V = [mw @ v.co for v in me.vertices]; tree = BVHTree.FromPolygons(V, [tuple(p.vertices) for p in me.polygons]); n = len(V); inside = np.zeros(n, bool); other = np.zeros(n, bool); push = np.zeros((n, 3)); R = mw.to_3x3()
+    ys = [v.y for v in V]; zs = [v.z for v in V]; y0, y1 = min(ys) + 1.0, max(ys) - 1.0; zc = (min(zs) + max(zs)) / 2 + 0.1; y0, y1 = (y0, y1) if y0 < y1 else ((y0 + y1) / 2,) * 2
+    root = list(range(n))
+    def find(i):
+        while root[i] != i: root[i] = root[root[i]]; i = root[i]
+        return i
+    for e in me.edges: root[find(e.vertices[0])] = find(e.vertices[1])
+    lo, hi = {}, {}
+    for i, v in enumerate(V): r = find(i); q = np.array(v); lo[r] = np.minimum(lo[r], q) if r in lo else q; hi[r] = np.maximum(hi[r], q) if r in hi else q
+    big = {r for r in lo if sorted(hi[r] - lo[r])[1] > 0.8 and min(hi[r] - lo[r]) > 0.3}
+    for p in me.polygons:
+        if find(p.vertices[0]) not in big: continue
+        c = mw @ p.center; m = (R @ p.normal).normalized(); mid = Vector((0.0, min(max(c.y, y0), y1), zc)); idx = list(p.vertices); hit = None
+        if m.dot(mid - c) > 0.0: _, q, _, _ = tree.ray_cast(c - m * 0.002, -m, thin); hit = q is not None and q.dot(m) < -0.4
+        if hit: inside[idx] = True; push[idx] += np.array(m) * p.area
+        elif m.dot((mid - c).normalized()) < -0.3: other[idx] = True
+    w = np.nonzero(inside & ~other)[0]; Ri = R.inverted()
+    for i in w: d = Vector(push[i]); me.vertices[int(i)].co += Ri @ (d.normalized() * depth) if d.length > 1e-9 else Vector()
+    me.update(); return len(w)
 
 
 def shade(o, angle=38.0):

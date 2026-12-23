@@ -192,6 +192,7 @@ namespace ARO.NetCore
     {
         public float densityScale = 1f;                 // multiplies the quality-tier traffic density on this route
         public float speedLimitScale = 1f;
+        public string style = "";                       // how the computer drivers drive here: "calm" (also when empty), "brisk" or "hurried" (DrivingStyle, docs/DRIVING_STYLES.md)
         public string[] vehicleMix = new string[0];     // catalog vehicle ids / categories, informational until production traffic models exist
         public bool network;                            // traffic on every road and roundabout of the route (NetTrafficSim, docs/TRAFFIC_NETWORK_PROPOSAL.md); false = the single-corridor model on the main road, as always
     }

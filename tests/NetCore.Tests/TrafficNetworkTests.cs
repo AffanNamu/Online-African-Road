@@ -16,7 +16,7 @@ public class TrafficNetworkTests
 {
     readonly ITestOutputHelper _out; public TrafficNetworkTests(ITestOutputHelper o) { _out = o; }
     static readonly JsonSerializerOptions Opt = new JsonSerializerOptions { IncludeFields = true };
-    static RouteSpec Load(string id) => JsonSerializer.Deserialize<RouteSpec>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, id + ".route.json")), Opt);
+    internal static RouteSpec Load(string id) => JsonSerializer.Deserialize<RouteSpec>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, id + ".route.json")), Opt);
     static RouteModel _city; static RouteModel City => _city ??= RouteModel.Build(Load("ng-kano-city"));
     static TrafficNet _net; static TrafficNet Net => _net ??= TrafficNet.Build(City);
 

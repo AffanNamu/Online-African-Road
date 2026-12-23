@@ -7,13 +7,13 @@ on:
     branches: ['work/vehicles']
     paths-ignore: ['docs/**', '**/*.md']
 
+concurrency: { group: vehicles, cancel-in-progress: true }      # a newer push makes the older run pointless
+
 jobs:
-  build:
-    name: Vehicle files + WebGL build
+  files:
+    name: The vehicle files from the code
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
-    concurrency: { group: unity-license, cancel-in-progress: false }      # one Unity activation at a time, shared with ci.yml
     steps:
       - uses: actions/checkout@v4
         with: { lfs: true }
@@ -32,7 +32,56 @@ jobs:
       - if: steps.content.outputs.cache-hit != 'true'
         run: tools/blender/build_content.sh Assets/ThirdParty/ARO
       - name: The vehicle files
-        run: PYTHONPATH=tools/blender python -m vehicle_kit.build --out Assets/ThirdParty/ARO/Resources/Vehicles
+        run: |
+          mkdir -p "$RUNNER_TEMP/veh"; ls tools/blender/vehicle_kit/specs/*.json | xargs -n1 basename | sed 's/.json//' | PYTHONPATH=tools/blender xargs -P 4 -I{} sh -c 'python -m vehicle_kit.build --out "$RUNNER_TEMP/veh/{}" {} > "$RUNNER_TEMP/veh/{}.log" 2>&1 || { tail -30 "$RUNNER_TEMP/veh/{}.log"; exit 255; }'
+          grep -h "\[vehicle\]\|\[traffic\]" "$RUNNER_TEMP"/veh/*.log; mkdir -p vehicle-files; cp "$RUNNER_TEMP"/veh/*/*.bytes vehicle-files/; ls -la vehicle-files; test "$(ls vehicle-files/*.bytes | wc -l)" -ge "$(ls tools/blender/vehicle_kit/specs/*.json | wc -l)"
+      - uses: actions/cache/save@v4
+        with: { path: vehicle-files, key: 'vehicle-files-${{ github.run_id }}' }
+
+  turn:
+    name: Wait until nobody else needs the Unity licence
+    # A run that joins the queue of the unity-license group cancels the one already waiting there. So this waits outside the queue until nobody waits in it (one build may be running: this one is next).
+    # Among runs that wait like this the oldest goes first.
+    needs: files
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions: { actions: read }
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for i in $(seq 1 420); do
+            busy=""
+            for s in in_progress queued pending waiting; do
+              for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=$s&per_page=50" --jq ".workflow_runs[]|select(.id != $GITHUB_RUN_ID)|.id"); do
+                jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=60")
+                busy="$busy $(echo "$jobs" | jq -r '.jobs[]|select(.status != "completed" and .status != "in_progress")|select(.name|test("Unity|WebGL build|import";"i"))|select(.name|test("boots in a browser|Wait until")|not)|"\(.run_id):\(.name)"')"
+                [ "$id" -lt "$GITHUB_RUN_ID" ] && busy="$busy $(echo "$jobs" | jq -r '.jobs[]|select(.status == "in_progress" and (.name|test("Wait until nobody")))|"\(.run_id):\(.name)"')"
+              done
+            done
+            if [ -z "$(echo $busy)" ]; then echo "the licence is free"; exit 0; fi
+            [ $((i % 5)) -eq 1 ] && echo "waiting for: $busy"; sleep 45
+          done
+          echo "::error::the licence was never free"; exit 1
+
+  build:
+    name: Vehicles WebGL build
+    needs: [files, turn]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
+    concurrency: { group: unity-license, cancel-in-progress: false }      # one Unity activation at a time, shared with ci.yml
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - name: The other content of the playable build
+        uses: actions/cache/restore@v4
+        with:
+          path: Assets/ThirdParty/ARO
+          fail-on-cache-miss: true
+          key: content-${{ hashFiles('tools/blender/**/*.py', 'tools/blender/**/*.json', 'tools/blender/*.sh', 'tools/blender/requirements.txt', '!tools/blender/vehicle_kit/**') }}
+      - uses: actions/cache/restore@v4
+        with: { path: vehicle-files, fail-on-cache-miss: true, key: 'vehicle-files-${{ github.run_id }}' }
+      - run: mkdir -p Assets/ThirdParty/ARO/Resources/Vehicles && mv vehicle-files/*.bytes Assets/ThirdParty/ARO/Resources/Vehicles/ && ls -la Assets/ThirdParty/ARO/Resources/Vehicles
       - name: Real scanned road textures
         run: python3 tools/textures/fetch_scanned.py || echo "::warning::scanned road textures not downloaded"
       # Unity 6 does not accept the Hub .ulf by itself in CI (run 26: 'com.unity.editor.headless was not found'; license debug run:
