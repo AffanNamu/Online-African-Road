@@ -1,0 +1,163 @@
+// Bodywork, wheels, cabin and driver of a vehicle file (docs/VEHICLE_KIT.md). One material for all of it: what a surface is travels in its vertices.
+//   COLOR     rgb = own colour (display-referred), a = baked occlusion
+//   TEXCOORD0 x = metal, y = smoothness, z = paint mask (0 own colour, 1/3 first paint, 2/3 second paint, 1 cabin accent), w = kind (0 plain, 0.25 leather, 0.5 cloth, 0.75 rubber, 1 clear-coated paint)
+Shader "ARO/Vehicle"
+{
+    Properties
+    {
+        [MainColor] _BaseColor ("First paint", Color) = (0.55, 0.03, 0.03, 1)
+        _Paint2 ("Second paint", Color) = (0.07, 0.07, 0.075, 1)
+        _Accent ("Cabin accent", Color) = (0.45, 0.04, 0.03, 1)
+        _EmissionColor ("Lamp light", Color) = (0, 0, 0, 1)
+        _Metallic ("Paint metal", Range(0, 1)) = 0.35
+        _Smoothness ("Paint smoothness", Range(0, 1)) = 0.6
+        _Lamp ("Is a lamp", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
+        Cull Off
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseColor, _Paint2, _Accent, _EmissionColor;
+            float _Metallic, _Smoothness, _Lamp;
+        CBUFFER_END
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "ARO_VehicleCommon.hlsl"
+
+            struct Attributes { float4 pos : POSITION; float3 nrm : NORMAL; float4 col : COLOR; float4 par : TEXCOORD0; };
+            struct Varyings
+            {
+                float4 pos : SV_POSITION; float4 col : COLOR; float4 par : TEXCOORD0; float3 world : TEXCOORD1; float3 nrm : TEXCOORD2; float3 local : TEXCOORD3; float4 lightFog : TEXCOORD4;
+            };
+
+            Varyings vert(Attributes v)
+            {
+                Varyings o; o.world = TransformObjectToWorld(v.pos.xyz); o.pos = TransformWorldToHClip(o.world); o.nrm = TransformObjectToWorldNormal(v.nrm);
+                o.col = v.col; o.par = v.par; o.local = v.pos.xyz; o.lightFog = float4(0, 0, 0, ComputeFogFactor(o.pos.z));
+                #if defined(_ADDITIONAL_LIGHTS_VERTEX)
+                    o.lightFog.rgb = VertexLighting(o.world, normalize(o.nrm));
+                #endif
+                return o;
+            }
+
+            // Fine relief of leather and cloth, faded out before it can shimmer
+            float3 Relief(float3 n, float3 p, float scale, float amount)
+            {
+                float2 a = p.xz * scale + p.y * scale * 0.7, b = p.xy * scale + p.z * scale * 0.7;
+                return normalize(n + float3(Noise(a) - 0.5, Noise(b) - 0.5, Noise(a.yx + 17.0) - 0.5) * amount);
+            }
+
+            float4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
+            {
+                float3 n = normalize(i.nrm); n = front ? n : -n;
+                float3 v = GetWorldSpaceNormalizeViewDir(i.world);
+                float dist = length(_WorldSpaceCameraPos - i.world);
+                float metal = i.par.x, smooth = i.par.y, mask = i.par.z * 3.0, kind = i.par.w * 4.0, ao = i.col.a;
+                float3 col = i.col.rgb;
+                col *= lerp(lerp(lerp(float3(1, 1, 1), _BaseColor.rgb, saturate(mask)), _Paint2.rgb, saturate(mask - 1.0)), _Accent.rgb, saturate(mask - 2.0));
+                float isCoat = saturate(kind - 3.0) * step(3.5, kind), isRubber = step(2.5, kind) * step(kind, 3.5), isCloth = step(1.5, kind) * step(kind, 2.5), isLeather = step(0.5, kind) * step(kind, 1.5);
+                float close = saturate(1.0 - dist / 4.0);
+                if (close > 0.0 && isLeather + isCloth > 0.5) n = Relief(n, i.local, isCloth > 0.5 ? 1100.0 : 420.0, (isCloth > 0.5 ? 0.55 : 0.30) * close);
+                if (isRubber > 0.5) { float w = Noise(i.local.yz * 60.0); smooth *= 0.7 + 0.5 * w; col *= 0.92 + 0.16 * w; }
+
+                float ndv = saturate(dot(n, v)); if (ndv < 0.02) ndv = 0.02;
+                float3 lin = Lin(col), f0 = lerp(float3(0.04, 0.04, 0.04), lin, metal), diffuse = lin * (1.0 - metal * 0.92);
+                float rough = 1.0 - smooth;
+
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.world));
+                float shade = min(sun.shadowAttenuation, smoothstep(0.06, 0.42, ao));                 // deep inside the cabin the sun does not reach, also where shadows are switched off
+                float3 sunLight = Lin(sun.color) * shade; float ndl = saturate(dot(n, sun.direction));
+                float skin = isCloth; float wrap = saturate((dot(n, sun.direction) + 0.25) / 1.25);
+                float3 lit = diffuse * sunLight * lerp(ndl, wrap, skin * 0.6);
+                float3 spec = f0 * sunLight * ndl * Highlight(n, v, sun.direction, rough) * (1.0 - isCoat * 0.5);
+
+                float3 amb = Lin(max(SampleSH(n), 0.0)) * ao;                                          // the sky's light, held back where the shape hides from it
+                lit += diffuse * amb;
+                float hide = saturate(ao * ao * 1.4);
+                float fr = Fresnel(ndv);
+                spec += (f0 + (max(smooth.xxx, f0) - f0) * fr) * Surroundings(reflect(-v, n), rough, i.world) * hide * lerp(0.35, 1.0, smooth);
+
+                #if defined(_ADDITIONAL_LIGHTS)
+                uint count = GetAdditionalLightsCount();
+                for (uint k = 0u; k < count; k++)
+                {
+                    Light l = GetAdditionalLight(k, i.world); float3 c = l.color * l.distanceAttenuation; c = Lin(min(c, 1.6)) * smoothstep(0.05, 0.35, ao); float nl = saturate(dot(n, l.direction));
+                    lit += diffuse * c * nl; spec += f0 * c * nl * min(Highlight(n, v, l.direction, max(rough, 0.2)), 8.0);
+                    spec += isCoat * 0.04 * c * nl * min(Highlight(n, v, l.direction, 0.12), 20.0);
+                }
+                #elif defined(_ADDITIONAL_LIGHTS_VERTEX)
+                    lit += diffuse * Lin(min(i.lightFog.rgb, 1.6));
+                #endif
+
+                float3 c0 = lit + spec;
+                if (isCoat > 0.0)
+                {   // the clear lacquer over the paint: a thin mirror of its own
+                    float f = 0.045 + 0.90 * fr; c0 = c0 * (1.0 - f * isCoat) + isCoat * f * Surroundings(reflect(-v, n), 0.02, i.world) * hide;
+                    c0 += isCoat * 0.045 * sunLight * ndl * Highlight(n, v, sun.direction, 0.09) * 2.0;
+                }
+                c0 += Lin(_EmissionColor.rgb) * (0.35 + 0.65 * lin) * _Lamp;
+                float3 shown = Shown(c0);
+                return float4(MixFog(shown, i.lightFog.w), 1.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On ZTest LEqual ColorMask 0
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            float3 _LightDirection;
+            struct Attributes { float4 pos : POSITION; float3 nrm : NORMAL; };
+            float4 vert(Attributes v) : SV_POSITION
+            {
+                float4 c = TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(v.pos.xyz), TransformObjectToWorldNormal(v.nrm), _LightDirection));
+                #if UNITY_REVERSED_Z
+                    c.z = min(c.z, UNITY_NEAR_CLIP_VALUE);
+                #else
+                    c.z = max(c.z, UNITY_NEAR_CLIP_VALUE);
+                #endif
+                return c;
+            }
+            float4 frag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On ColorMask R
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex vert
+            #pragma fragment frag
+            float4 vert(float4 pos : POSITION) : SV_POSITION { return TransformObjectToHClip(pos.xyz); }
+            float4 frag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+    }
+    Fallback Off
+}

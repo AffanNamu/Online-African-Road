@@ -27,4 +27,5 @@ ARO_WORKSPACE="$W/ws" ARO_ENV_KIT=e4 python -m kano_kit.stage_unity --out "$OUT"
 ARO_WORKSPACE="$W/ws-tk" python -m transport_kit.stage_unity --out "$OUT"
 export ARO_MAKEHUMAN_DATA="$(tools/blender/people_kit/fetch_makehuman.sh "$W/mpfb2" | tail -1)"
 python -m people_kit.export --out "$OUT/Resources/People"
-echo "content staged under $OUT:"; ls "$OUT" "$OUT/Resources/People"
+python -m vehicle_kit.build --out "$OUT/Resources/Vehicles"      # the vehicles: outside models by their recorded address and SHA-256, and our own (docs/VEHICLE_KIT.md)
+echo "content staged under $OUT:"; ls "$OUT" "$OUT/Resources/People" "$OUT/Resources/Vehicles"

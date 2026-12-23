@@ -2,7 +2,7 @@ name: CI
 on:
   workflow_dispatch:
   push:
-    branches: ['**']
+    branches: ['**', '!work/vehicles']     # work/vehicles has its own quick build (vehicles.yml) while its models are being made; the full run is started by hand there before any merge
     paths-ignore: ['docs/**', '**/*.md']   # docs-only commits should not spend ~15 min of Unity CI
   pull_request:
     paths-ignore: ['docs/**', '**/*.md']

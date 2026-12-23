@@ -1,0 +1,38 @@
+"""The vehicle kit: the file it writes is the file it reads, the specs are complete, and a model that is not the recorded one is refused."""
+import json, struct
+from pathlib import Path
+import numpy as np
+import pytest
+
+from vehicle_kit import intake, pack, preview
+
+SPECS = sorted(p.stem for p in intake.SPECS.glob("*.json"))
+
+
+def _mesh(n=4, skinned=False):
+    d = dict(pos=np.array([[0, 0, 0], [1.5, 0, 0], [0, -1, 0], [0, 0, 0.25]], np.float32)[:n], nrm=np.full((n, 3), 100, np.int8), col=np.full((n, 4), 9, np.uint8), par=np.full((n, 4), 7, np.uint8), uv=np.full((n, 2), 0.5, np.float32), idx=np.array([0, 1, 2, 0, 2, 3], np.uint32))
+    if skinned: d.update(bone=np.zeros((n, 4), np.uint8), weight=np.tile(np.array([255, 0, 0, 0], np.uint8), (n, 1)))
+    return d
+
+
+def test_the_file_reads_back(tmp_path):
+    v = dict(id="x_1", name="X", credit="c", points=[("eye", (1, 2, 3), (4, 5))], wheels=[dict(left=True, steer=True, drive=False, hub=(-1, 0.3, 1), radius=0.3, width=0.2)], bones=[("body", (0, 0, 0))], images=[("dash", b"png")],
+             meshes=[dict(node="body", role="body", lod=0, data=_mesh()), dict(node="driver", role="driver", lod=0, data=_mesh(skinned=True)), dict(node="screen", role="screen", lod=0, data=_mesh())])
+    p = tmp_path / "x.bytes"; assert pack.write(p, v) == p.stat().st_size
+    r = preview.read(p); assert r["id"] == "x_1" and r["points"]["eye"] == ((1, 2, 3), (4, 5)) and r["images"]["dash"] == b"png" and [m["role"] for m in r["meshes"]] == ["body", "driver", "screen"]
+    np.testing.assert_allclose(r["meshes"][0]["pos"], _mesh()["pos"], atol=1e-4); assert r["meshes"][2]["uv"][0][0] == 0.5 and "bone" in r["meshes"][1]
+
+
+@pytest.mark.parametrize("vid", SPECS)
+def test_every_spec_is_complete(vid):
+    s = intake.read_spec(vid); assert ("source" in s) != ("builder" in s), "a spec says where its model comes from, once"
+    if "source" in s:
+        assert s["source"]["url"].startswith("https://") and len(s["source"]["sha256"]) == 64 and s["source"]["licence"] and s["credit"]
+        reg = (Path(__file__).parents[3] / "docs" / "ASSET_LICENSES.md").read_text(); assert vid in reg and s["source"]["sha256"] in reg, "record the model in docs/ASSET_LICENSES.md first"
+    assert s["lods"][0] == 1.0 and len(s["lods"]) == 4 and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); assert s["dial_kmh"] % 20 == 0 and s["dial_rpm"] % 1000 == 0
+    cat = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/VehicleCatalog.cs").read_text(); assert f'Id = "{vid}"' in cat, "give it its figures in VehicleCatalog"
+
+
+def test_a_changed_model_is_refused(tmp_path, monkeypatch):
+    src = dict(url="https://example.invalid/x.glb", sha256="0" * 64); (tmp_path / ("0" * 16 + ".glb")).write_bytes(b"other"); 
+    with pytest.raises(SystemExit): intake.fetch(src, tmp_path)

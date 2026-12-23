@@ -14,6 +14,8 @@ namespace ARO.Vehicles
         {
             var prefab = def.visualPrefab != null ? def.visualPrefab : Resources.Load<GameObject>("Vehicles/" + def.id);
             if (prefab != null) { var m = FromPrefab(def, prefab, parent); if (m != null) return m; }
+            var rig = VehicleModelFactory.Create(def, Vector3.zero, Quaternion.identity);
+            if (rig != null) { rig.transform.SetParent(parent, false); return FromRig(def, rig, "vehicle file"); }
             return BuildPlaceholder(def, bodyMat, wheelMat, parent);
         }
 
@@ -23,9 +25,15 @@ namespace ARO.Vehicles
             var root = Object.Instantiate(prefab, parent); root.name = def.displayName; root.transform.localPosition = Vector3.zero; root.transform.localRotation = Quaternion.identity;
             var rig = root.GetComponent<VehicleRig>();
             if (rig == null) { Debug.LogError($"[Showroom] Prefab for '{def.id}' lacks a VehicleRig."); Object.Destroy(root); return null; }
+            return FromRig(def, rig, "production prefab");
+        }
+
+        static ShowroomModel FromRig(VehicleDefinition def, VehicleRig rig, string source)
+        {
+            var root = rig.gameObject;
             foreach (var wc in root.GetComponentsInChildren<WheelCollider>()) wc.enabled = false;
             foreach (var rb in root.GetComponentsInChildren<Rigidbody>()) rb.isKinematic = true;
-            var model = root.AddComponent<ShowroomModel>(); model.isPlaceholder = false; model.source = "production prefab";
+            var model = root.AddComponent<ShowroomModel>(); model.isPlaceholder = false; model.source = source;
             if (rig.dirtyRenderers != null) foreach (var r in rig.dirtyRenderers) if (r != null) model.paint.Add(r);
             if (rig.headlightEmitters != null) { model.headEmitters.AddRange(rig.headlightEmitters); AddPart(model, "headlights", "Headlights", rig.headlightEmitters); }
             if (rig.brakeEmitters != null) { model.tailEmitters.AddRange(rig.brakeEmitters); AddPart(model, "taillights", "Taillights", rig.brakeEmitters); }

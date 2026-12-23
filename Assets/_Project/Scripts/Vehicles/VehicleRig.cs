@@ -16,6 +16,8 @@ namespace ARO.Vehicles
         public Transform bumperCameraAnchor;
         [Tooltip("The driver at the wheel. Without a complete DriverRig the Driver cabin view is unavailable.")]
         public DriverRig driverRig;
+        [Tooltip("Hidden while the camera looks through the driver's own eyes (the driver's head).")]
+        public Renderer[] hideInCockpit;
         [Header("Lights (emissive renderers use _EmissionColor; Lights are optional real lights)")]
         public Light[] headlightLights;
         public Renderer[] headlightEmitters, brakeEmitters, reverseEmitters, indicatorLeftEmitters, indicatorRightEmitters;

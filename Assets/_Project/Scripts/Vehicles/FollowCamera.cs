@@ -45,6 +45,7 @@ namespace ARO.Vehicles
         Vector3 _smPos; Quaternion _smRot = Quaternion.identity; bool _smValid; float _pull = 1f;
         // transition state
         bool _blending; float _blendT; Vector3 _fromPos; Quaternion _fromRot;
+        float _near = -1f; bool _headHidden;       // the scene's own near plane, and whether the driver's head is hidden now
         // chase effects
         float _lastSpeed, _pitch;
 
@@ -95,7 +96,7 @@ namespace ARO.Vehicles
         // ---------------------------------------------------------------- the vehicle changed
         void Bind()
         {
-            _bound = target; _rb = target.GetComponent<Rigidbody>(); _vc = target.GetComponent<VehicleController>(); _rig = target.GetComponent<VehicleRig>();
+            _headHidden = false; _bound = target; _rb = target.GetComponent<Rigidbody>(); _vc = target.GetComponent<VehicleController>(); _rig = target.GetComponent<VehicleRig>();
             var def = _vc != null ? _vc.definition : null;
             string category = def != null ? def.category.ToString() : "truck";
             bool cabin = false; string cabinReason = null;
@@ -146,7 +147,23 @@ namespace ARO.Vehicles
                 if (_blendT >= 1f) _blending = false;
             }
             transform.SetPositionAndRotation(pos, rot);
+            Inside(cfg);
             if (_cam != null) _cam.fieldOfView = CameraMath.Damp(_cam.fieldOfView, CameraMath.Fov(cfg, speed), 3f, dt);
+        }
+
+        /// <summary>Inside a modelled cabin the wheel and the hands are half a metre away: the near plane comes in, and the driver's own head is not drawn in front of the driver's own eyes.</summary>
+        void Inside(CameraViewConfig cfg)
+        {
+            bool modelled = _rig != null && _rig.driverRig != null && _rig.driverRig.IsComplete;
+            if (_cam != null)
+            {
+                if (_near < 0f) _near = _cam.nearClipPlane;
+                bool close = modelled && (cfg.View == CameraView.Cockpit || cfg.View == CameraView.DriverCabin); float n = close ? Mathf.Min(_near, 0.12f) : _near;
+                if (!Mathf.Approximately(_cam.nearClipPlane, n)) _cam.nearClipPlane = n;
+            }
+            bool hide = modelled && cfg.View == CameraView.Cockpit && (!_blending || _blendT > 0.6f);
+            if (hide == _headHidden) return;
+            _headHidden = hide; if (_rig != null && _rig.hideInCockpit != null) foreach (var r in _rig.hideInCockpit) if (r != null) r.enabled = !hide;
         }
 
         void RigidPose(CameraViewConfig cfg, out Vector3 pos, out Quaternion rot)

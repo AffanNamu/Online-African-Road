@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ARO.Vehicles
 {
-    public enum VehicleCategory { Truck, Bus, Van }
+    public enum VehicleCategory { Truck, Bus, Van, Car }
 
     /// <summary>
     /// Tunable physics/economy numbers. Field names match the `stats` jsonb in
@@ -49,6 +49,17 @@ namespace ARO.Vehicles
         [Range(0.75f, 2f)] public float cameraFollowScale = 1f;
         [Tooltip("Scales how high the following camera views sit.")]
         [Range(0.75f, 2f)] public float cameraHeightScale = 1f;
+
+        /// <summary>A definition from the catalog, the one place the engine and chassis figures live (ARO.NetCore.VehicleCatalog). Used for every vehicle the scene does not bring itself.</summary>
+        public static VehicleDefinition FromSpec(ARO.NetCore.VehicleSpec s)
+        {
+            var d = CreateInstance<VehicleDefinition>(); d.name = s.Id; d.id = s.Id; d.displayName = s.Name;
+            d.category = s.Class == "car" ? VehicleCategory.Car : s.Class == "bus" ? VehicleCategory.Bus : s.Class == "van" ? VehicleCategory.Van : VehicleCategory.Truck;
+            d.maxSpeedKmh = s.TopSpeedKmh; d.fuelCapacityL = s.FuelL; d.cargoCapacityKg = s.CargoKg; d.passengerCapacity = s.Seats;
+            d.idleRpm = s.IdleRpm; d.maxRpm = s.MaxRpm; d.upshiftRpm = s.UpshiftRpm; d.downshiftRpm = s.DownshiftRpm;
+            d.stats = new VehicleStats { massKg = s.MassKg, torqueNm = s.TorqueNm, gears = (float[])s.Gears.Clone(), reverseRatio = s.ReverseRatio, finalDrive = s.FinalDrive, brakeTorqueNm = s.BrakeTorqueNm, maxSteerDeg = s.MaxSteerDeg, fuelBurnLPerKm = s.BurnLPerKm };
+            return d;
+        }
 
         /// <summary>Overlay backend `stats` json onto this definition (runtime instance only).</summary>
         public void ApplyBackendStats(string statsJson)

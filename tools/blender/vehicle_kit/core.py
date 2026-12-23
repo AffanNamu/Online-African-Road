@@ -1,0 +1,149 @@
+"""The shared half of the vehicle kit: every opaque surface of a vehicle becomes ONE mesh whose look travels in its vertices (colour, baked occlusion, metal, smoothness, paint mask, surface kind),
+so a whole car is a handful of draw calls on a phone and needs no texture atlas. Blender axes: metres, front at -Y, up +Z, ground at z = 0 (the game's rule for every asset).
+
+A corner carries  col = (r, g, b in sRGB 0..1, occlusion)   and   par = (metallic, smoothness, paint mask, surface kind).
+Paint mask: 0 the surface's own colour, 1/3 main paint, 2/3 second paint, 1 interior accent. Surface kind: 0 plain, 0.25 leather, 0.5 cloth or carpet, 0.75 tyre rubber, 1 clear-coated paint."""
+from __future__ import annotations
+import math, re
+import bpy, numpy as np
+from mathutils import Matrix, Vector
+
+PAINT1, PAINT2, ACCENT = 1 / 3, 2 / 3, 1.0
+PLAIN, LEATHER, CLOTH, RUBBER, COAT = 0.0, 0.25, 0.5, 0.75, 1.0
+
+
+def srgb(c):
+    """Linear to sRGB (the game shades in the gamma colour space, so colours are stored display-referred)."""
+    return [12.92 * x if x <= 0.0031308 else 1.055 * max(x, 0.0) ** (1 / 2.4) - 0.055 for x in c[:3]]
+
+
+def surf(rgb, metal=0.0, smooth=0.5, mask=0.0, kind=PLAIN):
+    """A surface description: colour in sRGB."""
+    return dict(rgb=tuple(rgb), metal=float(metal), smooth=float(smooth), mask=float(mask), kind=float(kind))
+
+
+def clear():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def tris_of(o):
+    return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+
+def paint_object(o, surfaces):
+    """Writes the corner attributes from a surface per material slot (a list, or one surface for all)."""
+    me = o.data; n = len(me.loops); col = np.ones((n, 4), np.float32); par = np.zeros((n, 4), np.float32)
+    if isinstance(surfaces, dict): surfaces = [surfaces]
+    ls = np.zeros(len(me.polygons), np.int32); lt = np.zeros(len(me.polygons), np.int32); mi = np.zeros(len(me.polygons), np.int32)
+    me.polygons.foreach_get("loop_start", ls); me.polygons.foreach_get("loop_total", lt); me.polygons.foreach_get("material_index", mi)
+    slot = np.repeat(mi, lt); order = np.concatenate([np.arange(a, a + b) for a, b in zip(ls, lt)]) if len(ls) else np.zeros(0, int)
+    for k, s in enumerate(surfaces):
+        m = order[slot == k]; col[m, :3] = s["rgb"]; par[m] = (s["metal"], s["smooth"], s["mask"], s["kind"])
+    for name, data in (("col", col), ("par", par)):
+        if name in me.color_attributes: me.color_attributes.remove(me.color_attributes[name])
+        me.color_attributes.new(name, "FLOAT_COLOR", "CORNER").data.foreach_set("color", data.ravel())
+    if not me.uv_layers: me.uv_layers.new(name="UVMap")
+    me.uv_layers.active.name = "UVMap"
+
+
+def join(objs, name):
+    """Joins painted objects into one with a single material slot and applied transforms."""
+    objs = [o for o in objs if o is not None and len(o.data.polygons)]
+    if not objs: return None
+    for o in objs:
+        if o.data.users > 1: o.data = o.data.copy()
+        for u in list(o.data.uv_layers)[1:]: o.data.uv_layers.remove(u)
+        mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = Matrix.Identity(4)
+        flip = mw.determinant() < 0; o.data.transform(mw)
+        if flip: o.data.flip_normals()
+        o.data.materials.clear(); o.data.polygons.foreach_set("material_index", np.zeros(len(o.data.polygons), np.int32))
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs: o.hide_set(False); o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    if len(objs) > 1: bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active; o.name = name; o.data.name = name; return o
+
+
+def decimate(o, ratio, weld=True, keep_edges=False):
+    """Collapses to `ratio` of the triangles in place (UVs and corner attributes are interpolated, sharp edges are kept by the normals of the source)."""
+    if ratio >= 0.999: return
+    bpy.context.view_layer.objects.active = o
+    if weld:
+        w = o.modifiers.new("w", "WELD"); w.merge_threshold = 1e-5; bpy.ops.object.modifier_apply(modifier="w")
+    if keep_edges:                                                                                  # panel gaps and cut lines keep their exact shape: only the inside of a surface gives up triangles
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(o.data); inner = [v.index for v in bm.verts if not v.is_boundary]; share = len(inner) / max(len(bm.verts), 1); bm.free()
+        g = o.vertex_groups.new(name="_in"); g.add(inner, 1.0, "REPLACE")
+        if share < 0.35: o.vertex_groups.remove(g); g = None
+    else: g = None
+    src = o.copy(); src.data = o.data.copy(); bpy.context.scene.collection.objects.link(src)        # the light keeps the smooth shape of the source: its normals are carried over below
+    m = o.modifiers.new("d", "DECIMATE"); m.ratio = ratio; m.use_collapse_triangulate = True
+    if g: m.vertex_group = g.name; m.vertex_group_factor = 1.0
+    bpy.ops.object.modifier_apply(modifier="d")
+    if g: o.vertex_groups.remove(o.vertex_groups["_in"])
+    if ratio >= 0.1:
+        t = o.modifiers.new("n", "DATA_TRANSFER"); t.object = src; t.use_loop_data = True; t.data_types_loops = {"CUSTOM_NORMAL"}; t.loop_mapping = "NEAREST_POLYNOR"; bpy.ops.object.modifier_apply(modifier="n")
+    bpy.data.objects.remove(src, do_unlink=True)
+
+
+def shade(o, angle=38.0):
+    """Smooth shading with hard edges above an angle."""
+    bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(angle), keep_sharp_edges=True)
+
+
+def bake_ao(objs, hidden=(), samples=48, distance=0.7, floor=True):
+    """Ambient occlusion of every object into the alpha of `col`, with everything visible as occluder (glass goes in `hidden`)."""
+    sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = samples; sc.cycles.use_denoising = False
+    if sc.world is None: sc.world = bpy.data.worlds.new("w")
+    sc.world.light_settings.distance = distance
+    for h in hidden: h.hide_render = True
+    ground = None
+    if floor:
+        bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); ground = bpy.context.object
+    mat = bpy.data.materials.new("ao"); mat.use_nodes = True
+    for o in objs:
+        o.data.materials.clear(); o.data.materials.append(mat)
+        a = o.data.color_attributes.new("ao", "FLOAT_COLOR", "CORNER"); o.data.color_attributes.active_color = a; o.data.color_attributes.render_color_index = list(o.data.color_attributes).index(a)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs: o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
+    for o in objs:
+        me = o.data; n = len(me.loops); ao = np.zeros(n * 4, np.float32); me.color_attributes["ao"].data.foreach_get("color", ao); ao = ao.reshape(-1, 4)[:, 0]
+        vi = np.zeros(n, np.int32); me.loops.foreach_get("vertex_index", vi); nv = len(me.vertices)                               # a vertex shares its occlusion: no seams, less noise
+        s = np.bincount(vi, ao, nv) / np.maximum(np.bincount(vi, minlength=nv), 1); ao = s[vi]
+        col = np.zeros(n * 4, np.float32); me.color_attributes["col"].data.foreach_get("color", col); col = col.reshape(-1, 4); col[:, 3] = np.clip(ao, 0.0, 1.0); me.color_attributes["col"].data.foreach_set("color", col.ravel())
+        me.color_attributes.remove(me.color_attributes["ao"]); me.materials.clear()
+    if ground: bpy.data.objects.remove(ground, do_unlink=True)
+    for h in hidden: h.hide_render = False
+
+
+def buffers(o, origin=(0.0, 0.0, 0.0), keep_uv=False):
+    """The object's triangles as arrays in the GAME's axes (x right, y up, z forward), relative to `origin` (Blender axes): pos, nrm, col, par, uv, idx with shared vertices merged."""
+    me = o.data; me.calc_loop_triangles(); nt = len(me.loop_triangles); lt = np.zeros(nt * 3, np.int32); me.loop_triangles.foreach_get("loops", lt)
+    n = len(me.loops); vi = np.zeros(n, np.int32); me.loops.foreach_get("vertex_index", vi); co = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+    nr = np.zeros(n * 3, np.float32); me.corner_normals.foreach_get("vector", nr); nr = nr.reshape(-1, 3)
+    col = np.zeros(n * 4, np.float32); me.color_attributes["col"].data.foreach_get("color", col); par = np.zeros(n * 4, np.float32); me.color_attributes["par"].data.foreach_get("color", par)
+    uv = np.zeros(n * 2, np.float32); me.uv_layers[0].data.foreach_get("uv", uv)
+    mw = np.array(o.matrix_world); p = co[vi] @ mw[:3, :3].T + mw[:3, 3] - np.array(origin); R = np.array(o.matrix_world.to_3x3().normalized()); nr = nr @ R.T
+    g = lambda v: np.column_stack([-v[:, 0], v[:, 2], -v[:, 1]])
+    P = g(p).astype(np.float32); N = np.clip(np.round(g(nr) * 127), -127, 127).astype(np.int8); C = np.clip(np.round(col.reshape(-1, 4) * 255), 0, 255).astype(np.uint8); Q = np.clip(np.round(par.reshape(-1, 4) * 255), 0, 255).astype(np.uint8)
+    U = uv.reshape(-1, 2).astype(np.float32)
+    key = np.concatenate([np.round(P * 5000).astype(np.int32), N.astype(np.int32) // 6, C.astype(np.int32) // 4, Q.astype(np.int32) // 4, np.round(U * (256 if keep_uv else 0)).astype(np.int32)], 1)[lt]
+    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); sel = lt[first]; idx = inv.reshape(-1).astype(np.uint32)
+    t = idx.reshape(-1, 3); t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+    # vertex order follows first use, which phones' vertex caches like
+    order = np.full(len(sel), -1, np.int64); seq = []; k = 0
+    for v in t.ravel():
+        if order[v] < 0: order[v] = k; k += 1; seq.append(v)
+    seq = np.array(seq, np.int64); s = sel[seq]
+    return dict(pos=P[s], nrm=N[s], col=C[s], par=Q[s], uv=U[s], idx=order[t].astype(np.uint32).reshape(-1))
+
+
+def to_game(v):
+    return (-float(v[0]), float(v[2]), -float(v[1]))
+
+
+def match(name, patterns):
+    return any(re.fullmatch(p, name or "") for p in patterns)

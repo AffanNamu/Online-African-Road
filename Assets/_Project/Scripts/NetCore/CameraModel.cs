@@ -77,14 +77,14 @@ namespace ARO.NetCore
         public const string DriverCabinMissing = "No driver model, rig and steering animation exist for this vehicle yet (docs/PLACEHOLDERS.md P-92).";
 
         /// <summary>
-        /// Builds the eight views for a vehicle category ("truck", "bus", "van"; anything else gets the truck set).
+        /// Builds the eight views for a vehicle category ("truck", "bus", "van", "car"; anything else gets the truck set).
         /// <paramref name="followScale"/> scales the horizontal distances of the non-rigid views and <paramref name="heightScale"/> their heights, per vehicle model.
         /// <paramref name="driverCabin"/> is true only when the vehicle's rig has a complete driver (model, steering wheel, animation, anchor): see DriverRig.
         /// </summary>
         public static VehicleCameraProfile Build(string category, float followScale = 1f, float heightScale = 1f, bool driverCabin = false, string cabinReason = null)
         {
             string cat = (category ?? "truck").Trim().ToLowerInvariant();
-            if (cat != "bus" && cat != "van") cat = "truck";
+            if (cat != "bus" && cat != "van" && cat != "car") cat = "truck";
             followScale = Clamp(followScale, 0.75f, 2f); heightScale = Clamp(heightScale, 0.75f, 2f);
             bool bus = cat == "bus", van = cat == "van";
             float len = bus ? 1.35f : van ? 0.85f : 1f;       // how much longer/shorter than the reference truck
@@ -130,7 +130,20 @@ namespace ARO.NetCore
                 View = CameraView.FrontBumper, Name = "Bumper", Hint = "Low, at the front of the vehicle",
                 Rigid = true, X = 0f, Y = 0.9f, Z = bus ? 4.9f : van ? 2.9f : 3.6f, PitchDeg = 2f, Fov = 76f
             };
+            if (cat == "car") Car(p, followScale, heightScale);
             return p;
+        }
+
+        /// <summary>A car is a third of a truck's height and two thirds of its length: every view sits closer and lower, so that the car fills the picture as the truck does.</summary>
+        static void Car(VehicleCameraProfile p, float follow, float height)
+        {
+            var c = p[CameraView.Cockpit]; c.X = -0.38f; c.Y = 1.1f; c.Z = 0.35f; c.PitchDeg = 4f; c.Fov = 64f; c.Hint = "Driver's eye view";
+            c = p[CameraView.DriverCabin]; c.X = 0.05f; c.Y = 1.1f; c.Z = 0.9f; c.Fov = 62f;
+            c = p[CameraView.RearChase]; c.Y = 1.95f * height; c.Z = -Math.Max(5.2f, 6.7f * follow); c.LookY = 0.95f * height; c.LookZ = 0.6f; c.Fov = 52f; c.FovSpeedBoost = 12f; c.PositionLag = 9f; c.RotationLag = 7f; c.MinPullIn = Math.Max(3f, 3.4f * follow); c.MinZoom = 1f; c.MaxZoom = 2.2f;
+            c = p[CameraView.FarChase]; c.Y = 3.8f * height; c.Z = -14f * follow; c.LookY = 1.1f * height; c.MinPullIn = 5f * follow;
+            foreach (var v in new[] { CameraView.Left, CameraView.Right }) { c = p[v]; c.X = (v == CameraView.Left ? -1f : 1f) * Math.Max(5f, 5.6f * follow); c.Y = 1.45f * height; c.LookY = 0.75f * height; c.LookZ = 0.1f; c.Fov = 48f; c.MinPullIn = Math.Max(3f, 3.2f * follow); }
+            c = p[CameraView.Overhead]; c.Y = 20f * height;
+            c = p[CameraView.FrontBumper]; c.Y = 0.55f; c.Z = 2.2f;
         }
 
         static CameraViewConfig Side(CameraView v, string name, float sign, float len, float followScale, float heightScale) => new CameraViewConfig

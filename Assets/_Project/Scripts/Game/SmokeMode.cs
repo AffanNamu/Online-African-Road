@@ -32,8 +32,10 @@ namespace ARO.Game
         public static string StartSite { get { if (!Drive) return null; var id = NightLighting.QueryValue(Url, "site"); return !string.IsNullOrEmpty(id) && System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-z0-9_]{1,40}$") ? id : null; } }
         /// <summary>"?smoke=drive&route=ng-kano-e5-f1&autopilot=upper|upper_south|lower|lower_back|ramp_off|ramp_on|ring:r_highway&vehicle=bus_city_01": the vehicle starts at the beginning of that path and drives it by itself (E5 verification in the real build). Null when absent.</summary>
         public static string Autopilot { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "autopilot"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9_:]{1,40}$") ? v : null; } }
-        /// <summary>"?smoke=drive&vehicle=truck_light_01|truck_medium_01|bus_city_01": which vehicle the test page drives (default the light truck). Only these three ids are honoured.</summary>
-        public static string VehicleId { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "vehicle"); return v == "truck_light_01" || v == "truck_medium_01" || v == "bus_city_01" ? v : null; } }
+        /// <summary>"?smoke=drive&vehicle=truck_light_01|truck_medium_01|bus_city_01": which vehicle the test page drives (default the light truck). Only the ids of the vehicle catalog are honoured (the newer ones, such as car_sport_01, included).</summary>
+        public static string VehicleId { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "vehicle"); return VehicleCatalog.Find(v) != null ? v : null; } }
+        /// <summary>"?smoke=drive&hold=1&orbit=35:12:7,145:12:7": the review camera goes round the held vehicle (yaw : height angle : metres; see VehicleReviewCam). Null when absent.</summary>
+        public static string Orbit { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "orbit"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[-0-9.:,]{5,200}$") ? v : null; } }
         /// <summary>"?smoke=drive&adtest=1": advertising fixture. Every board in a loaded chunk shows a generated test image through the real atlas and mesh path, no network (CI proves the rendering path; the data path is the API contract).</summary>
         public static bool AdTest => Drive && Url.Contains("adtest=1");
         /// <summary>"?smoke=drive&weather=clear|cloudy|rain|wet": a named test weather. Null when absent or unknown.</summary>

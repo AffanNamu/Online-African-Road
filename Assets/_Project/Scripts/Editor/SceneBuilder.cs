@@ -33,6 +33,7 @@ namespace ARO.Editor
             EnsureSkyGradientMaterial();
             EnsureSkyMaterial("ARO/SkyClouds", "ARO_SkyClouds");
             EnsureLightingMaterials();
+            EnsureVehicleMaterials();
             var mats = new
             {
                 good = Mat("RoadGood", new Color(0.16f, 0.16f, 0.17f)),
@@ -165,6 +166,21 @@ namespace ARO.Editor
                 if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
                 m.shader = shader; EditorUtility.SetDirty(m);
                 Debug.Log($"[Lamp] material ready (Resources/Lighting/ARO_{name}), shader supported={shader.isSupported}");
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>The materials of the vehicle files (docs/VEHICLE_KIT.md): bodywork and cabin, glass, instrument face. In Resources for the same reason: the shaders must be in the player build.</summary>
+        static void EnsureVehicleMaterials()
+        {
+            Directory.CreateDirectory($"{Root}/Resources/VehicleLook");
+            foreach (var name in new[] { "Vehicle", "VehicleGlass", "VehicleDash" })
+            {
+                var shader = Shader.Find("ARO/" + name);
+                if (shader == null) { Debug.LogError($"[Vehicles] shader ARO/{name} not found: the vehicle files cannot be drawn"); continue; }
+                string path = $"{Root}/Resources/VehicleLook/ARO_{name}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
+                m.shader = shader; EditorUtility.SetDirty(m); Debug.Log($"[Vehicles] material ready (Resources/VehicleLook/ARO_{name}), shader supported={shader.isSupported} passes={shader.passCount}");
             }
             AssetDatabase.SaveAssets();
         }

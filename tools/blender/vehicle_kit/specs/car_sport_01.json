@@ -1,0 +1,300 @@
+{
+ "id": "car_sport_01",
+ "name": "Zuma GT",
+ "source": {
+  "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CarConcept/glTF-Binary/CarConcept.glb",
+  "sha256": "c272098089d78c5cd9fd9f24ff50ee8acf8d932c55f2d55fc10adb6c8998966b",
+  "licence": "CC BY 4.0",
+  "page": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept"
+ },
+ "credit": "Based on Car Concept by Eric Chadwick, Darmstadt Graphics Group GmbH (CC BY 4.0), after a public domain model by Unity Fan. Changed for this game.",
+ "set_rotation_deg": {
+  "InteriorSteeringCylinder": [
+   -67.6,
+   0,
+   0
+  ],
+  "WheelFrontL": [
+   30,
+   0,
+   0
+  ],
+  "WheelFrontR": [
+   30,
+   0,
+   0
+  ]
+ },
+ "remove": [
+  "InteriorSteeringEmblem",
+  "License Plate",
+  "BodyHoodInterior0.*",
+  "BodyHoodUnder",
+  "Engine",
+  "InteriorCage"
+ ],
+ "wheels": [
+  {
+   "node": "WheelFrontL",
+   "steer": true,
+   "drive": false,
+   "still": [
+    ".*BrakePad"
+   ]
+  },
+  {
+   "node": "WheelFrontR",
+   "steer": true,
+   "drive": false,
+   "still": [
+    ".*BrakePad"
+   ]
+  },
+  {
+   "node": "WheelRearL",
+   "steer": false,
+   "drive": true,
+   "still": [
+    ".*BrakePad"
+   ]
+  },
+  {
+   "node": "WheelRearR",
+   "steer": false,
+   "drive": true,
+   "still": [
+    ".*BrakePad"
+   ]
+  }
+ ],
+ "steering": {
+  "node": "InteriorSteeringCylinder",
+  "rim": "InteriorSteeringWheel01"
+ },
+ "glass": [
+  "Glass"
+ ],
+ "roles": {
+  "head": [
+   "BodyHeadlights"
+  ],
+  "brake": [
+   "BodyTaillights"
+  ],
+  "indicators": [
+   "BodyTurnsignalsRear"
+  ],
+  "screen": [
+   "InteriorSteeringDash"
+  ]
+ },
+ "surfaces": {
+  "Paint 1.*": {
+   "rgb": [
+    1,
+    1,
+    1
+   ],
+   "metal": 0.35,
+   "smooth": 0.86,
+   "mask": "paint1",
+   "kind": "coat"
+  },
+  "Paint 2.*": {
+   "rgb": [
+    1,
+    1,
+    1
+   ],
+   "metal": 0.25,
+   "smooth": 0.82,
+   "mask": "paint2",
+   "kind": "coat"
+  },
+  "Interior 3.*": {
+   "rgb": [
+    1,
+    1,
+    1
+   ],
+   "smooth": 0.42,
+   "mask": "accent",
+   "kind": "leather"
+  },
+  "Interior [12]": {
+   "rgb": [
+    0.085,
+    0.085,
+    0.09
+   ],
+   "smooth": 0.38,
+   "kind": "leather"
+  },
+  "Panel Sides": {
+   "rgb": [
+    0.09,
+    0.09,
+    0.095
+   ],
+   "smooth": 0.36,
+   "kind": "leather"
+  },
+  "Floormat": {
+   "rgb": [
+    0.07,
+    0.07,
+    0.075
+   ],
+   "smooth": 0.1,
+   "kind": "cloth"
+  },
+  "Mechanical": {
+   "rgb": [
+    0.14,
+    0.14,
+    0.145
+   ],
+   "metal": 0.4,
+   "smooth": 0.4
+  },
+  "Hardware": {
+   "rgb": [
+    0.62,
+    0.62,
+    0.64
+   ],
+   "metal": 0.9,
+   "smooth": 0.7
+  },
+  "Mirror": {
+   "rgb": [
+    0.92,
+    0.93,
+    0.95
+   ],
+   "metal": 1.0,
+   "smooth": 1.0
+  },
+  "Brake": {
+   "rgb": [
+    0.72,
+    0.05,
+    0.04
+   ],
+   "metal": 0.1,
+   "smooth": 0.7
+  },
+  "Disc": {
+   "rgb": [
+    0.42,
+    0.42,
+    0.43
+   ],
+   "metal": 0.9,
+   "smooth": 0.55
+  },
+  "Rim2": {
+   "rgb": [
+    0.86,
+    0.87,
+    0.89
+   ],
+   "metal": 1.0,
+   "smooth": 0.86
+  },
+  "Rim1": {
+   "rgb": [
+    0.06,
+    0.06,
+    0.065
+   ],
+   "metal": 0.5,
+   "smooth": 0.7
+  },
+  "Tire.*": {
+   "rgb": [
+    0.085,
+    0.083,
+    0.082
+   ],
+   "smooth": 0.16,
+   "kind": "rubber"
+  },
+  "none": {
+   "rgb": [
+    0.075,
+    0.075,
+    0.08
+   ],
+   "smooth": 0.34
+  }
+ },
+ "node_surfaces": {
+  "InteriorFloor": {
+   "rgb": [
+    0.075,
+    0.075,
+    0.08
+   ],
+   "smooth": 0.08,
+   "kind": "cloth"
+  }
+ },
+ "detail": {
+  "BodyWindshieldWipers": 0.1,
+  "Wheel.*Rim": 0.36,
+  "Wheel.*BrakePad": 0.12,
+  "InteriorSeatsFrame[12]": 0.45,
+  "InteriorMid": 0.6,
+  "InteriorPillar": 0.6,
+  "InteriorRearPanels": 0.4,
+  "BodyHoodTopgrill": 0.6,
+  "BodyRearwindow": 0.6,
+  "BodyWindowsRearSides": 0.6,
+  "BodyDoor.*Mirror.*": 0.8,
+  "BodyTaillightsPanels": 0.8,
+  "InteriorRearHatch": 0.5
+ },
+ "lods": [
+  1.0,
+  0.5,
+  0.16,
+  0.04
+ ],
+ "paint1": [
+  0.55,
+  0.025,
+  0.025
+ ],
+ "paint2": [
+  0.07,
+  0.07,
+  0.075
+ ],
+ "accent": [
+  0.45,
+  0.035,
+  0.03
+ ],
+ "driver": {
+  "outfit": "racer",
+  "hip": [
+   0.0,
+   0.37,
+   0.62
+  ],
+  "recline_deg": 24,
+  "seed": 11,
+  "skin": 1
+ },
+ "dial_kmh": 320,
+ "dial_rpm": 9000,
+ "cameras": {
+  "cabin": [
+   0.44,
+   -0.02,
+   0.44
+  ],
+  "cabin_drop": 0.2
+ }
+}

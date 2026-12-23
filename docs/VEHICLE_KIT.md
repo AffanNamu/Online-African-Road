@@ -1,0 +1,27 @@
+# Vehicles: one way in for every 3D model
+
+Every vehicle the player can look at closely is **one file**, `Resources/Vehicles/<id>.bytes`, made from code by `tools/blender/vehicle_kit`. It does not matter where the 3D model comes from:
+
+| The model is | How it comes in |
+|---|---|
+| a GLB from ARO 3D Studio, or any other GLB we may use | a small spec, `tools/blender/vehicle_kit/specs/<id>.json`, with `source` (address, SHA-256, licence) |
+| modelled by our own Blender code | the same spec with `builder` instead of `source` (a module of `vehicle_kit` with `build(spec)`) |
+| a finished Unity prefab with a `VehicleRig` | `VehicleDefinition.visualPrefab` or `Resources/Vehicles/<id>.prefab`, as before; it wins over the file |
+
+The game asks in that order (prefab, vehicle file, placeholder boxes), so old and new vehicles work side by side and gameplay code never knows which one it got.
+
+## Bringing in a model from outside
+1. Check the licence allows a game, and add the row to `docs/ASSET_LICENSES.md` **first**.
+2. Write the spec: which nodes are the wheels, the steering wheel, the glass and the lamps, what each material is (paint, leather, cloth, rubber, metal), the driver's seat and the dials. Everything else has a default. `specs/car_sport_01.json` is the example.
+3. `PYTHONPATH=tools/blender python -m vehicle_kit.build --out <folder> <id>`, then `python -m vehicle_kit.preview <folder>/<id>.bytes <prefix> front rear cockpit cabin` and look at the pictures. The preview reads the finished file, so it shows what the game gets.
+4. Give it its figures in `ARO.NetCore.VehicleCatalog` (engine, weight, gears, grip, springs, size of the dials). That is the **one place** they live; driving and later races read them there.
+
+The model needs separate wheels and a separate steering wheel, metres, and preferably a modelled cabin. The kit does the rest: levels of detail, soft shadows baked into the corners, the driver with hands closed round this wheel's own rim, camera places, the instrument face.
+
+## What is in the file
+The format is written down at the top of `vehicle_kit/pack.py` and read by `ARO.NetCore.VehicleAsset`, which refuses a bad file with the reason. The look of a surface travels in its vertices (colour, shadow, metal, smoothness, which paint, what kind of material), so bodywork, wheels, cabin and driver share one material (`ARO/Vehicle`): a car is about fifteen draw calls and no texture atlas. Glass and the instrument face have their own small shaders. The paints are material colours (`_BaseColor`, `_Paint2`, `_Accent`), so the Garage recolours it.
+
+`VehicleModelFactory` builds the vehicle, `VehicleAnimator` turns the steering wheel with the driver's arms on it, steers the brake calipers and moves the needles, `VehicleSky` tells the shaders what sky to reflect.
+
+## Checks
+`tests/NetCore.Tests/VehicleFileTests.cs` (format, figures, arms, car cameras), `tools/blender/tests/test_vehicle_kit.py` (build), `tools/webgl-vehicles.js` (the real game, with pictures). Binaries are never committed: CI builds the files from the specs.

@@ -57,6 +57,7 @@ namespace ARO.Game
 
             var defs = new Dictionary<string, VehicleDefinition>();
             foreach (var d in vehicleDefinitions) defs[d.id] = d;
+            foreach (var spec in ARO.NetCore.VehicleCatalog.All) if (!spec.Existing && !defs.ContainsKey(spec.Id)) defs[spec.Id] = VehicleDefinition.FromSpec(spec);      // the newer vehicles: figures from the catalog, look from their vehicle file
 
             var drive = new GameObject("DrivingSession").AddComponent<DrivingSession>();
             drive.Init(svc, route, defs, truckBody, truckWheel, marker, streamer);

@@ -5,7 +5,7 @@ namespace ARO.Vehicles
     /// <summary>
     /// The contract for the Driver cabin camera (view 2): a driver at the wheel that the camera can look at. A vehicle prefab adds this component under its
     /// <see cref="VehicleRig"/> and fills every slot. The view stays UNAVAILABLE (greyed out, an explicit message when chosen) until
-    /// <see cref="IsComplete"/> is true; there is no fallback that fakes it. No vehicle has these assets yet (docs/PLACEHOLDERS.md P-92).
+    /// <see cref="IsComplete"/> is true; there is no fallback that fakes it. Vehicles built from a vehicle file (VehicleModelFactory) fill it themselves; the placeholder vehicles have no driver (docs/PLACEHOLDERS.md P-92).
     /// </summary>
     public class DriverRig : MonoBehaviour
     {
@@ -18,12 +18,15 @@ namespace ARO.Vehicles
         [Tooltip("Animator with a steering/idle controller. It is given the Steer parameter (-1..1) once the steering animation feed is implemented.")]
         public Animator animator;
         public string steerParameter = "Steer";
+        [Tooltip("The arms follow the steering wheel by code (VehicleAnimator), so no Animator is needed.")]
+        public bool proceduralHands;
 
         /// <summary>The first slot still empty, or null when the rig is complete. Shown in the log and the HUD message.</summary>
         public string FirstMissing =>
             cabinCameraAnchor == null ? "a cabin camera anchor"
             : driverModel == null ? "a driver model"
             : steeringWheel == null ? "a steering wheel"
+            : proceduralHands ? null
             : animator == null || animator.runtimeAnimatorController == null ? "a steering animation"
             : null;
 

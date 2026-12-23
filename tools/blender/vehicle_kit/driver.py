@@ -1,0 +1,258 @@
+"""The driver at the wheel: a person of people_kit (CC0 MakeHuman base, dress by our code) seated, both hands closed round the rim, arms solved from the shoulders to the wrists.
+Everything is computed in the axes (x left, y up, z forward) of a person facing forward; `bones` are the joints the game bends when the wheel turns (VehicleAnimator does the same arm solve)."""
+from __future__ import annotations
+import math
+import numpy as np
+from people_kit import figure as F
+from people_kit.human import Human
+from people_kit.rig import Rig, _rot_between
+from . import core as K
+
+FINGERS = ["index", "middle", "ring", "pinky"]
+THUMB = [26, 18, 16, 22]                      # how the thumb closes over the rim: roll, then the bend of its three joints (degrees)
+BONES = ["body", "upper_l", "fore_l", "hand_l", "upper_r", "fore_r", "hand_r"]
+
+
+def rot(axis, deg):
+    a = np.asarray(axis, float); a = a / np.linalg.norm(a); t = math.radians(deg); K_ = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    return np.eye(3) + math.sin(t) * K_ + (1 - math.cos(t)) * K_ @ K_
+
+
+def unit(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
+
+
+# ------------------------------------------------------------------------------------------------ outfits
+def cuffs(f, colour, at=1.90, wide=0.012, long=0.045):
+    """A cuff round each wrist: a short turned band in the direction of the forearm, over the end of the sleeve."""
+    h = f.h
+    for kk in ("l", "r"):
+        el, wr = h.joint(f"{kk}-elbow"), h.joint(f"{kk}-hand"); ax = unit(wr - el); c = el + (wr - el) * (at - 1.0); a = unit(np.cross(ax, [0.0, 0.0, 1.0])); b = np.cross(ax, a)
+        m = f._arm_param(h.verts); on = (np.abs(m - at) < 0.10) & h.mask("body") & (np.sign(h.verts[:, 0]) == (1 if kk == "l" else -1)); q = h.verts[on] - c; q = q[np.linalg.norm(q, axis=1) < 0.09]; q = q - np.outer(q @ ax, ax); ra, rb = np.abs(q @ a).max() + wide, np.abs(q @ b).max() + wide
+        v, fc = [], []; n = 20; prof = [(-long, 0.92), (-long * 0.5, 1.0), (0.0, 1.0), (0.012, 0.99), (0.016, 0.93), (0.006, 0.86)]
+        for t, k in prof: v += [c + ax * t + a * ra * k * math.cos(2 * math.pi * i / n) + b * rb * k * math.sin(2 * math.pi * i / n) for i in range(n)]
+        for r in range(len(prof) - 1): fc += [[r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i] for i in range(n)]
+        v = np.array(v); nn = F._normals(v, fc)
+        if (nn[n:2 * n] * (v[n:2 * n] - c)).sum() < 0: fc = [x[::-1] for x in fc]
+        f._add(f"cuff_{kk}", v, fc, colour, "cloth", bone=f"lowerarm_{kk}")
+
+
+def glasses(f):
+    """Dark glasses: two curved lenses, a bridge and the arms to the ears."""
+    k = f.k; v, fc = [], []; zf = max(f.eye_l[2], f.eye_r[2]) + 0.019 * k; hw = f.head_hw
+    def z_at(x): return zf - 1.9 * x * x / k
+    for s, e in ((1, f.eye_l), (-1, f.eye_r)):
+        base = len(v); n = 20; rings = (0.0, 0.55, 1.0)
+        for r in rings:
+            for i in range(n):
+                a = 2 * math.pi * i / n; ca, sa = math.cos(a), math.sin(a); x = e[0] + s * 0.002 + 0.029 * k * r * math.copysign(abs(ca) ** 0.8, ca); y = e[1] - 0.002 + 0.021 * k * r * math.copysign(abs(sa) ** 0.8, sa); v.append([x, y, z_at(x)])
+        for r in range(2): fc += [[base + r * n + i, base + r * n + (i + 1) % n, base + (r + 1) * n + (i + 1) % n, base + (r + 1) * n + i][::-1] for i in range(n)]
+    v = np.array(v); nn = F._normals(v, fc)
+    if nn[:, 2].sum() < 0: fc = [x[::-1] for x in fc]
+    f._add("lenses", v, fc, (0.03, 0.03, 0.035), "eye", bone="head")
+    bv, bf = [], []
+    def bar(p, q, t):
+        o = len(bv); p, q = np.array(p), np.array(q); d = unit(q - p); a = unit(np.cross(d, [0.0, 1.0, 0.0])) if abs(d[1]) < 0.9 else np.array([1.0, 0, 0]); b = np.cross(d, a)
+        for e in (p, q): bv.extend([e + a * t * x + b * t * 1.3 * y for x, y in ((1, 1), (-1, 1), (-1, -1), (1, -1))])
+        bf.extend([[o + i, o + (i + 1) % 4, o + 4 + (i + 1) % 4, o + 4 + i] for i in range(4)])
+    y = f.eye_y + 0.008 * k; bar([-0.010, y, z_at(0) + 0.001], [0.010, y, z_at(0) + 0.001], 0.0016)
+    for s in (1, -1): x0 = s * (abs(f.eye_l[0]) + 0.029 * k); bar([x0, y, z_at(x0)], [s * (hw + 0.004), y, zf - 0.03 * k], 0.0016); bar([s * (hw + 0.004), y, zf - 0.03 * k], [s * (hw + 0.002), y - 0.004, f.head_c[2] - 0.012], 0.0016)
+    f._add("frame", np.array(bv), bf, (0.03, 0.03, 0.03), "eye", bone="head")
+
+
+def racer(seed, skin, c=((0.09, 0.09, 0.10), (0.11, 0.13, 0.19), (0.75, 0.75, 0.74), (0.62, 0.05, 0.04))):
+    f = F.Figure(Human(gender=1.0, age=0.48, weight=0.48, muscle=0.62, height=0.50, seed=seed, face_strength=0.35), skin)
+    f.add_body(f.head | F._region(F.HANDS) | (f._arm_param(f.h.verts) > 1.62), f.skin_colours()); f.add_eyes()
+    f.garment("top", ["spine", "clavicle", "upperarm", "lowerarm", "pelvis", "neck"], c[0], 0.016, hem=f.hip_y - 0.06 * f.k, neck=0.066 * f.k, sleeve=1.88, smoothing=2)
+    f.garment("trousers", ["pelvis", "thigh", "calf", "spine_01"], c[1], 0.018, top=f.waist_y, leg_to=f.ankle_y + 0.012, smoothing=2, straight_leg=0.07)
+    cuffs(f, c[3]); glasses(f); f.shoes(c[2]); return f
+
+
+def kaftan(seed, skin, c=((0.88, 0.87, 0.83), (0.45, 0.10, 0.12), (0.16, 0.10, 0.07))):
+    f = F.Figure(Human(gender=1.0, age=0.56, weight=0.58, height=0.46, seed=seed, face_strength=0.4), skin)
+    f.add_body(f.head | F._region(F.HANDS) | (f._arm_param(f.h.verts) > 1.62), f.skin_colours(beard=(0.05, 0.045, 0.04))); f.add_eyes()
+    n = f.h.joint("neck")
+    f.garment("top", ["spine", "clavicle", "upperarm", "lowerarm", "pelvis", "neck"], c[0], 0.022, hem=f.hip_y - 0.10 * f.k, neck=0.068 * f.k, sleeve=1.9, smoothing=3, sleeve_flare=0.35,
+              pattern=F.embroidery(c[1], (0.0, f.shoulder_y + 0.0, n[2]), 0.055, 0.24))
+    f.garment("trousers", ["pelvis", "thigh", "calf", "spine_01"], c[0], 0.028, top=f.waist_y, leg_to=f.ankle_y + 0.012, smoothing=3, straight_leg=0.085)
+    cuffs(f, c[0], wide=0.020); f.kufi(c[1], pattern=F.lattice((0.92, 0.88, 0.74), f.eye_y + 0.07 * f.k, f.eye_y + 0.105 * f.k)); f.shoes(c[2]); return f
+
+
+def shirt(seed, skin, c=((0.24, 0.42, 0.62), (0.14, 0.15, 0.20), (0.08, 0.06, 0.05))):
+    f = F.Figure(Human(gender=1.0, age=0.5, weight=0.55, muscle=0.6, height=0.48, seed=seed, face_strength=0.4), skin)
+    f.add_body(f.head | F._region(F.HANDS + ["lowerarm"]) | (f._arm_param(f.h.verts) > 0.55), f.skin_colours()); f.add_eyes()
+    f.garment("top", ["spine", "clavicle", "upperarm", "pelvis", "neck"], c[0], 0.022, hem=f.hip_y - 0.04 * f.k, neck=0.072 * f.k, sleeve=0.72, smoothing=3)
+    f.garment("trousers", ["pelvis", "thigh", "calf", "spine_01"], c[1], 0.022, top=f.waist_y, leg_to=f.ankle_y + 0.012, smoothing=3, straight_leg=0.08)
+    f.shoes(c[2]); return f
+
+
+OUTFITS = {"racer": racer, "kaftan": kaftan, "shirt": shirt}
+
+
+# ------------------------------------------------------------------------------------------------ the pose
+class Pose:
+    """Forward kinematics with a full rotation per bone. `g[bone]` is a world rotation (from rest); a bone that is not set follows its parent."""
+    def __init__(self, rig): self.r = rig; self.g = {}; self.local = {}; self.off = np.zeros(3)
+
+    def solve(self):
+        r = self.r; R, T = [None] * len(r.names), [None] * len(r.names)
+        for i, n in enumerate(r.names):
+            p = r.parent[i]; Rp, Tp = (R[p], T[p]) if p >= 0 else (np.eye(3), self.off)
+            G = self.g.get(n, Rp)
+            if n in self.local: G = G @ self.local[n]
+            R[i] = G; T[i] = Rp @ r.head[i] + Tp - G @ r.head[i]
+        return np.array(R), np.array(T)
+
+    def head(self, bone, tr=None):
+        tr = tr or self.solve(); i = self.r.index[bone]; return tr[0][i] @ self.r.head[i] + tr[1][i]
+
+
+def hand_frame(rig, k):
+    """Rest frame of a hand: d along the fingers, u from the little finger to the index, n out of the palm; and the middle of the knuckles."""
+    h = {n: rig.head[rig.index[n]] for n in rig.names}; w = h[f"hand_{k}"]; kn = np.mean([h[f"{f}_01_{k}"] for f in FINGERS], 0)
+    d = unit(kn - w); u = h[f"index_01_{k}"] - h[f"pinky_01_{k}"]; u = unit(u - d * (u @ d)); n = np.cross(d, u)
+    tip = rig.tail[rig.index[f"middle_03_{k}"]] - h[f"middle_01_{k}"]
+    if n @ (tip - d * (tip @ d)) < 0: n = -n                                                       # the fingers of the rest pose already lean a little towards the palm
+    return d, u, n, kn
+
+
+def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14.0, grip_beta=32.0, lean=0.0, knee_out=0.10):
+    """Seats the figure: `hip` = the middle of the hip joints; `wheel` = dict(c=centre, a=axis towards the driver, up=in-plane up, point(phi) -> (rim point, tube radius))."""
+    rig = Rig(fig.h); P = Pose(rig); left = np.array([1.0, 0, 0])
+    P.g["pelvis"] = rot(left, -(recline + 8)); P.g["spine_01"] = rot(left, -recline); P.g["spine_02"] = rot(left, -recline + 2 + lean); P.g["spine_03"] = rot(left, -recline + 5 + lean)
+    P.g["neck_01"] = rot(left, -recline * 0.45); P.g["head"] = rot(left, -recline * 0.12 + 2)
+    mid = (rig.head[rig.index["thigh_l"]] + rig.head[rig.index["thigh_r"]]) / 2
+    P.off = np.zeros(3); tr = P.solve(); now = (P.head("thigh_l", tr) + P.head("thigh_r", tr)) / 2; P.off = np.asarray(hip, float) - now
+    Gp = P.g["pelvis"]
+    for s, k in ((1, "l"), (-1, "r")):
+        t = unit([s * knee_out, math.sin(math.radians(thigh_up)), math.cos(math.radians(thigh_up))]); c = unit([s * 0.02, -math.sin(math.radians(calf_down)), math.cos(math.radians(calf_down))])
+        P.g[f"thigh_{k}"] = _rot_between(Gp @ rig.rest_dir(f"thigh_{k}"), t) @ Gp
+        g = P.g[f"thigh_{k}"]; P.g[f"calf_{k}"] = _rot_between(g @ rig.rest_dir(f"calf_{k}"), c) @ g
+        P.g[f"foot_{k}"] = rot(left, -28)
+    A, U = unit(wheel["a"]), unit(wheel["up"]); grips = {}
+    for s, k in ((1, "l"), (-1, "r")):
+        P.g[f"clavicle_{k}"] = rot([0, 1, 0], -s * 10) @ P.g["spine_03"]                             # the shoulders come a little forward
+        phi = math.radians(hands_deg); L = np.cross(U, A) if np.cross(U, A)[0] > 0 else -np.cross(U, A)
+        O = math.cos(phi) * s * L + math.sin(phi) * U; Tn = -math.sin(phi) * s * L + math.cos(phi) * U
+        pt, tube = wheel["point"](O); b = math.radians(grip_beta)
+        d = -A * math.cos(b) - O * math.sin(b); n = -O * math.cos(b) + A * math.sin(b)
+        d0, u0, n0, kn = hand_frame(rig, k); G = np.column_stack([d, Tn, n]) @ np.column_stack([d0, u0, n0]).T
+        assert np.linalg.det(G) > 0.9, "a mirrored hand"
+        ax = np.cross(d0, n0); flex = [58, 62, 42] if tube > 0.018 else [64, 70, 46]
+        for f_, more in zip(FINGERS, (-4, 0, 3, 7)):
+            for j, a in enumerate(flex): P.local[f"{f_}_0{j + 1}_{k}"] = rot(ax, a + more)
+        P.local[f"thumb_01_{k}"] = rot(ax, THUMB[1]) @ rot(d0, THUMB[0] * s); P.local[f"thumb_02_{k}"] = rot(ax, THUMB[2]); P.local[f"thumb_03_{k}"] = rot(ax, THUMB[3])
+        seat = kn + n0 * (0.020 + tube) - d0 * 0.006                                                # where the rim lies in the closed hand, at rest
+        wrist = pt + G @ (rig.head[rig.index[f"hand_{k}"]] - seat); grips[k] = (G, wrist)
+    # the arms: shoulder to wrist with the elbow down and out
+    info = {}
+    for s, k in ((1, "l"), (-1, "r")):
+        tr = P.solve(); S = P.head(f"upperarm_{k}", tr); G, W = grips[k]; e0, w0, s0 = rig.head[rig.index[f"lowerarm_{k}"]], rig.head[rig.index[f"hand_{k}"]], rig.head[rig.index[f"upperarm_{k}"]]
+        a, b = np.linalg.norm(e0 - s0), np.linalg.norm(w0 - e0); E = elbow(S, W, a, b, np.array([s * 0.55, -1.0, -0.25]))
+        reach = np.linalg.norm(W - S); info[k] = dict(reach=float(reach), arm=float(a + b))
+        Gc = P.g[f"clavicle_{k}"]; P.g[f"upperarm_{k}"] = _rot_between(Gc @ unit(e0 - s0), unit(E - S)) @ Gc
+        g = P.g[f"upperarm_{k}"]; fore = _rot_between(g @ unit(w0 - e0), unit(W - E)) @ g
+        P.g[f"lowerarm_{k}"] = _half_twist(fore, G, unit(W - E)); P.g[f"hand_{k}"] = G
+    return rig, P, info
+
+
+def _half_twist(fore, hand, axis):
+    """The forearm takes half of the hand's roll about its own axis, as a real forearm does."""
+    ref = np.cross(axis, [0.0, 1.0, 0.0]); ref = unit(ref) if np.linalg.norm(ref) > 1e-3 else np.array([1.0, 0, 0])
+    r0 = fore.T @ ref; v = hand @ r0; v = v - axis * (v @ axis)
+    if np.linalg.norm(v) < 1e-3: return fore
+    v = unit(v); ang = math.degrees(math.atan2(np.cross(ref, v) @ axis, ref @ v)); ang = max(-120.0, min(120.0, ang))
+    return rot(axis, ang * 0.5) @ fore
+
+
+def elbow(S, W, a, b, pole):
+    d = W - S; l = min(np.linalg.norm(d), (a + b) * 0.999); x = unit(d); y = pole - x * (pole @ x); y = unit(y); c = (a * a + l * l - b * b) / (2 * a * l); c = max(-1.0, min(1.0, c))
+    return S + x * a * c + y * a * math.sqrt(1 - c * c)
+
+
+# ------------------------------------------------------------------------------------------------ the meshes
+def weights(rig, part, fig):
+    """Rig weights of a part's vertices. A sleeve's end was cut from the hand's surface, so it is given back to the forearm (it must not bend with the hand)."""
+    if part["ids"] is None: return None
+    W = rig.W[part["ids"]].copy()
+    if part["name"] == "top":
+        m = fig._arm_param(part["verts"])
+        for k, side in (("l", 1), ("r", -1)): on = (m > 1.72) & (np.sign(part["verts"][:, 0]) == side); W[on] = 0; W[on, rig.index[f"lowerarm_{k}"]] = 1
+    return W
+
+
+def skin_part(rig, part, W, pose):
+    if W is None: return rig.skin(part["verts"], bone=part["bone"], pose=pose)
+    R, T = pose; v = part["verts"]; out = np.zeros_like(v)
+    for j in np.nonzero(W.sum(0) > 1e-6)[0]: out += W[:, j:j + 1] * (v @ R[j].T + T[j])
+    return out
+
+
+def _bones_of(rig, part, W):
+    n = len(part["verts"]); out = np.zeros((n, len(BONES)), np.float32)
+    if W is None:
+        k = part["bone"]; out[:, {"lowerarm_l": 2, "lowerarm_r": 5}.get(k, 0)] = 1.0; return out
+    for j, nme in enumerate(rig.names):
+        side = nme[-2:]; base = nme[:-2]
+        if base == "upperarm": b = 1
+        elif base == "lowerarm": b = 2
+        elif base == "hand" or base.split("_")[0] in FINGERS + ["thumb"]: b = 3
+        else: b = 0
+        if b and side == "_r": b += 3
+        out[:, b] += W[:, j]
+    return out / np.maximum(out.sum(1, keepdims=True), 1e-6)
+
+
+KIND = {"skin": (0.0, 0.40, 0.0, K.PLAIN), "cloth": (0.0, 0.10, 0.0, K.CLOTH), "eye": (0.0, 0.9, 0.0, K.PLAIN)}
+
+
+def thin(d, ratio):
+    """Fewer triangles for the clothes and the head (the hands, which the player looks at, keep all of theirs). Skin weights and colours are interpolated."""
+    import bpy
+    me = bpy.data.meshes.new("d"); me.from_pydata(d["pos"].tolist(), [], d["idx"].reshape(-1, 3).tolist()); o = bpy.data.objects.new("d", me); bpy.context.scene.collection.objects.link(o)
+    W = np.zeros((len(d["pos"]), len(BONES)), np.float32); np.add.at(W, (np.repeat(np.arange(len(W)), 4), d["bone"].reshape(-1)), d["weight"].reshape(-1) / 255.0)
+    hand = W[:, 3] + W[:, 6]; g = o.vertex_groups.new(name="_in"); g.add(np.nonzero(hand < 0.05)[0].tolist(), 1.0, "REPLACE")
+    for b in range(len(BONES)):
+        q = o.vertex_groups.new(name=str(b)); 
+        for i in np.nonzero(W[:, b] > 0)[0].tolist(): q.add([i], float(W[i, b]), "REPLACE")
+    for n in ("col", "par"): me.color_attributes.new(n, "FLOAT_COLOR", "POINT").data.foreach_set("color", (d[n] / 255.0).astype(np.float32).ravel())
+    a = me.attributes.new("n", "FLOAT_VECTOR", "POINT"); a.data.foreach_set("vector", (d["nrm"] / 127.0).astype(np.float32).ravel())
+    bpy.context.view_layer.objects.active = o; m = o.modifiers.new("d", "DECIMATE"); m.ratio = ratio; m.use_collapse_triangulate = True; m.vertex_group = "_in"; bpy.ops.object.modifier_apply(modifier="d"); me = o.data; nv = len(me.vertices)
+    P = np.zeros(nv * 3, np.float32); me.vertices.foreach_get("co", P); out = dict(pos=P.reshape(-1, 3)); N = np.zeros(nv * 3, np.float32); me.attributes["n"].data.foreach_get("vector", N); N = N.reshape(-1, 3); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6); out["nrm"] = np.round(N * 127).astype(np.int8)
+    for n in ("col", "par"): c = np.zeros(nv * 4, np.float32); me.color_attributes[n].data.foreach_get("color", c); out[n] = np.clip(np.round(c.reshape(-1, 4) * 255), 0, 255).astype(np.uint8)
+    w = np.zeros((nv, len(BONES)), np.float32)
+    for v in me.vertices:
+        for e in v.groups:
+            if e.group > 0: w[v.index, e.group - 1] = e.weight
+    w[w.sum(1) < 1e-6, 0] = 1; w /= w.sum(1, keepdims=True); out["bone"], out["weight"] = top4(w); me.calc_loop_triangles(); t = np.zeros(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get("vertices", t); out["idx"] = t.astype(np.uint32); out["uv"] = np.zeros((nv, 2), np.float32)
+    bpy.data.objects.remove(o, do_unlink=True); return out
+
+
+def top4(W):
+    o = np.argsort(-W, 1)[:, :4]; ww = np.take_along_axis(W, o, 1); ww = ww / ww.sum(1, keepdims=True); wb = np.round(ww * 255).astype(np.int32); wb[:, 0] += 255 - wb.sum(1); return o.astype(np.uint8), wb.astype(np.uint8)
+
+
+def build(outfit, seed, skin, hip, recline, wheel, **kw):
+    """Returns (body mesh, head mesh, bone joints, info): meshes as buffers in the game's axes, the head apart so that the driver's own eyes do not look through it."""
+    fig = OUTFITS[outfit](seed, skin); rig, P, info = seated(fig, hip, recline, wheel, **kw); tr = P.solve()
+    buckets = {"body": [], "head": []}
+    for p in fig.parts:
+        rw = weights(rig, p, fig); v = skin_part(rig, p, rw, tr); w = _bones_of(rig, p, rw); f = [t for q in p["faces"] for t in ([(q[0], q[i], q[i + 1]) for i in range(1, len(q) - 1)])]
+        f = np.array(f, np.int64); par = np.tile(np.array(KIND[p["kind"]], np.float32), (len(v), 1)); nrm = F._normals(v, p["faces"]); col = np.asarray(p["colours"], np.float32)
+        if p["name"] == "body":                                                                     # split the head from the hands
+            up = p["verts"][:, 1] > fig.shoulder_y - 0.06 * fig.k; hd = up & (np.abs(p["verts"][:, 0]) < 0.14 * fig.k); fh = hd[f].all(1)
+            buckets["head"].append((v, f[fh], nrm, col, par, w)); buckets["body"].append((v, f[~fh], nrm, col, par, w))
+        else: buckets["head" if p["bone"] == "head" or p["kind"] == "eye" else "body"].append((v, f, nrm, col, par, w))
+    out = {}
+    for name, parts in buckets.items():
+        V, N, C, Q, W, I = [], [], [], [], [], []; base = 0
+        for v, f, n, c, q, w in parts:
+            use = np.unique(f); m = np.full(len(v), -1); m[use] = np.arange(len(use)); V.append(v[use]); N.append(n[use]); C.append(c[use]); Q.append(q[use]); W.append(w[use]); I.append(m[f] + base); base += len(use)
+        V, N, C, Q, W, I = map(np.concatenate, (V, N, C, Q, W, I)); g = lambda x: x * np.array([-1.0, 1.0, 1.0])                 # left-positive to the game's right-positive x
+        bo, wb = top4(W)
+        out[name] = dict(pos=g(V).astype(np.float32), nrm=np.clip(np.round(g(N) * 127), -127, 127).astype(np.int8), col=np.column_stack([np.clip(np.round(C * 255), 0, 255), np.full(len(V), 255)]).astype(np.uint8),
+                         par=np.clip(np.round(Q * 255), 0, 255).astype(np.uint8), uv=np.zeros((len(V), 2), np.float32), idx=I.astype(np.uint32).reshape(-1), bone=bo, weight=wb)
+        out[name] = thin(out[name], 0.55 if name == "body" else 0.6)
+    J = {"upper": "upperarm", "fore": "lowerarm", "hand": "hand"}
+    joints = [(b, tuple(P.head(J[b[:-2]] + b[-2:], tr) * np.array([-1, 1, 1])) if b != "body" else (0.0, 0.0, 0.0)) for b in BONES]
+    he = P.head("head", tr); i = rig.index["head"]; eye = (fig.eye_l + fig.eye_r) / 2; eye = tr[0][i] @ eye + tr[1][i]
+    return out["body"], out["head"], joints, dict(info, eye=(float(-eye[0]), float(eye[1]), float(eye[2])))

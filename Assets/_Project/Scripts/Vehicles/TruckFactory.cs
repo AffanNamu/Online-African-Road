@@ -15,6 +15,8 @@ namespace ARO.Vehicles
             // Production model slot: the definition's prefab, or Resources/Vehicles/{id}.prefab (e.g. aro_titan_480) with a VehicleRig. Gameplay code never depends on which one is used.
             var prefab = def.visualPrefab != null ? def.visualPrefab : Resources.Load<GameObject>("Vehicles/" + def.id);
             if (prefab != null) return FromPrefab(def, prefab, pos, rot, localPlayer);
+            var model = VehicleModelFactory.Create(def, pos, rot);                      // a vehicle file (Resources/Vehicles/{id}.bytes, docs/VEHICLE_KIT.md)
+            if (model != null) return Drivable(def, model.gameObject, model, localPlayer);
             Debug.LogWarning($"[Vehicles] '{def.id}' has no production model (visualPrefab or Resources/Vehicles/{def.id}) - building a PLACEHOLDER with a VehicleRig-compatible layout.");
             var root = new GameObject(def.displayName) { layer = 0 };
             root.transform.SetPositionAndRotation(pos, rot);
@@ -44,6 +46,12 @@ namespace ARO.Vehicles
             var root = Object.Instantiate(prefab, pos, rot);
             var rig = root.GetComponent<VehicleRig>();
             if (rig == null) { Debug.LogError($"[Vehicles] Prefab for '{def.id}' lacks a VehicleRig."); Object.Destroy(root); return null; }
+            return Drivable(def, root, rig, localPlayer);
+        }
+
+        /// <summary>Turns a model with a VehicleRig into a vehicle that drives: the same steps whoever made the model.</summary>
+        static VehicleController Drivable(VehicleDefinition def, GameObject root, VehicleRig rig, bool localPlayer)
+        {
             if (!root.TryGetComponent(out Rigidbody rb)) rb = root.AddComponent<Rigidbody>();
             rb.mass = def.stats.massKg;
             var v = root.AddComponent<VehicleController>();
