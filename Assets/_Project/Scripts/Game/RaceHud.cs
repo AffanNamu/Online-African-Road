@@ -11,7 +11,7 @@ namespace ARO.Game
     public sealed class RaceHud : MonoBehaviour
     {
         static readonly Color Glass = new Color(0.05f, 0.07f, 0.09f, 0.78f), Mine = new Color(0.98f, 0.70f, 0.13f, 0.20f);
-        RaceSession _race; DrivingSession _drive; GameObject _root, _panel, _result, _pads, _offer; Text _name, _place, _of, _time, _big, _hint; Transform _t; RectTransform _bar; bool _touched, _shown;
+        RaceSession _race; DrivingSession _drive; GameObject _root, _panel, _result, _leave, _pads, _offer; Text _name, _place, _of, _time, _big, _hint; Transform _t; RectTransform _bar; bool _touched, _shown;
         readonly List<Row> _rows = new List<Row>(); readonly List<RectTransform> _dots = new List<RectTransform>(); int _dotsFor = -1; float _next, _goUntil;
         sealed class Row { public GameObject Go; public Image Back, Chip; public Text No, Name, Hp, Gap; }
 
@@ -29,7 +29,7 @@ namespace ARO.Game
             var bar = UIGfx.Panel(_t, "Bar", Glass, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-360, 52), new Vector2(360, 78), true); _bar = bar.rectTransform;
             _big = UIKit.Label(_t, "", 190, UIKit.TextCol, TextAnchor.MiddleCenter, new Vector2(0, 0.52f), new Vector2(1, 0.86f), Vector2.zero, Vector2.zero); _big.fontStyle = FontStyle.Bold; Edge(_big);
             _hint = UIKit.Label(_t, "", 30, UIKit.TextCol, TextAnchor.MiddleCenter, new Vector2(0, 0.45f), new Vector2(1, 0.52f), Vector2.zero, Vector2.zero); Edge(_hint);
-            Press(_t, "LEAVE RACE", tl, new Vector2(28, -396), new Vector2(170, 46), Glass, UIKit.Muted, () => _race.Leave(), 18); BuildPads(); Show(false);
+            _leave = Press(_t, "LEAVE RACE", tl, new Vector2(28, -396), new Vector2(170, 46), Glass, UIKit.Muted, () => _race.Leave(), 18).gameObject; BuildPads(); Show(false);
 
             var oc = UIKit.CreateCanvas("RaceOffer", 6); _offer = oc.gameObject; var tr = new Vector2(1, 1); Press(oc.transform, "RACE", tr, new Vector2(-346, -112), new Vector2(150, 66), UIKit.Accent, Color.black, () => _race.OpenMenu()); _offer.SetActive(false);
         }
@@ -103,18 +103,19 @@ namespace ARO.Game
         /// <summary>The result, with what decided it. Null takes it away.</summary>
         public void ShowResult(List<Racer> list)
         {
-            if (_result != null) { Destroy(_result); _result = null; } if (_panel != null) _panel.SetActive(list == null); if (_bar != null) _bar.gameObject.SetActive(list == null); if (list == null) return;
+            if (_result != null) { Destroy(_result); _result = null; } if (_panel != null) _panel.SetActive(list == null); if (_leave != null) _leave.SetActive(list == null); if (_bar != null) _bar.gameObject.SetActive(list == null); if (list == null) return;
             var mid = new Vector2(0.5f, 0.5f); var p = UIGfx.Panel(_t, "Result", new Color(0.05f, 0.07f, 0.09f, 0.95f), mid, mid, new Vector2(-470, -330), new Vector2(470, 330)); _result = p.gameObject; p.raycastTarget = true; var c = p.transform; var me = list.First(x => x.IsPlayer); int place = list.IndexOf(me) + 1; var best = list[0];
             var head = Lab(c, place == 1 ? "YOU WON!" : "YOU CAME " + RaceSim.PlaceText(place).ToUpperInvariant(), 58, place == 1 ? UIKit.Accent : UIKit.TextCol, TextAnchor.MiddleCenter, 0, 26, 940, 70); head.fontStyle = FontStyle.Bold;
-            string why = place == 1 ? (list.Count > 1 ? "Your engine was the strongest: " + me.Hp + " hp against " + list.Where(x => !x.IsPlayer).Max(x => x.Hp) + " hp." : "") : best.Name + "'s engine has " + best.Hp + " hp, yours has " + me.Hp + " hp. A stronger engine wins this."; Lab(c, why, 26, UIKit.Muted, TextAnchor.MiddleCenter, 0, 100, 940, 34);
+            int other = list.Where(x => !x.IsPlayer).Select(x => x.Hp).DefaultIfEmpty(0).Max(); bool weaker = me.Hp <= best.Hp;
+            string why = place == 1 ? (me.Hp > other ? "Your engine was the strongest: " + me.Hp + " hp against " + other + " hp." : "Well driven: the strongest engine had " + other + " hp, yours " + me.Hp + " hp.") : weaker ? best.Name + "'s engine has " + best.Hp + " hp, yours has " + me.Hp + " hp. A stronger engine wins this." : "You had the stronger engine. Stay on the gas from the green light to the line."; Lab(c, why, 26, UIKit.Muted, TextAnchor.MiddleCenter, 0, 100, 940, 34);
             for (int i = 0; i < list.Count && i < 6; i++)
             {
                 var x = list[i]; var tl = new Vector2(0, 1); var row = UIGfx.Panel(c, "Row", x.IsPlayer ? Mine : new Color(1f, 1f, 1f, 0.05f), tl, tl, new Vector2(50, -218 - i * 72), new Vector2(890, -156 - i * 72)).transform;
                 Lab(row, RaceSim.PlaceText(i + 1), 30, UIKit.TextCol, TextAnchor.MiddleLeft, 24, 12, 80, 38); UIGfx.Shape(row, "Chip", UIGfx.Disc, Paint(x), new Vector2(128, -31), 26f, tl); Lab(row, x.IsPlayer ? "You" : x.Name, 30, UIKit.TextCol, TextAnchor.MiddleLeft, 160, 12, 240, 38); Lab(row, RaceMenu.CarName(x.VehicleId), 22, UIKit.Muted, TextAnchor.MiddleLeft, 330, 12, 220, 38);
                 Lab(row, x.Hp + " hp", 30, UIKit.Accent, TextAnchor.MiddleRight, 530, 12, 130, 38); Lab(row, RaceSim.TimeText(x.FinishTime), 30, UIKit.TextCol, TextAnchor.MiddleRight, 680, 12, 140, 38);
             }
-            var bl = Vector2.zero; var dark = new Color(0.20f, 0.23f, 0.28f, 1f); Press(c, place == 1 ? "RACE AGAIN" : "STRONGER ENGINE", bl, new Vector2(50, 34), new Vector2(270, 74), UIKit.Accent, Color.black, () => { if (place == 1) _race.Again(); else _race.ChangeCar(); });
-            Press(c, place == 1 ? "OTHER RACE OR CAR" : "RACE AGAIN", bl, new Vector2(335, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => { if (place == 1) _race.ChangeCar(); else _race.Again(); }); Press(c, "LEAVE", bl, new Vector2(620, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => _race.Leave());
+            bool change = place != 1 && weaker; var bl = Vector2.zero; var dark = new Color(0.20f, 0.23f, 0.28f, 1f); Press(c, !change ? "RACE AGAIN" : "STRONGER ENGINE", bl, new Vector2(50, 34), new Vector2(270, 74), UIKit.Accent, Color.black, () => { if (!change) _race.Again(); else _race.ChangeCar(); });
+            Press(c, !change ? "OTHER RACE OR CAR" : "RACE AGAIN", bl, new Vector2(335, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => { if (!change) _race.ChangeCar(); else _race.Again(); }); Press(c, "LEAVE", bl, new Vector2(620, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => _race.Leave());
         }
     }
 
