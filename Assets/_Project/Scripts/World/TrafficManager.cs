@@ -25,6 +25,11 @@ namespace ARO.World
         public int ActiveCount => _views.Count;
         public int PooledCount => _pooled;
 
+        /// <summary>A computer driver did something the player may hear or see (TrafficVoices): the reaction, the vehicle and its body.</summary>
+        public event System.Action<Reaction, Transform, TrafficModelFactory.Body> Reacted;
+        public event System.Action<Transform> Gone;      // the vehicle went back to the pool
+        DrivingStyle Style => DrivingStyle.For(ARO.Core.RuntimeSettings.TestDrivingStyle ?? route.Spec?.traffic?.style);
+
         TrafficSim _sim;
         NetTrafficSim _net;        // network traffic (traffic.network routes only)
         readonly Dictionary<int, View> _views = new Dictionary<int, View>();
@@ -63,15 +68,15 @@ namespace ARO.World
             if (route.Model != null && route.Spec?.traffic != null && route.Spec.traffic.network)
             {
                 var t0 = Time.realtimeSinceStartup; var net = TrafficNet.Build(route.Model, route.Spec.traffic.speedLimitScale);
-                _net = new NetTrafficSim(net, new TrafficConfig { Seed = route.seed }); ApplyQuality();
-                Debug.Log($"[TrafficNet] {route.Spec.routeId}: {net.Lanes.Count} lanes and junction connectors, built in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms; cap {_net.Cfg.MaxAgents} vehicles");
+                _net = new NetTrafficSim(net, new TrafficConfig { Seed = route.seed, Style = Style }); ApplyQuality();
+                Debug.Log($"[TrafficNet] {route.Spec.routeId}: drivers {_net.Style.Name}; {net.Lanes.Count} lanes and junction connectors, built in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms; cap {_net.Cfg.MaxAgents} vehicles");
                 return;
             }
             _cum = new float[route.nodes.Length];
             for (int i = 1; i < route.nodes.Length; i++) _cum[i] = _cum[i - 1] + Vector3.Distance(route.nodes[i - 1].position, route.nodes[i].position);
             _limits = new float[route.nodes.Length - 1];
             for (int i = 0; i < _limits.Length; i++) _limits[i] = LimitFor(route.nodes[i]);
-            _sim = new TrafficSim(route.TotalLength, new TrafficConfig { Seed = route.seed });
+            _sim = new TrafficSim(route.TotalLength, new TrafficConfig { Seed = route.seed, Style = Style });
             _sim.SpeedLimit = s => _limits[Mathf.Clamp(SegIndex(s), 0, _limits.Length - 1)];
             ApplyQuality();
         }
@@ -137,7 +142,7 @@ namespace ARO.World
             {   // smoke pages only: where the traffic is (the CI city drives read this)
                 _nextNetLog = Time.unscaledTime + 5f; var st = _net.Stats(); int lamps = 0; foreach (var v in _views.Values) lamps += v.lamps;
                 Debug.Log($"[Traffic] active={_views.Count} pooled={_pooled} lampBoxes={lamps} lampMaterials={(StreetLightSystem.TrafficHead != null ? "ok" : "none")}");
-                Debug.Log($"[TrafficNet] agents={st.Agents} main={st.OnMain} roads={st.OnRoads} rings={st.OnRings} junctions={st.InJunctions} waiting={st.Waiting} target={_net.Target}");
+                Debug.Log($"[TrafficNet] agents={st.Agents} main={st.OnMain} roads={st.OnRoads} rings={st.OnRings} junctions={st.InJunctions} waiting={st.Waiting} target={_net.Target} cutins={_net.CutIns} squeezes={_net.Squeezes} stops={_net.PassengerStops} horns={_net.Horns}");
             }
             var alive = new HashSet<int>();
             foreach (var a in _net.Agents)
@@ -148,6 +153,7 @@ namespace ARO.World
                 pos.y += v.lift;
                 Place(v, pos, rot);
             }
+            while (_net.Reactions.Count > 0) { var r = _net.Reactions.Dequeue(); if (_views.TryGetValue(r.Agent, out var w)) Reacted?.Invoke(r, w.go.transform, w.body); }
             List<int> gone = null;
             foreach (var id in _views.Keys) if (!alive.Contains(id)) (gone ?? (gone = new List<int>())).Add(id);
             if (gone != null) foreach (var id in gone) { Return(_views[id]); _views.Remove(id); }
@@ -193,7 +199,7 @@ namespace ARO.World
         }
 
         static readonly RaycastHit[] Under = new RaycastHit[8];
-        void Return(View v) { v.go.SetActive(false); if (!_pool.TryGetValue(v.key, out var s)) _pool[v.key] = s = new Stack<View>(); s.Push(v); _pooled++; }
+        void Return(View v) { Gone?.Invoke(v.go.transform); v.go.SetActive(false); if (!_pool.TryGetValue(v.key, out var s)) _pool[v.key] = s = new Stack<View>(); s.Push(v); _pooled++; }
 
         /// <summary>
         /// Puts a vehicle where the sim says. The sim follows the road's centre line, but a real road falls away to its sides and dips where it is worn, and a wheel that hangs in the air shows: near the player

@@ -128,7 +128,7 @@ def close_finger(P, rig, f_, k, ax, u, c, reach):
         P.local[n] = rot(ax, best); turned += best; at = at + rot(ax, turned) @ bone
 
 
-def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14.0, grip_beta=32.0, lean=0.0, knee_out=0.10):
+def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14.0, grip_beta=32.0, lean=0.0, knee_out=0.10, wave=False):
     """Seats the figure: `hip` = the middle of the hip joints; `wheel` = dict(c=centre, a=axis towards the driver, up=in-plane up, point(phi) -> (rim point, tube radius))."""
     rig = Rig(fig.h); P = Pose(rig); left = np.array([1.0, 0, 0])
     P.g["pelvis"] = rot(left, -(recline + 8)); P.g["spine_01"] = rot(left, -recline); P.g["spine_02"] = rot(left, -recline + 2 + lean); P.g["spine_03"] = rot(left, -recline + 5 + lean)
@@ -170,6 +170,13 @@ def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14
         Gc = P.g[f"clavicle_{k}"]; P.g[f"upperarm_{k}"] = _rot_between(Gc @ unit(e0 - s0), unit(E - S)) @ Gc
         g = P.g[f"upperarm_{k}"]; fore = _rot_between(g @ unit(w0 - e0), unit(W - E)) @ g
         P.g[f"lowerarm_{k}"] = _half_twist(fore, G, unit(W - E)); P.g[f"hand_{k}"] = G
+        if wave and k == "l":                                                                       # the left hand off the wheel and out over the door, palm to the road ahead: "what is it now?"
+            up, fw = unit([0.86, -0.42, 0.30]), unit([0.34, 0.92, 0.16]); P.g["upperarm_l"] = _rot_between(Gc @ unit(e0 - s0), up) @ Gc; g = P.g["upperarm_l"]; fore = _rot_between(g @ unit(w0 - e0), fw) @ g
+            d0, u0, n0, _ = hand_frame(rig, k); d = unit([0.20, 0.95, -0.10]); n = np.array([-0.25, 0.10, 0.96]); n = unit(n - d * (n @ d)); G = np.column_stack([d, np.cross(n, d), n]) @ np.column_stack([d0, u0, n0]).T
+            if np.linalg.det(G) < 0: G = np.column_stack([d, np.cross(d, n), n]) @ np.column_stack([d0, u0, n0]).T
+            P.g["lowerarm_l"] = _half_twist(fore, G, fw); P.g["hand_l"] = G
+            for q in [q for q in P.local if q.endswith("_l")]: del P.local[q]
+            for q in [q for q in P.g if q.startswith("thumb") and q.endswith("_l")]: del P.g[q]
     return rig, P, info
 
 

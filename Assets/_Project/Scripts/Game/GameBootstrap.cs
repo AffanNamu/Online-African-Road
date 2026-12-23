@@ -75,6 +75,8 @@ namespace ARO.Game
             // Ambient traffic (pooled, quality-scaled); follows the player's vehicle once spawned.
             var traffic = new GameObject("Traffic").AddComponent<TrafficManager>();
             traffic.route = route; traffic.bodyTemplate = truckBody; traffic.tier = tier;
+            if (Application.absoluteURL != null && Application.absoluteURL.Contains("smoke=")) { var ms = System.Text.RegularExpressions.Regex.Match(Application.absoluteURL, "[?&]style=([a-z]+)"); if (ms.Success) ARO.Core.RuntimeSettings.TestDrivingStyle = ms.Groups[1].Value; }
+            new GameObject("TrafficVoices").AddComponent<TrafficVoices>().Init(traffic);      // horns, hands and words of the computer drivers
             drive.VehicleSpawned += v => { traffic.player = v.transform; if (SmokeMode.Drive && (SmokeMode.StartMetres > 0f || SmokeMode.StartSite != null)) traffic.ClearAgents(); };   // a test truck placed part way along the route must not land on a car spawned for a player at s = 0
 
             // Atmosphere: live West Africa Time sky + weather that wets the roads and reduces grip.

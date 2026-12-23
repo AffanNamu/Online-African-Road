@@ -89,4 +89,13 @@ public class DrivingStyleTests
         int Horns(DrivingStyle s) { var sim = new NetTrafficSim(Net, new TrafficConfig { MaxAgents = 40, Seed = 3, Style = s, SpawnMin = 100f }); for (int k = 0; k < 2400; k++) { sim.SetPlayer(p.X + tz * off, p.Z - tx * off, tx, tz, 0f, 8f); sim.Step(0.05f); } return sim.Horns; }
         int hurried = Horns(DrivingStyle.Hurried), calm = Horns(DrivingStyle.Calm); _out.WriteLine($"horns in two minutes: hurried {hurried}, calm {calm}"); Assert.True(hurried > calm && calm > 0);
     }
+
+    [Fact] public void EveryHornIsAShortCleanSound()
+    {
+        foreach (var kind in new[] { "car", "bike", "keke", "truck", "danfo" }) for (int turn = 0; turn < 3; turn++)
+        {
+            HornTones.Horn(kind, turn, out var d); Assert.InRange(d.Length / (float)HornTones.Rate, 0.15f, 1.2f); Assert.All(d, v => Assert.InRange(v, -0.91f, 0.91f)); Assert.True(d.Max() > 0.5f);
+            Assert.InRange(Math.Abs(d[^1]), 0f, 0.05f); Assert.InRange(Math.Abs(d[0]), 0f, 0.05f);       // no click at either end
+        }
+    }
 }

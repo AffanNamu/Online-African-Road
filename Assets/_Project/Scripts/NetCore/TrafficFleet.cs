@@ -19,7 +19,7 @@ namespace ARO.NetCore
 
         static readonly (int upTo, string model)[] Cars = { (36, "car_saloon_01"), (56, "car_hatch_01"), (69, "van_family_01"), (81, "suv_family_01"), (90, "pickup_01"), (95, "suv_sahel_01"), (100, "car_lux_01") };
 
-        /// <summary>Length and body width (without the mirrors) of a model, metres: what the traffic keeps its distance by. A test holds them against the vehicle files.</summary>
+        /// <summary>Length and body width (without the mirrors) of a model, metres: what the traffic keeps its distance by. Change it with the model.</summary>
         public static (float length, float width) Size(string model)
         {
             switch (model)

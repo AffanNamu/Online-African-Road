@@ -48,7 +48,7 @@ function serve() {
     });
   }
   if (!process.env.VEH_ONLY || process.env.VEH_ONLY === 'traffic') jobs.splice(4, 0, async () => {      // the traffic: a parked car on the city's main road, the others drive past it
-    const p = await open('car_saloon_01', 'traffic', '&hour=16&quality=medium&hold=1&orbit=20:14:11'); await p.waitFor(/\[Review\] shot 0 /, 60); let best = 0;
+    const p = await open('car_saloon_01', 'traffic', '&hour=16&quality=medium&style=hurried&hold=1&orbit=20:14:11'); await p.waitFor(/\[Review\] shot 0 /, 60); let best = 0;
     for (let i = 0; i < 8; i++) { await p.page.waitForTimeout(9000); await p.shot('traffic-' + i); }
     const lines = p.logs.filter(l => /\[Traffic\]/.test(l)); lines.slice(0, 40).forEach(l => console.log('   ', l.slice(0, 200))); for (const l of lines) { const m = /active=(\d+)/.exec(l); if (m) best = Math.max(best, +m[1]); }
     check('traffic: its models were read', lines.filter(l => /model \w+: triangles/.test(l)).length === 13 && !p.logs.some(l => /no model file/.test(l)), `${lines.filter(l => /model \w+: triangles/.test(l)).length} of 13`); check('traffic: vehicles are on the road', best >= 5, `at most ${best} at once`);
