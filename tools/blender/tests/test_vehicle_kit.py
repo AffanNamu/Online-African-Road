@@ -29,6 +29,7 @@ def test_every_spec_is_complete(vid):
     if "source" in s:
         assert s["source"]["url"].startswith("https://") and len(s["source"]["sha256"]) == 64 and s["source"]["licence"] and s["credit"]
         reg = (Path(__file__).parents[3] / "docs" / "ASSET_LICENSES.md").read_text(); assert vid in reg and s["source"]["sha256"] in reg, "record the model in docs/ASSET_LICENSES.md first"
+        assert s["credit"] in (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/Credits.cs").read_text(), "the game must show the credit"
     if s.get("only_traffic"):
         assert len(s["lods"]) == 3 and s["riders"] and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); fleet = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/TrafficFleet.cs").read_text(); assert f'"{vid}"' in fleet, "nothing in the traffic uses it"; return
     assert s["lods"][0] == 1.0 and len(s["lods"]) == 4 and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); assert s["dial_kmh"] % 20 == 0 and s["dial_rpm"] % 1000 == 0

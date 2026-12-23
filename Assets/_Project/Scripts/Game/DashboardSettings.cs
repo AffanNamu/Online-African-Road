@@ -145,7 +145,8 @@ namespace ARO.Game
                     NoteCard(1096, 272, 794, 300, "ic_speaker", "About the sound", "Master Volume scales everything you hear. The engine is the only sound in the game today, so Engine Sound is the only other slider that works.", "Environment, Radio Music, UI Sounds and Voice Chat are shown for when those sounds exist; they are marked Soon and cannot be changed."); break;
                 case SettingsTab.Gameplay: DrawPanel(SettingsPanel.Gameplay, 308, 272, 760, 46); DrawSaveBar(308, 272 + PanelHeight(SettingsPanel.Gameplay, 46) + 18, 760, false); BuildBlockedCard(1096, 272, 794, 540); break;
                 case SettingsTab.Account: BuildAccountCard(308, 272, 760); NoteCard(1096, 272, 794, 330, "ic_info", "Where your settings are kept",
-                    "Graphics, sound, controls and display choices are saved on this device, in this browser.", "Appear in Nearby Players and your blocked players are saved to your account and follow you to another device.", "Language, notification choices, voice and account deletion are not available yet."); break;
+                    "Graphics, sound, controls and display choices are saved on this device, in this browser.", "Appear in Nearby Players and your blocked players are saved to your account and follow you to another device.", "Language, notification choices, voice and account deletion are not available yet."); 
+                    NoteCard(1096, 620, 794, 220, "ic_car", "Thanks to", Credits.Vehicles); break;
                 case SettingsTab.Language: DrawPanel(SettingsPanel.Language, 308, 272, 760, 46); NoteCard(1096, 272, 794, 300, "icon_globe", "Language and region",
                     "English is the only language in the game today. The other languages in the list will appear when translations exist.", "The world, the clock and the money are West Africa and the Nigerian Naira, so Region, Distance Units and Currency are shown as facts, not choices."); break;
             }

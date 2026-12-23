@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy, numpy as np
 from mathutils import Vector
 from . import core as K
-from .pack import ROLES
+from .pack import ROLES, unplanes, unpack_idx
 
 
 def read(path):
@@ -23,9 +23,11 @@ def read(path):
     for _ in range(u("H")[0]): n = s(); p = u("5f"); v["points"][n] = (p[:3], p[3:])
     for _ in range(u("H")[0]): w = u("3B5f"); v["wheels"].append(dict(left=w[0], steer=w[1], drive=w[2], hub=w[3:6], radius=w[6], width=w[7]))
     for _ in range(u("H")[0]):
-        m = dict(node=s()); r, l = u("BB"); f = u("6f"); nv, ni, sk = u("IIB"); m.update(role=ROLES[r], lod=l, pivot=f[:3], axis=f[3:], pos=u("f")[0] * a("<i2", nv * 3).reshape(-1, 3) / 32767.0, nrm=a(np.int8, nv * 3).reshape(-1, 3) / 127.0, col=a(np.uint8, nv * 4).reshape(-1, 4) / 255.0, par=a(np.uint8, nv * 4).reshape(-1, 4) / 255.0, uv=a("<f2", nv * 2).reshape(-1, 2) if u("B")[0] else np.zeros((nv, 2)))
-        if sk: m["bone"] = a(np.uint8, nv * 4).reshape(-1, 4); m["weight"] = a(np.uint8, nv * 4).reshape(-1, 4)
-        m["idx"] = a("<u2" if nv < 65536 else "<u4", ni).reshape(-1, 3); v["meshes"].append(m)
+        m = dict(node=s()); r, l = u("BB"); f = u("6f"); nv, ni, sk = u("IIB"); ext = u("f")[0]; m.update(role=ROLES[r], lod=l, pivot=f[:3], axis=f[3:])
+        q, o = unplanes(b, o, nv, 3, 16, True); m["pos"] = ext * q / 16383.0; q, o = unplanes(b, o, nv, 3, 8, True); m["nrm"] = q / 127.0; q, o = unplanes(b, o, nv, 4, 8, False); m["col"] = q / 255.0; q, o = unplanes(b, o, nv, 4, 8, False); m["par"] = q / 255.0
+        m["uv"] = a("<f2", nv * 2).reshape(-1, 2) if u("B")[0] else None
+        if sk: m["bone"], o = unplanes(b, o, nv, 4, 8, False); m["weight"], o = unplanes(b, o, nv, 4, 8, False)
+        q, o = unpack_idx(b, o, ni); m["idx"] = q.reshape(-1, 3); v["meshes"].append(m)
     for _ in range(u("H")[0]): v["bones"].append((s(), u("3f")))
     for _ in range(u("H")[0]): n = s(); k = u("I")[0]; v["images"][n] = b[o:o + k]; o += k
     assert o == len(b), (o, len(b)); return v

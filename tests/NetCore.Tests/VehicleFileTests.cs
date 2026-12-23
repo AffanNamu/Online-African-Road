@@ -12,15 +12,21 @@ public class VehicleFileTests
     static void Mesh(BinaryWriter w, string node, VehicleMeshRole role, int lod, int tris = 1, bool uv = false, bool skin = false, ushort index = 2, float ext = 2f)
     {
         S(w, node); w.Write((byte)role); w.Write((byte)lod); foreach (var f in new[] { 0.5f, 0f, 0f, 0f, 0f, 1f }) w.Write(f);
-        w.Write(3u); w.Write((uint)(tris * 3)); w.Write((byte)(skin ? 1 : 0)); w.Write(ext);
-        foreach (short p in new short[] { 0, 0, 0, 32767, 0, 0, 0, -32767, 0 }) w.Write(p);
-        for (int i = 0; i < 3; i++) { w.Write((sbyte)0); w.Write((sbyte)127); w.Write((sbyte)-127); }
-        for (int i = 0; i < 24; i++) w.Write((byte)i);
+        w.Write(3u); w.Write((uint)((index != 2 ? tris + 1 : tris) * 3)); w.Write((byte)(skin ? 1 : 0)); w.Write(ext);
+        Planes(w, new[] { 0, 0, 0, 16383, 0, 0, 0, -16383, 0 }, 3, 2); Planes(w, new[] { 0, 127, -127, 0, 127, -127, 0, 127, -127 }, 3, 1);
+        Planes(w, Enumerable.Range(0, 12).ToArray(), 4, 1); Planes(w, Enumerable.Range(12, 12).ToArray(), 4, 1);
         w.Write((byte)(uv ? 1 : 0)); if (uv) for (int i = 0; i < 6; i++) w.Write((ushort)0x3C00);
-        if (skin) { for (int i = 0; i < 12; i++) w.Write((byte)0); for (int i = 0; i < 3; i++) { w.Write((byte)255); w.Write((byte)0); w.Write((byte)0); w.Write((byte)0); } }
-        for (int i = 0; i < tris; i++) { w.Write((ushort)0); w.Write((ushort)1); w.Write(index); }
+        if (skin) { Planes(w, new int[12], 4, 1); Planes(w, new[] { 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0 }, 4, 1); }
+        // the first triangle meets vertices 0, 1, 2 for the first time (0 back each); the others step back from vertex 3. `index` 3 makes a triangle reach one vertex too far
+        var back = new int[tris * 3]; for (int t = 1; t < tris; t++) { back[t * 3] = 3; back[t * 3 + 1] = 2; back[t * 3 + 2] = 1; } if (index != 2) back = back.Concat(new[] { 0, 1, 2 }).ToArray();
+        for (int plane = 0; plane < 3; plane++) for (int c = 0; c < 3; c++) for (int t = 0; t < back.Length / 3; t++) w.Write((byte)(back[t * 3 + c] >> 8 * plane));
     }
-    static byte[] File(Action<BinaryWriter> meshes = null, int meshCount = 7, float radius = 0.34f, int wheels = 4, ushort version = 1)
+    static void Planes(BinaryWriter w, int[] a, int columns, int bytes)
+    {
+        int n = a.Length / columns; var z = new int[a.Length]; for (int c = 0; c < columns; c++) for (int i = 0; i < n; i++) { int d = a[i * columns + c] - (i > 0 ? a[(i - 1) * columns + c] : 0); d = bytes == 1 ? (sbyte)d : (short)d; z[c * n + i] = (d << 1 ^ d >> 31) & (bytes == 1 ? 255 : 65535); }
+        for (int k = 0; k < bytes; k++) foreach (int v in z) w.Write((byte)(v >> 8 * k));
+    }
+    static byte[] File(Action<BinaryWriter> meshes = null, int meshCount = 7, float radius = 0.34f, int wheels = 4, ushort version = 2)
     {
         var ms = new MemoryStream(); var w = new BinaryWriter(ms); w.Write(Encoding.ASCII.GetBytes("AROV")); w.Write(version); S(w, "car_x"); S(w, "Tëst car"); S(w, "nobody");
         w.Write((ushort)1); S(w, "eye"); foreach (var f in new[] { 0.1f, 1.1f, 0.5f, 5f, -3f }) w.Write(f);
@@ -38,6 +44,14 @@ public class VehicleFileTests
         Assert.Equal(5f, a.Find("eye").Pitch); Assert.Null(a.Find("nothing")); var m = a.OfNode("body").First();
         Assert.Equal(2f, m.Pos[3], 4); Assert.Equal(-2f, m.Pos[7], 4); Assert.Equal(-127, m.Nrm[2]); Assert.Null(m.Uv); Assert.Null(m.Bone); Assert.Equal(new[] { 0, 1, 2 }, m.Tris.Take(3)); Assert.Equal(12, m.Par[0]);
         Assert.Equal(1f, a.OfNode("screen").First().Uv[0]); Assert.Equal(new byte[] { 1, 2, 3 }, a.Images["dash"]);
+    }
+    /// <summary>A small file written by vehicle_kit/pack.py: the two sides of the format agree.</summary>
+    [Fact] public void A_file_written_by_the_tool_is_read_exactly()
+    {
+        var a = VehicleAsset.Parse(Convert.FromBase64String("QVJPVgIABHB5XzEBUAAAAAIAAQEAAAAAAJqZmT4AAAAAmpmZPs3MzD0AAQAAAAAAmpmZPgAAAACamZk+zczMPQQABGJvZHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwYAAAAMAAAAAIVtvz+Qd3dvkfTBc9qm23DBlmbWSrd5ZBoMWM4zNBBtWVkvHk0AEFR8lPoAp+xpEz7jT+RyB+en5ytBYYHYCYlKKImXXuOM6R27iIPzxtTZNkBtytsyeeKslZKEsMlrFVvLDlgNansbK4IAAAIBAQADAAQAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmRyaXZlcgkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/BgAAAAwAAAABHKayP1Fd1Gv4SA0k6H81IktUPH/m6wFlxtsmXmcvt06AmgUDO12GfwNA0VqXBAkY+4y4u98u0VQ68edeorXCu8NAMtKpXlRPWY+ad9W6Z4UqPY7R8kmHi3JF2qFi57/27I7wwe27ePFz2AAAAAACAAAAAgECAQIAAgABAgAAAgABAgFvAAAAAABuAAAAAAAAAAAAAAAAAAAAAAAAAgEBAAMABAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHd2hlZWxfMAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/BgAAAAwAAAAAG4+/P5ZFwpI9XRhJ9uTz/B79uGqDFGAsDxs0Gy9gLxEoQgwsaS6zD0mECzkSVJtQQsBf0nAigi4iNgYZToj426mBwYtGo2Gme3dw4bi0zmBfzpNasa6jN/8XQYft44f0FRFKuIiJBtX3kgAAAgEBAAMABAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHd2hlZWxfMQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/BgAAAAwAAAAAEqS7P3Em4Sx1DqSXnK/eJSD3/ZKMbgk9RJGmklBNa7NsKE95JhRRCCO74PO1lJbMCFiID+XyzoUzFUuCyX6DBF61eM+Lv6NYdK8ULwN97t2JXBqDsgsUbgAYkGt5Zw19QN/xMOQXIPaUygAAAgEBAAMABAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAFhAAAAAAAAAAAAAAAAAWIAAAAAAACAPwAAAAAAAA==")); var m = a.OfNode("body").First();
+        Assert.Equal(new[] { 0, 1, 2, 1, 0, 3, 3, 4, 5, 5, 2, 0 }, m.Tris); var pos = new[] { 1.4204f, -0.6048f, -0.5580f, 0.2465f, -1.2176f, -0.2006f, -0.0628f, -1.0208f, 0.7037f, -0.2081f, 0.2604f, 0.7135f, -1.2431f, -0.7896f, 0.9038f, 1.1751f, 0.2555f, -0.0861f }; Assert.Equal(pos.Length, m.Pos.Length); for (int i = 0; i < pos.Length; i++) Assert.InRange(m.Pos[i], pos[i] - 0.0002f, pos[i] + 0.0002f);
+        Assert.Equal(new sbyte[] { 62, -53, 57, -120, -63, 53, 5, -32, -63, 5, 110, 109, -79, 70, -7, 39, -72, -29 }, m.Nrm); Assert.Equal(new byte[] { 223, 37, 70, 134, 174, 57, 209, 233, 109, 244, 194, 83, 217, 168, 100, 230, 212, 215, 168, 1, 143, 101, 102, 33 }, m.Col); Assert.Equal(new byte[] { 201, 86, 202, 249, 46, 11, 191, 46, 192, 84, 145, 240, 217, 150, 43, 226, 156, 238, 50, 204, 13, 137, 94, 13 }, m.Par);
+        var d = a.OfNode("driver").First(); Assert.Equal(new byte[] { 200, 55, 0, 0 }, d.Weight.Skip(20).Take(4)); Assert.All(d.Bone, x => Assert.InRange(x, 0, 1));
     }
     [Fact] public void The_level_of_detail_falls_back_to_the_nearest_finer_mesh()
     {
