@@ -15,7 +15,7 @@ namespace ARO.NetCore
     /// </summary>
     public sealed class VehicleAsset
     {
-        public const int Version = 1;
+        public const int Version = 2;
         public const int MaxVertices = 400000;
 
         public sealed class Point { public string Name; public float X, Y, Z, Pitch, Yaw; }
@@ -102,13 +102,33 @@ namespace ARO.NetCore
             int nv = checked((int)r.ReadUInt32()), ni = checked((int)r.ReadUInt32()); bool skinned = r.ReadByte() != 0;
             if (nv <= 0 || nv > MaxVertices || ni <= 0 || ni % 3 != 0 || ni > MaxVertices * 12) throw new FormatException($"vehicle asset: {m.Node} has {nv} vertices and {ni} indices");
             float ext = F(r, m.Node); if (ext <= 0f || ext > 50f) throw new FormatException($"vehicle asset: {m.Node} has size {ext}");
-            var pb = Bytes(r, nv * 6); m.Pos = new float[nv * 3]; for (int i = 0; i < m.Pos.Length; i++) m.Pos[i] = (short)(pb[i * 2] | pb[i * 2 + 1] << 8) * ext / 32767f;
-            m.Nrm = new sbyte[nv * 3]; Buffer.BlockCopy(Bytes(r, nv * 3), 0, m.Nrm, 0, nv * 3); m.Col = Bytes(r, nv * 4); m.Par = Bytes(r, nv * 4);
+            var p16 = Planes(r, nv, 3, 2); m.Pos = new float[nv * 3]; for (int i = 0; i < m.Pos.Length; i++) m.Pos[i] = (short)p16[i] * ext / 16383f;
+            var n8 = Planes(r, nv, 3, 1); m.Nrm = new sbyte[nv * 3]; for (int i = 0; i < m.Nrm.Length; i++) m.Nrm[i] = (sbyte)(byte)n8[i];
+            m.Col = Narrow(Planes(r, nv, 4, 1)); m.Par = Narrow(Planes(r, nv, 4, 1));
             if (r.ReadByte() != 0) { m.Uv = new float[nv * 2]; for (int i = 0; i < m.Uv.Length; i++) m.Uv[i] = Half(r.ReadUInt16()); }
-            if (skinned) { m.Bone = Bytes(r, nv * 4); m.Weight = Bytes(r, nv * 4); }
-            m.Tris = new int[ni]; bool wide = nv >= 65536;
-            for (int i = 0; i < ni; i++) { int k = wide ? checked((int)r.ReadUInt32()) : r.ReadUInt16(); if (k >= nv) throw new FormatException($"vehicle asset: {m.Node} index {k} beyond {nv} vertices"); m.Tris[i] = k; }
+            if (skinned) { m.Bone = Narrow(Planes(r, nv, 4, 1)); m.Weight = Narrow(Planes(r, nv, 4, 1)); }
+            // triangles: three columns of three byte planes; each number is how far back from the next unused vertex, 0 for that vertex itself
+            var tb = Bytes(r, checked(ni * 3)); m.Tris = new int[ni]; int next = 0, nt = ni / 3;
+            for (int t = 0, k = 0; t < nt; t++) for (int c = 0; c < 3; c++, k++)
+            {
+                int at = c * nt + t, back = tb[at] | tb[ni + at] << 8 | tb[2 * ni + at] << 16, v = next - back; if (v < 0 || v >= nv) throw new FormatException($"vehicle asset: {m.Node} index {v} beyond {nv} vertices");
+                m.Tris[k] = v; if (back == 0) next++;
+            }
             return m;
+        }
+
+        static byte[] Narrow(ushort[] a) { var b = new byte[a.Length]; for (int i = 0; i < b.Length; i++) b[i] = (byte)a[i]; return b; }
+
+        /// <summary>Undoes pack.py's planes(): differences to the vertex before with the sign folded in, column by column, low bytes first. The answer is vertex by vertex.</summary>
+        static ushort[] Planes(BinaryReader r, int n, int columns, int bytes)
+        {
+            int k = checked(n * columns); var b = Bytes(r, checked(k * bytes)); var a = new ushort[k];
+            for (int c = 0; c < columns; c++)
+            {
+                int v = 0;
+                for (int i = 0, at = c * n; i < n; i++, at++) { int z = bytes == 2 ? b[at] | b[k + at] << 8 : b[at]; v += (z >> 1) ^ -(z & 1); a[i * columns + c] = (ushort)v; }
+            }
+            return a;
         }
     }
 

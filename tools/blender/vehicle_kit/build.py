@@ -78,7 +78,8 @@ def traffic_file(path, veh, first=1):
     moved = lambda m: dict(m["data"], pos=m["data"]["pos"] + np.array(m.get("pivot", (0, 0, 0)), np.float32)); out = []
     for l in range(3):
         src = l + first; near = [moved(at("body", src))]
-        if l < 2 or first == 0: near += [clustered(stacked([at(n, 0)["data"] for n in ("driver", "driver_head") if n in by]), (0.018, 0.055, 0.10)[l])] if "driver" in by else []      # a rider out in the open is seen from afar too
+        if "driver" in by and (l < 2 or first == 0): out.append(dict(node="driver", role="driver", lod=l, data=clustered(stacked([at(n, 0)["data"] for n in ("driver", "driver_head") if n in by]), (0.018, 0.055, 0.10)[l])))      # apart, so a parked car can stand empty; a rider out in the open is seen from afar too
+        if l == 0 and "wave" in veh: out.append(dict(node="driver_hand", role="driver", lod=0, data=clustered(stacked(veh["wave"]), 0.02)))      # the same driver with a hand out of the window: shown in place of the other for a moment
         if l < 2: near += [moved(at(n, 0)) for n in ("left", "right", "reverse") if n in by]
         if l == 0 and "steering" in by: near += [clustered(moved(at("steering", 0)), 0.02)]
         out.append(dict(node="body", role="body", lod=l, data=stacked(near)))
@@ -94,6 +95,11 @@ def traffic_file(path, veh, first=1):
         for l in range(3):
             if m["lod"] == max(q["lod"] for q in out if q["node"] == m["node"] and q["lod"] <= l): tri[l] += len(m["data"]["idx"]) // 3
     print("[traffic]", json.dumps(dict(id=veh["id"], bytes=size, triangles=tri))); return size
+
+
+def waving(dr, W):
+    """The driver with one hand off the wheel, for the traffic."""
+    a, b, _, _ = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), wave=True, **dr.get("pose", {})); return [a, b]
 
 
 def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES", "48"))):
@@ -123,7 +129,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
     def add(node, role, o, pivot=(0, 0, 0), axis=(0, 0, 1), levels=(0,), ratios=(1.0,)):
         for l, r in zip(levels, ratios):
             c = o
-            if r < 0.999: c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); K.decimate(c, r)
+            if r < 0.999: c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); K.decimate(c, r, inward=(0.03 if r > 0.2 else 0.10) if role == "body" else 0.0)
             d = K.buffers(c, pivot, keep_uv=role == "screen"); meshes.append(dict(node=node, role=role, lod=l, pivot=K.to_game(pivot), axis=game(axis), data=d)); tris[l] = tris.get(l, 0) + len(d["idx"]) // 3
     for (role, key), o in ob.items():
         if role == "body": add("body", "body", o, levels=range(len(lods)), ratios=lods)
@@ -137,7 +143,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
         wheels.append(dict(left=hub[0] > 0, steer=w["steer"], drive=w["drive"], hub=K.to_game(hub), radius=rad, width=float(hi[0] - lo[0]))); nd = f"wheel_{len(wheels) - 1}"
         add(nd, "wheel", o, pivot=tuple(hub), levels=range(4), ratios=spec.get("wheel_lods", (1.0, 0.3, 0.1, 0.03)))
         if ("hub", w["node"]) in ob: add(f"hub_{len(wheels) - 1}", "hub", ob[("hub", w["node"])], pivot=tuple(hub))
-    dr = spec["driver"]; bm, hm, bones, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, **dr.get("pose", {}))
+    dr = spec["driver"]; bm, hm, bones, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), **dr.get("pose", {}))
     for node, role, d in (("driver", "driver", bm), ("driver_head", "driver_head", hm)): meshes.append(dict(node=node, role=role, lod=0, data=d)); tris[0] += len(d["idx"]) // 3
     e = info["eye"]; steer_to_eye = W["c"]
     body = verts([ob[("body", "body")]]); lo, hi = body.min(0), body.max(0); hw = max(abs(lo[0]), hi[0])
@@ -157,7 +163,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
     for nm in ("paint1", "paint2", "accent"): P(nm, spec[nm])
     veh = dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, bones=bones, images=[("dash", dash_png(spec))])
     out = Path(out); out.mkdir(parents=True, exist_ok=True); size = pack.write(out / f"{vid}.bytes", veh)
-    if spec.get("traffic"): traffic_file(out / f"{vid}_traffic.bytes", veh)
+    if spec.get("traffic"): traffic_file(out / f"{vid}_traffic.bytes", dict(veh, wave=waving(dr, W)))
     info = {k: ({a: round(float(b), 3) for a, b in x.items()} if isinstance(x, dict) else [round(float(b), 3) for b in x]) for k, x in info.items()}
     rep = dict(id=vid, bytes=size, triangles={str(k): v for k, v in sorted(tris.items())}, size=[round(2 * hw, 2), round(float(hi[2]), 2), round(float(hi[1] - lo[1]), 2)], driver=info, seconds=round(time.time() - t0, 1))
     print("[vehicle]", json.dumps(rep, default=float)); return veh, rep
@@ -170,7 +176,7 @@ def build_traffic_only(vid, spec, parts, out, ao_samples):
     def add(node, role, o, pivot=(0, 0, 0), ratios=(1.0,)):
         for l, r in enumerate(ratios):
             c = o
-            if r < 0.999: c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); K.decimate(c, r)
+            if r < 0.999: c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); K.decimate(c, r, inward=(0.03 if r > 0.2 else 0.10) if role == "body" else 0.0)
             meshes.append(dict(node=node, role=role, lod=l, pivot=K.to_game(pivot), data=K.buffers(c, pivot)))
     for (role, key), o in ob.items():
         if role == "body": add("body", "body", o, ratios=spec["lods"])
@@ -179,10 +185,11 @@ def build_traffic_only(vid, spec, parts, out, ao_samples):
         o = ob[("wheel", w["node"])]; v = verts([o]); lo, hi = v.min(0), v.max(0); hub = (lo + hi) / 2; wheels.append(dict(left=hub[0] > 0, steer=w["steer"], drive=w["drive"], hub=K.to_game(hub), radius=float(hi[2] - lo[2]) / 2, width=float(hi[0] - lo[0]))); add(f"wheel_{i}", "wheel", o, tuple(hub), spec.get("wheel_lods", (1.0, 0.35, 0.12)))
     for dr in spec["riders"]:
         W = dict(a=(0, 0.5, -1), up=(0, 1, 0), c=np.zeros(3), grips={k: (np.array([s * g[0], g[1], g[2]]), g[3], np.array(dr.get("fingers", [0, -0.45, 0.9])), np.array(dr.get("palm", [0, -0.9, -0.45]))) for s, k in ((1, "l"), (-1, "r")) for g in [dr["grips"]]})
-        bm, hm, _, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, **dr.get("pose", {})); meshes += [dict(node="driver", role="driver", lod=0, data=bm), dict(node="driver_head", role="driver_head", lod=0, data=hm)]
+        bm, hm, _, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), **dr.get("pose", {})); meshes += [dict(node="driver", role="driver", lod=0, data=bm), dict(node="driver_head", role="driver_head", lod=0, data=hm)]
+        wave = waving(dr, W)
     body = verts([ob[("body", "body")]]); lo, hi = body.min(0), body.max(0); P = lambda n, p: points.append((n, tuple(float(x) for x in p), (0.0, 0.0)))
     P("size", (hi[0] - lo[0], spec.get("height", hi[2]), hi[1] - lo[1])); P("box_min", (-hi[0], 0.12, -hi[1])); P("box_max", (-lo[0], spec.get("height", hi[2]), -lo[1])); [P(n, spec[n]) for n in ("paint1", "paint2", "accent")]
-    out = Path(out); out.mkdir(parents=True, exist_ok=True); size = traffic_file(out / f"{vid}_traffic.bytes", dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes), first=0)
+    out = Path(out); out.mkdir(parents=True, exist_ok=True); size = traffic_file(out / f"{vid}_traffic.bytes", dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, wave=wave), first=0)
     rep = dict(id=vid, traffic_bytes=size, size=[round(float(x), 2) for x in points[0][1]], riders=[{k: round(v["reach"], 3) for k, v in info.items() if k in ("l", "r")}], seconds=round(time.time() - t0, 1)); print("[vehicle]", json.dumps(rep)); return None, rep
 
 

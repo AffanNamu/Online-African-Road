@@ -1,0 +1,25 @@
+# Driving styles
+
+The computer drivers of a city share a temper. A route picks it by name in its file:
+
+```json
+"traffic": { "network": true, "style": "hurried" }
+```
+
+| style | what it is like |
+|---|---|
+| `calm` (also when nothing is written) | the traffic as it was: one queue per direction, long gaps, a horn only behind somebody who could have gone seven seconds ago |
+| `brisk` | shorter gaps, quicker starts, some lane changes, a danfo that stops now and then |
+| `hurried` | a Lagos afternoon: everybody follows closely; danfos brake for a passenger, stand a few seconds and rush off; cars pull into a three-metre gap; okadas and kekes squeeze past whatever stands; horns after a second and a half, a hand out of the window, a few words above the roof |
+
+The figures are in `NetCore/DrivingStyle.cs`, one block per style. A new city style is a new block and its name in `For` and `Names`.
+
+How it works: `NetTrafficSim` (`TrafficNetwork.cs`) still drives every vehicle along its lane with the same car following. A style that weaves adds a place across the road (`TrafficWeave.cs`): two vehicles are in each
+other's way only when the bands they use overlap, and a band is taken only when it is free ahead, beside and behind. In junction boxes and on roundabouts everybody keeps in line. Drivers' reactions are
+put in `NetTrafficSim.Reactions`; `TrafficManager` passes them on and `Game/TrafficVoices.cs` plays the horn (`HornTones`), shows the hand (the node `driver_hand` of the traffic model) and the words.
+
+Rules for the words: short, funny, friendly. No insults, nothing about where people come from or what they believe. `DrivingStyleTests` reads every line.
+
+Limits: a route without `traffic.network` (one road, one queue) takes only the distances, speeds and the mix of vehicles from its style.
+
+To look at a style on any map: `?smoke=drive&style=hurried`.

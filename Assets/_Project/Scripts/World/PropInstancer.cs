@@ -104,6 +104,13 @@ namespace ARO.World
             _chunks[chunk] = list;
         }
 
+        /// <summary>Asked for every instance that would be drawn: somebody else draws it here (ParkedCars, near the player).</summary>
+        public System.Func<Plan, Matrix4x4, bool> TakenOver;
+
+        /// <summary>Where the instances of prop `id` stand within `reach` metres of `eye`.</summary>
+        public void Find(string id, Vector3 eye, float reach, List<Matrix4x4> found)
+        { foreach (var list in _chunks.Values) foreach (var it in list) if (it.P.Id == id && (it.Ref - eye).sqrMagnitude < reach * reach) found.Add(it.World); }
+
         public void Unregister(Vector2Int chunk) => _chunks.Remove(chunk);
         public int ChunkCount => _chunks.Count;
 
@@ -120,6 +127,7 @@ namespace ARO.World
                     float d = Vector3.Distance(cp, it.Ref);
                     int lod = InstancedLod.Choose(it.Size, d, fov, bias, it.P.Heights, it.Cull); if (lod < 0) { beyond++; continue; }
                     if (!GeometryUtility.TestPlanesAABB(_planes, new Bounds(it.Ref, Vector3.one * it.Size))) { outOfView++; continue; }
+                    if (TakenOver != null && it.P.Id == ParkedCars.Row && TakenOver(it.P, it.World)) continue;
                     instances++;
                     foreach (var part in it.P.Lods[lod])
                     {

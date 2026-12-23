@@ -7,7 +7,7 @@ namespace ARO.Core
     /// </summary>
     public static class RuntimeSettings
     {
-        public static float CameraShake = 1f, EngineVolume = 1f, SteeringGain = 1f, FixedHour = -1f;
+        public static float CameraShake = 1f, EngineVolume = 1f, TrafficVolume = 1f, SteeringGain = 1f, FixedHour = -1f;
         /// <summary>The hour from the page address (?hour=noon, ?hour=17.6), for reproducible lighting screenshots; -1 when there is none. It beats the player's Time of Day setting.</summary>
         public static float TestHour = -1f;
         /// <summary>Test hook (smoke pages only, ?hourrate=): game hours that pass per real second after the truck has been frozen, starting from ?hour=. CI uses it to film a whole dusk or dawn in one run. -1 = off.</summary>
@@ -22,6 +22,8 @@ namespace ARO.Core
         public static float TestSkyGlow = -1f, TestSkyMid = -1f, TestSkyExp = -1f;
         public static bool ShowPlayerNames = true, ShowMinimap = true, Shadows = true, PostProcessing = true, SpeedMph;
         public static string QualityPreference = "auto", TrafficChoice = "medium";
+        /// <summary>Test hook (smoke pages only, ?style=hurried): a driving style in place of the route's own, so that CI can look at every style on any map. Null when none.</summary>
+        public static string TestDrivingStyle;
         public static int Version;
 
         /// <summary>What the renderer is actually using (written by the rendering rig, shown by the Settings page).</summary>
