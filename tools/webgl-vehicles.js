@@ -4,7 +4,9 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), prefix = process.argv[3] || 'webgl-veh';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
-const ALL = ['car_sport_01'], IDS = process.env.VEH_ONLY ? process.env.VEH_ONLY.split(',') : ALL;
+const ALL = ['car_sport_01', 'truck_light_01', 'bus_city_01', 'suv_sahel_01', 'van_danfo_01', 'car_saloon_01', 'truck_medium_01'], IDS = process.env.VEH_ONLY ? process.env.VEH_ONLY.split(',') : ALL;
+const REACH = { truck_light_01: 1.65, truck_medium_01: 2.0, bus_city_01: 2.3, suv_sahel_01: 1.12, van_danfo_01: 1.12 };      // how much further back the outside pictures stand for a long vehicle
+const orbit = id => [[32, 9, 6.2], [148, 11, 6.2], [90, 4, 6.6], [-28, 3, 5.0]].map(([y, h, d]) => `${y}:${h}:${(d * (REACH[id] || 1)).toFixed(1)}`).join(',');
 const STREET = '&route=ng-kano-city&corridor=fi02_street_1&start=400';
 const results = []; const check = (n, ok, d) => { results.push({ n, ok: !!ok, d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
 function serve() {
@@ -25,7 +27,7 @@ function serve() {
   const jobs = [];
   for (const id of IDS) {
     jobs.push(async () => {
-      const p = await open(id, 'outside', '&hour=11&quality=medium&hold=1&orbit=32:9:6.2,148:11:6.2,90:4:6.6,-28:3:5.0');
+      const p = await open(id, 'outside', '&hour=11&quality=medium&hold=1&orbit=' + orbit(id));
       check(`${id}: read from its vehicle file`, p.logs.some(l => l.includes(`[Vehicles] ${id} read from its vehicle file`)) && !p.logs.some(l => /PLACEHOLDER|a vehicle material is missing/.test(l)), (p.logs.find(l => l.includes(`[Vehicles] ${id}`)) || '').slice(0, 200));
       for (let i = 0; i < 4; i++) { const l = await p.waitFor(new RegExp(`\\[Review\\] shot ${i} `), 60); if (!l) { check(`${id}: review shot ${i}`, false); break; } await p.page.waitForTimeout(4500); await p.shot(['front', 'rear', 'side', 'low'][i]); }
       check(`${id}: no exception outside`, !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();

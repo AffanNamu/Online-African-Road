@@ -71,8 +71,7 @@ def kaftan(seed, skin, c=((0.88, 0.87, 0.83), (0.45, 0.10, 0.12), (0.16, 0.10, 0
     f = F.Figure(Human(gender=1.0, age=0.56, weight=0.58, height=0.46, seed=seed, face_strength=0.4), skin)
     f.add_body(f.head | F._region(F.HANDS) | (f._arm_param(f.h.verts) > 1.62), f.skin_colours(beard=(0.05, 0.045, 0.04))); f.add_eyes()
     n = f.h.joint("neck")
-    f.garment("top", ["spine", "clavicle", "upperarm", "lowerarm", "pelvis", "neck"], c[0], 0.022, hem=f.hip_y - 0.10 * f.k, neck=0.068 * f.k, sleeve=1.9, smoothing=3, sleeve_flare=0.35,
-              pattern=F.embroidery(c[1], (0.0, f.shoulder_y + 0.0, n[2]), 0.055, 0.24))
+    f.garment("top", ["spine", "clavicle", "upperarm", "lowerarm", "pelvis", "neck"], c[0], 0.022, hem=f.hip_y - 0.10 * f.k, neck=0.068 * f.k, sleeve=1.9, smoothing=3, sleeve_flare=0.35)
     f.garment("trousers", ["pelvis", "thigh", "calf", "spine_01"], c[0], 0.028, top=f.waist_y, leg_to=f.ankle_y + 0.012, smoothing=3, straight_leg=0.085)
     cuffs(f, c[0], wide=0.020); f.kufi(c[1], pattern=F.lattice((0.92, 0.88, 0.74), f.eye_y + 0.07 * f.k, f.eye_y + 0.105 * f.k)); f.shoes(c[2]); return f
 

@@ -92,6 +92,16 @@ def shade(o, angle=38.0):
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(angle), keep_sharp_edges=True)
 
 
+def _open_panels(me, vi, ao, big=0.012):
+    """On big flat panels a vertex that lies under a rib or a rivet would throw a dark fan across the whole panel: there the shadow is taken from the open neighbours."""
+    nv = len(ao); area = np.zeros(len(me.polygons), np.float32); me.polygons.foreach_get("area", area); lt = np.zeros(len(me.polygons), np.int32); me.polygons.foreach_get("loop_total", lt); a = np.zeros(nv); np.maximum.at(a, vi, np.repeat(area, lt)); on = a > big
+    e = np.zeros(len(me.edges) * 2, np.int32); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2); e = e[on[e[:, 0]] & on[e[:, 1]]]; s = ao.copy()
+    for _ in range(3): t = s.copy(); np.maximum.at(t, e[:, 0], s[e[:, 1]] * 0.97); np.maximum.at(t, e[:, 1], s[e[:, 0]] * 0.97); s = np.where(on, t, s)
+    for _ in range(2):
+        n = np.ones(nv); t = s.copy(); np.add.at(t, e[:, 0], s[e[:, 1]]); np.add.at(t, e[:, 1], s[e[:, 0]]); np.add.at(n, e[:, 0], 1); np.add.at(n, e[:, 1], 1); s = np.where(on, t / n, s)
+    return s
+
+
 def bake_ao(objs, hidden=(), samples=48, distance=0.7, floor=True):
     """Ambient occlusion of every object into the alpha of `col`, with everything visible as occluder (glass goes in `hidden`)."""
     sc = bpy.context.scene; sc.render.engine = "CYCLES"; sc.cycles.samples = samples; sc.cycles.use_denoising = False
@@ -112,7 +122,7 @@ def bake_ao(objs, hidden=(), samples=48, distance=0.7, floor=True):
     for o in objs:
         me = o.data; n = len(me.loops); ao = np.zeros(n * 4, np.float32); me.color_attributes["ao"].data.foreach_get("color", ao); ao = ao.reshape(-1, 4)[:, 0]
         vi = np.zeros(n, np.int32); me.loops.foreach_get("vertex_index", vi); nv = len(me.vertices)                               # a vertex shares its occlusion: no seams, less noise
-        s = np.bincount(vi, ao, nv) / np.maximum(np.bincount(vi, minlength=nv), 1); ao = s[vi]
+        s = np.bincount(vi, ao, nv) / np.maximum(np.bincount(vi, minlength=nv), 1); s = _open_panels(me, vi, s); ao = s[vi]
         col = np.zeros(n * 4, np.float32); me.color_attributes["col"].data.foreach_get("color", col); col = col.reshape(-1, 4); col[:, 3] = np.clip(ao, 0.0, 1.0); me.color_attributes["col"].data.foreach_set("color", col.ravel())
         me.color_attributes.remove(me.color_attributes["ao"]); me.materials.clear()
     if ground: bpy.data.objects.remove(ground, do_unlink=True)

@@ -151,12 +151,12 @@ namespace ARO.Vehicles
             var group = go.AddComponent<LODGroup>(); var levels = new LOD[lods.Length]; for (int i = 0; i < lods.Length; i++) levels[i] = new LOD(LodHeights[i], lods[i].ToArray()); group.SetLODs(levels); group.fadeMode = LODFadeMode.None; group.RecalculateBounds();
 
             // ---- wheels: front to back in pairs, left first (the order of the file)
-            rig.centerOfMass = Child(root, "CoM", new Vector3(0f, spec.CentreOfMassY, 0f), Quaternion.identity);
-            var axles = new List<WheelAxle>(); float corner = spec.MassKg / a.Wheels.Count;
+            rig.centerOfMass = Child(root, "CoM", new Vector3(0f, spec.Existing ? 0.625f : spec.CentreOfMassY, 0f), Quaternion.identity);
+            var axles = new List<WheelAxle>(); float corner = spec.MassKg / a.Wheels.Count; int behind = 0; foreach (var w in a.Wheels) if (w.Z < 0f) behind++;
             for (int i = 0; i + 1 < a.Wheels.Count; i += 2)
             {
                 int li = a.Wheels[i].X < a.Wheels[i + 1].X ? i : i + 1, ri = li == i ? i + 1 : i;
-                axles.Add(new WheelAxle { steer = a.Wheels[i].Steer, drive = a.Wheels[i].Drive, left = Collider(root, a.Wheels[li], spec, corner), right = Collider(root, a.Wheels[ri], spec, corner), leftVisual = wheelHolder[li], rightVisual = wheelHolder[ri] });
+                axles.Add(new WheelAxle { steer = a.Wheels[i].Steer, drive = a.Wheels[i].Drive, left = Collider(root, a.Wheels[li], spec, corner, behind), right = Collider(root, a.Wheels[ri], spec, corner, behind), leftVisual = wheelHolder[li], rightVisual = wheelHolder[ri] });
                 anim.AddAxle(axles[axles.Count - 1], hubs[li], hubs[ri]);
             }
             rig.axles = axles.ToArray();
@@ -191,8 +191,9 @@ namespace ARO.Vehicles
 
         static void Box(GameObject go, Vector3 centre, Vector3 size) { var c = go.AddComponent<BoxCollider>(); c.center = centre; c.size = size; }
 
-        static WheelCollider Collider(Transform root, VehicleAsset.Wheel w, VehicleSpec s, float corner)
+        static WheelCollider Collider(Transform root, VehicleAsset.Wheel w, VehicleSpec s, float corner, int behind)
         {
+            if (s.Existing) return Unchanged(root, w, s, behind);
             var t = Child(root, "WheelCollider", new Vector3(w.X, w.Y + s.SuspensionTravelM * 0.5f, w.Z), Quaternion.identity); var c = t.gameObject.AddComponent<WheelCollider>();      // at rest the wheel hangs half its travel below: then the drawn wheel stands where it was modelled
             float k = corner * Mathf.Pow(2f * Mathf.PI * s.SuspensionHz, 2f);
             c.radius = w.Radius; c.suspensionDistance = s.SuspensionTravelM; c.mass = Mathf.Max(18f, corner * 0.05f); c.wheelDampingRate = 0.25f;
@@ -200,6 +201,20 @@ namespace ARO.Vehicles
             c.forceAppPointDistance = Mathf.Max(0f, s.CentreOfMassY - 0.12f);                         // the tyres push near the height of the mass, so the body leans a little and does not trip over its own wheels
             c.forwardFriction = new WheelFrictionCurve { extremumSlip = 0.4f, extremumValue = 1f, asymptoteSlip = 0.8f, asymptoteValue = 0.6f, stiffness = s.Grip };
             c.sidewaysFriction = new WheelFrictionCurve { extremumSlip = 0.25f, extremumValue = 1f, asymptoteSlip = 0.5f, asymptoteValue = 0.75f, stiffness = s.SideGrip };
+            return c;
+        }
+
+        /// <summary>
+        /// The three vehicles that existed before keep their driving: the springs, tyres, wheelbase and centre of mass TruckFactory gave the boxes (only the track is 7 cm narrower a side, where the drawn wheels stand) (the boxes rode 0.125 m above the road,
+        /// the models stand on it, so the heights are written 0.125 m higher). Where a model has two rear axles, they share the load and the spring of the one the box had.
+        /// </summary>
+        static WheelCollider Unchanged(Transform root, VehicleAsset.Wheel w, VehicleSpec s, int behind)
+        {
+            const float Travel = 0.35f; var t = Child(root, "WheelCollider", new Vector3(w.X, w.Y + Travel * 0.5f, w.Z), Quaternion.identity); var c = t.gameObject.AddComponent<WheelCollider>();
+            float spring = 35000f * s.MassKg / 4200f * (w.Z < 0f && behind > 2 ? 2f / behind : 1f);
+            c.radius = w.Radius; c.suspensionDistance = Travel; c.mass = 60f; c.suspensionSpring = new JointSpring { spring = spring, damper = spring * 0.12f, targetPosition = 0.5f };
+            c.forwardFriction = new WheelFrictionCurve { extremumSlip = 0.4f, extremumValue = 1f, asymptoteSlip = 0.8f, asymptoteValue = 0.5f, stiffness = 1.6f };
+            c.sidewaysFriction = new WheelFrictionCurve { extremumSlip = 0.25f, extremumValue = 1f, asymptoteSlip = 0.5f, asymptoteValue = 0.75f, stiffness = 1.8f };
             return c;
         }
     }

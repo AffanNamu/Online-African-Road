@@ -1,0 +1,118 @@
+{
+ "id": "bus_city_01",
+ "name": "Danfo City Bus",
+ "credit": "Modelled for African Roads Online.",
+ "builder": "bus",
+ "bus": {
+  "badge": "DANFO",
+  "route": "OSHODI  -  LEKKI",
+  "side": "LAGOS CITY TRANSPORT",
+  "slogan": "GOD'S TIME IS THE BEST",
+  "plate": "ARO-118 LG"
+ },
+ "wheels": [
+  {
+   "node": "fl",
+   "at": [
+    -4.2,
+    1
+   ],
+   "steer": true,
+   "drive": false
+  },
+  {
+   "node": "fr",
+   "at": [
+    -4.2,
+    -1
+   ],
+   "steer": true,
+   "drive": false
+  },
+  {
+   "node": "rl",
+   "at": [
+    4.0,
+    1
+   ],
+   "steer": false,
+   "drive": true
+  },
+  {
+   "node": "rr",
+   "at": [
+    4.0,
+    -1
+   ],
+   "steer": false,
+   "drive": true
+  }
+ ],
+ "steering": {
+  "rim": "rim"
+ },
+ "ao_distance": 0.9,
+ "lods": [
+  1.0,
+  0.35,
+  0.12,
+  0.03
+ ],
+ "wheel_lods": [
+  1.0,
+  0.35,
+  0.12,
+  0.04
+ ],
+ "paint1": [
+  0.96,
+  0.7,
+  0.04
+ ],
+ "paint2": [
+  0.04,
+  0.04,
+  0.045
+ ],
+ "accent": [
+  0.1,
+  0.22,
+  0.42
+ ],
+ "driver": {
+  "outfit": "shirt",
+  "hip": [
+   0.62,
+   1.6,
+   4.63
+  ],
+  "recline_deg": 9,
+  "seed": 57,
+  "skin": 2,
+  "pose": {
+   "thigh_up": 2,
+   "calf_down": 60
+  }
+ },
+ "dial_kmh": 140,
+ "dial_rpm": 4000,
+ "dash_colour": [
+  0.95,
+  0.55,
+  0.2
+ ],
+ "cameras": {
+  "eye_pitch": 25,
+  "eye_offset": [
+   0,
+   0.05,
+   -0.2
+  ],
+  "cabin": [
+   0.72,
+   0.16,
+   0.62
+  ],
+  "cabin_drop": 0.3
+ }
+}
