@@ -12,6 +12,9 @@ Shader "ARO/Vehicle"
         _Metallic ("Paint metal", Range(0, 1)) = 0.35
         _Smoothness ("Paint smoothness", Range(0, 1)) = 0.6
         _Lamp ("Is a lamp", Float) = 0
+        _CabinAt ("Cabin light: where the dials are (world), w reach in metres", Vector) = (0, 0, 0, 1)
+        _CabinFwd ("Cabin light: which way the vehicle points", Vector) = (0, 0, 1, 0)
+        _CabinTint ("Cabin light: colour, linear light; black outside the inside views", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -22,6 +25,7 @@ Shader "ARO/Vehicle"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _Paint2, _Accent, _EmissionColor;
+            float4 _CabinAt, _CabinFwd, _CabinTint;
             float _Metallic, _Smoothness, _Lamp;
         CBUFFER_END
         ENDHLSL
@@ -106,6 +110,12 @@ Shader "ARO/Vehicle"
                 #elif defined(_ADDITIONAL_LIGHTS_VERTEX)
                     lit += diffuse * Lin(min(i.lightFog.rgb, 1.6));
                 #endif
+
+                if (_CabinTint.r > 0.0)
+                {   // seen from the driver's seat: the light that wanders about a cabin (daylight off the seats, or the glow of the dials at night). It ends at the windscreen, so the bonnet does not catch it
+                    float3 to = _CabinAt.xyz - i.world; float d = length(to); float reach = saturate(1.0 - d / _CabinAt.w); float inside = 1.0 - smoothstep(0.15, 0.45, -dot(to, _CabinFwd.xyz));
+                    lit += diffuse * _CabinTint.rgb * reach * inside * (0.45 + 0.55 * saturate(dot(n, to) / max(d, 0.05) * 0.6 + 0.4));
+                }
 
                 float3 c0 = lit + spec;
                 if (isCoat > 0.0)

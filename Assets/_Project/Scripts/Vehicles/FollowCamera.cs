@@ -161,6 +161,7 @@ namespace ARO.Vehicles
                 bool close = modelled && (cfg.View == CameraView.Cockpit || cfg.View == CameraView.DriverCabin); float n = close ? Mathf.Min(_near, 0.12f) : _near;
                 if (!Mathf.Approximately(_cam.nearClipPlane, n)) _cam.nearClipPlane = n;
             }
+            if (modelled) _rig.driverRig.seenFromInside = cfg.View == CameraView.Cockpit || cfg.View == CameraView.DriverCabin;
             bool hide = modelled && cfg.View == CameraView.Cockpit && (!_blending || _blendT > 0.6f);
             if (hide == _headHidden) return;
             _headHidden = hide; if (_rig != null && _rig.hideInCockpit != null) foreach (var r in _rig.hideInCockpit) if (r != null) r.enabled = !hide;

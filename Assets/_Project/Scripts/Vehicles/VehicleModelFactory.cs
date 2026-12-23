@@ -189,7 +189,7 @@ namespace ARO.Vehicles
             {
                 var dr = go.AddComponent<DriverRig>(); dr.cabinCameraAnchor = Anchor(root, a, "cabin", "CabinCamera"); dr.driverModel = driverRoot; dr.steeringWheel = steering; dr.proceduralHands = true; rig.driverRig = dr;
             }
-            anim.Bind(steering, steerAxis, spec.SteerWheelDeg, bones, a.Bones, dash, spec.DialKmh, spec.DialRpm);
+            anim.LightCabin(paint); anim.Bind(steering, steerAxis, spec.SteerWheelDeg, bones, a.Bones, dash, spec.DialKmh, spec.DialRpm);
             return rig;
         }
 
