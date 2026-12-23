@@ -19,6 +19,7 @@ def _collision(asset, box, suffix):
 
 def build_scene(sp, version=None):
     """`version`: the version folder this build will be saved in (names of the baked materials and textures carry it); default the spec's design version."""
+    if sp.get("scene"): return sp["scene"](sp, int(version or sp.get("version", 1)))      # an outside model brings its own geometry (outside_kit)
     a = geo.Asset(sp["id"], sp["kind"]); textures.paver_material(); textures.asphalt_material(); a.version = int(version or sp.get("version", 1))
     a.bake = {}
     for lv, fn in sorted(sp["lods"].items()):
@@ -48,7 +49,7 @@ def next_version(root: Path, sp: dict) -> int:
 
 def produce(root: Path, sp: dict, do_export: bool = True) -> dict:
     nv = next_version(root, sp); a = build_scene(sp, nv)
-    bad = {o.name: [round(v, 3) for v in geo.shell_volumes(o) if v <= 0] for o in a.lods.values()}; bad = {k: v for k, v in bad.items() if v}
+    bad = {o.name: [round(v, 3) for v in geo.shell_volumes(o) if v <= 0] for o in a.lods.values()}; bad = {k: v for k, v in bad.items() if v and not sp.get("open_shells")}      # an outside model may have open parts, which have no volume (outside_kit turns its closed parts outward itself)
     res = validate.run(bpy, mathutils, sp["kind"], True, None, sp["id"], tall=bool(sp.get("tall")))
     cap = [] if len(res["stats"].get("materials", [])) <= 4 else [{"severity": "error", "rule": "materials", "message": f"{len(res['stats']['materials'])} materials; the approved breakdown allows at most 4 per asset"}]
     out = {"id": sp["id"], "kind": sp["kind"], "passed": res["passed"] and not bad and not cap, "inside_out_shells": bad, "stats": res["stats"], "target": sp["target"],

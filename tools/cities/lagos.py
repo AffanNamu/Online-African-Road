@@ -10,7 +10,8 @@ from citygen import E, City, Curve, offset, Y                          # noqa: E
 import make_city_routes as K                                           # noqa: E402  Kano's building sizes and mixes
 
 RID = "ng-lagos-island"; DATA = json.loads((Path(__file__).parent / "data" / "lagos_land.json").read_text()); KIT = json.loads((Path(__file__).parent / "data" / "lagos_kit_catalog.json").read_text())
-SIZE = {p["id"]: (p["widthM"], p["depthM"]) for p in KIT["props"]}; WATER_Y = 7.4; OBALENDE = (1755.0, -215.0); DECK = 17.5
+EXT = Path(__file__).parent / "data" / "outside_catalog.json"                                   # models from outside the game (tools/blender/outside_kit)
+SIZE = {p["id"]: (p["widthM"], p["depthM"]) for p in KIT["props"] + (json.loads(EXT.read_text())["props"] if EXT.is_file() else [])}; WATER_Y = 7.4; OBALENDE = (1755.0, -215.0); DECK = 17.5
 
 
 def L(prop, weight, tag, w=None, d=None):

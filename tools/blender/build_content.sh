@@ -27,6 +27,7 @@ ARO_WORKSPACE="$W/ws-lg" python -m lagos_kit.build_lagos --report "$W/lagos.json
 ARO_WORKSPACE="$W/ws" ARO_ENV_KIT=e4 python -m kano_kit.stage_unity --out "$OUT"
 ARO_WORKSPACE="$W/ws-tk" python -m transport_kit.stage_unity --out "$OUT"
 ARO_WORKSPACE="$W/ws-lg" python -m lagos_kit.stage --out "$OUT"
+ARO_WORKSPACE="$W/ws-ext" python -m outside_kit.build_outside --stage "$OUT"      # models from outside the game (outside_kit/models.json); none listed: nothing happens
 export ARO_MAKEHUMAN_DATA="$(tools/blender/people_kit/fetch_makehuman.sh "$W/mpfb2" | tail -1)"
 python -m people_kit.export --out "$OUT/Resources/People"
 echo "content staged under $OUT:"; ls "$OUT" "$OUT/Resources/People"
