@@ -4,6 +4,7 @@ from a free Sentinel-2 picture (data/lagos_vi_land.json); the street pattern bet
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import citygen as G                                                    # noqa: E402
 import lagos as LG                                                     # noqa: E402
 from lagos import L, S, SIZE, tower, RBT                               # noqa: E402
 from citygen import City, Curve, Y                                            # noqa: E402
@@ -34,7 +35,8 @@ def build():
          (3350, -4010), (3270, -4070), (3150, -4084), (2900, -4086), (2600, -4096), (2300, -4110), (2130, -4105), (2010, -4060), (1935, -3970), (1870, -3830), (1800, -3700), (1740, -3500), (1708, -3300), (1700, -3000),
          (1690, -2760), (1640, -2560), (1560, -2420), (1450, -2310), (1350, -2230)]
     P, H = bridged(M, [((7735, -1348), (7430, -1246), (6500, -1041), (6190, -1190), LINK), ((3890, -1705), (3650, -1945), (3485, -2275), (3395, -2610), FALOMO)])
-    main = c.street(RID, "Admiralty Way, Link Bridge, Falomo Bridge and Ahmadu Bello Way", P, "lagos_marina", H, main=True, left=["offices", "ikoyi", "fronts", "homes"], right=["offices", "ikoyi", "fronts", "homes"])
+    main = c.street(RID, "Admiralty Way, Link Bridge, Falomo Bridge and Ahmadu Bello Way", P, "lagos_marina", H, main=True)
+    a, b = main.curve.nearest((6800, -1015))[0], main.curve.nearest((3500, -2230))[0]; main.left = main.right = [("fronts", 0.0, a), ("homes", 0.0, a), ("ikoyi", a, b), ("offices", b, 1e6), ("inner", b, 1e6)]
     A = lambda *a, **k: c.street(*a, **k); B = dict(left=["offices", "inner"], right=["offices", "inner"]); I = dict(left="inner", right="inner"); K = dict(left="ikoyi", right="ikoyi"); H = dict(left="homes", right="homes"); F = dict(left=["fronts", "homes"], right=["fronts", "homes"])
     # ---- Victoria Island: Ozumba Mbadiwe along the creek, the grid between Akin Adesola and the bar beach
     A("ozumba", "Ozumba Mbadiwe Avenue", [(1980, -2340), (2200, -2470), (2500, -2520), (2850, -2500), (3100, -2410), (3400, -2300), (3520, -2240), (3800, -2200), (4100, -2170), (4300, -2110), (4480, -2070), (4620, -2100), (4800, -2250), (5000, -2400), (5200, -2520), (5500, -2650), (5700, -2680), (6000, -2600), (6300, -2520), (6500, -2400)], "kano_arterial", **B)
@@ -98,6 +100,7 @@ def route(c, main):
         [dict(id=i, name=n, startS=round(a, 1), endS=round(b, 1), valleyDepth=0.0, deckThickness=1.6, pierSpacing=36.0, pierGaps=high(a, b), overRoad=True) for i, n, (a, b) in (("link", "Lekki-Ikoyi Link Bridge", link), ("falomo", "Falomo Bridge", fal))],
         [dict(id="wp_lekki", name="Lekki Phase 1", kind="district", s=0.0), way("wp_link", "Lekki-Ikoyi Link Bridge", (6850, -1012)), way("wp_ikoyi", "Ikoyi", (5200, -1310)), way("wp_vi", "Victoria Island", (3383, -3200)), way("wp_abw", "Ahmadu Bello Way", (1700, -3000))], ZONES)
     t = at((6765, -1018)); put = lambda i, prop, s, lat, yaw: dict(id=i, prop=prop, text="", corridor="", s=round(s, 1), lateral=lat, yawDeg=yaw, scale=1.0)          # the Link Bridge's tower: a leg each side, the stays fore and aft (lagos_kit/bridge.py)
+    kano = {p["id"]: p for p in json.loads((G.ROUTES / "ng-kano-city.route.json").read_text())["propRules"]}; r["propRules"] += [dict(kano["trees_local_a"], presence=0.85, side="both"), dict(kano["trees_local_b"], presence=0.6)]      # Ikoyi and Lekki are green
     r["props"] = [put("link_leg_r", "lmk_lagos_link_tower_a", t, 23.0, -90.0), put("link_leg_l", "lmk_lagos_link_tower_a", t, -23.0, 90.0)] + [put("link_%s_%s" % (n, w), "lmk_lagos_link_stays_%s_a" % n, t + k * d, 0.0, y) for n, d in (("near", 28.0), ("far", 84.15)) for w, k, y in (("on", 1, 0.0), ("back", -1, 180.0))]
     return r
 

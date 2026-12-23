@@ -202,11 +202,13 @@ class City:
             for side, key in ((1, st.right), (-1, st.left)):
                 for style in (key if isinstance(key, (list, tuple)) else [key]):
                     if not style: continue
-                    for rows in range(styles[style].get("rows", 1), 0, -1): self._line(st, side, style, styles[style], shortest, rows)
+                    style, stretch = (style[0], style[1:]) if isinstance(style, tuple) else (style, None)     # ("ikoyi", from, to): this style only between two stations
+                    for rows in range(styles[style].get("rows", 1), 0, -1): self._line(st, side, style, styles[style], shortest, rows, stretch)
 
-    def _line(self, st, side, name, q, shortest, rows=1):
+    def _line(self, st, side, name, q, shortest, rows=1, stretch=None):
         f = self.geo[st.profile]["formation"]; lots = q["mix"] + (q.get("anchors") or []); depth = max(l["depthM"] for l in lots); far = f + q["setback"][1] + depth * rows + 3.0 * (rows - 1) + 1.5; near = f + 3.3; L = st.curve.length
         grid = np.arange(0.0, L + 0.1, 2.0); ok = np.array([abs(st.curve.height(s) - Y) < 0.6 and self._free(*self._strip(st, s, side, near, far)).all() for s in grid]); i = 0; n = 0
+        if stretch: ok &= (grid >= stretch[0]) & (grid <= stretch[1])
         bend = np.zeros(len(grid))
         for k, s in enumerate(grid):                                                                     # inside a tight bend the lots of neighbouring stretches would turn into each other
             a, b = st.curve.dir(max(0.0, s - 14.0)), st.curve.dir(min(L, s + 14.0)); t = a[0] * b[1] - a[1] * b[0]; bend[k] = max(0.0, t * -side / 28.0)
