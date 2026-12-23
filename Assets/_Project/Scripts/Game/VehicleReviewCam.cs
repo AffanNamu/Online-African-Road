@@ -10,7 +10,7 @@ namespace ARO.Game
     [DefaultExecutionOrder(1000)]
     public sealed class VehicleReviewCam : MonoBehaviour
     {
-        public DrivingSession Drive; Vector3[] _shots; int _i = -1; bool _released; float _next, _from = -1f; const float Seconds = 9f;
+        public DrivingSession Drive; Vector3[] _shots; int _i = -1; bool _released; float _next, _from = -1f; const float Seconds = 45f;
 
         public static void Add(DrivingSession drive, string shots)
         {

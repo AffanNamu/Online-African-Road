@@ -17,7 +17,7 @@ function serve() {
   const t00 = Date.now(); const { chromium } = require('playwright'); const server = await serve(), port = server.address().port; const allLogs = [];
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
   async function open(id, tag, query) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); const logs = [], errors = []; page.on('console', m => { logs.push(m.text()); allLogs.push(`${id}/${tag} ${m.text()}`); }); page.on('pageerror', e => errors.push(String(e)));
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); page.setDefaultTimeout(240000); page.setDefaultNavigationTimeout(240000); const logs = [], errors = []; page.on('console', m => { logs.push(m.text()); allLogs.push(`${id}/${tag} ${m.text()}`); }); page.on('pageerror', e => errors.push(String(e)));
     const waitFor = async (re, secs, from = 0) => { for (let i = 0; i < secs * 4; i++) { const l = logs.slice(from).find(x => re.test(x)); if (l) return l; await page.waitForTimeout(250); } return null; };
     await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&vehicle=${id}${STREET}${query}`);
     const ok = await waitFor(/\[Smoke\] drive scenario/, 150) && await waitFor(/\[Drive\] ground ready/, 120);
@@ -29,7 +29,7 @@ function serve() {
     jobs.push(async () => {
       const p = await open(id, 'outside', '&hour=11&quality=medium&hold=1&orbit=' + orbit(id));
       check(`${id}: read from its vehicle file`, p.logs.some(l => l.includes(`[Vehicles] ${id} read from its vehicle file`)) && !p.logs.some(l => /PLACEHOLDER|a vehicle material is missing/.test(l)), (p.logs.find(l => l.includes(`[Vehicles] ${id}`)) || '').slice(0, 200));
-      for (let i = 0; i < 4; i++) { const l = await p.waitFor(new RegExp(`\\[Review\\] shot ${i} `), 60); if (!l) { check(`${id}: review shot ${i}`, false); break; } await p.page.waitForTimeout(4500); await p.shot(['front', 'rear', 'side', 'low'][i]); }
+      for (let i = 0; i < 4; i++) { const l = await p.waitFor(new RegExp(`\\[Review\\] shot ${i} `), 150); if (!l) { check(`${id}: review shot ${i}`, false); break; } await p.page.waitForTimeout(3000); await p.shot(['front', 'rear', 'side', 'low'][i]); }
       check(`${id}: no exception outside`, !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();
     });
     jobs.push(async () => {
@@ -54,7 +54,7 @@ function serve() {
     check('traffic: its models were read', lines.filter(l => /model \w+: triangles/.test(l)).length === 8 && !p.logs.some(l => /no model file/.test(l)), `${lines.filter(l => /model \w+: triangles/.test(l)).length} of 8`); check('traffic: vehicles are on the road', best >= 5, `at most ${best} at once`);
     check('traffic: no exception', !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();
   });
-  let next = 0; await Promise.all([0, 1].map(async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); console.log(`  (${Math.round((Date.now() - t00) / 1000)} s)`); } catch (e) { check('a scene ended early', false, String(e).slice(0, 300)); } } }));      // two pages side by side: the runner has four cores
+  let next = 0; await Promise.all([0].map(async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); console.log(`  (${Math.round((Date.now() - t00) / 1000)} s)`); } catch (e) { check('a scene ended early', false, String(e).slice(0, 300)); } } }));      // one page at a time: a frame of the software renderer takes a second or more, and a second page doubled it
   fs.writeFileSync(`${prefix}-log.txt`, allLogs.filter(l => /\[(Vehicles|Camera|Light|Render|Review|Smoke|Perf|Drive)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 400)).slice(0, 1500).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   await browser.close(); server.close(); process.exit(results.every(r => r.ok) ? 0 : 1);
 })();
