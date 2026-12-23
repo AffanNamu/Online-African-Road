@@ -22,7 +22,7 @@ namespace ARO.Game
         GameServices _svc; DrivingSession _drive; Hud _hudMain; BusSession _bus; Dictionary<string, VehicleDefinition> _defs; Material _body, _wheel; CrowdRenderer _crowd; bool _light;
         RaceHud _hud; RaceMenu _menu; GameObject _ground; RaceScenery.Gate _start; readonly List<Rival> _rivals = new List<Rival>();
         OwnedVehicleDto _backVehicle; Vector3 _backPos; Quaternion _backRot; bool _entering; float _since, _overAt, _nextLook; bool _waiting, _shownResult, _offered; VehicleController _car; Rigidbody _carRb;
-        Racer _model; float _nextLog;      // test pages: the same car as pure figures, to compare with the physics
+        Racer _model; float _nextLog; RacePace _pace; RaceDriver _driver; TimeOfDay _tod; bool _floodOn; float _nextFlood;      // test pages: the same car as pure figures, to compare with the physics
 
         public Phase State { get; private set; }
         public RaceSim Sim { get; private set; }
@@ -82,12 +82,12 @@ namespace ARO.Game
             _entering = true; _drive.Enter(new OwnedVehicleDto { id = RaceId, definition_id = RaceId, fuel_l = spec.FuelL, damage_pct = 0 }, at, rot); _entering = false;
             _car = _drive.Vehicle; if (_car == null || _car.definition == null || _car.definition.id != carId) { Clear(); return "The car did not load."; }
             _carRb = _car.GetComponent<Rigidbody>(); Fit(me, _car);
-            var normal = _car.GetComponent<KeyboardVehicleInput>(); var driver = _car.gameObject.AddComponent<RaceDriver>(); driver.Init(this, normal, _car); driver.Auto = SmokeMode.RaceEvent != null; _car.SetInput(driver);
+            var normal = _car.GetComponent<KeyboardVehicleInput>(); var driver = _driver = _car.gameObject.AddComponent<RaceDriver>(); driver.Init(this, normal, _car); driver.Auto = SmokeMode.RaceEvent != null; _car.SetInput(driver);
             var d = _car.definition; d.maxSpeedKmh = me.Tuned.TopSpeedKmh; d.stats.torqueNm = me.Tuned.TorqueNm; d.stats.gears = (float[])me.Tuned.Gears.Clone(); d.stats.finalDrive = me.Tuned.FinalDrive; d.stats.reverseRatio = me.Tuned.ReverseRatio;
             d.idleRpm = me.Tuned.IdleRpm; d.maxRpm = me.Tuned.MaxRpm; d.upshiftRpm = me.Tuned.UpshiftRpm; d.downshiftRpm = me.Tuned.DownshiftRpm;
             foreach (var a in _car.axles) foreach (var w in new[] { a.left, a.right }) { var f = w.forwardFriction; f.stiffness = RaceTune.Tyres; w.forwardFriction = f; } _car.Initialize();      // everyone on the same race tyres
 
-            foreach (var r in Sim.Racers) if (!r.IsPlayer) AddRival(r);
+            _pace = new RacePace(me); foreach (var r in Sim.Racers) if (!r.IsPlayer) AddRival(r);
             if (_start != null) _start.Lamps(0, false);
             _model = SmokeMode.RaceEvent != null ? me.Copy() : null;
             State = Phase.Loading; _since = Time.unscaledTime; _hud.Show(true); _hudMain.SetVisible(true); _menu.Close(); if (!_drive.Active) _drive.Pause(false);
@@ -137,7 +137,7 @@ namespace ARO.Game
         void FixedUpdate()
         {
             if (!Active || Sim == null || _car == null || State == Phase.Loading) return;
-            float dt = Time.fixedDeltaTime; Track(); Sim.Grip = _car.GripMultiplier; bool was = Sim.Started; Sim.Step(dt);
+            float dt = Time.fixedDeltaTime; Track(); Pace(dt); Sim.Grip = _car.GripMultiplier; bool was = Sim.Started; Sim.Step(dt);
             if (!was && Sim.Started) { if (_start != null) _start.Lamps(5, true); Debug.Log($"[Race] go t={Time.time:F2}"); }
             foreach (var r in _rivals) Move(r, dt);
             if (_model != null) Compare(dt);
@@ -147,6 +147,13 @@ namespace ARO.Game
                 State = Phase.Over; _overAt = Time.time; Result = Sim.Result(); int place = Result.FindIndex(x => x.IsPlayer) + 1;
                 Debug.Log($"[Race] finish place={place} of {Result.Count} " + string.Join(" ", Result.Select((x, i) => $"{i + 1}:{(x.IsPlayer ? "YOU" : x.Name)}:{x.Hp}hp:{x.FinishTime.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}")));
             }
+        }
+
+        /// <summary>The engine decides, not the wheels: see RacePace.</summary>
+        void Pace(float dt)
+        {
+            if (!Sim.Started || Sim.Player.Finished) return; bool ground = false; foreach (var a in _car.axles) ground |= a.left.isGrounded || a.right.isGrounded; var f = _car.transform.forward;
+            float push = _pace.Push(Vector3.Dot(_carRb.linearVelocity, f), _driver.Throttle, ground && _driver.Brake < 0.05f && _car.CurrentGear > 0 && !_car.OutOfFuel, _car.GripMultiplier, dt); if (push != 0f) _carRb.AddForce(f * push, ForceMode.Acceleration);
         }
 
         void Track()
@@ -177,13 +184,17 @@ namespace ARO.Game
 
         void Update()
         {
+            if (_ground != null && Time.unscaledTime >= _nextFlood)
+            {   // the floodlights follow the street lamps
+                _nextFlood = Time.unscaledTime + 1f; if (_tod == null) _tod = FindFirstObjectByType<TimeOfDay>(); bool on = _tod != null && (_tod.IsNight || _tod.LampsAreOn); if (on != _floodOn) { _floodOn = on; RaceScenery.Floodlights(_ground, on); }
+            }
             if (!Active && !_offered && TrackHere != null && CanOffer && _drive.Vehicle.SpeedKmh < 5f) { _offered = true; OpenMenu(); }      // arriving on the race ground: straight to the race menu
             if (!Active || _car == null) return;
             if (State == Phase.Loading)
-            {   // the car has settled on the ground and the street round it stands (at most 40 seconds)
+            {   // the car has settled on the ground and the street round it stands (at most 20 seconds)
                 foreach (var k in _rivals) Move(k, 0f);
                 float t = Time.unscaledTime - _since; bool still = _carRb.constraints == RigidbodyConstraints.None && _car.SpeedKmh < 2f && t > 3f;
-                if (still && (_drive.Streamer.PendingWork == 0 || t > 40f)) { State = Phase.Racing; Debug.Log($"[Race] grid ready after {t:F1} s"); }
+                if (still && (_drive.Streamer.PendingWork == 0 || t > 20f)) { State = Phase.Racing; Debug.Log($"[Race] grid ready after {t:F1} s"); }
                 return;
             }
             if (!Sim.Started && _start != null) _start.Lamps(Mathf.Clamp(Mathf.FloorToInt((RaceSim.CountdownS + Sim.Clock) / RaceSim.CountdownS * 5f) + 1, 0, 5), false);

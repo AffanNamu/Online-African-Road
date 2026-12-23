@@ -52,9 +52,9 @@ namespace ARO.Game
         {
             if (!Busy || _race.Sim == null) return; var sim = _race.Sim; string n = Names[_i]; var road = _race.Corridor; Vector3 at, look; float fov = 46f;
             Vector3 P(float s, float lat, float up) { road.Spline.FrameAt(s, out var p, out _, out var r); return new Vector3(p.X + r.X * lat, road.SurfaceY(s, lat) + up, p.Z + r.Z * lat); }
-            if (n == "grid") { at = P(sim.Track.StartS + 13f, -4.6f, 1.7f); look = P(sim.Track.StartS - 9f, 2.4f, 1.5f); fov = 58f; }
+            if (n == "grid") { at = P(sim.Track.StartS + 5.4f, -6.2f, 1.75f); look = P(sim.Track.StartS - 7f, 2.6f, 1.15f); fov = 62f; }
             else if (n == "go") { float s = 0f; foreach (var x in sim.Racers) s = Mathf.Max(s, x.S); at = P(s + 11f, -9.6f, 1.15f); look = P(s - 9f, 0.6f, 0.9f); fov = 50f; }
-            else if (n == "finish") { at = P(sim.Track.FinishS + 17f, -7.6f, 1.6f); look = P(sim.Track.FinishS - 14f, 2.6f, 2.5f); fov = 60f; }
+            else if (n == "finish") { at = P(sim.Track.FinishS - 24f, 7.4f, 1.5f); look = P(sim.Track.FinishS + 6f, -0.6f, 3.4f); fov = 60f; }
             else return;
             _cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look - at)); _cam.fieldOfView = fov; _cam.nearClipPlane = 0.1f;
         }

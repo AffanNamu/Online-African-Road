@@ -16,6 +16,8 @@ State: **prototype on the branch `work/races`**. Nothing here is merged, nothing
 
 `RaceTune` applies in a race only, to a copy of the vehicle's figures. Every car races at the class weight (1,500 kg for cars and vans, 8,000 kg for trucks and buses), with the same gearbox, the same tyres and the same shape of engine curve. Its top speed is 40 km/h x the cube root of its kilowatts. So two cars differ by engine power alone, and cars with equal power need equal time. **Ordinary driving is unchanged.**
 
+Real wheels lose power differently in every model: in the first race pictures (2026-12-23) the front-driven saloon with 245 hp lost to 231 hp. `RacePace` therefore holds the player's car, in a race and only with the pedal down, to the speed its engine is worth, up or down. Lifting, braking and knocks count as before.
+
 `RaceModelTests` runs all ten cars with all four engines against all three fields (120 races): the finishing order is the order of the engines in every one. Example, Zuma Saloon in the Street race: 204 hp, 42.5 s, loses to 231 hp (41.0 s); with the first upgrade 245 hp, 40.3 s, wins.
 
 | Engine | Power | |

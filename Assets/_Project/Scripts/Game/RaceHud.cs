@@ -86,7 +86,7 @@ namespace ARO.Game
         /// <summary>The place, the list and the bar as they stand now.</summary>
         public void Refresh()
         {
-            var sim = _race.Sim; if (sim == null || !_shown) return; var me = sim.Player; var order = sim.Order(); int place = order.IndexOf(me) + 1; _name.text = _race.Event.Name.ToUpperInvariant(); _place.text = RaceSim.PlaceText(place); _of.text = "of " + order.Count + (me.Finished ? "" : "   " + Mathf.Max(0f, sim.Track.FinishS - me.S).ToString("0") + " m to go");
+            var sim = _race.Sim; if (sim == null || !_shown) return; var me = sim.Player; var order = sim.Order(); int place = order.IndexOf(me) + 1; _name.text = _race.Event.Name.ToUpperInvariant(); _place.text = sim.Started ? RaceSim.PlaceText(place) : "Grid"; _of.text = "of " + order.Count + (me.Finished ? "" : "   " + Mathf.Max(0f, sim.Track.FinishS - me.S).ToString("0") + " m to go");
             _time.text = RaceSim.TimeText(me.Finished ? me.FinishTime : Mathf.Max(0f, sim.Clock));
             for (int i = 0; i < _rows.Count; i++)
             {
@@ -97,7 +97,7 @@ namespace ARO.Game
             int k = 0; foreach (var x in sim.Racers.OrderBy(q => q.IsPlayer ? 1 : 0)) _dots[k++].anchoredPosition = new Vector2(20f + 680f * Mathf.Clamp01((x.S - sim.Track.StartS) / sim.Track.LengthM), 0f);
         }
 
-        static string Gap(float m) => (m >= 0f ? "+" : "-") + Mathf.Abs(m).ToString("0") + " m";
+        static string Gap(float m) => Mathf.Abs(m) < 0.5f ? "" : (m >= 0f ? "+" : "-") + Mathf.Abs(m).ToString("0") + " m";
         static Color Paint(Racer x) => x.IsPlayer ? UIKit.Accent : new Color(Mathf.Max(0.22f, x.R), Mathf.Max(0.22f, x.G), Mathf.Max(0.22f, x.B), 1f);
 
         /// <summary>The result, with what decided it. Null takes it away.</summary>

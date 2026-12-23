@@ -208,6 +208,20 @@ namespace ARO.Game
             }
             foreach (var plate in model.Sites) if (plate.Id.StartsWith("stand_")) Stand(root.transform, road, plate, mats, light, crowd);
 
+            // ---- floodlights: masts behind the fences that light the cars and the stands at night
+            foreach (float mid in new[] { track.StartS - 4f, track.FinishS - 4f })
+            {
+                var mk = new Maker(At(mid, 0f)); foreach (int k in new[] { -1, 1 }) foreach (float d in new[] { -26f, 26f })
+                {
+                    var m = Frame(mid + d, k * 17f, 0f, k > 0 ? -90f : 90f); mk.Pipe(Steel, m.MultiplyPoint3x4(new Vector3(0f, -0.4f, 0f)), m.MultiplyPoint3x4(new Vector3(0f, 14.5f, 0f)), 0.13f, 8); mk.Box(Dark, m, new Vector3(0f, 14.6f, 0.1f), new Vector3(3.2f, 1.5f, 0.3f));
+                    var face = new Maker(m.GetColumn(3)); for (int i = 0; i < 8; i++) { var c = new Vector3((i % 4 - 1.5f) * 0.74f, 14.25f + i / 4 * 0.66f, 0.27f); face.Quad(White, m.MultiplyPoint3x4(c + new Vector3(0.3f, -0.26f, 0f)), m.MultiplyPoint3x4(c + new Vector3(0.3f, 0.26f, 0f)), m.MultiplyPoint3x4(c + new Vector3(-0.3f, 0.26f, 0f)), m.MultiplyPoint3x4(c + new Vector3(-0.3f, -0.26f, 0f)), Vector2.one); }
+                    var fo = face.Done(root.transform, "FloodFace", mats, false); fo.AddComponent<Flood>().Lit = Lamp(lit, new Color(1f, 0.97f, 0.90f), 1.8f);
+                    if (light) continue; var lo = new GameObject("Flood", typeof(Light)); lo.transform.SetParent(root.transform, false); lo.transform.position = m.MultiplyPoint3x4(new Vector3(0f, 14.4f, 0.6f)); lo.transform.rotation = Quaternion.LookRotation(At(mid + d * 0.55f, -k * 7f, 0f) - lo.transform.position);
+                    var li = lo.GetComponent<Light>(); li.type = LightType.Spot; li.range = 62f; li.spotAngle = 118f; li.innerSpotAngle = 70f; li.intensity = 420f; li.color = new Color(1f, 0.96f, 0.88f); li.shadows = LightShadows.None; li.enabled = false;
+                }
+                mk.Done(root.transform, "Masts", mats, false);
+            }
+
             // ---- how far still
             for (float left = 500f; left < track.LengthM; left += 500f)
             {
@@ -224,6 +238,8 @@ namespace ARO.Game
         }
 
         static void Quad4(Maker mk, int mat, Vector3 lowB, Vector3 highB, Vector3 highA, Vector3 lowA, int side, Vector2 uv, float u0) => mk.Quad(mat, lowB, highB, highA, lowA, uv, new Vector2(u0, 0f));
+
+        public static void Floodlights(GameObject ground, bool on) { foreach (var l in ground.GetComponentsInChildren<Light>(true)) l.enabled = on; foreach (var f in ground.GetComponentsInChildren<Flood>(true)) f.Show(on); Debug.Log("[Race] floodlights " + (on ? "on" : "off")); }
 
         /// <summary>The round face of a lamp, looking back along the road.</summary>
         static Mesh Lens()
@@ -279,6 +295,9 @@ namespace ARO.Game
             Debug.Log($"[Race] {plate.Id}: {people.Count} spectators, {mesh.GetIndexCount(0) / 3} triangles");
         }
     }
+
+    /// <summary>The lamp faces of a floodlight mast: white glass by day, glowing at night.</summary>
+    public sealed class Flood : MonoBehaviour { public Material Lit; Material _day; public void Show(bool on) { var r = GetComponent<MeshRenderer>(); if (_day == null) _day = r.sharedMaterial; r.sharedMaterial = on ? Lit : _day; } }
 
     /// <summary>Gives the mesh built for this object back when the object goes.</summary>
     public sealed class FreeMesh : MonoBehaviour { void OnDestroy() { var f = GetComponent<MeshFilter>(); if (f != null && f.sharedMesh != null) Destroy(f.sharedMesh); } }

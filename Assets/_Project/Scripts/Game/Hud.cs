@@ -257,6 +257,7 @@ namespace ARO.Game
                 _prompt.text = d < (deliver ? DrivingSession.DeliverRadius : DrivingSession.PickupRadius) * 2f
                     ? (deliver ? "Come to a stop to deliver" : "Come to a stop to load cargo") : "";
             }
+            foreach (var chip in new[] { _eta, _wallet }) { bool any = !string.IsNullOrEmpty(chip.text); var box = chip.transform.parent.gameObject; if (box.activeSelf != any) box.SetActive(any); }      // no empty boxes under the map
             _map.SetTarget(v.transform); _map.Tick(dest);
             if (Pump != null)
             {

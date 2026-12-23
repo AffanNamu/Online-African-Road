@@ -102,6 +102,28 @@ public class RaceModelTests
         }
     }
 
+    [Theory]
+    [InlineData("car_saloon_01", 0, 0.88f, 0.35f)]       // wheels that slip and drag
+    [InlineData("car_saloon_01", 1, 0.86f, 0.30f)]
+    [InlineData("car_sport_01", 2, 1.12f, 0f)]           // tyres that bite better than the rules
+    public void ARealCarIsAsFastAsItsEngineWhateverItsWheelsLose(string id, int stage, float share, float drag)
+    {
+        var r = RaceSim.Make("x", id, stage, 0.34f, false); var rule = r.Copy(); var real = r.Copy(); var pace = new RacePace(r); float t = 0f, a = -1f, b = -1f;
+        while ((a < 0f || b < 0f) && t < 90f)
+        {
+            t += 0.02f; if (a < 0f) { rule.V += RaceSim.Pull(rule, 1f) * 0.02f; rule.S += rule.V * 0.02f; if (rule.S >= 2000f) a = t; }
+            real.V += (RaceSim.Pull(real, 1f) * share - drag * Math.Min(1f, real.V / 30f) + pace.Push(real.V, 1f, true, 1f, 0.02f)) * 0.02f; real.S += real.V * 0.02f; if (b < 0f && real.S >= 2000f) b = t;
+        }
+        Assert.InRange(b / a, 0.985f, 1.015f);
+    }
+
+    [Fact]
+    public void ThePaceNeverDrivesForThePlayer()
+    {
+        var p = new RacePace(RaceSim.Make("x", "car_sport_01", 3, 0.34f, false)); Assert.Equal(0f, p.Push(40f, 0f, true, 1f, 0.02f)); Assert.Equal(0f, p.Push(40f, 1f, false, 1f, 0.02f));
+        p.Push(40f, 1f, true, 1f, 0.02f); Assert.True(Math.Abs(p.Push(10f, 1f, true, 1f, 0.02f)) < 1f);        // after a knock it starts again from the speed the car has
+    }
+
     [Fact]
     public void AnotherPlayerCanTakeAComputerDriversPlace()
     {

@@ -250,6 +250,26 @@ namespace ARO.NetCore
     }
 
     /// <summary>
+    /// Holds a car with real wheels to what its engine is worth in a race. Wheel slip, heavy rims and which axle is driven take a different share of the power in every model (the first race pictures: 245 hp in
+    /// the front-driven saloon lost to 231 hp), so while the pedal is down a reference speed grows by the race rules, and the car is pushed or held back gently towards it. Off the pedal, on the brake, in the air or
+    /// after a knock there is no reference: the car is then as fast as it really is.
+    /// </summary>
+    public sealed class RacePace
+    {
+        const float Gain = 5f, MostPush = 3.5f, Knock = 1.5f;       // 1/s, m/s2, m/s
+        readonly Racer _r; bool _on;
+        public RacePace(Racer r) { _r = r.Copy(); }
+        /// <summary>Extra acceleration along the road (m/s2) for this step.</summary>
+        public float Push(float speed, float throttle, bool free, float grip, float dt)
+        {
+            if (!free || throttle < 0.05f || speed < -0.5f) { _on = false; return 0f; }
+            if (!_on || Math.Abs(_r.V - speed) > Knock) { _on = true; _r.V = Math.Max(0f, speed); }
+            _r.V = Math.Min(_r.V + RaceSim.Pull(_r, grip) * Mathx.Clamp01(throttle) * dt, Math.Max(_r.V, _r.Tuned.TopSpeedKmh / 3.6f));
+            return Mathx.Clamp((_r.V - speed) * Gain, -MostPush, MostPush);
+        }
+    }
+
+    /// <summary>
     /// Steering that holds a car in a lane: the race's steering help (the player presses the pedal and chooses the lane; the engine decides) and the test driver. Everything is relative to the road:
     /// errors are positive to the right, and so is the answer (-1..1, as in VehicleInputState).
     /// </summary>

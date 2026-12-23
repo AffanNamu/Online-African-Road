@@ -23,7 +23,12 @@ namespace ARO.Game
             if (v.axles != null && v.axles.Length > 1 && v.axles[0].left != null) _wheelbase = Mathf.Max(1.5f, Mathf.Abs(transform.InverseTransformPoint(v.axles[0].left.transform.position).z - transform.InverseTransformPoint(v.axles[v.axles.Length - 1].left.transform.position).z));
         }
 
-        public VehicleInputState Read()
+        /// <summary>What the car was last told.</summary>
+        public float Throttle { get; private set; }
+        public float Brake { get; private set; }
+        public VehicleInputState Read() { var s = Controls(); Throttle = s.Throttle; Brake = s.Handbrake ? 1f : s.Brake; return s; }
+
+        VehicleInputState Controls()
         {
             var s = _base != null ? _base.Read() : new VehicleInputState(); if (_race == null || _race.Sim == null) return s;
             var me = _race.Sim.Player; if (me == null) return s;
