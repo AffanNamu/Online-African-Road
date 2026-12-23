@@ -101,7 +101,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vehicle: [car_sport_01, truck_light_01, truck_medium_01, bus_city_01, van_danfo_01, suv_sahel_01, car_saloon_01, traffic]
+        vehicle: [car_sport_01, truck_light_01, truck_medium_01, bus_city_01, van_danfo_01, suv_sahel_01, car_saloon_01, car_hatch_01, traffic]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

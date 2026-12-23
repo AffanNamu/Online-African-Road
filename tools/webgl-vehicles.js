@@ -4,7 +4,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), prefix = process.argv[3] || 'webgl-veh';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
-const ALL = ['car_sport_01', 'truck_light_01', 'bus_city_01', 'suv_sahel_01', 'van_danfo_01', 'car_saloon_01', 'truck_medium_01'], IDS = process.env.VEH_ONLY ? process.env.VEH_ONLY.split(',').filter(v => v !== 'traffic') : ALL;
+const ALL = ['car_sport_01', 'truck_light_01', 'bus_city_01', 'suv_sahel_01', 'van_danfo_01', 'car_saloon_01', 'car_hatch_01', 'truck_medium_01'], IDS = process.env.VEH_ONLY ? process.env.VEH_ONLY.split(',').filter(v => v !== 'traffic') : ALL;
 const REACH = { truck_light_01: 1.65, truck_medium_01: 2.0, bus_city_01: 2.3, suv_sahel_01: 1.12, van_danfo_01: 1.12 };      // how much further back the outside pictures stand for a long vehicle
 const orbit = id => [[32, 9, 6.2], [148, 11, 6.2], [90, 4, 6.6], [-28, 3, 5.0]].map(([y, h, d]) => `${y}:${h}:${(d * (REACH[id] || 1)).toFixed(1)}`).join(',');
 const STREET = '&route=ng-kano-city&corridor=fi02_street_1&start=400';
@@ -51,7 +51,7 @@ function serve() {
     const p = await open('car_saloon_01', 'traffic', '&hour=16&quality=medium&hold=1&orbit=20:14:11'); await p.waitFor(/\[Review\] shot 0 /, 60); let best = 0;
     for (let i = 0; i < 8; i++) { await p.page.waitForTimeout(9000); await p.shot('traffic-' + i); }
     const lines = p.logs.filter(l => /\[Traffic\]/.test(l)); lines.slice(0, 40).forEach(l => console.log('   ', l.slice(0, 200))); for (const l of lines) { const m = /active=(\d+)/.exec(l); if (m) best = Math.max(best, +m[1]); }
-    check('traffic: its models were read', lines.filter(l => /model \w+: triangles/.test(l)).length === 8 && !p.logs.some(l => /no model file/.test(l)), `${lines.filter(l => /model \w+: triangles/.test(l)).length} of 8`); check('traffic: vehicles are on the road', best >= 5, `at most ${best} at once`);
+    check('traffic: its models were read', lines.filter(l => /model \w+: triangles/.test(l)).length === 9 && !p.logs.some(l => /no model file/.test(l)), `${lines.filter(l => /model \w+: triangles/.test(l)).length} of 9`); check('traffic: vehicles are on the road', best >= 5, `at most ${best} at once`);
     check('traffic: no exception', !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();
   });
   let next = 0; await Promise.all([0].map(async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); console.log(`  (${Math.round((Date.now() - t00) / 1000)} s)`); } catch (e) { check('a scene ended early', false, String(e).slice(0, 300)); } } }));      // one page at a time: a frame of the software renderer takes a second or more, and a second page doubled it
