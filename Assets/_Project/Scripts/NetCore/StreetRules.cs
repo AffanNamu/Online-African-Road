@@ -14,6 +14,8 @@ namespace ARO.NetCore
         /// <summary>Players on one street. One player's browser passes every car on to all the others, so the number is what a phone connection can upload, not what the road can hold.</summary>
         public const int PlayersPerStreet = 8;
         public const int TicksPerSecond = 15;
+        /// <summary>Where the relay stands. There is none in Africa; the sea cables from Lagos land in Europe, so the Netherlands is the near one. Naming it also spares the browser a search it cannot make (it needs UDP).</summary>
+        public const string Region = "europe-west4";
 
         /// <summary>The name players with the same route look for. `room` separates test pages from each other and from real players.</summary>
         public static string Key(string routeId, string room = null)

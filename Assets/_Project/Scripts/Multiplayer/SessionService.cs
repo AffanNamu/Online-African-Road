@@ -47,7 +47,7 @@ namespace ARO.Multiplayer
 
         /// <summary>Create a Relay-backed session as host. Returns the join code (null on failure; see Message).</summary>
         public async Task<string> CreateAsync(string name) =>
-            await Open(false, ConnectTimeoutSeconds, "create", async () => await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { MaxPlayers = MaxPlayers, Name = name, IsPrivate = true }.WithRelayNetwork())) ? _session.Code : null;
+            await Open(false, ConnectTimeoutSeconds, "create", async () => await MultiplayerService.Instance.CreateSessionAsync(new SessionOptions { MaxPlayers = MaxPlayers, Name = name, IsPrivate = true }.WithRelayNetwork(StreetRules.Region))) ? _session.Code : null;
 
         public Task<bool> JoinByCodeAsync(string code) => Open(false, ConnectTimeoutSeconds, "join", () => MultiplayerService.Instance.JoinSessionByCodeAsync(code));
 
@@ -65,7 +65,7 @@ namespace ARO.Multiplayer
             {
                 MaxPlayers = StreetRules.PlayersPerStreet, Name = street, IsPrivate = false,
                 SessionProperties = new Dictionary<string, SessionProperty> { ["street"] = new SessionProperty(street, VisibilityPropertyOptions.Public, PropertyIndex.String1) }
-            }.WithRelayNetwork();
+            }.WithRelayNetwork(StreetRules.Region);
             return MultiplayerService.Instance.MatchmakeSessionAsync(find, make);
         });
 
