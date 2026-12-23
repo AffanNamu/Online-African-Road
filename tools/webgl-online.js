@@ -31,14 +31,14 @@ if (process.argv.includes('--selftest')) {
   const say = l => all.push(`${((Date.now() - t0) / 1000).toFixed(0)}s ${l}`);
   async function player(name, room, query) {      // a browser of its own for each player: a tab behind another one is put to sleep
     const cfg = PLAYERS[name]; const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] }); open.push(browser);
-    const page = await browser.newPage({ viewport: { width: 1024, height: 576 } }); page.setDefaultTimeout(240000); page.setDefaultNavigationTimeout(240000); const logs = [], errors = [];
+    const page = await browser.newPage({ viewport: { width: 1024, height: 576 } }); page.setDefaultTimeout(240000); page.setDefaultNavigationTimeout(240000); const logs = [], errors = [], net = { on: false, up: 0, down: 0 };
     page.on('console', m => { logs.push(m.text()); say(`${name} ${m.text()}`); }); page.on('pageerror', e => { errors.push(String(e)); say(`${name} PAGEERROR ${e}`); });
     page.on('requestfailed', q => { if (!q.url().includes('127.0.0.1')) say(`${name} REQUESTFAILED ${q.method()} ${q.url().split('?')[0]} ${q.failure() && q.failure().errorText}`); });
     page.on('response', async r => { if (r.url().includes('127.0.0.1')) return; let b = ''; if (r.status() >= 400) try { b = (await r.text()).slice(0, 300); } catch (e) { } say(`${name} HTTP ${r.status()} ${r.request().method()} ${r.url().split('?')[0]} ${b}`); });
-    page.on('websocket', w => { say(`${name} WEBSOCKET ${w.url().split('?')[0]}`); w.on('close', () => say(`${name} WEBSOCKET closed ${w.url().split('?')[0]}`)); w.on('socketerror', e => say(`${name} WEBSOCKET error ${e}`)); });
+    page.on('websocket', w => { say(`${name} WEBSOCKET ${w.url().split('?')[0]}`); w.on('close', () => say(`${name} WEBSOCKET closed ${w.url().split('?')[0]}`)); w.on('framesent', f => { if (net.on) net.up += Buffer.byteLength(f.payload); }); w.on('framereceived', f => { if (net.on) net.down += Buffer.byteLength(f.payload); }); w.on('socketerror', e => say(`${name} WEBSOCKET error ${e}`)); });
     const waitFor = async (re, secs, from = 0) => { for (let i = 0; i < secs * 4; i++) { const l = logs.slice(from).find(x => re.test(x)); if (l) return l; await page.waitForTimeout(250); } return null; };
     await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&net=${room}&name=${name}&vehicle=${cfg.vehicle}&route=ng-kano-city&corridor=fi02_street_1&start=${cfg.start}${cfg.extra}&hour=11${query}`);
-    const p = { name, page, browser, logs, errors, waitFor, shot: n => page.screenshot({ path: `${prefix}-${n}.png` }) }; p.up = await waitFor(/\[Drive\] ground ready/, 240); return p;
+    const p = { name, page, net, browser, logs, errors, waitFor, shot: n => page.screenshot({ path: `${prefix}-${n}.png` }) }; p.up = await waitFor(/\[Drive\] ground ready/, 240); return p;
   }
   const other = n => n === 'Musa' ? 'Ada' : 'Musa', word = () => Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, 'x');
   async function meet(label, query) {
@@ -54,7 +54,7 @@ if (process.argv.includes('--selftest')) {
     if (m.ok) {
       const { a, b } = m; for (const p of [a, b]) { const l = p.logs.find(x => x.includes(`[Online] ${other(p.name)} is here`)); check(`${p.name} sees a driver in ${other(p.name)}'s car`, l && /at the wheel/.test(l), l); }
       await b.page.waitForTimeout(4000); await a.shot('1-musa-sees-ada'); await b.shot('2-ada-sees-musa');
-      await a.page.mouse.click(512, 250); const before = track(b, SEES, x => +x[1]).pop(); await a.page.keyboard.down('w'); for (let i = 0; i < 4; i++) { await b.page.waitForTimeout(3000); await b.shot('3-musa-drives-past-' + i); } await a.page.keyboard.up('w'); await a.page.waitForTimeout(6000);
+      await a.page.mouse.click(512, 250); const before = track(b, SEES, x => +x[1]).pop(); await a.page.keyboard.down('w'); const n0 = Date.now(); for (const p of [a, b]) p.net.on = true; for (let i = 0; i < 4; i++) { await b.page.waitForTimeout(3000); await b.shot('3-musa-drives-past-' + i); } for (const p of [a, b]) p.net.on = false; const secs = (Date.now() - n0) / 1000; console.log(`  traffic with one car moving: ${[a, b].map(p => `${p.name} up ${(p.net.up / secs).toFixed(0)} B/s, down ${(p.net.down / secs).toFixed(0)} B/s`).join('; ')}`); await a.page.keyboard.up('w'); await a.page.waitForTimeout(6000);
       const self = track(a, SELF, x => ({ t: +x[1], x: +x[2], y: +x[3], z: +x[4], kmh: +x[5] })), seen = track(b, SEES, x => ({ t: +x[1], x: +x[4], y: +x[5], z: +x[6], kmh: +x[7] })).filter(s => s.t >= before);
       const went = Math.hypot(self[self.length - 1].x - self[0].x, self[self.length - 1].z - self[0].z), top = Math.max(...self.map(s => s.kmh)), d = apart(self, seen); let best = 0; for (let lag = 0; lag <= 4000; lag += 100) if (mid(apart(self, seen, lag)) < mid(apart(self, seen, best))) best = lag;
       check('Musa drove', went > 15, `${went.toFixed(0)} m, top ${top.toFixed(0)} km/h`); check('Ada saw the car where Musa was', d.length > 3 && mid(apart(self, seen, best)) < 4 && best < 3500, `${d.length} moments, ${mid(d).toFixed(1)} m apart at the same instant, ${mid(apart(self, seen, best)).toFixed(1)} m allowing for a delay of ${best} ms`);
