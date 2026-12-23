@@ -110,7 +110,7 @@ namespace ARO.Editor
 
             var nmGo = new GameObject("NetworkManager");
             var nm = nmGo.AddComponent<NetworkManager>(); var utp = nmGo.AddComponent<UnityTransport>();
-            nm.NetworkConfig = new NetworkConfig { NetworkTransport = utp, PlayerPrefab = prefab, EnableSceneManagement = false, ConnectionApproval = false, TickRate = ARO.NetCore.StreetRules.TicksPerSecond };
+            nm.NetworkConfig = new NetworkConfig { NetworkTransport = utp, PlayerPrefab = prefab, EnableSceneManagement = false, ConnectionApproval = false, TickRate = ARO.NetCore.StreetRules.TicksPerSecond, ClientConnectionBufferTimeout = 30 };      // a slow phone needs more than the usual ten seconds to shake hands
             nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(list);
         }
 

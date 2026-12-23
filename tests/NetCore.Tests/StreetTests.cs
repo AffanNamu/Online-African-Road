@@ -29,6 +29,12 @@ public class StreetTests
         for (int i = 0; i < 20; i++) r.Failed(1000); Assert.True(r.Due(1120)); r.Joined(); Assert.True(r.Due(0)); r.Ended(50); Assert.False(r.Due(51)); Assert.True(r.Due(52));
     }
 
+    [Fact] public void A_new_line_gets_time_and_a_silent_one_does_not()
+    {
+        var l = new StreetLine(); Assert.False(l.Dead(false, 10)); Assert.False(l.Dead(false, 39)); Assert.True(l.Dead(false, 41));
+        l.Reset(); Assert.False(l.Dead(false, 100)); Assert.False(l.Dead(true, 120)); Assert.False(l.Dead(false, 121)); Assert.False(l.Dead(false, 128)); Assert.True(l.Dead(false, 130)); Assert.False(l.Dead(true, 131));
+    }
+
     [Fact] public void Remote_wheels_roll_as_far_as_the_car_moved()
     {
         var w = new RemoteWheels(); w.Step((float)System.Math.PI * 0.35f, 0.35f, 0f, 30f, 0.02f); Assert.Equal(180f, w.RollDeg, 2);

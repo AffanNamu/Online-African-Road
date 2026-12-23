@@ -11,6 +11,7 @@ concurrency: { group: online-play, cancel-in-progress: true }
 
 jobs:
   turn:
+    if: ${{ !contains(github.event.head_commit.message, '[test-build:') }}      # "[test-build:<run id>]": only the browser test changed, so it runs on the build that run already made
     name: Wait until nobody else needs the Unity licence
     # A run that joins the queue of the unity-license group cancels the one already waiting there. So this waits outside the queue until nobody waits in it (one build may be running: this one is next).
     runs-on: ubuntu-latest
@@ -19,15 +20,17 @@ jobs:
     steps:
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          for i in $(seq 1 340); do
+          for i in $(seq 1 420); do
             busy=""
             for s in in_progress queued pending waiting; do
               for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=$s&per_page=50" --jq ".workflow_runs[]|select(.id != $GITHUB_RUN_ID)|.id"); do
-                busy="$busy $(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=60" --jq '.jobs[]|select(.status != "completed" and .status != "in_progress")|select(.name|test("Unity|WebGL build|import";"i"))|select(.name|test("boots in a browser")|not)|"\(.run_id):\(.name)"')"
+                jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=60")
+                busy="$busy $(echo "$jobs" | jq -r '.jobs[]|select(.status != "completed" and .status != "in_progress")|select(.name|test("Unity|WebGL build|import";"i"))|select(.name|test("boots in a browser|Wait until")|not)|"\(.run_id):\(.name)"')"
+                [ "$id" -lt "$GITHUB_RUN_ID" ] && busy="$busy $(echo "$jobs" | jq -r '.jobs[]|select(.status == "in_progress" and (.name|test("Wait until nobody")))|"\(.run_id):\(.name)"')"
               done
             done
             if [ -z "$(echo $busy)" ]; then echo "the licence is free"; exit 0; fi
-            [ $((i % 5)) -eq 1 ] && echo "waiting for: $busy"; sleep 60
+            [ $((i % 5)) -eq 1 ] && echo "waiting for: $busy"; sleep 45
           done
           echo "::error::the licence was never free"; exit 1
 
@@ -118,13 +121,17 @@ jobs:
   meet:
     name: Two players meet on one road
     needs: build
+    if: ${{ always() && !cancelled() && (needs.build.result == 'success' || contains(github.event.head_commit.message, '[test-build:')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    permissions: { contents: write }      # only to publish the pictures and the log to the ci-online branch
+    permissions: { contents: write, actions: read }      # write only to publish the pictures and the log to the ci-online branch
     steps:
       - uses: actions/checkout@v4
+      - id: from
+        env: { MSG: '${{ github.event.head_commit.message }}' }
+        run: echo "run=$(printf '%s' "$MSG" | grep -oE '\[test-build:[0-9]+\]' | grep -oE '[0-9]+' | head -1)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
-        with: { name: webgl-build, path: Builds/WebGL }
+        with: { name: webgl-build, path: Builds/WebGL, run-id: "${{ steps.from.outputs.run || github.run_id }}", github-token: "${{ github.token }}" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |

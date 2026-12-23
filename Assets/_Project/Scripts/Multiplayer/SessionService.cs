@@ -138,6 +138,15 @@ namespace ARO.Multiplayer
         /// <summary>The live connection itself, whatever the session record says: a host whose browser closed leaves the record behind for a while.</summary>
         public bool NetworkAlive { get { var nm = NetworkManager.Singleton; return nm != null && nm.IsListening && (nm.IsServer || nm.IsConnectedClient); } }
 
+        bool _traced;
+        /// <summary>Test pages: the network's own words about the connection, so a failed meeting can be explained from the log.</summary>
+        public void Trace()
+        {
+            var nm = NetworkManager.Singleton; if (_traced || nm == null) return; _traced = true; nm.LogLevel = LogLevel.Developer;
+            nm.OnConnectionEvent += (m, e) => Debug.Log($"[Online] connection event {e.EventType} client {e.ClientId}"); nm.OnTransportFailure += () => Debug.Log("[Online] transport failure");
+            nm.OnClientStopped += host => Debug.Log($"[Online] connection stopped, reason: {(string.IsNullOrEmpty(nm.DisconnectReason) ? "none given" : nm.DisconnectReason)}");
+        }
+
         async void HandleLoss(DisconnectReason reason)
         {
             if (_intentionalLeave || _life.State != NetState.InSession) return;

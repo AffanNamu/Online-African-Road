@@ -16,7 +16,7 @@ namespace ARO.Game
         public static bool SwitchedOn = true;
         static StreetOnline _it;
 
-        GameServices _svc; DrivingSession _drive; readonly StreetRetry _retry = new StreetRetry(); bool _busy, _stay, _loopback; float _deadSince = -1f, _nextLog;
+        GameServices _svc; DrivingSession _drive; readonly StreetRetry _retry = new StreetRetry(); readonly StreetLine _line = new StreetLine(); bool _busy, _stay, _loopback; float _nextLog;
 
         public void Init(GameServices svc, DrivingSession drive) { _it = this; _svc = svc; _drive = drive; _loopback = BackendOverride.PageIsLoopback(Application.absoluteURL);      // the browser tests of the rest of the game must not turn up on a real player's street
             if (SmokeMode.NetCam) gameObject.AddComponent<OnlineReviewCam>(); }
@@ -53,7 +53,7 @@ namespace ARO.Game
             if (s.State == SessionState.InSession && s.IsStreet)
             {
                 if (!wanted) { Leave(); return; }
-                if (s.NetworkAlive) _deadSince = -1f; else if (_deadSince < 0f) _deadSince = Time.unscaledTime; else if (Time.unscaledTime - _deadSince > 6f) { Debug.Log("[Online] this street has ended: looking for another"); _retry.Ended(now); Leave(); }
+                if (_line.Dead(s.NetworkAlive, now)) { Debug.Log("[Online] this street has ended: looking for another"); _retry.Ended(now); Leave(); }
                 return;
             }
             if (wanted && (s.State == SessionState.Offline || s.State == SessionState.Failed) && _retry.Due(now)) Join(now);
@@ -62,19 +62,19 @@ namespace ARO.Game
         async void Join(double now)
         {
             string key = _drive.Route != null ? StreetRules.Key(_drive.Route.routeId, SmokeMode.NetRoom) : null; if (key == null) { _retry.Failed(now); return; }
-            _busy = true;
+            _busy = true; if (SmokeMode.NetRoom != null) _svc.Session.Trace();
             try { if (await _svc.Session.JoinStreetAsync(key)) { _retry.Joined(); Debug.Log($"[Online] on street {key} as {(_svc.Session.IsHost ? "host" : "guest")}"); } else { _retry.Failed(Time.unscaledTimeAsDouble); Debug.Log($"[Online] no street {key}: {_svc.Session.Message}"); } }
-            finally { _busy = false; _deadSince = -1f; }
+            finally { _busy = false; _line.Reset(); }
         }
 
-        async void Leave() { _busy = true; try { await _svc.Session.LeaveAsync(); } finally { _busy = false; _deadSince = -1f; } }
+        async void Leave() { _busy = true; try { await _svc.Session.LeaveAsync(); } finally { _busy = false; _line.Reset(); } }
 
         /// <summary>Test pages: what this player sees of the others, once a second, for the browser test to compare with what the others say of themselves.</summary>
         void TestLog()
         {
             if (Time.unscaledTime < _nextLog) return; _nextLog = Time.unscaledTime + 1f; var ci = System.Globalization.CultureInfo.InvariantCulture;
             string P(Vector3 p) => $"({p.x.ToString("F1", ci)},{p.y.ToString("F1", ci)},{p.z.ToString("F1", ci)})"; long ms = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            if (_drive.Vehicle != null) Debug.Log($"[Online] at={ms} self {SmokeMode.NetName} pos={P(_drive.Vehicle.transform.position)} kmh={_drive.Vehicle.SpeedKmh.ToString("F1", ci)} session={_svc.Session.State}");
+            if (_drive.Vehicle != null) Debug.Log($"[Online] at={ms} self {SmokeMode.NetName} pos={P(_drive.Vehicle.transform.position)} kmh={_drive.Vehicle.SpeedKmh.ToString("F1", ci)} session={_svc.Session.State} line={_svc.Session.NetworkAlive}");
             foreach (var a in NetworkVehicle.Active) if (!a.IsMine) Debug.Log($"[Online] at={ms} sees {a.PlayerNameText} in {a.DefinitionText} pos={P(a.transform.position)} kmh={a.SpeedKmh.ToString("F1", ci)} drawn={a.Shown != null}");
         }
     }

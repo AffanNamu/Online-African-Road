@@ -38,6 +38,24 @@ namespace ARO.NetCore
         }
     }
 
+    /// <summary>
+    /// Is the line to the street dead? The session record says "joined" before the line itself is up, and shaking hands takes a slow device many frames, so a new line gets half a minute; one that worked and
+    /// went silent gets eight seconds.
+    /// </summary>
+    public sealed class StreetLine
+    {
+        public const double Opening = 30.0, Silent = 8.0;
+        double _since = -1; bool _worked;
+        public void Reset() { _since = -1; _worked = false; }
+        /// <summary>True when it is time to give this street up.</summary>
+        public bool Dead(bool alive, double now)
+        {
+            if (alive) { _worked = true; _since = -1; return false; }
+            if (_since < 0) { _since = now; return false; }
+            return now - _since > (_worked ? Silent : Opening);
+        }
+    }
+
     /// <summary>When to look for a street again after a failure: 5, 10, 20 ... at most 120 seconds, and at once after a street that worked has ended.</summary>
     public sealed class StreetRetry
     {
