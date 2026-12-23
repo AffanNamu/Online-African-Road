@@ -76,9 +76,21 @@ def build(spec):
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if not outward(f)], context="FACES"); bm.to_mesh(g.data); bm.free(); bpy.data.objects.remove(up_copy, do_unlink=True); K.shade(g, 70); glass.append(g)
     arches = [cyl((sg * (W - 0.36), y, R + 0.01), (sg * (W + 0.3), y, R + 0.01), R + c.get("arch", 0.055), "seal", 44) for sg in (1, -1) for y in (axf, axr)]
     def gap(P, side, sg=1, w=0.006): return skin.lay(ring(dense(round_poly(oy(P), 0.05, 4)), w, "y" if side in ("front", "back") else "x" if side == "side" else "z", -0.013, 0.05, "seal"), side, 0, sg)
-    gaps = [gap(d, "side", sg) for d in c["doors"] for sg in (1, -1)] + [gap(c["bonnet_line"], "top"), gap(c["boot_line"], "back")]
+    gaps = [lambda w, d=d, sg=sg: gap(d, "side", sg, w) for d in c["doors"] for sg in (1, -1)] + [lambda w: gap(c["bonnet_line"], "top", 1, w), lambda w: gap(c["boot_line"], "back", 1, w)]
     cut(o, [low, hi]); cut(o, wins); cut(o, arches)
-    for x in gaps: cut(o, x)
+    def proud():                                                                                       # a joint that was not cut but added stands out of the skin
+        out = 0
+        for v in o.data.vertices:
+            q, n, _, _ = skin.t.find_nearest(v.co)
+            if q is not None and (v.co - q).dot(n) > 0.006: out += 1
+        return out
+    for i, make in enumerate(gaps):
+        before, was = o.data.copy(), proud()
+        for t in range(5):
+            cut(o, make(0.006 + 0.0004 * t))
+            if proud() <= was: break
+            bad = o.data; o.data = before.copy(); bpy.data.meshes.remove(bad)
+        else: print("[car] joint", i, "left out: it could not be cut")
     if c.get("bed"):
         by0, by1, bz = c["bed"]; bw = W - 0.075; cut(o, box((-bw, by0, bz), (bw, by1, 3), "black", 0.02)); b.append(box((-bw + 0.002, by0, bz - 0.01), (bw - 0.002, by1, bz + 0.012), "black", 0.004)); b += [box((x - 0.022, by0 + 0.02, bz + 0.010), (x + 0.022, by1 - 0.02, bz + 0.024), "plastic", 0.005) for x in np.linspace(-bw + 0.10, bw - 0.10, 9)]
         for y in (axr,): b += [soft((sg * bw - (0.22 if sg > 0 else 0), y - R - 0.05, bz), (sg * bw + (0 if sg > 0 else 0.22), y + R + 0.05, bz + 0.20), "black", 0.04) for sg in (1, -1)]
