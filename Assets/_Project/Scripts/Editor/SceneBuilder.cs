@@ -156,7 +156,7 @@ namespace ARO.Editor
         static void EnsureLightingMaterials()
         {
             Directory.CreateDirectory($"{Root}/Resources/Lighting");
-            foreach (var name in new[] { "LampEmit", "LampGlow", "Puddle" })
+            foreach (var name in new[] { "LampEmit", "LampGlow", "Puddle", "Water" })
             {
                 var shader = Shader.Find("ARO/" + name);
                 if (shader == null) { Debug.LogWarning($"[Lamp] shader ARO/{name} not found; that night-lighting layer will be unavailable"); continue; }

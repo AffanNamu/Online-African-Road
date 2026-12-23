@@ -368,6 +368,8 @@ namespace ARO.NetCore
         /// lie over each other; this form returns the LOWEST surface (what the kill floor and the lamp pools need: a vehicle on a deck is never below the floor). Routes without decks: the first corridor that
         /// contains the point, exactly as before E5.
         /// </summary>
+        /// <summary>The route's open water, or null (Water.cs).</summary>
+        public WaterModel Water => Terrain.Water;
         public float GroundHeight(float x, float z) => HasLevels ? GroundHeight(x, z, float.NaN) : LegacyGroundHeight(x, z);
 
         /// <summary>E5: the surface closest to `nearY` (the height of whatever asks: a vehicle on the upper deck gets the deck, one on the road below gets that road). nearY = NaN: the lowest surface.</summary>
@@ -458,12 +460,17 @@ namespace ARO.NetCore
             return h;
         }
 
+        WaterModel _water; bool _waterLooked;
+        /// <summary>The route's open water, or null.</summary>
+        public WaterModel Water { get { if (!_waterLooked) { var w = _route.Spec.water; _water = w != null && w.Exists ? new WaterModel(w) : null; _waterLooked = true; } return _water; } }
+
         /// <summary>Hills minus any bridge valley.</summary>
         int _valleys;       // 0 = not looked at yet, 1 = a bridge of the main road digs a valley, 2 = none does (only flyover decks over roads, valleyDepth 0)
 
         public float NaturalAt(float x, float z)
         {
             float h = HillsAt(x, z);
+            if (Water != null) h = _water.Ground(h, x, z);          // the shore and the bed of the lagoon
             var bridges = _route.Main.Bridges;
             if (bridges != null && bridges.Length > 0 && _valleys == 0) _valleys = bridges.Any(b => b.valleyDepth != 0f) ? 1 : 2;
             // the 140 m search for the valley under a bridge is skipped when no bridge digs one: it would subtract exactly 0 (the Kano city's flyover asked it for every height in the city)

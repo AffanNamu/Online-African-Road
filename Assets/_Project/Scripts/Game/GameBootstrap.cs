@@ -71,6 +71,14 @@ namespace ARO.Game
             var pump = new GameObject("PumpStop").AddComponent<PumpStop>(); pump.Init(drive, svc, truckWheel); hud.Pump = pump;     // P1: refuel at a pump (the hose takes the tyre rubber's material)
             new GameObject("GameFlow").AddComponent<GameFlow>().Init(svc, drive, hud, bus);
 
+            if (haveModel)
+            {   // open water and the far skyline (a route that has them), and the loading map between the areas of a city. On a test page the loading map is on for Lagos, or with ?area=1.
+                AreaLoader loader = null; WaterSheet.Create(route, worldMats); if (PropInstancer.Enabled) streamer.instancer.SetSkyline(route.Model.Spec.skyline, streamer.chunkSize);
+                bool test = SmokeMode.Drive && route.Model.Water == null && !Application.absoluteURL.Contains("area=1");
+                if (!test && !(SmokeMode.Drive && Application.absoluteURL.Contains("area=0"))) loader = AreaLoader.Create(drive, streamer, route, () => svc.Session.State == ARO.NetCore.SessionState.InSession, ARO.NetCore.DriveRegions.Get(route.Model.Spec.routeId).Name);
+                if (CityCam.TryParse(SmokeMode.Cams, out var camAt, out var camLook)) { var cc = new GameObject("CityCam").AddComponent<CityCam>(); cc.Drive = drive; cc.Loader = loader; cc.At = camAt; cc.Look = camLook; }
+            }
+
             // Ambient traffic (pooled, quality-scaled); follows the player's vehicle once spawned.
             var traffic = new GameObject("Traffic").AddComponent<TrafficManager>();
             traffic.route = route; traffic.bodyTemplate = truckBody; traffic.tier = tier;

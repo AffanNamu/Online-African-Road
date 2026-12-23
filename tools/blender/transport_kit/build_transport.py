@@ -49,7 +49,7 @@ def next_version(root: Path, sp: dict) -> int:
 def produce(root: Path, sp: dict, do_export: bool = True) -> dict:
     nv = next_version(root, sp); a = build_scene(sp, nv)
     bad = {o.name: [round(v, 3) for v in geo.shell_volumes(o) if v <= 0] for o in a.lods.values()}; bad = {k: v for k, v in bad.items() if v}
-    res = validate.run(bpy, mathutils, sp["kind"], True, None, sp["id"])
+    res = validate.run(bpy, mathutils, sp["kind"], True, None, sp["id"], tall=bool(sp.get("tall")))
     cap = [] if len(res["stats"].get("materials", [])) <= 4 else [{"severity": "error", "rule": "materials", "message": f"{len(res['stats']['materials'])} materials; the approved breakdown allows at most 4 per asset"}]
     out = {"id": sp["id"], "kind": sp["kind"], "passed": res["passed"] and not bad and not cap, "inside_out_shells": bad, "stats": res["stats"], "target": sp["target"],
            "errors": [f for f in res["findings"] if f["severity"] == "error"] + cap, "warnings": [f for f in res["findings"] if f["severity"] == "warning"], "catalog_entry": catalog_entry(sp, res),

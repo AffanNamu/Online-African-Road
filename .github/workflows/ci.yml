@@ -1,6 +1,8 @@
 name: CI
 on:
   workflow_dispatch:
+    inputs:
+      city_pictures: { description: 'Only the build and the city pictures (a quick look while a city is being built; the full run is still needed before merging)', type: boolean, default: false }
   push:
     branches: ['**']
     paths-ignore: ['docs/**', '**/*.md']   # docs-only commits should not spend ~15 min of Unity CI
@@ -10,6 +12,7 @@ on:
 jobs:
   sql:
     name: Database migrations + rule tests
+    if: ${{ !inputs.city_pictures }}
     runs-on: ubuntu-latest
     env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: postgres }
     steps:
@@ -32,6 +35,7 @@ jobs:
 
   api-e2e:
     name: Backend over HTTP (PostgREST + auth + security tests)
+    if: ${{ !inputs.city_pictures }}
     runs-on: ubuntu-latest
     env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: postgres }
     steps:
@@ -192,12 +196,53 @@ jobs:
         if: ${{ vars.ASSETS_REPO == '' }}
         with: { name: webgl-build, path: Builds/WebGL, if-no-files-found: error }   # BuildScript writes Builds/WebGL (run 29: the old path build/WebGL was empty)
 
+  city-pictures:
+    name: Lagos in the real game (pictures and the loading map)
+    needs: unity
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
+    permissions: { contents: write }   # only to publish the pictures to the ci-cities branch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: webgl-build, path: Builds/WebGL }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install Playwright + Chromium
+        run: |
+          npm install --no-save playwright@1.49.1 pngjs@7.0.0
+          npx playwright install --with-deps chromium
+      - name: Lagos from the bridge, the Ring Road, the Marina and the old town, by day and night, and the loading map (docs/LAGOS_CITY.md)
+        run: node tools/webgl-city.js Builds/WebGL webgl-city medium
+      - name: "Drive through an area change on the Marina (the loading map must come up, the drive must go on; informational until two runs agree)"
+        if: always()
+        continue-on-error: true
+        env: { DRIVE_QUERY: "&route=ng-lagos-island&start=6200&quality=low&hour=11&areametres=260" }
+        run: node tools/webgl-drive.js Builds/WebGL webgl-city-ride
+      - name: "Freezes while driving Kano, with and without the loading map (informational: the slow stage and [Area] lines of the two logs)"
+        if: always()
+        continue-on-error: true
+        run: |
+          DRIVE_QUERY="&route=ng-kano-city&start=2200&hour=11&area=1" node tools/webgl-drive.js Builds/WebGL webgl-city-kano-area || true
+          DRIVE_QUERY="&route=ng-kano-city&start=2200&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-kano-plain || true
+      - name: Publish the pictures to the ci-cities branch (reviewable without downloading artifacts)
+        if: always() && vars.ASSETS_REPO == ''
+        run: |
+          mkdir -p /tmp/shots && cp webgl-city*.png webgl-city*.json /tmp/shots/ 2>/dev/null || true
+          cd /tmp/shots
+          echo "run ${{ github.run_id }} commit ${{ github.sha }}" > README.txt
+          git init -q && git checkout -q -b ci-cities
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -qm "city pictures for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-cities
+
   webgl-smoke:
     name: WebGL build boots in a browser
     needs: unity
     runs-on: ubuntu-latest
     timeout-minutes: 120      # the browser suite takes about 40 minutes; a hang (run 39191975590 sat in one step for 6 hours until GitHub's limit) now fails in two hours
-    if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
+    if: ${{ vars.UNITY_CI_ENABLED == 'true' && !inputs.city_pictures }}
     permissions: { contents: write }   # only to publish screenshots to the ci-screenshots branch
     env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: postgres }
     steps:
@@ -292,7 +337,7 @@ jobs:
     name: Lighting at four hours (screenshots + measured brightness)
     needs: unity
     runs-on: ubuntu-latest
-    if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
+    if: ${{ vars.UNITY_CI_ENABLED == 'true' && !inputs.city_pictures }}
     permissions: { contents: write }   # only to publish the screenshots to the ci-lighting branch
     steps:
       - uses: actions/checkout@v4

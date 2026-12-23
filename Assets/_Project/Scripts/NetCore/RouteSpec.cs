@@ -236,6 +236,10 @@ namespace ARO.NetCore
         public FrontageRule[] frontage;         // optional (schemaVersion 3): blocks and lots of buildings along a road (Frontage.cs); null = none
         public FrontageMixSpec[] mixes;         // optional: lot lists that frontage rules share by id (FrontageRule.mixId, anchorsId) instead of each repeating its own (FrontageShared); null = none
 
+        public float areaMetres;                // optional: how far from the middle of a loaded area the next loading map comes up (AreaPlan); 0 = the default for a city network, none for a road
+        public WaterSpec water;                 // optional: open water round the route's land (Water.cs); no land outlines = none
+        public SkylineSet[] skyline;            // optional: the tall buildings that are seen from far beyond the loaded chunks (Water.cs); null = none
+
         [NonSerialized] internal bool SharedResolved;   // FrontageShared.Resolve has run on this spec (not route data: neither serializer writes or reads it)
     }
 

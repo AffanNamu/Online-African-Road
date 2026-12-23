@@ -152,13 +152,17 @@ namespace ARO.Game
             if (Phase == JobPhase.ToDestination && !_sampling && Time.time >= _nextSample) _ = SendSample();
         }
 
+        /// <summary>Set by the loading map: while it is true the spawned vehicle stays held (its area is still being made ready).</summary>
+        public System.Func<bool> HoldFor;
+
         void TryRelease()
         {
+            if (HoldFor != null && HoldFor()) { _holdSince = Time.unscaledTime; return; }
             var pos = Vehicle.transform.position;
             bool found = Streamer.GroundBelow(pos, Vehicle.transform, out float gy, _route != null && _route.Model != null && _route.Model.HasLevels ? pos.y : float.MaxValue);
             // Smoke pages on a two-level route (a flyover deck): when the chunk's deck is not built yet only the ground under it exists, 10 m or more below the spawn point, and releasing there would drop the truck under the deck.
-            // Keep holding until the deck's collider is there (or the hold times out). Never applies to a live game: smoke pages and routes with levels only.
-            bool belowTheIntendedLevel = found && SmokeMode.Drive && _route != null && _route.Model != null && _route.Model.HasLevels && (gy < pos.y - 4f || !LevelUnderWholeLength(pos));
+            // Keep holding until the deck's collider is there (or the hold times out). In the live game it applies to a city driven in areas (2026-12-23: the Lagos drive starts on a bridge deck); elsewhere to smoke pages only.
+            bool belowTheIntendedLevel = found && (SmokeMode.Drive || HoldFor != null) && _route != null && _route.Model != null && _route.Model.HasLevels && (gy < pos.y - 4f || !LevelUnderWholeLength(pos));
             if (found && !belowTheIntendedLevel)
             {
                 Vehicle.transform.position = new Vector3(pos.x, gy + 1.4f, pos.z);

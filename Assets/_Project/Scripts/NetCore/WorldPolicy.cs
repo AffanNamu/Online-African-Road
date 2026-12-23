@@ -233,6 +233,9 @@ namespace ARO.NetCore
         static readonly Regex IdRx = new Regex(@"^[a-z0-9]+(_[a-z0-9]+)*$", RegexOptions.Compiled);
 
         /// <summary>Per-category LOD0 triangle ceilings (a single prop must stay cheap enough to appear hundreds of times).</summary>
+        /// <summary>A building tagged "tower" may be higher than the ordinary 80 m (the real Marina towers of Lagos reach 160 m with their aerials). Its footprint keeps the ordinary limit, so a model in the wrong unit is still caught.</summary>
+        public const float MaxSize = 80f, MaxTowerHeight = 200f;
+        public static float MaxHeight(PropDef p) => p.category == "buildings" && p.tags != null && p.tags.Contains("tower") ? MaxTowerHeight : MaxSize;
         public static int Lod0Budget(string category) => category == "vegetation" ? 3000 : category == "buildings" ? 6000 : category == "signs" ? 800 : category == "lights" ? 1200 : 2500;
 
         public static List<string> Validate(PropCatalogSpec c)
@@ -250,7 +253,7 @@ namespace ARO.NetCore
                 if (!Categories.Contains(p.category)) e.Add(tag + ": category must be one of " + string.Join(", ", Categories));
                 if (p.status != "dev" && p.status != "production") e.Add(tag + ": status must be dev or production");
                 if (!Colliders.Contains(p.collider)) e.Add(tag + ": collider must be none, box or mesh");
-                if (p.heightM <= 0f || p.heightM > 80f || p.widthM <= 0f || p.widthM > 80f || p.depthM <= 0f || p.depthM > 80f) e.Add(tag + ": dimensions must be 0..80 m (real-world metres)");
+                if (p.heightM <= 0f || p.heightM > MaxHeight(p) || p.widthM <= 0f || p.widthM > MaxSize || p.depthM <= 0f || p.depthM > MaxSize) e.Add(tag + ": dimensions must be 0..80 m (real-world metres; a building tagged tower may be up to 200 m high)");
                 if (p.cullDistance < 20f || p.cullDistance > 2000f) e.Add(tag + ": cullDistance must be 20..2000 m");
                 if (p.lodTriangles == null || p.lodTriangles.Length == 0 || p.lodTriangles.Length > 4) e.Add(tag + ": 1 to 4 LOD levels are required");
                 else
