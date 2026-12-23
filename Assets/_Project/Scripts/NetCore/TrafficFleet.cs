@@ -19,6 +19,17 @@ namespace ARO.NetCore
 
         static readonly (int upTo, string model)[] Cars = { (36, "car_saloon_01"), (56, "car_hatch_01"), (69, "van_family_01"), (81, "suv_family_01"), (90, "pickup_01"), (95, "suv_sahel_01"), (100, "car_lux_01") };
 
+        /// <summary>Length and body width (without the mirrors) of a model, metres: what the traffic keeps its distance by. A test holds them against the vehicle files.</summary>
+        public static (float length, float width) Size(string model)
+        {
+            switch (model)
+            {
+                case "okada_01": return (1.9f, 0.75f); case "keke_01": return (2.95f, 1.35f); case "car_hatch_01": return (4.05f, 1.75f); case "car_lux_01": return (5.2f, 1.9f); case "van_danfo_01": return (4.8f, 1.8f);
+                case "van_family_01": return (5.05f, 1.9f); case "suv_family_01": return (4.8f, 1.85f); case "suv_sahel_01": return (5.2f, 1.95f); case "pickup_01": return (5.4f, 1.9f);
+                case "truck_light_01": return (6.9f, 2.3f); case "truck_medium_01": return (8.3f, 2.5f); case "bus_city_01": return (12f, 2.55f); default: return (4.85f, 1.8f);
+            }
+        }
+
         static int Mix(int id) { unchecked { uint x = (uint)id * 2654435761u; x ^= x >> 15; x *= 2246822519u; x ^= x >> 13; return (int)(x & 0x7fffffff); } }
 
         public static Look For(TrafficKind kind, int id, bool town)
