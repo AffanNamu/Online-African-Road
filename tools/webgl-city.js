@@ -25,7 +25,7 @@ const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, de
     if (only.length && !only.includes(pl.id)) continue;
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), logs = [], errors = []; page.on('console', m => logs.push(m.text())); page.on('pageerror', e => errors.push(String(e)));
     const wait = async (re, secs, from = 0) => { for (let i = 0; i < secs * 4; i++) { if (logs.slice(from).some(l => re.test(l))) return true; await page.waitForTimeout(250); } return false; };
-    const shoot = async name => { const f = `${prefix}-${name}.png`; await page.screenshot({ path: f }); shots.push(f); console.log('  wrote ' + f); };
+    const shoot = async name => { const f = `${prefix}-${name}.png`; await page.screenshot({ path: f, timeout: 120000 }); shots.push(f); console.log('  wrote ' + f); };
     console.log(`\n=== ${pl.id} (start ${pl.start} m${pl.corridor ? ' on ' + pl.corridor : ''}, hour ${pl.hour}, ${quality}) ===`);
     await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&hold=1&quality=${quality}&route=${pl.route || 'ng-lagos-island'}&start=${pl.start}${pl.corridor ? '&corridor=' + pl.corridor : ''}&hour=${pl.hour}&cams=${pl.cams.map(c => c.slice(1).join(',')).join('~')}`);
     const up = await wait(/\[Area\] ng-lagos-[a-z]+ is driven in areas/, 150); if (up && pl.id === 'marina') { await page.waitForTimeout(3500); await shoot('loadingmap'); }
@@ -33,7 +33,7 @@ const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, de
     check(`${pl.id}: the area was prepared`, ready, (logs.find(l => /\[Area\] prepared/.test(l)) || '').slice(0, 220)); check(`${pl.id}: the vehicle stood on real ground and was held`, held, (logs.filter(l => /\[Drive\] (ground|no ground)/.test(l)).pop() || '').slice(0, 160));
     if (held) {
       await page.mouse.click(640, 360); await page.waitForTimeout(400); await page.keyboard.press('8', { delay: 350 }); await page.waitForTimeout(5000); await shoot(pl.id + '-drive');
-      for (let k = 0; k < pl.cams.length; k++) if (await wait(new RegExp(`\\[CityCam\\] shot ${k + 1} of`), 90)) { await page.waitForTimeout(600); await shoot(`${pl.id}-${pl.cams[k][0]}`); }
+      for (let k = 0; k < pl.cams.length; k++) { await page.keyboard.press('n', { delay: 2500 }); if (await wait(new RegExp(`\\[CityCam\\] shot ${k + 1} of`), 90)) { await page.waitForTimeout(600); await shoot(`${pl.id}-${pl.cams[k][0]}`); } }
     }
     const bad = logs.filter(l => /exception|NullReference|IndexOutOfRange|invalid route data|could not build|stage of chunk .* failed/i.test(l) && !/GLib|swiftshader/i.test(l)); check(`${pl.id}: nothing threw`, !bad.length && !errors.length, (bad[0] || errors[0] || '').slice(0, 300));
     for (const l of logs) if (/^\[(Area|World|Skyline|Water|Instancing|Perf|Route|Render)\]/.test(l)) console.log('    ' + l.slice(0, 260));

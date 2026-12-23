@@ -48,7 +48,7 @@ namespace ARO.NetCore
             if (spec.terrain == null) e.Add("terrain is required");
             else
             {
-                var t = spec.terrain;
+                var t = spec.terrain; if (!string.IsNullOrEmpty(t.materialByZone) && t.materialByZone != "coast") e.Add("terrain.materialByZone must be empty or \"coast\"");
                 if (t.maxEmbankmentSlope < 0.1f || t.maxEmbankmentSlope > 1.5f) e.Add("terrain.maxEmbankmentSlope must be 0.1..1.5");
                 if (t.hillAmplitude < 0f || t.hillAmplitude > 200f || t.detailAmplitude < 0f || t.detailAmplitude > 20f) e.Add("terrain amplitudes out of range");
                 if (t.hillWavelength < 100f || t.detailWavelength < 5f) e.Add("terrain wavelengths too small");

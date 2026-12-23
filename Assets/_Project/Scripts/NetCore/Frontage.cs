@@ -158,8 +158,15 @@ namespace ARO.NetCore
             if (to - from < 8f || r.blockLength < 8f) return res;
             int b0 = Math.Max(0, (int)Math.Floor((Math.Max(sLo, from) - from) / r.blockLength) - 1), b1 = (int)Math.Floor((Math.Min(sHi, to) - from) / r.blockLength) + 1;
             foreach (int side in r.side == "left" ? new[] { -1 } : r.side == "right" ? new[] { 1 } : new[] { -1, 1 })
-                for (int b = b0; b <= b1; b++) Block(m, c, r, ri, b, side, from, to, density, res);
+                for (int b = b0; b <= b1; b++) res.AddRange(BlockOf(m, c, r, ri, b, side, from, to, density));
             return res;
+        }
+
+        /// <summary>A block is asked for by every chunk it comes near (four to nine of them), and always gives the same lots: worked out once and kept with the model (a whole city is a few thousand short lists).</summary>
+        static List<FrontagePlacement> BlockOf(RouteModel m, RoadCorridor c, FrontageRule r, int ri, int b, int side, float from, float to, float density)
+        {
+            var key = (ri, b, side, density); lock (m.FrontageBlocks) if (m.FrontageBlocks.TryGetValue(key, out var kept)) return kept;
+            var made = new List<FrontagePlacement>(); Block(m, c, r, ri, b, side, from, to, density, made); lock (m.FrontageBlocks) m.FrontageBlocks[key] = made; return made;
         }
 
         /// <summary>The whole route's lots of rule `ri` (tests and reports; the game asks per chunk).</summary>

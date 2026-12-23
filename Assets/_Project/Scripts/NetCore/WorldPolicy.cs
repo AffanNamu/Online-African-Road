@@ -541,7 +541,7 @@ namespace ARO.NetCore
 
         static bool SRange(RoadCorridor c, float minX, float minZ, float maxX, float maxZ, float margin, out float lo, out float hi)
         {
-            lo = float.MaxValue; hi = float.MinValue;
+            lo = float.MaxValue; hi = float.MinValue; if (c.RingMaxX < minX - margin || c.RingMinX >= maxX + margin || c.RingMaxZ < minZ - margin || c.RingMinZ >= maxZ + margin) return false;      // no point of this road is near: most roads of a city, for any one chunk
             for (int i = 0; i < c.RingS.Length; i++)
                 if (c.RingX[i] >= minX - margin && c.RingX[i] < maxX + margin && c.RingZ[i] >= minZ - margin && c.RingZ[i] < maxZ + margin)
                 { lo = Math.Min(lo, c.RingS[i]); hi = Math.Max(hi, c.RingS[i]); }

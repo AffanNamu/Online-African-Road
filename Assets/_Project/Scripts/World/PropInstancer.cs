@@ -107,24 +107,30 @@ namespace ARO.World
         public void Unregister(Vector2Int chunk) => _chunks.Remove(chunk);
 
         // ---- the far skyline (RouteSpec.skyline): tall buildings of chunks that are not loaded, in their simplest shape; beyond the far plane they are drawn in front of it, shrunk by the same factor (NetCore.FarShell)
-        struct Far { public Part[] Parts; public Vector3 Pos, Ref; public Quaternion Rot; public float Size; public Vector2Int Chunk; public bool Beyond; }
+        struct Far { public Part[] Parts; public Vector3 Pos, Ref; public Quaternion Rot; public float Size, Scale; public Vector2Int Chunk; public bool Beyond; }
         readonly List<Far> _far = new List<Far>();
         public int FarCount => _far.Count; public static int LastFar { get; private set; }
 
-        /// <summary>Hands over the route's tall buildings. A kind whose prefab is not staged (a development build) is left out. `chunkSize`: the streamer's, to know which are drawn by their own chunk.</summary>
-        public void SetSkyline(SkylineSet[] sets, float chunkSize)
+        /// <summary>Hands over the route's tall buildings. A kind whose prefab is not staged (a development build) is left out. `chunkSize`: the streamer's, to know which are drawn by their own chunk.
+        /// `maxKinds`: every kind costs a draw call or more, so a phone shows the commonest few and gives the others the shape nearest in size, scaled to their own.</summary>
+        public void SetSkyline(SkylineSet[] sets, float chunkSize, int maxKinds = int.MaxValue)
         {
-            _far.Clear(); if (sets == null) return;
+            _far.Clear(); if (sets == null) return; var plans = new Dictionary<string, Plan>();
+            foreach (var s in sets) if (!plans.ContainsKey(s.prop)) { var pl = PlanFor(PropLibrary.ProductionPrefab(s.prop), s.prop); if (pl != null) plans[s.prop] = pl; }
+            var kinds = new List<string>(plans.Keys); var count = new Dictionary<string, int>(); foreach (var s in sets) { count.TryGetValue(s.prop, out int n); count[s.prop] = n + s.at.Length / 4; }
+            kinds.Sort((a, b) => count[a] != count[b] ? count[b].CompareTo(count[a]) : string.CompareOrdinal(a, b)); if (kinds.Count > maxKinds) kinds.RemoveRange(maxKinds, kinds.Count - maxKinds);
             foreach (var s in sets)
             {
-                var plan = PlanFor(PropLibrary.ProductionPrefab(s.prop), s.prop); if (plan == null) continue; var parts = plan.Lods[plan.Lods.Length - 1];
+                if (!plans.TryGetValue(s.prop, out var own)) continue; var plan = own;
+                if (!kinds.Contains(s.prop)) { float best = float.MaxValue; foreach (var k in kinds) { float d = Mathf.Abs(plans[k].Size - own.Size); if (d < best) { best = d; plan = plans[k]; } } }
+                float scale = own.Size / Mathf.Max(1f, plan.Size); var parts = plan.Lods[plan.Lods.Length - 1];
                 for (int i = 0; i + 3 < s.at.Length; i += 4)
                 {
                     var pos = new Vector3(s.at[i], s.at[i + 1], s.at[i + 2]); var rot = Quaternion.Euler(0f, s.at[i + 3], 0f);
-                    _far.Add(new Far { Parts = parts, Pos = pos, Rot = rot, Ref = pos + rot * plan.RefPoint, Size = plan.Size, Beyond = s.beyond, Chunk = new Vector2Int(Mathf.FloorToInt(pos.x / chunkSize), Mathf.FloorToInt(pos.z / chunkSize)) });
+                    _far.Add(new Far { Parts = parts, Pos = pos, Rot = rot, Ref = pos + rot * (plan.RefPoint * scale), Size = own.Size, Scale = scale, Beyond = s.beyond, Chunk = new Vector2Int(Mathf.FloorToInt(pos.x / chunkSize), Mathf.FloorToInt(pos.z / chunkSize)) });
                 }
             }
-            Debug.Log($"[Skyline] {_far.Count} far buildings");
+            Debug.Log($"[Skyline] {_far.Count} far buildings in {kinds.Count} of {plans.Count} shapes");
         }
 
         void AddFar(Vector3 cp, float farClip)
@@ -134,7 +140,7 @@ namespace ARO.World
             {
                 if (!f.Beyond && _chunks.ContainsKey(f.Chunk)) continue;             // its own chunk draws it
                 if (!Visible(f, cp, farClip, out float k)) continue;
-                n++; var m = Matrix4x4.TRS(cp + (f.Pos - cp) * k, f.Rot, Vector3.one * k);
+                n++; var m = Matrix4x4.TRS(cp + (f.Pos - cp) * k, f.Rot, Vector3.one * (k * f.Scale));
                 foreach (var part in f.Parts)
                 {
                     var key = (part.Mesh, part.Sub, part.Mat, ShadowCastingMode.Off);

@@ -115,7 +115,7 @@ def route(c, main):
 
 def finish(c, main, name, about, seed, meta, data, skyline, prof, zone, bridges, waypoints, zones):
     """The route file of one district: the parts every district of Lagos shares."""
-    mc = main.curve; r = E.fix_meta(E.base_route(c.id, name, about, seed, dict(E.TERRAIN, hillAmplitude=0.25))); r["meta"].update(meta)
+    mc = main.curve; r = E.fix_meta(E.base_route(c.id, name, about, seed, dict(E.TERRAIN, hillAmplitude=0.25, materialByZone="coast"))); r["meta"].update(meta)
     r["profiles"] = list(c.prof.values())
     r["controlPoints"] = [dict(id="m_%d" % i, x=x, z=z, elevation=y, zone=zone(s), surface="good", profile=prof(s)) for i, ((x, z), y, s) in enumerate(zip(main.pts, main.ys, mc.knots))]
     r["bridges"] = bridges

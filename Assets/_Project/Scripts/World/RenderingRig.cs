@@ -84,6 +84,10 @@ namespace ARO.World
             catch (System.Exception e) { return "probe-failed:" + e.GetType().Name; }
         }
 
+        float _seeFar;
+        /// <summary>A route with open water and a far skyline is seen to the horizon: only the far land (one mesh), the water sheet and the skyline (instanced) reach beyond the tier's own distance, everything else stops at the loaded chunks.</summary>
+        public void SeeTo(float metres) { _seeFar = metres; if (_cam != null && Tier != null) _cam.farClipPlane = Mathf.Max(Tier.FarClip, _seeFar); }
+
         void Apply()
         {
             QualitySettings.lodBias = Tier.LodBias;
@@ -94,7 +98,7 @@ namespace ARO.World
                 urp.msaaSampleCount = Tier.MsaaSamples; urp.renderScale = Tier.RenderScale;
                 urp.maxAdditionalLightsCount = Tier.AdditionalLightsPerObject;       // URP's per-object limit of additional lights (headlights plus the pooled street lights): Low 4, Medium 6, High 8
             }
-            if (_cam != null) _cam.farClipPlane = Tier.FarClip;
+            if (_cam != null) _cam.farClipPlane = Mathf.Max(Tier.FarClip, _seeFar);
             _noShadowsTest = !string.IsNullOrEmpty(Application.absoluteURL) && Application.absoluteURL.Contains("smoke=") && Application.absoluteURL.Contains("shadows=off");   // test-only: isolates the shadow contribution in the Medium study
             if (_sun != null) { _sun.shadows = Tier.ShadowCascades > 0 && !_noShadowsTest ? (Tier.SoftShadows ? LightShadows.Soft : LightShadows.Hard) : LightShadows.None; _sun.shadowStrength = 0.92f; _sun.shadowBias = 0.05f; _sun.shadowNormalBias = 0.4f; }
             try { BuildPost(); } catch (System.Exception e) { PostProcessingActive = false; PostProcessingNote = "failed: " + e.Message; Debug.LogWarning("[Render] post-processing unavailable: " + e.Message); }

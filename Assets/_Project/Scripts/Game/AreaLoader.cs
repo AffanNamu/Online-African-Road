@@ -12,7 +12,7 @@ namespace ARO.Game
     /// </summary>
     public class AreaLoader : MonoBehaviour
     {
-        const float LoadingBudgetMs = 45f, QuietBudgetMs = 4f, MinSeconds = 1.4f; const int MapPx = 512, LandPx = 128;
+        const float LoadingBudgetMs = 90f, QuietBudgetMs = 4f, MinSeconds = 1.4f; const int MapPx = 512, LandPx = 128;
         DrivingSession _drive; ChunkStreamer _streamer; RouteDefinition _route; System.Func<bool> _live; float _metres; V3 _centre; bool _have, _busy;
         Canvas _canvas; Image _bar; Text _percent, _title; RawImage _land, _roads; RectTransform _you; CanvasGroup _group; float _barWidth;
         public bool Busy => _busy; public static int Loads { get; private set; }
@@ -32,7 +32,7 @@ namespace ARO.Game
             var p = _drive.Vehicle.transform.position; if (AreaPlan.Leaves(new V3(p.x, p.y, p.z), _centre, _metres)) Begin(_drive.Vehicle.transform, false);
         }
 
-        void Begin(Transform vehicle, bool spawn) { if (_busy && !spawn) return; StopAllCoroutines(); StartCoroutine(Load(vehicle, spawn)); }
+        void Begin(Transform vehicle, bool spawn) { if (_busy && !spawn) return; StopAllCoroutines(); HideWorld(false); StartCoroutine(Load(vehicle, spawn)); }
 
         IEnumerator Load(Transform vehicle, bool spawn)
         {
@@ -40,16 +40,25 @@ namespace ARO.Game
             float radius = AreaPlan.Radius(_metres, _streamer.tier.LoadRadiusChunks, _streamer.chunkSize), t0 = Time.unscaledTime; var c = new Vector3(_centre.X, _centre.Y, _centre.Z);
             if (quiet) { _busy = false; yield return _streamer.Prepare(c, radius, QuietBudgetMs, null); yield break; }
             float scale = Time.timeScale; if (!spawn) Time.timeScale = 0f;
-            Paint(p, vehicle.eulerAngles.y); Show(0f); _group.alpha = 1f; _canvas.gameObject.SetActive(true); yield return null; yield return null;
+            Paint(p, vehicle.eulerAngles.y); Show(0f); _group.alpha = 1f; _canvas.gameObject.SetActive(true); yield return null; yield return null; HideWorld(true);
             var work = _streamer.Prepare(c, radius, LoadingBudgetMs, Show); while (work.MoveNext()) yield return work.Current;
             while (Time.unscaledTime - t0 < MinSeconds) yield return null;
+            HideWorld(false); yield return null; yield return null;             // two frames of the finished world behind the map, so the first picture is not a frozen one
             _busy = false; if (!spawn && Time.timeScale == 0f && _drive.Active) Time.timeScale = scale > 0f ? scale : 1f;
             Debug.Log($"[Area] loading map {Loads} was up for {Time.unscaledTime - t0:0.0} s{(spawn ? " (start of the drive)" : "")}");
             for (float a = 1f; a > 0f; a -= Time.unscaledDeltaTime * 3f) { _group.alpha = a; yield return null; }
             _canvas.gameObject.SetActive(false);
         }
 
-        void OnDestroy() { if (_busy && Time.timeScale == 0f) Time.timeScale = 1f; }
+        // While the map covers everything the world is not drawn at all: the whole frame goes to the preparation (in the first pictures 45 ms of work waited for a 700 ms picture nobody saw).
+        readonly System.Collections.Generic.List<(Camera, int, CameraClearFlags)> _hidden = new System.Collections.Generic.List<(Camera, int, CameraClearFlags)>();
+        void HideWorld(bool on)
+        {
+            if (on && _hidden.Count == 0) foreach (var c in Camera.allCameras) { _hidden.Add((c, c.cullingMask, c.clearFlags)); c.cullingMask = 0; c.clearFlags = CameraClearFlags.SolidColor; }
+            else if (!on) { foreach (var (c, mask, flags) in _hidden) if (c != null && c.cullingMask == 0) { c.cullingMask = mask; c.clearFlags = flags; } _hidden.Clear(); }
+        }
+
+        void OnDestroy() { HideWorld(false); if (_busy && Time.timeScale == 0f) Time.timeScale = 1f; }
 
         // ------------------------------------------------------------------ the screen
         void Build(string areaName)

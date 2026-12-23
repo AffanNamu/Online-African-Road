@@ -25,7 +25,7 @@ namespace ARO.NetCore
         public RoadSpline Spline;
         public RoadRun[] Runs;
         public BridgeSpec[] Bridges = new BridgeSpec[0];
-        public float[] RingS, RingX, RingZ;
+        public float[] RingS, RingX, RingZ; internal float RingMinX = float.MaxValue, RingMaxX = float.MinValue, RingMinZ = float.MaxValue, RingMaxZ = float.MinValue;
         public MarkingGap[] MarkingGaps = new MarkingGap[0];
         public MarkingGap[] MedianOpenings = new MarkingGap[0];            // E3: stretches where a styled median is cut for a junction (Side is unused)
         public Fillet[] Fillets = new Fillet[0];                           // E3: flared corners of junction mouths
@@ -117,7 +117,7 @@ namespace ARO.NetCore
                 ss.Add(next); s = next;
             }
             RingS = ss.ToArray(); RingX = new float[RingS.Length]; RingZ = new float[RingS.Length];
-            for (int i = 0; i < RingS.Length; i++) { var p = Spline.PositionAt(RingS[i]); RingX[i] = p.X; RingZ[i] = p.Z; }
+            for (int i = 0; i < RingS.Length; i++) { var p = Spline.PositionAt(RingS[i]); RingX[i] = p.X; RingZ[i] = p.Z; RingMinX = Math.Min(RingMinX, p.X); RingMaxX = Math.Max(RingMaxX, p.X); RingMinZ = Math.Min(RingMinZ, p.Z); RingMaxZ = Math.Max(RingMaxZ, p.Z); }
         }
     }
 
@@ -168,6 +168,7 @@ namespace ARO.NetCore
 
         /// <summary>Routes with this many corridors or more answer point queries through the spatial index (E4a). Fewer: the plain loop, as always.</summary>
         public const int IndexThreshold = 8;
+        internal readonly Dictionary<(int, int, int, float), List<FrontagePlacement>> FrontageBlocks = new Dictionary<(int, int, int, float), List<FrontagePlacement>>();     // the building blocks worked out so far (FrontagePlacer.BlockOf)
         CorridorIndex _index; bool _indexChecked; bool? _forceIndex; RoadCorridor[] _all;
         /// <summary>For tests: true = always use the index, false = never, null = by the threshold.</summary>
         public bool? ForceIndex { get { return _forceIndex; } set { _forceIndex = value; _indexChecked = false; _index = null; } }

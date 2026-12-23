@@ -20,6 +20,15 @@ public abstract class LagosDistrict<T>
         return _lots;
     }
 
+    [Fact] public void ABlockOfBuildingsIsTheSameWhicheverChunkAsksFirst()
+    {   // the blocks are worked out once and kept with the model (FrontagePlacer.BlockOf): the order in which the chunks are asked must not show
+        var spec = Load(); var one = RouteModel.Build(spec); var two = RouteModel.Build(spec); var p = one.Main.Spline.PositionAt(one.Main.Length * 0.6f); float x0 = (float)System.Math.Floor(p.X / 200f) * 200f, z0 = (float)System.Math.Floor(p.Z / 200f) * 200f;
+        string Of(RouteModel m, int i, int j) => string.Join(";", PropScatter.PlaceChunk(m, x0 + i * 200f, z0 + j * 200f, x0 + (i + 1) * 200f, z0 + (j + 1) * 200f).Select(q => $"{q.Prop} {q.Pos.X:R} {q.Pos.Y:R} {q.Pos.Z:R} {q.YawDeg:R}"));
+        var a = new Dictionary<(int, int), string>(); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a[(i, j)] = Of(one, i, j);
+        for (int i = 1; i >= -1; i--) for (int j = 1; j >= -1; j--) Assert.Equal(a[(i, j)], Of(two, i, j));
+        Assert.Contains(a.Values, v => v.Contains("lagos_"));
+    }
+
     [Fact]
     public void TheRouteIsValidAndItsNetworkIsSound()
     {

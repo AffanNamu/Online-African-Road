@@ -38,7 +38,7 @@ namespace ARO.NetCore
                 case "shop_row": ShopRow(mb, w, d, h, detail); break;
                 case "kiosk": Kiosk(mb, w, d, h, detail); break;
                 case "market_stall": Stall(mb, w, d, h, detail); break;
-                case "lagos_street_traders_a": case "lagos_street_traders_b": if (detail > 0) Stall(mb, w, d, h, detail); else Box(mb, PropSub.Wall, 0, h - 0.4f, 0, w, 0.4f, d); break;
+                case "lagos_street_traders_a": case "lagos_street_traders_b": if (detail > 0) Stall(mb, w, d, h, detail, false); else Box(mb, PropSub.Wall, 0, h - 0.4f, 0, w, 0.4f, d); break;
                 case "warehouse": Warehouse(mb, w, d, h, detail); break;
                 case "fuel_station": FuelStation(mb, w, d, h, detail); break;
                 case "bus_stop": BusStop(mb, w, d, h, detail); break;
@@ -219,12 +219,12 @@ namespace ARO.NetCore
             if (detail == 2) Slab(mb, PropSub.Glow, -w * 0.3f, h * 0.35f, d * 0.5f + 0.01f, w * 0.6f, h * 0.3f);
         }
 
-        static void Stall(MeshBuffers mb, float w, float d, float h, int detail)
+        static void Stall(MeshBuffers mb, float w, float d, float h, int detail, bool bulbs = true)
         {
             float pr = 0.04f;
             foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 }) Box(mb, PropSub.Metal, sx * (w * 0.5f - pr), 0, sz * (d * 0.5f - pr), pr * 2f, h, pr * 2f);
             Wedge(mb, PropSub.Accent, 0, h, 0, w * 1.1f, 0.5f, d * 1.1f);
-            foreach (int sx in new[] { -1, 1 }) Box(mb, PropSub.Glow, sx * w * 0.35f, h - 0.3f, d * 0.5f - 0.1f, 0.14f, 0.16f, 0.14f);     // two bulbs under the awning
+            if (bulbs) foreach (int sx in new[] { -1, 1 }) Box(mb, PropSub.Glow, sx * w * 0.35f, h - 0.3f, d * 0.5f - 0.1f, 0.14f, 0.16f, 0.14f);     // two bulbs under the awning
             if (detail == 2) Box(mb, PropSub.Wall, 0, 0.7f, 0, w * 0.9f, 0.1f, d * 0.6f);
         }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace ARO.Game
 {
     /// <summary>
-    /// Test pages only (?smoke=drive&amp;hold=1&amp;cams=x,y,z,yaw,pitch~x,y,z,yaw,pitch): once the vehicle is held, parks the camera at each place in turn and logs "[CityCam] shot N of M" when it has stood there long enough
+    /// Test pages only (?smoke=drive&amp;hold=1&amp;cams=x,y,z,yaw,pitch~x,y,z,yaw,pitch): once the vehicle is held, parks the camera at the next place every time N is pressed and logs "[CityCam] shot N of M" when it has stood there long enough
     /// for the picture, so a city can be compared with photographs taken from the same spots. It changes nothing else.
     /// </summary>
     public class CityCam : MonoBehaviour
@@ -26,10 +26,10 @@ namespace ARO.Game
         void LateUpdate()
         {
             if (Drive == null || Drive.Vehicle == null || (Loader != null && Loader.Busy) || Time.unscaledTime < 8f) return;
-            if (_i < 0) { if (_next < 0f) { _next = Time.unscaledTime + 14f; return; } if (Time.unscaledTime < _next) return; var follow = FindFirstObjectByType<FollowCamera>(); if (follow != null) follow.enabled = false; Step(); }
+            if (_i < 0) { var k = UnityEngine.InputSystem.Keyboard.current; if (k == null || !k.nKey.wasPressedThisFrame) return; var follow = FindFirstObjectByType<FollowCamera>(); if (follow != null) follow.enabled = false; Step(); }
+            else if (_said && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.nKey.wasPressedThisFrame) Step();
             var cam = Camera.main; if (cam == null || _i >= At.Length) return; cam.transform.SetPositionAndRotation(At[_i], Quaternion.Euler(Look[_i].x, Look[_i].y, 0f)); _frames++;
-            if (!_said && _frames > 4 && Time.unscaledTime > _next) { _said = true; _next = Time.unscaledTime + 6f; Debug.Log($"[CityCam] shot {_i + 1} of {At.Length}"); }
-            else if (_said && Time.unscaledTime > _next) Step();
+            if (!_said && _frames > 4 && Time.unscaledTime > _next) { _said = true; Debug.Log($"[CityCam] shot {_i + 1} of {At.Length}"); }
         }
         void Step() { if (_i + 1 >= At.Length) return; _i++; _frames = 0; _said = false; _next = Time.unscaledTime + 3f; }
     }
