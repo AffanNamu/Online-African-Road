@@ -14,7 +14,7 @@ RID = "ng-abuja-central"; E0, N0 = 334000.0, 1001000.0                          
 SOURCE = "Avenues, ring road, expressways and landmark positions read from Copernicus Sentinel-2 imagery of 12 December 2024 (free and open data; contains modified Copernicus Sentinel data 2024)."
 U = lambda pts: [(round(e - E0, 1), round(n - N0, 1)) for e, n in pts]
 P = lambda e, n: (round(e - E0, 1), round(n - N0, 1))
-GATE, STADIUM = P(329505, 999118), P(330020, 999420)
+GATE, STADIUM, ASSEMBLY = P(329505, 999118), P(330020, 999420), P(336146, 1002519)
 
 MIN = [L("abuja_ministry_a", 1.0, "ministry"), L("abuja_ministry_b", 1.0, "ministry_court"), L("kano_government_offices_a", 0.6, "government"), tower("crate", 0.5), L("lagos_office_mid_b", 0.6, "office_b")]
 AVENUE = [L("abuja_ministry_a", 0.55, "ministry"), L("abuja_ministry_b", 0.9, "ministry_court"), tower("blue", 0.7), tower("glass_twin", 0.6), tower("white", 0.5), tower("band", 0.35), tower("black", 0.3), L("lagos_office_mid_a", 0.7, "office_a"), L("lagos_office_mid_b", 0.7, "office_b"), L("kano_bank_a", 0.5, "bank"), L("kano_hotel_a", 0.5, "hotel")]
@@ -93,7 +93,7 @@ def build():
     import numpy as np
     def disc(xz, r): t = np.arange(-r, r, 1.5); gx, gz = np.meshgrid(t, t); k = gx ** 2 + gz ** 2 < r * r; c._mark(xz[0] + gx[k], xz[1] + gz[k], 4)
     disc(STADIUM, 185.0); disc(GATE, 60.0); disc(P(330440, 999530), 80.0)
-    for x0, z0, x1, z1 in ((335210, 1001880, 335330, 1002080), (336060, 1002440, 336420, 1002800)): a, b = P(x0, z0), P(x1, z1); c.reserve((*a, *b))
+    for x0, z0, x1, z1 in ((335270, 1001830, 335395, 1001960), (336060, 1002440, 336420, 1002800)): a, b = P(x0, z0), P(x1, z1); c.reserve((*a, *b))
     lm = lambda prop, street, e, n, side, back, tag, **k: c.landmark(prop, *SIZE[prop], street, P(e, n), side, back, tag, **k)
     lm("lmk_abuja_national_mosque_a", RID, 334085, 1001745, -1, 8.0, "national_mosque"); lm("lmk_abuja_christian_centre_a", RID, 334480, 1001090, -1, 9.0, "christian_centre"); lm("lmk_abuja_millennium_tower_a", "mid", 334330, 1001345, -1, 7.0, "millennium_tower")
     lm("abuja_tower_quad_a", RID, 333610, 1001440, -1, 12.0, "quad_towers"); lm("lagos_tower_luxe_a", RID, 332300, 1000650, -1, 10.0, "tower_luxe"); lm("lagos_tower_blue_a", RID, 332900, 1001000, 1, 10.0, "tower_blue")
@@ -139,10 +139,12 @@ def route(c, main):
     way = lambda i, n, e, nn: dict(id=i, name=n, kind="district", s=round(mc.nearest(P(e, nn))[0], 1))
     r["waypoints"] = [dict(id="wp_airport_road", name="Airport Road", kind="district", s=0.0), way("wp_gate", "Abuja City Gate", 329400, 999158), way("wp_constitution", "Constitution Avenue", 331500, 1000285), way("wp_three_arms", "Three Arms Zone", 335150, 1002550), way("wp_independence", "Independence Avenue", 335050, 1001438)]
     put = lambda i, prop, xz, yaw: free(c, i, prop, xz, yaw)
-    r["props"] = [put("city_gate", "lmk_abuja_city_gate_a", GATE, 62.0), put("assembly", "lmk_abuja_national_assembly_a", P(336200, 1002560), 208.0)]
+    r["props"] = [put("city_gate", "lmk_abuja_city_gate_a", GATE, 62.0), put("assembly", "lmk_abuja_national_assembly_a", ASSEMBLY, 208.0)]
     for k in range(12): a = 2 * math.pi * k / 12; r["props"].append(put("stadium_%d" % k, "abuja_stadium_bay_a", (STADIUM[0] + 136.0 * math.sin(a), STADIUM[1] + 136.0 * math.cos(a)), math.degrees(a)))
     shade3 = [("rg_ngn_tree_street_broadleaf_a", x, z, 0.0) for x in (-40.0, -20.0, 20.0, 40.0) for z in (-12.0, 12.0)]
-    r["sites"] = [plate(c, "assembly_court", "Forecourt of the National Assembly", P(336163, 1002492), 208.0, 100.0, 40.0, props=shade3), plate(c, "eagle_square", "Eagle Square", P(335262, 1001975), 238.0, 100.0, 62.0)]
+    r["sites"] = [plate(c, "assembly_court", "Forecourt of the National Assembly", P(336122, 1002474), 208.0, 100.0, 36.0, props=shade3), plate(c, "eagle_square", "Eagle Square", P(335332, 1001895), 238.0, 90.0, 56.0)]
+    ring = [v for q in r["props"] if q["id"].startswith("stadium") is False for v in (*(GATE if q["id"] == "city_gate" else ASSEMBLY), 30.0 if q["id"] == "city_gate" else 52.0)]
+    r["greenery"] = dict(kinds=[dict(prop="rg_ngn_tree_large_shade_a", weight=1.0, room=5.0), dict(prop="rg_ngn_tree_street_broadleaf_a", weight=1.2, room=3.5), dict(prop="rg_ngn_tree_street_broadleaf_b", weight=1.0, room=3.0)], perHectare=20.0, patch=190.0, bare=0.33, margin=4.0, keepOff=[*STADIUM, 170.0, *ring])
     r["hills"] = [dict(id=i, x=P(*xz)[0], z=P(*xz)[1], height=h, radiusX=a, radiusZ=b, yawDeg=w, bald=q, seed=s) for i, xz, h, a, b, w, q, s in HILLS]
     sky = Path(__file__).parent / "data" / "abuja_skyline.json"; r["skyline"] = (json.loads(sky.read_text()) if sky.is_file() else []) + backdrop(c, r["hills"])
     return r

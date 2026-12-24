@@ -32,6 +32,8 @@ def _facade(X, c, s):
     lw = 0.05 / (bay * (wx1 - wx0)); lh = 0.05 / (sh * (wz1 - wz0)); fr = (u < lw) | (u > 1 - lw) | (pv < lh) | (pv > 1 - lh) | (np.abs((u * pw) % 1.0 - 0.5) > 0.5 - lw * pw * 0.5)
     if s.get("transom"): fr |= np.abs(pv - s["transom"]) < lh * 0.6
     g = np.where(fr[:, None], np.asarray(s["frame"])[None, :], g)
+    # which rooms are lit in the evening: a few whole office floors, single rooms elsewhere; the colour is per room (bay), the panes and the frame show in it
+    floor_on = SB.cell_hash(fl, X["fid"], 9, seed) > 0.86; lamp = SB.room_light(np.where(floor_on, 0.5, 1.0) * SB.cell_hash(bi, fl, X["fid"], seed + 61), s.get("lit", 0.26)); X["lit"] = lamp * (win & ~fr)[:, None] * (0.75 + 0.35 * pv)[:, None]
     rgb = np.where(win[:, None], g, rgb); hgt = np.where(win, np.where(fr, -0.03, -0.048), hgt); smo = np.where(win, np.where(fr, 0.4, 0.88), smo)
     # spandrel panel under or between the windows
     if s.get("spandrel") is not None:

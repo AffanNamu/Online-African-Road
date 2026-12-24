@@ -78,9 +78,9 @@ WHITE = PT.style("fac_white", z0=6.0, sh=3.4, bay=2.4, win=(0.24, 0.76, 0.20, 0.
 STEP = PT.style("fac_step", z0=6.0, sh=3.7, bay=2.0, win=(0.10, 0.90, 0.36, 0.84), panes=1, wall=(0.62, 0.62, 0.60), slab_col=(0.70, 0.70, 0.67), spandrel=(0.46, 0.47, 0.47), glass_dark=(0.04, 0.05, 0.06), glass_light=(0.26, 0.34, 0.42), seed=17)
 BLANK = PT.style("fac_blank", z0=0.0, sh=3.5, bay=6.0, win=(0.42, 0.58, 0.35, 0.65), panes=1, wall=(0.74, 0.72, 0.66), glass_dark=(0.05, 0.06, 0.07), seed=19)
 CRATE = PT.style("fac_crate", z0=5.0, sh=3.3, bay=2.2, win=(0.08, 0.92, 0.10, 0.90), panes=2, wall=(0.66, 0.62, 0.54), glass_dark=(0.05, 0.05, 0.05), glass_light=(0.20, 0.24, 0.28), seed=23)
-FLAT = PT.style("fac_flat", z0=4.2, sh=3.1, bay=3.4, win=(0.22, 0.74, 0.30, 0.80), panes=3, wall=(0.74, 0.66, 0.52), glass_dark=(0.06, 0.06, 0.06), glass_light=(0.26, 0.30, 0.34), ac=0.45, seed=29)
-LUXE = PT.style("fac_luxe", z0=6.0, sh=3.6, bay=4.0, win=(0.06, 0.94, 0.08, 0.90), panes=3, wall=(0.84, 0.84, 0.82), slab_col=(0.88, 0.88, 0.86), glass_dark=(0.07, 0.12, 0.16), glass_light=(0.42, 0.56, 0.66), seed=31)
-SHELL = PT.style("fac_shell", z0=6.0, sh=3.4, bay=3.0, win=(0.10, 0.90, 0.30, 0.82), panes=2, wall=(0.56, 0.52, 0.46), slab_col=(0.62, 0.58, 0.50), glass_dark=(0.03, 0.03, 0.03), glass_light=(0.12, 0.14, 0.16), ac=0.10, seed=37)
+FLAT = PT.style("fac_flat", z0=4.2, sh=3.1, bay=3.4, win=(0.22, 0.74, 0.30, 0.80), panes=3, wall=(0.74, 0.66, 0.52), glass_dark=(0.06, 0.06, 0.06), glass_light=(0.26, 0.30, 0.34), ac=0.45, lit=0.42, seed=29)
+LUXE = PT.style("fac_luxe", z0=6.0, sh=3.6, bay=4.0, win=(0.06, 0.94, 0.08, 0.90), panes=3, wall=(0.84, 0.84, 0.82), slab_col=(0.88, 0.88, 0.86), glass_dark=(0.07, 0.12, 0.16), glass_light=(0.42, 0.56, 0.66), lit=0.38, seed=31)
+SHELL = PT.style("fac_shell", z0=6.0, sh=3.4, bay=3.0, win=(0.10, 0.90, 0.30, 0.82), panes=2, wall=(0.56, 0.52, 0.46), slab_col=(0.62, 0.58, 0.50), glass_dark=(0.03, 0.03, 0.03), glass_light=(0.12, 0.14, 0.16), ac=0.10, lit=0.14, seed=37)
 
 
 def tower_rib_a(lod):

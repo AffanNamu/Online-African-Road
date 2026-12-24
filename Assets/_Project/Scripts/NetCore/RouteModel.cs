@@ -169,6 +169,7 @@ namespace ARO.NetCore
         /// <summary>Routes with this many corridors or more answer point queries through the spatial index (E4a). Fewer: the plain loop, as always.</summary>
         public const int IndexThreshold = 8;
         internal readonly Dictionary<(int, int, int, float), List<FrontagePlacement>> FrontageBlocks = new Dictionary<(int, int, int, float), List<FrontagePlacement>>();     // the building blocks worked out so far (FrontagePlacer.BlockOf)
+        public readonly Dictionary<int, float> FrontageReach = new Dictionary<int, float>();       // the same, for how far each rule reaches from its road
         CorridorIndex _index; bool _indexChecked; bool? _forceIndex; RoadCorridor[] _all;
         /// <summary>For tests: true = always use the index, false = never, null = by the threshold.</summary>
         public bool? ForceIndex { get { return _forceIndex; } set { _forceIndex = value; _indexChecked = false; _index = null; } }

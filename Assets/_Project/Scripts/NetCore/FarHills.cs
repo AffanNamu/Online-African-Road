@@ -38,10 +38,10 @@ namespace ARO.NetCore
             return Mathx.Lerp(Mathx.Lerp(Hash(s, X(x), y), Hash(s, X(x + 1), y), fx), Mathx.Lerp(Hash(s, X(x), y + 1), Hash(s, X(x + 1), y + 1), fx), fy);
         }
 
-        /// <summary>Height share at a share u of the way from the middle to the foot: a bald rock keeps its height far out and then falls steeply; a hill falls evenly.</summary>
+        /// <summary>Height share at a share u of the way from the middle to the foot: a bald rock is a blunt peak on broad shoulders that fall steeply at the foot; a hill falls evenly.</summary>
         static float Fall(float u, float bald)
         {
-            float dome = u >= 1f ? 0f : (float)Math.Pow(1f - Math.Pow(u, 2.6), 0.62), hill = 0.5f * (1f + (float)Math.Cos(Math.PI * Math.Min(1f, u))); return Mathx.Lerp(hill, dome, bald);
+            float dome = u >= 1f ? 0f : 0.55f * (float)Math.Pow(1f - Math.Pow(u, 2.4), 0.7) + 0.45f * (float)Math.Pow(1f - u, 0.85), hill = 0.5f * (1f + (float)Math.Cos(Math.PI * Math.Min(1f, u))); return Mathx.Lerp(hill, dome, bald);
         }
 
         /// <summary>The hill as a mesh round its own middle at ground level: `rings` by `sides`, about 2 x rings x sides triangles. Rock where it is steep or high on a bald hill, scrub elsewhere.</summary>

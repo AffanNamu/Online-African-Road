@@ -12,11 +12,12 @@ from . import patterns as PT
 from .towers import slab, ledges, fins, roofscape, podium
 from .worship import cross
 
+SB.FLOOD.update({"lmk_abuja_national_mosque_a": 0.75, "lmk_abuja_christian_centre_a": 0.55, "lmk_abuja_national_assembly_a": 0.55, "lmk_abuja_city_gate_a": 0.8, "lmk_abuja_millennium_tower_a": 0.6, "abuja_stadium_bay_a": 0.4, "lmk_lagos_cathedral_marina_a": 0.45, "lmk_lagos_central_mosque_a": 0.6, "lmk_lagos_link_tower_a": 0.8})      # what the city lights up at night
 REF = ["ABJ-01", "ABJ-02", "ABJ-03"]
 for _k, _c in {"abuja_cream": (0.76, 0.68, 0.52), "abuja_white": (0.84, 0.83, 0.79), "abuja_stone": (0.70, 0.62, 0.50), "abuja_grey": (0.60, 0.59, 0.56)}.items():
     AM.LIBRARY.setdefault(_k, (_c, 0.85, 0.0, 0.0, "surface bake only: clean render or stone facing, " + _k)); SB.PATTERN[_k] = lambda X, c: SB._plaster(X, c, 5, 0.05, 0.03, 0.2, 0.2)
 AM.LIBRARY.setdefault("roof_abuja_salmon", ((0.66, 0.40, 0.29), 0.6, 0.0, 0.0, "surface bake only: salmon sheet roofing of the Christian Centre")); SB.PATTERN["roof_abuja_salmon"] = lambda X, c: SB._sheet(X, c, 23, 0.25, 0.08)
-AM.LIBRARY.setdefault("dome_green", ((0.10, 0.36, 0.22), 0.45, 0.0, 0.0, "surface bake only: green-sheeted dome")); SB.PATTERN["dome_green"] = lambda X, c: SB._dome(X, c, 61)
+AM.LIBRARY.setdefault("dome_assembly", ((0.10, 0.36, 0.22), 0.45, 0.0, 0.0, "surface bake only: green-sheeted dome")); SB.PATTERN["dome_assembly"] = lambda X, c: SB._dome(X, c, 61)
 MIN = PT.style("fac_ministry", z0=4.4, sh=3.4, bay=3.6, win=(0.04, 0.96, 0.40, 0.86), panes=3, wall=(0.70, 0.60, 0.45), slab_col=(0.76, 0.67, 0.52), glass_dark=(0.05, 0.05, 0.05), glass_light=(0.28, 0.33, 0.36), ac=0.10, seed=43)
 COURT = PT.style("fac_court", z0=4.4, sh=3.6, bay=3.0, win=(0.22, 0.78, 0.16, 0.86), panes=2, wall=(0.80, 0.78, 0.72), spandrel=(0.58, 0.56, 0.50), glass_dark=(0.05, 0.08, 0.10), glass_light=(0.32, 0.42, 0.48), seed=47)
 QUAD = PT.style("fac_quad", z0=6.0, sh=3.6, bay=1.8, win=(0.06, 0.94, 0.10, 0.92), panes=1, wall=(0.46, 0.35, 0.25), slab_col=(0.58, 0.47, 0.35), slab=0.05, frame=(0.24, 0.17, 0.11), glass_dark=(0.10, 0.06, 0.03), glass_light=(0.52, 0.40, 0.28), margin=0.05, seed=53)
@@ -123,7 +124,7 @@ AM.LIBRARY.setdefault("arch_abuja", ((0.76, 0.68, 0.52), 0.5, 0.0, 0.0, "surface
 def national_assembly_a(lod):
     """78 x 46 m: a white five-storey block behind tall columns on a stepped base, a taller centre with a green dome of 24 m on a ring of columns, two end pavilions."""
     p = Part("assembly"); W = "abuja_white"; h = 1.6 + 4.2 * 5; slab(p, -36.0, -10.0, 36.0, 16.0, 0.0, h, ASM); slab(p, -14.0, -14.0, 14.0, 18.0, 0.0, h + 4.2, ASM); seg = (32, 16, 10)[lod]; zd = h + 4.2
-    p.tube((0, 2, zd), (0, 2, zd + 5.4), 11.4, 11.4, seg, "glass_dark" if lod == 0 else W, caps=(False, False)); dome(p, 0, 2, zd + 6.2, 12.2, 11.5, "dome_green", seg, (9, 5, 3)[lod], lod < 2); p.tube((0, 2, zd + 5.4), (0, 2, zd + 6.4), 13.2, 12.8, seg, W)
+    p.tube((0, 2, zd), (0, 2, zd + 5.4), 11.4, 11.4, seg, "glass_dark" if lod == 0 else W, caps=(False, False)); dome(p, 0, 2, zd + 6.2, 12.2, 11.5, "dome_assembly", seg, (9, 5, 3)[lod], lod < 2); p.tube((0, 2, zd + 5.4), (0, 2, zd + 6.4), 13.2, 12.8, seg, W)
     for sx in (-1, 1): p.box(sx * 36.0, -13.0, 0.0, sx * 28.0, 18.0, h + 2.0, ASM, skip=("bottom",))
     if lod >= 2: return p
     p.box(-37.0, -14.6, 0.0, 37.0, -10.0, 1.5, "pavement_grey", skip=("bottom",)); n = 14 if lod == 0 else 6

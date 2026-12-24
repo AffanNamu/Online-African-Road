@@ -361,7 +361,7 @@ namespace ARO.NetCore
             var res = new List<PropInstance>();
             var main = m.Main; var spec = m.Spec; float L = main.Length;
             bool nearMain = SRange(main, minX, minZ, maxX, maxZ, 130f, out float sLo, out float sHi);
-            if (!nearMain) { AddRoadRules(m, minX, minZ, maxX, maxZ, density, res); AddSideProps(m, minX, minZ, maxX, maxZ, res); FrontagePlacer.AddToChunk(m, minX, minZ, maxX, maxZ, density, res); return res; }      // side roads and site plates can lie farther from the main road than the scatter reaches
+            if (!nearMain) { AddRoadRules(m, minX, minZ, maxX, maxZ, density, res); AddSideProps(m, minX, minZ, maxX, maxZ, res); FrontagePlacer.AddToChunk(m, minX, minZ, maxX, maxZ, density, res); Greenery.AddToChunk(m, minX, minZ, maxX, maxZ, density, res); return res; }      // side roads and site plates can lie farther from the main road than the scatter reaches
 
             var rules = spec.propRules ?? new PropRule[0];
             for (int ri = 0; ri < rules.Length; ri++)
@@ -415,6 +415,7 @@ namespace ARO.NetCore
             AddRoadRules(m, minX, minZ, maxX, maxZ, density, res);
             AddSideProps(m, minX, minZ, maxX, maxZ, res);
             FrontagePlacer.AddToChunk(m, minX, minZ, maxX, maxZ, density, res);
+            Greenery.AddToChunk(m, minX, minZ, maxX, maxZ, density, res);
             return res;
         }
 
