@@ -153,7 +153,7 @@ namespace ARO.World
             var ch = new Chunk { root = root, id = c }; _chunks[c] = ch;
             int ring = RingOf(c);
             if (ring <= 2) Enqueue(c, Stage.Collision);      // ground first: the vehicle waits for it
-            if (ChunkHasRoad(c)) Enqueue(c, Stage.Road);
+            if (ChunkHasRoad(c) || ShoreGeometry.Touches(route.Model, c.x * chunkSize, c.y * chunkSize, (c.x + 1) * chunkSize, (c.y + 1) * chunkSize)) Enqueue(c, Stage.Road);
             Enqueue(c, Stage.Terrain);
             Enqueue(c, Stage.Props);
             Stats.ChunksBuilt++;
@@ -295,6 +295,11 @@ namespace ARO.World
                 Collision("SiteCollision_" + plate.Id, mb, RoadSub.Asphalt, RoadSub.Shoulder, RoadSub.Concrete, RoadSub.Kerb, RoadSub.KerbPainted, RoadSub.Sidewalk);
                 Surface(mb);
             }
+            if (m.Water != null)                 // the sea wall and the quay of this piece of shore; solid, so nobody drives into the lagoon
+            {
+                var mb = ShoreGeometry.BuildChunk(m, o.x, o.z, o.x + chunkSize, o.z + chunkSize, org);
+                if (!mb.IsEmpty) { Collision("ShoreCollision", mb, RoadSub.Concrete, RoadSub.Sidewalk); Surface(mb); }
+            }
             var all = MeshBuffers.Merge(parts, RoadSub.CountE1);         // as many slots as the richest part: plain roads (7), kerbed roads, islands and plates (12) in any order
             if (all == null || all.IsEmpty) return;
             var mesh = MeshUtil.ToMesh(all, "Roads", out var used);
@@ -360,14 +365,53 @@ namespace ARO.World
             ch.terrainCells = cells; ch.terrainTris = MeshUtil.Triangles(mesh);
         }
 
+        // ------------------------------------------------------------------ preparing an area ahead (the loading map, AreaLoader)
+        sealed class Plan { public List<PropInstance> Instances; public List<ServicePoint> Services; public List<CrowdAgent> Crowd; }
+        readonly Dictionary<Vector2Int, Plan> _plans = new Dictionary<Vector2Int, Plan>();
+        public int PlannedChunks => _plans.Count; float _drivingBudgetMs;     // the frame budget to go back to, also when one preparation cuts another short
+
+        /// <summary>What stands in a chunk: worked out when the area was prepared, or now (as always before). Pure placement data: the same for every client, whenever it is asked.</summary>
+        Plan Planned(Vector2Int c)
+        {
+            if (_plans.TryGetValue(c, out var p)) return p;
+            var m = route.Model; var o = Origin(c); p = new Plan { Instances = PropScatter.PlaceChunk(m, o.x, o.z, o.x + chunkSize, o.z + chunkSize, tier.PropDensity) };
+            p.Services = ServicePoints.FromInstances(p.Instances, PropLibrary.Def); p.Crowd = CrowdPlanner.PlaceChunk(m, p.Instances, PropLibrary.Def, o.x, o.z, o.x + chunkSize, o.z + chunkSize);
+            return p;
+        }
+
+        /// <summary>
+        /// Gets the area round `centre` ready while the loading map is up: plans every chunk within `radius` metres, loads the building models they use, then builds the near chunks with `budgetMs` of every frame. Afterwards,
+        /// driving through the area only has to put finished pieces in place. `progress` is told 0..1. Yields at least once per `budgetMs`, so the screen keeps moving.
+        /// </summary>
+        public IEnumerator Prepare(Vector3 centre, float radius, float budgetMs, System.Action<float> progress)
+        {
+            if (!UsesRouteModel) { progress?.Invoke(1f); yield break; }
+            float t0 = Time.realtimeSinceStartup; var sw = System.Diagnostics.Stopwatch.StartNew(); var c0 = ToChunk(centre); int r = Mathf.CeilToInt(radius / chunkSize);
+            var drop = new List<Vector2Int>(); foreach (var k in _plans.Keys) if (LodPolicy.Ring(k.x, k.y, c0.x, c0.y) > r + 2) drop.Add(k); foreach (var k in drop) _plans.Remove(k);
+            var todo = new List<Vector2Int>(); for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { var c = c0 + new Vector2Int(x, z); if (x * x + z * z <= (r + 0.5f) * (r + 0.5f) && !_plans.ContainsKey(c)) todo.Add(c); }
+            todo.Sort((a, b) => (a - c0).sqrMagnitude.CompareTo((b - c0).sqrMagnitude)); var kinds = new HashSet<string>();
+            for (int i = 0; i < todo.Count; i++)
+            {
+                try { _plans[todo[i]] = _chunks.TryGetValue(todo[i], out var ch) && ch.instances != null ? new Plan { Instances = ch.instances, Services = ch.services, Crowd = ch.crowd } : Planned(todo[i]); }
+                catch (System.Exception e) { Debug.LogError($"[World] planning chunk {todo[i]} failed: {e}"); }
+                if (sw.Elapsed.TotalMilliseconds > budgetMs) { progress?.Invoke(0.5f * (i + 1) / todo.Count); yield return null; sw.Restart(); }
+            }
+            float tPlan = Time.realtimeSinceStartup - t0; foreach (var p in _plans.Values) foreach (var inst in p.Instances) kinds.Add(inst.Prop); int n = 0;
+            foreach (var id in kinds)
+            {
+                var prefab = PropLibrary.ProductionPrefab(id); if (prefab != null && PropInstancer.Enabled) PropInstancer.PlanFor(prefab, id); n++;
+                if (sw.Elapsed.TotalMilliseconds > budgetMs) { progress?.Invoke(0.5f + 0.2f * n / kinds.Count); yield return null; sw.Restart(); }
+            }
+            float tKinds = Time.realtimeSinceStartup - t0 - tPlan; if (_drivingBudgetMs <= 0f) _drivingBudgetMs = frameBudgetMs; frameBudgetMs = budgetMs; yield return null; int most = Mathf.Max(1, PendingWork);
+            while (PendingWork > 0) { most = Mathf.Max(most, PendingWork); progress?.Invoke(0.7f + 0.3f * (1f - PendingWork / (float)most)); yield return null; }
+            frameBudgetMs = _drivingBudgetMs; progress?.Invoke(1f);
+            Debug.Log($"[Area] prepared {todo.Count} new chunks ({_plans.Count} planned) within {radius:0} m in {Time.realtimeSinceStartup - t0:0.0} s: planning {tPlan:0.0} s, {kinds.Count} models {tKinds:0.0} s, building {Time.realtimeSinceStartup - t0 - tPlan - tKinds:0.0} s");
+        }
+
         void StageProps(Chunk ch)
         {
             var m = route.Model; var o = Origin(ch.id); var org = new V3(o.x, 0, o.z); int ring = RingOf(ch.id);
-            if (ch.instances == null)
-            {
-                ch.instances = PropScatter.PlaceChunk(m, o.x, o.z, o.x + chunkSize, o.z + chunkSize, tier.PropDensity); ch.services = ServicePoints.FromInstances(ch.instances, PropLibrary.Def);
-                ch.crowd = CrowdPlanner.PlaceChunk(m, ch.instances, PropLibrary.Def, o.x, o.z, o.x + chunkSize, o.z + chunkSize);
-            }
+            if (ch.instances == null) { var pl = Planned(ch.id); ch.instances = pl.Instances; ch.services = pl.Services; ch.crowd = pl.Crowd; }
             if (lamps != null && !ch.lampsRegistered)
             {
                 ch.lampsRegistered = true;      // all lamps of the chunk, whatever the prop LOD or cull distance: the glow layer is what makes far lamps readable at night

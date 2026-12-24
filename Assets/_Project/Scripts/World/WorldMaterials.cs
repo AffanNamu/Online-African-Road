@@ -20,7 +20,8 @@ namespace ARO.World
 
         public Material[] WeatherSet => new[] { Road[RoadSub.Asphalt], Road[RoadSub.Shoulder] };
 
-        public static WorldMaterials Create(Material template)
+        /// <summary>`coast`: the ground of a big town by the sea (TerrainSpec.materialByZone = "coast"): worn concrete, tarmac and grey sand instead of the savanna's red laterite.</summary>
+        public static WorldMaterials Create(Material template, bool coast = false)
         {
             Shader fallback = Shader.Find("Universal Render Pipeline/Lit");
             Material Make(string name, Color col, float smooth, float metal, Texture2D tex)
@@ -36,7 +37,7 @@ namespace ARO.World
             var w = new WorldMaterials();
             w.Road[RoadSub.Asphalt] = Make("Asphalt", Color.white, 0.18f, 0f, ProcTex.Grain(256, new Color(0.15f, 0.15f, 0.16f), new Color(0.24f, 0.24f, 0.25f), 3, 11, 0.07f));
             w.Road[RoadSub.Shoulder] = Make("Shoulder", Color.white, 0.12f, 0f, ProcTex.Grain(128, new Color(0.30f, 0.29f, 0.27f), new Color(0.40f, 0.38f, 0.34f), 3, 12, 0.06f));
-            w.Road[RoadSub.Verge] = Make("Verge", Color.white, 0.05f, 0f, ProcTex.Grain(128, new Color(0.40f, 0.27f, 0.17f), new Color(0.52f, 0.37f, 0.23f), 4, 13, 0.08f));
+            w.Road[RoadSub.Verge] = Make("Verge", Color.white, 0.05f, 0f, coast ? ProcTex.Grain(128, new Color(0.40f, 0.37f, 0.32f), new Color(0.53f, 0.49f, 0.42f), 4, 13, 0.08f) : ProcTex.Grain(128, new Color(0.40f, 0.27f, 0.17f), new Color(0.52f, 0.37f, 0.23f), 4, 13, 0.08f));
             w.Road[RoadSub.Concrete] = Make("Concrete", Color.white, 0.10f, 0f, ProcTex.Grain(128, new Color(0.58f, 0.58f, 0.56f), new Color(0.72f, 0.72f, 0.70f), 3, 14, 0.04f));
             w.Road[RoadSub.MarkWhite] = Make("MarkWhite", new Color(0.92f, 0.92f, 0.88f), 0.25f, 0f, null);
             w.Road[RoadSub.MarkYellow] = Make("MarkYellow", new Color(0.95f, 0.72f, 0.10f), 0.25f, 0f, null);
@@ -50,8 +51,8 @@ namespace ARO.World
             // The ground (owner direction of 2026-11-15, realistic look): savanna, not a 16 m carpet. One 768 px texture covers 64 m (the material tiles it at a quarter of the terrain's 16 m UV
             // tile: 12 px per metre, repeating four times less often than before; 768 rather than 1024 px because WebGL builds it at start-up, about 0.2 s natively), with grass patches over laterite at three scales, tufts with darker hollows and pebbles in the bare soil.
             // Prototyped as pictures first; the mean brightness stays within 10% of the old textures, so the measured lighting checks hold.
-            w.TerrainLush = Make("TerrainLush", Color.white, 0.04f, 0f, ProcTex.Ground(768, new Color(0.44f, 0.38f, 0.21f), new Color(0.21f, 0.30f, 0.10f), new Color(0.44f, 0.29f, 0.18f), new Color(0.33f, 0.22f, 0.14f), 0.10f, 21));
-            w.TerrainDry = Make("TerrainDry", Color.white, 0.04f, 0f, ProcTex.Ground(768, new Color(0.62f, 0.53f, 0.33f), new Color(0.36f, 0.40f, 0.18f), new Color(0.60f, 0.42f, 0.27f), new Color(0.44f, 0.31f, 0.20f), -0.12f, 22));
+            w.TerrainLush = Make("TerrainLush", Color.white, 0.04f, 0f, coast ? ProcTex.Ground(768, new Color(0.45f, 0.44f, 0.27f), new Color(0.24f, 0.33f, 0.13f), new Color(0.55f, 0.50f, 0.41f), new Color(0.42f, 0.38f, 0.31f), 0.06f, 21) : ProcTex.Ground(768, new Color(0.44f, 0.38f, 0.21f), new Color(0.21f, 0.30f, 0.10f), new Color(0.44f, 0.29f, 0.18f), new Color(0.33f, 0.22f, 0.14f), 0.10f, 21));
+            w.TerrainDry = Make("TerrainDry", Color.white, 0.04f, 0f, coast ? ProcTex.City(768, 24) : ProcTex.Ground(768, new Color(0.62f, 0.53f, 0.33f), new Color(0.36f, 0.40f, 0.18f), new Color(0.60f, 0.42f, 0.27f), new Color(0.44f, 0.31f, 0.20f), -0.12f, 22));
             foreach (var t in new[] { w.TerrainLush, w.TerrainDry }) { t.mainTextureScale = new Vector2(GroundTiling, GroundTiling); if (t.HasProperty("_BaseMap")) t.SetTextureScale("_BaseMap", new Vector2(GroundTiling, GroundTiling)); }
             w.Prop[PropSub.Wall] = Make("PropWall", new Color(0.80f, 0.74f, 0.64f), 0.08f, 0f, null);
             w.Prop[PropSub.Roof] = Make("PropRoof", new Color(0.46f, 0.30f, 0.24f), 0.30f, 0.25f, null);
@@ -190,6 +191,44 @@ namespace ARO.World
                     px[y * size + x] = new Color32(Cb(c.r * n), Cb(c.g * n), Cb(c.b * n), 255);
                 }
             return Finish(px, size, "ProcGround" + seed, keepReadable);
+        }
+
+        /// <summary>Bare granite seen from far: warm grey with paler sheets, dark water streaks running down the V direction, rust and lichen patches, shrubs in the cracks.</summary>
+        public static Texture2D Rock(int size, int seed, bool keepReadable = false)
+        {
+            var px = new Color32[size * size]; Color a = new Color(0.55f, 0.51f, 0.47f), b = new Color(0.40f, 0.37f, 0.35f), rust = new Color(0.50f, 0.38f, 0.28f), dark = new Color(0.17f, 0.17f, 0.17f), bush = new Color(0.21f, 0.26f, 0.12f);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size, v = y / (float)size, broad = Fbm(u, v, 3, 4, seed), fine = Fbm(u, v, 24, 3, seed + 40), wob = (Fbm(u, v, 4, 2, seed + 70) - 0.5f) * 0.05f;
+                    var c = Color.Lerp(Color.Lerp(a, b, Smooth(0.35f, 0.65f, broad)), rust, 0.55f * Smooth(0.55f, 0.75f, Fbm(u, v, 5, 3, seed + 90)));
+                    float streak = Noise(u + wob, 0.5f + v * 0.04f, 46, seed + 110) * 0.6f + Noise(u + wob, 0.2f + v * 0.03f, 17, seed + 130) * 0.4f; c = Color.Lerp(c, dark, 0.62f * Smooth(0.56f, 0.78f, streak) * Smooth(0.30f, 0.60f, Fbm(u, v, 6, 2, seed + 150)));
+                    float green = Smooth(0.62f, 0.72f, Fbm(u, v, 14, 3, seed + 170) * 0.7f + broad * 0.3f); c = Color.Lerp(c, bush, 0.8f * green) * (0.86f + 0.28f * fine); px[y * size + x] = new Color32(Cb(c.r), Cb(c.g), Cb(c.b), 255);
+                }
+            return Finish(px, size, "ProcRock" + seed, keepReadable);
+        }
+
+        /// <summary>
+        /// The ground between the houses of a big coastal town, one 64 m texture: cast concrete yards with 4 m slabs, grey sand, thin worn tarmac, weeds in the cracks. Low contrast on purpose: seen from a bridge it repeats many
+        /// times. Seamless; prototyped as a picture with the same formulas first.
+        /// </summary>
+        public static Texture2D City(int size, int seed, bool keepReadable = false)
+        {
+            var px = new Color32[size * size]; int tuftA = Mathf.Max(4, size / 6), tuftB = Mathf.Max(8, size / 3), slab = Mathf.Max(4, size / 16);
+            Color sandA = new Color(0.56f, 0.52f, 0.45f), sandB = new Color(0.46f, 0.42f, 0.36f), concA = new Color(0.57f, 0.55f, 0.51f), concB = new Color(0.47f, 0.455f, 0.42f), tarA = new Color(0.34f, 0.335f, 0.33f), tarB = new Color(0.26f, 0.26f, 0.26f), dry = new Color(0.42f, 0.42f, 0.24f), green = new Color(0.22f, 0.33f, 0.13f);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size, v = y / (float)size, macro = Fbm(u, v, 4, 3, seed), mid = Fbm(u, v, 12, 3, seed + 100), fine = Fbm(u, v, 96, 2, seed + 200);
+                    float pave = Smooth(0.36f, 0.62f, macro * 0.45f + mid * 0.35f + fine * 0.2f), tar = Smooth(0.50f, 0.66f, Fbm(u, v, 9, 4, seed + 400) * 0.75f + fine * 0.25f) * 0.42f;
+                    var conc = Color.Lerp(concA, concB, Smooth(0.3f, 0.8f, mid * 0.5f + fine * 0.5f)); int jx = x % slab, jy = y % slab; bool joint = jx == 0 || jy == 0; conc *= 1f + (Hash(seed + 60, x / slab, y / slab) - 0.5f) * 0.07f - (joint ? 0.10f : 0f);
+                    var c = Color.Lerp(Color.Lerp(Color.Lerp(sandA, sandB, Smooth(0.25f, 0.85f, mid * 0.6f + fine * 0.4f)), conc, pave), Color.Lerp(tarA, tarB, Smooth(0.3f, 0.8f, fine)), tar);
+                    float weeds = Smooth(0.58f, 0.72f, Fbm(u, v, 9, 3, seed + 500) * 0.6f + mid * 0.2f + fine * 0.2f) * (1f - 0.8f * pave) * (1f - 1.6f * tar);
+                    if (weeds > 0.001f) { float tuft = Noise(u, v, tuftA, seed + 300) * 0.55f + Noise(u, v, tuftB, seed + 301) * 0.45f; c = Color.Lerp(c, Color.Lerp(dry, green, Smooth(0.4f, 0.7f, mid)) * (0.8f + 0.32f * tuft), weeds * (0.75f + 0.25f * tuft)); }
+                    float peb = Hash(seed + 7, x, y), n = (peb > 0.988f ? 1.3f : peb < 0.012f ? 0.72f : 1f) * (1f + (Hash(seed + 9, x, y) - 0.5f) * 0.07f);
+                    px[y * size + x] = new Color32(Cb(c.r * n), Cb(c.g * n), Cb(c.b * n), 255);
+                }
+            return Finish(px, size, "ProcCity" + seed, keepReadable);
         }
 
         static byte Cb(float v) => (byte)Mathf.Clamp(Mathf.RoundToInt(v * 255f), 0, 255);

@@ -67,7 +67,7 @@ namespace ARO.Editor
             camGo.transform.position = new Vector3(0, 10, -20);
             var sun = new GameObject("Sun", typeof(Light)); sun.transform.rotation = Quaternion.Euler(50, -30, 0);
             var l = sun.GetComponent<Light>(); l.type = LightType.Directional; l.intensity = 1.2f; l.shadows = LightShadows.Soft;
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 400; RenderSettings.fogEndDistance = 1200;
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = 0.00035f;      // the mode of the scene file decides which haze shaders are in the build (TimeOfDay.Haze)
             RenderSettings.fogColor = new Color(0.75f, 0.80f, 0.85f);
 
             var boot = new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
@@ -158,7 +158,7 @@ namespace ARO.Editor
         static void EnsureLightingMaterials()
         {
             Directory.CreateDirectory($"{Root}/Resources/Lighting");
-            foreach (var name in new[] { "LampEmit", "LampGlow", "Puddle" })
+            foreach (var name in new[] { "LampEmit", "LampGlow", "Puddle", "Water" })
             {
                 var shader = Shader.Find("ARO/" + name);
                 if (shader == null) { Debug.LogWarning($"[Lamp] shader ARO/{name} not found; that night-lighting layer will be unavailable"); continue; }

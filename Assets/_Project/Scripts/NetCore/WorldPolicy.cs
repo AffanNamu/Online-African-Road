@@ -233,6 +233,9 @@ namespace ARO.NetCore
         static readonly Regex IdRx = new Regex(@"^[a-z0-9]+(_[a-z0-9]+)*$", RegexOptions.Compiled);
 
         /// <summary>Per-category LOD0 triangle ceilings (a single prop must stay cheap enough to appear hundreds of times).</summary>
+        /// <summary>A building tagged "tower" may be higher than the ordinary 80 m (the real Marina towers of Lagos reach 160 m with their aerials). Its footprint keeps the ordinary limit, so a model in the wrong unit is still caught.</summary>
+        public const float MaxSize = 80f, MaxTowerHeight = 200f;
+        public static float MaxHeight(PropDef p) => p.category == "buildings" && p.tags != null && p.tags.Contains("tower") ? MaxTowerHeight : MaxSize;
         public static int Lod0Budget(string category) => category == "vegetation" ? 3000 : category == "buildings" ? 6000 : category == "signs" ? 800 : category == "lights" ? 1200 : 2500;
 
         public static List<string> Validate(PropCatalogSpec c)
@@ -250,7 +253,7 @@ namespace ARO.NetCore
                 if (!Categories.Contains(p.category)) e.Add(tag + ": category must be one of " + string.Join(", ", Categories));
                 if (p.status != "dev" && p.status != "production") e.Add(tag + ": status must be dev or production");
                 if (!Colliders.Contains(p.collider)) e.Add(tag + ": collider must be none, box or mesh");
-                if (p.heightM <= 0f || p.heightM > 80f || p.widthM <= 0f || p.widthM > 80f || p.depthM <= 0f || p.depthM > 80f) e.Add(tag + ": dimensions must be 0..80 m (real-world metres)");
+                if (p.heightM <= 0f || p.heightM > MaxHeight(p) || p.widthM <= 0f || p.widthM > MaxSize || p.depthM <= 0f || p.depthM > MaxSize) e.Add(tag + ": dimensions must be 0..80 m (real-world metres; a building tagged tower may be up to 200 m high)");
                 if (p.cullDistance < 20f || p.cullDistance > 2000f) e.Add(tag + ": cullDistance must be 20..2000 m");
                 if (p.lodTriangles == null || p.lodTriangles.Length == 0 || p.lodTriangles.Length > 4) e.Add(tag + ": 1 to 4 LOD levels are required");
                 else
@@ -358,7 +361,7 @@ namespace ARO.NetCore
             var res = new List<PropInstance>();
             var main = m.Main; var spec = m.Spec; float L = main.Length;
             bool nearMain = SRange(main, minX, minZ, maxX, maxZ, 130f, out float sLo, out float sHi);
-            if (!nearMain) { AddRoadRules(m, minX, minZ, maxX, maxZ, density, res); AddSideProps(m, minX, minZ, maxX, maxZ, res); FrontagePlacer.AddToChunk(m, minX, minZ, maxX, maxZ, density, res); return res; }      // side roads and site plates can lie farther from the main road than the scatter reaches
+            if (!nearMain) { AddRoadRules(m, minX, minZ, maxX, maxZ, density, res); AddSideProps(m, minX, minZ, maxX, maxZ, res); FrontagePlacer.AddToChunk(m, minX, minZ, maxX, maxZ, density, res); Greenery.AddToChunk(m, minX, minZ, maxX, maxZ, density, res); return res; }      // side roads and site plates can lie farther from the main road than the scatter reaches
 
             var rules = spec.propRules ?? new PropRule[0];
             for (int ri = 0; ri < rules.Length; ri++)
@@ -412,6 +415,7 @@ namespace ARO.NetCore
             AddRoadRules(m, minX, minZ, maxX, maxZ, density, res);
             AddSideProps(m, minX, minZ, maxX, maxZ, res);
             FrontagePlacer.AddToChunk(m, minX, minZ, maxX, maxZ, density, res);
+            Greenery.AddToChunk(m, minX, minZ, maxX, maxZ, density, res);
             return res;
         }
 
@@ -429,6 +433,7 @@ namespace ARO.NetCore
             var near = new HashSet<RoadCorridor>();
             for (float x = minX - 130f; x <= maxX + 130f + 1f; x += 64f) for (float z = minZ - 130f; z <= maxZ + 130f + 1f; z += 64f) foreach (var c in m.CorridorsNear(x, z)) near.Add(c);
             var rings = new HashSet<RoadCorridor>(); foreach (var rb in m.Rings) if (rb.Corridor != null) rings.Add(rb.Corridor);
+            int first = res.Count;
             foreach (var c in m.Sides)                                                       // in the spec's order, never the set's: the result is the same list on every client
             {
                 if (!near.Contains(c) || rings.Contains(c)) continue;
@@ -466,6 +471,7 @@ namespace ARO.NetCore
                             if (x < minX || x >= maxX || z < minZ || z >= maxZ) continue;
                             if (m.Terrain.InsideFormation(x, z, margin)) continue;
                             if (r.clearLength > 0f && !ClearAlong(m, c, s, side * off, r.clearLength, margin + r.clearDepth * 0.5f)) continue;
+                            if (r.clearOfPoles && !ClearOfPoles(res, first, x, z, fwd, r.clearLength * 0.5f + 0.35f, r.clearDepth * 0.5f + 0.25f)) continue;
                             float towardRoad = (float)(Math.Atan2(-right.X * side, -right.Z * side) * 180.0 / Math.PI);
                             float yaw = (r.faceRoad ? towardRoad : Mathx.Hash01(seed, k, 5) * 360f) + (Mathx.Hash01(seed, k, side + 13) * 2f - 1f) * r.yawJitterDeg;
                             res.Add(new PropInstance { Prop = r.prop, Origin = r.id, Pos = new V3(x, m.Terrain.HeightAt(x, z), z), YawDeg = yaw, Scale = Mathx.Lerp(r.scaleMin, r.scaleMax, Mathx.Hash01(seed, k, side + 19)) });
@@ -484,6 +490,16 @@ namespace ARO.NetCore
                 float si = s + i * length * 0.25f; if (si < 0f || si > c.Length) return false;
                 c.Spline.FrameAt(si, out var p, out _, out var right);
                 if (m.Terrain.InsideFormation(p.X + right.X * lat, p.Z + right.Z * lat, margin)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>No light, pole, shelter or other long street piece placed so far in this chunk stands inside the box round (x, z), `halfLength` along the road and `halfDepth` across it. The list starts at `first`: the side roads' own props.</summary>
+        static bool ClearOfPoles(List<PropInstance> res, int first, float x, float z, V3 fwd, float halfLength, float halfDepth)
+        {
+            for (int i = first; i < res.Count; i++)
+            {
+                float dx = res[i].Pos.X - x, dz = res[i].Pos.Z - z, along = Math.Abs(dx * fwd.X + dz * fwd.Z), across = Math.Abs(dx * fwd.Z - dz * fwd.X); if (along < halfLength && across < halfDepth) return false;
             }
             return true;
         }
@@ -538,7 +554,7 @@ namespace ARO.NetCore
 
         static bool SRange(RoadCorridor c, float minX, float minZ, float maxX, float maxZ, float margin, out float lo, out float hi)
         {
-            lo = float.MaxValue; hi = float.MinValue;
+            lo = float.MaxValue; hi = float.MinValue; if (c.RingMaxX < minX - margin || c.RingMinX >= maxX + margin || c.RingMaxZ < minZ - margin || c.RingMinZ >= maxZ + margin) return false;      // no point of this road is near: most roads of a city, for any one chunk
             for (int i = 0; i < c.RingS.Length; i++)
                 if (c.RingX[i] >= minX - margin && c.RingX[i] < maxX + margin && c.RingZ[i] >= minZ - margin && c.RingZ[i] < maxZ + margin)
                 { lo = Math.Min(lo, c.RingS[i]); hi = Math.Max(hi, c.RingS[i]); }

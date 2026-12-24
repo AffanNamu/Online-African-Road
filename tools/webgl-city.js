@@ -1,0 +1,49 @@
+// Pictures of a city from set places in the real WebGL build, to be compared with photographs, plus the loading map and its timing.
+// Usage: node tools/webgl-city.js <build-dir> <out-prefix> [quality] [only,ids]        Output: <prefix>-<shot>.png, <prefix>-sheet.png, <prefix>-report.json; the log carries the [Area], [World] and [Instancing] lines.
+// The checks are about the running game (the route loaded, the area was prepared, the vehicle stood on real ground, nothing threw). Whether it looks like Lagos is for a person to judge.
+const http = require('http'), fs = require('fs'), path = require('path');
+const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), prefix = process.argv[3] || 'webgl-city', quality = process.argv[4] || 'medium', only = (process.argv[5] || '').split(',').filter(Boolean);
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png' };
+const serve = () => new Promise(r => { const s = http.createServer((q, a) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(dir, p); if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { a.writeHead(404); a.end(); return; } a.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(a); }).listen(0, '127.0.0.1', () => r(s)); });
+// start: metres along the main drive (or along `corridor`); cams: x, y, z, yaw (0 = north, 90 = east), pitch (down positive)
+const PAGES = [
+  { id: 'bridge', start: 2300, hour: '9', bumper: true, cams: [['skyline', -110, 24, 1900, 196, 3], ['landing', -250, 60, 1250, 200, 14]] },
+  { id: 'ringroad', start: 4950, hour: '16', bumper: true, cams: [['west', -1650, 70, 60, 110, 14], ['oldtown', -1050, 55, 350, 135, 18]] },
+  { id: 'marina', start: 6700, hour: '10', bumper: true, cams: [['shore', -760, 26, -1330, 62, -4], ['aerial', -900, 150, -1450, 55, 20], ['cathedral', -285, 12.5, -1235, 32, -8], ['street', -330, 11.8, -1108, 123, -7]] },
+  { id: 'broad', corridor: 'broad_0', start: 1500, hour: '15', bumper: true, cams: [['mosque', -530, 12.5, -205, 302, -10], ['tinubu', -400, 22, -560, 145, 8]] },
+  { id: 'tenements', corridor: 'idumagbo_1', start: 700, hour: '11', bumper: true, cams: [['roofs', 40, 42, 190, 200, 16], ['lane', 144, 11.8, 120, 178, -3]] },
+  { id: 'link', route: 'ng-lagos-victoria', start: 1620, hour: '9', bumper: true, cams: [['deck', 6920, 20.5, -1008, 266, -14], ['shore', 6420, 30, -1290, 52, -6]] },
+  { id: 'victoria', route: 'ng-lagos-victoria', start: 8300, hour: '15', bumper: true, cams: [['aerial', 3330, 95, -2450, 172, 14], ['street', 2300, 12.2, -3184, 95, -5]] },
+  { id: 'lekki', route: 'ng-lagos-victoria', corridor: 'lk_ew_b_1', start: 300, hour: '11', bumper: true, cams: [['homes', 7480, 48, -2010, 118, 18]] },
+  { id: 'night', start: 6900, hour: 'night', bumper: true, cams: [['aerial', -700, 90, -1420, 62, 10]] },
+];
+const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, detail: d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
+(async () => {
+  const { chromium } = require('playwright'), { PNG } = require('pngjs'); const server = await serve(), port = server.address().port;
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] }); const shots = [], report = { quality, pages: [] };
+  for (const pl of PAGES) {
+    if (only.length && !only.includes(pl.id)) continue;
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), logs = [], errors = []; page.on('console', m => logs.push(m.text())); page.on('pageerror', e => errors.push(String(e)));
+    const wait = async (re, secs, from = 0) => { for (let i = 0; i < secs * 4; i++) { if (logs.slice(from).some(l => re.test(l))) return true; await page.waitForTimeout(250); } return false; };
+    const shoot = async name => { const f = `${prefix}-${name}.png`; await page.screenshot({ path: f, timeout: 120000 }); shots.push(f); console.log('  wrote ' + f); };
+    console.log(`\n=== ${pl.id} (start ${pl.start} m${pl.corridor ? ' on ' + pl.corridor : ''}, hour ${pl.hour}, ${quality}) ===`);
+    await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&hold=1&quality=${quality}&route=${pl.route || 'ng-lagos-island'}&start=${pl.start}${pl.corridor ? '&corridor=' + pl.corridor : ''}&hour=${pl.hour}&cams=${pl.cams.map(c => c.slice(1).join(',')).join('~')}`);
+    const up = await wait(/\[Area\] ng-lagos-[a-z]+ is driven in areas/, 150); if (up && pl.id === 'marina') { await page.waitForTimeout(3500); await shoot('loadingmap'); }
+    const ready = up && await wait(/\[Area\] loading map \d+ was up/, 240), held = ready && await wait(/\[Drive\] smoke hold: vehicle frozen/, 90);
+    check(`${pl.id}: the area was prepared`, ready, (logs.find(l => /\[Area\] prepared/.test(l)) || '').slice(0, 220)); check(`${pl.id}: the vehicle stood on real ground and was held`, held, (logs.filter(l => /\[Drive\] (ground|no ground)/.test(l)).pop() || '').slice(0, 160));
+    if (held) {
+      await page.mouse.click(640, 360); await page.waitForTimeout(400); await page.keyboard.press('8', { delay: 350 }); await page.waitForTimeout(5000); await shoot(pl.id + '-drive');
+      for (let k = 0; k < pl.cams.length; k++) { await page.keyboard.press('n', { delay: 2500 }); if (await wait(new RegExp(`\\[CityCam\\] shot ${k + 1} of`), 90)) { await page.waitForTimeout(600); await shoot(`${pl.id}-${pl.cams[k][0]}`); } }
+    }
+    const bad = logs.filter(l => /exception|NullReference|IndexOutOfRange|invalid route data|could not build|stage of chunk .* failed/i.test(l) && !/GLib|swiftshader/i.test(l)); check(`${pl.id}: nothing threw`, !bad.length && !errors.length, (bad[0] || errors[0] || '').slice(0, 300));
+    for (const l of logs) if (/^\[(Area|World|Skyline|Water|Instancing|Perf|Route|Render)\]/.test(l)) console.log('    ' + l.slice(0, 260));
+    report.pages.push({ id: pl.id, area: logs.filter(l => /^\[Area\]/.test(l)), slow: logs.filter(l => /slow stage/.test(l)) }); await page.close();
+  }
+  if (shots.length) {
+    const cols = 3, tw = 640, th = 360, out = new PNG({ width: cols * tw, height: Math.ceil(shots.length / cols) * th }); out.data.fill(24);
+    shots.forEach((f, k) => { const p = PNG.sync.read(fs.readFileSync(f)); for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { const s = (Math.floor(y * p.height / th) * p.width + Math.floor(x * p.width / tw)) * 4, d = ((Math.floor(k / cols) * th + y) * out.width + (k % cols) * tw + x) * 4; for (let c = 0; c < 4; c++) out.data[d + c] = p.data[s + c]; } });
+    fs.writeFileSync(prefix + '-sheet.png', PNG.sync.write(out));
+  }
+  report.checks = results; fs.writeFileSync(prefix + '-report.json', JSON.stringify(report, null, 1)); await browser.close(); server.close();
+  const failed = results.filter(r => !r.ok); console.log(`\n${results.length - failed.length} of ${results.length} checks passed.`); if (failed.length) { failed.forEach(f => console.log(' - ' + f.name + ' (' + (f.detail || '') + ')')); process.exit(1); }
+})();

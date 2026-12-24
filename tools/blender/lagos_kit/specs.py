@@ -1,0 +1,73 @@
+"""The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They are kept in a table of their own (_R), apart from the transport kit's."""
+from __future__ import annotations
+from transport_kit import registry as _REG
+from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A        # noqa: F401  (patterns registers the facades and colours)
+from aro_blender import materials as AM
+from transport_kit import surface as SB
+AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
+
+_R: dict[str, dict] = {}
+
+
+def spec(asset_id, *a, **k): _REG.spec(asset_id, *a, **k); _R[asset_id] = _REG.SPECS.pop(asset_id)
+
+
+SZ, SM = (1024, 512, 256), (1024, 256, 128)
+_T = [  # id, builder, half width, front y, back y, height, note, target
+    ("lagos_tower_rib_a", T.tower_rib_a, 20.4, -13.0, 12.5, 55.0, "14-storey 1960s office slab: close pale ribs over dark blue panels, a banking hall in front", [41, 28, 64]),
+    ("lagos_tower_band_a", T.tower_band_a, 16.0, -12.0, 13.0, 68.0, "18-storey office tower in deep ochre concrete bands with ribbon windows and an aerial", [32, 26, 84]),
+    ("lagos_tower_black_a", T.tower_black_a, 19.0, -12.5, 18.0, 84.0, "22-storey black curtain-wall tower with a pale service core", [38, 32, 90]),
+    ("lagos_tower_blue_a", T.tower_blue_a, 19.5, -12.0, 12.0, 68.0, "16-storey blue glass tower with a dark stone shaft", [39, 27, 70]),
+    ("lagos_tower_white_a", T.tower_white_a, 18.0, -11.0, 11.5, 77.0, "20-storey white-ribbed block with a red crown band (no name on it)", [36, 25, 98]),
+    ("lagos_tower_step_a", T.tower_step_a, 20.0, -18.0, 14.0, 121.0, "32-storey stepped telecommunications tower under a 38 m aerial", [40, 34, 160]),
+    ("lagos_tower_crate_a", T.tower_crate_a, 22.5, -9.5, 10.0, 39.0, "10-storey government slab behind an egg-crate concrete sunshade", [45, 22, 43]),
+    ("lagos_tower_glass_twin_a", T.tower_glass_twin_a, 28.0, -16.0, 12.5, 53.0, "two glass office towers on one podium", [57, 30, 57]),
+    ("lagos_tower_flats_a", T.tower_flats_a, 15.0, -9.0, 9.0, 42.0, "12-storey flats with balconies, washing and air conditioners on every wall", [31, 20, 46]),
+    ("lagos_tower_luxe_a", T.tower_luxe_a, 14.5, -16.0, 13.5, 93.0, "24-storey residential tower of white slabs and glass balconies", [31, 30, 98]),
+    ("lagos_tower_old_a", T.tower_old_a, 16.5, -10.0, 11.0, 57.0, "15-storey stained concrete office tower of the 1980s with a stair tower and aerials", [30, 22, 72]),
+]
+for _i, _f, _hw, _y0, _y1, _h, _n, _t in _T: spec(_i, "buildings", _f, [(-_hw, _y0 + 2.0, 0.0, _hw, _y1, _h)], _n, target=_t, surface=SZ, version=1); _R[_i]["tall"] = True
+_S = [
+    ("lagos_tenement_a", S.tenement_a, 14, 12, 13.0, "three floors of balconies over shops, faded green render, rusted hipped roof"), ("lagos_tenement_b", S.tenement_b, 16, 13, 16.0, "four floors over shops, oxblood render, flat roof with tanks"),
+    ("lagos_tenement_c", S.tenement_c, 12, 12, 10.0, "two floors over shops, sand render, blue aluminium roof"), ("lagos_tenement_d", S.tenement_d, 18, 14, 16.0, "four floors over shops, grey render, rusted roof"),
+    ("lagos_tenement_e", S.tenement_e, 13, 12, 13.0, "three floors over shops, pink render, green roof"), ("lagos_tenement_f", S.tenement_f, 15, 12, 13.0, "three floors over shops, yellow render, flat roof"),
+]
+for _i, _f, _w, _d, _h, _n in _S: spec(_i, "buildings", _f, [(-_w / 2, -_d / 2 + 1.0, 0.0, _w / 2, _d / 2, _h)], "Lagos Island tenement: " + _n + " (generic signs)", target=[_w + 1.4, _d + 2, _h + 3], surface=SM, version=1)
+spec("lagos_brazilian_house_a", "buildings", S.brazilian_a, [(-8.0, -6.4, 0.0, 8.0, 7.0, 9.0)], "Brazilian returnee house: two storeys, round arches with white mouldings, a scrolled pediment", target=[17, 15, 12], surface=SM, version=1)
+spec("lagos_market_house_a", "buildings", S.market_house_a, [(-15.0, -5.6, 0.0, 15.0, 10.0, 14.4)], "four-storey market building with open galleries of goods on every floor", target=[31, 19, 18], surface=SM, version=1)
+spec("lagos_office_mid_a", "buildings", S.office_mid_a, [(-11.0, -7.5, 0.0, 11.0, 9.0, 24.6)], "seven-storey office block with air conditioners, a lit ground floor and an aerial", target=[23, 19, 33], surface=SM, version=1)
+spec("lagos_office_mid_b", "buildings", S.office_mid_b, [(-13.0, -7.5, 0.0, 13.0, 9.0, 31.4)], "nine-storey brown and white office block", target=[27, 19, 35], surface=SM, version=1)
+spec("lmk_lagos_cathedral_marina_a", "buildings", W.cathedral_a, [(-13.5, -27.0, 0.0, 13.5, 28.0, 17.0), (-17.5, 6.0, 0.0, 17.5, 18.0, 15.0), (5.1, -32.9, 0.0, 13.9, -24.1, 33.0)], "the cathedral on the Marina, interpreted from photographs: grey render with white mouldings, a clock tower, lancets, buttresses, a crossing lantern", target=[37, 61, 39], surface=(2048, 512, 256), version=1)
+spec("lmk_lagos_central_mosque_a", "buildings", W.central_mosque_a, [(-25.0, -19.0, 0.0, 25.0, 19.0, 11.0)], "the Central Mosque, interpreted from photographs: four minarets with arcaded drums and gold caps, a gold dome, an arcaded hall", target=[51, 39, 47], surface=(2048, 512, 256), version=1)
+spec("rg_ngs_church_parish_a", "buildings", W.church_parish_a, [(-6.5, -9.0, 0.0, 6.5, 15.0, 8.0), (-2.6, -13.6, 0.0, 2.6, -8.6, 17.0)], "parish church: cream render, a blue roof, a bell tower with a spire, lancet windows (generic)", target=[21, 33, 28], surface=SM, version=1)
+spec("rg_ngs_church_hall_a", "buildings", W.church_hall_a, [(-14.0, -8.0, 0.0, 14.0, 18.0, 10.0)], "modern assembly church: a wide hall with a glazed gable, white fins and a large cross (generic)", target=[34, 40, 17], surface=SM, version=1)
+spec("rg_ngs_chapel_a", "buildings", W.chapel_a, [(-5.0, -5.0, 0.0, 5.0, 7.5, 5.0)], "small street church with a stepped gable and a red cross (generic)", target=[12, 14, 9], surface=(512, 256, 128), version=1)
+spec("lmk_lagos_link_tower_a", "buildings", B.link_leg, [(-3.2, -9.0, 0.0, 3.2, 3.2, 26.0)], "one leg of the Link Bridge's tower with its half of the crossbeams, from the creek bed to the top (two make the tower)", target=[11, 29, 95], surface=(512, 256, 128), version=1); _R["lmk_lagos_link_tower_a"]["tall"] = True
+for _i, _f in (("lmk_lagos_link_stays_near_a", B.stays_near), ("lmk_lagos_link_stays_far_a", B.stays_far)): spec(_i, "buildings", _f, [], "the Link Bridge's stay cables, white, half of the fan on one side of the tower", target=None, surface=None, version=1)
+spec("lagos_street_traders_a", "props", TR.traders_a, [], "street traders under four umbrellas: tables of produce, basins on the kerb (generic)", target=[9.6, 2.3, 2.6], surface=(512, 256, 128), version=1)
+spec("lagos_street_traders_b", "props", TR.traders_b, [], "street traders: two umbrellas, clothes rails, a row of shoes (generic)", target=[7.5, 2.3, 2.6], surface=(512, 256, 128), version=1)
+spec("lagos_power_pole_a", "props", TR.power_pole_a, [(-0.17, -0.17, 0.0, 0.17, 0.17, 9.6)], "concrete power pole with crossarms, a fuse box and coils of wire", target=[2.2, 0.6, 9.8], surface=(256, 128, 64), version=1)
+spec("lagos_danfo_rank_a", "props", K.danfo_rank_a, [(-7.7, -0.9, 0.0, -3.0, 0.9, 1.95), (-2.35, -0.9, 0.0, 2.4, 0.9, 1.95), (3.0, -0.9, 0.0, 7.75, 0.9, 1.95)], "three yellow minibuses with black stripes waiting at the kerb (generic, no make)", target=[15.6, 2.1, 2.6], surface=(512, 256, 128), version=1)
+spec("lagos_kiosks_a", "props", K.kiosks_a, [(-4.6, -0.75, 0.0, 4.4, 0.95, 2.5)], "three painted steel lock-up kiosks, two open over their counters (generic)", target=[9.3, 2.7, 2.7], surface=(512, 256, 128), version=1)
+spec("lagos_palm_coconut_a", "vegetation", K.palm_a, [(-0.2, -0.2, 0.0, 0.2, 0.2, 6.0)], "coconut palm, about 11 m, leaning", target=[7.5, 6.5, 11.5], surface=(512, 256, 128), version=1)
+spec("lagos_palm_coconut_b", "vegetation", K.palm_b, [(-0.2, -0.2, 0.0, 0.2, 0.2, 5.0)], "coconut palm, about 8.5 m", target=[6.5, 6.5, 9.0], surface=(512, 256, 128), version=1)
+
+_A = [  # Abuja (docs/ABUJA_CITY.md): id, builder, collision boxes, note, target, texture sizes, tag
+    ("lmk_abuja_national_mosque_a", A.national_mosque_a, [(-29.0, -29.0, 0.0, 29.0, 29.0, 14.0)], "the National Mosque, interpreted from photographs: a ribbed eight-sided hall, a gold dome, four slim minarets with gold spires", [77, 77, 76], (2048, 512, 256), "mosque"),
+    ("lmk_abuja_christian_centre_a", A.christian_centre_a, [(-36.0, -7.0, 0.0, 31.0, 23.0, 9.0), (-10.6, -21.6, 0.0, -1.4, -12.4, 60.0)], "the National Christian Centre, interpreted from photographs: a climbing salmon roof over rows of pointed arches, a cross-shaped tower with a glazed head", [76, 50, 76], (2048, 512, 256), "church"),
+    ("lmk_abuja_national_assembly_a", A.national_assembly_a, [(-36.0, -14.0, 0.0, 36.0, 18.0, 24.0)], "the National Assembly, interpreted from photographs: a white colonnaded block under a green dome", [74, 41, 48], SZ, "office"),
+    ("lmk_abuja_city_gate_a", A.city_gate_a, [(-16.3, -3.0, 0.0, -6.3, 3.0, 25.0), (6.3, -3.0, 0.0, 16.3, 3.0, 25.0)], "the City Gate, interpreted from photographs: two white swept pylons, a beam with an arch, a flag on stays", [35, 11, 25], (512, 256, 128), "monument"),
+    ("lmk_abuja_millennium_tower_a", A.millennium_tower_a, [(-14.0, -14.0, 0.0, 14.0, 17.0, 60.0)], "the Millennium Tower, interpreted from its published description: three concrete columns, a round deck, steel sails, a glass pyramid", [42, 38, 168], (1024, 256, 128), "tower"),
+    ("abuja_ministry_a", A.ministry_a, [(-36.0, -8.0, 0.0, 36.0, 11.0, 38.0)], "ten-storey federal office slab in brown and cream bands (generic)", [73, 24, 43], SZ, "office"),
+    ("abuja_ministry_b", A.ministry_b, [(-23.0, -16.0, 0.0, 23.0, 20.0, 26.0)], "six-storey office round a courtyard with white piers (generic)", [48, 43, 30], SZ, "office"),
+    ("abuja_tower_quad_a", A.tower_quad_a, [(-31.0, -17.0, 0.0, 31.0, 23.0, 56.0)], "four fourteen-storey brown glass towers joined at a glazed core (generic)", [64, 50, 61], SZ, "tower"),
+    ("abuja_stadium_bay_a", A.stadium_bay_a, [(-28.0, 5.0, 0.0, 28.0, 30.0, 30.0)], "one twelfth of a stadium: raked tiers, a colonnade, a white roof on masts (generic; twelve make the ring)", [71, 74, 47], SM, "stadium"),
+]
+for _i, _f, _b, _n, _t, _s, _g in _A: spec(_i, "buildings", _f, _b, _n, target=_t, surface=_s, version=1); _R[_i]["tall"] = _g == "tower"
+
+from transport_kit import common as _C
+for _id, _sp in _R.items():
+    if _id.startswith(("abuja_", "lmk_abuja_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC", A.REF, tags=(next(a[6] for a in _A if a[0] == _id),)); continue
+    if _id.startswith(("lagos_", "lmk_lagos_", "rg_ngs_")):
+        _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC" if _id.startswith("lagos_") else "REGIONAL", ["LAG-01", "LAG-07"], tags=tuple(t for t in (["tower"] if "tower" in _id else ["church"] if "church" in _id or "chapel" in _id or "cathedral" in _id else ["mosque"] if "mosque" in _id else ["shops"] if "tenement" in _id or "market" in _id else ["office"])))
+IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_"))]
