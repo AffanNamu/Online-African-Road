@@ -41,6 +41,9 @@ screen.Rest();                                // back to the quiet map picture t
 
 The screen gives its own light (it dims itself at night) under glass that catches a little sky (`ARO/VehicleScreen`). `screen.Surface` is the renderer, for touches by ray: the hit's texture place is the place on the picture. Where it stands is one line of the spec: `"tablet": {"at": [x, y, z], "w": 0.27, "tilt": 8, "yaw": 10}` (Blender axes, metres, degrees; `yaw` turns it to the driver). A cabin without one does not build.
 
+## Cabins of the year 2050
+`"cabin_look": "2050"` in the spec of a car gives it the driver's place of `vehicle_kit/cabin50.py`: one floating sheet of glass with the digital instruments and the map tablet, a low squared wheel, a dark wing over a light body, one line of light from door to door (`"glow": [r, g, b]`, which also tints the cabin at night) and a woven brass pattern. The car's own materials keep its character: `dash`, `dash2`, `seat`, `seat_mid`, `trim`, `metal`, `inlay`, `wheel_inlay`, `charm`. The instruments are the picture `dash50` of the file; the game lights the ring, sets the speed from the strip of digits, the gear letter and the power bars (`ARO/VehicleDash`, `_Style` 1).
+
 ## What is in the file
 The format is written down at the top of `vehicle_kit/pack.py` and read by `ARO.NetCore.VehicleAsset`, which refuses a bad file with the reason. The look of a surface travels in its vertices (colour, shadow, metal, smoothness, which paint, what kind of material), so bodywork, wheels, cabin and driver share one material (`ARO/Vehicle`): a car is about fifteen draw calls and no texture atlas. Glass and the instrument face have their own small shaders. The paints are material colours (`_BaseColor`, `_Paint2`, `_Accent`), so the Garage recolours it.
 

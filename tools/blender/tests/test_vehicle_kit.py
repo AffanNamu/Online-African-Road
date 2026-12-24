@@ -33,7 +33,8 @@ def test_every_spec_is_complete(vid):
     if s.get("only_traffic"):
         assert len(s["lods"]) == 3 and s["riders"] and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); fleet = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/TrafficFleet.cs").read_text(); assert f'"{vid}"' in fleet, "nothing in the traffic uses it"; return
     assert s["lods"][0] == 1.0 and len(s["lods"]) == 4 and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); assert s["dial_kmh"] % 20 == 0 and s["dial_rpm"] % 1000 == 0
-    assert 0.2 <= s["tablet"]["w"] <= 0.45 and len(s["tablet"]["at"]) == 3, "every cabin has the screen for the map"
+    assert s.get("cabin_look") == "2050" or 0.2 <= s["tablet"]["w"] <= 0.45 and len(s["tablet"]["at"]) == 3, "every cabin has the screen for the map"
+    if s.get("cabin_look") == "2050": assert s["builder"] == "car" and len(s["glow"]) == 3, "a 2050 cabin has its colour of light"
     cat = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/VehicleCatalog.cs").read_text(); assert f'Id = "{vid}"' in cat, "give it its figures in VehicleCatalog"
 
 
@@ -98,3 +99,13 @@ def test_the_cabin_screen_is_a_tablet_with_exact_picture_places():
     assert len(c) == 4; wide, high = np.linalg.norm(c[(1, 0)] - c[(0, 0)]), np.linalg.norm(c[(0, 1)] - c[(0, 0)]); assert abs(wide / high - 1.6) < 1e-3 and abs(wide - 0.32) < 1e-4
     assert c[(0, 0)][0] > c[(1, 0)][0] and c[(0, 1)][2] > c[(0, 0)][2] and c[(0, 1)][1] < c[(0, 0)][1], "left is +x, up is +z, the top leans away from the driver"
     n = np.cross(c[(1, 0)] - c[(0, 0)], c[(0, 1)] - c[(0, 0)]); n *= np.sign(n[1]); assert n[0] > 0, "turned to the driver, who sits at +x"
+
+
+def test_the_digital_face_has_its_picture_and_its_digits():
+    """The game sets the speed from ten digits in a strip under the picture (ARO/VehicleDash, _Style 1): the picture is 1024 x 480, each digit 60 wide."""
+    import io
+    from PIL import Image
+    from vehicle_kit import build as B
+    im = Image.open(io.BytesIO(B.dash50_png(dict(name="X", dial_kmh=240, glow=[1, 0.7, 0.3])))).convert("L"); assert im.size == (1024, 480); a = np.asarray(im); strip = a[384:]
+    for i in range(10): cell = strip[:, i * 60:(i + 1) * 60]; assert cell.max() > 240 and cell[:, 0].max() < 40 and cell[:, -1].max() < 40, f"digit {i} stands inside its cell"
+    assert strip[:, 600:].max() == 0

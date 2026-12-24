@@ -49,6 +49,26 @@ def dash_png(spec, w=512, h=192):
     im = im.resize((w, h), Image.LANCZOS); b = io.BytesIO(); im.save(b, "PNG", optimize=True); return b.getvalue()
 
 
+def dash50_png(spec, w=1024, h=384, strip=96):
+    """The instrument face of a 2050 cabin: what stands still on it (a ring with its figures, the gear letters, the power scale); under it a strip with the ten digits, from which the game sets the speed. The game
+    also lights the ring, the letter and the bars (ARO/VehicleDash, _Style 1)."""
+    from PIL import Image, ImageDraw, ImageFont
+    from .truck import FONT
+    s = 2; im = Image.new("RGB", (w * s, (h + strip) * s), (5, 7, 10)); d = ImageDraw.Draw(im); font = lambda n, k: ImageFont.truetype(str(FONT / f"Montserrat-{n}.ttf"), k * s); H = h * s; A = w / h; acc = tuple(int(255 * x) for x in spec.get("glow", (0.25, 0.78, 0.95)))
+    for y in range(H): v = y / H; d.line([(0, y), (w * s, y)], fill=tuple(int(a + (b - a) * v) for a, b in zip((8, 11, 15), (4, 5, 8))))
+    cx, cy = w * s / 2, H / 2; at = lambda r, a: (cx + r * H * math.cos(a), cy - r * H * math.sin(a)); top = spec["dial_kmh"]; d.arc([cx - 0.43 * H, cy - 0.43 * H, cx + 0.43 * H, cy + 0.43 * H], 135, 405, fill=(38, 46, 56), width=int(0.030 * H))
+    for k in range(0, top + 1, 20):
+        a = math.radians(225 - 270 * k / top); d.line([at(0.385, a), at(0.365 if k % 40 else 0.352, a)], fill=(120, 130, 142), width=2 * s)
+        if k % 40 == 0: d.text(at(0.300, a), str(k), font=font("Regular", 15), fill=(132, 143, 156), anchor="mm")
+    d.text((cx, cy + 0.215 * H), "km/h", font=font("Regular", 19), fill=(150, 160, 172), anchor="mm")
+    for i, t in enumerate("PRND"): d.text((w * s * (0.075 + 0.058 * i), 0.50 * H), t, font=font("SemiBold", 34), fill=(66, 74, 86), anchor="mm")
+    d.text((w * s * 0.162, 0.27 * H), spec["name"].upper(), font=font("SemiBold", 17), fill=(158, 168, 180), anchor="mm"); d.line([(w * s * 0.055, 0.70 * H), (w * s * 0.27, 0.70 * H)], fill=(38, 46, 56), width=2 * s); d.text((w * s * 0.162, 0.78 * H), "READY", font=font("Regular", 15), fill=acc, anchor="mm")
+    d.text((w * s * 0.838, 0.27 * H), "POWER", font=font("SemiBold", 17), fill=(158, 168, 180), anchor="mm"); d.text((w * s * 0.735, 0.78 * H), "0", font=font("Regular", 15), fill=(132, 143, 156), anchor="mm"); d.text((w * s * 0.940, 0.78 * H), "100", font=font("Regular", 15), fill=(132, 143, 156), anchor="mm")
+    d.rectangle([0, H, w * s, (h + strip) * s], fill=(0, 0, 0))
+    for i in range(10): d.text(((i + 0.5) * 60 * s, H + strip * s / 2), str(i), font=font("SemiBold", 88), fill=(255, 255, 255), anchor="mm")
+    im = im.resize((w, h + strip), Image.LANCZOS); b = io.BytesIO(); im.save(b, "PNG", optimize=True); return b.getvalue()
+
+
 def display_png(spec, w=640, h=400):
     """What the cabin screen shows until the game draws the live map on it: a quiet map with the way ahead."""
     from PIL import Image, ImageDraw
@@ -176,8 +196,8 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
     up = W["up"]; P("wheel_up", game(up)); 
     if ("screen", "screen") in ob:
         v = np.array([lfu(p) for p in verts([ob[("screen", "screen")]])]); c = v.mean(0); P("screen_min", game((v[:, 0].max(), v[:, 1].min(), c[2]))); P("screen_max", game((v[:, 0].min(), v[:, 1].max(), c[2])))
-    for nm in ("paint1", "paint2", "accent"): P(nm, spec[nm])
-    veh = dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, bones=bones, images=[("dash", dash_png(spec)), ("display", display_png(spec))])
+    for nm in ("paint1", "paint2", "accent", "glow"): P(nm, spec[nm]) if nm in spec else None
+    veh = dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, bones=bones, images=[("dash50", dash50_png(spec)) if spec.get("cabin_look") == "2050" else ("dash", dash_png(spec)), ("display", display_png(spec))])
     out = Path(out); out.mkdir(parents=True, exist_ok=True); size = pack.write(out / f"{vid}.bytes", veh)
     if spec.get("traffic"): traffic_file(out / f"{vid}_traffic.bytes", dict(veh, wave=waving(dr, W)))
     info = {k: ({a: round(float(b), 3) for a, b in x.items()} if isinstance(x, dict) else [round(float(b), 3) for b in x]) for k, x in info.items()}
