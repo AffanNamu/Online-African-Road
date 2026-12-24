@@ -42,14 +42,22 @@ namespace ARO.World
             return _triCache[m] = (int)(n / 3);
         }
 
+        readonly Dictionary<string, int> _who = new Dictionary<string, int>(); int _told;
+        /// <summary>What a renderer belongs to, for the breakdown of an overrun: a part of a chunk by its own name (Roads, Terrain, Props), anything else by its top object. Numbers are left out, so equal things add up.</summary>
+        static string Owner(Transform t)
+        {
+            string own = t.name; while (t.parent != null && !t.parent.name.StartsWith("Chunk_")) t = t.parent; string top = t.parent != null ? own : t.name + (own == t.name ? "" : "/" + own); return System.Text.RegularExpressions.Regex.Replace(top, @"[\s_\-]*\(?\d+\)?", "");
+        }
+
         public PerfSample Sample()
         {
-            long tris = 0; int draws = 0, visible = 0;
+            long tris = 0; int draws = 0, visible = 0; _who.Clear();
             foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 if (!r.enabled || !r.gameObject.activeInHierarchy || !r.isVisible) continue;
                 var mf = r.GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null) continue;
-                visible++; tris += TrisOf(mf.sharedMesh); draws += Mathf.Min(r.sharedMaterials.Length, mf.sharedMesh.subMeshCount);
+                visible++; tris += TrisOf(mf.sharedMesh); int d = Mathf.Min(r.sharedMaterials.Length, mf.sharedMesh.subMeshCount); draws += d;
+                string who = Owner(r.transform); _who.TryGetValue(who, out int had); _who[who] = had + d;
             }
             // RB-15: the instanced buildings have no renderer of their own; their draws and triangles are counted from the instancer, so the budget gate still sees them
             draws += PropInstancer.LastDrawCalls; tris += PropInstancer.LastTriangles;
@@ -65,7 +73,8 @@ namespace ARO.World
             string world = streamer != null ? $" terrainTris={streamer.TerrainTriangles} roadTris={streamer.RoadTriangles} propTris={streamer.PropTriangles} props={streamer.PropCount} pending={streamer.PendingWork} buildMs={streamer.Stats.BuildMsTotal:0} worstStageMs={streamer.Stats.WorstStageMs:0}" : "";
             Debug.Log($"[Perf] tier={tier.Name} visibleTris={s.Triangles} drawEstimate={s.DrawCalls} visibleRenderers={s.ActiveRenderers} chunks={s.LoadedChunks} textures={texCount} textureMB={s.TextureMb:0.0} heapMB={s.HeapMb:0.0} avgFrameMs={s.FrameMs:0.0} {rec}{world}");
             var judged = s; if (!PerfProbeSettings.JudgeFrameTime) judged.FrameMs = 0f;
-            foreach (var v in PerfCheck.Evaluate(judged, PerfBudget.For(tier))) Debug.LogWarning("[Perf] BUDGET EXCEEDED: " + v + " (budget " + PerfBudget.For(tier).Name + ")");
+            var over = PerfCheck.Evaluate(judged, PerfBudget.For(tier)); if (over.Count > 0 && ++_told <= 6) { var l = new List<KeyValuePair<string, int>>(_who); l.Sort((a, b) => b.Value.CompareTo(a.Value)); var sb = new System.Text.StringBuilder("[Perf] draws by owner: instanced buildings " + PropInstancer.LastDrawCalls); for (int i = 0; i < l.Count && i < 14; i++) sb.Append(", " + l[i].Key + " " + l[i].Value); Debug.Log(sb.ToString()); }
+            foreach (var v in over) Debug.LogWarning("[Perf] BUDGET EXCEEDED: " + v + " (budget " + PerfBudget.For(tier).Name + ")");
             return s;
         }
     }

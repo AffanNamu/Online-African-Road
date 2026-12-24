@@ -125,7 +125,7 @@ def backdrop(c, hills):
 def route(c, main):
     mc = main.curve; r = E.fix_meta(E.base_route(RID, "Abuja: City Gate, Central Area and the Three Arms Zone",
         "ABUJA. Airport Road with the City Gate and the National Stadium, Constitution Avenue, the Three Arms Zone ring road, Independence Avenue, Shehu Shagari Way and the streets of the Central Area, Garki and the edge of Wuse, true to scale and position (read from a free Sentinel-2 picture); smaller streets are simplified, the ground is near-flat, the hills round the city are pictures only. Landmarks are interpretations from photographs. Not a survey.",
-        7331, dict(E.TERRAIN, hillAmplitude=0.35)))
+        7331, dict(E.TERRAIN, hillAmplitude=0.35, materialByZone="garden")))
     r["meta"].update({"from": "Airport Road", "to": "Independence Avenue", "status": "planned", "worldMapRouteId": "abuja-lokoja", "realRoadKm": round(mc.length / 1000, 1), "gameLengthKm": round(mc.length / 1000, 2), "networkKm": round(sum(s.curve.length for s in c.streets) / 1000, 1),
                       "elevationSource": "design (near-flat ground)", "notes": "docs/ABUJA_CITY.md. " + SOURCE})
     r["profiles"] = list(c.prof.values()); r["controlPoints"] = [dict(id="m_%d" % i, x=x, z=z, elevation=Y, zone="urban", surface="good", profile="abuja_avenue") for i, (x, z) in enumerate(main.pts)]

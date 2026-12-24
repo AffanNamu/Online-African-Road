@@ -1,6 +1,6 @@
 // Pictures of a city from set places in the real WebGL build, to be compared with photographs, plus the loading map and its timing.
 // Usage: node tools/webgl-city.js <build-dir> <out-prefix> [quality] [only,ids]        Output: <prefix>-<shot>.png, <prefix>-sheet.png, <prefix>-report.json; the log carries the [Area], [World] and [Instancing] lines.
-// The checks are about the running game (the route loaded, the area was prepared, the vehicle stood on real ground, nothing threw). Whether it looks like Lagos is for a person to judge.
+// The checks are about the running game (the route loaded, the area was prepared, the vehicle stood on real ground, nothing threw). Whether it looks like the city is for a person to judge.
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), prefix = process.argv[3] || 'webgl-city', quality = process.argv[4] || 'medium', only = (process.argv[5] || '').split(',').filter(Boolean);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png' };
@@ -15,6 +15,11 @@ const PAGES = [
   { id: 'link', route: 'ng-lagos-victoria', start: 1620, hour: '9', bumper: true, cams: [['deck', 6920, 20.5, -1008, 266, -14], ['shore', 6420, 30, -1290, 52, -6]] },
   { id: 'victoria', route: 'ng-lagos-victoria', start: 8300, hour: '15', bumper: true, cams: [['aerial', 3330, 95, -2450, 172, 14], ['street', 2300, 12.2, -3184, 95, -5]] },
   { id: 'lekki', route: 'ng-lagos-victoria', corridor: 'lk_ew_b_1', start: 300, hour: '11', bumper: true, cams: [['homes', 7480, 48, -2010, 118, 18]] },
+  { id: 'gate', route: 'ng-abuja-central', start: 900, hour: '9', bumper: true, cams: [['stadium', -3700, 130, -1250, 275, 18]] },
+  { id: 'avenue', route: 'ng-abuja-central', start: 5600, hour: '10', bumper: true, cams: [['aerial', -700, 55, 280, 64, 5], ['mosque', -330, 14, 400, 62, -5], ['tower', -80, 70, 300, 20, 10]] },
+  { id: 'assembly', route: 'ng-abuja-central', start: 9300, hour: '16', bumper: true, cams: [['arms', 1300, 55, 1330, 72, 3], ['rock', 1110, 22, 1437, 60, -4]] },
+  { id: 'independence', route: 'ng-abuja-central', start: 13200, hour: '15', bumper: true, cams: [['centre', 800, 40, 260, 240, 6]] },
+  { id: 'abujanight', route: 'ng-abuja-central', start: 5900, hour: 'night', bumper: true, cams: [['aerial', -700, 60, 280, 64, 5]] },
   { id: 'night', start: 6900, hour: 'night', bumper: true, cams: [['aerial', -700, 90, -1420, 62, 10]] },
 ];
 const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, detail: d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
@@ -28,7 +33,7 @@ const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, de
     const shoot = async name => { const f = `${prefix}-${name}.png`; await page.screenshot({ path: f, timeout: 120000 }); shots.push(f); console.log('  wrote ' + f); };
     console.log(`\n=== ${pl.id} (start ${pl.start} m${pl.corridor ? ' on ' + pl.corridor : ''}, hour ${pl.hour}, ${quality}) ===`);
     await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&hold=1&quality=${quality}&route=${pl.route || 'ng-lagos-island'}&start=${pl.start}${pl.corridor ? '&corridor=' + pl.corridor : ''}&hour=${pl.hour}&cams=${pl.cams.map(c => c.slice(1).join(',')).join('~')}`);
-    const up = await wait(/\[Area\] ng-lagos-[a-z]+ is driven in areas/, 150); if (up && pl.id === 'marina') { await page.waitForTimeout(3500); await shoot('loadingmap'); }
+    const up = await wait(/\[Area\] ng-[a-z]+-[a-z]+ is driven in areas/, 150); if (up && pl.id === 'marina') { await page.waitForTimeout(3500); await shoot('loadingmap'); }
     const ready = up && await wait(/\[Area\] loading map \d+ was up/, 240), held = ready && await wait(/\[Drive\] smoke hold: vehicle frozen/, 90);
     check(`${pl.id}: the area was prepared`, ready, (logs.find(l => /\[Area\] prepared/.test(l)) || '').slice(0, 220)); check(`${pl.id}: the vehicle stood on real ground and was held`, held, (logs.filter(l => /\[Drive\] (ground|no ground)/.test(l)).pop() || '').slice(0, 160));
     if (held) {

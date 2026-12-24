@@ -211,7 +211,7 @@ namespace ARO.NetCore
         public float detailAmplitude = 0.8f, detailWavelength = 60f;
         public float maxEmbankmentSlope = 0.5f;                 // rise/run of cut and fill slopes (0.5 = 1:2)
         public float minBlendDistance = 6f;
-        public string materialByZone = "";                      // "" = the savanna ground; "coast" = worn concrete, tarmac and grey sand (WorldMaterials)
+        public string materialByZone = "";                      // "" = the savanna ground; "coast" = worn concrete, tarmac and grey sand, "garden" = mown grass over red-brown earth (WorldMaterials)
     }
 
     [Serializable]

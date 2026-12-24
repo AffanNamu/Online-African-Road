@@ -15,6 +15,7 @@ The second district (`ng-lagos-victoria`): Admiralty Way and the streets of Lekk
 - `tools/blender/lagos_kit/`: 26 buildings the Link Bridge's tower and cables, two rows of street traders and a power pole, built from code (11 towers of 42 to 159 m, 6 tenements, a Brazilian house, a market building, 2 office blocks, the cathedral on the Marina, the Central Mosque, a parish church, an assembly church, a street chapel). Kano's kit fills in where it fits.
 - `NetCore/Water.cs`, `World/WaterSheet.cs`, `Shaders/ARO_Water.shader`: the lagoon. The route file holds the land outlines and the water level; the sea wall, quay and bed belong to the loaded chunks.
 - Far skyline (`RouteSpec.skyline`): the tall buildings the game places, drawn in their simplest shape when their chunk is not loaded. `LagosRouteTests` fails when the list no longer matches the layout and says how to renew it.
+- Night: every painted building carries a small image of what shines (`T_<id>_..._Glow`: lit rooms, shop fronts, floodlit walls of landmarks), faded in with the street lamps by `World/NightWindows.cs`. No light source and no extra draw call.
 - Loading map: `NetCore/AreaPlan.cs` (when), `Game/AreaLoader.cs` (the screen), `ChunkStreamer.Prepare` (the work).
 
 A building tagged `tower` may be up to 200 m high (`PropCatalogValidator.MaxTowerHeight`, `validate.TALL_MAX`); the 80 m limit still holds for everything else and for every footprint. This is a changed budget and needs the owner's review when the branch is merged.

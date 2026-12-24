@@ -44,7 +44,7 @@ namespace ARO.Game
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
             var rig = new GameObject("RenderingRig").AddComponent<RenderingRig>(); rig.Init(Camera.main, sun);
             var tier = rig.Tier;
-            var worldMats = haveModel ? WorldMaterials.Create(roadGood, route.Model.Spec.terrain != null && route.Model.Spec.terrain.materialByZone == "coast") : null;
+            var worldMats = haveModel ? WorldMaterials.Create(roadGood, route.Model.Spec.terrain != null ? route.Model.Spec.terrain.materialByZone : null) : null;
             if (worldMats != null) StartCoroutine(ScannedTextures.Load(worldMats, tier.Name == "low"));     // real scanned road surfaces, streamed after start-up (CC0, fetched by CI)
 
             var streamer = new GameObject("ChunkStreamer").AddComponent<ChunkStreamer>();

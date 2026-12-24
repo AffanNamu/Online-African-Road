@@ -197,7 +197,7 @@ jobs:
         with: { name: webgl-build, path: Builds/WebGL, if-no-files-found: error }   # BuildScript writes Builds/WebGL (run 29: the old path build/WebGL was empty)
 
   city-pictures:
-    name: Lagos in the real game (${{ matrix.part.id }})
+    name: A city in the real game (${{ matrix.part.id }})
     needs: unity
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -210,6 +210,8 @@ jobs:
           - { id: island-marina, pages: "marina,broad" }
           - { id: island-oldtown, pages: "tenements,night" }
           - { id: victoria, pages: "link,victoria,lekki" }
+          - { id: abuja-avenue, pages: "avenue,abujanight" }
+          - { id: abuja-ends, pages: "gate,assembly,independence" }
           - { id: speed, pages: "" }
     permissions: { contents: read }
     steps:
@@ -229,7 +231,9 @@ jobs:
         if: matrix.part.id == 'speed'
         continue-on-error: true
         env: { DRIVE_QUERY: "&route=ng-lagos-island&start=6200&quality=low&hour=11&areametres=260" }
-        run: node tools/webgl-drive.js Builds/WebGL webgl-city-ride
+        run: |
+          node tools/webgl-drive.js Builds/WebGL webgl-city-ride || true
+          DRIVE_QUERY="&route=ng-abuja-central&start=5600&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-abuja || true
       - name: "Freezes while driving Kano, with and without the loading map (informational: the slow stage and [Area] lines of the two logs)"
         if: matrix.part.id == 'speed'
         continue-on-error: true

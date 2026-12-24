@@ -6,10 +6,10 @@ using System.Text.Json;
 using ARO.NetCore;
 using Xunit;
 
-/// <summary>What every district of Lagos must be (docs/LAGOS_CITY.md): a route the player can choose, with its lagoon, its far skyline and its buildings on dry ground. One class per district below; T only keeps their caches apart.</summary>
-public abstract class LagosDistrict<T>
+/// <summary>What every city district must be (docs/LAGOS_CITY.md, docs/ABUJA_CITY.md): a route the player can choose, with its far skyline, its water if it has any, and its buildings on dry ground. One class per district below; T only keeps their caches apart.</summary>
+public abstract class CityDistrict<T>
 {
-    protected abstract string Id { get; } protected abstract string SkylineFile { get; } protected abstract float OnTheBridge { get; }
+    protected abstract string Id { get; } protected abstract string SkylineFile { get; } protected virtual float LongestMain => 13000f;
     protected RouteSpec Load() => JsonSerializer.Deserialize<RouteSpec>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, Id + ".route.json")), Fx.Opt);
     static RouteModel _m; protected RouteModel M => _m ??= RouteModel.Build(Load());
     static Dictionary<string, PropDef> _defs; protected static Dictionary<string, PropDef> Defs => _defs ??= Fx.LoadCatalog().props.ToDictionary(p => p.id);
@@ -26,31 +26,22 @@ public abstract class LagosDistrict<T>
         string Of(RouteModel m, int i, int j) => string.Join(";", PropScatter.PlaceChunk(m, x0 + i * 200f, z0 + j * 200f, x0 + (i + 1) * 200f, z0 + (j + 1) * 200f).Select(q => $"{q.Prop} {q.Pos.X:R} {q.Pos.Y:R} {q.Pos.Z:R} {q.YawDeg:R}"));
         var a = new Dictionary<(int, int), string>(); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a[(i, j)] = Of(one, i, j);
         for (int i = 1; i >= -1; i--) for (int j = 1; j >= -1; j--) Assert.Equal(a[(i, j)], Of(two, i, j));
-        Assert.Contains(a.Values, v => v.Contains("lagos_"));
+        Assert.Contains(a.Values, v => v.Contains("lagos_") || v.Contains("abuja_"));
     }
 
     [Fact]
     public void TheRouteIsValidAndItsNetworkIsSound()
     {
         Assert.Empty(RouteSpecValidator.Validate(Load(), Defs.Keys.ToHashSet())); Assert.Empty(PropCatalogValidator.Validate(Fx.LoadCatalog())); Assert.Empty(M.CheckNetwork());
-        Assert.InRange(M.Main.Length, 9000f, 13000f); Assert.True(M.HasLevels); Assert.True(M.AllCorridors.Count() >= 60);
+        Assert.InRange(M.Main.Length, 9000f, LongestMain); Assert.True(M.AllCorridors.Count() >= 60);
     }
 
     [Fact]
-    public void TheBridgeStandsOverWaterAndEveryOtherRoadIsDry()
-    {
-        var p = M.Main.Spline.PositionAt(OnTheBridge); Assert.True(M.Water.Shore(p.X, p.Z) < 0f); Assert.True(p.Y > M.Water.Spec.level + 6f); Assert.Equal(M.Water.Spec.bed, M.Terrain.NaturalAt(p.X, p.Z), 1);
-        foreach (var r in M.Rings) Assert.True(M.Water.Shore(r.Cx, r.Cz) > 0f, r.Id);
-        int ground = 0; foreach (var c in M.AllCorridors) for (float s = 5f; s < c.Length; s += 25f) { if (c.InBridge(s, out _)) continue; var q = c.Spline.PositionAt(s); ground++; Assert.True(q.Y > M.Water.Spec.level + 1f && M.Water.OnLand(q.X, q.Z), c.Id + " at " + s + " runs on the ground in the water"); }
-        Assert.True(ground > 1000);
-    }
-
-    [Fact]
-    public void NoBuildingStandsInTheLagoonOrInAnother()
+    public void NoBuildingStandsInTheWaterOrInAnother()
     {
         var all = Lots();
         Assert.True(all.Count > 1200, all.Count + " buildings");
-        foreach (var p in all) { var c = new float[8]; p.Corners(c); for (int i = 0; i < 4; i++) Assert.True(M.Water.Shore(c[i * 2], c[i * 2 + 1]) > 0f, p.Prop + " of " + p.Rule + " stands in the water"); }
+        if (M.Water != null) foreach (var p in all) { var c = new float[8]; p.Corners(c); for (int i = 0; i < 4; i++) Assert.True(M.Water.Shore(c[i * 2], c[i * 2 + 1]) > 0f, p.Prop + " of " + p.Rule + " stands in the water"); }
         var cells = all.GroupBy(p => ((int)Math.Floor(p.X / 80f), (int)Math.Floor(p.Z / 80f))).ToDictionary(g => g.Key, g => g.ToList()); int hits = 0; string first = "";
         foreach (var kv in cells) for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (cells.TryGetValue((kv.Key.Item1 + i, kv.Key.Item2 + j), out var near))
                         foreach (var p in kv.Value) foreach (var q in near) if ((p.X, p.Z).CompareTo((q.X, q.Z)) < 0 && FrontagePlacement.Overlap(p, q, -0.3f)) { hits++; if (first == "") first = p.Prop + " (" + p.Rule + ") and " + q.Prop + " (" + q.Rule + ") at " + p.X.ToString("0") + ", " + p.Z.ToString("0"); }
@@ -59,14 +50,14 @@ public abstract class LagosDistrict<T>
 
     protected int Placed(Func<string, bool> f) => Lots().Count(p => f(p.Prop));
 
-    /// <summary>The far skyline in the route file is exactly what the game places, so a building never jumps when its chunk loads. After a layout change: ARO_WRITE_SKYLINE=1 dotnet test, then run tools/cities/lagos.py again.</summary>
+    /// <summary>The far skyline in the route file is exactly what the game places, so a building never jumps when its chunk loads. After a layout change: ARO_WRITE_SKYLINE=1 dotnet test, then run the city's plan (tools/cities/*.py) again.</summary>
     [Fact]
     public void TheFarSkylineIsWhatTheGamePlaces()
     {
         var want = Skyline(M, Defs); if (Environment.GetEnvironmentVariable("ARO_WRITE_SKYLINE") == "1") { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, SkylineFile), JsonSerializer.Serialize(want.Select(k => new { prop = k.Key, at = k.Value }))); return; }
         var have = Load().skyline.Where(s => !s.beyond).ToDictionary(s => s.prop, s => s.at); Assert.Equal(want.Keys.OrderBy(k => k, StringComparer.Ordinal), have.Keys.OrderBy(k => k, StringComparer.Ordinal));
         foreach (var k in want) { Assert.Equal(k.Value.Count, have[k.Key].Length); for (int i = 0; i < k.Value.Count; i++) Assert.True(Math.Abs(k.Value[i] - have[k.Key][i]) < 0.6f, k.Key + " value " + i); }
-        foreach (var s in Load().skyline.Where(s => s.beyond)) for (int i = 0; i < s.at.Length; i += 4) Assert.True(M.Water.Shore(s.at[i], s.at[i + 2]) > 20f, s.prop + " of the far shore stands in the water");
+        if (M.Water != null) foreach (var s in Load().skyline.Where(s => s.beyond)) for (int i = 0; i < s.at.Length; i += 4) Assert.True(M.Water.Shore(s.at[i], s.at[i + 2]) > 20f, s.prop + " of the far shore stands in the water");
     }
 
     public static SortedDictionary<string, List<float>> Skyline(RouteModel m, Dictionary<string, PropDef> defs)
@@ -85,6 +76,21 @@ public abstract class LagosDistrict<T>
         return (x0, z0, x1, z1);
     }
     static IEnumerable<(float, float)> Chunks((float x0, float z0, float x1, float z1) b) { for (int i = (int)Math.Floor(b.x0 / 200f) - 1; i <= b.x1 / 200f + 1; i++) for (int j = (int)Math.Floor(b.z0 / 200f) - 1; j <= b.z1 / 200f + 1; j++) yield return (i * 200f, j * 200f); }
+}
+
+/// <summary>The districts of Lagos stand round the lagoon and are reached over it.</summary>
+public abstract class LagosDistrict<T> : CityDistrict<T>
+{
+    protected abstract float OnTheBridge { get; }
+
+    [Fact]
+    public void TheBridgeStandsOverWaterAndEveryOtherRoadIsDry()
+    {
+        Assert.True(M.HasLevels); var p = M.Main.Spline.PositionAt(OnTheBridge); Assert.True(M.Water.Shore(p.X, p.Z) < 0f); Assert.True(p.Y > M.Water.Spec.level + 6f); Assert.Equal(M.Water.Spec.bed, M.Terrain.NaturalAt(p.X, p.Z), 1);
+        foreach (var r in M.Rings) Assert.True(M.Water.Shore(r.Cx, r.Cz) > 0f, r.Id);
+        int ground = 0; foreach (var c in M.AllCorridors) for (float s = 5f; s < c.Length; s += 25f) { if (c.InBridge(s, out _)) continue; var q = c.Spline.PositionAt(s); ground++; Assert.True(q.Y > M.Water.Spec.level + 1f && M.Water.OnLand(q.X, q.Z), c.Id + " at " + s + " runs on the ground in the water"); }
+        Assert.True(ground > 1000);
+    }
 }
 
 /// <summary>Lagos Island and the Third Mainland Bridge (tools/cities/lagos.py).</summary>
@@ -116,7 +122,7 @@ public class LagosVictoriaTests : LagosDistrict<LagosVictoriaTests>
 /// <summary>The packed route files the game ships (PackedText.cs) against the readable ones.</summary>
 public class PackedTextTests
 {
-    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")]
+    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")] [InlineData("ng-abuja-central")]
     public void TheShippedFileIsTheReadableOne(string id)
     {
         string F(string ext) => Path.Combine(AppContext.BaseDirectory, id + ".route" + ext); var packed = File.ReadAllBytes(F(".bytes")); Assert.True(PackedText.IsPacked(packed)); Assert.Equal(File.ReadAllText(F(".json")), PackedText.Read(packed));

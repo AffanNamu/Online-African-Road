@@ -20,9 +20,10 @@ namespace ARO.World
 
         public Material[] WeatherSet => new[] { Road[RoadSub.Asphalt], Road[RoadSub.Shoulder] };
 
-        /// <summary>`coast`: the ground of a big town by the sea (TerrainSpec.materialByZone = "coast"): worn concrete, tarmac and grey sand instead of the savanna's red laterite.</summary>
-        public static WorldMaterials Create(Material template, bool coast = false)
+        /// <summary>`ground` (TerrainSpec.materialByZone): "coast" = a big town by the sea, worn concrete, tarmac and grey sand; "garden" = Abuja, mown grass over red-brown earth; empty = the savanna's grass and red laterite.</summary>
+        public static WorldMaterials Create(Material template, string ground = null)
         {
+            bool coast = ground == "coast", garden = ground == "garden";
             Shader fallback = Shader.Find("Universal Render Pipeline/Lit");
             Material Make(string name, Color col, float smooth, float metal, Texture2D tex)
             {
@@ -51,8 +52,8 @@ namespace ARO.World
             // The ground (owner direction of 2026-11-15, realistic look): savanna, not a 16 m carpet. One 768 px texture covers 64 m (the material tiles it at a quarter of the terrain's 16 m UV
             // tile: 12 px per metre, repeating four times less often than before; 768 rather than 1024 px because WebGL builds it at start-up, about 0.2 s natively), with grass patches over laterite at three scales, tufts with darker hollows and pebbles in the bare soil.
             // Prototyped as pictures first; the mean brightness stays within 10% of the old textures, so the measured lighting checks hold.
-            w.TerrainLush = Make("TerrainLush", Color.white, 0.04f, 0f, coast ? ProcTex.Ground(768, new Color(0.45f, 0.44f, 0.27f), new Color(0.24f, 0.33f, 0.13f), new Color(0.55f, 0.50f, 0.41f), new Color(0.42f, 0.38f, 0.31f), 0.06f, 21) : ProcTex.Ground(768, new Color(0.44f, 0.38f, 0.21f), new Color(0.21f, 0.30f, 0.10f), new Color(0.44f, 0.29f, 0.18f), new Color(0.33f, 0.22f, 0.14f), 0.10f, 21));
-            w.TerrainDry = Make("TerrainDry", Color.white, 0.04f, 0f, coast ? ProcTex.City(768, 24) : ProcTex.Ground(768, new Color(0.62f, 0.53f, 0.33f), new Color(0.36f, 0.40f, 0.18f), new Color(0.60f, 0.42f, 0.27f), new Color(0.44f, 0.31f, 0.20f), -0.12f, 22));
+            w.TerrainLush = Make("TerrainLush", Color.white, 0.04f, 0f, garden ? ProcTex.Ground(768, new Color(0.37f, 0.40f, 0.20f), new Color(0.19f, 0.31f, 0.10f), new Color(0.43f, 0.31f, 0.21f), new Color(0.33f, 0.24f, 0.16f), 0.15f, 21) : coast ? ProcTex.Ground(768, new Color(0.45f, 0.44f, 0.27f), new Color(0.24f, 0.33f, 0.13f), new Color(0.55f, 0.50f, 0.41f), new Color(0.42f, 0.38f, 0.31f), 0.06f, 21) : ProcTex.Ground(768, new Color(0.44f, 0.38f, 0.21f), new Color(0.21f, 0.30f, 0.10f), new Color(0.44f, 0.29f, 0.18f), new Color(0.33f, 0.22f, 0.14f), 0.10f, 21));
+            w.TerrainDry = Make("TerrainDry", Color.white, 0.04f, 0f, garden ? ProcTex.Ground(768, new Color(0.40f, 0.42f, 0.22f), new Color(0.22f, 0.34f, 0.12f), new Color(0.46f, 0.35f, 0.25f), new Color(0.36f, 0.27f, 0.19f), 0.09f, 22) : coast ? ProcTex.City(768, 24) : ProcTex.Ground(768, new Color(0.62f, 0.53f, 0.33f), new Color(0.36f, 0.40f, 0.18f), new Color(0.60f, 0.42f, 0.27f), new Color(0.44f, 0.31f, 0.20f), -0.12f, 22));
             foreach (var t in new[] { w.TerrainLush, w.TerrainDry }) { t.mainTextureScale = new Vector2(GroundTiling, GroundTiling); if (t.HasProperty("_BaseMap")) t.SetTextureScale("_BaseMap", new Vector2(GroundTiling, GroundTiling)); }
             w.Prop[PropSub.Wall] = Make("PropWall", new Color(0.80f, 0.74f, 0.64f), 0.08f, 0f, null);
             w.Prop[PropSub.Roof] = Make("PropRoof", new Color(0.46f, 0.30f, 0.24f), 0.30f, 0.25f, null);
