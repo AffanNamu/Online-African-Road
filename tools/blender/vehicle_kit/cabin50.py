@@ -94,13 +94,20 @@ def _stuff(c):
     return (c.get(k, d) for k, d in (("dash", "suede"), ("dash2", "ivory"), ("trim", "wood"), ("metal", "satin"), ("seat", "ivory"), ("seat_mid", "ivory")))
 
 
+def _finer(outline, step):
+    out = []
+    for a, b in zip(outline, outline[1:] + outline[:1]): n = max(1, math.ceil(math.dist(a, b) / step)); out += [tuple(p + (q - p) * i / n for p, q in zip(a, b)) for i in range(n)]
+    return out
+
+
 def sweep(b, screen, c, span, y0, dy, dz, dx, bow=lambda x: 0.0, drop=0.42):
     """All that lies before the driver, from door to door (`span` in x): the dark wing with the line of light on its nose (`dy`, `dz`), the light body under it, the band with the pattern, the sheet of glass with instruments
     and tablet. `dx` the middle of the driver, `y0` the windscreen, `drop` how far down the body reaches, `bow(x)` how it comes round at the doors. Leaves the tablet's place in c["tablet"]."""
     L = c.get("look", {}); pod = L.get("pod", False); UP, LOW, T, MT, ST, SM = _stuff(c); xl, xr = span; X = np.linspace(xl, xr, 35)
     wing = round_poly([(y0 - 0.02, dz - 0.06), (y0 - 0.02, dz - 0.015), (dy - 0.30, dz + 0.010), (dy - 0.045, dz - 0.004), (dy - 0.020, dz - 0.030), (dy - 0.040, dz - 0.062), (dy - 0.16, dz - 0.080)], [0.01, 0.01, 0.10, 0.02, 0.016, 0.02, 0.03], 5)
     low = round_poly([(y0 - 0.02, dz - 0.07), (dy - 0.13, dz - 0.072), (dy - 0.066, dz - 0.120), (dy - 0.062, dz - 0.215), (dy - 0.125, dz - drop + 0.09), (dy - 0.24, dz - drop), (y0 - 0.02, dz - drop)], [0.01, 0.03, 0.05, 0.08, 0.08, 0.04, 0.01], 5)
-    b.append(S.slices([[(x, y + (bow(x) if y > y0 + 0.1 else 0), z) for y, z in wing] for x in X], UP, "wing")); b.append(S.slices([[(x, y + (bow(x) if y > y0 + 0.1 else 0), z) for y, z in low] for x in X], LOW, "low"))
+    XF = np.unique(np.round(np.concatenate([X, np.linspace(dx - 0.22, dx + 0.22, 23)]), 3)); low = _finer(low, 0.028)
+    b.append(S.slices([[(x, y + (bow(x) if y > y0 + 0.1 else 0), z) for y, z in wing] for x in X], UP, "wing")); b.append(S.slices([[(x, y + (bow(x) if y > y0 + 0.1 else 0), z) for y, z in low] for x in XF], LOW, "low"))
     nose = lambda x: dy - 0.0195 + bow(x); b.append(tube([(x, nose(x) - 0.0010, dz - 0.030) for x in X[1:-1]], 0.0032, "glow", 6, up=(0, 1, 0))); b.append(tube([(x, nose(x) - 0.0035, dz - 0.0385) for x in X[1:-1]], 0.0040, MT, 6, up=(0, 1, 0)))
     # the band of wood with the brass pattern, on the passenger's side
     face = lambda x: dy - 0.0585 + bow(x); bx = np.linspace(xl + 0.02, dx - 0.59, 20); b.append(S.slices([[(x, face(x) + q, dz + z) for q, z in ((-0.02, -0.200), (0.004, -0.196), (0.0065, -0.165), (0.004, -0.134), (-0.02, -0.130))] for x in bx], T, "band")); b += pattern(L.get("pattern", "diamonds"), xl + 0.05, dx - 0.615, lambda x: face(x) + 0.0058, dz - 0.165, 0.042, c.get("inlay", "gold"))
@@ -147,7 +154,7 @@ def IN(c, b, screen, skin, H):
     ry, rz = s["rear"]; hw = x1 - 0.06; b.append(soft((-hw, ry - 0.50, rz - 0.15), (hw, ry + 0.02, rz), ST, 0.05, (3, 0, 0))); q = [soft((-hw, -0.07, 0), (hw, 0.07, s.get("rback", 0.56)), ST, 0.05)] + [soft((x - 0.21, -0.088, 0.05), (x + 0.21, 0.0, 0.48), SM, 0.03) for x in (-hw * 0.53, hw * 0.53)] + [soft((x - 0.13, -0.05, s.get("rback", 0.56) - 0.02), (x + 0.13, 0.05, s.get("rback", 0.56) + 0.12), ST, 0.04) for x in (-hw * 0.53, hw * 0.53)]
     for p in q: place(p, rot=(-s.get("rrecline", 24), 0, 0)); place(p, (0, ry, rz - 0.03)); b.append(p)
     if c["style"] in ("saloon", "coupe"): b.append(box((-x1, ry + 0.10, belt - 0.05), (x1, y1 + 0.02, belt - 0.02), "lining", 0.005))
-    my, mz = c["glass_mirror"]; o = round_poly([(-0.118, -0.024), (0.118, -0.024), (0.118, 0.024), (-0.118, 0.024)], 0.022, 6); b.append(place(prism(o, "y", -0.010, 0.0, "gloss_black"), (0, my, mz))); b.append(place(prism([(x * 0.965, z * 0.86) for x, z in o], "y", 0.0, 0.0008, "mirror"), (0, my, mz), (2.2, 0, 0))); b.append(tube([(0, my - 0.008, mz + 0.015), (0, my - 0.05, mz + 0.075)], 0.007, "black", 6))
+    my, mz = c["glass_mirror"]; b += S.mirror_glass((0, my, mz), 0.236, 0.050, 0, 0.023, 1.6); b.append(tube([(0, my - 0.008, mz + 0.015), (0, my - 0.05, mz + 0.075)], 0.007, "black", 6))
     if c.get("charm") in ("beads", "tree", "flag"): from .car import hang; hang(c["charm"], c, my, mz + 0.008, b)
     for x, w in ((dx + 0.04, 0.034), (dx - 0.12, 0.026)): b.append(box((x - w, y0 + 0.16, fl + 0.10), (x + w, y0 + 0.175, fl + 0.18), "steel", 0.003, rot=(-35, 0, 0)))
 

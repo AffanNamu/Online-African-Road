@@ -53,7 +53,7 @@ def build(spec):
         for z, m, lst in ((1.42, "lamp_red", brake), (1.24, "lamp_amber", ind), (1.06, "lamp_red", brake), (0.88, "lamp_white", rev)): xx = sg * 0.97; y = H.back(xx, z); lst.append(cyl((xx, y - 0.01, z), (xx, y + 0.022, z), 0.070, m, 24, 0.008)); b.append(place(lathe([(-0.01, 0.070), (0.026, 0.070), (0.026, 0.082), (-0.01, 0.086)], "black", 28, "y"), (xx, y, z)))
         b.append(box((sg * 0.9 - 0.10, H.back(0.9, 0.5) + 0.018, 0.47), (sg * 0.9 + 0.10, H.back(0.9, 0.5) + 0.034, 0.52), "red", 0.004))
         # mirrors on their long arms
-        m = (lambda q: q) if sg > 0 else mirror; b.append(m(tube(smooth_path([(0.98, H.front(0.98, 2.72) + 0.02, 2.72), (1.12, -5.95, 2.76), (1.27, -6.05, 2.70), (1.31, -6.06, 2.48)], 7), 0.020, "black", 10))); b.append(m(soft((1.17, -6.10, 2.02), (1.43, -5.99, 2.48), "black", 0.05))); b.append(m(box((1.195, -5.995, 2.06), (1.405, -5.982, 2.44), "mirror", 0.004)))
+        m = (lambda q: q) if sg > 0 else mirror; b.append(m(tube(smooth_path([(0.98, H.front(0.98, 2.72) + 0.02, 2.72), (1.12, -5.95, 2.76), (1.27, -6.05, 2.70), (1.31, -6.06, 2.48)], 7), 0.020, "black", 10))); b.append(m(soft((1.17, -6.10, 2.02), (1.43, -5.99, 2.48), "black", 0.05))); b += S.mirror_glass((sg * 1.30, -5.968, 2.25), 0.215, 0.39, sg, 0.03, t=0.04)
     for y0, y1 in lw[1:]: b.append(H.on_side(box((0.0, (y0 + y1) / 2 - 0.05, 0.99), (0.010, (y0 + y1) / 2 + 0.05, 1.03), "lamp_amber", 0.003), 1))
     for x0, x1 in ((-0.92, -0.05), (0.02, 0.86)): P = [(x0 + (x1 - x0) * t, H.front(x0 + (x1 - x0) * t, 1.47 + 0.12 * t) - 0.035, 1.45 + 0.12 * t) for t in np.linspace(0, 1, 7)]; b.append(tube(P[:5], 0.010, "black", 6)); b.append(tube([(p[0], p[1] + 0.012, p[2] + 0.012) for p in P], 0.008, "rubber", 6)); b.append(cyl((x0, H.front(x0, 1.44) + 0.01, 1.44), (x0, H.front(x0, 1.44) - 0.045, 1.44), 0.022, "black", 12))
     for y in (H.front(0, 0.47) - 0.030,): b.append(box((-0.26, y - 0.012, 0.42), (0.26, y, 0.53), "white", 0.004)); b.append(text(c.get("plate", "ARO-118 LG"), "red", 0.072, (0, y - 0.0135, 0.475), (90, 0, 0), 0.002, bold))
@@ -98,7 +98,7 @@ def build(spec):
     if not new: b.append(tube(smooth_path([(x0 - 0.36, -5.05, FLOOR + 0.1), (x0 - 0.36, -5.03, 1.35), (x0 - 0.33, -4.96, 1.50)], 6), 0.011, "chrome", 8)); b.append(soft((x0 - 0.365, -4.99, 1.49), (x0 - 0.295, -4.92, 1.565), "black", 0.03))
     b.append(grid_panel(-0.98, 0.98, 2.52, 2.65, 0.006, "green" if c.get("blind", True) else "seal")); H.on_front(b[-1], -0.075)
     for i in range(24): x = -0.96 + 1.92 * i / 23; b.append(cyl((x, H.front(x, 2.40) + 0.078, 2.52), (x, H.front(x, 2.40) + 0.078, 2.475), 0.006, "gold", 5))
-    b.append(soft((-0.16, -5.42, 2.52), (0.16, -5.38, 2.62), "black", 0.02)); b.append(box((-0.145, -5.382, 2.53), (0.145, -5.376, 2.61), "mirror", 0.003))
+    b.append(soft((-0.16, -5.42, 2.52), (0.16, -5.38, 2.62), "black", 0.02)); b += S.mirror_glass((0.0, -5.352, 2.57), 0.31, 0.095, 0, 0.03, 2.0, t=0.03)
     for i in range(11): b.append(S.uv_ball((0.0, -5.40, 2.505 - 0.017 * i), 0.008, "wood" if i % 3 else "gold"))
     if new: c.update(wheel_at=[x0, -4.95, 1.615], tilt=50, wheel_r=0.222, wheel_rz=0.200, wheel_p=2.3); rim, rest, col = cabin50.wheel(c, c.get("letter", "D"))
     else: rim, rest, col = S.steering((x0, -4.95, 1.63), c.get("tilt", 52), 0.225, "dash", "plastic", None, 0.0165, pad=0.070); b += col

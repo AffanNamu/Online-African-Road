@@ -58,12 +58,9 @@ def dash50_png(spec, w=1024, h=384, strip=96):
     for y in range(H): v = y / H; d.line([(0, y), (w * s, y)], fill=tuple(int(a + (b - a) * v) for a, b in zip((8, 11, 15), (4, 5, 8))))
     cx, cy = w * s / 2, H / 2; at = lambda r, a: (cx + r * H * math.cos(a), cy - r * H * math.sin(a)); top = spec["dial_kmh"]; d.arc([cx - 0.43 * H, cy - 0.43 * H, cx + 0.43 * H, cy + 0.43 * H], 135, 405, fill=(38, 46, 56), width=int(0.030 * H))
     for k in range(0, top + 1, 20):
-        a = math.radians(225 - 270 * k / top); d.line([at(0.385, a), at(0.365 if k % 40 else 0.352, a)], fill=(120, 130, 142), width=2 * s)
-        if k % 40 == 0: d.text(at(0.300, a), str(k), font=font("Regular", 15), fill=(132, 143, 156), anchor="mm")
-    d.text((cx, cy + 0.215 * H), "km/h", font=font("Regular", 19), fill=(150, 160, 172), anchor="mm")
-    for i, t in enumerate("PRND"): d.text((w * s * (0.075 + 0.058 * i), 0.50 * H), t, font=font("SemiBold", 34), fill=(66, 74, 86), anchor="mm")
-    d.text((w * s * 0.162, 0.27 * H), spec["name"].upper(), font=font("SemiBold", 17), fill=(158, 168, 180), anchor="mm"); d.line([(w * s * 0.055, 0.70 * H), (w * s * 0.27, 0.70 * H)], fill=(38, 46, 56), width=2 * s); d.text((w * s * 0.162, 0.78 * H), "READY", font=font("Regular", 15), fill=acc, anchor="mm")
-    d.text((w * s * 0.838, 0.27 * H), "POWER", font=font("SemiBold", 17), fill=(158, 168, 180), anchor="mm"); d.text((w * s * 0.735, 0.78 * H), "0", font=font("Regular", 15), fill=(132, 143, 156), anchor="mm"); d.text((w * s * 0.940, 0.78 * H), "100", font=font("Regular", 15), fill=(132, 143, 156), anchor="mm")
+        a = math.radians(225 - 270 * k / top); d.line([at(0.385, a), at(0.362 if k % 40 else 0.345, a)], fill=(132, 142, 154), width=3 * s)
+    d.text((cx, cy + 0.245 * H), "km/h", font=font("SemiBold", 34), fill=(172, 182, 194), anchor="mm")          # few words, all of them large: a phone shows this face four times smaller
+    for i, t in enumerate("PRND"): d.text((w * s * (0.070 + 0.067 * i), 0.50 * H), t, font=font("Bold", 58), fill=(66, 74, 86), anchor="mm")
     d.rectangle([0, H, w * s, (h + strip) * s], fill=(0, 0, 0))
     for i in range(10): d.text(((i + 0.5) * 60 * s, H + strip * s / 2), str(i), font=font("SemiBold", 88), fill=(255, 255, 255), anchor="mm")
     im = im.resize((w, h + strip), Image.LANCZOS); b = io.BytesIO(); im.save(b, "PNG", optimize=True); return b.getvalue()
@@ -137,6 +134,7 @@ def waving(dr, W):
 
 def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES", "48"))):
     t0 = time.time(); spec = intake.read_spec(vid)
+    if "driver" in spec: from . import shapes as S0; h = spec["driver"]["hip"]; S0.EYE[:] = [h[0], 0.03 - h[2], h[1] + 0.70]
     if "builder" in spec: parts = importlib.import_module("vehicle_kit." + spec["builder"]).build(spec)
     else: parts = intake.load(spec, cache)
     if "tablet" in spec: from . import shapes as S; fr, di = S.tablet(**spec["tablet"]); parts[("body", "body")] += S.painted(fr); parts[("display", "display")] = S.painted([di])

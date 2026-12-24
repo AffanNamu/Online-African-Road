@@ -330,6 +330,22 @@ def binnacle(x0, y, z, m, back=0.32):
     s = obj("screen", [(x0 - 0.205, y - 0.040, z - 0.080), (x0 + 0.205, y - 0.040, z - 0.080), (x0 + 0.205, y - 0.073, z + 0.074), (x0 - 0.205, y - 0.073, z + 0.074)], [(0, 1, 2, 3)], "screen", 0); apply(s, "SUBSURF", subdivision_type="SIMPLE", levels=2); return hood, s
 
 
+EYE = [0.4, 0.0, 1.2]                                                                              # where the driver's eyes are (build.py sets it), so that the mirrors can be aimed
+
+
+def mirror_glass(at, w, h, side=0, r=0.02, bend=1.1, frame="gloss_black", t=0.012):
+    """A mirror turned the way a driver would turn it: from EYE it shows the road behind, a little outwards for a `side` mirror (+1 left, -1 right); slightly domed. Answers its frame and its glass."""
+    at = Vector(at); n = ((Vector(EYE) - at).normalized() + Vector((side * 0.20, 1.0, -0.03)).normalized()).normalized(); x = Vector((0, 0, 1)).cross(n).normalized() * -1; z = n.cross(x) * -1
+    if z.z < 0: z = -z
+    M = Matrix((x, n, z)).transposed().to_4x4(); M.translation = at; ol = round_poly([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], r, 5); k = len(ol); v = [(0.0, 0.0012, 0.0)]; f = []; R = (0.25, 0.5, 0.75, 0.95)
+    for q in R: v += [(a * q, 0.0012 - ((a * q) ** 2 + (b * q) ** 2) / (2 * bend), b * q) for a, b in ol]
+    f = [(0, 1 + i, 1 + (i + 1) % k) for i in range(k)] + [(1 + j * k + i, 1 + (j + 1) * k + i, 1 + (j + 1) * k + (i + 1) % k, 1 + j * k + (i + 1) % k) for j in range(len(R) - 1) for i in range(k)]
+    g = obj("mirror", v, f, "mirror", 80); fr = prism(ol, "y", -t, -((w / 2) ** 2 + (h / 2) ** 2) / (2 * bend) * 0.86, frame)
+    for o in (g, fr): o.data.transform(M)
+    if sum((p.normal.dot(n) for p in g.data.polygons)) < 0: g.data.flip_normals()
+    K.shade(g, 80); return [fr, g]
+
+
 def tablet(at, w=0.27, tilt=10.0, yaw=8.0, edge="chrome", stand=None, frame="gloss_black"):
     """The cabin's screen: a thin sheet of black glass, always 16:10, with the surface the game draws on. `at` its middle, `w` the width of the picture, `tilt` leaning back, `yaw` turned to the driver (degrees).
     Answers (the frame's parts, the surface). The surface has exact picture places: u to the driver's right, v up."""

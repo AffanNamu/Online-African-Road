@@ -92,8 +92,8 @@ def cab(c):
         m = (lambda q: q) if sg > 0 else mirror
         body.append(m(soft((1.178, -1.95, 1.60), (1.205, -1.78, 1.645), "black", 0.012, levels=1))); body.append(m(soft((1.17, -1.98, 1.575), (1.186, -1.75, 1.67), "seal", 0.02, levels=1)))
         body.append(m(tube(smooth_path([(1.09, -3.12, 2.76), (1.28, -3.30, 2.80), (1.36, -3.33, 2.74), (1.37, -3.33, 1.98), (1.30, -3.30, 1.90), (1.13, -3.18, 1.92)], 6), 0.014, "black", 8)))
-        body.append(m(soft((1.255, -3.40, 2.17), (1.50, -3.29, 2.66), c.get("mirror", "paint"), 0.045))); body.append(m(box((1.275, -3.295, 2.20), (1.48, -3.284, 2.63), "mirror", 0.004)))
-        body.append(m(soft((1.26, -3.39, 1.95), (1.48, -3.29, 2.13), c.get("mirror", "paint"), 0.04))); body.append(m(box((1.28, -3.295, 1.975), (1.46, -3.284, 2.105), "mirror", 0.004)))
+        body.append(m(soft((1.255, -3.40, 2.17), (1.50, -3.29, 2.66), c.get("mirror", "paint"), 0.045))); body.extend(S.mirror_glass((sg * 1.3775, -3.274, 2.415), 0.212, 0.445, sg, 0.03, t=0.03))
+        body.append(m(soft((1.26, -3.39, 1.95), (1.48, -3.29, 2.13), c.get("mirror", "paint"), 0.04))); body.extend(S.mirror_glass((sg * 1.37, -3.274, 2.04), 0.19, 0.145, sg, 0.03, 0.45, t=0.03))
         body.append(m(tube(smooth_path([(1.185, -3.20, 1.30), (1.215, -3.21, 1.40), (1.215, -3.21, 1.85), (1.185, -3.20, 1.93)], 5), 0.013, "black", 8)))
     return body, glass
 
