@@ -408,7 +408,7 @@ namespace ARO.Game
             if (!_svc.Presence.Connected) return "Reconnecting to the game server...";
             int n = OnlineCount(); int members = NetworkVehicle.Players.Count;
             string o = n <= 1 ? "You are the only player online right now." : $"{n} players are online right now.";
-            return members > 1 ? o + $" You are driving in a convoy of {members}." : o;
+            return members > 1 ? o + $" You are driving in a room of {members}." : o;
         }
 
         void UpdatePresencePill()
@@ -477,7 +477,7 @@ namespace ARO.Game
             else if (items.Length == 0)
             {
                 Ui.Label(host, "Nothing new.", "SemiBold", 20, Muted, X + 22, Y + 74, W - 44, 28);
-                Ui.Paragraph(host, "Payouts, level-ups, convoy and friend updates and server messages show up here.", "Regular", 16, new Color(0.6f, 0.63f, 0.69f), X + 22, Y + 102, W - 44, 40);
+                Ui.Paragraph(host, "Payouts, level-ups, room and friend updates and server messages show up here.", "Regular", 16, new Color(0.6f, 0.63f, 0.69f), X + 22, Y + 102, W - 44, 40);
             }
             string serverNow = inbox.Value != null ? inbox.Value.server_time : null;
             for (int i = 0; i < shown; i++)
@@ -756,7 +756,7 @@ namespace ARO.Game
             var cards = new (string title, string desc, string icon, Color tint, Texture tex, Rect uv, Action go)[]
             {
                 ("Quick Job", "Find and start a job\nimmediately", "ic_bus", new Color(0.95f, 0.62f, 0.10f), scene, Ui.Cover(scene, 0.10f, 0.56f, 0.34f, aspect), _act.QuickJob),
-                ("Multiplayer\nConvoy", "Drive with friends\nacross Africa", "ic_people", new Color(0.25f, 0.55f, 1f), scene, Ui.Cover(scene, 0.36f, 0.52f, 0.40f, aspect), _act.Convoy),
+                ("Multiplayer\nRooms", "Drive with friends\nacross Africa", "ic_people", new Color(0.25f, 0.55f, 1f), scene, Ui.Cover(scene, 0.36f, 0.52f, 0.40f, aspect), _act.Convoy),
                 ("Explore Map", "Discover cities, roads and\nlocations", "ic_map", new Color(0.20f, 0.80f, 0.55f), art != null ? art : scene, art != null ? Ui.Cover(art, 0.28f, 0.45f, 0.40f, aspect) : Ui.Cover(scene, 0.0f, 0.5f, 0.4f, aspect), _act.WorldMap),
                 ("Garage", "Customize and upgrade\nyour vehicles", "ic_wrench", new Color(0.65f, 0.40f, 1f), scene, Ui.Cover(scene, 0.18f, 0.52f, 0.20f, aspect), _act.Garage),
             };
@@ -789,8 +789,8 @@ namespace ARO.Game
             else if (down) job = "Job count unavailable\nOpen the job board";
             _qDesc[0].text = job;
             int members = NetworkVehicle.Players.Count;
-            _qDesc[1].text = members > 1 ? $"You are in a convoy\n{members} drivers on the road"
-                : !down && sum.convoy != null && sum.convoy.Exists ? $"In convoy: {sum.convoy.name}\n{sum.convoy.member_count}/{sum.convoy.capacity} drivers"
+            _qDesc[1].text = members > 1 ? $"You are in a room\n{members} drivers on the road"
+                : !down && sum.convoy != null && sum.convoy.Exists ? $"In room: {sum.convoy.name}\n{sum.convoy.member_count}/{sum.convoy.capacity} drivers"
                 : _qDefault[1];
             var model = WorldMapScreen.Model();
             if (!down && sum.world != null && sum.world.cities > 0) _qDesc[2].text = $"{sum.world.cities} cities · {sum.world.routes} routes\n{sum.world.routes_open} drivable now";
@@ -1029,7 +1029,7 @@ namespace ARO.Game
             {
                 Ui.Icon(_stage, "ic_people", new Color(1, 1, 1, 0.22f), 338, 984, 52);
                 Ui.Label(_stage, "Players you drive with appear here.", "SemiBold", 21, Muted, 402, 986, 370, 28);
-                Ui.Label(_stage, "Your convoy crew is remembered.", "Regular", 17, new Color(0.55f, 0.58f, 0.64f), 402, 1018, 370, 24);
+                Ui.Label(_stage, "Your room crew is remembered.", "Regular", 17, new Color(0.55f, 0.58f, 0.64f), 402, 1018, 370, 24);
                 Ui.Click(_stage, "Btn_PlayersEmpty", 316, 924, 468, 142, _act.Convoy); return;
             }
             string serverNow = rec.Value.server_time;
@@ -1101,8 +1101,8 @@ namespace ARO.Game
             Ui.Gradient(_stage, "ConvoyShade", new Color(0.02f, 0.025f, 0.04f, 0.9f), new Color(0.02f, 0.025f, 0.04f, 0.1f), true, 1399, 926, 498, 138);
             int members = NetworkVehicle.Players.Count; var cs = Sum != null ? Sum.convoy : null; bool inConvoy = members > 1 || (cs != null && cs.Exists) || (_svc.Convoys != null && !string.IsNullOrEmpty(_svc.Convoys.CurrentConvoyId));
             Ui.Rounded(_stage, "ConvoyTile", new Color(0.1f, 0.2f, 0.4f, 0.95f), 1420, 944, 60, 60, 14); Ui.Icon(_stage, "ic_people", Blue, 1432, 956, 36);
-            if (inConvoy) { var d = Ui.Disc(_stage, "LiveDot", Brand.Good, 1496, 962, 12); PulseImage.On(d, 1.6f, 0.85f, 1.25f, 0.5f, 1f); Ui.Label(_stage, members > 1 ? $"{members} drivers on the road" : cs != null && cs.Exists ? $"{cs.name}  ·  {cs.member_count}/{cs.capacity}" : "In a convoy", "SemiBold", 17, Brand.Good, 1514, 957, 300, 24); }
-            var t = Ui.Label(_stage, inConvoy ? "Your Convoy" : "Join a Convoy", "ExtraBold", 30, White, 1420, 1010, 360, 38); Ui.Drop(t);
+            if (inConvoy) { var d = Ui.Disc(_stage, "LiveDot", Brand.Good, 1496, 962, 12); PulseImage.On(d, 1.6f, 0.85f, 1.25f, 0.5f, 1f); Ui.Label(_stage, members > 1 ? $"{members} drivers on the road" : cs != null && cs.Exists ? $"{cs.name}  ·  {cs.member_count}/{cs.capacity}" : "In a room", "SemiBold", 17, Brand.Good, 1514, 957, 300, 24); }
+            var t = Ui.Label(_stage, inConvoy ? "Your Room" : "Join a Room", "ExtraBold", 30, White, 1420, 1010, 360, 38); Ui.Drop(t);
             Ui.Label(_stage, inConvoy ? "Stay together. Share the road and the rewards." : "Drive together. Earn more. Make new friends.", "Regular", 17, new Color(0.9f, 0.92f, 0.95f), 1420, 1040, 420, 24);
             Ui.Rounded(_stage, "ConvoyGo", Gold, 1832, 1004, 46, 46, 23); Ui.Icon(_stage, "ic_chevron_right", Ink, 1841, 1013, 28);
             Ui.Click(_stage, "Btn_JoinConvoy", 1397, 924, 502, 142, OpenMultiplayer);

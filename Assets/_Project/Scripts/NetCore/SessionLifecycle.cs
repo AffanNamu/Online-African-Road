@@ -77,7 +77,7 @@ namespace ARO.NetCore
                 case DisconnectReason.Intentional:
                     Set(SessionState.Offline); return new ReconnectDecision(false, TimeSpan.Zero, null);
                 case DisconnectReason.HostLeft:
-                    Set(SessionState.Failed, "The convoy host left. The session has ended.");
+                    Set(SessionState.Failed, "The room host left. The session has ended.");
                     return new ReconnectDecision(false, TimeSpan.Zero, LastMessage);
                 case DisconnectReason.Kicked:
                     Set(SessionState.Failed, "You were removed from the session.");

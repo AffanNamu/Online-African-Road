@@ -51,7 +51,7 @@ namespace ARO.NetCore
         {
             switch (s)
             {
-                case ConvoyUiState.NoConvoy: return "No convoy"; case ConvoyUiState.Creating: return "Creating..."; case ConvoyUiState.Searching: return "Searching...";
+                case ConvoyUiState.NoConvoy: return "No room"; case ConvoyUiState.Creating: return "Creating..."; case ConvoyUiState.Searching: return "Searching...";
                 case ConvoyUiState.Joining: return "Joining..."; case ConvoyUiState.InLobby: return "In Lobby"; case ConvoyUiState.ReadyCheck: return "Ready Check";
                 case ConvoyUiState.Starting: return "Starting..."; case ConvoyUiState.InSession: return "On the Road"; case ConvoyUiState.Reconnecting: return "Reconnecting...";
                 case ConvoyUiState.Disbanded: return "Disbanded"; default: return s.ToString();
@@ -86,8 +86,8 @@ namespace ARO.NetCore
         /// </summary>
         public static StartCheck CanStart(bool isLeader, bool driving, bool hasRoute, int notReady, int disconnected, string missing = null)
         {
-            if (driving) return new StartCheck { Allowed = false, Reason = "The convoy is already on the road." };
-            if (!isLeader) return new StartCheck { Allowed = false, Reason = "Only the leader can start the convoy." };
+            if (driving) return new StartCheck { Allowed = false, Reason = "The room is already on the road." };
+            if (!isLeader) return new StartCheck { Allowed = false, Reason = "Only the leader can start the room." };
             if (!hasRoute) return new StartCheck { Allowed = false, Reason = missing ?? "Choose a route to start." };
             if (notReady > 0) return new StartCheck { Allowed = false, Reason = notReady == 1 ? "Waiting for 1 player to get ready..." : $"Waiting for {notReady} players to get ready..." };
             if (disconnected > 0) return new StartCheck { Allowed = false, Reason = disconnected == 1 ? "1 member is offline." : $"{disconnected} members are offline." };
@@ -155,6 +155,9 @@ namespace ARO.NetCore
             if (moderation == "removed") return "This message was removed by a moderator.";
             return Clean(body);
         }
+
+        /// <summary>The server's own lines still say "convoy", its name for a room.</summary>
+        public static string System(string body) => Clean(body).Replace("Convoy", "Room").Replace("convoy", "room");
     }
 
     // ------------------------------------------------------------------------------------------------------------------ in-session geometry

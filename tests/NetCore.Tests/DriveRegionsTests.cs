@@ -23,7 +23,7 @@ public class DriveRegionsTests
         foreach (var r in kano)
         {
             Assert.False(r.Jobs || r.Bus || r.Convoy, r.RouteId);
-            Assert.Contains("Switch to Lagos – Ibadan", DriveRegions.Blocked(r, "job")); Assert.StartsWith("Bus routes in", DriveRegions.Blocked(r, "bus")); Assert.StartsWith("Convoys in", DriveRegions.Blocked(r, "convoy"));
+            Assert.Contains("Switch to Lagos – Ibadan", DriveRegions.Blocked(r, "job")); Assert.StartsWith("Bus routes in", DriveRegions.Blocked(r, "bus")); Assert.StartsWith("Rooms in", DriveRegions.Blocked(r, "convoy"));
             Assert.True(DriveRegions.Known(r.RouteId));
         }
         Assert.Single(DriveRegions.InCity("lagos")); Assert.Empty(DriveRegions.InCity("niamey"));

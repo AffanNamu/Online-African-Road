@@ -271,16 +271,16 @@ const allErrors = [], allExc = [];
     // create: name, route, tag; every choice is sent to the server and the result read back
     m = c.logs.length; await c.click('Btn_CreateConvoy2'); await c.settle(); await c.page.screenshot({ path: `${prefix}-12-create-dialog.png` });
     await c.click('Btn_CreateRoute_lagos-ibadan'); await c.settle(); await c.click('Btn_CreateTag_jobs'); await c.settle(); await c.click('Btn_CreateConfirm');
-    const made = await c.waitLog(/\[Multiplayer\] created convoy="BrowserMia's Convoy" route=lagos-ibadan private=False cap=8 mode=relaxed level=1 lang=en password=False tags=1 ok=True/, m, 90);
+    const made = await c.waitLog(/\[Multiplayer\] created convoy="BrowserMia's Room" route=lagos-ibadan private=False cap=8 mode=relaxed level=1 lang=en password=False tags=1 ok=True/, m, 90);
     check(!!made, 'Create Convoy: the convoy was created with the chosen route and tag and no errors', made);
     check(db(`select route_code || '/' || array_to_string(tags, ',') || '/' || phase from convoys where leader_id = '${mia.id}' and disbanded_at is null`) === 'lagos-ibadan/jobs/lobby', 'the server holds the new convoy as a lobby with the route and tag');
-    check(!!(await c.waitLog(/\[Multiplayer\] convoy=BrowserMia's Convoy phase=lobby members=1 route=lagos-ibadan/, m, 60)), 'the page shows the new lobby from the server');
+    check(!!(await c.waitLog(/\[Multiplayer\] convoy=BrowserMia's Room phase=lobby members=1 route=lagos-ibadan/, m, 60)), 'the page shows the new lobby from the server');
     check(!!(await c.waitLog(/\[Multiplayer\] tab=lobby \(convoy joined\)/, m, 30)), 'creating a convoy opens the Convoy Lobby tab');
 
     // another player joins and readies up (through the database API, as that player); the page sees both within a few seconds
     const cv = db(`select id from convoys where leader_id = '${mia.id}' and disbanded_at is null`);
     m = c.logs.length; asUser(noah, `select join_convoy('${cv}')`); asUser(noah, `select set_my_ready(true)::text`);
-    const two = await c.waitLog(/\[Multiplayer\] convoy=BrowserMia's Convoy phase=lobby members=2 route=lagos-ibadan ready=2/, m, 60);
+    const two = await c.waitLog(/\[Multiplayer\] convoy=BrowserMia's Room phase=lobby members=2 route=lagos-ibadan ready=2/, m, 60);
     check(!!two, 'the lobby shows the second player and their ready flag (polled from the server)', two);
     await c.settle(); await c.page.screenshot({ path: `${prefix}-13-lobby.png` });
     check(!!c.targets()['Btn_StartDriving'], 'with a route and everyone ready the leader gets Start Driving');
@@ -337,7 +337,7 @@ const allErrors = [], allExc = [];
     m = c.logs.length; await c.click('Btn_CreateConvoy2'); await c.settle(); await c.click('Btn_CreateRealistic'); await c.settle();
     await c.click('Create_Password_Input'); await sleep(300); await c.page.keyboard.type('abcd1234', { delay: 80 }); await c.settle(); await c.page.screenshot({ path: `${prefix}-17b-create-rules.png` });
     await c.click('Btn_CreateConfirm');
-    check(!!(await c.waitLog(/\[Multiplayer\] created convoy="BrowserMia's Convoy" route=none private=False cap=8 mode=realistic level=1 lang=en password=True tags=0 ok=True/, m, 90)), 'Create with rules: realistic driving and a password were sent to the server');
+    check(!!(await c.waitLog(/\[Multiplayer\] created convoy="BrowserMia's Room" route=none private=False cap=8 mode=realistic level=1 lang=en password=True tags=0 ok=True/, m, 90)), 'Create with rules: realistic driving and a password were sent to the server');
     check(db(`select driving_mode || '/' || (password_hash is not null)::text || '/' || min_level from convoys where leader_id = '${mia.id}' and disbanded_at is null`) === 'realistic/true/1', 'the server holds the convoy with its mode and a hashed password');
     await c.settle(); m = c.logs.length; await c.click('Btn_LobbyDisband'); await c.settle(); await c.page.screenshot({ path: `${prefix}-17c-disband-dialog.png` });
     await c.click('Btn_DisbandConfirm');
@@ -647,7 +647,7 @@ const allErrors = [], allExc = [];
 
     // presence from the server: the online friend shows what they are doing; Message does not pretend
     m = c.logs.length; await c.click('Btn_FriMessage_browserfg'); check(!!(await c.waitLog(/\[Friends\] note: Messages are not available yet/, m, 30)), 'Message says it is not available yet instead of pretending');
-    m = c.logs.length; await c.click('Btn_FriInvite_browserfg'); check(!!(await c.waitLog(/\[Friends\] note: Join or create a convoy first/, m, 30)), 'Invite Convoy explains that the player has to be in a convoy first');
+    m = c.logs.length; await c.click('Btn_FriInvite_browserfg'); check(!!(await c.waitLog(/\[Friends\] note: Join or create a room first/, m, 30)), 'Invite Convoy explains that the player has to be in a convoy first');
     asUser(fin, `select create_convoy('Fin Run')`);                                               // now the player is in a convoy: the page notices at its next refresh
     m = c.logs.length; check(!!(await c.waitLog(/\[Friends\] convoy member=true/, m, 60)), 'the page refreshes by itself (every 15 s) and learns the player is in a convoy'); await c.settle();
     m = c.logs.length; await c.click('Btn_FriInvite_browserfg'); check(!!(await c.waitLog(/\[Friends\] invite id=browserfg ok=True/, m, 60)), 'Invite Convoy: the server accepted');

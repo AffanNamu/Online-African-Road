@@ -290,9 +290,9 @@ namespace ARO.Game
             if (cards.Count == 0)
             {
                 if (_frSearch.Trim().Length > 0) FriEmpty("ic_people", "No one matches \"" + _frSearch.Trim() + "\".", "Check the spelling, or press Enter to look up that exact username.", "Find this username", () => { _ = FindPlayer(_frSearch); });
-                else if (recent) FriEmpty("ic_clock", "No recent players yet.", "Players you drive with in a convoy appear here, so you can add them as friends.", null, null);
+                else if (recent) FriEmpty("ic_clock", "No recent players yet.", "Players you drive with in a room appear here, so you can add them as friends.", null, null);
                 else if (_frTab == FriendsTab.Online) FriEmpty("ic_people", "None of your friends are online.", src.Count == 0 ? "Add friends to see when they are on the road." : "They will appear here when they come online. This list refreshes by itself.", null, null);
-                else FriEmpty("ic_people", "You have no friends yet.", "Find a driver by username, or add players you met in a convoy.", "Find Players", () => SetFriTab(FriendsTab.Find));
+                else FriEmpty("ic_people", "You have no friends yet.", "Find a driver by username, or add players you met in a room.", "Find Players", () => SetFriTab(FriendsTab.Find));
                 return;
             }
             var now = FrNow(); bool inConvoy = FrInConvoy(); _frCount = cards.Count;
@@ -509,7 +509,7 @@ namespace ARO.Game
             Ui.Label(_stage, "View All  >", "SemiBold", 15, Soft, FrRX + FrRW - 110, y + 20, 90, 22, TextAnchor.UpperRight); Ui.Click(_stage, "Btn_FriSideViewRecent", FrRX + FrRW - 120, y + 12, 110, 36, () => SetFriTab(FriendsTab.Recent));
             Ui.Flat(_stage, "Div", new Color(1, 1, 1, 0.06f), FrRX + 16, y + 54, FrRW - 32, 1.5f);
             if (!HasData(ld)) { if (ld.State == LoadState.Unavailable) { Ui.Label(_stage, "Recent players could not load.", "SemiBold", 17, Brand.Bad, FrRX + 20, y + 80, FrRW - 40, 24); FriButton(_stage, "Btn_FriSideRetryRecent", FrRX + 20, y + 116, 130, 38, "Try again", Gold, Ink, () => _ = LoadRecentList(false)); } else Ui.Label(_stage, "Loading...", "SemiBold", 17, Muted, FrRX, y + 90, FrRW, 24, TextAnchor.UpperCenter); return; }
-            if (rec.Count == 0) { Ui.Label(_stage, "No recent players yet.", "SemiBold", 18, Muted, FrRX, y + 86, FrRW, 26, TextAnchor.UpperCenter); Ui.Paragraph(_stage, "Drive in a convoy to meet other drivers.", "Regular", 15, Muted, FrRX + 30, y + 114, FrRW - 60, 40, TextAnchor.UpperCenter); return; }
+            if (rec.Count == 0) { Ui.Label(_stage, "No recent players yet.", "SemiBold", 18, Muted, FrRX, y + 86, FrRW, 26, TextAnchor.UpperCenter); Ui.Paragraph(_stage, "Drive in a room to meet other drivers.", "Regular", 15, Muted, FrRX + 30, y + 114, FrRW - 60, 40, TextAnchor.UpperCenter); return; }
             int fit = Mathf.Max(1, Mathf.FloorToInt((h - 66) / 62f));
             for (int i = 0; i < Math.Min(fit, rec.Count); i++)
             {
@@ -598,7 +598,7 @@ namespace ARO.Game
             Debug.Log($"[Friends] profile dialog shown id={show.Username} rows={rows.Count}");
             float by = y0 + 246 + rows.Count * 40 + 14; var cp = show;
             if (show.Relation == Relation.None) ModalButton(m, "Btn_FriProfileAdd", x0 + 28, by, 704, "Add Friend", Gold, Ink, () => { CloseModal(); _ = DoAdd(cp); });
-            else if (show.Relation == Relation.Friends) { ModalButton(m, "Btn_FriProfileInvite", x0 + 28, by, 340, "Invite to Convoy", Gold, Ink, () => { if (show.Online && FrInConvoy()) { CloseModal(); _ = DoInvite(cp); } else FriNote(!FrInConvoy() ? "Join or create a convoy first, then invite your friends." : show.Name + " is offline."); }); ModalButton(m, "Btn_FriProfileRemove", x0 + 392, by, 340, "Remove Friend", FrRed, White, () => OpenConfirm(cp, "Remove " + cp.Name + " from your friends?", "You will not see where they are, and you will have to ask again to be friends.", "Remove Friend", () => _ = DoRemove(cp))); }
+            else if (show.Relation == Relation.Friends) { ModalButton(m, "Btn_FriProfileInvite", x0 + 28, by, 340, "Invite to Room", Gold, Ink, () => { if (show.Online && FrInConvoy()) { CloseModal(); _ = DoInvite(cp); } else FriNote(!FrInConvoy() ? "Join or create a room first, then invite your friends." : show.Name + " is offline."); }); ModalButton(m, "Btn_FriProfileRemove", x0 + 392, by, 340, "Remove Friend", FrRed, White, () => OpenConfirm(cp, "Remove " + cp.Name + " from your friends?", "You will not see where they are, and you will have to ask again to be friends.", "Remove Friend", () => _ = DoRemove(cp))); }
             else if (show.Relation == Relation.Incoming) { ModalButton(m, "Btn_FriProfileAccept", x0 + 28, by, 340, "Accept", FrGreen, White, () => { CloseModal(); _ = DoRespond(cp, true); }); ModalButton(m, "Btn_FriProfileDecline", x0 + 392, by, 340, "Decline", FrRed, White, () => { CloseModal(); _ = DoRespond(cp, false); }); }
         }
 
@@ -658,7 +658,7 @@ namespace ARO.Game
         {
             var r = await _svc.Convoys.InviteFriend(c.Id); if (this == null) return;
             Debug.Log($"[Friends] invite id={c.Username} ok={r.Ok} error={r.ErrorCode}");
-            Toast(r.Ok ? "Convoy invite sent to " + c.Name + "." : "Could not invite " + c.Name + ". " + r.UserMessage, 5f);
+            Toast(r.Ok ? "Room invite sent to " + c.Name + "." : "Could not invite " + c.Name + ". " + r.UserMessage, 5f);
         });
 
         // ================================================================================================================ update
