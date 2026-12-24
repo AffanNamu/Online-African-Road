@@ -384,7 +384,7 @@ namespace ARO.Game
         {
             var c = _mpMine; if (c == null) return new ConvoyStates.StartCheck { Allowed = false, Reason = "You are not in a convoy." };
             int notReady = c.members.Count(m => !m.is_leader && !m.ready), offline = c.members.Count(m => !m.connected);
-            return ConvoyStates.CanStart(c.is_leader, c.Driving, c.route != null && c.route.Exists, notReady, offline);
+            return ConvoyStates.CanStart(c.is_leader, c.Driving, PlanComplete(c), notReady, offline, PlanMissing(c));
         }
 
         void BuildMpConvoy()
@@ -403,34 +403,33 @@ namespace ARO.Game
             Ui.Rounded(_stage, "GearBg", new Color(1, 1, 1, 0.10f), X + W - 46, Y + 12, 32, 32, 9); Ui.Icon(_stage, "ic_gear", White, X + W - 42, Y + 16, 24);
             Ui.Click(_stage, "Btn_ConvoyManage", X + W - 46, Y + 12, 32, 32, OpenManageDialog);
             // the one big action; its availability is the lobby's real requirements
-            bool hasRoute = c.route != null && c.route.Exists; var gate = MpStartCheck();
+            bool hasPlan = PlanComplete(c); var plan = PlanText(c); var gate = MpStartCheck();
             string label; Color bg; Action act; string btnName;
             if (driving) { label = leader ? "Rejoin the Road" : "Join the Road"; bg = GoGreen; btnName = "Btn_JoinRoad"; act = () => _act.ConvoyDrive(c); }
             else if (leader)
             {
                 label = gate.Reason; bg = gate.Allowed ? GoGreen : new Color(0.20f, 0.22f, 0.27f); btnName = gate.Allowed ? "Btn_StartDriving" : "Btn_StartBlocked";
-                act = () => { if (!gate.Allowed) { Toast(gate.Reason); if (!hasRoute) OpenRouteDialog(); } else _act.ConvoyDrive(c); };
+                act = () => { if (!gate.Allowed) { Toast(gate.Reason); if (!hasPlan) OpenPlanDialog(); } else _act.ConvoyDrive(c); };
             }
             else
             {
                 var me = c.members.FirstOrDefault(m => m.player_id == _svc.Profile.id); bool ready = me != null && me.ready;
                 label = ready ? "Ready - tap to cancel" : "I'm Ready"; bg = ready ? new Color(0.20f, 0.5f, 0.3f) : GoGreen; btnName = "Btn_Ready";
-                act = () => { if (!hasRoute) Toast("The leader has not chosen a route yet."); else _ = SetReady(!ready); };
+                act = () => { if (!hasPlan) Toast("The leader has not chosen what you do yet."); else _ = SetReady(!ready); };
             }
             Ui.Rounded(_stage, "PrimaryBg", bg, X + 16, Y + 56, W - 32, 46, 12);
             Ui.Label(_stage, label, "Bold", 20, bg == GoGreen || bg.g > 0.4f ? Ink : Muted, X + 16, Y + 66, W - 32, 28, TextAnchor.UpperCenter);
             Ui.Click(_stage, btnName, X + 16, Y + 56, W - 32, 46, act);
             // route
-            Ui.Label(_stage, "Route:", "Regular", 17, Soft, X + 20, Y + 116, 60, 24);
-            string rn = hasRoute ? c.route.from + "  \u2192  " + c.route.to : "Not chosen yet";
-            Ui.Label(_stage, rn, "Bold", 17, hasRoute ? White : Muted, X + 76, Y + 115, 250, 24);
-            Ui.Label(_stage, hasRoute && c.route.distance_km > 0 ? $"Distance: {c.route.distance_km:0.#} km  \u00B7  {JobMath.FormatDuration(c.route.est_minutes)}" : "Distance: -", "Regular", 16, Soft, X + 20, Y + 142, 330, 22);
-            if (leader && !driving) { SmallPillIn(_stage, hasRoute ? "Change" : "Choose", X + 330, Y + 114, 100, 28, OpenRouteDialog); }
-            Pill2(X + W - 118, Y + 140, c.is_private ? "Invite only" : c.has_password ? "Password" : "Public", Gold, 15, 98);
+            Ui.Label(_stage, plan.kind, "SemiBold", 13, Gold, X + 20, Y + 112, 200, 18);
+            var pt = Ui.Label(_stage, plan.title, "Bold", 18, hasPlan ? White : Muted, X + 20, Y + 130, 312, 24); pt.horizontalOverflow = HorizontalWrapMode.Wrap; pt.verticalOverflow = VerticalWrapMode.Truncate; pt.resizeTextForBestFit = true; pt.resizeTextMinSize = 12; pt.resizeTextMaxSize = 18;
+            Ui.Label(_stage, string.Join(", ", new[] { plan.a, plan.b }.Where(x => x != null)), "Regular", 14, Soft, X + 20, Y + 153, 310, 20);
+            if (leader && !driving) { SmallPillIn(_stage, hasPlan ? "Change" : "Choose", X + 337, Y + 110, 98, 28, OpenPlanDialog); }
+            Pill2(X + W - 118, Y + 144, c.is_private ? "Invite only" : c.has_password ? "Password" : "Public", Gold, 15, 98);
             float tagX = X + 20;
-            tagX += MiniChip(_stage, tagX, Y + 172, c.driving_mode == "realistic" ? "Realistic" : "Relaxed", Blue) + 6;
-            if (c.min_level > 1) tagX += MiniChip(_stage, tagX, Y + 172, "Lv " + c.min_level + "+", Gold) + 6;
-            foreach (var tg in (c.tags ?? new string[0]).Take(2)) tagX += MiniChip(_stage, tagX, Y + 172, TagLabel(tg), new Color(0.85f, 0.88f, 0.92f)) + 6;
+            tagX += MiniChip(_stage, tagX, Y + 176, c.driving_mode == "realistic" ? "Realistic" : "Relaxed", Blue) + 6;
+            if (c.min_level > 1) tagX += MiniChip(_stage, tagX, Y + 176, "Lv " + c.min_level + "+", Gold) + 6;
+            foreach (var tg in (c.tags ?? new string[0]).Take(2)) tagX += MiniChip(_stage, tagX, Y + 176, TagLabel(tg), new Color(0.85f, 0.88f, 0.92f)) + 6;
             // members (server list + the players who were invited and have not answered)
             Ui.Label(_stage, $"Members ({c.member_count}/{c.capacity})", "Bold", 20, White, X + 20, Y + 202, 250, 28);
             const float my = 234, mh = 240, rowH = 46;

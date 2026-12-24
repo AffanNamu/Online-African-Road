@@ -84,11 +84,11 @@ namespace ARO.NetCore
         /// <summary>
         /// The Start button's gate, for DISPLAY only (the server decides again): a route, no member still not ready, and nobody offline.
         /// </summary>
-        public static StartCheck CanStart(bool isLeader, bool driving, bool hasRoute, int notReady, int disconnected)
+        public static StartCheck CanStart(bool isLeader, bool driving, bool hasRoute, int notReady, int disconnected, string missing = null)
         {
             if (driving) return new StartCheck { Allowed = false, Reason = "The convoy is already on the road." };
             if (!isLeader) return new StartCheck { Allowed = false, Reason = "Only the leader can start the convoy." };
-            if (!hasRoute) return new StartCheck { Allowed = false, Reason = "Choose a route to start." };
+            if (!hasRoute) return new StartCheck { Allowed = false, Reason = missing ?? "Choose a route to start." };
             if (notReady > 0) return new StartCheck { Allowed = false, Reason = notReady == 1 ? "Waiting for 1 player to get ready..." : $"Waiting for {notReady} players to get ready..." };
             if (disconnected > 0) return new StartCheck { Allowed = false, Reason = disconnected == 1 ? "1 member is offline." : $"{disconnected} members are offline." };
             return new StartCheck { Allowed = true, Reason = "Start Driving" };

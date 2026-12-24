@@ -122,6 +122,9 @@ namespace ARO.Backend
     {
         public string id, name, leader_id, status, phase, language, driving_mode, created_at, started_at; public bool is_leader, is_private, session_active, all_ready, has_password; public int capacity, member_count, min_level; public ConvoyMemberDto[] members; public InvitedDto[] invited;
         public ConvoyRoute route; public string[] tags;
+        /// <summary>What the room does together (ARO.NetCore.RoomPlan); empty from a server that only knows routes.</summary>
+        public string activity, place, race; public BoardJob job;
+        public bool HasJob => job != null && !string.IsNullOrEmpty(job.id);
         public bool Exists => !string.IsNullOrEmpty(id);
         public bool Driving => phase == "driving";
     }

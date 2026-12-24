@@ -24,7 +24,7 @@ namespace ARO.Game
         static string ConvoyKey(ConvoyInfo c)
         {
             if (c == null) return "none";
-            return $"{c.id}|{c.phase}|{c.route?.code}|{c.capacity}|{c.is_private}|{c.leader_id}|{string.Join(",", c.tags ?? new string[0])}|" +
+            return $"{c.id}|{c.phase}|{c.route?.code}|{c.activity}|{c.place}|{c.race}|{(c.HasJob ? c.job.id : "")}|{c.capacity}|{c.is_private}|{c.leader_id}|{string.Join(",", c.tags ?? new string[0])}|" +
                    string.Join(";", (c.members ?? new ConvoyMemberDto[0]).Select(m => m.player_id + ":" + m.ready + ":" + m.level + ":" + m.vehicle));
         }
 

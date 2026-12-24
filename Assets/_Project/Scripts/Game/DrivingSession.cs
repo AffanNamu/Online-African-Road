@@ -46,6 +46,8 @@ namespace ARO.Game
             Cam = cam; Cam.Notice += m => Say(m, 4f, ARO.NetCore.Severity.Warning);
         }
 
+        /// <summary>The place in the row at the start of the road (0 = the first), so that players who come in together do not stand in each other.</summary>
+        public int StartSlot;
         /// <summary>Spawn the player's vehicle. Default: start of the corridor; pass a position to start elsewhere (e.g. a bus stop).</summary>
         public void Enter(OwnedVehicleDto owned, Vector3? at = null, Quaternion? facing = null)
         {
@@ -53,7 +55,7 @@ namespace ARO.Game
             if (!_defs.TryGetValue(owned.definition_id, out var def)) { Say("Unknown vehicle model: " + owned.definition_id, 8f, ARO.NetCore.Severity.Error); return; }
             var n0 = _route.nodes[0].position;
             var dir = (_route.nodes[1].position - n0).normalized;
-            float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
+            float sStart = at == null ? SmokeMode.StartMetres : -1f; if (at == null && sStart <= 0f && StartSlot > 0) sStart = StartSlot * ARO.NetCore.RoomPlan.SlotGapM;      // test pages only: start part way along the route (?smoke=drive&start=metres)
             float lateralOffset = -1f;
             if (sStart > 0f && _route.Model != null)
             {

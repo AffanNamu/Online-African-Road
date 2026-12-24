@@ -109,18 +109,13 @@ namespace ARO.Game
             cx += MiniChip(_stage, cx, Y + 66, LangLabel(c.language), new Color(0.85f, 0.88f, 0.92f)) + 6;
             foreach (var tg in c.tags ?? new string[0]) cx += MiniChip(_stage, cx, Y + 66, TagLabel(tg), new Color(0.85f, 0.88f, 0.92f)) + 6;
             // route block
-            bool hasRoute = c.route != null && c.route.Exists;
+            bool hasPlan = PlanComplete(c); var plan = PlanText(c);
             Ui.Outlined(_stage, "RouteBlock", CardFill, new Color(1, 1, 1, 0.10f), X + 20, Y + 104, W - 40, 92, 16, 1.4f);
-            Ui.Icon(_stage, "ic_road", Gold, X + 40, Y + 126, 44);
-            Ui.Label(_stage, "ROUTE", "SemiBold", 13, Muted, X + 100, Y + 114, 100, 18);
-            Ui.Label(_stage, hasRoute ? c.route.from + "  →  " + c.route.to : "No route chosen yet", "ExtraBold", 28, hasRoute ? White : Muted, X + 100, Y + 130, 520, 36);
-            var facts = new (string icon, string v, string l)[]
-            {
-                ("ic_road", hasRoute && c.route.distance_km > 0 ? $"{c.route.distance_km:0.#} km" : "-", "Distance"),
-                ("ic_clock", hasRoute && c.route.est_minutes > 0 ? JobMath.FormatDuration(c.route.est_minutes) : "-", "Estimated time"),
-            };
-            for (int i = 0; i < facts.Length; i++) { float fx = X + 640 + i * 180; Ui.Icon(_stage, facts[i].icon, Gold, fx, Y + 126, 32); Ui.Label(_stage, facts[i].v, "Bold", 22, White, fx + 42, Y + 118, 130, 28); Ui.Label(_stage, facts[i].l, "Regular", 14, Muted, fx + 42, Y + 148, 130, 20); }
-            if (leader && !driving) { Ui.Outlined(_stage, "RouteChange", new Color(0.05f, 0.055f, 0.075f, 0.9f), new Color(1, 1, 1, 0.22f), X + W - 164, Y + 150, 124, 32, 9, 1.2f); Ui.Label(_stage, hasRoute ? "Change route" : "Choose route", "SemiBold", 14, White, X + W - 164, Y + 157, 124, 22, TextAnchor.UpperCenter); Ui.Click(_stage, "Btn_LobbyRoute", X + W - 164, Y + 150, 124, 32, OpenRouteDialog); }
+            Ui.Icon(_stage, c.activity == RoomPlan.Job ? "ic_box" : c.activity == RoomPlan.Race ? "ic_gauge" : "ic_road", Gold, X + 40, Y + 126, 44);
+            Ui.Label(_stage, plan.kind, "SemiBold", 13, Gold, X + 100, Y + 114, 240, 18);
+            var pt = Ui.Label(_stage, plan.title, "ExtraBold", 28, hasPlan ? White : Muted, X + 100, Y + 132, 620, 40); pt.horizontalOverflow = HorizontalWrapMode.Wrap; pt.verticalOverflow = VerticalWrapMode.Truncate; pt.resizeTextForBestFit = true; pt.resizeTextMinSize = 15; pt.resizeTextMaxSize = 28;
+            if (plan.a != null) Ui.Label(_stage, plan.a, "Bold", 20, White, X + 740, Y + 116, 200, 28); if (plan.b != null) Ui.Label(_stage, plan.b, "SemiBold", 17, Gold, X + 740, Y + 146, 210, 26);
+            if (leader && !driving) { Ui.Outlined(_stage, "RouteChange", new Color(0.05f, 0.055f, 0.075f, 0.9f), new Color(1, 1, 1, 0.22f), X + W - 164, Y + 134, 124, 36, 9, 1.2f); Ui.Label(_stage, hasPlan ? "Change" : "Choose", "SemiBold", 16, White, X + W - 164, Y + 142, 124, 24, TextAnchor.UpperCenter); Ui.Click(_stage, "Btn_LobbyRoute", X + W - 164, Y + 134, 124, 36, OpenPlanDialog); }
             // members table
             const float ty = 214;
             string[] cols = { "Player", "Level", "Truck", "State", "Connection", "Voice" }; float[] cxs = { 74, 372, 450, 690, 850, 990 };
@@ -176,7 +171,7 @@ namespace ARO.Game
             else
             {
                 var me = c.members.FirstOrDefault(m => m.player_id == _svc.Profile.id); bool ready = me != null && me.ready;
-                BigButton("Btn_LobbyReady", X + 28, Y + by, 300, ready ? "Ready - tap to cancel" : "I'm Ready", ready ? new Color(0.20f, 0.5f, 0.3f) : GoGreen, Ink, () => { if (!hasRoute) Toast("The leader has not chosen a route yet."); else _ = SetReady(!ready); });
+                BigButton("Btn_LobbyReady", X + 28, Y + by, 300, ready ? "Ready - tap to cancel" : "I'm Ready", ready ? new Color(0.20f, 0.5f, 0.3f) : GoGreen, Ink, () => { if (!hasPlan) Toast("The leader has not chosen what you do yet."); else _ = SetReady(!ready); });
                 BigButton("Btn_LobbyInviteFriend", X + 340, Y + by, 190, "Invite Friend", new Color(1, 1, 1, 0.12f), White, OpenInviteDialog);
                 BigButton("Btn_LobbyLeave", X + W - 220, Y + by, 192, "Leave Convoy", new Color(0.6f, 0.15f, 0.15f), White, () => _ = LeaveConvoy());
             }
