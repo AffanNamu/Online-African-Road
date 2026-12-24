@@ -69,11 +69,11 @@ namespace ARO.Game
             Guide.Follow(plan); Guide.Update(p.x, p.z, 0f, 0f); Version++; Debug.Log($"[CarNav] way to {Goal} ({For}): {plan.Length:0} m, {plan.Seconds:0} s, {plan.Steps.Length} steps, worked out in {(Time.realtimeSinceStartup - t) * 1000f:0.0} ms");
         }
 
-        static readonly List<MapDot> _dots = new List<MapDot>(); static readonly Color Friend = new Color(0.36f, 0.82f, 0.95f);
+        static readonly List<MapDot> _dots = new List<MapDot>(); static int _dotsAt = -1; static readonly Color Friend = new Color(0.36f, 0.82f, 0.95f);
         /// <summary>The others: the cars of a race, and every real player who drives in the same world (a room of friends, a convoy, the street).</summary>
         public List<MapDot> Others()
         {
-            _dots.Clear(); var race = RaceSession.Now; if (race != null && race.Map != null) { foreach (var r in race.Map.Racers) if (!r.IsPlayer) _dots.Add(new MapDot { X = r.X, Z = r.Z, Heading = r.HeadingDeg, Name = r.Place + "  " + r.Name, Tint = new Color(Mathf.Max(r.R, 0.25f), Mathf.Max(r.G, 0.25f), Mathf.Max(r.B, 0.25f)), Racer = true }); return _dots; }
+            if (_dotsAt == Time.frameCount) return _dots; _dotsAt = Time.frameCount; _dots.Clear(); var race = RaceSession.Now; if (race != null && race.Map != null) { foreach (var r in race.Map.Racers) if (!r.IsPlayer) _dots.Add(new MapDot { X = r.X, Z = r.Z, Heading = r.HeadingDeg, Name = r.Place + "  " + r.Name, Tint = new Color(Mathf.Max(r.R, 0.25f), Mathf.Max(r.G, 0.25f), Mathf.Max(r.B, 0.25f)), Racer = true }); return _dots; }
             foreach (var a in NetworkVehicle.Active) if (!a.IsMine && a.Shown != null) _dots.Add(new MapDot { X = a.transform.position.x, Z = a.transform.position.z, Heading = a.transform.eulerAngles.y, Name = a.PlayerNameText.Replace('<', ' '), Tint = Friend });
             return _dots;
         }

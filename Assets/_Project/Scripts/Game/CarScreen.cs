@@ -128,7 +128,9 @@ namespace ARO.Game
         void Test() { if (_want == null) return; if (_wantAt < 0f) _wantAt = Time.unscaledTime + 3f; if (Time.unscaledTime < _wantAt || !Nav.MapDone) return; Big.Open(_want); Debug.Log("[CarScreen] test page opened " + _want); _want = null; }
         System.Collections.IEnumerator TestGoal()
         {
-            while (!Nav.MapDone || Drive.Vehicle == null) yield return null; var parts = SmokeMode.GoTo.Split(':'); int n = parts.Length > 1 && int.TryParse(parts[1], out int k) ? k : 1; if (!Enum.TryParse(parts[0], true, out PlaceKind kind)) yield break; var p = Drive.Vehicle.transform.position; var l = Nav.Map.Near(kind, p.x, p.z, n); if (l.Count == 0) { Debug.LogWarning("[CarScreen] no such place here: " + parts[0]); yield break; } var g = l[l.Count - 1]; Nav.GoTo(g.X, g.Z, g.Name);
+            while (!Nav.MapDone || Drive.Vehicle == null) yield return null; var parts = SmokeMode.GoTo.Split(':'); int n = parts.Length > 1 && int.TryParse(parts[1], out int k) ? k : 1; var p = Drive.Vehicle.transform.position;
+            if (parts[0] == "job") { ARO.Backend.LocationDto L(PlaceKind k, int nth) { var a = Nav.Map.Near(k, p.x, p.z, nth); var q = a[a.Count - 1]; return new ARO.Backend.LocationDto { name = q.Name, world_x = q.X, world_z = q.Z }; } Drive.BeginJob(new ARO.Backend.JobDto { code = "TEST-1", cargo_type = "Rice", reward = 18500, difficulty = 2, origin = L(PlaceKind.Market, 2), destination = L(PlaceKind.Hotel, 1) }, "test"); yield break; }      // the job of a test page: the way to its pick-up; no server knows it
+            if (!Enum.TryParse(parts[0], true, out PlaceKind kind)) yield break; var l = Nav.Map.Near(kind, p.x, p.z, n); if (l.Count == 0) { Debug.LogWarning("[CarScreen] no such place here: " + parts[0]); yield break; } var g = l[l.Count - 1]; Nav.GoTo(g.X, g.Z, g.Name);
         }
 
         void OnDestroy() { Paint?.Release(); if (_tabletRt != null) { _tabletRt.Release(); Destroy(_tabletRt); } }

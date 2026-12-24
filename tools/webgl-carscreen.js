@@ -1,11 +1,13 @@
-// The car's screen in the real WebGL build (docs/CAR_SCREEN.md). Usage: node tools/webgl-carscreen.js <build-dir> kano|lagos|phone|race
+// The car's screen in the real WebGL build (docs/CAR_SCREEN.md). Usage: node tools/webgl-carscreen.js <build-dir> kano|lagos|phone|race|job|friends
 // Takes the pictures and checks what a program can check: the way is found, the map lies on the cabin's tablet, a touch on it opens the big screen, its pages open, the car drives along the way, a song of the player's own plays, nothing threw.
 // Whether it LOOKS right is for a person to judge from the pictures.
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), which = process.argv[3] || 'kano';
+const ROOM = 'cs' + Date.now().toString(36);      // a street of its own for this run: it never meets a real player
 const PAGES = {
   kano: 'vehicle=car_lux_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=16.5&goto=hospital:1', lagos: 'vehicle=van_danfo_01&route=ng-lagos-island&hour=19.2&goto=market:3',
   phone: 'vehicle=car_saloon_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=11&goto=worship:3', race: 'route=ng-kano-raceway&race=street&vehicle=car_saloon_01&stage=1&hour=16',
+  job: 'vehicle=truck_medium_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=9&goto=job', friends: `vehicle=suv_family_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=17&net=${ROOM}&name=Musa`,
 };
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
 const results = []; const check = (n, ok, d) => { results.push({ n, ok: !!ok, d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
@@ -27,7 +29,13 @@ function tone(seconds) { const n = 8000 * seconds, b = Buffer.alloc(44 + n * 2);
   const tab = async i => { await press(...at(160 + 85, 70 + 122 + i * 148 + 66)); await wait(2500); };
   try {
     await page.goto(`http://127.0.0.1:${server.address().port}/index.html?smoke=drive&quality=medium&${PAGES[which]}`); check('the game started', await waitFor(/\[Smoke\] drive scenario/, 200));
-    if (which === 'race') {
+    if (which === 'job') {
+      check('a job leads the way', await waitFor(/\[CarNav\] way to .*\(Job\)/, 300)); await wait(5000); await shot('outside'); await view('1', 'Cockpit'); await waitFor(/\[CarScreen\] the map is on the tablet/, 40); await wait(4000); await shot('inside'); await page.keyboard.press('m', { delay: 900 }); await waitFor(/\[CarScreen\] open map/, 20); await wait(3000); await shot('big-map'); await tab(3); await shot('big-car');
+    } else if (which === 'friends') {      // a second player on the same street, in a browser of its own
+      await waitFor(/\[CarNav\] map complete/, 300); const other = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] }), p2 = await other.newPage({ viewport: { width: 640, height: 360 } }); p2.setDefaultNavigationTimeout(240000);
+      await p2.goto(`http://127.0.0.1:${server.address().port}/index.html?smoke=drive&quality=low&vehicle=car_sport_01&route=ng-kano-city&corridor=fi02_street_1&start=470&hour=17&net=${ROOM}&name=Ada`); const met = await waitFor(/\[Online\] at=\d+ sees Ada .*drawn=True/, 300); check('the friend is on the same street', met, (met || '').slice(0, 200)); await wait(5000); await shot('outside'); await view('1', 'Cockpit'); await wait(6000); await shot('inside');
+      await page.keyboard.press('m', { delay: 900 }); await waitFor(/\[CarScreen\] open map/, 20); await wait(3000); await shot('big-map'); await tab(1); await press(...at(160 + 170 + 40 + 112, 70 + 146 + 5 * 106 + 47)); await shot('big-friends'); let n = logs.length; await press(...at(1696, 70 + 146 + 57)); check('the way leads to the friend', await waitFor(/\[CarNav\] the player goes to Ada/, 15, n)); await wait(5000); await shot('big-way-to-friend'); await other.close();
+    } else if (which === 'race') {
       for (const [i, n] of ['grid', 'lights', 'go', 'mid', 'cockpit'].entries()) {
         if (!await waitFor(new RegExp(`\\[Race\\] shot ${n} at`), i === 0 ? 240 : 900)) { check('picture: ' + n, false); break; } await wait(i === 0 ? 12000 : 7000); if (n !== 'grid' && n !== 'lights') await shot(n);
         if (n === 'cockpit') { await page.keyboard.press('m', { delay: 900 }); if (await waitFor(/\[CarScreen\] open map/, 20)) { await wait(4000); await shot('big'); } else check('the big screen opens in a race', false); break; }
