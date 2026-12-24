@@ -23,7 +23,7 @@ namespace ARO.Game
         /// <summary>"?smoke=drive&start=12000": the truck starts that many metres along the route (night and weather checks in the village, on the expressway, at a junction). -1 when absent.</summary>
         public static float StartMetres => Drive ? LightingHour.QueryNumber(Url, "start", 1f, 60000f) : -1f;
         /// <summary>"?smoke=drive&route=ng-kano-e1-streets": drive a test corridor shipped for engine verification instead of the Lagos to Ibadan road. Only the ids listed here are honoured; the live game never sets this.</summary>
-        public static string TestRoute { get { if (!Drive) return null; var id = NightLighting.QueryValue(Url, "route"); return id == "ng-kano-e1-streets" || id == "ng-kano-e5-roundabouts" || id == "ng-kano-e5-f1" || id == "ng-kano-city-e1" || id == "ng-kano-city-f1" || id == "ng-kano-city" || id == "ng-kano-city-p1" ? id : null; } }
+        public static string TestRoute { get { if (!Drive) return null; var id = NightLighting.QueryValue(Url, "route"); return id == "ng-kano-e1-streets" || id == "ng-kano-e5-roundabouts" || id == "ng-kano-e5-f1" || id == "ng-kano-city-e1" || id == "ng-kano-city-f1" || id == "ng-kano-city" || id == "ng-kano-city-p1" || RaceTracks.ForRoute(id) != null ? id : null; } }
         /// <summary>"?smoke=drive&route=ng-kano-city-e1&corridor=j_local&start=120": `start` is then measured along that corridor (a junction stub, a road or a ring) instead of the main road. Letters, digits and underscores only.</summary>
         public static string StartCorridor { get { if (!Drive) return null; var id = NightLighting.QueryValue(Url, "corridor"); return !string.IsNullOrEmpty(id) && System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-z0-9_]{1,40}$") ? id : null; } }
         /// <summary>"?smoke=drive&start=780&facing=back": the vehicle faces back along the corridor (towards decreasing distance), in the lane of that direction: the other direction of a flyover.</summary>
@@ -34,6 +34,11 @@ namespace ARO.Game
         public static string Autopilot { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "autopilot"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9_:]{1,40}$") ? v : null; } }
         /// <summary>"?smoke=drive&vehicle=truck_light_01|truck_medium_01|bus_city_01": which vehicle the test page drives (default the light truck). Only the ids of the vehicle catalog are honoured (the newer ones, such as car_sport_01, included).</summary>
         public static string VehicleId { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "vehicle"); return VehicleCatalog.Find(v) != null ? v : null; } }
+        /// <summary>"?smoke=drive&route=ng-kano-raceway&race=street|city|kings&vehicle=car_saloon_01&stage=0..3": a race on the race ground that drives itself and stops for the pictures (RaceReview). Null when absent.</summary>
+        public static string RaceEvent { get { if (!Drive) return null; var e = RaceEvents.Find(NightLighting.QueryValue(Url, "race")); return e != null ? e.Id : null; } }
+        /// <summary>"&race=menu": the race menu over the race ground.</summary>
+        public static bool RaceMenu => Drive && NightLighting.QueryValue(Url, "race") == "menu";
+        public static int RaceStage => Drive ? Mathf.Clamp(Mathf.RoundToInt(LightingHour.QueryNumber(Url, "stage", 0f, 3f)), 0, 3) : 0;
         /// <summary>"?smoke=drive&hold=1&orbit=35:12:7,145:12:7": the review camera goes round the held vehicle (yaw : height angle : metres; see VehicleReviewCam). Null when absent.</summary>
         public static string Orbit { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "orbit"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[-0-9.:,]{5,200}$") ? v : null; } }
         /// <summary>"?smoke=drive&adtest=1": advertising fixture. Every board in a loaded chunk shows a generated test image through the real atlas and mesh path, no network (CI proves the rendering path; the data path is the API contract).</summary>
