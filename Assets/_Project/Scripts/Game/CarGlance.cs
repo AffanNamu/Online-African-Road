@@ -44,7 +44,7 @@ namespace ARO.Game
             else if (way)
             {
                 var n = nav.Guide.Next(out float m); _turnSign.sprite = CarIcons.Of(n); bool there = nav.Guide.Arrived; Say(_far, there ? "Here" : n.Turn == NavTurn.UTurn ? "Turn" : NavWords.Metres(m)); string road = there ? nav.Goal : n.Turn == NavTurn.UTurn ? "round here" : n.Turn == NavTurn.Arrive ? nav.Goal : n.Turn == NavTurn.Roundabout ? NavWords.Ordinal(n.Exit) + " exit" : string.IsNullOrEmpty(n.Road) ? NavWords.Of(n) : n.Road; Fit(_road, road, 236); Shift(106f); Wide(Mathf.Max(272f, 108f + Mathf.Max(_far.preferredWidth, _road.preferredWidth) + 22f));
-                then = !there && nav.Guide.Then(n, out var after); if (then) { _thenSign.sprite = CarIcons.Of(after); }
+                then = nav.Guide.Then(n, out var after) && !there; if (then) { _thenSign.sprite = CarIcons.Of(after); }
                 Say(_time, TripFormat.Eta(nav.Guide.Seconds)); Say(_left, NavWords.Metres(nav.Guide.Left)); _left.rectTransform.anchoredPosition = new Vector2(20f + _time.preferredWidth + 16f, _left.rectTransform.anchoredPosition.y);
             }
             else { Say(_time, ""); Say(_left, ""); }

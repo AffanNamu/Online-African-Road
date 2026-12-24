@@ -31,7 +31,7 @@ namespace ARO.Game
             _hint = UIKit.Label(_t, "", 30, UIKit.TextCol, TextAnchor.MiddleCenter, new Vector2(0, 0.45f), new Vector2(1, 0.52f), Vector2.zero, Vector2.zero); Edge(_hint);
             _leave = Press(_t, "LEAVE RACE", tl, new Vector2(28, -396), new Vector2(170, 46), Glass, UIKit.Muted, () => _race.Leave(), 18).gameObject; BuildPads(); Show(false);
 
-            var oc = UIKit.CreateCanvas("RaceOffer", 6); _offer = oc.gameObject; var tr = new Vector2(1, 1); Press(oc.transform, "RACE", tr, new Vector2(-346, -112), new Vector2(150, 66), UIKit.Accent, Color.black, () => _race.OpenMenu()); _offer.SetActive(false);
+            var oc = UIKit.CreateCanvas("RaceOffer", 6); _offer = oc.gameObject; var tr = new Vector2(1, 1); Press(oc.transform, "RACE", tr, new Vector2(-28f - CarScreen.CardWidth - 16f, -112), new Vector2(150, 66), UIKit.Accent, Color.black, () => _race.OpenMenu()); _offer.SetActive(false);
         }
 
         static void Edge(Text t) { var o = t.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0f, 0f, 0f, 0.75f); o.effectDistance = new Vector2(3f, -3f); }

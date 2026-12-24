@@ -15,13 +15,15 @@ namespace ARO.Game
     /// </summary>
     public sealed class CarScreen : MonoBehaviour
     {
-        public const int Hidden = 29; const float CardW = 460f; static readonly Vector3 Away = new Vector3(0f, -6000f, 0f);
+        public const int Hidden = 29; static readonly Vector3 Away = new Vector3(0f, -6000f, 0f);
+        /// <summary>The card of the outside views on the 1920 x 1080 canvas; larger on a phone.</summary>
+        public static float CardWidth => Application.isMobilePlatform ? 540f : 460f; public static float CardHeight => CardWidth / 1.6f;
         public enum Look { Follow, Whole, Free }
         /// <summary>The hour the game's sky shows, for the clock.</summary>
         public Func<float> Hour = () => DateTime.UtcNow.Hour + 1f;
         public CarNav Nav { get; private set; } public CarMusic Music { get; private set; } public DrivingSession Drive { get; private set; } public Hud Hud { get; private set; } public MapPainter Paint { get; private set; } public CarScreenBig Big { get; private set; }
 
-        CarGlance _card, _tablet; GameObject _cardGo; Canvas _root, _tabletCanvas; Camera _cam; RenderTexture _tabletRt; VehicleController _of; VehicleRig _rig; int _way = -1, _set = -1, _smooth; bool _blocks, _said; float _next, _nextWords, _head, _kmh, _lastX, _lastZ, _lastHead, _slow = 1f, _pressed = -1f; MapFace _on; Rect _tabletAt; string _want; float _wantAt;
+        CarGlance _card, _tablet; GameObject _cardGo; Canvas _root, _tabletCanvas; Camera _cam; RenderTexture _tabletRt; VehicleController _of; VehicleRig _rig; int _way = -1, _set = -1, _smooth; bool _blocks, _said; float _next, _nextWords, _head, _kmh, _lastX, _lastZ, _lastHead, _slow = 1f, _pressed = -1f, _nextSay; MapFace _on; Rect _tabletAt; string _want; float _wantAt;
         // how the big map is looked at
         public Look Mode = Look.Follow; public float Zoom = 1f; public MapEye Free; bool _dirty = true;
 
@@ -39,7 +41,7 @@ namespace ARO.Game
         /// <summary>The card of the outside views, top right in the HUD.</summary>
         void BuildCard()
         {
-            float w = Application.isMobilePlatform ? CardW * 1.16f : CardW, h = w / 1.6f; var t = Hud.Root; var back = Ui.Rounded(t, "MapCard", new Color(0.035f, 0.043f, 0.059f, 1f), 28, 28, w, h, 24, Ui.Anchor.TopRight); back.transform.SetAsFirstSibling(); _cardGo = back.gameObject; back.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            float w = CardWidth, h = CardHeight; var t = Hud.Root; var back = Ui.Rounded(t, "MapCard", new Color(0.035f, 0.043f, 0.059f, 1f), 28, 28, w, h, 24, Ui.Anchor.TopRight); back.transform.SetAsFirstSibling(); _cardGo = back.gameObject; back.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             var inner = Ui.Box(back.transform, "Glance", 0, 0, CarGlance.W, CarGlance.H); inner.localScale = Vector3.one * (w / CarGlance.W); _card = new CarGlance(inner, true); var rim = Ui.Rounded(back.transform, "Rim", new Color(1f, 1f, 1f, 0.16f), 0, 0, w, h, 24); rim.sprite = Rim; Ui.Click(back.transform, "Btn_CarScreen", 0, 0, w, h, () => Big.Open("map")); _cardGo.SetActive(false); _root = t.GetComponentInParent<Canvas>();
         }
 
@@ -84,7 +86,7 @@ namespace ARO.Game
                 bool moved = Mathf.Abs(p.x - _lastX) + Mathf.Abs(p.z - _lastZ) > 0.05f || Mathf.Abs(Mathf.DeltaAngle(_head, _lastHead)) > 0.05f || Nav.Others().Count > 0; if (moved || _dirty || Big.Moving) { Draw(face, p); _lastX = p.x; _lastZ = p.z; _lastHead = _head; _dirty = false; _next = Time.unscaledTime + _slow; if (tablet) words = true; }
             }
             if (!words && !_dirty) return; if (Time.unscaledTime >= _nextWords) { _nextWords = Time.unscaledTime + 0.2f; float fuel = v.fuelL / Mathf.Max(1f, v.definition.fuelCapacityL); if (Big.IsOpen) Big.Tell(hour, fuel); if (card) _card.Tell(Nav, hour, fuel, Music); if (tablet) _tablet.Tell(Nav, hour, fuel, Music); }
-            if (tablet && !Big.IsOpen) { _cam.Render(); _rig.screen.Show(_tabletRt); if (!_said) { _said = true; Debug.Log($"[CarScreen] the map is on the tablet of {v.definition.id}, {_tabletRt.width}x{_tabletRt.height}, seen at {_tabletAt.width.ToString("0.000", CultureInfo.InvariantCulture)} x {_tabletAt.height.ToString("0.000", CultureInfo.InvariantCulture)} of the screen"); } }
+            if (tablet && !Big.IsOpen) { _cam.Render(); _rig.screen.Show(_tabletRt); if (SmokeMode.Drive && Time.unscaledTime > _nextSay) { _nextSay = Time.unscaledTime + 4f; Debug.Log($"[CarScreen] tablet at x={_tabletAt.center.x.ToString("0.000", CultureInfo.InvariantCulture)} y={(1f - _tabletAt.center.y).ToString("0.000", CultureInfo.InvariantCulture)}"); } if (!_said) { _said = true; Debug.Log($"[CarScreen] the map is on the tablet of {v.definition.id}, {_tabletRt.width}x{_tabletRt.height}, seen at {_tabletAt.width.ToString("0.000", CultureInfo.InvariantCulture)} x {_tabletAt.height.ToString("0.000", CultureInfo.InvariantCulture)} of the screen"); } }
         }
 
         void Draw(MapFace face, Vector3 car)

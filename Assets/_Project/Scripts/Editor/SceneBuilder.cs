@@ -34,6 +34,7 @@ namespace ARO.Editor
             EnsureSkyMaterial("ARO/SkyClouds", "ARO_SkyClouds");
             EnsureLightingMaterials();
             EnsureVehicleMaterials();
+            EnsureCarMapMaterial();
             var mats = new
             {
                 good = Mat("RoadGood", new Color(0.16f, 0.16f, 0.17f)),
@@ -184,6 +185,14 @@ namespace ARO.Editor
                 m.shader = shader; EditorUtility.SetDirty(m); Debug.Log($"[Vehicles] material ready (Resources/VehicleLook/ARO_{name}), shader supported={shader.isSupported} passes={shader.passCount}");
             }
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>The map on the car's screen (docs/CAR_SCREEN.md): in Resources for the same reason, its shader must be in the player build.</summary>
+        static void EnsureCarMapMaterial()
+        {
+            Directory.CreateDirectory($"{Root}/Resources/CarScreen"); var shader = Shader.Find("ARO/CarMap"); if (shader == null) { Debug.LogError("[CarScreen] shader ARO/CarMap not found: the car's screen will show no map"); return; }
+            string path = $"{Root}/Resources/CarScreen/ARO_CarMap.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
+            m.shader = shader; EditorUtility.SetDirty(m); AssetDatabase.SaveAssets(); Debug.Log($"[CarScreen] material ready (Resources/CarScreen/ARO_CarMap), shader supported={shader.isSupported} passes={shader.passCount}");
         }
 
         /// <summary>A sky material in Resources/Sky, so its shader (with every variant of its multi_compile keywords) is part of the build and the game can load it by name.</summary>
