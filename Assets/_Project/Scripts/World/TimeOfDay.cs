@@ -37,6 +37,8 @@ namespace ARO.World
         /// that are live keep exactly the look they have (Exponential has no shader in the build, as before) until the owner wants the haze there too.
         /// </summary>
         public bool Haze { set { RenderSettings.fogMode = value ? FogMode.ExponentialSquared : FogMode.Exponential; } }
+        /// <summary>A share of the usual haze for a route whose great rocks stand kilometres away (FarHills): they must still be seen.</summary>
+        public float HazeShare = 1f;
 
         void Awake()
         {
@@ -145,7 +147,7 @@ namespace ARO.World
             RenderSettings.ambientEquatorColor = new Color(st.AmbientEquator.R, st.AmbientEquator.G, st.AmbientEquator.B);
             RenderSettings.ambientGroundColor = new Color(st.AmbientGround.R, st.AmbientGround.G, st.AmbientGround.B);
             RenderSettings.fogColor = new Color(st.FogColor.R, st.FogColor.G, st.FogColor.B);
-            RenderSettings.fogDensity = st.FogDensity;
+            RenderSettings.fogDensity = st.FogDensity * HazeShare;
             LogState(st.Elevation);
         }
 

@@ -453,7 +453,7 @@ namespace ARO.NetCore
                     foreach (var z in r.zones.Split(',')) if (!RouteVocab.TryZone(z, out _)) e.Add(tag + ": unknown zone '" + z.Trim() + "'");
             }
             ValidateE5(spec, junctions, profileIds, sections, L, knownProps, e);
-            WaterModel.Validate(spec, e); WaterModel.ValidateSkyline(spec, knownProps, e);
+            WaterModel.Validate(spec, e); WaterModel.ValidateSkyline(spec, knownProps, e); HillGeometry.Validate(spec, e);
             ValidateSymbols(spec, junctions, L, e);
             ValidateSites(spec, junctions, L, knownProps, e);
             FrontageValidator.Validate(spec, new HashSet<string>(junctions.Where(j => j != null && !string.IsNullOrEmpty(j.id)).SelectMany(j => j.kind == "four_way" ? new[] { j.id, j.id + "_left" } : new[] { j.id })), knownProps, e);

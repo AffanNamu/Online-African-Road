@@ -193,6 +193,21 @@ namespace ARO.World
             return Finish(px, size, "ProcGround" + seed, keepReadable);
         }
 
+        /// <summary>Bare granite seen from far: warm grey with paler sheets, dark water streaks running down the V direction, rust and lichen patches, shrubs in the cracks.</summary>
+        public static Texture2D Rock(int size, int seed, bool keepReadable = false)
+        {
+            var px = new Color32[size * size]; Color a = new Color(0.55f, 0.51f, 0.47f), b = new Color(0.40f, 0.37f, 0.35f), rust = new Color(0.50f, 0.38f, 0.28f), dark = new Color(0.17f, 0.17f, 0.17f), bush = new Color(0.21f, 0.26f, 0.12f);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size, v = y / (float)size, broad = Fbm(u, v, 3, 4, seed), fine = Fbm(u, v, 24, 3, seed + 40), wob = (Fbm(u, v, 4, 2, seed + 70) - 0.5f) * 0.05f;
+                    var c = Color.Lerp(Color.Lerp(a, b, Smooth(0.35f, 0.65f, broad)), rust, 0.55f * Smooth(0.55f, 0.75f, Fbm(u, v, 5, 3, seed + 90)));
+                    float streak = Noise(u + wob, 0.5f + v * 0.04f, 46, seed + 110) * 0.6f + Noise(u + wob, 0.2f + v * 0.03f, 17, seed + 130) * 0.4f; c = Color.Lerp(c, dark, 0.62f * Smooth(0.56f, 0.78f, streak) * Smooth(0.30f, 0.60f, Fbm(u, v, 6, 2, seed + 150)));
+                    float green = Smooth(0.62f, 0.72f, Fbm(u, v, 14, 3, seed + 170) * 0.7f + broad * 0.3f); c = Color.Lerp(c, bush, 0.8f * green) * (0.86f + 0.28f * fine); px[y * size + x] = new Color32(Cb(c.r), Cb(c.g), Cb(c.b), 255);
+                }
+            return Finish(px, size, "ProcRock" + seed, keepReadable);
+        }
+
         /// <summary>
         /// The ground between the houses of a big coastal town, one 64 m texture: cast concrete yards with 4 m slabs, grey sand, thin worn tarmac, weeds in the cracks. Low contrast on purpose: seen from a bridge it repeats many
         /// times. Seamless; prototyped as a picture with the same formulas first.

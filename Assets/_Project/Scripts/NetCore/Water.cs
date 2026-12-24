@@ -199,9 +199,14 @@ namespace ARO.NetCore
         {
             var mb = new MeshBuffers(TerrainSub.Count); if (m.Water == null) return mb;
             float y = m.Spec.terrain.baseElevation - Math.Abs(m.Spec.terrain.hillAmplitude) - FarLandDrop;
-            foreach (var r in m.Water.Spec.land)
-                foreach (var (a, b, c) in Triangulate(r.xz)) Split(mb, new V3(r.xz[a * 2], y, r.xz[a * 2 + 1]), new V3(r.xz[b * 2], y, r.xz[b * 2 + 1]), new V3(r.xz[c * 2], y, r.xz[c * 2 + 1]), maxEdge, 0);
+            foreach (var r in m.Water.Spec.land) Flat(mb, r.xz, y, maxEdge);
             return mb;
+        }
+
+        /// <summary>One clockwise outline as a flat sheet at height y.</summary>
+        public static void Flat(MeshBuffers mb, float[] xz, float y, float maxEdge)
+        {
+            foreach (var (a, b, c) in Triangulate(xz)) Split(mb, new V3(xz[a * 2], y, xz[a * 2 + 1]), new V3(xz[b * 2], y, xz[b * 2 + 1]), new V3(xz[c * 2], y, xz[c * 2 + 1]), maxEdge, 0);
         }
 
         static void Split(MeshBuffers mb, V3 a, V3 b, V3 c, float max, int depth)

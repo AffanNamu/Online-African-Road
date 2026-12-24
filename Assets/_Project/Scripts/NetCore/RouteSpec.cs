@@ -239,6 +239,7 @@ namespace ARO.NetCore
 
         public float areaMetres;                // optional: how far from the middle of a loaded area the next loading map comes up (AreaPlan); 0 = the default for a city network, none for a road
         public WaterSpec water;                 // optional: open water round the route's land (Water.cs); no land outlines = none
+        public HillSpec[] hills;                // optional: great rocks and hills that stand beyond the loaded ground (FarHills.cs); null = none
         public SkylineSet[] skyline;            // optional: the tall buildings that are seen from far beyond the loaded chunks (Water.cs); null = none
 
         [NonSerialized] internal bool SharedResolved;   // FrontageShared.Resolve has run on this spec (not route data: neither serializer writes or reads it)
