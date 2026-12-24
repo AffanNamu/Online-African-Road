@@ -14,8 +14,9 @@ namespace ARO.Vehicles
         struct Arm { public Transform Upper, Fore, Hand; public Vector3 Shoulder, Elbow, Wrist, Pole; public float A, B; }
 
         readonly List<Hub> _hubs = new List<Hub>(); readonly List<WheelAxle> _axles = new List<WheelAxle>(); readonly Arm[] _arms = new Arm[2]; bool _hands;
-        Transform _wheel; Vector3 _axis = Vector3.back, _centre; float _turnDeg, _turn, _dialKmh = 200f, _dialRpm = 6000f, _kmh, _rpm; Material _dash; VehicleController _vc; LODGroup _lod;
-        static readonly int Speed = Shader.PropertyToID("_Speed"), Rpm = Shader.PropertyToID("_Rpm");
+        Transform _wheel; Vector3 _axis = Vector3.back, _centre; float _turnDeg, _turn, _dialKmh = 200f, _dialRpm = 6000f, _kmh, _rpm; Material _dash, _cabin; VehicleController _vc; LODGroup _lod; DriverRig _driver; bool _cabinLit;
+        static readonly int Speed = Shader.PropertyToID("_Speed"), Rpm = Shader.PropertyToID("_Rpm"), CabinAt = Shader.PropertyToID("_CabinAt"), CabinFwd = Shader.PropertyToID("_CabinFwd"), CabinTint = Shader.PropertyToID("_CabinTint");
+        static readonly Vector4 Day = new Vector4(0.115f, 0.108f, 0.100f), Night = new Vector4(0.115f, 0.082f, 0.056f);      // linear light: grey daylight off seats and roof, the warm glow of the dials
 
         public void AddAxle(WheelAxle a, Transform leftHub, Transform rightHub)
         {
@@ -36,11 +37,14 @@ namespace ARO.Vehicles
             _hands = true;
         }
 
-        void Start() { _vc = GetComponent<VehicleController>(); _lod = GetComponent<LODGroup>(); }
+        void Start() { _vc = GetComponent<VehicleController>(); _lod = GetComponent<LODGroup>(); _driver = GetComponent<DriverRig>(); }
+
+        /// <summary>The bodywork material of this vehicle, which carries the light of its own cabin.</summary>
+        public void LightCabin(Material body) => _cabin = body;
 
         void LateUpdate()
         {
-            VehicleSky.Refresh();
+            VehicleSky.Refresh(); Cabin();
             if (_vc == null) return;
             float dt = Time.deltaTime, steer = 0f, max = _vc.definition != null ? Mathf.Max(1f, _vc.definition.stats.maxSteerDeg) : 30f;
             foreach (var a in _axles) if (a.steer && a.left != null) { steer = a.left.steerAngle / max; break; }
@@ -55,6 +59,15 @@ namespace ARO.Vehicles
                 _kmh = Mathf.Lerp(_kmh, _vc.SpeedKmh, 1f - Mathf.Exp(-8f * dt)); _rpm = Mathf.Lerp(_rpm, _vc.Rpm, 1f - Mathf.Exp(-10f * dt));
                 _dash.SetFloat(Speed, _kmh / _dialKmh); _dash.SetFloat(Rpm, _rpm / _dialRpm);
             }
+        }
+
+        void Cabin()
+        {
+            bool on = _driver != null && _driver.seenFromInside && _wheel != null; if (_cabin == null || !on && !_cabinLit) return;
+            _cabinLit = on; if (!on) { _cabin.SetVector(CabinTint, Vector4.zero); return; }
+            var at = _wheel.parent.TransformPoint(_centre - _axis * 0.15f + Vector3.up * 0.14f);        // between the wheel and the dials; the axis points at the driver
+            _cabin.SetVector(CabinAt, new Vector4(at.x, at.y, at.z, 1.9f)); _cabin.SetVector(CabinFwd, transform.forward);
+            _cabin.SetVector(CabinTint, Vector4.Lerp(Night, Day, Mathf.InverseLerp(0.15f, 0.45f, VehicleSky.Light)));
         }
 
         /// <summary>The steering wheel at an angle (degrees, positive to the right as the driver sees it), with the arms following it. Public so that a test can look at the pose.</summary>
@@ -87,6 +100,8 @@ namespace ARO.Vehicles
     {
         static readonly int Z = Shader.PropertyToID("_AroSkyZenith"), M = Shader.PropertyToID("_AroSkyMid"), H = Shader.PropertyToID("_AroSkyHorizon"), G = Shader.PropertyToID("_AroGround");
         static readonly int SZ = Shader.PropertyToID("_Zenith"), SM = Shader.PropertyToID("_Mid"), SH = Shader.PropertyToID("_Horizon"); static int _frame = -1;
+        /// <summary>How light it is outside: about 0.07 at night, 0.4 under cloud or at dusk, 0.8 at noon.</summary>
+        public static float Light { get; private set; } = 1f;
         public static void Refresh()
         {
             if (_frame == Time.frameCount) return; _frame = Time.frameCount;
@@ -94,6 +109,7 @@ namespace ARO.Vehicles
             if (sky != null && sky.HasProperty(SZ) && sky.HasProperty(SH)) { z = sky.GetColor(SZ); m = sky.HasProperty(SM) ? sky.GetColor(SM) : z; h = sky.GetColor(SH); }
             else { z = RenderSettings.ambientSkyColor * 1.3f; m = Color.Lerp(z, RenderSettings.ambientEquatorColor * 1.3f, 0.5f); h = RenderSettings.fog ? RenderSettings.fogColor : RenderSettings.ambientEquatorColor * 1.4f; }
             var sun = RenderSettings.sun; float light = RenderSettings.ambientSkyColor.grayscale + (sun != null && sun.isActiveAndEnabled ? sun.intensity * Mathf.Clamp01(-sun.transform.forward.y) * 0.55f : 0.3f);
+            Light = RenderSettings.ambientSkyColor.grayscale + (sun == null ? 0.3f : sun.isActiveAndEnabled ? sun.intensity * Mathf.Clamp01(-sun.transform.forward.y) * 0.55f : 0f);
             var g = new Color(0.30f, 0.285f, 0.265f) * Mathf.Clamp(light, 0.05f, 1.2f); g.a = 1f;
             Shader.SetGlobalColor(Z, z); Shader.SetGlobalColor(M, m); Shader.SetGlobalColor(H, h); Shader.SetGlobalColor(G, g);
         }
