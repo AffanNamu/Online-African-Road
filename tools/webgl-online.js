@@ -38,7 +38,7 @@ if (process.argv.includes('--selftest')) {
     page.on('websocket', w => { say(`${name} WEBSOCKET ${w.url().split('?')[0]}`); w.on('close', () => say(`${name} WEBSOCKET closed ${w.url().split('?')[0]}`)); w.on('framesent', f => { if (net.on) net.up += Buffer.byteLength(f.payload); }); w.on('framereceived', f => { if (net.on) net.down += Buffer.byteLength(f.payload); }); w.on('socketerror', e => say(`${name} WEBSOCKET error ${e}`)); });
     const waitFor = async (re, secs, from = 0) => { for (let i = 0; i < secs * 4; i++) { const l = logs.slice(from).find(x => re.test(x)); if (l) return l; await page.waitForTimeout(250); } return null; };
     await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&net=${room}&name=${name}&vehicle=${cfg.vehicle}&route=ng-kano-city&corridor=fi02_street_1&start=${cfg.start}${cfg.extra}&hour=11${query}`);
-    const p = { name, page, net, browser, logs, errors, waitFor, shot: n => page.screenshot({ path: `${prefix}-${n}.png` }) }; p.up = await waitFor(/\[Drive\] ground ready/, 240); return p;
+    const p = { name, page, net, browser, logs, errors, waitFor, shot: n => page.screenshot({ path: `${prefix}-${n}.png`, timeout: 60000 }) }; p.up = await waitFor(/\[Drive\] ground ready/, 240); return p;
   }
   const other = n => n === 'Musa' ? 'Ada' : 'Musa', word = () => Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, 'x');
   async function meet(label, query, size) {
@@ -62,8 +62,8 @@ if (process.argv.includes('--selftest')) {
       console.log('--- the host leaves'); const from = b.logs.length; await a.browser.close(); const again = await b.waitFor(/\[Online\] on street/, 200, from); check('Ada finds a street again after the host left', again, again || b.logs.slice(from).filter(l => /\[(Session|Online)\]/.test(l) && !/at=\d/.test(l)).slice(-2).join(' | ')); check("Musa's car is gone for Ada", !SEES.test(b.logs.slice(-3).join('\n')));
       check('no exception', !a.errors.length && !b.errors.length && ![...a.logs, ...b.logs].some(l => /Exception/.test(l) && !/\[Session\]/.test(l)), ([...a.logs, ...b.logs].find(l => /Exception/.test(l)) || a.errors[0] || b.errors[0] || '').slice(0, 300)); await b.browser.close();
       console.log('--- pictures of each other'); const q = await meet('pictures', '&quality=low&netcam=1', { width: 640, height: 360 });       // small while they shake hands: the software renderer needs seconds for a large frame
-      if (q.ok) for (const p of [q.a, q.b]) await p.page.setViewportSize({ width: 1280, height: 720 });
-      if (q.ok) for (const s of [0, 1]) for (const p of [q.a, q.b]) { const l = await p.waitFor(new RegExp(`\\[Online\\] shot ${s}`), 150); check(`${p.name}: picture ${s}`, l); await p.page.waitForTimeout(6000); await p.shot(`${s === 0 ? '4-car' : '5-driver'}-of-${other(p.name).toLowerCase()}`); }
+      if (q.ok) for (const p of [q.a, q.b]) await p.page.setViewportSize({ width: 960, height: 540 });
+      if (q.ok) for (const s of [0, 1]) for (const p of [q.a, q.b]) { const l = await p.waitFor(new RegExp(`\\[Online\\] shot ${s}`), 150); check(`${p.name}: picture ${s}`, l); await p.page.waitForTimeout(4000); await p.shot(`${s === 0 ? '4-car' : '5-driver'}-of-${other(p.name).toLowerCase()}`).catch(e => check(`${p.name}: picture ${s} taken`, false, String(e).slice(0, 120))); }
     }
   } catch (e) { check('the test ran to its end', false, String(e).slice(0, 400)); }
   const keep = all.filter(l => /\[(Online|Session|Vehicles|Smoke|Perf)\]|HTTP|WEBSOCKET|REQUESTFAILED|PAGEERROR|rror|xception|arning/.test(l)).map(l => l.slice(0, 500)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 4000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));

@@ -13,7 +13,7 @@ namespace ARO.Game
         {
             NetworkVehicle other = null; foreach (var a in NetworkVehicle.Active) if (!a.IsMine && a.Shown != null) { other = a; break; }
             var cam = Camera.main; if (other == null || cam == null) return;
-            if (_next < 0f) _next = Time.unscaledTime + 3f;
+            if (_next < 0f) { _next = Time.unscaledTime + 3f; foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.renderMode != RenderMode.WorldSpace) c.enabled = false; }      // the picture is of the car, not of the instruments
             if (Time.unscaledTime > _next && _shot < 1) { _shot++; _next = Time.unscaledTime + Seconds; Debug.Log("[Online] shot " + _shot); }
             var t = other.Shown.transform; var head = t.position + Vector3.up * 1.2f; var driver = other.Shown.GetComponentInChildren<SkinnedMeshRenderer>(); if (driver != null) head = driver.bounds.center + Vector3.up * 0.18f;
             var side = t.InverseTransformPoint(head).x <= 0f ? -1f : 1f; Vector3 aim, from;      // the side the driver sits on
