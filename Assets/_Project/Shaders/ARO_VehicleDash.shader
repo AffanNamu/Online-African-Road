@@ -49,9 +49,9 @@ Shader "ARO/VehicleDash"
                 c = lerp(c, _Needle.rgb * (0.62 + 0.38 * saturate(along / max(_Speed, 0.05))) + head * 0.35, on); c += _Needle.rgb * 0.22 * exp(-abs(r - 0.415) * 26.0) * step(along, _Speed) * saturate(_Speed * 20.0);
                 float n = floor(clamp(_Kmh, 0.0, 999.0) + 0.5), count = n > 99.5 ? 3.0 : n > 9.5 ? 2.0 : 1.0, w = 0.185, h = 0.296; float2 g = float2((p.x + count * w * 0.5) / w, (p.y + 0.5 * h - 0.015) / h); float slot = floor(g.x);
                 if (slot >= 0.0 && slot < count) { float place = count - 1.0 - slot, ten = place > 1.5 ? 100.0 : place > 0.5 ? 10.0 : 1.0; c = lerp(c, float3(0.96, 0.98, 1.0), Digit(float2(g.x - slot, g.y), fmod(floor(n / ten), 10.0))); }
-                float letter = (uv.x - 0.075) / 0.058 + 0.5; if (floor(letter) == floor(_Gear + 0.5) && abs(uv.y - 0.5) < 0.09) c += max(c.g - 0.05, 0.0) * 6.0 * lerp(_Needle.rgb, 1.0, 0.45);
-                float bar = (uv.x - 0.725) / 0.227 * 16.0, k = floor(bar);                                                  // sixteen bars of power, the last ones hot
-                if (k >= 0.0 && k < 16.0) { float inside = step(0.18, bar - k) * step(bar - k, 0.82) * step(0.34, uv.y) * step(uv.y, 0.40 + 0.022 * k * (0.35 + 0.04 * k)); c = lerp(c, (k + 0.5) / 16.0 < _Rpm ? (k > 13.5 ? float3(0.95, 0.22, 0.12) : _Needle.rgb) : float3(0.15, 0.18, 0.22), inside); }
+                float letter = (uv.x - 0.070) / 0.067 + 0.5; if (floor(letter) == floor(_Gear + 0.5) && abs(uv.y - 0.5) < 0.12) c += max(c.g - 0.05, 0.0) * 6.0 * lerp(_Needle.rgb, 1.0, 0.45);
+                float bar = (uv.x - 0.700) / 0.258 * 16.0, k = floor(bar);                                                  // sixteen bars of power, the last ones hot
+                if (k >= 0.0 && k < 16.0) { float inside = step(0.18, bar - k) * step(bar - k, 0.82) * step(0.30, uv.y) * step(uv.y, 0.37 + 0.027 * k * (0.35 + 0.04 * k)); c = lerp(c, (k + 0.5) / 16.0 < _Rpm ? (k > 13.5 ? float3(0.95, 0.22, 0.12) : _Needle.rgb) : float3(0.15, 0.18, 0.22), inside); }
                 return c;
             }
             float4 frag(Varyings i) : SV_Target

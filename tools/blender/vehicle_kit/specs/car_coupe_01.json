@@ -56,7 +56,7 @@
    ]
   ],
   "nose": 0.5,
-  "nose_in": 0.28,
+  "nose_in": 0.24,
   "nose_drop": 0.1,
   "tail": 0.44,
   "tail_in": 0.2,
@@ -66,7 +66,7 @@
    0.52,
    0.008
   ],
-  "belly": 0.045,
+  "belly": 0.028,
   "taper": -0.02,
   "crown": 0.02,
   "cabin": {
@@ -393,7 +393,7 @@
   ],
   "wheel_at": [
    0.36,
-   -0.2,
+   -0.17,
    0.775
   ],
   "tilt": 24,
@@ -433,11 +433,11 @@
   ],
   "console": 0.24,
   "lining": "lining",
-  "dash2": "dash",
+  "dash2": "seat",
   "seat": "seat",
-  "seat_mid": "accent_cloth",
+  "seat_mid": "suede",
   "stitch": "yellow",
-  "trim": "alloy",
+  "trim": "gloss_black",
   "valance": [
    0.19,
    0.3,
@@ -450,10 +450,24 @@
    0.885,
    0.62
   ],
-  "wheel_inlay": null,
+  "wheel_inlay": "accent",
   "charm": "none",
   "in_x": 0.8,
-  "low_top": -0.05
+  "low_top": -0.05,
+  "dash": "suede",
+  "metal": "alloy",
+  "inlay": "alloy",
+  "wheel_p": 3.6,
+  "wheel_rz": 0.13,
+  "wheel_top": 0.86,
+  "look": {
+   "pattern": "speed",
+   "pod": true,
+   "piping": "glow_trim",
+   "knob": "alloy"
+  },
+  "reveal": "lining",
+  "lip": 0.005
  },
  "wheels": [
   {
@@ -547,11 +561,11 @@
   0.1
  ],
  "cameras": {
-  "eye_pitch": 13,
+  "eye_pitch": 17,
   "eye_offset": [
    0,
-   0.0,
-   -0.1
+   0.02,
+   -0.08
   ],
   "cabin": [
    0.66,
@@ -560,14 +574,10 @@
   ],
   "cabin_drop": 0.2
  },
- "tablet": {
-  "at": [
-   0.0,
-   -0.388,
-   0.85
-  ],
-  "w": 0.27,
-  "tilt": 8,
-  "yaw": 10
- }
+ "cabin_look": "2050",
+ "glow": [
+  1.0,
+  0.2,
+  0.12
+ ]
 }
