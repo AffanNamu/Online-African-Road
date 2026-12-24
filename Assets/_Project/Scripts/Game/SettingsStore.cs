@@ -48,6 +48,7 @@ namespace ARO.Game
             RuntimeSettings.CameraShake = SettingsEffect.Percent(s.Int("camera_shake"));
             RuntimeSettings.EngineVolume = SettingsEffect.Percent(s.Int("engine_volume"));
             RuntimeSettings.TrafficVolume = SettingsEffect.Percent(s.Int("environment_volume"));
+            RuntimeSettings.MusicVolume = SettingsEffect.Percent(s.Int("radio_volume"));
             RuntimeSettings.SteeringGain = SettingsEffect.SteeringGain(s.Int("steering"));
             RuntimeSettings.FixedHour = SettingsEffect.FixedHour(s.Get("time_of_day"));
             RuntimeSettings.ShowPlayerNames = s.Bool("show_names");

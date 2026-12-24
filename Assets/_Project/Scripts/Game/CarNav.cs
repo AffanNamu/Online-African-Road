@@ -17,7 +17,7 @@ namespace ARO.Game
     /// </summary>
     public sealed class CarNav : MonoBehaviour
     {
-        DrivingSession _drive; Hud _hud; RouteDefinition _route; Navigator _nav; float _nextLook, _nextPlan, _since; bool _said; Vector2 _own; string _ownName; bool _hasOwn; float _tx, _tz;
+        DrivingSession _drive; Hud _hud; RouteDefinition _route; Navigator _nav; float _nextLook, _nextPlan, _since; bool _said; NetworkVehicle _after; Vector2 _own; string _ownName; bool _hasOwn; float _tx, _tz;
         public CityMap Map { get; private set; } public readonly NavGuide Guide = new NavGuide(); public NavPlan Plan => Guide.Plan;
         /// <summary>Counts up with every new way, so that the painter knows when to take it.</summary>
         public int Version { get; private set; }
@@ -31,8 +31,10 @@ namespace ARO.Game
         }
 
         /// <summary>The player picks a place. In a job, on a bus route and in a race the game's own destination stays.</summary>
-        public void GoTo(float x, float z, string name) { _own = new Vector2(x, z); _ownName = string.IsNullOrEmpty(name) ? RoadAt(x, z, "the place you marked") : name; _hasOwn = true; _nextLook = 0f; Debug.Log($"[CarNav] the player goes to {_ownName}"); }
-        public void Stop() { _hasOwn = false; _nextLook = 0f; }
+        public void GoTo(float x, float z, string name) { _own = new Vector2(x, z); _ownName = string.IsNullOrEmpty(name) ? RoadAt(x, z, "the place you marked") : name; _hasOwn = true; _after = null; _nextLook = 0f; Debug.Log($"[CarNav] the player goes to {_ownName}"); }
+        /// <summary>Drives after another player: the goal goes with their car.</summary>
+        public void Meet(NetworkVehicle who) { if (who == null) return; var p = who.transform.position; GoTo(p.x, p.z, who.PlayerNameText.Replace('<', ' ')); _after = who; }
+        public void Stop() { _hasOwn = false; _after = null; _nextLook = 0f; }
         public bool CanChoose => For == NavFor.None || For == NavFor.Player;
 
         /// <summary>The road at a point as a driver would call it.</summary>
@@ -40,11 +42,11 @@ namespace ARO.Game
 
         void Update()
         {
-            if (_nav == null) return; if (!MapDone && Map.Step(PropLibrary.Def, 2)) { MapDone = true; Debug.Log($"[CarNav] map complete: {Map.Blocks.Count} buildings, {Map.Places.Count} places"); }
+            if (_nav == null) return; if (!MapDone && Map.Step(PropLibrary.Def, 1)) { MapDone = true; Debug.Log($"[CarNav] map complete: {Map.Blocks.Count} buildings, {Map.Places.Count} places"); }
             var v = _drive.Vehicle; if (v == null) { For = NavFor.None; return; } var p = v.transform.position; float dt = Mathf.Min(Time.deltaTime, 0.25f);
             if (Going && Plan != null) Guide.Update(p.x, p.z, dt, v.SpeedKmh);
             if (Time.unscaledTime >= _nextLook) { _nextLook = Time.unscaledTime + 0.25f; Look(); }
-            if (For == NavFor.Player && Guide.Arrived) { if (!_said) { _said = true; _since = Time.time; _drive.Say("You have arrived: " + Goal, 5f, Severity.Success); } else if (Time.time - _since > 5f) Stop(); }
+            if (For == NavFor.Player && Guide.Arrived) { if (!_said) { _said = true; _since = Time.time; _drive.Say(_after != null ? "You have met " + Goal : "You have arrived: " + Goal, 5f, Severity.Success); } else if (Time.time - _since > 5f) Stop(); }
             if (Going && Time.unscaledTime >= _nextPlan && (Plan == null || Guide.Lost)) Work(p, v.transform.forward);
         }
 
@@ -55,7 +57,7 @@ namespace ARO.Game
             if (race != null && race.Map != null) { f = NavFor.Race; at = new Vector2(race.Map.Finish.X, race.Map.Finish.Y); name = "Finish line"; }
             else if (_hud.Bus != null && _hud.Bus.Active) { f = NavFor.Bus; var s = _hud.Bus.NextStopPosition; at = new Vector2(s.x, s.z); name = _hud.Bus.NextStop.location.name; }
             else if (_drive.Job != null) { f = NavFor.Job; var l = _drive.Phase == JobPhase.ToDestination ? _drive.Job.destination : _drive.Job.origin; at = new Vector2((float)l.world_x, (float)l.world_z); name = l.name; }
-            else if (_hasOwn) { f = NavFor.Player; at = _own; name = _ownName; }
+            else if (_hasOwn) { if (_after != null) { var q = _after.transform.position; if (new Vector2(q.x - _own.x, q.z - _own.y).sqrMagnitude > 3600f) _own = new Vector2(q.x, q.z); } f = NavFor.Player; at = _own; name = _ownName; }
             if (f == NavFor.None) { if (For != NavFor.None) { For = f; Goal = ""; NoWay = false; Guide.Follow(null); Version++; } return; }
             Goal = name; if (f == For && Mathf.Abs(at.x - _tx) + Mathf.Abs(at.y - _tz) < 1f) return;
             For = f; _tx = at.x; _tz = at.y; _said = false; NoWay = false; Guide.Follow(null); Version++; _nextPlan = 0f;

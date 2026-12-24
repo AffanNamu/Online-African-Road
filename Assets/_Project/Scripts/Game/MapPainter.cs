@@ -67,11 +67,19 @@ namespace ARO.Game
         }
 
         static readonly Vector3[] Corner = { new Vector3(-0.5f, 0, -0.5f), new Vector3(0.5f, 0, -0.5f), new Vector3(0.5f, 0, 0.5f), new Vector3(-0.5f, 0, 0.5f) };
+        readonly Queue<KeyValuePair<(int, int), List<MapBlock>>> _waiting = new Queue<KeyValuePair<(int, int), List<MapBlock>>>();
+        /// <summary>Takes the buildings. They are made square by square (<see cref="Step"/>), so that the drive does not stutter.</summary>
         public void SetBlocks(CityMap map)
         {
-            foreach (var b in _blocks) Object.Destroy(b.mesh); _blocks.Clear(); var cells = new Dictionary<(int, int), List<MapBlock>>();
+            foreach (var b in _blocks) Object.Destroy(b.mesh); _blocks.Clear(); _waiting.Clear(); var cells = new Dictionary<(int, int), List<MapBlock>>();
             foreach (var b in map.Blocks) { var k = (Mathf.FloorToInt(b.X / BlockCell), Mathf.FloorToInt(b.Z / BlockCell)); if (!cells.TryGetValue(k, out var l)) cells[k] = l = new List<MapBlock>(); l.Add(b); }
-            foreach (var kv in cells)
+            foreach (var kv in cells) _waiting.Enqueue(kv);
+        }
+
+        /// <summary>Makes the next square of buildings. True when something new came onto the map.</summary>
+        public bool Step()
+        {
+            if (_waiting.Count == 0) return false; var kv = _waiting.Dequeue();
             {
                 var p = new List<Vector3>(); var c = new List<Color32>(); var t = new List<int>();
                 foreach (var b in kv.Value)
@@ -87,6 +95,7 @@ namespace ARO.Game
                 var m = new Mesh { name = "CarMapBlocks", indexFormat = p.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; m.SetVertices(p); m.SetColors(c); m.SetTriangles(t, 0, false); m.bounds = new Bounds(Vector3.zero, Vector3.one * 200000f); m.UploadMeshData(true);
                 _blocks.Add((m, (kv.Key.Item1 + 0.5f) * BlockCell, (kv.Key.Item2 + 0.5f) * BlockCell));
             }
+            return true;
         }
         static void Quad(List<Vector3> p, List<Color32> c, List<int> t, Vector3 a, Vector3 b, Vector3 d, Vector3 e, Color col) { int k = p.Count; p.Add(a); p.Add(b); p.Add(d); p.Add(e); col.a = 1f; Color32 q = col; for (int i = 0; i < 4; i++) c.Add(q); t.Add(k); t.Add(k + 1); t.Add(k + 2); t.Add(k); t.Add(k + 2); t.Add(k + 3); }
 
