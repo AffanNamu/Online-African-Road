@@ -1,7 +1,7 @@
 """The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They are kept in a table of their own (_R), apart from the transport kit's."""
 from __future__ import annotations
 from transport_kit import registry as _REG
-from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A        # noqa: F401  (patterns registers the facades and colours)
+from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D        # noqa: F401  (patterns registers the facades and colours)
 from aro_blender import materials as AM
 from transport_kit import surface as SB
 AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
@@ -63,11 +63,19 @@ _A = [  # Abuja (docs/ABUJA_CITY.md): id, builder, collision boxes, note, target
     ("abuja_tower_quad_a", A.tower_quad_a, [(-31.0, -17.0, 0.0, 31.0, 23.0, 56.0)], "four fourteen-storey brown glass towers joined at a glazed core (generic)", [64, 50, 61], SZ, "tower"),
     ("abuja_stadium_bay_a", A.stadium_bay_a, [(-28.0, 5.0, 0.0, 28.0, 30.0, 30.0)], "one twelfth of a stadium: raked tiers, a colonnade, a white roof on masts (generic; twelve make the ring)", [71, 74, 47], SM, "stadium"),
 ]
-for _i, _f, _b, _n, _t, _s, _g in _A: spec(_i, "buildings", _f, _b, _n, target=_t, surface=_s, version=1); _R[_i]["tall"] = _g == "tower"
+_D = [  # Kaduna (docs/KADUNA_CITY.md)
+    ("lmk_kaduna_lugard_hall_a", D.lugard_hall_a, [(-34.0, -8.0, 0.0, 34.0, 10.0, 6.0), (-11.5, -13.4, 0.0, 11.5, 14.0, 10.6)], "Lugard Hall, interpreted from photographs: white arcaded wings, a two-storey centre, a pale green dome on an eight-sided drum", [69, 30, 27], SZ, "monument"),
+    ("lmk_kaduna_sultan_bello_mosque_a", D.sultan_bello_mosque_a, [(-21.0, -12.0, 0.0, 21.0, 24.0, 9.0), (-28.0, -23.0, 0.0, -22.0, -17.0, 40.0), (22.0, -23.0, 0.0, 28.0, -17.0, 40.0)], "the Sultan Bello Mosque, interpreted from photographs: a sand-coloured hall under a wide dome, four round minarets", [57, 53, 49], (2048, 512, 256), "mosque"),
+    ("kaduna_rail_span_a", D.rail_span_a, [(-26.0, -4.6, 0.0, 26.0, 4.6, 15.0)], "one 48 m span of an old steel railway bridge on masonry piers (generic; two or more in a row)", [52, 9.2, 22], SM, "bridge"),
+    ("kaduna_grandstand_a", D.grandstand_a, [(-36.0, -7.4, 0.0, 36.0, 7.0, 9.0)], "covered grandstand of a town stadium (generic)", [74, 16, 15], SM, "stadium"),
+    ("kaduna_office_dark_a", D.office_dark_a, [(-19.5, -8.0, 0.0, 19.5, 8.0, 21.0)], "six-storey charcoal office block with orange panels (generic)", [40, 18, 25], SZ, "office"),
+]
+for _i, _f, _b, _n, _t, _s, _g in _A + _D: spec(_i, "buildings", _f, _b, _n, target=_t, surface=_s, version=1); _R[_i]["tall"] = _g == "tower"
 
 from transport_kit import common as _C
 for _id, _sp in _R.items():
     if _id.startswith(("abuja_", "lmk_abuja_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC", A.REF, tags=(next(a[6] for a in _A if a[0] == _id),)); continue
+    if _id.startswith(("kaduna_", "lmk_kaduna_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC", D.REF, tags=(next(a[6] for a in _D if a[0] == _id),)); continue
     if _id.startswith(("lagos_", "lmk_lagos_", "rg_ngs_")):
         _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC" if _id.startswith("lagos_") else "REGIONAL", ["LAG-01", "LAG-07"], tags=tuple(t for t in (["tower"] if "tower" in _id else ["church"] if "church" in _id or "chapel" in _id or "cathedral" in _id else ["mosque"] if "mosque" in _id else ["shops"] if "tenement" in _id or "market" in _id else ["office"])))
-IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_"))]
+IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_", "kaduna_", "lmk_kaduna_"))]
