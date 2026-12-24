@@ -1,0 +1,78 @@
+// Players make a room of their own and play in it together: the REAL WebGL build, a REAL throw-away backend (tools/e2e/up.sh) and the real online service, one browser for each player.
+// Usage: source /tmp/aro-e2e.env && node tools/webgl-rooms.js [prefix] [job|drive|race ...]      Nothing of the live game is touched: the database is made for this run, and the sessions are private.
+// Everything a player does is clicked; what comes of it is read from the database and from what each player's own game says it sees. Whether it LOOKS right is for a person to judge from the pictures.
+const fs = require('fs'), { execFileSync } = require('child_process'); const { chromium } = require('playwright');
+const BASE = process.env.E2E_URL, ANON = process.env.E2E_ANON_KEY, DB_URL = process.env.E2E_DB_URL; if (!BASE || !ANON || !DB_URL) { console.error('source /tmp/aro-e2e.env first (tools/e2e/up.sh)'); process.exit(2); }
+const prefix = process.argv[2] || 'webgl-rooms', which = process.argv.slice(3); const results = [], all = [], t0 = Date.now(), open = [];
+const say = l => all.push(`${((Date.now() - t0) / 1000).toFixed(0)}s ${l}`), sleep = ms => new Promise(r => setTimeout(r, ms));
+const check = (n, ok, d) => { results.push({ n, ok: !!ok, d: d && String(d).slice(0, 400) }); console.log(`  ${((Date.now() - t0) / 1000).toFixed(0)}s ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + String(d).slice(0, 220) + ')' : ''}`); return !!ok; };
+const db = q => execFileSync('psql', [DB_URL, '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).trim();
+const until = async (f, secs) => { for (let i = 0; i < secs * 2; i++) { const v = await f(); if (v) return v; await sleep(500); } return null; };
+
+async function signup(name) {
+  const email = name.toLowerCase() + '@e2e.test', password = 'pw-' + name + '-123'; const r = await fetch(BASE + '/auth/v1/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password, data: { display_name: name } }) });
+  const j = await r.json(); if (r.status !== 200) throw new Error('signup ' + name + ': ' + JSON.stringify(j)); db(`update profiles set onboarded_at = now() where id = '${j.user.id}'`); return { name, email, password, id: j.user.id };
+}
+async function player(name) {
+  const u = await signup(name), browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] }); open.push(browser);
+  const page = await browser.newPage({ viewport: { width: 1024, height: 576 } }); page.setDefaultTimeout(120000); const logs = [], stamps = [], errors = [];
+  page.on('console', m => { logs.push(m.text()); stamps.push(Date.now()); say(`${name} ${m.text()}`); }); page.on('pageerror', e => { errors.push(String(e)); say(`${name} PAGEERROR ${e}`); });
+  page.on('response', async r => { const k = r.url(); if (k.includes('127.0.0.1') && r.status() < 400 || k.endsWith('.data') || k.endsWith('.wasm')) return; let b = ''; if (r.status() >= 400) try { b = (await r.text()).slice(0, 200); } catch (e) { } say(`${name} HTTP ${r.status()} ${r.request().method()} ${k.split('?')[0]} ${b}`); });
+  const p = { ...u, page, browser, logs, errors };
+  p.wait = async (re, secs = 60, from = 0) => until(() => logs.slice(from).find(l => re.test(l)), secs);
+  p.targets = () => { const l = [...logs].reverse().find(x => x.startsWith('[WorldMap] targets')) || ''; return Object.fromEntries([...l.matchAll(/TARGET (\S+) x=([\d.]+) y=([\d.]+)/g)].map(m => [m[1], { x: +m[2], y: +m[3] }])); };
+  p.quiet = async () => { const end = Date.now() + 9000; while (Date.now() < end) { let last = 0; for (let i = logs.length - 1; i >= 0 && i > logs.length - 600; i--) if (/^\[UIDiag\] rebuild |^\[WorldMap\] targets/.test(logs[i])) { last = stamps[i]; break; } if (!last || Date.now() - last > 2000) return; await sleep(150); } };
+  /** Clicks a button when the game says where it is, and again while `re` does not turn up in the log. */
+  p.click = async (btn, re, secs = 25, tries = 3) => {
+    for (let k = 0; k < tries; k++) {
+      const t = await until(() => p.targets()[btn], 30); if (!t) { say(`${name} NO TARGET ${btn}: ${Object.keys(p.targets()).join(' ').slice(0, 700)}`); continue; } await p.quiet(); const at = p.targets()[btn] || t, from = logs.length;
+      const b = await page.locator('#unity-canvas').boundingBox(); await page.mouse.move(b.x + at.x * b.width, b.y + at.y * b.height); await sleep(250); await page.mouse.down(); await sleep(150); await page.mouse.up(); say(`${name} CLICK ${btn}`); if (!re) return true;
+      const hit = await p.wait(re, secs, from); if (hit) return hit;
+    }
+    return null;
+  };
+  p.shot = n => page.screenshot({ path: `${prefix}-${n}.png`, timeout: 90000 }).catch(e => check(`${name}: picture ${n}`, false, String(e).slice(0, 120)));
+  await page.goto(`${BASE}/index.html?backend=${encodeURIComponent(BASE)}&anon=${encodeURIComponent(ANON)}&autologin=${encodeURIComponent(u.email + '|' + u.password)}&quality=low&hour=11`);
+  check(`${name} is in the menu`, await p.wait(new RegExp(`\\[Dashboard\\] built for ${name}`), 180)); return p;
+}
+const seen = (p, other) => p.wait(new RegExp(`\\[Online\\] at=\\d+ sees ${other} in \\w+ .* drawn=True`), 150, p.mark || 0);
+
+/** The leader makes a room and says what it does; the friend finds it, joins and is ready; the leader starts; both are on the road together. */
+async function room(label, leaderName, friendName, plan, place) {
+  console.log(`--- ${label}`); const [a, b] = await Promise.all([player(leaderName), player(friendName)]); const convoy = `(select id from convoys where leader_id = '${a.id}' and disbanded_at is null)`;
+  await a.click('Nav_Multiplayer', /\[Multiplayer\] convoys state=/, 60); await a.click('Btn_CreateConvoy2', null); await a.click('Btn_CreateConfirm', /\[Multiplayer\] created .* ok=True/); check('the leader made a room', db(`select count(*) from convoys where leader_id = '${a.id}' and disbanded_at is null`) === '1');
+  await a.click('Btn_LobbyRoute', null); await sleep(2500); await a.shot(`${label}-1-plan`); await plan(a); await sleep(2500);
+  await b.click('Nav_Multiplayer', /\[Multiplayer\] convoys state=ready/, 60); await b.shot(`${label}-2-friend-finds-the-room`); check('the friend joins', await b.click(`Btn_JoinConvoy_${leaderName}sConvoy`, /\[Multiplayer\] join convoy=.* ok=True/));
+  check('the friend is ready', await b.click('Btn_LobbyReady', /\[Multiplayer\] ready=True ok=True/)); await sleep(5000); await Promise.all([a.shot(`${label}-3-room-leader`), b.shot(`${label}-3-room-friend`)]);
+  for (const p of [a, b]) p.mark = p.logs.length;
+  check('the leader starts', await a.click('Btn_LobbyStart', /\[Room\] on the road/, place ? 240 : 90, 2), a.logs.filter(l => /\[Session\]|\[Room\]/.test(l)).slice(-2).join(' | ')); check('the server says the room is on the road, with a live session', db(`select phase || '/' || (session_code is not null)::text from convoys where id = ${convoy}`) === 'driving/true');
+  check('the friend comes onto the road', await b.click('Btn_LobbyJoinRoad', /\[Room\] on the road/, place ? 240 : 90, 2), b.logs.filter(l => /\[Session\]|\[Room\]/.test(l)).slice(-2).join(' | '));
+  if (place) for (const p of [a, b]) check(`${p.name} is in ${place}`, p.logs.some(l => l.includes(`[Route] the player chose`) && l.includes(place)));
+  for (const p of [a, b]) await p.page.setViewportSize({ width: 720, height: 405 });
+  const [sa, sb] = await Promise.all([seen(a, friendName), seen(b, leaderName)]); check(`${leaderName} sees ${friendName}`, sa, sa); check(`${friendName} sees ${leaderName}`, sb, sb); return { a, b, convoy };
+}
+async function drive(p, other, secs) {      // the leader drives off; the friend watches
+  await p.page.mouse.click(360, 200); await p.page.keyboard.down('w'); await sleep(secs * 1000); await p.page.keyboard.up('w'); const re = new RegExp(`sees ${p.name} in \\w+ pos=\\((-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+)\\)`);
+  const track = other.logs.slice(other.mark).map(l => re.exec(l)).filter(Boolean).map(m => [+m[1], +m[3]]); const far = track.length ? Math.hypot(track[track.length - 1][0] - track[0][0], track[track.length - 1][1] - track[0][1]) : 0; check(`${other.name} saw ${p.name} drive`, far > 10, `${far.toFixed(0)} m`);
+}
+const over = async r => { for (const p of [r.a, r.b]) check(`${p.name}: no exception`, !p.errors.length && !p.logs.some(l => /Exception|NullReference/.test(l) && !/\[Session\]/.test(l)), p.errors[0] || p.logs.find(l => /Exception/.test(l))); await Promise.all([r.a.browser.close(), r.b.browser.close()]); };
+
+(async () => {
+  const want = k => !which.length || which.includes(k);
+  try {
+    db(`select admin_set_route('lagos-ibadan', 'OPEN', 1)`);
+    if (want('job')) {
+      db(`select testkit.mk_job('RM-1', 1, 700)`); db(`update jobs set cargo_type = 'Cement Bags' where code = 'RM-1'`);
+      const r = await room('job', 'Musa', 'Ada', async a => { await a.click('Btn_Plan_job', /\[Multiplayer\] plan jobs ok=True/); await sleep(2000); await a.shot('job-1b-choose-job'); check('the leader chose a job', await a.click('Btn_PlanJob_RM1', /\[Multiplayer\] plan=job .* ok=True/)); });
+      check('both have the one job', await until(() => db(`select count(*) from job_assignments a join jobs j on j.id = a.job_id where j.code = 'RM-1' and a.status in ('accepted','in_progress')`) === '2', 60), db(`select string_agg(p.display_name || ':' || a.status, ', ') from job_assignments a join profiles p on p.id = a.player_id join jobs j on j.id = a.job_id where j.code = 'RM-1'`));
+      await sleep(6000); await Promise.all([r.a.shot('job-4-musa-on-the-road'), r.b.shot('job-4-ada-on-the-road')]); await drive(r.a, r.b, 20); await r.b.shot('job-5-ada-sees-musa-go'); await over(r);
+    }
+    if (want('drive')) {
+      const r = await room('drive', 'Bola', 'Chidi', async a => { check('the leader chose Kano', await a.click('Btn_PlanPick_ngkanocity', /\[Multiplayer\] plan=drive place=ng-kano-city .* ok=True/)); }, 'ng-kano-city');
+      await sleep(6000); await Promise.all([r.a.shot('drive-4-bola'), r.b.shot('drive-4-chidi')]); await drive(r.a, r.b, 15); await over(r);
+    }
+  } catch (e) { check('the test ran to its end', false, String(e).slice(0, 400)); }
+  const keep = all.filter(l => /\[(Online|Session|Room|Multiplayer|Route|Drive|Perf|Smoke)\]|HTTP|PAGEERROR|CLICK|TARGET \w+:|rror|xception|arning/.test(l)).map(l => l.slice(0, 420)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 6000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
+  if (results.some(r => !r.ok)) { console.log('--- what the games said'); keep.filter(l => !/ at=\d|\[Perf\]|\[Drive\] t=/.test(l)).slice(-160).forEach(l => console.log(l.slice(0, 300))); }
+  for (const b of open) await b.close().catch(() => { }); process.exit(results.length && results.every(r => r.ok) ? 0 : 1);
+})();

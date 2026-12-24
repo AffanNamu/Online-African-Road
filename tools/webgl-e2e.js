@@ -256,7 +256,7 @@ const allErrors = [], allExc = [];
   asUser(zed, `select create_convoy('Zed Public Run')`);
   const openConvoysDb = () => +db(`select count(*) from convoys where disbanded_at is null and not is_private`);
   const liveOthersDb = () => +db(`select count(distinct player_id) from game_sessions where ended_at is null and last_seen_at > now() - interval '90 seconds' and player_id <> '${mia.id}'`);
-  await open(mia, '', async c => {
+  await open(mia, '&fault=set_convoy_session_code:error:9', async c => {
     check(!!(await c.waitLog(/\[Dashboard\] built for BrowserMia/, 0, 150)), 'Multiplayer: the dashboard opens for the new player');
     await c.settle(); let m = c.logs.length; await c.click('Nav_Multiplayer');
     const lst = await c.waitLog(/\[Multiplayer\] convoys state=(\w+) total=(\d+)/, m, 90);
@@ -307,7 +307,7 @@ const allErrors = [], allExc = [];
     await sleep(4000); await c.page.screenshot({ path: `${prefix}-14d-after-block.png` });
     db(`delete from player_blocks where blocker_id = '${mia.id}'`);
 
-    // start driving: the server accepts, the live-session service is not reachable from the test, so the convoy must go back to the lobby (never stuck "driving")
+    // start driving: the server accepts, but the live session's code cannot be stored (an injected failure; two real players starting together is tools/webgl-rooms.js), so the convoy must go back to the lobby (never stuck "driving")
     asUser(noah, `select start_session('webgl')::text`);                          // the start needs everyone online: refresh the second player's heartbeat
     m = c.logs.length; await c.click('Btn_StartDriving');
     let phase = ''; for (let i = 0; i < 90 && phase !== 'lobby'; i++) { await sleep(2000); phase = db(`select phase from convoys where id = '${cv}'`); if (db(`select count(*) from analytics_events where name = 'convoy_started' and player_id = '${mia.id}'`) === '1' && phase === 'lobby') break; }

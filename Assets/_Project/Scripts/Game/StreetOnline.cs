@@ -48,7 +48,7 @@ namespace ARO.Game
         {
             var s = _svc.Session; bool test = SmokeMode.NetRoom != null; double now = Time.unscaledTimeAsDouble;
             bool wanted = !_stay && StreetRules.Wanted(SwitchedOn, _drive.Vehicle != null, test || !_loopback && _svc.Api.IsSignedIn && _svc.Profile != null, _svc.Convoys.CurrentConvoyId != null);
-            if (test) TestLog();
+            if (test || SmokeMode.E2E && s.State == SessionState.InSession) TestLog();
             if (_busy) return;
             if (s.State == SessionState.InSession && s.IsStreet)
             {
@@ -74,7 +74,7 @@ namespace ARO.Game
         {
             if (Time.unscaledTime < _nextLog) return; _nextLog = Time.unscaledTime + 1f; var ci = System.Globalization.CultureInfo.InvariantCulture;
             string P(Vector3 p) => $"({p.x.ToString("F1", ci)},{p.y.ToString("F1", ci)},{p.z.ToString("F1", ci)})"; long ms = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            if (_drive.Vehicle != null) Debug.Log($"[Online] at={ms} self {SmokeMode.NetName} pos={P(_drive.Vehicle.transform.position)} kmh={_drive.Vehicle.SpeedKmh.ToString("F1", ci)} session={_svc.Session.State} line={_svc.Session.NetworkAlive}");
+            if (_drive.Vehicle != null) Debug.Log($"[Online] at={ms} self {(SmokeMode.NetRoom != null || _svc.Profile == null ? SmokeMode.NetName : _svc.Profile.display_name)} pos={P(_drive.Vehicle.transform.position)} kmh={_drive.Vehicle.SpeedKmh.ToString("F1", ci)} session={_svc.Session.State} line={_svc.Session.NetworkAlive}");
             foreach (var a in NetworkVehicle.Active) if (!a.IsMine) Debug.Log($"[Online] at={ms} sees {a.PlayerNameText} in {a.DefinitionText} pos={P(a.transform.position)} kmh={a.SpeedKmh.ToString("F1", ci)} drawn={a.Shown != null}");
         }
     }

@@ -146,3 +146,40 @@ jobs:
           git init -q && git checkout -q -b ci-online && git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
           git add -A && git commit -qm "two players on one road, ${{ github.sha }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-online
+
+  rooms:
+    name: Friends make a room and play in it
+    needs: build
+    if: ${{ always() && !cancelled() && (needs.build.result == 'success' || contains(github.event.head_commit.message, '[test-build:')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: { contents: write, actions: read }      # write only to publish the pictures and the log to the ci-rooms branch
+    env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: postgres }
+    steps:
+      - uses: actions/checkout@v4
+      - id: from
+        env: { MSG: '${{ github.event.head_commit.message }}' }
+        run: echo "run=$(printf '%s' "$MSG" | grep -oE '\[test-build:[0-9]+\]' | grep -oE '[0-9]+' | head -1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: { name: webgl-build, path: Builds/WebGL, run-id: "${{ steps.from.outputs.run || github.run_id }}", github-token: "${{ github.token }}" }
+      - uses: ./.github/actions/postgres
+      - run: tools/e2e/install_postgrest.sh
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Two players, one room, on a throw-away database
+        run: |
+          E2E_BUILD_DIR="$PWD/Builds/WebGL" tools/e2e/up.sh
+          source /tmp/aro-e2e.env
+          node tools/webgl-rooms.js webgl-rooms
+      - if: failure()
+        run: tail -n 60 /tmp/aro-e2e-postgrest.log /tmp/aro-e2e-shim.log || true
+      - if: always()
+        run: |
+          mkdir -p /tmp/shots && cp webgl-rooms* /tmp/shots/ 2>/dev/null || true
+          cd /tmp/shots && echo "run ${{ github.run_id }} commit ${{ github.sha }}" > README.txt
+          git init -q && git checkout -q -b ci-rooms && git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -qm "friends in a room, ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-rooms
