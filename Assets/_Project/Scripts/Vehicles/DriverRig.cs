@@ -11,6 +11,8 @@ namespace ARO.Vehicles
     {
         [Tooltip("Where the camera sits to see the driver (usually beside and slightly behind the seat, looking at the driver's upper body and the wheel).")]
         public Transform cabinCameraAnchor;
+        /// <summary>The camera sits inside this vehicle right now (FollowCamera says so): the cabin gets its own soft light.</summary>
+        [System.NonSerialized] public bool seenFromInside;
         [Tooltip("Root of the driver model (mesh and skeleton).")]
         public Transform driverModel;
         [Tooltip("The steering wheel the driver's hands follow.")]

@@ -120,8 +120,10 @@ def shade(o, angle=38.0):
 
 
 def _open_panels(me, vi, ao, big=0.012):
-    """On big flat panels a vertex that lies under a rib or a rivet would throw a dark fan across the whole panel: there the shadow is taken from the open neighbours."""
+    """On big flat panels a vertex that lies under a rib or a rivet would throw a dark fan across the whole panel: there the shadow is taken from the open neighbours. So it is all
+    over painted bodywork: a joint or a trim strip must not smudge the paint beside it."""
     nv = len(ao); area = np.zeros(len(me.polygons), np.float32); me.polygons.foreach_get("area", area); lt = np.zeros(len(me.polygons), np.int32); me.polygons.foreach_get("loop_total", lt); a = np.zeros(nv); np.maximum.at(a, vi, np.repeat(area, lt)); on = a > big
+    if "par" in me.color_attributes: q = np.zeros(len(me.loops) * 4, np.float32); me.color_attributes["par"].data.foreach_get("color", q); coat = np.zeros(nv, bool); coat[vi[q.reshape(-1, 4)[:, 3] > 0.9]] = True; on = on | (coat & (a > 0.0004))
     e = np.zeros(len(me.edges) * 2, np.int32); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2); e = e[on[e[:, 0]] & on[e[:, 1]]]; s = ao.copy()
     for _ in range(3): t = s.copy(); np.maximum.at(t, e[:, 0], s[e[:, 1]] * 0.97); np.maximum.at(t, e[:, 1], s[e[:, 0]] * 0.97); s = np.where(on, t, s)
     for _ in range(2):
