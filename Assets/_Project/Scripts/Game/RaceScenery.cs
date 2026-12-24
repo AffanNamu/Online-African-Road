@@ -171,7 +171,7 @@ namespace ARO.Game
                 mk.Box(Gold, m, new Vector3(0f, 6.30f, 0f), new Vector3(15f, 0.10f, 0.96f)); mk.Box(Gold, m, new Vector3(0f, 8.30f, 0f), new Vector3(15f, 0.10f, 0.96f));
                 if (isStart) mk.Box(Dark, m, new Vector3(0f, 5.55f, -0.25f), new Vector3(5.6f, 1.15f, 0.35f));
                 mk.Done(root.transform, isStart ? "StartGate" : "FinishGate", mats, true);
-                foreach (int k in new[] { -1, 1 }) Sign(root.transform, m.MultiplyPoint3x4(new Vector3(0f, 7.3f, k * 0.47f)), m.rotation * (k > 0 ? Vector3.forward : Vector3.back), 14.4f, 1.6f, k > 0 ? "KANO RACEWAY" : isStart ? "START" : "FINISH", Color.white);
+                foreach (int k in new[] { -1, 1 }) Sign(root.transform, m.MultiplyPoint3x4(new Vector3(0f, 7.3f, k * 0.62f)), m.rotation * (k > 0 ? Vector3.forward : Vector3.back), 14.4f, 1.6f, k > 0 ? "KANO RACEWAY" : isStart ? "START" : "FINISH", Color.white);
                 if (isStart)
                 {
                     var lamps = new Renderer[5]; var lm = Lens();
@@ -201,7 +201,7 @@ namespace ARO.Game
                     for (int i = 0; i < 4; i++)
                     {   // the boards over the wall: the game's own name today, a place to sell later (docs/RACES.md)
                         float s = mid - 60f + i * 40f; var m = Frame(s, k * (WallLat + 1.15f), 1.95f, k > 0 ? -90f : 90f); mk.Box(i % 2 == 0 ? Green : i == 1 ? Dark : Gold, m, Vector3.zero, new Vector3(11f, 1.5f, 0.08f));
-                        Sign(root.transform, m.MultiplyPoint3x4(new Vector3(0f, 0f, 0.06f)), m.rotation * Vector3.forward, 10.4f, 1.1f, words[(i + (k > 0 ? 0 : 2)) % 4], Color.white);
+                        Sign(root.transform, m.MultiplyPoint3x4(new Vector3(0f, 0f, 0.16f)), m.rotation * Vector3.forward, 10.4f, 1.1f, words[(i + (k > 0 ? 0 : 2)) % 4], Color.white);
                     }
                 }
                 mk.Done(root.transform, "Fence", mats, !light);
@@ -225,7 +225,7 @@ namespace ARO.Game
             // ---- how far still
             for (float left = 500f; left < track.LengthM; left += 500f)
             {
-                float s = track.FinishS - left; var mk = new Maker(At(s, 0f)); foreach (int k in new[] { -1, 1 }) { var m = Frame(s, k * 14.6f); mk.Pipe(Steel, m.MultiplyPoint3x4(new Vector3(0f, -0.3f, 0f)), m.MultiplyPoint3x4(new Vector3(0f, 4.4f, 0f)), 0.07f); mk.Box(Green, m, new Vector3(0f, 3.9f, -0.1f), new Vector3(3.2f, 1.5f, 0.08f)); Sign(root.transform, m.MultiplyPoint3x4(new Vector3(0f, 3.9f, -0.16f)), m.rotation * Vector3.back, 3f, 1.2f, left.ToString("0") + " m", Color.white); }
+                float s = track.FinishS - left; var mk = new Maker(At(s, 0f)); foreach (int k in new[] { -1, 1 }) { var m = Frame(s, k * 14.6f); mk.Pipe(Steel, m.MultiplyPoint3x4(new Vector3(0f, -0.3f, 0f)), m.MultiplyPoint3x4(new Vector3(0f, 4.4f, 0f)), 0.07f); mk.Box(Green, m, new Vector3(0f, 3.9f, -0.1f), new Vector3(3.2f, 1.5f, 0.08f)); Sign(root.transform, m.MultiplyPoint3x4(new Vector3(0f, 3.9f, -0.26f)), m.rotation * Vector3.back, 3f, 1.2f, left.ToString("0") + " m", Color.white); }
                 mk.Done(root.transform, "Distance", mats, false);
             }
             return root;
@@ -280,7 +280,7 @@ namespace ARO.Game
             Vector3 W(Vector3 v) => m.MultiplyPoint3x4(v); var roofUv = new Vector2((deep + 2.9f) / 4f, (half * 2f + 1.6f) / 4f);
             mk.Quad(Roof, W(bl), W(bl + w), W(tl + w), W(tl), roofUv); mk.Quad(Roof, W(tl), W(tl + w), W(bl + w), W(bl), roofUv);      // top and underside (their winding is opposite, so each side has a face whichever way the stand looks)
             mk.Box(Green, m, new Vector3(0f, roofF - 0.05f, 1.85f), new Vector3(half * 2f + 1.6f, 1.0f, 0.12f)); mk.Done(parent, "Stand", mats, true);
-            foreach (float x in new[] { -half * 0.5f, half * 0.5f }) Sign(parent, W(new Vector3(x, roofF - 0.05f, 1.93f)), toRoad, 26f, 0.82f, x < 0f ? "KANO RACEWAY" : "AFRICAN ROADS ONLINE", Color.white);
+            foreach (float x in new[] { -half * 0.5f, half * 0.5f }) Sign(parent, W(new Vector3(x, roofF - 0.05f, 2.05f)), toRoad, 26f, 0.82f, x < 0f ? "KANO RACEWAY" : "AFRICAN ROADS ONLINE", Color.white);
 
             if (crowd == null) return; var people = new List<(Vector3, float)>(); int n = light ? 50 : 200, seed = Mathf.RoundToInt(c.X * 3f + c.Z); float yaw = Quaternion.LookRotation(toRoad).eulerAngles.y;
             var taken = new HashSet<int>();

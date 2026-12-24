@@ -102,6 +102,18 @@ public class RaceModelTests
         }
     }
 
+    [Fact]
+    public void AMapCanReadTheCourseAndEverybodysPlace()
+    {
+        var spec = JsonSerializer.Deserialize<RouteSpec>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, Track.RouteId + ".route.json")), new JsonSerializerOptions { IncludeFields = true }); var road = RouteModel.Build(spec).Main;
+        var f = Field(RaceEvents.Find("street"), "car_saloon_01", 1); f[1].Id = "p2"; f[1].Driver = RaceDriverKind.Online; var sim = new RaceSim(Track, Lanes, f, 1); var map = new RaceMap(road, sim);
+        float length = 0f; for (int i = 1; i < map.Course.Length; i++) length += (float)Math.Sqrt(Math.Pow(map.Course[i].X - map.Course[i - 1].X, 2) + Math.Pow(map.Course[i].Y - map.Course[i - 1].Y, 2)); Assert.InRange(length, Track.LengthM * 0.995f, Track.LengthM * 1.005f);
+        Assert.Equal(map.Start, map.Course[0]); Assert.Equal(map.Finish, map.Course[map.Course.Length - 1]); Assert.Equal(4, map.Racers.Count); Assert.Equal(1, map.Racers.Count(d => d.IsPlayer));
+        for (int i = 0; i < 500; i++) sim.Step(0.02f); sim.Place(sim.Player, Track.StartS + 1500f, 50f, 2.25f); sim.Place(f[1], Track.StartS + 1000f, 40f, -2.25f); map.Refresh();
+        var me = map.Racers[0]; Assert.True(me.IsPlayer); Assert.Equal(1, me.Place); Assert.InRange(me.Done, 0.749f, 0.751f); Assert.InRange(map.ToGoM, 499f, 501f); Assert.Equal("p2", map.Racers[1].Id); Assert.Equal(RaceDriverKind.Online, map.Racers[1].Driver);
+        road.Spline.Nearest(me.X, me.Z, 50f, out float s, out float lat, out _); Assert.InRange(s, Track.StartS + 1499f, Track.StartS + 1501f); Assert.InRange(lat, 2.0f, 2.5f);
+    }
+
     [Theory]
     [InlineData("car_saloon_01", 0, 0.88f, 0.35f)]       // wheels that slip and drag
     [InlineData("car_saloon_01", 1, 0.86f, 0.30f)]

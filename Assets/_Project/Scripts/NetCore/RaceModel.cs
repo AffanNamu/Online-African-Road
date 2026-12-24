@@ -103,6 +103,8 @@ namespace ARO.NetCore
     /// <summary>One vehicle in a race. S is the distance of its middle along the road, Lat its place across it (positive = right of the centre line).</summary>
     public sealed class Racer
     {
+        /// <summary>Who this is for a room of players (their player id); empty for a computer driver.</summary>
+        public string Id = "";
         public string Name, VehicleId; public int Stage, Hp, Slot; public RaceDriverKind Driver; public bool IsPlayer => Driver == RaceDriverKind.Here; public VehicleSpec Tuned; public float WheelRadius = 0.34f, Length = 4.6f;
         public float R, G, B;
         public float S, V, Accel, Lat, LatV, Rpm, Reaction; public int Gear, Lane; public bool Braking;
@@ -247,6 +249,43 @@ namespace ARO.NetCore
 
         public static string PlaceText(int place) => place + (place % 100 >= 11 && place % 100 <= 13 ? "th" : place % 10 == 1 ? "st" : place % 10 == 2 ? "nd" : place % 10 == 3 ? "rd" : "th");
         public static string TimeText(float s) => s < 0f ? "-" : ((int)(s / 60f)) + ":" + (s % 60f).ToString("00.00", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// A race as a map can draw it: the course as a line of world points, the start and the finish on it, and where every racer is now. This is all that the map screen in the car (or any other map) needs to read;
+    /// it never touches the race. RaceSession.Map holds it while a race is on and is null otherwise.
+    /// </summary>
+    public sealed class RaceMap
+    {
+        public sealed class Dot { public string Id, Name; public float X, Z, HeadingDeg, Done, R, G, B; public int Place; public bool IsPlayer, Finished; public RaceDriverKind Driver; }
+        /// <summary>World x and z along the middle of the strip, from the start line to the finish line, every StepM metres.</summary>
+        public readonly V2[] Course; public const float StepM = 20f;
+        public readonly string Name; public readonly V2 Start, Finish; public readonly float LengthM, WidthM;
+        /// <summary>The racers, first place first. The same objects from one Refresh to the next.</summary>
+        public readonly List<Dot> Racers = new List<Dot>();
+        /// <summary>Metres the player still has to go, and their next goal on the map (the finish).</summary>
+        public float ToGoM { get; private set; }
+        readonly RoadCorridor _road; readonly RaceSim _sim; readonly Dictionary<Racer, Dot> _of = new Dictionary<Racer, Dot>();
+
+        public RaceMap(RoadCorridor road, RaceSim sim)
+        {
+            _road = road; _sim = sim; var t = sim.Track; Name = t.Name; LengthM = t.LengthM; WidthM = sim.Lanes[sim.Lanes.Length - 1] - sim.Lanes[0] + 4.5f; int n = Math.Max(1, (int)Math.Ceiling(t.LengthM / StepM)); Course = new V2[n + 1];
+            for (int i = 0; i <= n; i++) Course[i] = At(t.StartS + t.LengthM * i / n, 0f); Start = Course[0]; Finish = Course[n];
+            foreach (var r in sim.Racers) { var d = new Dot { Id = r.Id, Name = r.Name, IsPlayer = r.IsPlayer, R = r.R, G = r.G, B = r.B }; _of[r] = d; Racers.Add(d); } Refresh();
+        }
+
+        V2 At(float s, float lat) { _road.Spline.FrameAt(s, out var p, out _, out var r); return new V2(p.X + r.X * lat, p.Z + r.Z * lat); }
+
+        /// <summary>Brings the places up to date; RaceSession does it with every step of the race.</summary>
+        public void Refresh()
+        {
+            var order = _sim.Order(); Racers.Clear();
+            for (int i = 0; i < order.Count; i++)
+            {
+                var r = order[i]; if (!_of.TryGetValue(r, out var d)) continue; float s = Math.Max(0f, Math.Min(_road.Length, r.S)); var p = At(s, r.Lat); _road.Spline.TangentAt(s, out float tx, out float tz);
+                d.X = p.X; d.Z = p.Y; d.HeadingDeg = (float)(Math.Atan2(tx, tz) * 180.0 / Math.PI); d.Done = Mathx.Clamp01((r.S - _sim.Track.StartS) / LengthM); d.Place = i + 1; d.Finished = r.Finished; d.Driver = r.Driver; Racers.Add(d); if (r.IsPlayer) ToGoM = Math.Max(0f, _sim.Track.FinishS - r.S);
+            }
+        }
     }
 
     /// <summary>
