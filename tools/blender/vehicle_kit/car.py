@@ -68,7 +68,7 @@ def build(spec):
     c["axles"] = (axf, axr); o = lower(c); up = H.solid(0.0, step=0.05); cut(o, up, "UNION"); skin = Skin(o); K.shade(o, 34)
     y0i, y1i = c["inside"]; iw = c.get("in_x", W - 0.09) + 0.005; low = box((-iw, y0i, floor), (iw, y1i, belt + c.get("low_top", 0.02)), c.get("lining2", "lining_dark"), 0.03); hi = H.solid(0.035, belt - 0.06, roof - 0.035, c.get("lining", "lining"), 0.05)
     oy = lambda P: [(p[0], p[1]) for p in P]; ws = lambda: round_poly(oy(h["screen"]), 0.07, 6); rw = lambda: round_poly(oy(h["rear_screen"]), 0.07, 6); sw = [(lambda q=q: round_poly(oy(q), 0.045, 5)) for q in h["windows"]]
-    wins = [prism(ws(), "y", -4, 0.1, "seal"), prism(rw(), "y", c.get("rear_from", 0.6 if not suv else 1.6), 4, "seal")] + [prism(f(), "x", a, z, "seal") for f in sw for a, z in ((0.40, 1.3), (-1.3, -0.40))]
+    rv = c.get("reveal", "seal"); wins = [prism(ws(), "y", -4, 0.1, rv), prism(rw(), "y", c.get("rear_from", 0.6 if not suv else 1.6), 4, rv)] + [prism(f(), "x", a, z, rv) for f in sw for a, z in ((0.40, 1.3), (-1.3, -0.40))]
     g = H.solid(0.008, belt - 0.05, roof - 0.02, "glass", 0.05); cut(g, H.solid(0.012, belt - 0.08, roof - 0.005, "glass", 0.05)); j = K.join([S.copy(w) for w in wins], "w"); cut(g, j, "INTERSECT")
     import bmesh; bm = bmesh.new(); bm.from_mesh(g.data); tree = Skin(up_copy := H.solid(0.010, belt - 0.05, roof - 0.01, "glass", 0.05))
     def outward(f):
@@ -106,7 +106,7 @@ def build(spec):
     # ---- floor pan
     b.append(box((-W + 0.06, c["front"] + 0.35, c["sill"] + 0.01), (W - 0.06, axf - R - 0.08, c["sill"] + 0.06), "frame", 0)); b.append(box((-W + 0.38, axf - R - 0.1, c["sill"]), (W - 0.38, axr + R + 0.1, floor), "frame", 0.01)); [b.append(cyl((-0.7, y, R * 0.9), (0.7, y, R * 0.9), 0.045, "frame", 12)) for y in (axf, axr)]; b.append(cyl((0.45, c["rear"] - 0.4, c["sill"] + 0.03), (0.45, c["rear"] + 0.02, c["sill"] + 0.03), 0.030, "chrome", 16))
     # ---- window rubbers, trim
-    b.append(skin.lay(ring(dense(ws()), 0.020, "y", 0, 0.02, "seal"), "front", 0.003)); b.append(skin.lay(ring(dense(rw()), 0.018, "y", -0.02, 0.0, "seal"), "back", 0.004))
+    b.append(skin.lay(ring(dense(ws()), 0.0065, "y", 0, 0.02, "seal"), "front", 0.003)); b.append(skin.lay(ring(dense(rw()), 0.009, "y", -0.02, 0.0, "seal"), "back", 0.004))
     for f in sw: [b.append(skin.lay(ring(dense(f()), 0.013, "x", -0.016, 0.004, "seal"), "side", 0, sg)) for sg in (1, -1)]
     for q0, q1 in zip(h["windows"], h["windows"][1:]):                                              # the posts between the side windows, blacked out
         a0, a1 = max(p[0] for p in q0), min(p[0] for p in q1); z0, z1 = max(min(p[1] for p in q0), min(p[1] for p in q1)), min(max(p[1] for p in q0 if p[0] > a0 - 0.02), max(p[1] for p in q1 if p[0] < a1 + 0.02))
@@ -178,7 +178,9 @@ def build(spec):
     if c.get("bar"):
         y = c["front"] - 0.13; b.append(tube(smooth_path([(-0.52, y + 0.10, 0.42), (-0.50, y, 0.56), (-0.42, y - 0.01, 0.90), (0.42, y - 0.01, 0.90), (0.50, y, 0.56), (0.52, y + 0.10, 0.42)], 8), 0.030, "black", 12)); b.append(tube([(-0.50, y - 0.005, 0.64), (0.50, y - 0.005, 0.64)], 0.022, "black", 10)); [b.append(place(lathe([(0.0, 0.0), (0.05, 0.06), (0.08, 0.085), (0.085, 0.085), (0.088, 0.075), (0.088, 0.0)], "black", 24, "y"), (x, y + 0.02, 0.985), (0, 0, 180))) for x in (-0.25, 0.25)]; [b.append(cyl((x, y - 0.074, 0.985), (x, y - 0.068, 0.985), 0.072, "reflector", 24)) for x in (-0.25, 0.25)]
     # ---- inside
-    IN(c, b, screen, skin, H); rim, rest_, col = S.steering(tuple(c["wheel_at"]), c.get("tilt", 24), c.get("wheel_r", 0.185), "dash", c.get("spoke", "plastic_grey"), c.get("wheel_inlay"), 0.0155, spokes=((-1, 0.05), (1, 0.05), (0, -1)), pad=0.064); b += col
+    if spec.get("cabin_look") == "2050":
+        from . import cabin50; S.SURF["glow"] = S.s(spec.get("glow", (0.25, 0.78, 0.95)), 1.0, 0.0); cabin50.IN(c, b, screen, skin, H); rim, rest_, col = cabin50.wheel(c, c.get("letter", "A")); spec["tablet"] = c["tablet"]
+    else: IN(c, b, screen, skin, H); rim, rest_, col = S.steering(tuple(c["wheel_at"]), c.get("tilt", 24), c.get("wheel_r", 0.185), "dash", c.get("spoke", "plastic_grey"), c.get("wheel_inlay"), 0.0155, spokes=((-1, 0.05), (1, 0.05), (0, -1)), pad=0.064); b += col
     parts = {("body", "body"): S.painted(b), ("glass", "glass"): S.painted(glass), ("head", "head"): S.painted(head), ("brake", "brake"): S.painted(brake), ("reverse", "reverse"): S.painted(rev), ("indicators", "indicators"): S.painted(ind), ("screen", "screen"): S.painted(screen)}
     rim.name = "rim"; parts[("steering", "steering")] = S.painted([rim] + rest_)
     for w in spec["wheels"]:

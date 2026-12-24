@@ -39,6 +39,8 @@ namespace ARO.Game
         /// <summary>"&race=menu": the race menu over the race ground.</summary>
         public static bool RaceMenu => Drive && NightLighting.QueryValue(Url, "race") == "menu";
         public static int RaceStage => Drive ? Mathf.Clamp(Mathf.RoundToInt(LightingHour.QueryNumber(Url, "stage", 0f, 3f)), 0, 3) : 0;
+        /// <summary>"&watch=van_danfo_01,keke_01" beside orbit: the review camera rides beside moving vehicles of these models. Null when absent.</summary>
+        public static string Watch { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "watch"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9_,]{3,200}$") ? v : null; } }
         /// <summary>"?smoke=drive&hold=1&orbit=35:12:7,145:12:7": the review camera goes round the held vehicle (yaw : height angle : metres; see VehicleReviewCam). Null when absent.</summary>
         public static string Orbit { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "orbit"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[-0-9.:,]{5,200}$") ? v : null; } }
         /// <summary>"?smoke=drive&hold=1&cams=x,y,z,yaw,pitch~...": the places CityCam stands at, for pictures of a city (docs/LAGOS_CITY.md).</summary>

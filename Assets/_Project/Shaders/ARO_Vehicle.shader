@@ -132,6 +132,7 @@ Shader "ARO/Vehicle"
                     float f = 0.075 + 0.88 * fr; c0 = c0 * (1.0 - f * isCoat) + isCoat * f * White(Surroundings(reflect(-v, n), 0.02, i.world)) * hide * 1.35;
                     c0 += isCoat * 0.045 * sunLight * ndl * Highlight(n, v, sun.direction, 0.09) * 2.0;
                 }
+                float lightLine = step(0.98, i.par.x) * step(i.par.y, 0.02); c0 = lerp(c0, lin * 1.7, lightLine);                          // metal without any smoothness does not exist: it marks a line of light in a cabin
                 c0 += lin * 0.45 * _Lamp;                                                           // a lamp glass catches light from all sides, so it reads as a lamp by day too
                 c0 += Lin(_EmissionColor.rgb) * (0.35 + 0.65 * lin) * _Lamp;
                 float3 shown = Shown(c0);

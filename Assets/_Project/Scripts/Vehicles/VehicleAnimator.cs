@@ -15,7 +15,7 @@ namespace ARO.Vehicles
 
         readonly List<Hub> _hubs = new List<Hub>(); readonly List<WheelAxle> _axles = new List<WheelAxle>(); readonly Arm[] _arms = new Arm[2]; bool _hands;
         Transform _wheel; Vector3 _axis = Vector3.back, _centre; float _turnDeg, _turn, _dialKmh = 200f, _dialRpm = 6000f, _kmh, _rpm; Material _dash, _cabin; VehicleController _vc; LODGroup _lod; DriverRig _driver; bool _cabinLit;
-        static readonly int Speed = Shader.PropertyToID("_Speed"), Rpm = Shader.PropertyToID("_Rpm"), CabinAt = Shader.PropertyToID("_CabinAt"), CabinFwd = Shader.PropertyToID("_CabinFwd"), CabinTint = Shader.PropertyToID("_CabinTint");
+        static readonly int Speed = Shader.PropertyToID("_Speed"), Rpm = Shader.PropertyToID("_Rpm"), Kmh = Shader.PropertyToID("_Kmh"), Gear = Shader.PropertyToID("_Gear"), CabinAt = Shader.PropertyToID("_CabinAt"), CabinFwd = Shader.PropertyToID("_CabinFwd"), CabinTint = Shader.PropertyToID("_CabinTint");
         static readonly Vector4 Day = new Vector4(0.115f, 0.108f, 0.100f), Night = new Vector4(0.42f, 0.31f, 0.21f);      // linear light: grey daylight off seats and roof, the warm glow of the dials
 
         public void AddAxle(WheelAxle a, Transform leftHub, Transform rightHub)
@@ -39,6 +39,9 @@ namespace ARO.Vehicles
 
         void Start() { _vc = GetComponent<VehicleController>(); _lod = GetComponent<LODGroup>(); _driver = GetComponent<DriverRig>(); }
 
+        /// <summary>The colour of the lines of light in a 2050 cabin; it tints what the cabin looks like at night. Black: an ordinary cabin.</summary>
+        public Color Glow { get; set; } = Color.black;
+
         /// <summary>The bodywork material of this vehicle, which carries the light of its own cabin.</summary>
         public void LightCabin(Material body) => _cabin = body;
 
@@ -57,7 +60,7 @@ namespace ARO.Vehicles
             if (_dash != null)
             {
                 _kmh = Mathf.Lerp(_kmh, _vc.SpeedKmh, 1f - Mathf.Exp(-8f * dt)); _rpm = Mathf.Lerp(_rpm, _vc.Rpm, 1f - Mathf.Exp(-10f * dt));
-                _dash.SetFloat(Speed, _kmh / _dialKmh); _dash.SetFloat(Rpm, _rpm / _dialRpm);
+                _dash.SetFloat(Speed, _kmh / _dialKmh); _dash.SetFloat(Rpm, _rpm / _dialRpm); _dash.SetFloat(Kmh, Mathf.Round(_kmh)); _dash.SetFloat(Gear, _vc.CurrentGear < 0 ? 1f : _vc.CurrentGear == 0 ? 2f : 3f);
             }
         }
 
@@ -67,7 +70,7 @@ namespace ARO.Vehicles
             _cabinLit = on; if (!on) { _cabin.SetVector(CabinTint, Vector4.zero); return; }
             var at = _wheel.parent.TransformPoint(_centre - _axis * 0.15f + Vector3.up * 0.14f);        // between the wheel and the dials; the axis points at the driver
             _cabin.SetVector(CabinAt, new Vector4(at.x, at.y, at.z, 1.9f)); _cabin.SetVector(CabinFwd, transform.forward);
-            _cabin.SetVector(CabinTint, Vector4.Lerp(Night, Day, Mathf.InverseLerp(0.15f, 0.45f, VehicleSky.Light)));
+            _cabin.SetVector(CabinTint, Vector4.Lerp(Glow == Color.black ? Night : new Vector4(0.12f + 0.30f * Glow.r, 0.12f + 0.30f * Glow.g, 0.12f + 0.30f * Glow.b), Day, Mathf.InverseLerp(0.15f, 0.45f, VehicleSky.Light)));
         }
 
         /// <summary>The steering wheel at an angle (degrees, positive to the right as the driver sees it), with the arms following it. Public so that a test can look at the pose.</summary>

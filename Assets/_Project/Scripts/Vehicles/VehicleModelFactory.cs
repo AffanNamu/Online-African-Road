@@ -17,7 +17,7 @@ namespace ARO.Vehicles
     {
         [StructLayout(LayoutKind.Sequential)] struct Vertex { public Vector3 pos; public sbyte nx, ny, nz, nw; public Color32 col, par; }
 
-        sealed class Built { public VehicleAsset Asset; public readonly Dictionary<VehicleAsset.MeshData, Mesh> Meshes = new Dictionary<VehicleAsset.MeshData, Mesh>(); public Texture2D Dash, Skin, Display; }
+        sealed class Built { public VehicleAsset Asset; public readonly Dictionary<VehicleAsset.MeshData, Mesh> Meshes = new Dictionary<VehicleAsset.MeshData, Mesh>(); public Texture2D Dash, Skin, Display; public bool Digital; }
         static readonly Dictionary<string, Built> _built = new Dictionary<string, Built>();
         static Material _body, _glass, _dash, _screen; static bool _looked;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), Paint2 = Shader.PropertyToID("_Paint2"), Accent = Shader.PropertyToID("_Accent"), Lamp = Shader.PropertyToID("_Lamp"), SkinMap = Shader.PropertyToID("_Skin"), SkinOn = Shader.PropertyToID("_SkinOn"), BaseMap = Shader.PropertyToID("_BaseMap");
@@ -34,7 +34,7 @@ namespace ARO.Vehicles
                 try
                 {
                     b = new Built { Asset = VehicleAsset.Parse(file.bytes) };
-                    if (b.Asset.Images.TryGetValue("dash", out var png)) { b.Dash = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = id + "_dash", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Dash.LoadImage(png, true)) b.Dash = null; }
+                    if (b.Asset.Images.TryGetValue("dash", out var png) || (b.Digital = b.Asset.Images.TryGetValue("dash50", out png))) { b.Dash = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = id + "_dash", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Dash.LoadImage(png, true)) b.Dash = null; }
                     b.Skin = SkinOf(b.Asset);
                     if (b.Asset.Images.TryGetValue("display", out var rest)) { b.Display = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = id + "_display", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Display.LoadImage(rest, true)) b.Display = null; }
                     Debug.Log($"[Vehicles] {id} read from its vehicle file: {b.Asset.Meshes.Count} meshes, triangles {b.Asset.TrianglesAt(0)}/{b.Asset.TrianglesAt(1)}/{b.Asset.TrianglesAt(2)}/{b.Asset.TrianglesAt(3)}, {file.bytes.Length / 1024} KB");
@@ -153,7 +153,7 @@ namespace ARO.Vehicles
                         t.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh; r = t.gameObject.AddComponent<MeshRenderer>();
                     }
                     bool glass = d.Role == VehicleMeshRole.Glass, screen = d.Role == VehicleMeshRole.Screen, display = d.Role == VehicleMeshRole.Display, isLamp = d.Role == VehicleMeshRole.Head || d.Role == VehicleMeshRole.Brake || d.Role == VehicleMeshRole.Reverse || d.Role == VehicleMeshRole.Left || d.Role == VehicleMeshRole.Right;
-                    if (screen) { dash = new Material(_dash) { name = a.Id + "_dash" }; if (b.Dash != null) dash.SetTexture(BaseMap, b.Dash); }
+                    if (screen) { dash = new Material(_dash) { name = a.Id + "_dash" }; if (b.Dash != null) dash.SetTexture(BaseMap, b.Dash); if (b.Digital) { dash.SetFloat("_Style", 1f); var glow = Paint(a, "glow", new Color(0.25f, 0.78f, 0.95f)); dash.SetColor("_Needle", glow); anim.Glow = glow; } }
                     if (display) { r.sharedMaterial = new Material(_screen) { name = a.Id + "_display" }; rig.screen = go.AddComponent<VehicleScreen>(); rig.screen.Bind(r, b.Display); }
                     else r.sharedMaterial = glass ? _glass : screen ? dash : isLamp ? lamp : paint;
                     r.shadowCastingMode = d.Role == VehicleMeshRole.Body || d.Role == VehicleMeshRole.Wheel ? ShadowCastingMode.On : ShadowCastingMode.Off; r.receiveShadows = !glass && !screen && !display;

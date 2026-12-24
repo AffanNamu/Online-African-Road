@@ -7,7 +7,7 @@ u16 meshes: str node, u8 role, u8 lod, f32 pivot x y z, f32 axis x y z, u32 vert
   when skinned planes(bone u8[v,4]), planes(weight u8[v,4]); indices u24, column by column, byte plane by byte plane, each as (the next unused vertex) - index, which is 0 for a new vertex.
   planes(a[v,c]) = column by column the difference to the vertex before, zigzag, low bytes first and then high bytes;
 u16 bones: str name, f32 x y z (joint in the vehicle);
-u16 images: str name, u32 bytes, PNG or JPEG ("dash" the dials, "display" what the cabin screen shows until the game draws on it, "skin" the picture of a model that brought its looks as pictures: its near meshes have uv, -1 where a corner keeps its own colour).
+u16 images: str name, u32 bytes, PNG or JPEG ("dash" the dials or "dash50" the digital ones, "display" what the cabin screen shows until the game draws on it, "skin" the picture of a model that brought its looks as pictures: its near meshes have uv, -1 where a corner keeps its own colour).
 str = u8 length and UTF-8. Axes of the game: x right, y up, z forward, metres."""
 from __future__ import annotations
 import struct
