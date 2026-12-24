@@ -9,96 +9,103 @@ namespace ARO.Multiplayer
 {
     /// <summary>
     /// Networked avatar of a player's vehicle. The OWNER's avatar follows the local physics vehicle and publishes its state;
-    /// everyone else sees a non-colliding puppet. Transform is synced by OwnerNetworkTransform (interpolated).
-    /// Not a trust boundary: money/rewards never depend on anything replicated here.
+    /// everyone else sees that player's car with that player's driver at the wheel (RemoteCar). Transform is synced by OwnerNetworkTransform (interpolated).
+    /// Until the owner sits in a vehicle nothing is shown. Not a trust boundary: money/rewards never depend on anything replicated here.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
     public class NetworkVehicle : NetworkBehaviour
     {
         public static readonly List<NetworkVehicle> Active = new List<NetworkVehicle>();
+        /// <summary>The members of a CONVOY's live session. Players met on the street are in <see cref="Active"/> only.</summary>
         public static readonly Roster Players = new Roster(8);
         const float StateHz = 10f;
 
         public readonly NetworkVariable<NetVehicleState> State = new NetworkVariable<NetVehicleState>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         public readonly NetworkVariable<FixedString32Bytes> PlayerName = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>The model the player drives; empty while they sit in no vehicle.</summary>
         public readonly NetworkVariable<FixedString32Bytes> DefinitionId = new NetworkVariable<FixedString32Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>What the player's driver looks like (ARO.NetCore.DriverLook).</summary>
+        public readonly NetworkVariable<byte> Look = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
-        VehicleController _puppet; TextMesh _nameplate; float _nextSend; string _puppetDef;
+        RemoteCar _car; float _nextSend; OwnerNetworkTransform _sync; VehicleController _followed;
 
         public string Key => OwnerClientId.ToString();
         /// <summary>The player's name as a plain string (callers outside this assembly do not reference Unity.Collections).</summary>
         public string PlayerNameText => PlayerName.Value.ToString();
+        public string DefinitionText => DefinitionId.Value.ToString();
+        public bool IsMine => IsOwner;
+        /// <summary>The other player's car as drawn here; null for one's own and while they sit in none.</summary>
+        public VehicleController Shown => _car != null ? _car.Vehicle : null;
+        public float SpeedKmh => VehicleNetCodec.DequantizeSpeed(State.Value.Speed);
 
         public override void OnNetworkSpawn()
         {
-            Active.Add(this);
+            Active.Add(this); _sync = GetComponent<OwnerNetworkTransform>();
             if (IsOwner)
             {
                 PlayerName.Value = new FixedString32Bytes(Truncate(NetVisualContext.LocalName(), 28));
-                DefinitionId.Value = new FixedString32Bytes(NetVisualContext.LocalVehicleDefinitionId());
+                Look.Value = NetVisualContext.LocalLook();
             }
-            PlayerName.OnValueChanged += (_, __) => RefreshRoster();
+            PlayerName.OnValueChanged += OnName;
             RefreshRoster();
         }
 
         public override void OnNetworkDespawn()
         {
+            PlayerName.OnValueChanged -= OnName;
             Active.Remove(this);
             Players.Leave(Key);
-            if (_puppet != null) Destroy(_puppet.gameObject);
+            Hide();
         }
 
-        static string Truncate(string s, int n) => string.IsNullOrEmpty(s) ? "Driver" : (s.Length <= n ? s : s.Substring(0, n));
-        void RefreshRoster() => Players.Join(Key, PlayerName.Value.ToString());
+        /// <summary>At most 28 characters and 29 bytes: the network string holds 29, and a name in another alphabet needs two or three bytes a letter.</summary>
+        static string Truncate(string s, int n)
+        {
+            if (string.IsNullOrEmpty(s)) return "Driver"; if (s.Length > n) s = s.Substring(0, n);
+            while (s.Length > 1 && System.Text.Encoding.UTF8.GetByteCount(s) > 29) s = s.Substring(0, s.Length - 1);
+            return char.IsHighSurrogate(s[s.Length - 1]) ? s.Substring(0, s.Length - 1) : s;
+        }
+        void OnName(FixedString32Bytes was, FixedString32Bytes now) { RefreshRoster(); if (_car != null) _car.SetName(now.ToString()); }
+        void RefreshRoster() { if (NetVisualContext.InConvoy()) Players.Join(Key, PlayerName.Value.ToString()); }
 
         void Update()
         {
-            if (IsOwner) OwnerTick(); else PuppetTick();
+            if (!IsSpawned) return;
+            if (IsOwner) OwnerTick(); else RemoteTick();
         }
 
         void OwnerTick()
         {
-            var v = NetVisualContext.LocalVehicle();
-            if (v == null) return;
-            // Follow the physics vehicle; OwnerNetworkTransform replicates this transform.
-            transform.SetPositionAndRotation(v.transform.position, v.transform.rotation);
-            if (Time.unscaledTime < _nextSend) return;
-            _nextSend = Time.unscaledTime + 1f / StateHz;
-            var st = NetVehicleState.From(v.LightsOn, v.Indicator, v.HornActive, v.BrakeLit, v.Reversing, 0f, v.SpeedKmh, v.damagePct, v.HighBeam, v.Hazard);
-            if (!st.Equals(State.Value)) State.Value = st;
-            var id = NetVisualContext.LocalVehicleDefinitionId();
+            var v = NetVisualContext.LocalVehicle(); string id = v != null && v.definition != null ? v.definition.id : "";
+            if (v != null)
+            {
+                // Follow the physics vehicle; OwnerNetworkTransform replicates this transform. The first place in a vehicle is a jump, not a journey from the middle of the map.
+                if (v != _followed && _sync != null && _sync.CanCommitToTransform) _sync.Teleport(v.transform.position, v.transform.rotation, Vector3.one);
+                transform.SetPositionAndRotation(v.transform.position, v.transform.rotation);
+            }
+            _followed = v;
             if (DefinitionId.Value.ToString() != id) DefinitionId.Value = new FixedString32Bytes(id);
+            if (v == null || Time.unscaledTime < _nextSend) return;
+            _nextSend = Time.unscaledTime + 1f / StateHz;
+            var st = NetVehicleState.From(v.LightsOn, v.Indicator, v.HornActive, v.BrakeLit, v.Reversing, SteerOf(v), v.SpeedKmh, v.damagePct, v.HighBeam, v.Hazard);
+            if (!st.Equals(State.Value)) State.Value = st;
         }
 
-        void PuppetTick()
+        /// <summary>-1..1: how far the front wheels are turned.</summary>
+        static float SteerOf(VehicleController v)
+        {
+            if (v.axles != null && v.definition != null) foreach (var a in v.axles) if (a.steer && a.left != null) return a.left.steerAngle / Mathf.Max(1f, v.definition.stats.maxSteerDeg);
+            return 0f;
+        }
+
+        void RemoteTick()
         {
             string id = DefinitionId.Value.ToString();
-            if (_puppet == null || id != _puppetDef) BuildPuppet(id);
-            if (_puppet == null) return;
-            var s = State.Value;
-            _puppet.ApplyRemoteState(VehicleNetCodec.Has(s.Flags, VehicleNetCodec.Lights), VehicleNetCodec.IndicatorOf(s.Flags),
-                VehicleNetCodec.Has(s.Flags, VehicleNetCodec.Brake), VehicleNetCodec.Has(s.Flags, VehicleNetCodec.Reverse),
-                VehicleNetCodec.Has(s.Flags, VehicleNetCodec.Horn), VehicleNetCodec.DequantizeSpeed(s.Speed), VehicleNetCodec.DequantizeDamage(s.Damage),
-                VehicleNetCodec.Has(s.Flags, VehicleNetCodec.HighBeam), VehicleNetCodec.Has(s.Flags, VehicleNetCodec.Hazard));
-            if (_nameplate != null && _nameplate.gameObject.activeSelf != ARO.Core.RuntimeSettings.ShowPlayerNames) _nameplate.gameObject.SetActive(ARO.Core.RuntimeSettings.ShowPlayerNames);   // the Show Player Names setting
-            if (_nameplate != null && Camera.main != null)
-                _nameplate.transform.rotation = Quaternion.LookRotation(_nameplate.transform.position - Camera.main.transform.position);
+            if (_car != null && (_car.DefinitionId != id || _car.Vehicle == null)) Hide();
+            if (_car == null) { if (id.Length == 0) return; _car = RemoteCar.Create(this, id, Look.Value, PlayerNameText); if (_car == null) return; }
+            _car.Apply(State.Value);
         }
 
-        void BuildPuppet(string defId)
-        {
-            if (string.IsNullOrEmpty(defId) || !NetVisualContext.Definitions.TryGetValue(defId, out var def)) return;
-            if (_puppet != null) Destroy(_puppet.gameObject);
-            _puppetDef = defId;
-            _puppet = TruckFactory.Create(def, transform.position, transform.rotation, NetVisualContext.BodyMaterial, NetVisualContext.WheelMaterial, localPlayer: false);
-            if (_puppet == null) return;
-            _puppet.MakeRemote();
-            _puppet.transform.SetParent(transform, true);
-            var go = new GameObject("Nameplate"); go.transform.SetParent(_puppet.transform, false); go.transform.localPosition = new Vector3(0, 5.2f, 0);
-            _nameplate = go.AddComponent<TextMesh>();
-            _nameplate.text = PlayerName.Value.ToString(); _nameplate.fontSize = 64; _nameplate.characterSize = 0.12f;
-            _nameplate.anchor = TextAnchor.MiddleCenter; _nameplate.color = Color.white;
-            PlayerName.OnValueChanged += (_, n) => { if (_nameplate != null) _nameplate.text = n.ToString(); };
-        }
+        void Hide() { if (_car != null) Destroy(_car.gameObject); _car = null; }
     }
 }

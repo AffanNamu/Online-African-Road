@@ -1,29 +1,28 @@
 # Multiplayer
 
-## Architecture (as implemented)
-- **Transport/session:** Unity Multiplayer Services *Sessions* with Relay (`SessionOptions.WithRelayNetwork()`), Netcode for GameObjects 2.x.
-  The SDK starts the scene's `NetworkManager` (host on create, client on join). Max 8 players.
-- **Avatars:** the local player's physics vehicle is *not* a network object. A separate owner-authoritative `NetworkVehicle`
-  avatar follows it (`OwnerNetworkTransform`, interpolated) and publishes 5 bytes of state at 10 Hz (lights, indicators, horn,
-  brake, reverse, speed, damage), plus display name and vehicle definition id. Remote players are non-colliding visual puppets.
-- **Convoy = Supabase record + live session.** Membership, leader and the join code live in Postgres behind RLS; the code is
-  released only to members (`get_convoy_session_code`). Positions never touch Supabase.
-- **Identity in a session is cosmetic.** UGS auth is anonymous; names are self-declared. Rewards never depend on session data:
-  each player's own telemetry is validated server-side (see SECURITY.md).
-- **Lifecycle:** `SessionLifecycle` (pure C#) decides reconnect vs give-up; `SessionService` performs the SDK calls
-  (`ReconnectToSessionAsync`, exponential backoff 1 s .. 15 s, 5 attempts). Host leaving ends the session (no host migration).
+The owner's goal (2026-12-23): every moving car in the game is a real person playing online, with that person seen inside; parked cars are empty. Computer drivers stay until enough people play (not decided by the owner yet).
 
-## Verification status
-| Piece | Status |
-|---|---|
-| Session lifecycle, reconnect policy, state codec, roster (`Assets/_Project/Scripts/NetCore`) | **VERIFIED**: 49 xunit tests pass in CI (.NET 8). |
-| Convoy session-code privacy (SQL) | **VERIFIED**: matrix tests + 6 mutants, Postgres 16 locally and Postgres 15 in CI. |
-| `NetworkVehicle`, `OwnerNetworkTransform`, `SessionService`, `ConvoyService`, UI, scene wiring | **WRITTEN, NOT COMPILED, NOT RUN.** Blocked on the Unity CI license (see BUILD.md). API names for Multiplayer SDK 1.x / NGO 2.x were written from memory and may need adjustment at first compile. |
-| 2 players / 4 players seeing each other, convoy, disconnect, reconnect | **NOT TESTED** (needs a Unity build and two clients). |
+## How it works now
+- **Transport and sessions.** Unity Multiplayer Services *Sessions* with Relay (`SessionService`), Netcode for GameObjects 2.2. One player's browser is the host, the relay passes the others through to it. Browsers have no UDP: the web build uses secure WebSockets (`UseWebSockets`, set before every session).
+- **Why it never connected before.** The project used `com.unity.services.multiplayer` 1.1.2. Unity's changelog for 1.1.5: "Fixed an internal task scheduling issue that caused Session Create and Join operations to hang indefinitely on WebGL." The project now uses 1.1.8.
+- **Streets** (`StreetRules`, `StreetOnline`). A player who sits in a vehicle is put on a street with others who drive the same world and the same network version: join one with room, else open one. No server of ours is asked and nothing is stored. When a street ends (its host left), the others find the next one. The panel in the drive says who is there and how far away. `StreetOnline.SwitchedOn` is the one switch.
+- **Convoys** keep their own session (Supabase record, join code released to members only). A player leaves the street when they join a convoy.
+- **What travels.** The place of the car 15 times a second when it moves (nothing when it stands), five bytes of state 10 times a second (lamps, horn, brake, reverse, steering, speed, damage), once the name, the model and the driver's look. Positions never touch Supabase.
+- **What the others see** (`RemoteCar`). The same model, wheels that roll and steer, lamps, the name above it (within 140 m, if the setting is on), and the driver of the vehicle file at the wheel in the player's own shirt and skin tone (`DriverLook`, from the player's id, so it is the same every time). The hands turn the wheel as the player does.
+- **Not a trust boundary.** Names are self-declared, rewards never depend on session data; each player's own telemetry is validated server-side (SECURITY.md).
+
+## Test
+`tools/webgl-online.js` (workflow `online.yml`, results on the branch `ci-online`): two separate browsers join a street of their own through the real service, look at each other, one drives past the other, the positions are compared, the traffic on the wire is measured, the host leaves and the other finds a street again. Test pages: `?smoke=drive&net=<word>&name=<name>[&netcam=1]`, on loopback pages only. Every other loopback page stays off the streets, so the browser tests of the rest of the game never meet a real player.
+Pure rules: `tests/NetCore.Tests/StreetTests.cs`.
 
 ## Known gaps
-- No vehicle-vehicle collision between players; no server-authoritative position (planned: host-side plausibility checks).
-- No host migration; no join ticket proving Supabase identity to the host.
-- Shared-job start/finish is not coordinated through the session yet (each member's job is validated individually; +10% per extra
-  participant is applied server-side).
-- Dependency versions in `Packages/manifest.json` are unverified until the first Unity import.
+- Players' cars do not collide with each other. Two players who enter at the same place stand in each other.
+- The host is a player's browser: when that player closes the game or hides the tab, the street ends for everybody and they look for another (a few seconds alone).
+- At most 8 players on a street (`StreetRules.PlayersPerStreet`): the host uploads every car to every guest, which grows with the square of the players.
+- The traffic is each player's own: two players do not see the same computer-driven cars.
+- One driver model per vehicle, in different clothes and skin tones; no women, no choice of face yet.
+
+## Growing to streets full of real players
+The step that changes everything is a **street server of our own** instead of a player's browser as host: it stays when players leave, and it sends each player only the 30 nearest cars, so a city can hold hundreds.
+Rough measurement (2026-12-23, one Node process, synthetic players, 10 updates a second, 20 bytes a car, 30 nearest cars each): 300 players 7% of one processor core and 5 KB/s a player; 1,000 players 48% of one core and 6 KB/s a player, 5.8 MB/s together. Real players and the encryption cost more; half of that is a safe first figure.
+Prices looked up on 2026-12-23: see the table in the owner's report of that day; sources Unity Gaming Services pricing (Relay: 50 average players free with 3 GiB each, then $0.16 a player and $0.09 per GiB in Europe and the US), Hetzner (CX23 5.49 EUR a month, 20 TB of traffic included).

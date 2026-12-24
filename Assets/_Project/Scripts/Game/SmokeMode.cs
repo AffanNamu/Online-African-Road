@@ -54,6 +54,14 @@ namespace ARO.Game
         public static bool People => Drive && Url.Contains("people=1");
         /// <summary>Test pages: the camera is parked in front of the people (a close shot, then a group shot) so the review pictures show their faces and dress (PeopleCam).</summary>
         public static bool PeopleCam => People && Url.Contains("peoplecam=1");
+        /// <summary>
+        /// "?smoke=drive&net=a1b2&name=Musa": the test page looks for other players through the REAL online service, in a street of its own that only pages with the same word find. Loopback pages only: a
+        /// public page can neither open a test street nor call itself something. Null when absent.
+        /// </summary>
+        public static string NetRoom { get { if (!Drive || !BackendOverride.PageIsLoopback(Url)) return null; var v = NightLighting.QueryValue(Url, "net"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9]{2,24}$") ? v : null; } }
+        public static string NetName { get { if (NetRoom == null) return null; var v = NightLighting.QueryValue(Url, "name"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z]{2,16}$") ? v : null; } }
+        /// <summary>"&netcam=1": once another player is there the camera looks at THEIR car, then at their driver (review pictures; see OnlineReviewCam).</summary>
+        public static bool NetCam => NetRoom != null && Url.Contains("netcam=1");
         /// <summary>The page is a loopback test page that asked for a scripted sign-in on a throw-away backend.</summary>
         public static bool E2E => BackendOverride.PageIsLoopback(Url) && !string.IsNullOrEmpty(BackendOverride.Query(Url, "autologin"));
         /// <summary>The browser tests need the on-screen click positions of the current screen.</summary>
