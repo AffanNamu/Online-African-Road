@@ -10,6 +10,8 @@ namespace ARO.NetCore
         public string RouteId, Name, CityId, Note;
         /// <summary>Server jobs, bus routes and convoys exist for this world (their locations are in it). Kano has none until the server's Kano data (P3).</summary>
         public bool Jobs, Bus, Convoy;
+        /// <summary>A race ground (RaceTracks): reached from the race button, not listed with the city's drives.</summary>
+        public bool Race;
     }
 
     /// <summary>
@@ -26,12 +28,13 @@ namespace ARO.NetCore
             new DriveRegion { RouteId = "ng-kano-city", Name = "Kano City", CityId = "kano", Note = "The city on the master plan: the A2 from Zaria through the gateway onto the ring road, the middle ring, the road along the old city wall, the radial arterials and the modern residential estate, with shops, homes, mosques and fuel stations along every road (77 km of streets). The old city inside the wall is not built yet. Free drive; no jobs or bus routes here yet." },
             new DriveRegion { RouteId = "ng-kano-city-e1", Name = "Kano city streets", CityId = "kano", Note = "Arterial, collector and estate streets with their districts, mosques and twelve fuel stations. Free drive." },
             new DriveRegion { RouteId = "ng-kano-city-f1", Name = "Kano flyover interchange", CityId = "kano", Note = "The expressway on a flyover over a roundabout, with the city around it. Free drive." },
+            new DriveRegion { RouteId = "ng-kano-raceway", Name = "Kano Raceway", CityId = "kano", Race = true, Note = "The race ground outside the city: four lanes, two kilometres, stands at the start and the finish. Races only." },
         };
 
         /// <summary>The region for a stored id; the shipped road for anything unknown, empty or tampered with.</summary>
         public static DriveRegion Get(string routeId) => All.FirstOrDefault(r => r.RouteId == routeId) ?? All[0];
         public static bool Known(string routeId) => All.Any(r => r.RouteId == routeId);
-        public static IEnumerable<DriveRegion> InCity(string cityId) => All.Where(r => r.CityId == cityId);
+        public static IEnumerable<DriveRegion> InCity(string cityId) => All.Where(r => r.CityId == cityId && !r.Race);
 
         /// <summary>Why a server job, bus route or convoy cannot start in this region; null when it can.</summary>
         public static string Blocked(DriveRegion r, string what)
