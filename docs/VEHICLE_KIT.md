@@ -29,6 +29,18 @@ Cracks and crumbs are closed and swept, and what no light reaches (the inner sid
 
 Such a model needs an address the build can fetch it from (`source.url` with its SHA-256); models never go into this repository. Until the Studio's models have one, `ARO_VEHICLE_SPECS=<folder>` with `"source": {"file": "..."}` builds one on your own machine.
 
+## The screen in the cabin
+Every vehicle a player can sit in has a tablet beside the wheel: node `display`, role `display` in the vehicle file, one flat piece with exact picture places (u to the driver's right, v up). Its picture area is **always 16:10** (`VehicleScreen.Aspect` = 1.6), whatever the vehicle, so one picture fits every cabin. Draw it at 1024 x 640 or 768 x 480 on a phone.
+
+```csharp
+var screen = rig.screen;                      // VehicleRig.screen, a VehicleScreen; null for the old placeholder boxes
+screen.Show(myRenderTexture);                 // stays on until the next call; the caller owns the texture
+if (screen.InView) RedrawTheMap();            // only while the camera sits inside is it worth drawing
+screen.Rest();                                // back to the quiet map picture the vehicle came with
+```
+
+The screen gives its own light (it dims itself at night) under glass that catches a little sky (`ARO/VehicleScreen`). `screen.Surface` is the renderer, for touches by ray: the hit's texture place is the place on the picture. Where it stands is one line of the spec: `"tablet": {"at": [x, y, z], "w": 0.27, "tilt": 8, "yaw": 10}` (Blender axes, metres, degrees; `yaw` turns it to the driver). A cabin without one does not build.
+
 ## What is in the file
 The format is written down at the top of `vehicle_kit/pack.py` and read by `ARO.NetCore.VehicleAsset`, which refuses a bad file with the reason. The look of a surface travels in its vertices (colour, shadow, metal, smoothness, which paint, what kind of material), so bodywork, wheels, cabin and driver share one material (`ARO/Vehicle`): a car is about fifteen draw calls and no texture atlas. Glass and the instrument face have their own small shaders. The paints are material colours (`_BaseColor`, `_Paint2`, `_Accent`), so the Garage recolours it.
 

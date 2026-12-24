@@ -327,3 +327,15 @@ def binnacle(x0, y, z, m, back=0.32):
     hood = soft((x0 - 0.27, y - back, z - 0.045), (x0 + 0.27, y, z + 0.150), m, 0.05, (6, 0, 0), shape=lambda p: (p[0] * (1 - 0.10 * (p[2] + 1) / 2), p[1], p[2] - 0.35 * p[0] ** 2 * (1 if p[2] > 0 else 0)))
     cut(hood, prism(round_poly([(x0 - 0.225, z - 0.09), (x0 + 0.225, z - 0.09), (x0 + 0.205, z + 0.090), (x0 - 0.205, z + 0.090)], 0.045), "y", y - 0.080, y + 0.13, "gloss_black")); K.shade(hood, 40)
     s = obj("screen", [(x0 - 0.205, y - 0.040, z - 0.080), (x0 + 0.205, y - 0.040, z - 0.080), (x0 + 0.205, y - 0.073, z + 0.074), (x0 - 0.205, y - 0.073, z + 0.074)], [(0, 1, 2, 3)], "screen", 0); apply(s, "SUBSURF", subdivision_type="SIMPLE", levels=2); return hood, s
+
+
+def tablet(at, w=0.27, tilt=10.0, yaw=8.0, edge="chrome", stand=None):
+    """The cabin's screen: a thin sheet of black glass, always 16:10, with the surface the game draws on. `at` its middle, `w` the width of the picture, `tilt` leaning back, `yaw` turned to the driver (degrees).
+    Answers (the frame's parts, the surface). The surface has exact picture places: u to the driver's right, v up."""
+    h = w / 1.6; m = 0.007; o = round_poly([(-w / 2 - m, -h / 2 - m), (w / 2 + m, -h / 2 - m), (w / 2 + m, h / 2 + m), (-w / 2 - m, h / 2 + m)], 0.014, 6); rot = (tilt, 0, -yaw)
+    b = [prism(o, "y", -0.0075, 0.0, "gloss_black")]; b.append(tube([(x, -0.0040, z) for x, z in o], 0.0022, edge, 6, True, up=(0, 1, 0)))
+    for q in b: place(q, at, rot)
+    if stand: b.append(tube(smooth_path([tuple(at[i] + (0, -0.012, 0)[i] for i in range(3)), tuple((at[i] + stand[i]) / 2 + (0, -0.012, 0)[i] for i in range(3)), tuple(stand)], 5), 0.013, "black", 10, flat=0.6, up=(0, 1, 0)))
+    v = [(-w / 2, 0.0012, -h / 2), (w / 2, 0.0012, -h / 2), (w / 2, 0.0012, h / 2), (-w / 2, 0.0012, h / 2)]; d = obj("display", v, [(0, 1, 2, 3)], "screen", 0); uv = d.data.uv_layers.new(name="UVMap")
+    for l in d.data.loops: x, _, z = d.data.vertices[l.vertex_index].co; uv.data[l.index].uv = (0.5 - x / w, 0.5 + z / h)
+    place(d, at, rot); return b, d

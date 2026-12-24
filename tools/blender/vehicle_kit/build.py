@@ -49,6 +49,17 @@ def dash_png(spec, w=512, h=192):
     im = im.resize((w, h), Image.LANCZOS); b = io.BytesIO(); im.save(b, "PNG", optimize=True); return b.getvalue()
 
 
+def display_png(spec, w=640, h=400):
+    """What the cabin screen shows until the game draws the live map on it: a quiet map with the way ahead."""
+    from PIL import Image, ImageDraw
+    s = 2; im = Image.new("RGB", (w * s, h * s), (13, 20, 28)); d = ImageDraw.Draw(im); acc = tuple(int(255 * x) for x in spec.get("glow", (0.25, 0.78, 0.95)))
+    line = lambda pts, c, t: d.line([(x * w * s, y * h * s) for x, y in pts], fill=c, width=int(t * s), joint="curve")
+    for k in range(9): line([(0, 0.02 + k * 0.14), (1, 0.10 + k * 0.13)], (30, 42, 54), 4); line([(0.04 + k * 0.13, 0), (0.10 + k * 0.12, 1)], (30, 42, 54), 4)
+    line([(0, 0.62), (0.32, 0.60), (0.55, 0.52), (1, 0.44)], (54, 72, 88), 13); line([(0.58, 0), (0.55, 0.52), (0.50, 1)], (54, 72, 88), 13)
+    way = [(0.505, 0.96), (0.55, 0.52), (0.74, 0.485), (0.80, 0.12)]; line(way, tuple(c // 3 for c in acc), 17); line(way, acc, 8); x, y = 0.522 * w * s, 0.80 * h * s; d.ellipse([x - 13 * s, y - 13 * s, x + 13 * s, y + 13 * s], fill=(245, 248, 250)); d.ellipse([x - 8 * s, y - 8 * s, x + 8 * s, y + 8 * s], fill=acc)
+    im = im.resize((w, h), Image.LANCZOS); b = io.BytesIO(); im.save(b, "JPEG", quality=86); return b.getvalue()
+
+
 def planar_uv(o, wide=(0.0, 1.0), high=(0.0, 1.0)):
     """Lays the picture flat on a panel (the instrument face): u to the driver's right, v up."""
     v = np.array([lfu(p) for p in verts([o])]); lo, hi = v.min(0), v.max(0); me = o.data; vi = np.zeros(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", vi)
@@ -108,6 +119,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
     t0 = time.time(); spec = intake.read_spec(vid)
     if "builder" in spec: parts = importlib.import_module("vehicle_kit." + spec["builder"]).build(spec)
     else: parts = intake.load(spec, cache)
+    if "tablet" in spec: from . import shapes as S; fr, di = S.tablet(**spec["tablet"]); parts[("body", "body")] += S.painted(fr); parts[("display", "display")] = S.painted([di])
     meshes, points, report = [], [], {}
     if spec.get("only_traffic"): return build_traffic_only(vid, spec, parts, out, ao_samples)
     rim = [o for o in parts[("steering", "steering")] if o.name.split(".")[0] == spec["steering"]["rim"]] or parts[("steering", "steering")]; W = wheel_info(rim)
@@ -125,19 +137,21 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
             for o in objs: bpy.data.objects.remove(o, do_unlink=True)
         else: ob[(role, key)] = K.join(objs, f"{role}_{key}")
     hidden = [o for (r, _), o in ob.items() if r in ("glass", "head", "brake", "left", "right")]
-    solid = [o for (r, _), o in ob.items() if r in ("body", "wheel", "hub", "steering", "screen")]
+    solid = [o for (r, _), o in ob.items() if r in ("body", "wheel", "hub", "steering", "screen", "display")]
+    if ("display", "display") not in ob: raise SystemExit(f"{vid}: the cabin has no screen for the map (give the spec a \"tablet\")")
     K.bake_ao(solid, hidden, ao_samples, spec.get("ao_distance", 0.6))
     lods = spec["lods"]; tris = {}
     def add(node, role, o, pivot=(0, 0, 0), axis=(0, 0, 1), levels=(0,), ratios=(1.0,)):
         for l, r in zip(levels, ratios):
             c = o
             if r < 0.999: c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); K.decimate(c, r, inward=(0.03 if r > 0.2 else 0.10) if role == "body" else 0.0)
-            d = K.buffers(c, pivot, keep_uv=role == "screen"); meshes.append(dict(node=node, role=role, lod=l, pivot=K.to_game(pivot), axis=game(axis), data=d)); tris[l] = tris.get(l, 0) + len(d["idx"]) // 3
+            d = K.buffers(c, pivot, keep_uv=role in ("screen", "display")); meshes.append(dict(node=node, role=role, lod=l, pivot=K.to_game(pivot), axis=game(axis), data=d)); tris[l] = tris.get(l, 0) + len(d["idx"]) // 3
     for (role, key), o in ob.items():
         if role == "body": add("body", "body", o, levels=range(len(lods)), ratios=lods)
         elif role == "glass": add("glass", "glass", o, levels=(0, 1, 2), ratios=(1.0, 0.4, 0.12))
         elif role in ("head", "brake", "left", "right", "reverse"): add(role, role, o)
         elif role == "screen": planar_uv(o); add("screen", "screen", o)
+        elif role == "display": add("display", "display", o)
         elif role == "steering": add("steering", "steering", o, pivot=(W["c"][0], -W["c"][2], W["c"][1]), axis=W["a"])
     wheels = []
     for w in spec["wheels"]:
@@ -163,7 +177,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
     if ("screen", "screen") in ob:
         v = np.array([lfu(p) for p in verts([ob[("screen", "screen")]])]); c = v.mean(0); P("screen_min", game((v[:, 0].max(), v[:, 1].min(), c[2]))); P("screen_max", game((v[:, 0].min(), v[:, 1].max(), c[2])))
     for nm in ("paint1", "paint2", "accent"): P(nm, spec[nm])
-    veh = dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, bones=bones, images=[("dash", dash_png(spec))])
+    veh = dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, bones=bones, images=[("dash", dash_png(spec)), ("display", display_png(spec))])
     out = Path(out); out.mkdir(parents=True, exist_ok=True); size = pack.write(out / f"{vid}.bytes", veh)
     if spec.get("traffic"): traffic_file(out / f"{vid}_traffic.bytes", dict(veh, wave=waving(dr, W)))
     info = {k: ({a: round(float(b), 3) for a, b in x.items()} if isinstance(x, dict) else [round(float(b), 3) for b in x]) for k, x in info.items()}

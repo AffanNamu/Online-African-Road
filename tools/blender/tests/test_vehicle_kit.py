@@ -33,6 +33,7 @@ def test_every_spec_is_complete(vid):
     if s.get("only_traffic"):
         assert len(s["lods"]) == 3 and s["riders"] and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); fleet = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/TrafficFleet.cs").read_text(); assert f'"{vid}"' in fleet, "nothing in the traffic uses it"; return
     assert s["lods"][0] == 1.0 and len(s["lods"]) == 4 and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); assert s["dial_kmh"] % 20 == 0 and s["dial_rpm"] % 1000 == 0
+    assert 0.2 <= s["tablet"]["w"] <= 0.45 and len(s["tablet"]["at"]) == 3, "every cabin has the screen for the map"
     cat = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/VehicleCatalog.cs").read_text(); assert f'Id = "{vid}"' in cat, "give it its figures in VehicleCatalog"
 
 
@@ -87,3 +88,13 @@ def test_a_wheel_cut_where_nothing_stands_is_refused():
     from vehicle_kit import core as K, intake
     K.clear(); bpy.ops.mesh.primitive_cube_add(size=1)
     with pytest.raises(SystemExit): intake.cut_wheel([bpy.context.object], Matrix.Identity(4), dict(node="fl", cut=dict(at=[9, 9, 9], radius=0.2, width=0.2)))
+
+
+def test_the_cabin_screen_is_a_tablet_with_exact_picture_places():
+    """The game draws one picture for every cabin: 16:10, its left at the driver's left and its top up, however the screen is turned."""
+    from vehicle_kit import core as K, shapes as S
+    K.clear(); fr, d = S.tablet((0.1, -0.5, 1.0), 0.32, 12, 20); assert len(fr) >= 2
+    c = {tuple(round(q) for q in d.data.uv_layers["UVMap"].data[l.index].uv): np.array(d.data.vertices[l.vertex_index].co) for l in d.data.loops}
+    assert len(c) == 4; wide, high = np.linalg.norm(c[(1, 0)] - c[(0, 0)]), np.linalg.norm(c[(0, 1)] - c[(0, 0)]); assert abs(wide / high - 1.6) < 1e-3 and abs(wide - 0.32) < 1e-4
+    assert c[(0, 0)][0] > c[(1, 0)][0] and c[(0, 1)][2] > c[(0, 0)][2] and c[(0, 1)][1] < c[(0, 0)][1], "left is +x, up is +z, the top leans away from the driver"
+    n = np.cross(c[(1, 0)] - c[(0, 0)], c[(0, 1)] - c[(0, 0)]); n *= np.sign(n[1]); assert n[0] > 0, "turned to the driver, who sits at +x"
