@@ -107,7 +107,7 @@ namespace ARO.Game
                 if (SmokeMode.PeopleCam) crowd.gameObject.AddComponent<PeopleCam>().crowd = crowd;      // test pages: the camera frames the people for the review pictures
                 bus.StopServed += v => { if (crowd != null && drive.Vehicle != null) { var vp = drive.Vehicle.transform.position; crowd.BusStop(drive.Vehicle.transform, 5.0f, v.boarded, v.alighted, route.GroundY(vp.x, vp.z)); } };
             }
-            var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators
+            var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); race.Room = race.gameObject.AddComponent<RoomRace>(); race.Room.Init(svc); flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators
             var probe = new GameObject("PerfProbe").AddComponent<PerfProbe>(); probe.streamer = streamer; probe.tier = tier;
             drive.VehicleSpawned += v => { weather.vehicle = v.transform; v.SetLights(tod.IsNight || tod.LampsAreOn); if (lamps != null) lamps.SetTarget(v.transform); if (SmokeMode.HighBeam) { v.SetLights(true); v.SetHighBeam(true); } if (SmokeMode.Hazard) v.SetHazard(true); };
             tod.LampsChanged += on => { if (drive.Vehicle != null) drive.Vehicle.SetLights(on); };      // headlights follow the same lamp factor as the street lights (on from the middle of dusk, off in the morning); L still toggles by hand

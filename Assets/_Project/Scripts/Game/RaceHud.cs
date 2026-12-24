@@ -72,7 +72,7 @@ namespace ARO.Game
         void Centre()
         {
             var sim = _race.Sim; string big = "", hint = ""; int size = 190; var col = UIKit.TextCol;
-            if (_race.State == RaceSession.Phase.Loading) { big = "GET READY"; size = 90; hint = "The cars are going to the line"; }
+            if (_race.State == RaceSession.Phase.Loading) { big = "GET READY"; size = 90; hint = _race.WaitingForPlayers ? $"On the grid: {_race.Room.OnGrid} of {_race.Room.Members} players" : "The cars are going to the line"; }
             else if (_race.Waiting) { big = "LOADING THE ROAD"; size = 72; hint = "Everybody waits, the clock too"; }
             else if (!sim.Started) { int left = Mathf.CeilToInt(-sim.Clock); big = left > 3 ? "READY" : left.ToString(); if (left > 3) size = 110; hint = _race.Event.Name + ": 2 km. The strongest engine wins."; }
             else if (sim.Clock < 1.4f) { big = "GO!"; col = UIKit.Good; }

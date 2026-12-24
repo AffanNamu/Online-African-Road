@@ -27,6 +27,9 @@ namespace ARO.Multiplayer
         /// <summary>What the player's driver looks like (ARO.NetCore.DriverLook).</summary>
         public readonly NetworkVariable<byte> Look = new NetworkVariable<byte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        /// <summary>The player's part in a race of the room (NetRaceState).</summary>
+        public readonly NetworkVariable<NetRaceState> Race = new NetworkVariable<NetRaceState>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
         RemoteCar _car; float _nextSend; OwnerNetworkTransform _sync; VehicleController _followed;
 
         public string Key => OwnerClientId.ToString();

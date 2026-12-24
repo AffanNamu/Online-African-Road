@@ -67,6 +67,8 @@ namespace ARO.Game
         public static string NetName { get { if (NetRoom == null) return null; var v = NightLighting.QueryValue(Url, "name"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z]{2,16}$") ? v : null; } }
         /// <summary>"&netcam=1": once another player is there the camera looks at THEIR car, then at their driver (review pictures; see OnlineReviewCam).</summary>
         public static bool NetCam => NetRoom != null && Url.Contains("netcam=1");
+        /// <summary>Test pages with a room (?raceauto=1): the player takes a car and drives the room's race by themselves.</summary>
+        public static bool RoomRaceAuto => E2E && NightLighting.QueryValue(Url, "raceauto") == "1";
         /// <summary>The page is a loopback test page that asked for a scripted sign-in on a throw-away backend.</summary>
         public static bool E2E => BackendOverride.PageIsLoopback(Url) && !string.IsNullOrEmpty(BackendOverride.Query(Url, "autologin"));
         /// <summary>The browser tests need the on-screen click positions of the current screen.</summary>

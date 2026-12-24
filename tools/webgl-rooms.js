@@ -18,7 +18,7 @@ async function player(name) {
   const page = await browser.newPage({ viewport: { width: 1024, height: 576 } }); page.setDefaultTimeout(120000); const logs = [], stamps = [], errors = [];
   page.on('console', m => { logs.push(m.text()); stamps.push(Date.now()); say(`${name} ${m.text()}`); }); page.on('pageerror', e => { errors.push(String(e)); say(`${name} PAGEERROR ${e}`); });
   page.on('response', async r => { const k = r.url(); if (k.includes('127.0.0.1') && r.status() < 400 || k.endsWith('.data') || k.endsWith('.wasm')) return; let b = ''; if (r.status() >= 400) try { b = (await r.text()).slice(0, 200); } catch (e) { } say(`${name} HTTP ${r.status()} ${r.request().method()} ${k.split('?')[0]} ${b}`); });
-  const p = { ...u, page, browser, logs, errors };
+  const p = { ...u, page, browser, logs, stamps, errors };
   p.wait = async (re, secs = 60, from = 0) => until(() => logs.slice(from).find(l => re.test(l)), secs);
   p.targets = () => { const l = [...logs].reverse().find(x => x.startsWith('[WorldMap] targets')) || ''; return Object.fromEntries([...l.matchAll(/TARGET (\S+) x=([\d.]+) y=([\d.]+)/g)].map(m => [m[1], { x: +m[2], y: +m[3] }])); };
   p.quiet = async () => { const end = Date.now() + 9000; while (Date.now() < end) { let last = 0; for (let i = logs.length - 1; i >= 0 && i > logs.length - 600; i--) if (/^\[UIDiag\] rebuild |^\[WorldMap\] targets/.test(logs[i])) { last = stamps[i]; break; } if (!last || Date.now() - last > 2000) return; await sleep(150); } };
@@ -32,7 +32,7 @@ async function player(name) {
     return null;
   };
   p.shot = n => page.screenshot({ path: `${prefix}-${n}.png`, timeout: 90000 }).catch(e => check(`${name}: picture ${n}`, false, String(e).slice(0, 120)));
-  await page.goto(`${BASE}/index.html?backend=${encodeURIComponent(BASE)}&anon=${encodeURIComponent(ANON)}&autologin=${encodeURIComponent(u.email + '|' + u.password)}&quality=low&hour=11`);
+  await page.goto(`${BASE}/index.html?backend=${encodeURIComponent(BASE)}&anon=${encodeURIComponent(ANON)}&autologin=${encodeURIComponent(u.email + '|' + u.password)}&quality=low&hour=11&raceauto=1`);
   check(`${name} is in the menu`, await p.wait(new RegExp(`\\[Dashboard\\] built for ${name}`), 180)); return p;
 }
 const seen = (p, other) => p.wait(new RegExp(`\\[Online\\] at=\\d+ sees ${other} in \\w+ .* drawn=True`), 150, p.mark || 0);
@@ -71,8 +71,15 @@ const over = async r => { for (const p of [r.a, r.b]) check(`${p.name}: no excep
       const r = await room('drive', 'Bola', 'Chidi', async a => { check('the leader chose Kano', await a.click('Btn_PlanPick_ngkanocity', /\[Multiplayer\] plan=drive place=ng-kano-city .* ok=True/)); }, 'ng-kano-city');
       await sleep(6000); await Promise.all([r.a.shot('drive-4-bola'), r.b.shot('drive-4-chidi')]); await drive(r.a, r.b, 15); await over(r);
     }
+    if (want('race')) {
+      const r = await room('race', 'Emeka', 'Zainab', async a => { await a.click('Btn_Plan_race', null); await sleep(2000); await a.shot('race-1b-choose-race'); check('the leader chose a race', await a.click('Btn_PlanPick_street', /\[Multiplayer\] plan=race place=ng-kano-raceway race=street .* ok=True/)); }, 'ng-kano-raceway');
+      const go = await Promise.all([r.a, r.b].map(p => p.wait(/\[Race\] grid ready, 2 players/, 200))); check('both are on the grid of one race', go[0] && go[1], go.join(' | ')); await Promise.all([r.a.shot('race-4-grid-emeka'), r.b.shot('race-4-grid-zainab')]);
+      const t = p => { const i = p.logs.findIndex(l => /\[Race\] go /.test(l)); return i < 0 ? null : p.stamps[i]; }; await Promise.all([r.a, r.b].map(p => p.wait(/\[Race\] go /, 60))); check('the signal is the same for both', t(r.a) && t(r.b) && Math.abs(t(r.a) - t(r.b)) < 2500, `${Math.abs(t(r.a) - t(r.b))} ms apart on two slow test pages`);
+      await sleep(15000); await Promise.all([r.a.shot('race-5-emeka'), r.b.shot('race-5-zainab')]);
+      const fin = await Promise.all([r.a, r.b].map(p => p.wait(/\[RoomRace\] home after/, 420))); check('both finish', fin[0] && fin[1], fin.join(' | ')); check('each hears when the other was home', await r.a.wait(/\[RoomRace\] Zainab is home after/, 60) && await r.b.wait(/\[RoomRace\] Emeka is home after/, 60)); await sleep(6000); await Promise.all([r.a.shot('race-6-result-emeka'), r.b.shot('race-6-result-zainab')]); await over(r);
+    }
   } catch (e) { check('the test ran to its end', false, String(e).slice(0, 400)); }
-  const keep = all.filter(l => /\[(Online|Session|Room|Multiplayer|Route|Drive|Perf|Smoke)\]|HTTP|PAGEERROR|CLICK|TARGET \w+:|rror|xception|arning/.test(l)).map(l => l.slice(0, 420)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 6000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
+  const keep = all.filter(l => /\[(Online|Session|Room|RoomRace|Race|Multiplayer|Route|Drive|Perf|Smoke)\]|HTTP|PAGEERROR|CLICK|TARGET \w+:|rror|xception|arning/.test(l)).map(l => l.slice(0, 420)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 6000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   if (results.some(r => !r.ok)) { console.log('--- what the games said'); keep.filter(l => !/ at=\d|\[Perf\]|\[Drive\] t=/.test(l)).slice(-160).forEach(l => console.log(l.slice(0, 300))); }
   for (const b of open) await b.close().catch(() => { }); process.exit(results.length && results.every(r => r.ok) ? 0 : 1);
 })();
