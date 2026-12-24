@@ -170,7 +170,7 @@ def interior(c):
     b, screen = [], []; D, D2, A, ST, SM = c.get("dash", "dash"), c.get("dash2", "dash_light"), "accent", c.get("seat", "seat"), c.get("seat_mid", "accent_cloth"); L = c.get("lining", "lining")
     b.append(box((-1.10, -3.30, 1.235), (1.10, -1.50, 1.25), "carpet", 0)); b.append(soft((-0.26, -3.05, 1.20), (0.26, -1.55, 1.47), "carpet", 0.06, levels=1))
     x0 = 0.52                                                                                       # the driver's middle
-    if c.get("look50"): cabin50.big_front(b, screen, c, (-1.10, 1.10), -3.34, -2.80, 1.925, x0, lambda x: 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2, 0.55, (0.02, -2.32, 1.66))
+    if c.get("look50"): cabin50.big_front(b, screen, c, (-1.10, 1.10), -3.34, -2.80, 1.955, x0, lambda x: 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2, 0.55, (0.02, -2.32, 1.66))
     else: old_dash(c, b, screen, x0, D, D2)
     # doors
     for sg in (1, -1):
@@ -199,14 +199,14 @@ def interior(c):
     for x, w in ((0.68, 0.035), (0.54, 0.045), (0.40, 0.032)): b.append(box((x - w, -3.02, 1.34), (x + w, -3.00, 1.46), "rubber", 0.004, rot=(-32, 0, 0))); b.append(tube([(x, -3.02, 1.42), (x, -3.12, 1.60)], 0.010, "frame", 6))
     # what makes it a Nigerian driver's own cab: a woollen dash cloth, a row of pennants, beads, a small flag
     if c.get("decor", True):
-        if c.get("look50"): b += cabin50.cloth(-1.0, x0 - 0.66, -3.30, -2.80, 1.925, c.get("cloth", "fur"), lambda x: 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2)
+        if c.get("look50"): b += cabin50.cloth(-1.0, x0 - 0.66, -3.30, -2.80, 1.955, c.get("cloth", "fur"), lambda x: 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2)
         else: b += old_cloth(c)
         for i in range(17):
             x = -0.92 + 1.84 * i / 16; y = front(x, 2.70) + 0.085; m = ("accent_cloth", "gold", "green")[i % 3]; b.append(S.obj("pennant", [(x - 0.05, y, 2.735), (x + 0.05, y, 2.735), (x, y + 0.004, 2.635)], [(0, 1, 2)], m, 0)); b.append(S.uv_ball((x, y + 0.004, 2.628), 0.008, "gold"))
         b.append(tube([(-0.98, front(-0.98, 2.7) + 0.085, 2.738), (0, front(0, 2.7) + 0.085, 2.734), (0.98, front(0.98, 2.7) + 0.085, 2.738)], 0.004, "gold", 6))
         for i in range(10): b.append(S.uv_ball((0.0, front(0, 2.6) + 0.10, 2.60 - 0.017 * i), 0.008, "wood" if i % 3 else "gold"))
         if not c.get("look50"): b.append(cyl((-0.26, -2.98, 1.965), (-0.26, -2.98, 2.13), 0.003, "chrome", 6)); [b.append(box((-0.26 + a, -2.981, 2.055), (-0.26 + a + 0.04, -2.979, 2.13), q, 0)) for a, q in ((0.003, "green"), (0.043, "white"), (0.083, "green"))]
-    if c.get("look50"): c.update(wheel_at=[x0, -2.49, 1.955], tilt=44, wheel_r=0.222, wheel_rz=0.200, wheel_p=2.3); rim, rest, col = cabin50.wheel(c, c.get("letter", c["badge"][0]))
+    if c.get("look50"): c.update(wheel_at=[x0, -2.49, 1.935], tilt=44, wheel_r=0.222, wheel_rz=0.200, wheel_p=2.3); rim, rest, col = cabin50.wheel(c, c.get("letter", c["badge"][0]))
     else: rim, rest, col = S.steering((x0, -2.49, 1.96), 44, 0.222, "dash", "plastic", c.get("wheel_inlay"), 0.0165, pad=0.072); b += col
     b.append(tube(smooth_path([(x0 + 0.05, -2.62, 1.88), (x0 + 0.16, -2.60, 1.91), (x0 + 0.21, -2.585, 1.935)], 5), 0.008, "black", 8)); b.append(tube(smooth_path([(x0 - 0.05, -2.62, 1.88), (x0 - 0.16, -2.60, 1.91), (x0 - 0.21, -2.585, 1.935)], 5), 0.008, "black", 8))
     return b, screen, rim, rest

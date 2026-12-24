@@ -2,7 +2,7 @@
 from __future__ import annotations
 import math
 import numpy as np
-from . import core as K, shapes as S
+from . import cabin50, core as K, shapes as S
 from .shapes import box, soft, cyl, tube, lathe, prism, ring, round_poly, cut, place, text, smooth_path, Hull, grid_panel
 from .truck import FONT, mirror
 
@@ -13,7 +13,7 @@ def hull(): return Hull([0.32, 0.40, 0.75, 1.30, 1.45, 2.0, 2.60, 2.85, 3.0, 3.0
 
 
 def build(spec):
-    K.clear(); c = spec["bus"]; H = hull(); b, glass, head, brake, ind, rev, screen = [], [], [], [], [], [], []; axf, axr = spec["wheels"][0]["at"][0], spec["wheels"][2]["at"][0]; bold, xb = FONT / "Montserrat-Bold.ttf", FONT / "Montserrat-ExtraBold.ttf"
+    K.clear(); c = spec["bus"]; c["look50"] = cabin50.wanted(spec); H = hull(); b, glass, head, brake, ind, rev, screen = [], [], [], [], [], [], []; axf, axr = spec["wheels"][0]["at"][0], spec["wheels"][2]["at"][0]; bold, xb = FONT / "Montserrat-Bold.ttf", FONT / "Montserrat-ExtraBold.ttf"
     doors = [(-5.42, -4.98 + 0.06), (0.10, 1.30)]; doors[0] = (-5.48, -4.90)
     # ---- the shell and its openings
     o = H.solid(0.0); inner = H.solid(0.05, FLOOR, 3.0, "lining")
@@ -81,21 +81,28 @@ def build(spec):
     for x, y in ((-0.40, -4.75), (-0.40, doors[1][0] - 0.05), (-0.40, doors[1][1] + 0.05), (0.30, -4.03), (0.31, -1.4), (0.31, 1.8), (-0.31, 3.4)): b.append(cyl((x, y, FLOOR), (x, y, 2.96), 0.017, "yellow", 10))
     b.append(box((0.30, -4.05, FLOOR), (1.17, -4.01, 1.95), "plastic_grey", 0.01)); b.append(box((0.32, -4.035, 1.95), (1.17, -4.025, 2.70), "lining_dark" if False else "plastic_grey", 0.004) if c.get("screenwall") else cyl((0.32, -4.03, 2.05), (1.17, -4.03, 2.05), 0.015, "yellow", 8))
     # ---- the driver's place: raised seat, wide dash, cash tray, fan, sun blind
-    x0 = 0.62; pz = FLOOR + 0.02; prof = round_poly([(-5.76, 1.40), (-5.50, 1.47), (-5.36, 1.47), (-5.30, 1.40), (-5.33, 1.20), (-5.44, 1.00), (-5.76, 1.00)], [0.01, 0.05, 0.03, 0.03, 0.04, 0.03, 0.01], 4); n = 22; R = []
-    for i in range(n + 1): x = -0.62 + 1.80 * i / n; k = 0.22 * max(0, (abs(x - x0) - 0.34) / 0.6) ** 1.5 * (1 if x < x0 else 0.5); R.append([(x, min(y + (-k if x < x0 else k) * (1 if y > -5.6 else 0), -5.0), z) for y, z in prof])
-    dsh = S.slices(R, "dash", "dash"); hood, scr = S.binnacle(x0, -5.255, 1.50, "dash"); cut(dsh, prism(round_poly([(x0 - 0.225, 1.41), (x0 + 0.225, 1.41), (x0 + 0.205, 1.59), (x0 - 0.205, 1.59)], 0.045), "y", -5.335, -5.0, "gloss_black")); K.shade(dsh, 40); b += [dsh, hood]; screen.append(scr)
-    for i in range(7): b.append(box((x0 - 0.62 + i * 0.045, -5.42, 1.466), (x0 - 0.585 + i * 0.045, -5.38, 1.488), ("black", "red", "black", "green", "black", "black", "yellow")[i], 0.005))
+    x0 = 0.62; new = c["look50"]; o_ = -0.27 if new else 0.0; MT = c.get("metal", "satin")
+    if new: cabin50.big_front(b, screen, c, (-0.62, 1.17), -5.74, -5.29, 1.475, x0, lambda x: -0.10 * max(0.0, (x0 - 0.55 - x) / 0.69) ** 2, 0.47, (0.20, -4.86, 1.33))
+    else:
+        pz = FLOOR + 0.02; prof = round_poly([(-5.76, 1.40), (-5.50, 1.47), (-5.36, 1.47), (-5.30, 1.40), (-5.33, 1.20), (-5.44, 1.00), (-5.76, 1.00)], [0.01, 0.05, 0.03, 0.03, 0.04, 0.03, 0.01], 4); n = 22; R = []
+        for i in range(n + 1): x = -0.62 + 1.80 * i / n; k = 0.22 * max(0, (abs(x - x0) - 0.34) / 0.6) ** 1.5 * (1 if x < x0 else 0.5); R.append([(x, min(y + (-k if x < x0 else k) * (1 if y > -5.6 else 0), -5.0), z) for y, z in prof])
+        dsh = S.slices(R, "dash", "dash"); hood, scr = S.binnacle(x0, -5.255, 1.50, "dash"); cut(dsh, prism(round_poly([(x0 - 0.225, 1.41), (x0 + 0.225, 1.41), (x0 + 0.205, 1.59), (x0 - 0.205, 1.59)], 0.045), "y", -5.335, -5.0, "gloss_black")); K.shade(dsh, 40); b += [dsh, hood]; screen.append(scr)
+        for i in range(7): b.append(box((x0 - 0.62 + i * 0.045, -5.42, 1.466), (x0 - 0.585 + i * 0.045, -5.38, 1.488), ("black", "red", "black", "green", "black", "black", "yellow")[i], 0.005))
+    m0 = len(b)
     b.append(box((-0.10, -5.60, 1.46), (0.14, -5.34, 1.52), "wood", 0.01)); b.append(box((-0.085, -5.585, 1.505), (0.125, -5.355, 1.522), "seal", 0.002)); [b.append(cyl((-0.05 + 0.045 * (i % 4), -5.54 + 0.05 * (i // 4), 1.52), (-0.05 + 0.045 * (i % 4), -5.54 + 0.05 * (i // 4), 1.526), 0.013, "gold" if i % 3 else "steel", 10)) for i in range(12)]
     b.append(cyl((-0.30, -5.52, 1.44), (-0.30, -5.52, 1.62), 0.012, "chrome", 8)); f = lathe([(0, 0.0), (0.02, 0.02), (0.05, 0.02), (0.06, 0.0)], "plastic_grey", 14, "y", closed=False); place(f, (-0.30, -5.52, 1.68)); b.append(f); [b.append(tube([(-0.30 + r_ * math.cos(a), -5.46, 1.68 + r_ * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 21)[:-1]], 0.004, "chrome", 5, True, up=(0, 1, 0))) for r_ in (0.10, 0.07, 0.04)]
     for i in range(3): a = i * 2.094; b.append(box((-0.012, -0.004, 0.0), (0.045, 0.004, 0.085), "green", 0.003, 1)); place(b[-1], rot=(0, math.degrees(a), 0)); place(b[-1], (-0.30, -5.48, 1.68))
-    b += S.seat((x0, -4.38, 1.50), 0.50, 0.62, 9, "seat", "accent", base=0.42); b.append(box((x0 - 0.30, -5.30, FLOOR), (1.17, -4.10, FLOOR + 0.10), "carpet", 0.01))
+    if new: [place(o, (o_, -0.035, 0.012)) for o in b[m0:]]                                         # tray and fan make room for the glass
+    b += cabin50.seat((x0, -4.38, 1.50), 0.52, 0.62, 9, "seat", "accent", MT, 0.42, c.get("look", {}).get("piping")) if new else S.seat((x0, -4.38, 1.50), 0.50, 0.62, 9, "seat", "accent", base=0.42); b.append(box((x0 - 0.30, -5.30, FLOOR), (1.17, -4.10, FLOOR + 0.10), "carpet", 0.01))
     for x, w in ((x0 + 0.16, 0.035), (x0 + 0.02, 0.045), (x0 - 0.12, 0.032)): b.append(box((x - w, -5.42, 1.12), (x + w, -5.40, 1.24), "rubber", 0.004, rot=(-32, 0, 0)))
-    b.append(tube(smooth_path([(x0 - 0.36, -5.05, FLOOR + 0.1), (x0 - 0.36, -5.03, 1.35), (x0 - 0.33, -4.96, 1.50)], 6), 0.011, "chrome", 8)); b.append(soft((x0 - 0.365, -4.99, 1.49), (x0 - 0.295, -4.92, 1.565), "black", 0.03))
+    if not new: b.append(tube(smooth_path([(x0 - 0.36, -5.05, FLOOR + 0.1), (x0 - 0.36, -5.03, 1.35), (x0 - 0.33, -4.96, 1.50)], 6), 0.011, "chrome", 8)); b.append(soft((x0 - 0.365, -4.99, 1.49), (x0 - 0.295, -4.92, 1.565), "black", 0.03))
     b.append(grid_panel(-0.98, 0.98, 2.52, 2.65, 0.006, "green" if c.get("blind", True) else "seal")); H.on_front(b[-1], -0.075)
     for i in range(24): x = -0.96 + 1.92 * i / 23; b.append(cyl((x, H.front(x, 2.40) + 0.078, 2.52), (x, H.front(x, 2.40) + 0.078, 2.475), 0.006, "gold", 5))
     b.append(soft((-0.16, -5.42, 2.52), (0.16, -5.38, 2.62), "black", 0.02)); b.append(box((-0.145, -5.382, 2.53), (0.145, -5.376, 2.61), "mirror", 0.003))
     for i in range(11): b.append(S.uv_ball((0.0, -5.40, 2.505 - 0.017 * i), 0.008, "wood" if i % 3 else "gold"))
-    rim, rest, col = S.steering((x0, -4.95, 1.63), c.get("tilt", 52), 0.225, "dash", "plastic", None, 0.0165, pad=0.070); b += col
+    if new: c.update(wheel_at=[x0, -4.95, 1.615], tilt=50, wheel_r=0.222, wheel_rz=0.200, wheel_p=2.3); rim, rest, col = cabin50.wheel(c, c.get("letter", "D"))
+    else: rim, rest, col = S.steering((x0, -4.95, 1.63), c.get("tilt", 52), 0.225, "dash", "plastic", None, 0.0165, pad=0.070); b += col
+    spec["tablet"] = c.get("tablet", spec.get("tablet"))
     parts = {("body", "body"): S.painted(b), ("glass", "glass"): S.painted(glass), ("head", "head"): S.painted(head), ("brake", "brake"): S.painted(brake), ("reverse", "reverse"): S.painted(rev), ("indicators", "indicators"): S.painted(ind), ("screen", "screen"): S.painted(screen)}
     rim.name = "rim"; parts[("steering", "steering")] = S.painted([rim] + rest)
     for w in spec["wheels"]:
