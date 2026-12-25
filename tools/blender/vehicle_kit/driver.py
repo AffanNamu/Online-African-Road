@@ -261,13 +261,58 @@ def top4(W):
     o = np.argsort(-W, 1)[:, :4]; ww = np.take_along_axis(W, o, 1); ww = ww / ww.sum(1, keepdims=True); wb = np.round(ww * 255).astype(np.int32); wb[:, 0] += 255 - wb.sum(1); return o.astype(np.uint8), wb.astype(np.uint8)
 
 
-def build(outfit, seed, skin, hip, recline, wheel, top=None, **kw):
+def _finer_cloth(v, faces, *more):
+    """Every face cut into quads through its middle, with the other values of the corners carried along; the new surface is relaxed a little, its open edges stay."""
+    n = len(v); mid, F2 = {}, []; ids = []
+    for f in faces:
+        for a, b in zip(f, f[1:] + f[:1]):
+            k = (a, b) if a < b else (b, a)
+            if k not in mid: mid[k] = n + len(mid)
+    ne = len(mid); E = np.array(list(mid), np.int64)
+    for i, f in enumerate(faces):
+        c = n + ne + i; m = [mid[(a, b) if a < b else (b, a)] for a, b in zip(f, f[1:] + f[:1])]; F2 += [[f[j], m[j], c, m[j - 1]] for j in range(len(f))]
+    out = [np.vstack([x, (x[E[:, 0]] + x[E[:, 1]]) / 2, np.array([x[f].mean(0) for f in faces])]) for x in (v, *more)]
+    Q = np.array(F2); e = np.vstack([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]]); u, k = np.unique(np.sort(e, 1), axis=0, return_counts=True); edge = np.zeros(len(out[0]), bool); edge[u[k == 1].ravel()] = True
+    for _ in range(2):
+        a = np.zeros_like(out[0]); c = np.zeros(len(a)); [np.add.at(a, u[:, i], out[0][u[:, 1 - i]]) for i in (0, 1)]; [np.add.at(c, u[:, i], 1) for i in (0, 1)]; w = out[0] + 0.5 * (a / np.maximum(c, 1)[:, None] - out[0]); w[edge] = out[0][edge]; out[0] = w
+    return out[0], F2, out[1:]
+
+
+def _creases(q, seed):
+    """Folds between 0 and 1: soft ridges of a wandering field, as cloth throws them. `q` already carries how often they come in each direction."""
+    q = np.asarray(q) * 2.3; r = np.random.default_rng(seed); w = lambda k, g: sum(np.sin(q @ (r.normal(size=3) * k) + r.uniform(0, 6.3)) for _ in range(g)) / math.sqrt(g)
+    bend = np.column_stack([w(0.35, 3), w(0.35, 3), w(0.35, 3)]); q = q + 0.55 * bend; return np.clip(1.0 - np.abs(w(1.0, 4)) * 1.15, 0, 1) ** 1.7
+
+
+def folded(fig, p, v, rw, seed):
+    """Shirt and trousers with the folds of a seated driver: hanging ones down the chest and back, a bunch across the belly, rings where the elbows and knees bend. `v` seated, p["verts"] standing."""
+    h = fig.h; faces = [list(map(int, f)) for f in p["faces"]]; rest, col = np.asarray(p["verts"], float), np.asarray(p["colours"], float); W = np.asarray(rw, float)
+    for _ in range(2): v, faces, (rest, col, W) = _finer_cloth(v, faces, rest, col, W)
+    n = F._normals(v, faces); bell = lambda x, w: np.exp(-(x / w) ** 2); lift = np.zeros(len(v)); hip = (h.joint("l-upper-leg") + h.joint("r-upper-leg")) / 2; sh = fig.shoulder_y
+    if p["name"] == "top":
+        t = fig._arm_param(rest); arm = np.clip((t - 0.10) / 0.25, 0, 1); y = (rest[:, 1] - hip[1]) / (sh - hip[1])
+        hang = _creases(rest * [15, 3.2, 15], seed) * (0.25 + 0.75 * np.clip(1.15 - y, 0, 1)); bunch = _creases(rest * [4, 30, 4], seed + 1) * bell(y - 0.12, 0.26); pull = _creases(rest * [11, 11, 7], seed + 2) * bell(y - 0.78, 0.16) * np.clip(np.abs(rest[:, 0]) / 0.16 - 0.3, 0, 1)
+        lift += (1 - arm) * (0.0075 * hang + 0.0085 * bunch + 0.006 * pull)
+        for k in ("l", "r"):
+            a, e, w = h.joint(f"{k}-shoulder"), h.joint(f"{k}-elbow"), h.joint(f"{k}-hand"); on = arm * (np.sign(rest[:, 0]) == np.sign(a[0])); ax = unit(w - a); along = (rest - a) @ ax; side = rest - a - np.outer(along, ax)
+            ring = _creases(np.column_stack([along * 34, side[:, 1] * 9, side[:, 2] * 9]), seed + 5); ln = _creases(np.column_stack([along * 7, side[:, 1] * 24, side[:, 2] * 24]), seed + 6); el = (e - a) @ ax
+            lift += on * (0.0072 * ring * (0.25 + 0.75 * bell(along - el, 0.10)) + 0.0045 * ln)
+    else:
+        for k in ("l", "r"):
+            a, e, w = h.joint(f"{k}-upper-leg"), h.joint(f"{k}-knee"), h.joint(f"{k}-ankle"); on = (np.sign(rest[:, 0]) == np.sign(a[0])).astype(float); ax = unit(w - a); along = (rest - a) @ ax; side = rest - a - np.outer(along, ax); kn = (e - a) @ ax
+            ring = _creases(np.column_stack([along * 26, side[:, 0] * 7, side[:, 2] * 7]), seed + 8); ln = _creases(np.column_stack([along * 5, side[:, 0] * 17, side[:, 2] * 17]), seed + 9); lift += on * (0.0062 * ring * (bell(along, 0.11) + bell(along - kn, 0.09)) + 0.0036 * ln)
+    lift *= 1.55; v = v + n * lift[:, None]; low = lift - lift.mean(); return v, faces, np.clip(col * (1 + np.clip(low * 22, -0.17, 0.05))[:, None], 0, 1), W, F._normals(v, faces)
+
+
+def build(outfit, seed, skin, hip, recline, wheel, top=None, folds=True, **kw):
     """Returns (body mesh, head mesh, bone joints, info): meshes as buffers in the game's axes, the head apart so that the driver's own eyes do not look through it."""
     fig = OUTFITS[outfit](seed, skin, **({"c": (tuple(top),) + OUTFITS[outfit].__defaults__[0][1:]} if top else {})); rig, P, info = seated(fig, hip, recline, wheel, **kw); tr = P.solve()
     buckets = {"body": [], "head": []}
     for p in fig.parts:
-        rw = weights(rig, p, fig); v = skin_part(rig, p, rw, tr); w = _bones_of(rig, p, rw); f = [t for q in p["faces"] for t in ([(q[0], q[i], q[i + 1]) for i in range(1, len(q) - 1)])]
-        f = np.array(f, np.int64); par = np.tile(np.array(KIND[p["kind"]], np.float32), (len(v), 1)); nrm = F._normals(v, p["faces"]); col = np.asarray(p["colours"], np.float32)
+        rw = weights(rig, p, fig); v = skin_part(rig, p, rw, tr); w = _bones_of(rig, p, rw); faces = p["faces"]; col = np.asarray(p["colours"], np.float32); nrm = None
+        if p["name"] in ("top", "trousers") and folds: v, faces, col, w, nrm = folded(fig, p, v, w, seed)
+        f = [t for q in faces for t in ([(q[0], q[i], q[i + 1]) for i in range(1, len(q) - 1)])]
+        f = np.array(f, np.int64); par = np.tile(np.array(KIND[p["kind"]], np.float32), (len(v), 1)); nrm = F._normals(v, faces) if nrm is None else nrm; col = np.asarray(col, np.float32)
         if p["kind"] == "skin": par[col.max(1) < 0.17, 1] = 0.08                                      # close-cropped hair does not shine
         if p["name"] == "body":                                                                     # split the head from the hands
             up = p["verts"][:, 1] > fig.shoulder_y - 0.06 * fig.k; hd = up & (np.abs(p["verts"][:, 0]) < 0.14 * fig.k); fh = hd[f].all(1)
@@ -282,7 +327,7 @@ def build(outfit, seed, skin, hip, recline, wheel, top=None, **kw):
         bo, wb = top4(W)
         out[name] = dict(pos=g(V).astype(np.float32), nrm=np.clip(np.round(g(N) * 127), -127, 127).astype(np.int8), col=np.column_stack([np.clip(np.round(C * 255), 0, 255), np.full(len(V), 255)]).astype(np.uint8),
                          par=np.clip(np.round(Q * 255), 0, 255).astype(np.uint8), uv=np.zeros((len(V), 2), np.float32), idx=I.astype(np.uint32).reshape(-1), bone=bo, weight=wb)
-        out[name] = thin(out[name], 0.55 if name == "body" else 0.6)
+        out[name] = thin(out[name], (0.19 if folds else 0.55) if name == "body" else 0.6)
     J = {"upper": "upperarm", "fore": "lowerarm", "hand": "hand"}
     joints = [(b, tuple(P.head(J[b[:-2]] + b[-2:], tr) * np.array([-1, 1, 1])) if b != "body" else (0.0, 0.0, 0.0)) for b in BONES]
     he = P.head("head", tr); i = rig.index["head"]; eye = (fig.eye_l + fig.eye_r) / 2; eye = tr[0][i] @ eye + tr[1][i]

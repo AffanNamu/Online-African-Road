@@ -132,7 +132,7 @@ def lamp_points(ob):
             while True:
                 hit = next((x for x in lamps if near(x, one)), None)
                 if hit is None: break
-                lamps.remove(hit); one = [np.minimum(hit[0], one[0]), np.maximum(hit[1], one[1])]
+                lamps = [x for x in lamps if x is not hit]; one = [np.minimum(hit[0], one[0]), np.maximum(hit[1], one[1])]
             lamps.append(one)
         n = 0
         for a, b in sorted(lamps, key=lambda x: (-x[0][2], x[0][0], x[0][1])):
@@ -174,7 +174,7 @@ def traffic_file(path, veh, first=1):
 
 def waving(dr, W):
     """The driver with one hand off the wheel, for the traffic."""
-    a, b, _, _ = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), wave=True, **dr.get("pose", {})); return [a, b]
+    a, b, _, _ = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), folds=False, wave=True, **dr.get("pose", {})); return [a, b]
 
 
 def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES", "48"))):
