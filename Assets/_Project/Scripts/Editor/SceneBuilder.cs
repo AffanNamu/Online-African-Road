@@ -174,7 +174,7 @@ namespace ARO.Editor
         static void EnsureVehicleMaterials()
         {
             Directory.CreateDirectory($"{Root}/Resources/VehicleLook");
-            foreach (var name in new[] { "Vehicle", "VehicleGlass", "VehicleDash", "VehicleScreen" })
+            foreach (var name in new[] { "Vehicle", "VehicleGlass", "VehicleDash", "VehicleScreen", "VehicleGlow" })
             {
                 var shader = Shader.Find("ARO/" + name);
                 if (shader == null) { Debug.LogError($"[Vehicles] shader ARO/{name} not found: the vehicle files cannot be drawn"); continue; }

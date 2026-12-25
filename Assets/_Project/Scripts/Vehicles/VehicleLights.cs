@@ -9,15 +9,17 @@ namespace ARO.Vehicles
     {
         static readonly int Emission = Shader.PropertyToID("_EmissionColor");
         public Light[] headlights; public Renderer[] headEmit, brakeEmit, reverseEmit, leftEmit, rightEmit;
-        VehicleController _v; MaterialPropertyBlock _mpb; bool _lastOn;
+        VehicleController _v; MaterialPropertyBlock _mpb; bool _lastOn; LampGlow _glow; float _brakeGlow, _leftGlow, _rightGlow, _backGlow;
         const float IndicatorHz = 1.5f;
+        /// <summary>The beat of every indicator in the game: true while the lamp is lit.</summary>
+        public static bool Blink => Mathf.Repeat(Time.time * IndicatorHz, 1f) < 0.5f;
 
         void Awake() { _v = GetComponent<VehicleController>(); _mpb = new MaterialPropertyBlock(); }
 
         public void Bind(VehicleRig r)
         {
             headlights = r.headlightLights; headEmit = r.headlightEmitters; brakeEmit = r.brakeEmitters;
-            reverseEmit = r.reverseEmitters; leftEmit = r.indicatorLeftEmitters; rightEmit = r.indicatorRightEmitters;
+            _glow = r.glow; reverseEmit = r.reverseEmitters; leftEmit = r.indicatorLeftEmitters; rightEmit = r.indicatorRightEmitters;
         }
 
         VehicleLightPolicy.Beam _beam = VehicleLightPolicy.Beam.Off; bool _beamKnown;
@@ -26,7 +28,7 @@ namespace ARO.Vehicles
 
         void Update()
         {
-            bool blink = Mathf.Repeat(Time.time * IndicatorHz, 1f) < 0.5f;
+            bool blink = Blink;
             var beam = VehicleLightPolicy.BeamOf(_v.LightsOn, _v.HighBeam);
             if (!_beamKnown || beam != _beam) { _beam = beam; _beamKnown = true; ApplyBeam(beam); }
             foreach (var l in headlights) if (l != null) l.enabled = beam != VehicleLightPolicy.Beam.Off;
@@ -44,6 +46,12 @@ namespace ARO.Vehicles
             VehicleLightPolicy.Indicators(_v.Indicator, _v.Hazard, blink, out bool left, out bool right);
             Set(leftEmit, left ? new Color(4f, 2f, 0f) : Color.black);
             Set(rightEmit, right ? new Color(4f, 2f, 0f) : Color.black);
+            if (_glow != null)
+            {   // a filament takes a moment to come up and to go out
+                float dt = Time.deltaTime, up = 1f - Mathf.Exp(-22f * dt), down = 1f - Mathf.Exp(-14f * dt); float Go(float now, float to) => Mathf.Abs(to - now) < 0.01f ? to : Mathf.Lerp(now, to, to > now ? up : down);
+                _brakeGlow = Go(_brakeGlow, tail >= 1f ? 1f : tail > 0f ? 0.30f : 0f); _leftGlow = Go(_leftGlow, left ? 0.95f : 0f); _rightGlow = Go(_rightGlow, right ? 0.95f : 0f); _backGlow = Go(_backGlow, _v.Reversing ? 0.75f : 0f);
+                _glow.Set(_brakeGlow, _leftGlow, _rightGlow, _backGlow, beam == VehicleLightPolicy.Beam.High ? 1f : beam == VehicleLightPolicy.Beam.Low ? 0.7f : 0f);
+            }
             if (SmokePage)
             {   // CI reads these edges: proof that indicators and hazards flash and that the brake lamp follows the brake (what the lamps do, not only what the state says)
                 bool brakeLamp = tail >= 1f;

@@ -1,60 +1,55 @@
+using System.Collections.Generic;
+using ARO.NetCore;
 using UnityEngine;
 
 namespace ARO.Vehicles
 {
     /// <summary>
-    /// Procedural diesel engine + tyre/wind bed driven by RPM, load, speed and surface roughness.
-    /// This is a physically-parameterised synth used until recorded engine loops are authored; swap by
-    /// replacing this component with a clip-crossfading one that reads the same VehicleController fields.
+    /// What the driver hears of the own vehicle: the engine by its real speed and the pedal, tyres and wind, a gear taking hold, the click of the selector, the relay of the indicators, the air of a lorry's
+    /// brakes. The sounds are made once by <see cref="EngineTones"/> as ordinary clips: a browser plays those, while it stays silent for a sound that is computed as it plays (which is what this
+    /// component did before). The Engine Sound slider in Settings sets how loud.
     /// </summary>
     [RequireComponent(typeof(VehicleController))]
     public class EngineAudio : MonoBehaviour
     {
-        VehicleController _v; AudioSource _src;
-        // Written on main thread, read on audio thread (floats are atomic enough for audio params).
-        volatile float _firingHz, _load, _speed01, _jolt;
-        double _phase; System.Random _rng; float _noiseLp;
-        float _sampleRate;
+        static readonly Dictionary<string, AudioClip> Clips = new Dictionary<string, AudioClip>();
+        VehicleController _v; VehicleAnimator _anim; CabinMotion _own; AudioSource _easy, _pull, _road, _short; EngineTones.Voice _voice; float _base = 2400f, _pedal, _air; int _shifts, _levers; bool _braked, _blink;
 
-        void Awake()
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() => Clips.Clear();
+
+        static AudioClip Clip(string name, System.Func<float[]> make)
         {
-            _v = GetComponent<VehicleController>(); _rng = new System.Random(7);
-            _sampleRate = AudioSettings.outputSampleRate;
-            _src = gameObject.AddComponent<AudioSource>();
-            _src.spatialBlend = 0f; _src.loop = true; _src.playOnAwake = false; _src.volume = 0.5f;
-            _src.clip = AudioClip.Create("engine_sink", 2048, 1, (int)_sampleRate, false);  // silent clip; OnAudioFilterRead fills it
-            _src.Play();
+            if (Clips.TryGetValue(name, out var c) && c != null) return c;
+            var d = make(); c = AudioClip.Create(name, d.Length, 1, EngineTones.Rate, false); c.SetData(d, 0); Clips[name] = c; return c;
+        }
+
+        AudioSource Source(AudioClip loop)
+        {
+            var s = gameObject.AddComponent<AudioSource>(); s.spatialBlend = 0f; s.playOnAwake = false; s.loop = loop != null; s.volume = 0f; if (loop != null) { s.clip = loop; s.Play(); } return s;
+        }
+
+        void Start()
+        {
+            _v = GetComponent<VehicleController>(); _anim = GetComponent<VehicleAnimator>(); if (_anim == null) _own = new CabinMotion();
+            _voice = EngineTones.VoiceOf(_v.definition != null ? VehicleCatalog.Find(_v.definition.id) : null); _base = EngineTones.BaseRpm(_voice);
+            _easy = Source(Clip("engine_easy_" + _voice, () => EngineTones.Engine(_voice, false))); _pull = Source(Clip("engine_pull_" + _voice, () => EngineTones.Engine(_voice, true))); _road = Source(Clip("road", EngineTones.Road)); _short = Source(null); _short.volume = 1f;
+            Debug.Log($"[Sound] engine {_voice} for {(_v.definition != null ? _v.definition.id : "?")}: loops ready");
         }
 
         void Update()
         {
-            // 6-cylinder 4-stroke: 3 firing events per revolution.
-            _src.volume = 0.5f * ARO.Core.RuntimeSettings.EngineVolume;   // the player's Engine Sound setting
-            _firingHz = _v.Rpm / 60f * 3f;
-            _load = Mathf.Clamp01(_v.OutOfFuel ? 0f : 0.35f + (_v.SpeedKmh < 5f ? 0f : 0.2f));
-            _speed01 = Mathf.Clamp01(_v.SpeedKmh / Mathf.Max(1f, _v.definition.maxSpeedKmh));
-            _jolt = _v.SuspensionJolt;
-        }
-
-        void OnAudioFilterRead(float[] data, int channels)
-        {
-            float hz = _firingHz, load = _load, spd = _speed01, jolt = _jolt;
-            double inc = hz / _sampleRate;
-            for (int i = 0; i < data.Length; i += channels)
-            {
-                _phase += inc; if (_phase > 1.0) _phase -= 1.0;
-                float p = (float)_phase;
-                // Pulse-train core with harmonics gives the low "diesel chug"; sub-harmonic adds body.
-                float s = Mathf.Sin(p * 6.2832f) * 0.55f + Mathf.Sin(p * 12.566f) * 0.3f + Mathf.Sin(p * 18.85f) * 0.18f
-                        + Mathf.Sin(p * 3.1416f) * 0.25f;
-                s *= 0.5f + 0.5f * Mathf.Pow(1f - p, 3f);          // combustion "thump" envelope
-                float n = (float)(_rng.NextDouble() * 2.0 - 1.0);
-                _noiseLp += (n - _noiseLp) * 0.05f;                 // low-passed noise = rumble / road
-                float wind = n * 0.03f * spd * spd;
-                float tyre = _noiseLp * 0.25f * spd + _noiseLp * jolt * 0.4f;
-                float o = Mathf.Clamp(s * (0.25f + load * 0.35f) + tyre + wind, -1f, 1f) * 0.8f;
-                for (int c = 0; c < channels; c++) data[i + c] = o;
-            }
+            if (_easy == null || _v.definition == null) return; var d = _v.definition; float dt = Time.deltaTime, loud = ARO.Core.RuntimeSettings.EngineVolume;
+            var m = _anim != null ? _anim.Motion : _own; if (_own != null) _own.Step(dt, new CabinMotion.Input { SpeedKmh = _v.SpeedKmh, Rpm = _v.Rpm, IdleRpm = d.idleRpm, MaxRpm = d.maxRpm, Gear = _v.CurrentGear, Throttle = _v.Pedal, Handbrake = _v.HandbrakeOn, FuelShare = 1f, OutOfFuel = _v.OutOfFuel });
+            _pedal = Mathf.Lerp(_pedal, _v.OutOfFuel ? 0f : _v.Pedal, 1f - Mathf.Exp(-7f * dt));
+            EngineTones.Mix(m.Rpm / Mathf.Max(1f, d.maxRpm), _pedal, Mathf.Clamp01(_v.SpeedKmh / Mathf.Max(1f, d.maxSpeedKmh)), _v.SuspensionJolt, out float easy, out float pull, out float road);
+            float pitch = Mathf.Clamp(m.Rpm / _base, 0.12f, 3.6f), runs = Mathf.Clamp01(m.Rpm / Mathf.Max(1f, d.idleRpm) * 1.5f - 0.5f); _easy.pitch = _pull.pitch = pitch;
+            _easy.volume = easy * runs * 0.75f * loud; _pull.volume = pull * runs * 0.75f * loud; _road.pitch = 0.8f + 0.5f * Mathf.Clamp01(_v.SpeedKmh / 160f); _road.volume = road * loud;
+            // the short sounds
+            if (m.Shifts != _shifts) { _shifts = m.Shifts; _short.PlayOneShot(Clip("shift_" + (_voice == EngineTones.Voice.Lorry), () => EngineTones.Shift(_voice)), 0.45f * loud); }
+            if (m.LeverMoves != _levers) { _levers = m.LeverMoves; _short.PlayOneShot(Clip("lever", EngineTones.Click), 0.6f * loud); }
+            bool blinks = _v.Hazard || _v.Indicator != 0, on = blinks && VehicleLights.Blink; if (on != _blink) { _blink = on; if (blinks) _short.PlayOneShot(on ? Clip("tick", () => EngineTones.Tick(true)) : Clip("tock", () => EngineTones.Tick(false)), 0.5f * loud); }
+            bool brake = _v.BrakePedal || _v.HandbrakeOn; if (_voice == EngineTones.Voice.Lorry && _braked && !brake && Time.time > _air) { _air = Time.time + 2.5f; _short.PlayOneShot(Clip("air", EngineTones.Air), 0.5f * loud); }
+            _braked = brake;
         }
     }
 }

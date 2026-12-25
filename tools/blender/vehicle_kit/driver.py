@@ -128,7 +128,7 @@ def close_finger(P, rig, f_, k, ax, u, c, reach):
         P.local[n] = rot(ax, best); turned += best; at = at + rot(ax, turned) @ bone
 
 
-def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14.0, grip_beta=32.0, lean=0.0, knee_out=0.10, wave=False):
+def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14.0, grip_beta=32.0, lean=0.0, knee_out=0.10, wave=False, reach=None):
     """Seats the figure: `hip` = the middle of the hip joints; `wheel` = dict(c=centre, a=axis towards the driver, up=in-plane up, point(phi) -> (rim point, tube radius))."""
     rig = Rig(fig.h); P = Pose(rig); left = np.array([1.0, 0, 0])
     P.g["pelvis"] = rot(left, -(recline + 8)); P.g["spine_01"] = rot(left, -recline); P.g["spine_02"] = rot(left, -recline + 2 + lean); P.g["spine_03"] = rot(left, -recline + 5 + lean)
@@ -156,6 +156,10 @@ def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14
         ax = np.cross(d0, n0); seat = kn + n0 * (PALM[1] + tube) - d0 * PALM[0]                     # where the rim lies in the closed hand, at rest: across the palm, just behind the knuckles
         for f_, thick in zip(FINGERS, (0.0088, 0.0090, 0.0086, 0.0078)): close_finger(P, rig, f_, k, ax, u0, seat, tube + thick)
         wrist = pt + G @ (rig.head[rig.index[f"hand_{k}"]] - seat); grips[k] = (G, wrist)
+        if reach is not None and k == "r":                                                          # the hand that takes the selector: palm down on it, fingers over its far side
+            d2 = unit([0.10, -0.42, 0.90]); n2 = np.array([0.0, -1.0, 0.0]); n2 = unit(n2 - d2 * (n2 @ d2)); u2 = np.cross(n2, d2); G2 = np.column_stack([d2, u2, n2]) @ np.column_stack([d0, u0, n0]).T
+            if np.linalg.det(G2) < 0: G2 = np.column_stack([d2, -u2, n2]) @ np.column_stack([d0, u0, n0]).T
+            taken = (np.asarray(reach, float) + G2 @ (rig.head[rig.index["hand_r"]] - seat), G2 @ G.T)
         # the thumb lies along the front of the rim, a little up it: three bones laid on two points of the rim's surface
         w0 = rig.head[rig.index[f"hand_{k}"]]; j = [rig.head[rig.index[f"thumb_0{i}_{k}"]] for i in (1, 2, 3)] + [rig.tail[rig.index[f"thumb_03_{k}"]]]; ln = [np.linalg.norm(j[i + 1] - j[i]) for i in range(3)]
         J1 = wrist + G @ (j[0] - w0); F_ = unit(A * 0.86 + O * THUMB[2]); J3 = pt + Tn * THUMB[0] + F_ * (tube + 0.013); tip = pt + Tn * THUMB[1] + unit(A * 0.9 - O * 0.1) * (tube + 0.007)
@@ -163,6 +167,7 @@ def seated(fig, hip, recline, wheel, thigh_up=12.0, calf_down=52.0, hands_deg=14
         for i, (p, q) in enumerate(((J1, J2), (J2, J3), (J3, tip))): P.g[f"thumb_0{i + 1}_{k}"] = _rot_between(G @ unit(j[i + 1] - j[i]), unit(q - p)) @ G
     # the arms: shoulder to wrist with the elbow down and out
     info = {}
+    if reach is not None: info["reach"] = taken
     for s, k in ((1, "l"), (-1, "r")):
         tr = P.solve(); S = P.head(f"upperarm_{k}", tr); G, W = grips[k]; e0, w0, s0 = rig.head[rig.index[f"lowerarm_{k}"]], rig.head[rig.index[f"hand_{k}"]], rig.head[rig.index[f"upperarm_{k}"]]
         a, b = np.linalg.norm(e0 - s0), np.linalg.norm(w0 - e0); E = elbow(S, W, a, b, np.array([s * 0.55, -1.0, -0.25]))

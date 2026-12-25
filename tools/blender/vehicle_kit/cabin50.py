@@ -137,7 +137,7 @@ def IN(c, b, screen, skin, H):
     con = [[(x, y, z + up * max(0, 1 - t / 0.30) ** 2) for x, y, z in r] for t, r in zip(np.linspace(0, 1, 16), con)]; b.append(S.slices(con, LOW, "bridge")); lift = lambda y: up * max(0, 1 - ((y - cy0) / (cy1 - 0.44 - cy0)) / 0.30) ** 2
     b.append(S.slices([[(x, y, top + lift(y) + z) for x, z in ((-0.078, -0.004), (-0.078, 0.003), (0.078, 0.003), (0.078, -0.004))] for y in np.linspace(cy0 + 0.06, cy1 - 0.47, 14)], "glass_black", "bridge_glass")); ym = cy0 + 0.30
     for sg in (1, -1): b.append(tube([(sg * K0((y - cy0) / (cy1 - 0.44 - cy0)) * 1.055, y, top + lift(y) - 0.022) for y in np.linspace(cy0 + 0.08, cy1 - 0.46, 14)], 0.0022, "glow", 6))
-    b.append(place(lathe([(0.0, 0.0), (0.0, 0.034), (0.006, 0.034), (0.008, 0.030)], MT, 32, "z", closed=False), (0.0, ym, top + 0.003))); b.append(place(lathe([(0.006, 0.0285), (0.022, 0.0265), (0.027, 0.021), (0.028, 0.0)], L.get("knob", "crystal"), 12, "z", closed=False), (0.0, ym, top + 0.003))); b.append(place(lathe([(0.0286, 0.0), (0.0286, 0.007)], "glow", 16, "z", closed=False), (0.0, ym, top + 0.003)))
+    tray(b, c, 0.0, dy, dy + 0.100, dz - 0.135, 0.66)                                                  # the selector stands high, just under the glass, where hand and eye find it
     for x in (-0.040, 0.040): b.append(place(lathe([(0.0036, 0.036), (0.0050, 0.0345), (0.0036, 0.033)], MT, 30, "z", closed=False), (x, ym + 0.165, top)))
     b.append(soft((-0.098, cy1 - 0.45, top - 0.09), (0.098, cy1, top + 0.055), ST, 0.035)); b.append(tube([(0, y, top + 0.0555) for y in np.linspace(cy1 - 0.40, cy1 - 0.05, 6)], 0.0012, MT, 5))
     # the doors carry the same lines on: dark wing above, light body, wood, the line of light, a grille of rings
@@ -159,14 +159,28 @@ def IN(c, b, screen, skin, H):
     for x, w in ((dx + 0.04, 0.034), (dx - 0.12, 0.026)): b.append(box((x - w, y0 + 0.16, fl + 0.10), (x + w, y0 + 0.175, fl + 0.18), "steel", 0.003, rot=(-35, 0, 0)))
 
 
-def big_front(b, screen, c, span, y0, dy, dz, dx, bow, drop, tray=None):
-    """The same place in a truck, a van or a bus, with a floating tray between the seats: `tray` = (x, y of its end, height)."""
-    sweep(b, screen, c, span, y0, dy, dz, dx, bow, drop); UP, LOW, T, MT, ST, SM = _stuff(c); L = c.get("look", {})
-    if not tray: return
-    x, ye, z = tray; ya = dy - 0.10; Y = np.linspace(ya, ye, 12)
-    b.append(S.slices([[(x + sg * k, y, z + q - 0.035 * max(0.0, (t - 0.55) / 0.45) ** 2) for sg, k, q in ((-1, 0.075, -0.075), (-1, 0.098, -0.022), (-1, 0.090, 0.0), (1, 0.090, 0.0), (1, 0.098, -0.022), (1, 0.075, -0.075))] for t, y in zip(np.linspace(0, 1, 12), Y)], LOW, "tray")); dip = lambda y: -0.035 * max(0.0, ((y - ya) / (ye - ya) - 0.55) / 0.45) ** 2
-    b.append(S.slices([[(x + q, y, z + dip(y) + h) for q, h in ((-0.070, -0.004), (-0.070, 0.003), (0.070, 0.003), (0.070, -0.004))] for y in np.linspace(ya + 0.05, ye - 0.04, 12)], "glass_black", "tray_glass")); b += [tube([(x + sg * 0.0985, y, z + dip(y) - 0.022) for y in np.linspace(ya + 0.09, ye - 0.01, 12)], 0.0022, "glow", 6) for sg in (1, -1)]; ym = ya + 0.62 * (ye - ya)
-    b += [place(lathe(p, m, k, "z", closed=False), (x, ym, z + dip(ym) + 0.002)) for p, m, k in (([(0.0, 0.0), (0.0, 0.034), (0.006, 0.034), (0.008, 0.030)], MT, 32), ([(0.006, 0.0285), (0.022, 0.0265), (0.027, 0.021), (0.028, 0.0)], L.get("knob", "crystal"), 12), ([(0.0286, 0.0), (0.0286, 0.007)], "glow", 16))]
+def knob(c, b, at):
+    """The gear selector: a turning crystal on a ring of light. It is a part of its own (c["selector"]), so that the game can turn it under the driver's hand; the ring stays."""
+    L = c.get("look", {}); MT = c.get("metal", "satin"); b += [place(lathe(p, m, k, "z", closed=False), at) for p, m, k in (([(0.0, 0.0), (0.0, 0.034), (0.006, 0.034), (0.008, 0.030)], MT, 32), ([(0.0286, 0.0), (0.0286, 0.007)], "glow", 16))]
+    turning = [lathe([(0.006, 0.0285), (0.022, 0.0265), (0.027, 0.021), (0.028, 0.0)], L.get("knob", "crystal"), 12, "z", closed=False), box((-0.0022, -0.0245, 0.0272), (0.0022, -0.004, 0.0292), "glow", 0.0005)]      # a line of light on top shows where it points
+    c["selector"] = dict(at=at, parts=[place(o, at) for o in turning])
+
+
+def tray(b, c, x, dy, ye, z, at):
+    """A slim tongue of light body and black glass that floats out from under the dash, with the gear selector on it: `ye` its end, `z` its height, `at` where along it the selector stands (0 to 1)."""
+    LOW = _stuff_low(c); ya = dy - 0.10; Y = np.linspace(ya, ye, 12); dip = lambda y: -0.035 * max(0.0, ((y - ya) / (ye - ya) - 0.75) / 0.25) ** 2
+    end = lambda y: 1.0 - 0.30 * max(0.0, ((y - ya) / (ye - ya) - 0.80) / 0.20) ** 2
+    b.append(S.slices([[(x + sg * k * end(y), y, z + q + dip(y)) for sg, k, q in ((-1, 0.075, -0.052), (-1, 0.094, -0.020), (-1, 0.088, 0.0), (1, 0.088, 0.0), (1, 0.094, -0.020), (1, 0.075, -0.052))] for y in Y], LOW, "tray"))
+    b.append(S.slices([[(x + q * end(y), y, z + dip(y) + h) for q, h in ((-0.068, -0.004), (-0.068, 0.003), (0.068, 0.003), (0.068, -0.004))] for y in np.linspace(ya + 0.05, ye - 0.012, 14)], "glass_black", "tray_glass")); b += [tube([(x + sg * 0.0945 * end(y), y, z + dip(y) - 0.020) for y in np.linspace(ya + 0.05, ye - 0.004, 14)], 0.0022, "glow", 6) for sg in (1, -1)]
+    ym = ya + at * (ye - ya); knob(c, b, (x, ym, z + dip(ym) + 0.002))
+
+
+def _stuff_low(c): return c.get("dash2", "ivory")
+
+
+def big_front(b, screen, c, span, y0, dy, dz, dx, bow, drop, at):
+    """The same place in a truck, a van or a bus, with the tray between the seats: `at` = (x, y of its end, height, where the selector stands)."""
+    sweep(b, screen, c, span, y0, dy, dz, dx, bow, drop); tray(b, c, at[0], dy, at[1], at[2], at[3])
 
 
 def seat(centre, w, back, recline, m, mid, metal, base, piping=None):

@@ -150,13 +150,14 @@ function serve() {
     else if (!/isMainCamera=True/.test(ready)) failures.push('the camera manager is not on the Main Camera: ' + ready.slice(0, 200));
     else ok('the camera manager runs on the Main Camera: ' + ready.replace(/^.*\[Camera\]/, '[Camera]'));
     const bound = logFrom(boot, /\[Camera\] bound vehicle=/);
-    if (!bound || !/category=Truck/.test(bound) || !/available=7\/8/.test(bound) || !/driverRig=none/.test(bound)) failures.push('the camera did not bind to the truck with 7 of 8 views available (the driver cabin has no rig yet): ' + (bound || 'no line').slice(0, 250));
+    const cabin = /driverRig=complete/.test(bound || '');      // a truck from its vehicle file has a driver and all eight views; the placeholder boxes (a build without the vehicle files) have neither
+    if (!bound || !/category=Truck/.test(bound) || !(cabin ? /available=8\/8/ : /available=7\/8/).test(bound) || !cabin && !/driverRig=none/.test(bound)) failures.push('the camera did not bind to the truck with the right views (8 of 8 with a driver, 7 of 8 for the placeholder): ' + (bound || 'no line').slice(0, 250));
     else ok(bound.replace(/^.*\[Camera\]/, '[Camera]'));
 
-    // 1. every view by its number; 2 (driver cabin) must be refused explicitly and leave the view alone
+    // 1. every view by its number; 2 (driver cabin) must be refused explicitly and leave the view alone where there is no driver
     let prevView = 'RearChase';
     for (let n = 1; n <= 8; n++) {
-      if (n === 2) {
+      if (n === 2 && !cabin) {
         const l = await tapUntil('2', /\[Camera\] unavailable view=DriverCabin number=2/);
         if (!l) failures.push('pressing 2 (driver cabin) was not handled explicitly: no "[Camera] unavailable" line');
         else if (!new RegExp('stays=' + prevView + ' ').test(l) || !/reason=.*driver/i.test(l)) failures.push('the refusal of the driver cabin did not keep the view and say why: ' + l.slice(0, 250));
@@ -173,8 +174,8 @@ function serve() {
     // 2. C = next (wraps from the last view to the first), Shift+C = previous (wraps back)
     { const l = await tapUntil('c', viewLine('Cockpit', 1)); if (!l) failures.push('C from the bumper view (8) did not wrap to the cockpit (1)'); else ok('C wraps 8 -> 1 (cockpit)');
       const p = await tapUntil('Shift+C', viewLine('FrontBumper', 8)); if (!p) failures.push('Shift+C from the cockpit did not wrap back to the bumper view'); else ok('Shift+C wraps 1 -> 8 (bumper)');
-      const n2 = await tapUntil('c', viewLine('Cockpit', 1)); const n3 = await tapUntil('c', viewLine('RearChase', 3));
-      if (!n2 || !n3) failures.push('C from the cockpit did not skip the unavailable driver cabin and land on the chase view'); else ok('C skips the unavailable driver cabin: 1 -> 3');
+      const n2 = await tapUntil('c', viewLine('Cockpit', 1)); const nc = !cabin || await tapUntil('c', viewLine('DriverCabin', 2)); const n3 = nc && await tapUntil('c', viewLine('RearChase', 3));
+      if (!n2 || !n3) failures.push(cabin ? 'C from the cockpit did not go to the driver cabin and then the chase view' : 'C from the cockpit did not skip the unavailable driver cabin and land on the chase view'); else ok(cabin ? 'C goes 1 -> 2 -> 3' : 'C skips the unavailable driver cabin: 1 -> 3');
       if (!l || !p || !n2 || !n3)                                                          // what the game answered to each press, to tell a lost or late press from a wrong view
         console.log('  camera lines since the page loaded:\n' + logs.slice(boot).filter(x => /\[Camera\] (view=|unavailable )/.test(x)).slice(-16).map(x => '    ' + x.replace(/^.*\[Camera\]/, '[Camera]').slice(0, 140)).join('\n')); }
 

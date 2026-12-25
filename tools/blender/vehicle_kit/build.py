@@ -49,6 +49,22 @@ def dash_png(spec, w=512, h=192):
     im = im.resize((w, h), Image.LANCZOS); b = io.BytesIO(); im.save(b, "PNG", optimize=True); return b.getvalue()
 
 
+def _sign(d, i, x, y, s):
+    """The warning signs of a dashboard, white on black, 52 wide: 0 an arrow, 1 dipped lights, 2 full lights, 3 the handbrake, 4 fuel, 5 the engine. The game gives each its colour."""
+    P = lambda *q: [(x + a * s, y + b * s) for a, b in q]; W = (255, 255, 255); w = int(4.5 * s)
+    if i == 0: d.polygon(P((25, 0), (2, -23), (2, -10), (-24, -10), (-24, 10), (2, 10), (2, 23)), fill=W)
+    elif i in (1, 2):
+        d.pieslice([x - 13 * s, y - 20 * s, x + 26 * s, y + 20 * s], -90, 90, fill=W); d.rectangle([x + 1 * s, y - 20 * s, x + 7 * s, y + 20 * s], fill=W)
+        for k in range(4 if i == 1 else 4): q = -15 + 10 * k; d.line(P((-4, q), (-25, q + (8 if i == 1 else 0))), fill=W, width=w)
+    elif i == 3:
+        d.ellipse([x - 16 * s, y - 16 * s, x + 16 * s, y + 16 * s], outline=W, width=w); d.line(P((0, -9), (0, 2)), fill=W, width=int(5 * s)); d.ellipse([x - 3 * s, y + 5 * s, x + 3 * s, y + 11 * s], fill=W)
+        for a, b in ((130, 230), (-50, 50)): d.arc([x - 25 * s, y - 25 * s, x + 25 * s, y + 25 * s], a, b, fill=W, width=w)
+    elif i == 4:
+        d.rounded_rectangle([x - 19 * s, y - 22 * s, x + 7 * s, y + 22 * s], 3 * s, fill=W); d.rectangle([x - 14 * s, y - 16 * s, x + 2 * s, y - 4 * s], fill=(0, 0, 0)); d.line(P((7, 2), (13, 2), (13, 13), (19, 13), (19, -8), (11, -17)), fill=W, width=w, joint="curve")
+    elif i == 5:
+        d.polygon(P((-16, -10), (-8, -10), (-8, -14), (8, -14), (8, -10), (14, -4), (20, -4), (20, -10), (25, -10), (25, 14), (20, 14), (20, 8), (14, 8), (10, 16), (-8, 16), (-13, 10), (-16, 10)), fill=W); d.rectangle([x - 9 * s, y - 21 * s, x + 9 * s, y - 17 * s], fill=W); d.rectangle([x - 25 * s, y - 8 * s, x - 21 * s, y + 9 * s], fill=W); d.rectangle([x - 22 * s, y - 2 * s, x - 15 * s, y + 3 * s], fill=W)
+
+
 def dash50_png(spec, w=1024, h=384, strip=96):
     """The instrument face of a 2050 cabin: what stands still on it (a ring with its figures, the gear letters, the power scale); under it a strip with the ten digits, from which the game sets the speed. The game
     also lights the ring, the letter and the bars (ARO/VehicleDash, _Style 1)."""
@@ -60,8 +76,10 @@ def dash50_png(spec, w=1024, h=384, strip=96):
     for k in range(0, top + 1, 20):
         a = math.radians(225 - 270 * k / top); d.line([at(0.385, a), at(0.362 if k % 40 else 0.345, a)], fill=(132, 142, 154), width=3 * s)
     d.text((cx, cy + 0.245 * H), "km/h", font=font("SemiBold", 34), fill=(172, 182, 194), anchor="mm")          # few words, all of them large: a phone shows this face four times smaller
+    for f, a in ((0, 225), (1, -45)): d.text(at(0.455, math.radians(a + (14 if f else -14))), str(int(top * f)), font=font("SemiBold", 24), fill=(120, 130, 142), anchor="mm")
     for i, t in enumerate("PRND"): d.text((w * s * (0.070 + 0.067 * i), 0.50 * H), t, font=font("Bold", 58), fill=(66, 74, 86), anchor="mm")
     d.rectangle([0, H, w * s, (h + strip) * s], fill=(0, 0, 0))
+    for i in range(6): _sign(d, i, (600 + (i + 0.5) * 60) * s, H + strip * s / 2, s)
     for i in range(10): d.text(((i + 0.5) * 60 * s, H + strip * s / 2), str(i), font=font("SemiBold", 88), fill=(255, 255, 255), anchor="mm")
     im = im.resize((w, h + strip), Image.LANCZOS); b = io.BytesIO(); im.save(b, "PNG", optimize=True); return b.getvalue()
 
@@ -95,6 +113,20 @@ def stacked(parts):
     base, I = 0, []
     for d in parts: I.append(d["idx"].astype(np.uint32) + base); base += len(d["pos"])
     return dict({k: np.concatenate([d[k] for d in parts]) for k in ("pos", "nrm", "col", "par", "uv")}, idx=np.concatenate(I))
+
+
+def lamp_points(ob):
+    """Where each lamp is and how large, for the light it throws around itself in the game: points "lamp_<brake|left|right|reverse|head>_<n>", their two angles carrying half the width and half the height."""
+    out = []
+    for (role, _), o in ob.items():
+        if role not in ("brake", "left", "right", "reverse", "head"): continue
+        v = np.array([K.to_game(p) for p in verts([o])]); n = 0
+        for front in (True, False):
+            for lo_, hi_ in ((-9, -0.12), (-0.12, 0.12), (0.12, 9)):
+                q = v[((v[:, 2] > 0) == front) & (v[:, 0] > lo_) & (v[:, 0] <= hi_)]
+                if len(q) < 3 or (role in ("brake", "reverse") and front) or (role == "head" and not front): continue
+                a, b = q.min(0), q.max(0); out.append((f"lamp_{role}_{n}", tuple(float(x) for x in ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[2] + 0.015 if front else a[2] - 0.015)), (float(max(0.02, (b[0] - a[0]) / 2)), float(max(0.015, (b[1] - a[1]) / 2))))); n += 1
+    return out
 
 
 def traffic_file(path, veh, first=1):
@@ -155,7 +187,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
             for o in objs: bpy.data.objects.remove(o, do_unlink=True)
         else: ob[(role, key)] = K.join(objs, f"{role}_{key}")
     hidden = [o for (r, _), o in ob.items() if r in ("glass", "head", "brake", "left", "right")]
-    solid = [o for (r, _), o in ob.items() if r in ("body", "wheel", "hub", "steering", "screen", "display")]
+    solid = [o for (r, _), o in ob.items() if r in ("body", "wheel", "hub", "steering", "screen", "display", "selector")]
     if ("display", "display") not in ob: raise SystemExit(f"{vid}: the cabin has no screen for the map (give the spec a \"tablet\")")
     K.bake_ao(solid, hidden, ao_samples, spec.get("ao_distance", 0.6))
     lods = spec["lods"]; tris = {}
@@ -170,6 +202,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
         elif role in ("head", "brake", "left", "right", "reverse"): add(role, role, o)
         elif role == "screen": planar_uv(o); add("screen", "screen", o)
         elif role == "display": add("display", "display", o)
+        elif role == "selector": add("selector", "selector", o, pivot=tuple(spec["selector"]), axis=(0, 0, 1))
         elif role == "steering": add("steering", "steering", o, pivot=(W["c"][0], -W["c"][2], W["c"][1]), axis=W["a"])
     wheels = []
     for w in spec["wheels"]:
@@ -177,7 +210,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
         wheels.append(dict(left=hub[0] > 0, steer=w["steer"], drive=w["drive"], hub=K.to_game(hub), radius=rad, width=float(hi[0] - lo[0]))); nd = f"wheel_{len(wheels) - 1}"
         add(nd, "wheel", o, pivot=tuple(hub), levels=range(4), ratios=spec.get("wheel_lods", (1.0, 0.3, 0.1, 0.03)))
         if ("hub", w["node"]) in ob: add(f"hub_{len(wheels) - 1}", "hub", ob[("hub", w["node"])], pivot=tuple(hub))
-    dr = spec["driver"]; bm, hm, bones, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), **dr.get("pose", {}))
+    dr = spec["driver"]; bm, hm, bones, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), reach=(lfu(spec["selector"]) + np.array([0, 0.018, 0])) if "selector" in spec else None, **dr.get("pose", {}))
     for node, role, d in (("driver", "driver", bm), ("driver_head", "driver_head", hm)): meshes.append(dict(node=node, role=role, lod=0, data=d)); tris[0] += len(d["idx"]) // 3
     e = info["eye"]; steer_to_eye = W["c"]
     body = verts([ob[("body", "body")]]); lo, hi = body.min(0), body.max(0); hw = max(abs(lo[0]), hi[0])
@@ -186,6 +219,10 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
     cb = cam.get("cabin", [0.42, 0.10, 0.78]); cp = np.array([e[0] + cb[0], e[1] + cb[1], e[2] + cb[2]]); look = np.array([e[0], e[1] - cam.get("cabin_drop", 0.20), e[2] + 0.12]) - cp
     P("cabin", cp, -math.degrees(math.atan2(look[1], math.hypot(look[0], look[2]))), math.degrees(math.atan2(look[0], look[2])))
     P("bumper", (0, 0.55, -lo[1] + 0.05), 2.0); P("eye", e)
+    if "reach" in info:                                                                              # the right hand on the selector: its wrist, and how far the hand turns from the wheel to there (axis times degrees)
+        w_, R_ = info.pop("reach"); F_ = np.diag([-1.0, 1.0, 1.0]); R_ = F_ @ R_ @ F_; an = math.acos(max(-1.0, min(1.0, (np.trace(R_) - 1) / 2))); ax_ = np.array([R_[2, 1] - R_[1, 2], R_[0, 2] - R_[2, 0], R_[1, 0] - R_[0, 1]]) / max(2 * math.sin(an), 1e-6)
+        P("reach_at", w_ * np.array([-1.0, 1.0, 1.0])); P("reach_turn", ax_ * math.degrees(an))
+    points += lamp_points(ob)
     for (role, _), o in ob.items():
         if role == "head":
             v = verts([o])
@@ -232,7 +269,7 @@ def build_traffic_only(vid, spec, parts, out, ao_samples):
         bm, hm, _, info = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), **dr.get("pose", {})); meshes += [dict(node="driver", role="driver", lod=0, data=bm), dict(node="driver_head", role="driver_head", lod=0, data=hm)]
         wave = waving(dr, W)
     body = verts([ob[("body", "body")]]); lo, hi = body.min(0), body.max(0); P = lambda n, p: points.append((n, tuple(float(x) for x in p), (0.0, 0.0)))
-    P("size", (hi[0] - lo[0], spec.get("height", hi[2]), hi[1] - lo[1])); P("box_min", (-hi[0], 0.12, -hi[1])); P("box_max", (-lo[0], spec.get("height", hi[2]), -lo[1])); [P(n, spec[n]) for n in ("paint1", "paint2", "accent")]
+    P("size", (hi[0] - lo[0], spec.get("height", hi[2]), hi[1] - lo[1])); P("box_min", (-hi[0], 0.12, -hi[1])); P("box_max", (-lo[0], spec.get("height", hi[2]), -lo[1])); [P(n, spec[n]) for n in ("paint1", "paint2", "accent")]; points += lamp_points(ob)
     out = Path(out); out.mkdir(parents=True, exist_ok=True); size = traffic_file(out / f"{vid}_traffic.bytes", dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, images=images, **(dict(wave=wave) if wave else {})), first=0)
     rep = dict(id=vid, traffic_bytes=size, size=[round(float(x), 2) for x in points[0][1]], riders=[{k: round(v["reach"], 3) for k, v in info.items() if k in ("l", "r")}], seconds=round(time.time() - t0, 1)); print("[vehicle]", json.dumps(rep)); return None, rep
 

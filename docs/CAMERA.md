@@ -9,8 +9,8 @@ network code).
 
 | # | View | Kind | What it does | Status |
 |---|---|---|---|---|
-| 1 | Cockpit | rigid | Driver's eye position, looking forward. Fixed to the vehicle: no lag, no shake, no obstruction test | **Limited**: no dashboard, steering wheel, mirrors, interior or windscreen exist (P-05, P-93) |
-| 2 | Driver cabin | rigid | The driver at the wheel | **Unavailable**: no driver model, rig or steering animation exists (P-92). Selecting it shows a message and logs `[Camera] unavailable`; next / previous skip it |
+| 1 | Cockpit | rigid | Driver's eye position, looking forward. Fixed to the vehicle: no lag, no obstruction test. The head nods a little at a gear change and when braking (Camera Shake setting) | Working for every vehicle that comes from a vehicle file (`docs/VEHICLE_KIT.md`): cabin, dials, mirrors, the driver's own hands. The old placeholder boxes have no cabin |
+| 2 | Driver cabin | rigid | The driver at the wheel | Working for every vehicle that comes from a vehicle file: the driver sits at the wheel and steers. Only a placeholder box refuses it, with a message (`[Camera] unavailable`), and next / previous skip it there |
 | 3 | Chase | following | The original behaviour: behind and above, damped, speed FOV, brake/accelerate pitch, road shake (Camera Shake setting), mouse wheel 8 to 24 m | Working |
 | 4 | Far chase | following | Wider and further behind, slower, narrower FOV; mouse wheel 14 to 45 m; no shake or pitch | Working |
 | 5 | Left | following | From the left of the vehicle, turning with it | Working |
@@ -73,12 +73,11 @@ tab in Settings shows the defaults read-only. The other (driving) keys are still
 
 ## Configuration
 * **Per category**: `ARO.NetCore.CameraProfiles.Build("truck" | "bus" | "van", ...)` holds the eight configurations (offsets, look target, FOV, lag, obstruction radius and floor, zoom
-  range). Buses sit further back and further to the side; vans closer. Unknown categories get the truck set.
+  range). Buses sit further back and further to the side; vans closer, cars closer and lower. Unknown categories get the truck set.
 * **Per model**: `VehicleDefinition.cameraFollowScale` and `cameraHeightScale` (0.75 to 2) scale the following views.
 * **Per prefab**: `VehicleRig.cockpitCameraAnchor`, `VehicleRig.bumperCameraAnchor` and `VehicleRig.driverRig.cabinCameraAnchor` replace the placeholder positions of the rigid views.
 * **The driver cabin contract**: add a `DriverRig` under the `VehicleRig` and fill `cabinCameraAnchor`, `driverModel`, `steeringWheel` and `animator` (with a controller). View 2
-  becomes available when `DriverRig.IsComplete` is true. Until then the camera says which part is missing. The steering-animation feed is **not written**: it belongs to the
-  asset work.
+  becomes available when `DriverRig.IsComplete` is true. Until then the camera says which part is missing. Vehicles from a vehicle file bring all of it (`VehicleModelFactory`), and `VehicleAnimator` moves the wheel, the arms and the hand to the selector.
 * `CameraProfiles.Validate` checks every profile (FOV range, no lag on rigid views, distances, obstruction floors, names, reasons for unavailability); the game logs an error if one is invalid.
 
 ## Code map
@@ -113,8 +112,8 @@ What these do **not** prove: smoothness, comfort, whether any view looks right, 
 
 ## Manual validation (needs the running game)
 1. Open the build (`docs/BUILD.md`), sign in, start a free drive.
-2. Press `1` to `8`. Expect: 1 cockpit (an empty cab, road ahead), 2 a message "No driver model..." and the view unchanged, 3 chase, 4 further back and wider, 5 / 6 beside the truck, 7 from above, 8 low at the front.
-3. Press `C` and `Shift+C` through the views; check the wrap-around and that 2 is skipped. Click the camera button (top right, beside the minimap); confirm it does not cover the minimap.
+2. Press `1` to `8`. Expect: 1 the driver's eyes with dials and hands, 2 the driver at the wheel, 3 chase, 4 further back and wider, 5 / 6 beside the truck, 7 from above, 8 low at the front.
+3. Press `C` and `Shift+C` through the views; check the wrap-around. Click the camera button (top right, beside the minimap); confirm it does not cover the minimap.
 4. Drive with each view: accelerate, steer, brake. Watch for the camera lagging badly, jittering, or showing the inside of the cab or body.
 5. Drive beside a wall, a bridge or a roadside object in the chase and side views and check the camera pulls in and releases without popping.
 6. Change the vehicle (Garage, choose the bus, drive) and check the chosen view is kept and the framing suits a bus.
