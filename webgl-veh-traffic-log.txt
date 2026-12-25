@@ -1,0 +1,779 @@
+car_saloon_01/traffic  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_i
+car_saloon_01/traffic GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compr
+car_saloon_01/traffic [Smoke] driving the test corridor ng-kano-city
+
+car_saloon_01/traffic [Render] tier=medium (url='http://127.0.0.1:39425/index.html?smoke=drive&vehicle=car_saloon_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=16&quality=medium&style=hurried&hold=1&orbit=-32:12:7,30:7:6.5,148:14:8,60:9:7&watch=van_danfo_01,keke_01,okada_01,car_lux_01,truck_medium_01,suv_family_01,bus_city_01,car_hatch_01') shadows=110m x2 msaa=2 renderScale=1.0 load
+car_saloon_01/traffic [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+car_saloon_01/traffic [Light] sky=clouds (ARO/SkyClouds)
+
+car_saloon_01/traffic [Light] cloud sky detail=full
+
+car_saloon_01/traffic [Light] grade postExposure=0.000 night=False hour=9.00
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Smoke] drive scenario: skipping sign-in
+
+car_saloon_01/traffic [Vehicles] car_saloon_01: vehicle asset: selector has unknown role 16
+
+car_saloon_01/traffic [Vehicles] 'car_saloon_01' has no production model (visualPrefab or Resources/Vehicles/car_saloon_01) - building a PLACEHOLDER with a VehicleRig-compatible layout.
+
+car_saloon_01/traffic [Camera] bound vehicle=Zuma Saloon category=Car view=RearChase available=7/8 cockpitAnchor=False bumperAnchor=False driverRig=none
+
+car_saloon_01/traffic [Sound] engine Four for car_saloon_01: loops ready
+
+car_saloon_01/traffic [Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True
+
+car_saloon_01/traffic [Light] beam=Off lights=2 highBeamLamps=0
+
+car_saloon_01/traffic [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.80 on=False
+
+car_saloon_01/traffic [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.80 on=False
+
+car_saloon_01/traffic [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=0.02
+
+car_saloon_01/traffic [Drive] ground ready after 3.7s at y=9.67; vehicle released
+
+car_saloon_01/traffic [Drive] t=0.1 pos=(1418.7,11.49,1674.8) kmh=0.0 dist=0.4 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=0.6 pos=(1418.7,10.48,1674.8) kmh=0.0 dist=0.6 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=33997 drawEstimate=23 visibleRenderers=15 chunks=49 textures=172 textureMB=20.9 heapMB=28.7 avgFrameMs=1179.0 engineDraws=60 engineTris=103529 setPass=20 instancedBuildings=3 instancedDraws=3 terrainTris=3466 roadTris=1820 propTris=0 props=25 pending=160 buildMs=1018 worstStageMs=979
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] smoke hold: pose snapped to the spawn point (moved 0.00 m, turned 0.0 deg)
+
+car_saloon_01/traffic [Drive] smoke hold: vehicle frozen at (1418.7,10.09,1674.8) yaw=303 upright=1.00 tries=0 for reproducible screenshots
+
+car_saloon_01/traffic [Drive] t=1.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=2.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=33997 drawEstimate=23 visibleRenderers=15 chunks=49 textures=201 textureMB=20.9 heapMB=34.1 avgFrameMs=546.5 engineDraws=60 engineTris=110423 setPass=20 instancedBuildings=3 instancedDraws=3 terrainTris=10350 roadTris=7220 propTris=0 props=94 pending=152 buildMs=1357 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=2.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Review] shot 0 yaw=-32 height=12 distance=7
+
+car_saloon_01/traffic [Drive] t=3.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=4.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=142642 drawEstimate=105 visibleRenderers=29 chunks=49 textures=239 textureMB=20.9 heapMB=32.8 avgFrameMs=788.6 engineDraws=246 engineTris=321265 setPass=60 instancedBuildings=30 instancedDraws=49 terrainTris=17182 roadTris=13360 propTris=0 props=156 pending=144 buildMs=1731 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=4.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=5.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=142642 drawEstimate=105 visibleRenderers=29 chunks=49 textures=243 textureMB=20.9 heapMB=35.0 avgFrameMs=790.3 engineDraws=246 engineTris=328159 setPass=60 instancedBuildings=30 instancedDraws=49 terrainTris=23858 roadTris=20076 propTris=0 props=188 pending=137 buildMs=1915 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=6.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=6.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=6.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=7.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=152302 drawEstimate=127 visibleRenderers=31 chunks=49 textures=261 textureMB=20.9 heapMB=33.4 avgFrameMs=910.6 engineDraws=305 engineTris=353634 setPass=64 instancedBuildings=48 instancedDraws=64 terrainTris=27298 roadTris=22832 propTris=800 props=244 pending=132 buildMs=2175 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=7.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=8.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=8.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=152166 drawEstimate=132 visibleRenderers=32 chunks=49 textures=261 textureMB=20.9 heapMB=33.8 avgFrameMs=1000.0 engineDraws=310 engineTris=342392 setPass=64 instancedBuildings=48 instancedDraws=64 terrainTris=30702 roadTris=25210 propTris=800 props=266 pending=128 buildMs=2294 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=9.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=9.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=152166 drawEstimate=132 visibleRenderers=32 chunks=49 textures=273 textureMB=20.9 heapMB=33.9 avgFrameMs=1063.8 engineDraws=310 engineTris=342395 setPass=64 instancedBuildings=48 instancedDraws=64 terrainTris=31618 roadTris=29144 propTris=1352 props=291 pending=124 buildMs=2515 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=9.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=10.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=10.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=10.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=152166 drawEstimate=132 visibleRenderers=32 chunks=49 textures=273 textureMB=20.9 heapMB=34.2 avgFrameMs=1147.8 engineDraws=310 engineTris=342395 setPass=64 instancedBuildings=48 instancedDraws=64 terrainTris=32574 roadTris=34138 propTris=1352 props=343 pending=120 buildMs=2671 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=11.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=11.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=12.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=152166 drawEstimate=132 visibleRenderers=32 chunks=49 textures=273 textureMB=20.9 heapMB=34.3 avgFrameMs=1289.0 engineDraws=310 engineTris=342395 setPass=64 instancedBuildings=48 instancedDraws=64 terrainTris=33534 roadTris=35458 propTris=1352 props=355 pending=116 buildMs=2761 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=12.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=13.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=159556 drawEstimate=153 visibleRenderers=35 chunks=49 textures=279 textureMB=20.9 heapMB=35.2 avgFrameMs=807.2 engineDraws=345 engineTris=352622 setPass=69 instancedBuildings=62 instancedDraws=71 terrainTris=34494 roadTris=40468 propTris=1352 props=390 pending=110 buildMs=2896 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=13.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=14.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=14.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=162801 drawEstimate=158 visibleRenderers=37 chunks=49 textures=279 textureMB=20.9 heapMB=35.3 avgFrameMs=1159.3 engineDraws=355 engineTris=367142 setPass=72 instancedBuildings=74 instancedDraws=74 terrainTris=36414 roadTris=40652 propTris=1352 props=415 pending=103 buildMs=3149 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=15.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=15.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=15.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=16.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=166805 drawEstimate=166 visibleRenderers=39 chunks=49 textures=279 textureMB=20.9 heapMB=36.8 avgFrameMs=1081.0 engineDraws=363 engineTris=364252 setPass=72 instancedBuildings=74 instancedDraws=74 terrainTris=38328 roadTris=43702 propTris=1352 props=417 pending=98 buildMs=3254 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=16.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Review] shot 1 yaw=30 height=7 distance=6.5
+
+car_saloon_01/traffic [Drive] t=16.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=17.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=17.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=166933 drawEstimate=167 visibleRenderers=39 chunks=49 textures=279 textureMB=20.9 heapMB=37.3 avgFrameMs=1168.3 engineDraws=366 engineTris=360424 setPass=73 instancedBuildings=77 instancedDraws=75 terrainTris=39278 roadTris=48584 propTris=1352 props=446 pending=94 buildMs=3450 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=17.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=18.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=18.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=18.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=166933 drawEstimate=167 visibleRenderers=39 chunks=49 textures=285 textureMB=20.9 heapMB=35.5 avgFrameMs=1162.8 engineDraws=366 engineTris=363115 setPass=73 instancedBuildings=77 instancedDraws=75 terrainTris=40202 roadTris=52482 propTris=1904 props=534 pending=89 buildMs=3742 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=19.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=19.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=20.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=166933 drawEstimate=167 visibleRenderers=39 chunks=49 textures=291 textureMB=20.9 heapMB=35.7 avgFrameMs=1169.0 engineDraws=366 engineTris=360424 setPass=73 instancedBuildings=77 instancedDraws=75 terrainTris=41126 roadTris=56094 propTris=2456 props=564 pending=85 buildMs=3871 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=20.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=20.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=21.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=166933 drawEstimate=167 visibleRenderers=39 chunks=49 textures=291 textureMB=20.9 heapMB=35.8 avgFrameMs=1250.3 engineDraws=366 engineTris=367318 setPass=73 instancedBuildings=77 instancedDraws=75 terrainTris=42078 roadTris=61548 propTris=2456 props=610 pending=81 buildMs=4028 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=21.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=22.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=170441 drawEstimate=176 visibleRenderers=41 chunks=49 textures=291 textureMB=20.9 heapMB=35.9 avgFrameMs=1064.3 engineDraws=379 engineTris=378246 setPass=75 instancedBuildings=80 instancedDraws=77 terrainTris=43036 roadTris=63832 propTris=2456 props=638 pending=77 buildMs=4143 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=22.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=22.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=23.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=23.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=170441 drawEstimate=176 visibleRenderers=41 chunks=49 textures=291 textureMB=20.9 heapMB=36.0 avgFrameMs=1484.5 engineDraws=379 engineTris=375555 setPass=75 instancedBuildings=80 instancedDraws=77 terrainTris=43994 roadTris=69144 propTris=2456 props=695 pending=73 buildMs=4301 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=23.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=24.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=24.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=24.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=170441 drawEstimate=176 visibleRenderers=41 chunks=49 textures=291 textureMB=20.9 heapMB=36.9 avgFrameMs=1476.5 engineDraws=379 engineTris=372870 setPass=75 instancedBuildings=80 instancedDraws=77 terrainTris=44954 roadTris=71396 propTris=2456 props=695 pending=68 buildMs=4389 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=25.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=25.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=26.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=170441 drawEstimate=176 visibleRenderers=41 chunks=49 textures=291 textureMB=20.9 heapMB=36.4 avgFrameMs=1158.0 engineDraws=379 engineTris=372876 setPass=75 instancedBuildings=80 instancedDraws=77 terrainTris=46192 roadTris=76676 propTris=2456 props=782 pending=63 buildMs=4706 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=26.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=27.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=27.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=27.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=173670 drawEstimate=185 visibleRenderers=43 chunks=49 textures=291 textureMB=20.9 heapMB=38.8 avgFrameMs=781.2 engineDraws=390 engineTris=377353 setPass=76 instancedBuildings=82 instancedDraws=78 terrainTris=47028 roadTris=89462 propTris=2456 props=841 pending=54 buildMs=5107 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=28.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=28.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Review] shot 2 yaw=148 height=14 distance=8
+
+car_saloon_01/traffic [Drive] t=28.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=29.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=173950 drawEstimate=186 visibleRenderers=44 chunks=49 textures=291 textureMB=20.9 heapMB=37.5 avgFrameMs=1220.0 engineDraws=391 engineTris=363848 setPass=76 instancedBuildings=82 instancedDraws=78 terrainTris=47866 roadTris=90634 propTris=2456 props=906 pending=47 buildMs=5422 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=29.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=29.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=30.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=30.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=179160 drawEstimate=194 visibleRenderers=46 chunks=49 textures=291 textureMB=20.9 heapMB=37.7 avgFrameMs=1174.0 engineDraws=399 engineTris=369058 setPass=76 instancedBuildings=82 instancedDraws=78 terrainTris=48424 roadTris=101282 propTris=2456 props=996 pending=41 buildMs=5710 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=31.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=31.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=32.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=182364 drawEstimate=201 visibleRenderers=48 chunks=49 textures=291 textureMB=20.9 heapMB=38.5 avgFrameMs=925.8 engineDraws=406 engineTris=374950 setPass=76 instancedBuildings=82 instancedDraws=78 terrainTris=48984 roadTris=106836 propTris=2456 props=1032 pending=35 buildMs=5953 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=32.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=32.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=33.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=179294 drawEstimate=205 visibleRenderers=49 chunks=49 textures=291 textureMB=20.9 heapMB=37.9 avgFrameMs=1458.3 engineDraws=410 engineTris=362298 setPass=76 instancedBuildings=82 instancedDraws=78 terrainTris=49544 roadTris=109756 propTris=2456 props=1093 pending=30 buildMs=6187 worstStageMs=979
+
+car_saloon_01/traffic [Drive] t=33.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=33.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=34.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=34.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=179294 drawEstimate=205 visibleRenderers=49 chunks=49 textures=303 textureMB=20.9 heapMB=38.1 avgFrameMs=1501.8 engineDraws=410 engineTris=359610 setPass=76 instancedBuildings=82 instancedDraws=78 terrainTris=50104 roadTris=116344 propTris=2456 props=1172 pending=24 buildMs=6441 worstStageMs=979
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=35.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=35.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=36.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=179294 drawEstimate=205 visibleRenderers=49 chunks=49 textures=303 textureMB=20.9 heapMB=38.2 avgFrameMs=998.4 engineDraws=410 engineTris=362298 setPass=76 instancedBuildings=82 instancedDraws=78 terrainTris=50944 roadTris=119380 propTris=2456 props=1206 pending=17 buildMs=6749 worstStageMs=979
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=36.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=37.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=37.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=181551 drawEstimate=213 visibleRenderers=51 chunks=49 textures=315 textureMB=20.9 heapMB=38.5 avgFrameMs=1680.5 engineDraws=418 engineTris=371449 setPass=76 instancedBuildings=82 instancedDraws=78 terrainTris=51504 roadTris=128058 propTris=2456 props=1288 pending=11 buildMs=8112 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=37.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=38.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=38.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=185121 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=38.6 avgFrameMs=1426.0 engineDraws=426 engineTris=375019 setPass=78 instancedBuildings=82 instancedDraws=78 terrainTris=52064 roadTris=131348 propTris=2456 props=1327 pending=6 buildMs=8330 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=39.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=39.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=185121 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=38.7 avgFrameMs=1000.0 engineDraws=426 engineTris=375019 setPass=78 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=40.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=41.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=185121 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=39.4 avgFrameMs=1000.3 engineDraws=426 engineTris=372331 setPass=78 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Review] shot 3 yaw=60 height=9 distance=7
+
+car_saloon_01/traffic [Drive] t=41.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=42.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=42.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=185121 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=40.5 avgFrameMs=852.6 engineDraws=426 engineTris=379234 setPass=78 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=43.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=43.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=44.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=185121 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=37.2 avgFrameMs=1160.0 engineDraws=426 engineTris=398398 setPass=78 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=44.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=44.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=45.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=45.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=185121 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=38.1 avgFrameMs=1171.0 engineDraws=426 engineTris=398398 setPass=78 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=45.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=46.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=46.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=185121 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=39.4 avgFrameMs=1152.8 engineDraws=426 engineTris=402601 setPass=78 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=47.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=47.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=47.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=48.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=181545 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=36.8 avgFrameMs=1151.3 engineDraws=423 engineTris=392131 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=48.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=48.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=49.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=49.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=181545 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=37.7 avgFrameMs=1210.3 engineDraws=423 engineTris=385231 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=49.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=50.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=50.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=187357 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=38.3 avgFrameMs=1481.0 engineDraws=426 engineTris=389525 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=50.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=51.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=51.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=51.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=193627 drawEstimate=224 visibleRenderers=54 chunks=49 textures=315 textureMB=20.9 heapMB=39.6 avgFrameMs=1185.8 engineDraws=429 engineTris=388898 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=52.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=52.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=52.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=53.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=193627 drawEstimate=224 visibleRenderers=54 chunks=49 textures=315 textureMB=20.9 heapMB=37.0 avgFrameMs=944.0 engineDraws=429 engineTris=391586 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=53.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=54.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=187709 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=37.8 avgFrameMs=1152.5 engineDraws=426 engineTris=389871 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Review] shot 4 yaw=-32 height=12 distance=7
+
+car_saloon_01/traffic [Drive] t=54.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=55.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=55.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=55.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=193627 drawEstimate=224 visibleRenderers=54 chunks=49 textures=315 textureMB=20.9 heapMB=39.0 avgFrameMs=1209.8 engineDraws=429 engineTris=393098 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=56.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=56.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=56.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=57.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=193627 drawEstimate=224 visibleRenderers=54 chunks=49 textures=315 textureMB=20.9 heapMB=36.8 avgFrameMs=1219.4 engineDraws=429 engineTris=393098 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=58.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=58.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=58.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=59.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=193627 drawEstimate=224 visibleRenderers=54 chunks=49 textures=315 textureMB=20.9 heapMB=37.8 avgFrameMs=958.8 engineDraws=429 engineTris=395789 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=59.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=59.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=60.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=60.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=193627 drawEstimate=224 visibleRenderers=54 chunks=49 textures=315 textureMB=20.9 heapMB=38.8 avgFrameMs=1403.5 engineDraws=429 engineTris=388895 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=60.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=61.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=61.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=193627 drawEstimate=224 visibleRenderers=54 chunks=49 textures=315 textureMB=20.9 heapMB=40.2 avgFrameMs=1123.8 engineDraws=429 engineTris=386213 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=62.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=62.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=62.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=187357 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=37.0 avgFrameMs=1618.3 engineDraws=426 engineTris=377255 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=63.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=63.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=63.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=64.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=37.8 avgFrameMs=1189.3 engineDraws=426 engineTris=377255 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=64.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=64.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=65.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=65.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=39.0 avgFrameMs=1097.3 engineDraws=423 engineTris=377390 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=65.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=66.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=66.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=36.8 avgFrameMs=1000.0 engineDraws=423 engineTris=377393 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=67.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Review] shot 5 yaw=30 height=7 distance=6.5
+
+car_saloon_01/traffic [Drive] t=67.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=68.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=37.5 avgFrameMs=874.6 engineDraws=423 engineTris=377390 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=68.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=68.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=69.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=69.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=38.4 avgFrameMs=1444.3 engineDraws=423 engineTris=374705 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=69.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=70.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=70.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=70.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=184335 drawEstimate=222 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=39.7 avgFrameMs=1141.0 engineDraws=427 engineTris=375748 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=71.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=71.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=71.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=72.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=37.2 avgFrameMs=953.2 engineDraws=423 engineTris=381596 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=72.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=72.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=73.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=73.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=38.0 avgFrameMs=1170.0 engineDraws=423 engineTris=374705 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=73.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=74.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=74.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=74.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=39.2 avgFrameMs=1288.5 engineDraws=423 engineTris=381599 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=75.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=75.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=40.3 avgFrameMs=1467.0 engineDraws=423 engineTris=384287 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=76.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=76.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=76.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=37.2 avgFrameMs=1528.0 engineDraws=423 engineTris=377393 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=77.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=77.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=77.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=78.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=38.1 avgFrameMs=1130.5 engineDraws=423 engineTris=370499 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=78.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=78.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=79.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=79.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=39.6 avgFrameMs=944.0 engineDraws=423 engineTris=373190 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Review] shot 6 yaw=148 height=14 distance=8
+
+car_saloon_01/traffic [Drive] t=80.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=80.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=81.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=37.0 avgFrameMs=1138.3 engineDraws=423 engineTris=373190 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=81.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=82.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=82.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=37.9 avgFrameMs=1163.0 engineDraws=423 engineTris=373190 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=82.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=83.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=83.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=84.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=39.2 avgFrameMs=1157.6 engineDraws=423 engineTris=382778 setPass=79 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=84.4 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=84.7 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=85.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=85.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=180601 drawEstimate=218 visibleRenderers=52 chunks=49 textures=315 textureMB=20.9 heapMB=36.9 avgFrameMs=964.8 engineDraws=423 engineTris=375884 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=85.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=86.1 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=86.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=184177 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=37.4 avgFrameMs=1485.7 engineDraws=426 engineTris=379460 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=86.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=87.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=87.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=184177 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=38.3 avgFrameMs=1442.8 engineDraws=426 engineTris=400133 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=87.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=88.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=88.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=88.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=184177 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=39.4 avgFrameMs=1193.8 engineDraws=426 engineTris=393233 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=89.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=89.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=89.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=90.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=184177 drawEstimate=221 visibleRenderers=53 chunks=49 textures=315 textureMB=20.9 heapMB=37.1 avgFrameMs=1228.0 engineDraws=426 engineTris=398615 setPass=80 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=90.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Review] watching car_saloon_01 (asked for bus_city_01)
+
+car_saloon_01/traffic [Drive] t=91.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=239573 drawEstimate=229 visibleRenderers=47 chunks=49 textures=315 textureMB=20.9 heapMB=38.1 avgFrameMs=1163.8 engineDraws=389 engineTris=466257 setPass=58 instancedBuildings=79 instancedDraws=73 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=91.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Review] shot 7 yaw=60 height=9 distance=7
+
+car_saloon_01/traffic [Drive] t=92.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=92.8 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=93.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=213446 drawEstimate=237 visibleRenderers=56 chunks=49 textures=315 textureMB=20.9 heapMB=39.5 avgFrameMs=952.3 engineDraws=450 engineTris=432409 setPass=81 instancedBuildings=80 instancedDraws=83 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=93.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=94.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=94.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=94.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=212239 drawEstimate=235 visibleRenderers=58 chunks=49 textures=315 textureMB=20.9 heapMB=37.2 avgFrameMs=1187.0 engineDraws=438 engineTris=411594 setPass=81 instancedBuildings=81 instancedDraws=77 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=95.0 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=95.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=95.6 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=210953 drawEstimate=236 visibleRenderers=58 chunks=49 textures=315 textureMB=20.9 heapMB=37.9 avgFrameMs=1536.3 engineDraws=441 engineTris=407736 setPass=82 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=96.3 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=96.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=97.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=216871 drawEstimate=239 visibleRenderers=59 chunks=49 textures=315 textureMB=20.9 heapMB=39.2 avgFrameMs=913.0 engineDraws=444 engineTris=408284 setPass=82 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=97.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=97.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Drive] t=98.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=210953 drawEstimate=236 visibleRenderers=58 chunks=49 textures=315 textureMB=20.9 heapMB=40.2 avgFrameMs=1478.3 engineDraws=441 engineTris=402366 setPass=82 instancedBuildings=82 instancedDraws=78 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=98.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Review] watching car_saloon_01 (asked for car_hatch_01)
+
+car_saloon_01/traffic [Drive] t=98.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=99.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fo
+car_saloon_01/traffic [Perf] tier=medium visibleTris=157134 drawEstimate=166 visibleRenderers=31 chunks=49 textures=315 textureMB=20.9 heapMB=37.5 avgFrameMs=1611.3 engineDraws=341 engineTris=338066 setPass=63 instancedBuildings=67 instancedDraws=72 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
+
+car_saloon_01/traffic [Drive] t=99.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=99.9 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=100.2 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Drive] t=100.5 pos=(1418.7,10.09,1674.8) kmh=0.0 dist=1.0 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/traffic [Perf] tier=medium visibleTris=164749 drawEstimate=154 visibleRenderers=32 chunks=49 textures=315 textureMB=20.9 heapMB=38.6 avgFrameMs=1190.8 engineDraws=312 engineTris=339215 setPass=60 instancedBuildings=64 instancedDraws=63 terrainTris=52624 roadTris=137492 propTris=2456 props=1368 pending=0 buildMs=8560 worstStageMs=1219
