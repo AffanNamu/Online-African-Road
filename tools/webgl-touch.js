@@ -1,5 +1,6 @@
 // The touch controls in the real WebGL build (docs/TOUCH_CONTROLS.md), in a browser that is a phone: its size, its sharpness, real touch events with several fingers.
 // Usage: node tools/webgl-touch.js <build-dir> drive|camera|choices|small|android|tablet|truck|bus|race
+// The insets are the cut-outs of a real phone (an iPhone held sideways), which a test browser does not have.
 // It checks what a program can check: that thumbs drive, steer, brake and reverse the vehicle, that every button does its job, that no control covers the car's screen, that choices are kept after a reload, that
 // nothing threw. Whether it LOOKS and FEELS right is for a person with a phone. The browser draws in software, about one picture a second: it says nothing about speed.
 const http = require('http'), fs = require('fs'), path = require('path');

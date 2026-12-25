@@ -36,5 +36,5 @@ The controls show when the screen is touched, and go when a key, a mouse or a ga
 
 **Only a real phone can show**: how fast it is, how it feels, tilting (the iPhone asks for permission), and the cut-out of a real phone.
 
-## For the phone apps
+## For the phone apps (not built today)
 The same code runs there. The iPhone app still needs an Apple developer account, a build on a Mac runner and a text saying why the app reads motion; the Android app a signing key and a Play account; both a Unity build target in the workflow, a safe-area check on devices, and a frame rate set to the screen's (60 or 120).
