@@ -1,0 +1,85 @@
+[
+ {
+  "n": "the test browser really has several fingers",
+  "ok": true,
+  "d": "fingers 1, fingers 2, left 1, left 0"
+ },
+ {
+  "n": "the game started with the controls on the screen",
+  "ok": true
+ },
+ {
+  "n": "pedals, steering and lever are there",
+  "ok": true
+ },
+ {
+  "n": "the camera button opens the choice",
+  "ok": true
+ },
+ {
+  "n": "chosen with one touch: Cockpit",
+  "ok": true
+ },
+ {
+  "n": "no control covers the car's own screen",
+  "ok": false,
+  "d": "Gas, Brake, GearReverse, GearDrive; screen at 659,95 246 x 179"
+ },
+ {
+  "n": "chosen with one touch: DriverCabin",
+  "ok": true
+ },
+ {
+  "n": "chosen with one touch: FrontBumper",
+  "ok": true
+ },
+ {
+  "n": "chosen with one touch: FarChase",
+  "ok": true
+ },
+ {
+  "n": "chosen with one touch: Left",
+  "ok": true
+ },
+ {
+  "n": "chosen with one touch: Right",
+  "ok": true
+ },
+ {
+  "n": "chosen with one touch: Overhead",
+  "ok": true
+ },
+ {
+  "n": "chosen with one touch: RearChase",
+  "ok": true
+ },
+ {
+  "n": "a finger turns the camera round the car",
+  "ok": true,
+  "d": "[Touch] t=102.88 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=76,5,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+ },
+ {
+  "n": "two fingers bring it nearer",
+  "ok": true,
+  "d": "[Touch] t=125.01 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+ },
+ {
+  "n": "the place is kept",
+  "ok": true
+ },
+ {
+  "n": "after a reload the game starts in the view the player left",
+  "ok": true,
+  "d": "[Touch] t=0.94 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+ },
+ {
+  "n": "and that camera place is still there",
+  "ok": true,
+  "d": "60,5,0.57 then 60,5,0.57"
+ },
+ {
+  "n": "nothing threw",
+  "ok": true,
+  "d": ""
+ }
+]
