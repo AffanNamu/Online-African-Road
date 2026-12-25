@@ -4,7 +4,7 @@ on:
     inputs:
       city_pictures: { description: 'Only the build and the city pictures (a quick look while a city is being built; the full run is still needed before merging)', type: boolean, default: false }
   push:
-    branches: ['**', '!work/vehicles', '!work/races', '!work/online-play', '!work/car-screen']     # these have a quick build of their own (vehicles.yml, races.yml, online.yml, car-screen.yml) while they are being made; the full run is started by hand there before any merge
+    branches: ['**', '!work/vehicles', '!work/races', '!work/online-play', '!work/car-screen', '!work/touch-controls']     # these have a quick build of their own (vehicles.yml, races.yml, online.yml, car-screen.yml, touch.yml) while they are being made; the full run is started by hand there before any merge
     paths-ignore: ['docs/**', '**/*.md']   # docs-only commits should not spend ~15 min of Unity CI
   pull_request:
     paths-ignore: ['docs/**', '**/*.md']
