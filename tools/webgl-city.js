@@ -41,7 +41,7 @@ const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, de
       for (let k = 0; k < pl.cams.length; k++) { await page.keyboard.press('n', { delay: 2500 }); if (await wait(new RegExp(`\\[CityCam\\] shot ${k + 1} of`), 90)) { await page.waitForTimeout(600); await shoot(`${pl.id}-${pl.cams[k][0]}`); } }
     }
     const bad = logs.filter(l => /exception|NullReference|IndexOutOfRange|invalid route data|could not build|stage of chunk .* failed/i.test(l) && !/GLib|swiftshader/i.test(l)); check(`${pl.id}: nothing threw`, !bad.length && !errors.length, (bad[0] || errors[0] || '').slice(0, 300));
-    for (const l of logs) if (/^\[(Area|World|Skyline|Water|Instancing|Perf|Route|Render)\]/.test(l)) console.log('    ' + l.slice(0, 260));
+    for (const l of logs) if (/^\[(Area|World|Hills|Skyline|Water|Instancing|Perf|Route|Render)\]/.test(l)) console.log('    ' + l.slice(0, 260));
     report.pages.push({ id: pl.id, area: logs.filter(l => /^\[Area\]/.test(l)), slow: logs.filter(l => /slow stage/.test(l)) }); await page.close();
   }
   if (shots.length) {
