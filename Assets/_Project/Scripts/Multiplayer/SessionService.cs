@@ -168,7 +168,7 @@ namespace ARO.Multiplayer
         static string Friendly(Exception e)
         {
             string m = e.Message ?? "";
-            if (m.Contains("full", StringComparison.OrdinalIgnoreCase)) return "That room session is full.";
+            if (m.Contains("full", StringComparison.OrdinalIgnoreCase)) return "That convoy session is full.";
             if (m.Contains("not found", StringComparison.OrdinalIgnoreCase) || m.Contains("404")) return "That session no longer exists.";
             return "Could not reach the multiplayer service. Check your connection.";
         }

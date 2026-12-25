@@ -148,7 +148,7 @@ public class DashboardModelTests
     [Fact] public void RecentPlayerStatusReadsNaturally()
     {
         var now = 100000L; var here = new HashSet<string> { "A" };
-        Assert.Equal("In room", Recents.Status(new RecentEntry { name = "A", seenAt = 1 }, here, now));
+        Assert.Equal("In convoy", Recents.Status(new RecentEntry { name = "A", seenAt = 1 }, here, now));
         Assert.Equal("1 min ago", Recents.Status(new RecentEntry { name = "B", seenAt = now - 5 }, here, now));
         Assert.Equal("30 min ago", Recents.Status(new RecentEntry { name = "B", seenAt = now - 1800 }, null, now));
         Assert.Equal("5 h ago", Recents.Status(new RecentEntry { name = "B", seenAt = now - 18000 }, null, now));

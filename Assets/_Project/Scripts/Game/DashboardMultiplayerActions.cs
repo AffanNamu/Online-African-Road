@@ -43,7 +43,7 @@ namespace ARO.Game
             string before = ConvoyKey(_mpMine), after = ConvoyKey(now);
             string oldPhase = _phaseSeen; _phaseSeen = now != null ? now.phase : null;
             bool convoyChanged = (_mpMine == null ? null : _mpMine.id) != (now == null ? null : now.id);
-            if (now != null) { _wasInConvoy = true; _leftOnPurpose = false; } else if (_mpMine != null && !_leftOnPurpose) Toast("You are no longer in the room: it was disbanded or you were removed.", 6f);
+            if (now != null) { _wasInConvoy = true; _leftOnPurpose = false; } else if (_mpMine != null && !_leftOnPurpose) Toast("You are no longer in the convoy: it was disbanded or you were removed.", 6f);
             _mpMine = now; _mpMineState = now != null ? LoadState.Ready : LoadState.Empty;
             if (before != after || _mpMineState != LoadState.Ready && before == "none" && !quiet)
             {
@@ -59,7 +59,7 @@ namespace ARO.Game
                 if (convoyChanged) { _chat.Clear(); _chatLast = 0; _chatStick = true; Refill("MpChat", BuildMpChat); Refill("MpChatLines", BuildChatLines); if (now != null) _ = LoadChat(true); else _ = LoadInvites(); }
                 Debug.Log($"[Multiplayer] convoy={(now != null ? now.name : "none")} phase={(now != null ? now.phase : "-")} members={(now != null ? now.member_count : 0)} route={(now != null && now.route != null ? now.route.code : "-")} ready={(now != null ? now.members.Count(m => m.ready) : 0)} leader={(now != null && now.is_leader)}");
             }
-            if (now != null && oldPhase == "lobby" && now.phase == "driving" && !now.is_leader) Toast("Your room is on the road. Tap Join the Road.", 5f);
+            if (now != null && oldPhase == "lobby" && now.phase == "driving" && !now.is_leader) Toast("Your convoy is on the road. Tap Join the Road.", 5f);
         }
 
         async Task LoadConvoys(bool quiet = false)
@@ -213,7 +213,7 @@ namespace ARO.Game
             _leftOnPurpose = true;
             await _svc.Convoys.Leave();
             if (this == null) return;
-            Toast("You left the room."); Debug.Log("[Multiplayer] convoy=none (left)"); CloseModal(); _mpMine = null; _mpMineState = LoadState.Empty; _chat.Clear(); _chatLast = 0;
+            Toast("You left the convoy."); Debug.Log("[Multiplayer] convoy=none (left)"); CloseModal(); _mpMine = null; _mpMineState = LoadState.Empty; _chat.Clear(); _chatLast = 0;
             Refill("MpConvoy", BuildMpConvoy); Refill("MpChat", BuildMpChat); Refill("MpChatLines", BuildChatLines);
             await LoadMine(); await LoadConvoys(true); await LoadInvites();
         });
@@ -223,7 +223,7 @@ namespace ARO.Game
             if (_svc.Session.State == ARO.NetCore.SessionState.InSession) await _svc.Convoys.Session.LeaveAsync();
             var r = await _svc.Convoys.EndDriving();
             if (this == null) return;
-            Toast(r.Ok ? "The room is back in the lobby." : r.UserMessage, r.Ok ? 3f : 5f); CloseModal(); await LoadMine();
+            Toast(r.Ok ? "The convoy is back in the lobby." : r.UserMessage, r.Ok ? 3f : 5f); CloseModal(); await LoadMine();
         });
 
         async Task KickMember(ConvoyMemberDto m) => await Guard(async () =>
@@ -237,7 +237,7 @@ namespace ARO.Game
         {
             var r = await _svc.Convoys.TransferLeader(m.player_id);
             if (this == null) return;
-            Toast(r.Ok ? m.display_name + " now leads the room." : r.UserMessage, r.Ok ? 3f : 5f); await LoadMine(); CloseModal();
+            Toast(r.Ok ? m.display_name + " now leads the convoy." : r.UserMessage, r.Ok ? 3f : 5f); await LoadMine(); CloseModal();
         });
 
         async Task ApplyOptions(int? capacity, bool? isPrivate) => await Guard(async () =>
@@ -286,8 +286,8 @@ namespace ARO.Game
         // ---- filters
         void OpenFilterDialog()
         {
-            var m = OpenModal("Filter rooms", 640, 360); const float x0 = 640, y0 = 360;
-            Ui.Label(m, "Show rooms with this tag", "Regular", 18, Soft, x0 + 28, y0 + 78, 500, 26);
+            var m = OpenModal("Filter convoys", 640, 360); const float x0 = 640, y0 = 360;
+            Ui.Label(m, "Show convoys with this tag", "Regular", 18, Soft, x0 + 28, y0 + 78, 500, 26);
             float cx = x0 + 28, cy = y0 + 116;
             var all = new List<(string key, string label)> { (null, "All") }; all.AddRange(ConvoyTags);
             foreach (var t in all)
@@ -353,8 +353,8 @@ namespace ARO.Game
         string _invTab = "friends";
         void OpenInviteDialog()
         {
-            if (_mpMine == null) { Toast("Join or create a room first."); return; }
-            if (!_mpMine.is_leader && _mpMine.is_private) { Toast("Only the leader can invite players to a private room."); return; }
+            if (_mpMine == null) { Toast("Join or create a convoy first."); return; }
+            if (!_mpMine.is_leader && _mpMine.is_private) { Toast("Only the leader can invite players to a private convoy."); return; }
             if (!_mpMine.is_leader) _invTab = "friends";
             BuildInviteDialog();
             _ = ReloadInviteLists();
@@ -396,7 +396,7 @@ namespace ARO.Game
         {
             if (_mpMine == null) return;
             var c = _mpMine; bool leader = c.is_leader;
-            var m = OpenModal(leader ? "Manage room" : "Room", 780, leader ? 700 : 360); const float x0 = 570; float y0 = leader ? 190 : 360;
+            var m = OpenModal(leader ? "Manage convoy" : "Convoy", 780, leader ? 700 : 360); const float x0 = 570; float y0 = leader ? 190 : 360;
             Ui.Label(m, c.name, "Bold", 22, White, x0 + 28, y0 + 74, 600, 30);
             float y = y0 + 116;
             if (leader && !c.Driving)
@@ -432,8 +432,8 @@ namespace ARO.Game
                 ApplyScroll(area, 0); y += 270;
             }
             if (leader && c.Driving) { ModalButton(m, "Btn_BackToLobby", x0 + 28, y, 330, "Back to lobby", new Color(1, 1, 1, 0.12f), White, () => _ = BackToLobby()); }
-            ModalButton(m, "Btn_LeaveConvoy", x0 + (leader && c.Driving ? 380 : 28), leader ? y + (c.Driving ? 0 : 0) : y0 + 150, leader && c.Driving ? 372 : 330, "Leave room", new Color(0.6f, 0.15f, 0.15f), White, () => _ = LeaveConvoy());
-            if (leader && !c.Driving) ModalButton(m, "Btn_ManageDisband", x0 + 372, y, 380, "Disband room", new Color(0.45f, 0.1f, 0.1f), White, OpenDisbandDialog);
+            ModalButton(m, "Btn_LeaveConvoy", x0 + (leader && c.Driving ? 380 : 28), leader ? y + (c.Driving ? 0 : 0) : y0 + 150, leader && c.Driving ? 372 : 330, "Leave convoy", new Color(0.6f, 0.15f, 0.15f), White, () => _ = LeaveConvoy());
+            if (leader && !c.Driving) ModalButton(m, "Btn_ManageDisband", x0 + 372, y, 380, "Disband convoy", new Color(0.45f, 0.1f, 0.1f), White, OpenDisbandDialog);
         }
     }
 }

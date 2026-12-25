@@ -48,7 +48,7 @@ namespace ARO.Multiplayer
             if (code == null)
             {
                 await _api.Call<ConvoyInfo>("end_convoy_drive", idempotent: false);
-                return Result<ConvoyInfo>.Fail("session_failed", _session.Message ?? "Could not start the multiplayer session. The room is back in the lobby.");
+                return Result<ConvoyInfo>.Fail("session_failed", _session.Message ?? "Could not start the multiplayer session. The convoy is back in the lobby.");
             }
             var s = await _api.Rpc("set_convoy_session_code", JsonArgs.Obj(("p_convoy", r.Value.id), ("p_code", code)), idempotent: false);
             if (!s.Ok) { await _session.LeaveAsync(); await _api.Call<ConvoyInfo>("end_convoy_drive", idempotent: false); return Result<ConvoyInfo>.Fail(s.ErrorCode, s.UserMessage); }
@@ -71,7 +71,7 @@ namespace ARO.Multiplayer
         /// <summary>Create the durable lobby in ONE server call with every setting (no live session yet: that is created when the leader starts driving).</summary>
         public async Task<Result<string>> CreateLobby(NewConvoy c)
         {
-            if (c == null || string.IsNullOrWhiteSpace(c.Name) || c.Name.Trim().Length < 3) return Result<string>.Fail("invalid_name", "Room names need at least 3 characters.");
+            if (c == null || string.IsNullOrWhiteSpace(c.Name) || c.Name.Trim().Length < 3) return Result<string>.Fail("invalid_name", "Convoy names need at least 3 characters.");
             var r = await _api.Rpc("create_convoy_lobby", JsonArgs.Obj(("p_name", c.Name.Trim()), ("p_route", c.Route), ("p_private", c.Private), ("p_capacity", c.Capacity), ("p_driving_mode", c.DrivingMode),
                 ("p_min_rank", c.MinRank), ("p_language", c.Language), ("p_password", string.IsNullOrEmpty(c.Password) ? null : c.Password), ("p_tags", c.Tags ?? new string[0])), idempotent: false);
             if (!r.Ok) return r;
@@ -132,7 +132,7 @@ namespace ARO.Multiplayer
         /// <summary>Create the live session first (so we have a code), then record the convoy. Rolls the session back if the record fails.</summary>
         public async Task<Result<string>> Create(string name)
         {
-            if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < 3) return Result<string>.Fail("invalid_name", "Room names need at least 3 characters.");
+            if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < 3) return Result<string>.Fail("invalid_name", "Convoy names need at least 3 characters.");
             string code = await _session.CreateAsync(name.Trim());
             if (code == null) return Result<string>.Fail("session_failed", _session.Message ?? "Could not start a multiplayer session.");
             var r = await _api.Rpc("create_convoy", JsonArgs.Obj(("p_name", name.Trim()), ("p_session_code", code)));
@@ -149,7 +149,7 @@ namespace ARO.Multiplayer
             var c = await _api.Rpc("get_convoy_session_code", JsonArgs.Obj(("p_convoy", convoyId)), idempotent: true);
             string code = c.Ok ? c.Value.Trim('"') : null;
             if (string.IsNullOrEmpty(code) || code == "null")
-            { await _api.Rpc("leave_convoy"); return Result<bool>.Fail("no_session", "This room has no active session right now."); }
+            { await _api.Rpc("leave_convoy"); return Result<bool>.Fail("no_session", "This convoy has no active session right now."); }
             if (!await _session.JoinByCodeAsync(code))
             { await _api.Rpc("leave_convoy"); return Result<bool>.Fail("session_failed", _session.Message ?? "Could not join the session."); }
             CurrentConvoyId = convoyId; CurrentConvoyName = convoyName;

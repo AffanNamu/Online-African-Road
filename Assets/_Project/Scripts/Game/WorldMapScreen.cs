@@ -461,7 +461,7 @@ namespace ARO.Game
                 {
                     bool here = DriveRegionStore.Current.RouteId == reg.RouteId; string rid = reg.RouteId;
                     y = Para(p, reg.Name + (here ? "  ·  loaded now" : ""), 17, White, W, y, "SemiBold");
-                    y = Para(p, reg.Note + (reg.Jobs ? "" : " Jobs, bus routes and rooms here come with the server's Kano data."), 15, Muted, W, y);
+                    y = Para(p, reg.Note + (reg.Jobs ? "" : " Jobs, bus routes and convoys here come with the server's Kano data."), 15, Muted, W, y);
                     y = Btn(p, "Btn_Drive_" + rid.Replace('-', '_'), here ? "Drive" : "Drive " + reg.Name, W, y + 2, true, true, () => _act.DriveRegion(rid));
                 }
                 if (regions.Any(r => !r.Jobs)) y = Para(p, "Free drive: the city's buildings are the real models (owner decision of 2026-11-16) and the fuel station pumps work.", 14, Muted, W, y);

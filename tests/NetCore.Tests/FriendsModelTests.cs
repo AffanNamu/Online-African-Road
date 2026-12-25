@@ -34,7 +34,7 @@ public class FriendsModelTests
     // ---- text
     [Fact] public void StatusTextFollowsPresence() { Assert.Equal("Online", FriendsRules.StatusText(P("A", online: true))); Assert.Equal("Offline", FriendsRules.StatusText(P("A"))); Assert.Equal("", FriendsRules.StatusText(P("A", presence: false))); }
     [Theory] [InlineData("driving", "lagos-ibadan", "Driving Lagos → Ibadan")] [InlineData("driving", "", "Driving")] [InlineData("menu", "", "In the menu")] [InlineData("idle", "", "Idle")]
-    [InlineData("convoy", "lagos-ibadan", "In a room, Lagos → Ibadan")] [InlineData("bus", "", "Running a bus route")] [InlineData("surprise", "", "Online")]
+    [InlineData("convoy", "lagos-ibadan", "In a convoy, Lagos → Ibadan")] [InlineData("bus", "", "Running a bus route")] [InlineData("surprise", "", "Online")]
     public void ActivityTextForAnOnlineFriend(string activity, string route, string expected) => Assert.Equal(expected, FriendsRules.ActivityText(P("A", online: true, activity: activity, route: route), Now));
     [Fact] public void ActivityUsesTheKnownRouteName() => Assert.Equal("Driving Lagos → Ibadan (128 km)", FriendsRules.ActivityText(P("A", online: true, activity: "driving", route: "lagos-ibadan"), Now, r => "Lagos → Ibadan (128 km)"));
     [Fact] public void ActivityFallsBackWhenTheRouteIsUnknown() => Assert.Equal("Driving Lagos → Ibadan", FriendsRules.ActivityText(P("A", online: true, activity: "driving", route: "lagos-ibadan"), Now, r => null));
@@ -61,7 +61,7 @@ public class FriendsModelTests
     // ---- actions
     static string Kinds(System.Collections.Generic.IEnumerable<ActionState> a) => string.Join(",", a.Select(x => x.Action));
     [Fact] public void AnOnlineFriendInAConvoyCanBeInvited() { var a = FriendsRules.RowActions(P("A", online: true), true); Assert.Equal("InviteConvoy,Message,More", Kinds(a)); Assert.True(a[0].Enabled); }
-    [Fact] public void InviteExplainsWhenYouAreNotInAConvoy() { var a = FriendsRules.RowActions(P("A", online: true), false)[0]; Assert.False(a.Enabled); Assert.Contains("room", a.Reason); }
+    [Fact] public void InviteExplainsWhenYouAreNotInAConvoy() { var a = FriendsRules.RowActions(P("A", online: true), false)[0]; Assert.False(a.Enabled); Assert.Contains("convoy", a.Reason); }
     [Fact] public void InviteExplainsWhenTheFriendIsOffline() { var a = FriendsRules.RowActions(P("Musa"), true)[0]; Assert.False(a.Enabled); Assert.Contains("Musa is offline", a.Reason); }
     [Fact] public void MessageIsNeverEnabledBecauseThereIsNoMessagingYet() => Assert.All(new[] { true, false }, inConvoy => { var m = FriendsRules.RowActions(P("A", online: true), inConvoy).First(x => x.Action == FriendAction.Message); Assert.False(m.Enabled); Assert.False(string.IsNullOrEmpty(m.Reason)); });
     [Fact] public void AStrangerCanBeAdded() => Assert.Equal("AddFriend,More", Kinds(FriendsRules.RowActions(P("A", status: "none"), true)));

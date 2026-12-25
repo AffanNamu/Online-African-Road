@@ -156,7 +156,7 @@ namespace ARO.NetCore
         /// <summary>"Online now" for people in the current session, otherwise how long ago they were seen.</summary>
         public static string Status(RecentEntry e, ISet<string> presentNow, long nowUnix)
         {
-            if (presentNow != null && presentNow.Contains(e.name)) return "In room";
+            if (presentNow != null && presentNow.Contains(e.name)) return "In convoy";
             long d = Math.Max(0, nowUnix - e.seenAt);
             if (d < 3600) return Math.Max(1, d / 60) + " min ago";
             if (d < 86400) return d / 3600 + " h ago";

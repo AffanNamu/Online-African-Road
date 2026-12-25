@@ -73,7 +73,7 @@ namespace ARO.NetCore
             {
                 case "driving": return route.Length > 0 ? "Driving " + route : "Driving";
                 case "bus": return route.Length > 0 ? "Running a bus route, " + route : "Running a bus route";
-                case "convoy": return route.Length > 0 ? "In a room, " + route : "In a room";
+                case "convoy": return route.Length > 0 ? "In a convoy, " + route : "In a convoy";
                 case "idle": return "Idle";
                 case "menu": return "In the menu";
                 default: return "Online";
@@ -116,8 +116,8 @@ namespace ARO.NetCore
             switch (c.Relation)
             {
                 case Relation.Friends:
-                    l.Add(new ActionState { Action = FriendAction.InviteConvoy, Label = "Invite to Room", Enabled = c.Online && viewerInConvoy, Reason = !viewerInConvoy ? "Join or create a room first, then invite your friends." : !c.Online ? c.Name + " is offline." : null });
-                    l.Add(new ActionState { Action = FriendAction.Message, Label = "Message", Enabled = false, Reason = "Messages are not available yet. Friends can be invited to a room and talk in its chat." });
+                    l.Add(new ActionState { Action = FriendAction.InviteConvoy, Label = "Invite Convoy", Enabled = c.Online && viewerInConvoy, Reason = !viewerInConvoy ? "Join or create a convoy first, then invite your friends." : !c.Online ? c.Name + " is offline." : null });
+                    l.Add(new ActionState { Action = FriendAction.Message, Label = "Message", Enabled = false, Reason = "Messages are not available yet. Friends can be invited to a convoy and talk in its chat." });
                     l.Add(new ActionState { Action = FriendAction.More, Label = "...", Enabled = true });
                     break;
                 case Relation.None: l.Add(new ActionState { Action = FriendAction.AddFriend, Label = "Add Friend", Enabled = true }); l.Add(new ActionState { Action = FriendAction.More, Label = "...", Enabled = true }); break;

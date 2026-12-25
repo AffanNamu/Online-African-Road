@@ -28,7 +28,7 @@ namespace ARO.NetCore
         public static bool IsLast(OnboardingStep s) => s == OnboardingStep.Style;
         public static string Title(OnboardingStep s) => s == OnboardingStep.Name ? "What should we call you, driver?" : s == OnboardingStep.Where ? "Where are you driving from?" : "How do you want to drive?";
         public static string Subtitle(OnboardingStep s) =>
-            s == OnboardingStep.Name ? "This is the name other drivers see on the map, in rooms and on the leaderboards." :
+            s == OnboardingStep.Name ? "This is the name other drivers see on the map, in convoys and on the leaderboards." :
             s == OnboardingStep.Where ? "Your country appears on your profile and the leaderboards. Pick the language you would like the game in." :
             "We will open the right screen first. You can change this any time on your profile.";
 
@@ -126,7 +126,7 @@ namespace ARO.NetCore
         public static string StyleTitle(PlayStyle s) => s == PlayStyle.Bus ? "Run bus routes" : s == PlayStyle.Convoy ? "Drive with friends" : s == PlayStyle.Explore ? "Explore Africa" : "Deliver freight";
         public static string StyleText(PlayStyle s) =>
             s == PlayStyle.Bus ? "Carry passengers between stops on scheduled routes and earn fares." :
-            s == PlayStyle.Convoy ? "Create or join a room, drive a route together and chat on the way." :
+            s == PlayStyle.Convoy ? "Create or join a convoy, drive a route together and chat on the way." :
             s == PlayStyle.Explore ? "Look around the map, check the open routes and drive wherever you like." :
             "Take cargo jobs for good pay and build your reputation and your fleet.";
         public static string StyleIcon(PlayStyle s) => s == PlayStyle.Bus ? "ic_bus" : s == PlayStyle.Convoy ? "ic_people" : s == PlayStyle.Explore ? "ic_map" : "ic_jobs";

@@ -77,7 +77,7 @@ namespace ARO.Game
                 var n = Ui.Label(_stage, p.display_name, "SemiBold", 15, White, X + 72, y + 7, 120, 22); n.horizontalOverflow = HorizontalWrapMode.Wrap; n.verticalOverflow = VerticalWrapMode.Truncate; n.resizeTextForBestFit = true; n.resizeTextMinSize = 11; n.resizeTextMaxSize = 15;
                 Ui.Label(_stage, "Lv " + p.level, "Regular", 14, Soft, X + 196, y + 8, 44, 22);
                 var v = Ui.Label(_stage, p.vehicle ?? "-", "Regular", 13, Soft, X + 244, y + 8, 104, 22); v.horizontalOverflow = HorizontalWrapMode.Wrap; v.verticalOverflow = VerticalWrapMode.Truncate; v.resizeTextForBestFit = true; v.resizeTextMinSize = 10; v.resizeTextMaxSize = 13;
-                Ui.Label(_stage, p.InConvoy ? "In room" : "Online", "SemiBold", 13, p.InConvoy ? Blue : Brand.Good, X + 354, y + 8, 80, 22);
+                Ui.Label(_stage, p.InConvoy ? "In convoy" : "Online", "SemiBold", 13, p.InConvoy ? Blue : Brand.Good, X + 354, y + 8, 80, 22);
                 var pl = p; Ui.Click(_stage, "Btn_Nearby_" + SafeName(p.display_name), X + 12, y, W - 24, 36, () => OpenPlayerDialog(pl));
             }
             bool vis = _mpNearby == null || _mpNearby.visible;
@@ -94,7 +94,7 @@ namespace ARO.Game
             Ui.Outlined(_stage, "LobbyPanel", PanelFill, PanelLine, X, Y, W, H, 20);
             _areas.RemoveAll(a => a.Name == "mp_main_lobby" || a.View == null);
             var c = _mpMine;
-            if (c == null) { Ui.Label(_stage, "You are not in a room.", "Bold", 26, Muted, X + 30, Y + 40, 600, 34); Ui.Rounded(_stage, "BackBg", Gold, X + 30, Y + 90, 240, 46, 12); Ui.Label(_stage, "Find Rooms", "Bold", 19, Ink, X + 30, Y + 99, 240, 28, TextAnchor.UpperCenter); Ui.Click(_stage, "Btn_LobbyToFind", X + 30, Y + 90, 240, 46, () => SetMpTab(MpTab.Convoys)); return; }
+            if (c == null) { Ui.Label(_stage, "You are not in a convoy.", "Bold", 26, Muted, X + 30, Y + 40, 600, 34); Ui.Rounded(_stage, "BackBg", Gold, X + 30, Y + 90, 240, 46, 12); Ui.Label(_stage, "Find Convoys", "Bold", 19, Ink, X + 30, Y + 99, 240, 28, TextAnchor.UpperCenter); Ui.Click(_stage, "Btn_LobbyToFind", X + 30, Y + 90, 240, 46, () => SetMpTab(MpTab.Convoys)); return; }
             bool leader = c.is_leader, driving = c.Driving; var ui = MpState(); Color sc = StateColor(ui);
             // header: name, state, rules
             var nm = Ui.Label(_stage, c.name, "ExtraBold", 32, White, X + 28, Y + 16, 560, 42); nm.resizeTextForBestFit = true; nm.resizeTextMinSize = 20; nm.resizeTextMaxSize = 32; nm.horizontalOverflow = HorizontalWrapMode.Wrap; nm.verticalOverflow = VerticalWrapMode.Truncate;
@@ -162,7 +162,7 @@ namespace ARO.Game
             }
             else if (leader)
             {
-                BigButton(gate.Allowed ? "Btn_LobbyStart" : "Btn_LobbyStartBlocked", X + 28, Y + by, 330, "Start", gate.Allowed ? GoGreen : new Color(0.20f, 0.22f, 0.27f), gate.Allowed ? Ink : Muted, () => { if (gate.Allowed) _act.ConvoyDrive(c); else Toast(gate.Reason); });
+                BigButton(gate.Allowed ? "Btn_LobbyStart" : "Btn_LobbyStartBlocked", X + 28, Y + by, 330, gate.Allowed ? "Start Convoy" : "Start Convoy", gate.Allowed ? GoGreen : new Color(0.20f, 0.22f, 0.27f), gate.Allowed ? Ink : Muted, () => { if (gate.Allowed) _act.ConvoyDrive(c); else Toast(gate.Reason); });
                 if (!gate.Allowed) Ui.Label(_stage, gate.Reason, "Regular", 14, Soft, X + 28, Y + by + 52, 560, 20);
                 BigButton("Btn_LobbyInvite", X + 372, Y + by, 130, "Invite", new Color(1, 1, 1, 0.12f), White, OpenInviteDialog);
                 BigButton("Btn_LobbySettings", X + 514, Y + by, 150, "Settings", new Color(1, 1, 1, 0.12f), White, OpenSettingsDialog);
@@ -173,7 +173,7 @@ namespace ARO.Game
                 var me = c.members.FirstOrDefault(m => m.player_id == _svc.Profile.id); bool ready = me != null && me.ready;
                 BigButton("Btn_LobbyReady", X + 28, Y + by, 300, ready ? "Ready - tap to cancel" : "I'm Ready", ready ? new Color(0.20f, 0.5f, 0.3f) : GoGreen, Ink, () => { if (!hasPlan) Toast("The leader has not chosen what you do yet."); else _ = SetReady(!ready); });
                 BigButton("Btn_LobbyInviteFriend", X + 340, Y + by, 190, "Invite Friend", new Color(1, 1, 1, 0.12f), White, OpenInviteDialog);
-                BigButton("Btn_LobbyLeave", X + W - 220, Y + by, 192, "Leave Room", new Color(0.6f, 0.15f, 0.15f), White, () => _ = LeaveConvoy());
+                BigButton("Btn_LobbyLeave", X + W - 220, Y + by, 192, "Leave Convoy", new Color(0.6f, 0.15f, 0.15f), White, () => _ = LeaveConvoy());
             }
         }
 
@@ -226,8 +226,8 @@ namespace ARO.Game
 
         void OpenCreateDialog()
         {
-            if (_mpMine != null) { Toast("Leave your current room before creating a new one."); return; }
-            _cName = (_svc.Profile != null ? _svc.Profile.display_name + "'s Room" : "My Room"); _cRoute = null; _cPrivate = false; _cCap = 8; _cTags.Clear(); _cLang = "en"; _cDriving = "relaxed"; _cRank = 1; _cPw = "";
+            if (_mpMine != null) { Toast("Leave your current convoy before creating a new one."); return; }
+            _cName = (_svc.Profile != null ? _svc.Profile.display_name + "'s Convoy" : "My Convoy"); _cRoute = null; _cPrivate = false; _cCap = 8; _cTags.Clear(); _cLang = "en"; _cDriving = "relaxed"; _cRank = 1; _cPw = "";
             if (_svc.World.State.State == LoadState.Idle || _svc.World.State.State == LoadState.Unavailable) _ = ReloadWorldForCreate();
             BuildCreateDialog();
         }
@@ -256,11 +256,11 @@ namespace ARO.Game
         void BuildCreateDialog()
         {
             if (_cField != null) _cName = _cField.text; if (_cPwField != null) _cPw = _cPwField.text;
-            var m = OpenModal("Create Room", 1160, 800); const float x0 = 380, y0 = 140;
+            var m = OpenModal("Create Convoy", 1160, 800); const float x0 = 380, y0 = 140;
             // ---- left column: name, route, tags
             const float lx = x0 + 28, lw = 520;
             Ui.Label(m, "Name", "SemiBold", 17, Soft, lx, y0 + 74, 200, 24);
-            _cField = DialogInput(m, "Create_Name_Input", lx, y0 + 100, lw, "Room name (3 to 32 characters)", _cName, 32);
+            _cField = DialogInput(m, "Create_Name_Input", lx, y0 + 100, lw, "Convoy name (3 to 32 characters)", _cName, 32);
             Ui.Label(m, "Route", "SemiBold", 17, Soft, lx, y0 + 166, 200, 24);
             var routes = OpenRoutes(); float cx = lx, cy = y0 + 194;
             cx += ModalChip(m, "Btn_CreateRoute_none", cx, cy, "Decide later", _cRoute == null, () => { _cRoute = null; BuildCreateDialog(); }) + 8;
@@ -306,7 +306,7 @@ namespace ARO.Game
             DisabledOption(m, rx, y0 + 462, "Voice chat", "Not available yet: no voice system is installed");
             DisabledOption(m, rx, y0 + 520, "Shared jobs", "Not available yet: jobs are still done one driver at a time");
             ModalButton(m, "Btn_CreateCancel", x0 + 28, y0 + 718, 200, "Cancel", new Color(1, 1, 1, 0.1f), White, CloseModal);
-            ModalButton(m, "Btn_CreateConfirm", x0 + 1160 - 28 - 320, y0 + 718, 320, "Create Room", Gold, Ink, () => _ = CreateConvoyFromDialog());
+            ModalButton(m, "Btn_CreateConfirm", x0 + 1160 - 28 - 320, y0 + 718, 320, "Create Convoy", Gold, Ink, () => _ = CreateConvoyFromDialog());
         }
 
         void DisabledOption(Transform m, float x, float y, string title, string reason)
@@ -326,7 +326,7 @@ namespace ARO.Game
             if (this == null) return;
             Debug.Log($"[Multiplayer] created convoy=\"{(name ?? "").Trim()}\" route={_cRoute ?? "none"} private={_cPrivate} cap={_cCap} mode={_cDriving} level={_cRank} lang={_cLang} password={!string.IsNullOrEmpty(pw)} tags={_cTags.Count} ok={r.Ok}" + (r.Ok ? "" : " error=" + r.ErrorCode));
             if (!r.Ok) { Toast(r.UserMessage, 5f); Refill("MpConvoy", BuildMpConvoy); return; }
-            Toast("Room created. Invite your friends and get ready.", 4f);
+            Toast("Convoy created. Invite your friends and get ready.", 4f);
             _leftOnPurpose = false; CloseModal(); _chat.Clear(); _chatLast = 0; await LoadMine(); await LoadConvoys(true);
         });
 
@@ -339,11 +339,11 @@ namespace ARO.Game
         InputField _pwField;
         void OpenPasswordDialog(OpenConvoy c)
         {
-            var m = OpenModal("This room needs a password", 640, 340); const float x0 = 640, y0 = 370;
+            var m = OpenModal("This convoy needs a password", 640, 340); const float x0 = 640, y0 = 370;
             Ui.Label(m, c.name, "Bold", 22, White, x0 + 28, y0 + 76, 580, 30);
             _pwField = DialogInput(m, "Join_Password_Input", x0 + 28, y0 + 122, 584, "Password", "", 32, true);
             ModalButton(m, "Btn_PwCancel", x0 + 28, y0 + 250, 200, "Cancel", new Color(1, 1, 1, 0.1f), White, CloseModal);
-            ModalButton(m, "Btn_PwJoin", x0 + 312, y0 + 250, 300, "Join Room", Gold, Ink, () => _ = JoinWithPassword(c, _pwField != null ? _pwField.text : ""));
+            ModalButton(m, "Btn_PwJoin", x0 + 312, y0 + 250, 300, "Join Convoy", Gold, Ink, () => _ = JoinWithPassword(c, _pwField != null ? _pwField.text : ""));
         }
 
         async Task JoinWithPassword(OpenConvoy c, string pw) => await Guard(async () =>
@@ -364,7 +364,7 @@ namespace ARO.Game
         {
             var c = _mpMine; if (c == null || !c.is_leader) { Toast("Only the leader can change the settings."); return; }
             if (_sPwField != null) _sPw = _sPwField.text;
-            var m = OpenModal("Room settings", 780, 640); const float x0 = 570, y0 = 220;
+            var m = OpenModal("Convoy settings", 780, 640); const float x0 = 570, y0 = 220;
             bool lobby = !c.Driving;
             Ui.Label(m, "Driving", "SemiBold", 17, Soft, x0 + 28, y0 + 74, 200, 24);
             float vx = x0 + 28; vx += ModalChip(m, "Btn_SetRelaxed", vx, y0 + 100, "Relaxed", c.driving_mode != "realistic", () => { if (lobby) _ = ApplySettings(drivingMode: "relaxed"); }, 130) + 8;
@@ -399,10 +399,10 @@ namespace ARO.Game
 
         void OpenDisbandDialog()
         {
-            var m = OpenModal("Disband this room?", 640, 320); const float x0 = 640, y0 = 380;
+            var m = OpenModal("Disband this convoy?", 640, 320); const float x0 = 640, y0 = 380;
             Ui.Paragraph(m, "Every member is removed and the lobby closes. This cannot be undone.", "Regular", 20, Soft, x0 + 28, y0 + 84, 584, 70);
             ModalButton(m, "Btn_DisbandCancel", x0 + 28, y0 + 230, 200, "Keep it", new Color(1, 1, 1, 0.1f), White, CloseModal);
-            ModalButton(m, "Btn_DisbandConfirm", x0 + 312, y0 + 230, 300, "Disband room", new Color(0.6f, 0.15f, 0.15f), White, () => _ = DisbandConvoy());
+            ModalButton(m, "Btn_DisbandConfirm", x0 + 312, y0 + 230, 300, "Disband convoy", new Color(0.6f, 0.15f, 0.15f), White, () => _ = DisbandConvoy());
         }
 
         async Task DisbandConvoy() => await Guard(async () =>
@@ -410,7 +410,7 @@ namespace ARO.Game
             if (_svc.Session.State == ARO.NetCore.SessionState.InSession) await _svc.Convoys.Session.LeaveAsync();
             var r = await _svc.Convoys.Disband();
             if (this == null) return;
-            Toast(r.Ok ? "The room was disbanded." : r.UserMessage, r.Ok ? 3f : 5f);
+            Toast(r.Ok ? "The convoy was disbanded." : r.UserMessage, r.Ok ? 3f : 5f);
             Debug.Log("[Multiplayer] disband ok=" + r.Ok + (r.Ok ? "" : " error=" + r.ErrorCode));
             if (r.Ok) { _leftOnPurpose = true; Debug.Log("[Multiplayer] convoy=none (left)"); _mpMine = null; _mpMineState = LoadState.Empty; _chat.Clear(); _chatLast = 0; _svc.Convoys.Mine.Reset(); }
             CloseModal(); if (_mpTab == MpTab.Lobby) { _mpTab = MpTab.Convoys; Refill("MpTabs", BuildMpTabs); Refill("MpMain", BuildMpMain); }
@@ -423,19 +423,19 @@ namespace ARO.Game
             var m = OpenModal(p.display_name, 640, 460); const float x0 = 640, y0 = 310;
             Ui.Disc(m, "PAv", new Color(0.16f, 0.18f, 0.24f), x0 + 28, y0 + 76, 64); Ui.Icon(m, "avatar_default", White, x0 + 28, y0 + 76, 64);
             Ui.Label(m, "Level " + p.level + "  ·  " + (p.vehicle ?? "no vehicle"), "SemiBold", 20, White, x0 + 112, y0 + 80, 500, 28);
-            Ui.Label(m, p.InConvoy ? "In room: " + p.convoy.name + $" ({p.convoy.member_count}/{p.convoy.capacity})" : "Online, not in a room", "Regular", 17, p.InConvoy ? Blue : Brand.Good, x0 + 112, y0 + 112, 500, 24);
+            Ui.Label(m, p.InConvoy ? "In convoy: " + p.convoy.name + $" ({p.convoy.member_count}/{p.convoy.capacity})" : "Online, not in a convoy", "Regular", 17, p.InConvoy ? Blue : Brand.Good, x0 + 112, y0 + 112, 500, 24);
             float y = y0 + 170;
             ModalButton(m, "Btn_PlayerProfile", x0 + 28, y, 280, "View Profile", new Color(1, 1, 1, 0.12f), White, () => _ = OpenProfileDialog(p.player_id));
             bool canInvite = _mpMine != null && !p.InConvoy && (_mpMine.is_leader || p.friend_status == "friends");
             if (canInvite) ModalButton(m, "Btn_PlayerInvite", x0 + 332, y, 280, _mpMine.is_leader ? "Invite" : "Invite Friend", Gold, Ink, () => { var pl = p; _ = InvitePlayer(pl.player_id, pl.display_name); });
             bool canJoin = p.InConvoy && p.convoy.joinable && _mpMine == null;
             y += 62;
-            if (canJoin) ModalButton(m, "Btn_PlayerJoin", x0 + 28, y, 584, p.convoy.has_password ? "Join Room (password)" : "Join Room", GoGreen, Ink, () =>
+            if (canJoin) ModalButton(m, "Btn_PlayerJoin", x0 + 28, y, 584, p.convoy.has_password ? "Join Convoy (password)" : "Join Convoy", GoGreen, Ink, () =>
             {
                 var oc = new OpenConvoy { id = p.convoy.id, name = p.convoy.name, has_password = p.convoy.has_password, joinable = true, member_count = p.convoy.member_count, capacity = p.convoy.capacity };
                 if (oc.has_password) OpenPasswordDialog(oc); else { CloseModal(); _ = JoinConvoy(oc); }
             });
-            else if (p.InConvoy && _mpMine == null) { Ui.Label(m, p.convoy.joinable ? "" : (p.convoy.member_count >= p.convoy.capacity ? "That room is full." : "Your level is too low for that room."), "Regular", 16, Muted, x0 + 28, y + 12, 584, 24); }
+            else if (p.InConvoy && _mpMine == null) { Ui.Label(m, p.convoy.joinable ? "" : (p.convoy.member_count >= p.convoy.capacity ? "That convoy is full." : "Your level is too low for that convoy."), "Regular", 16, Muted, x0 + 28, y + 12, 584, 24); }
             y += 62;
             if (p.friend_status != "friends" && p.friend_status != "request_sent") ModalButton(m, "Btn_PlayerAddFriend", x0 + 28, y, 280, "Add Friend", new Color(1, 1, 1, 0.12f), White, () => { var pl = p; _ = AddFriend(pl.player_id, pl.display_name); });
             ModalButton(m, "Btn_PlayerBlock", x0 + 332, y, 280, "Block", new Color(0.6f, 0.15f, 0.15f), White, () => { var pl = p; _ = BlockPlayer(pl.player_id, pl.display_name); });

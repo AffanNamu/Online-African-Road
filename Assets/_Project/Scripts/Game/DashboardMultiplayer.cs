@@ -22,8 +22,8 @@ namespace ARO.Game
         /// <summary>The Lobby tab exists only while the player is in a convoy.</summary>
         List<(MpTab tab, string label, string icon)> MpTabList()
         {
-            var l = new List<(MpTab, string, string)> { (MpTab.Convoys, "Find Rooms", "ic_box") };
-            if (_mpMine != null) l.Add((MpTab.Lobby, "Room Lobby", "ic_bus"));
+            var l = new List<(MpTab, string, string)> { (MpTab.Convoys, "Find Convoys", "ic_box") };
+            if (_mpMine != null) l.Add((MpTab.Lobby, "Convoy Lobby", "ic_bus"));
             l.Add((MpTab.Players, "Active Players", "ic_people")); l.Add((MpTab.Friends, "Friends", "ic_user_circle")); l.Add((MpTab.Voice, "Voice Chat", "ic_bell")); l.Add((MpTab.Servers, "Server List", "ic_gauge"));
             return l;
         }
@@ -79,7 +79,7 @@ namespace ARO.Game
         {
             Ui.Icon(_stage, "ic_people", Gold, 322, 138, 56);
             var t = Ui.Label(_stage, "Multiplayer", "ExtraBold", 52, White, 396, 128, 600, 64); Ui.Drop(t, 0.5f);
-            Ui.Label(_stage, "Drive together, join rooms, meet other drivers and explore Africa as a community.", "Regular", 20, new Color(0.84f, 0.86f, 0.9f), 396, 186, 1000, 28);
+            Ui.Label(_stage, "Drive together, join convoys, meet other drivers and explore Africa as a community.", "Regular", 20, new Color(0.84f, 0.86f, 0.9f), 396, 186, 1000, 28);
             const float sx = 1542, sy = 134, sw = 355, sh = 50;
             Ui.Outlined(_stage, "MpSearchBox", new Color(0.05f, 0.055f, 0.075f, 0.92f), new Color(1, 1, 1, 0.16f), sx, sy, sw, sh, 14);
             var c = new Color(0.82f, 0.84f, 0.88f);
@@ -87,7 +87,7 @@ namespace ARO.Game
             var areaGo = new GameObject("MpSearchArea", typeof(RectTransform), typeof(RectMask2D));
             var area = Ui.Place(areaGo, _stage, Ui.Anchor.TopLeft, sx + 52, sy, sw - 66, sh);
             var txt = Ui.Label(area, "", "Regular", 19, White, 0, 0, sw - 66, sh, TextAnchor.MiddleLeft);
-            var ph = Ui.Label(area, "Search players, rooms or routes...", "Regular", 19, new Color(1, 1, 1, 0.5f), 0, 0, sw - 66, sh, TextAnchor.MiddleLeft);
+            var ph = Ui.Label(area, "Search players, convoys or routes...", "Regular", 19, new Color(1, 1, 1, 0.5f), 0, 0, sw - 66, sh, TextAnchor.MiddleLeft);
             var hit = areaGo.AddComponent<Image>(); hit.color = new Color(1, 1, 1, 0.001f); areaGo.name = "Mp_Search_Input";
             var f = areaGo.AddComponent<InputField>(); f.targetGraphic = hit;
             f.textComponent = txt; f.placeholder = ph; f.lineType = InputField.LineType.SingleLine; f.characterLimit = 40; f.text = _mpSearch; f.transition = Selectable.Transition.None;
@@ -164,9 +164,9 @@ namespace ARO.Game
             Ui.Gradient(_stage, "BannerShade", new Color(0.02f, 0.025f, 0.04f, 0.9f), new Color(0.02f, 0.025f, 0.04f, 0.05f), true, X + 2, Y + 2, W * 0.62f, H - 4);
             var d = Ui.Label(_stage, "DRIVE", "ExtraBold", 66, White, X + 30, Y + 12, 500, 76); Ui.Drop(d, 0.6f);
             var t = Ui.Label(_stage, "TOGETHER", "ExtraBold", 66, Gold, X + 30, Y + 78, 600, 76); Ui.Drop(t, 0.6f);
-            Ui.Paragraph(_stage, "Join rooms, complete jobs together and explore the highways of Africa with real players.", "Regular", 20, new Color(0.92f, 0.94f, 0.97f), X + 30, Y + 150, 480, 60);
+            Ui.Paragraph(_stage, "Join convoys, complete jobs together and explore the highways of Africa with real players.", "Regular", 20, new Color(0.92f, 0.94f, 0.97f), X + 30, Y + 150, 480, 60);
             Ui.Rounded(_stage, "CreateBtn", Gold, X + 30, Y + 202, 230, 46, 12);
-            Ui.Label(_stage, "Create Room", "Bold", 21, Ink, X + 30, Y + 211, 190, 30, TextAnchor.UpperCenter); Ui.Icon(_stage, "icon_arrow", Ink, X + 224, Y + 212, 26);
+            Ui.Label(_stage, "Create Convoy", "Bold", 21, Ink, X + 30, Y + 211, 190, 30, TextAnchor.UpperCenter); Ui.Icon(_stage, "icon_arrow", Ink, X + 224, Y + 212, 26);
             Ui.Click(_stage, "Btn_CreateConvoy", X + 30, Y + 202, 230, 46, OpenCreateDialog);
             Ui.Rounded(_stage, "BannerFeatures", new Color(0.02f, 0.025f, 0.04f, 0.72f), X + W - 290, Y + 150, 262, 96, 14);
             var feats = new (string icon, string label)[] { ("ic_pin", "Safer Routes"), ("ic_coin", "More Rewards"), ("ic_people", "Real Community") };
@@ -188,19 +188,19 @@ namespace ARO.Game
         {
             const float X = 308, Y = 536, W = 660, H = 526;
             Ui.Outlined(_stage, "AvailPanel", PanelFill, PanelLine, X, Y, W, H, 20);
-            Ui.Label(_stage, "Available Rooms", "Bold", 26, White, X + 20, Y + 12, 300, 34);
+            Ui.Label(_stage, "Available Convoys", "Bold", 26, White, X + 20, Y + 12, 300, 34);
             string count = _mpConvoyState == LoadState.Ready || _mpConvoyState == LoadState.Empty ? _mpConvoyTotal.ToString() : "-";
-            var c = Ui.Label(_stage, "Available Rooms", "Bold", 26, White, 0, 0, 10, 10); float cw = c.preferredWidth; Destroy(c.gameObject);
+            var c = Ui.Label(_stage, "Available Convoys", "Bold", 26, White, 0, 0, 10, 10); float cw = c.preferredWidth; Destroy(c.gameObject);
             Ui.Rounded(_stage, "CountPill", new Color(1, 1, 1, 0.12f), X + 30 + cw, Y + 15, 40, 28, 14); Ui.Label(_stage, count, "SemiBold", 17, White, X + 30 + cw, Y + 18, 40, 24, TextAnchor.UpperCenter);
             SmallPillIn(_stage, _mpTag == null ? "Filters" : TagLabel(_mpTag) + "  x", X + W - 132, Y + 14, 112, 30, OpenFilterDialog);
             float ry = Y + 56;
-            if (_mpConvoyState == LoadState.Loading || _mpConvoyState == LoadState.Idle) { Ui.Label(_stage, "Loading rooms...", "Regular", 18, Muted, X + 24, ry + 12, 400, 26); return; }
-            if (_mpConvoyState == LoadState.Unavailable) { MpMessage(X + 24, ry + 10, W - 48, "ic_road", "We could not load the rooms", _mpConvoyErr ?? "Please try again.", Brand.Bad, "Try again", "Btn_RetryConvoys", () => _ = LoadConvoys()); return; }
+            if (_mpConvoyState == LoadState.Loading || _mpConvoyState == LoadState.Idle) { Ui.Label(_stage, "Loading convoys...", "Regular", 18, Muted, X + 24, ry + 12, 400, 26); return; }
+            if (_mpConvoyState == LoadState.Unavailable) { MpMessage(X + 24, ry + 10, W - 48, "ic_road", "We could not load the convoys", _mpConvoyErr ?? "Please try again.", Brand.Bad, "Try again", "Btn_RetryConvoys", () => _ = LoadConvoys()); return; }
             if (_mpConvoys.Length == 0)
             {
                 bool filtered = _mpTag != null || !string.IsNullOrEmpty(_mpSearch);
-                MpMessage(X + 24, ry + 10, W - 48, "ic_people", filtered ? "No rooms match" : "No open rooms right now", filtered ? "Try another filter or search." : "Be the first: create a room and invite your friends.", White,
-                    filtered ? "Clear filters" : "Create Room", "Btn_ConvoysEmptyAction", () => { if (filtered) { _mpTag = null; _mpSearch = ""; _mpSearchPending = ""; if (_mpSearchField != null) _mpSearchField.text = ""; _ = LoadConvoys(); } else OpenCreateDialog(); });
+                MpMessage(X + 24, ry + 10, W - 48, "ic_people", filtered ? "No convoys match" : "No open convoys right now", filtered ? "Try another filter or search." : "Be the first: create a convoy and invite your friends.", White,
+                    filtered ? "Clear filters" : "Create Convoy", "Btn_ConvoysEmptyAction", () => { if (filtered) { _mpTag = null; _mpSearch = ""; _mpSearchPending = ""; if (_mpSearchField != null) _mpSearchField.text = ""; _ = LoadConvoys(); } else OpenCreateDialog(); });
                 return;
             }
             const float rowH = 112, pitch = 118;
@@ -230,7 +230,7 @@ namespace ARO.Game
                 bool can = cv.joinable && _mpMine == null;
                 Ui.Rounded(host, "JoinBg", can ? Gold : new Color(0.2f, 0.22f, 0.27f), x + w - 118, y + 36, 100, 42, 11);
                 Ui.Label(host, "Join", "Bold", 20, can ? Ink : Muted, x + w - 118, y + 44, 100, 28, TextAnchor.UpperCenter);
-                var jc = cv; Ui.Click(host, "Btn_JoinConvoy_" + SafeName(cv.name), x + w - 118, y + 36, 100, 42, () => { if (_mpMine != null) Toast("Leave your current room first."); else if (!jc.joinable) Toast(jc.member_count >= jc.capacity ? "That room is full." : "Your level is too low for that room."); else JoinConvoyFlow(jc); });
+                var jc = cv; Ui.Click(host, "Btn_JoinConvoy_" + SafeName(cv.name), x + w - 118, y + 36, 100, 42, () => { if (_mpMine != null) Toast("Leave your current convoy first."); else if (!jc.joinable) Toast(jc.member_count >= jc.capacity ? "That convoy is full." : "Your level is too low for that convoy."); else JoinConvoyFlow(jc); });
             }
             RestoreScroll(area);
         }
@@ -255,7 +255,7 @@ namespace ARO.Game
             Ui.Click(_stage, buttonName, x + 96, y + 130, 190, 44, onClick);
         }
 
-        static string StatusOf(ActivePlayer p) => p.in_convoy ? "Room" : string.IsNullOrEmpty(p.activity) ? "Online" : char.ToUpperInvariant(p.activity[0]) + p.activity.Substring(1);
+        static string StatusOf(ActivePlayer p) => p.in_convoy ? "Convoy" : string.IsNullOrEmpty(p.activity) ? "Online" : char.ToUpperInvariant(p.activity[0]) + p.activity.Substring(1);
 
         void BuildServerStatus()
         {
@@ -267,7 +267,7 @@ namespace ARO.Game
             var cells = new (string icon, string value, string label)[]
             {
                 ("ic_people", _mpStatus != null ? Money.Format(_mpStatus.players_online) : "-", "Players Online"),
-                ("ic_bus", _mpStatus != null ? Money.Format(_mpStatus.active_convoys) : "-", "Active Rooms"),
+                ("ic_bus", _mpStatus != null ? Money.Format(_mpStatus.active_convoys) : "-", "Active Convoys"),
                 ("ic_bars", _mpPing >= 0 ? Mathf.RoundToInt((float)_mpPing) + " ms" : "-", "Your Ping"),
             };
             float cw = (W - 20) / 3f;
@@ -382,7 +382,7 @@ namespace ARO.Game
 
         ConvoyStates.StartCheck MpStartCheck()
         {
-            var c = _mpMine; if (c == null) return new ConvoyStates.StartCheck { Allowed = false, Reason = "You are not in a room." };
+            var c = _mpMine; if (c == null) return new ConvoyStates.StartCheck { Allowed = false, Reason = "You are not in a convoy." };
             int notReady = c.members.Count(m => !m.is_leader && !m.ready), offline = c.members.Count(m => !m.connected);
             return ConvoyStates.CanStart(c.is_leader, c.Driving, PlanComplete(c), notReady, offline, PlanMissing(c));
         }
@@ -391,10 +391,10 @@ namespace ARO.Game
         {
             const float X = 1442, Y = 263, W = 455, H = 481;
             Ui.Outlined(_stage, "YourConvoyPanel", PanelFill, PanelLine, X, Y, W, H, 20);
-            Ui.Label(_stage, "Your Room", "Bold", 26, White, X + 20, Y + 12, 240, 34);
+            Ui.Label(_stage, "Your Convoy", "Bold", 26, White, X + 20, Y + 12, 240, 34);
             _areas.RemoveAll(a => a.Name == "mp_members" || a.View == null);
-            if (_mpMineState == LoadState.Idle || _mpMineState == LoadState.Loading) { Ui.Label(_stage, "Loading your room...", "Regular", 18, Muted, X + 22, Y + 70, 380, 26); return; }
-            if (_mpMineState == LoadState.Unavailable) { Ui.Label(_stage, "Your room is unavailable.", "SemiBold", 19, Brand.Bad, X + 22, Y + 70, 400, 26); Ui.Paragraph(_stage, _mpMineErr ?? "Please try again.", "Regular", 16, Soft, X + 22, Y + 100, 400, 44); Ui.Rounded(_stage, "RetryBg", Gold, X + 22, Y + 160, 150, 40, 10); Ui.Label(_stage, "Try again", "Bold", 17, Ink, X + 22, Y + 168, 150, 24, TextAnchor.UpperCenter); Ui.Click(_stage, "Btn_RetryMine", X + 22, Y + 160, 150, 40, () => _ = LoadMine()); return; }
+            if (_mpMineState == LoadState.Idle || _mpMineState == LoadState.Loading) { Ui.Label(_stage, "Loading your convoy...", "Regular", 18, Muted, X + 22, Y + 70, 380, 26); return; }
+            if (_mpMineState == LoadState.Unavailable) { Ui.Label(_stage, "Your convoy is unavailable.", "SemiBold", 19, Brand.Bad, X + 22, Y + 70, 400, 26); Ui.Paragraph(_stage, _mpMineErr ?? "Please try again.", "Regular", 16, Soft, X + 22, Y + 100, 400, 44); Ui.Rounded(_stage, "RetryBg", Gold, X + 22, Y + 160, 150, 40, 10); Ui.Label(_stage, "Try again", "Bold", 17, Ink, X + 22, Y + 168, 150, 24, TextAnchor.UpperCenter); Ui.Click(_stage, "Btn_RetryMine", X + 22, Y + 160, 150, 40, () => _ = LoadMine()); return; }
             if (_mpMine == null) { BuildNoConvoy(X, Y, W, H); return; }
             var c = _mpMine; bool leader = c.is_leader, driving = c.Driving;
             var ui = MpState(); Color sc = StateColor(ui);
@@ -469,9 +469,9 @@ namespace ARO.Game
         void BuildNoConvoy(float X, float Y, float W, float H)
         {
             Ui.Icon(_stage, "ic_people", new Color(1, 1, 1, 0.2f), X + 20, Y + 64, 64);
-            Ui.Label(_stage, "You are not in a room", "Bold", 21, White, X + 96, Y + 66, 340, 28);
+            Ui.Label(_stage, "You are not in a convoy", "Bold", 21, White, X + 96, Y + 66, 340, 28);
             Ui.Paragraph(_stage, "Create one, join one from the list, or accept an invite.", "Regular", 16, Soft, X + 96, Y + 96, 340, 44);
-            Ui.Rounded(_stage, "CreateBg", Gold, X + 20, Y + 156, W - 40, 44, 12); Ui.Label(_stage, "Create Room", "Bold", 19, Ink, X + 20, Y + 165, W - 40, 28, TextAnchor.UpperCenter);
+            Ui.Rounded(_stage, "CreateBg", Gold, X + 20, Y + 156, W - 40, 44, 12); Ui.Label(_stage, "Create Convoy", "Bold", 19, Ink, X + 20, Y + 165, W - 40, 28, TextAnchor.UpperCenter);
             Ui.Click(_stage, "Btn_CreateConvoy2", X + 20, Y + 156, W - 40, 44, OpenCreateDialog);
             Ui.Label(_stage, _mpInvites.Length > 0 ? $"Invites ({_mpInvites.Length})" : "No pending invites", "Bold", 19, _mpInvites.Length > 0 ? White : Muted, X + 20, Y + 222, 300, 26);
             for (int i = 0; i < Mathf.Min(3, _mpInvites.Length); i++)
@@ -492,7 +492,7 @@ namespace ARO.Game
         {
             const float X = 1442, Y = 752, W = 455, H = 310;
             Ui.Outlined(_stage, "ChatPanel", PanelFill, PanelLine, X, Y, W, H, 20);
-            var tabs = new (string key, string label)[] { ("convoy", "Room Chat"), ("global", "Global Chat"), ("system", "System") };
+            var tabs = new (string key, string label)[] { ("convoy", "Convoy Chat"), ("global", "Global Chat"), ("system", "System") };
             float tx = X + 12;
             foreach (var t in tabs)
             {
@@ -512,7 +512,7 @@ namespace ARO.Game
             var areaGo = new GameObject("ChatArea", typeof(RectTransform), typeof(RectMask2D));
             var area = Ui.Place(areaGo, _stage, Ui.Anchor.TopLeft, X + 26, Y + iy, W - 98, 40);
             var txt = Ui.Label(area, "", "Regular", 16, White, 0, 0, W - 98, 40, TextAnchor.MiddleLeft);
-            var ph = Ui.Label(area, can ? "Type a message..." : "Join a room to chat", "Regular", 16, new Color(1, 1, 1, 0.5f), 0, 0, W - 98, 40, TextAnchor.MiddleLeft);
+            var ph = Ui.Label(area, can ? "Type a message..." : "Join a convoy to chat", "Regular", 16, new Color(1, 1, 1, 0.5f), 0, 0, W - 98, 40, TextAnchor.MiddleLeft);
             var hit = areaGo.AddComponent<Image>(); hit.color = new Color(1, 1, 1, 0.001f); areaGo.name = "Chat_Input";
             var f = areaGo.AddComponent<InputField>(); f.targetGraphic = hit; f.textComponent = txt; f.placeholder = ph; f.lineType = InputField.LineType.SingleLine; f.characterLimit = 200; f.transition = Selectable.Transition.None;
             f.customCaretColor = true; f.caretColor = Gold; f.interactable = can; f.selectionColor = new Color(Gold.r, Gold.g, Gold.b, 0.35f);
@@ -532,7 +532,7 @@ namespace ARO.Game
 
         void SendChat()
         {
-            if (_mpMine == null) { Toast("Join a room to chat."); return; }
+            if (_mpMine == null) { Toast("Join a convoy to chat."); return; }
             if (_chatField == null || string.IsNullOrWhiteSpace(_chatField.text)) return;
             string body = _chatField.text.Trim(); _chatField.text = "";
             _ = PostChat(body);
@@ -542,13 +542,13 @@ namespace ARO.Game
         {
             const float X = 1442, Y = 752, W = 455;
             _areas.RemoveAll(a => a.Name == "mp_chat" || a.View == null);
-            if (_mpMine == null) { Ui.Label(_stage, "Join or create a room to chat with your crew.", "Regular", 16, Muted, X + 24, Y + 120, W - 48, 24, TextAnchor.UpperCenter); return; }
+            if (_mpMine == null) { Ui.Label(_stage, "Join or create a convoy to chat with your crew.", "Regular", 16, Muted, X + 24, Y + 120, W - 48, 24, TextAnchor.UpperCenter); return; }
             var lines = _chat.Where(l => _chatTab == "system" ? l.System : !l.System).ToList();
             if (lines.Count == 0) { Ui.Label(_stage, _chatTab == "system" ? "Nothing yet." : "No messages yet. Say hello!", "Regular", 16, Muted, X + 24, Y + 120, W - 48, 24, TextAnchor.UpperCenter); return; }
             var heights = new List<float>(); float total = 4f;
             foreach (var l in lines)
             {
-                var probe = Ui.Paragraph(_stage, (l.System ? ChatText.System(l.body) : ChatText.Display(l.body, l.moderation)), "Regular", 15, White, 0, 0, W - 94, 20); float ph = probe.preferredHeight; Destroy(probe.gameObject);
+                var probe = Ui.Paragraph(_stage, ChatText.Display(l.body, l.moderation), "Regular", 15, White, 0, 0, W - 94, 20); float ph = probe.preferredHeight; Destroy(probe.gameObject);
                 float h = l.System ? Mathf.Max(24f, ph + 6f) : Mathf.Max(48f, 24f + ph + 8f); heights.Add(h); total += h;
             }
             const float vh = 198;
@@ -565,7 +565,7 @@ namespace ARO.Game
                     string when = TimeText.TryParse(l.created_at, out var t) ? t.LocalDateTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) : "";
                     Ui.Label(host, when, "Regular", 12, Muted, 50 + Mathf.Min(nl.preferredWidth, 200f) + 8, y + 5, 60, 16);
                     bool moderated = l.moderation != null && l.moderation != "ok";
-                    var body = Ui.Paragraph(host, (l.System ? ChatText.System(l.body) : ChatText.Display(l.body, l.moderation)), moderated ? "SemiBold" : "Regular", 15, moderated ? new Color(0.62f, 0.66f, 0.72f) : new Color(0.9f, 0.92f, 0.95f), 50, y + 22, W - 94, heights[i] - 22); body.supportRichText = false;
+                    var body = Ui.Paragraph(host, ChatText.Display(l.body, l.moderation), moderated ? "SemiBold" : "Regular", 15, moderated ? new Color(0.62f, 0.66f, 0.72f) : new Color(0.9f, 0.92f, 0.95f), 50, y + 22, W - 94, heights[i] - 22); body.supportRichText = false;
                     if (l.sender != null && l.sender.player_id != _svc.Profile.id) { var line = l; Ui.Click(host, "Btn_ChatLine_" + l.id, 0, y, W - 40, heights[i], () => OpenChatLineDialog(line)); }
                 }
                 y += heights[i];
