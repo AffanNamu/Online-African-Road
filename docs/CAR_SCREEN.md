@@ -25,7 +25,7 @@ The tablet itself belongs to the vehicles (`VehicleRig.screen`, docs/VEHICLE_KIT
 
 ## Music
 - **The game's own songs:** `StreamingAssets/Music/manifest.json` lists `{ "songs": [ { "file", "title", "artist", "licence", "source", "seconds" } ] }`; a build without it has none. A song is fetched when it is played. Every song needs its licence in docs/ASSET_LICENSES.md first.
-- **The player's own songs:** the button "Play my own songs" carries the device's own file chooser. The files stay on the device: the page plays them from there, nothing is uploaded, nobody else hears them. They are gone when the page is closed.
+- **The player's own songs:** the button "Play my own songs" carries the device's own file chooser. The files stay on the device: the page plays them from there, nothing is uploaded, nobody else hears them. The browser keeps a copy on the same device (at most 60 songs, 400 MB), so they are there next time; the X beside a song takes it out again.
 - **On an iPhone:** the browser plays only after a touch (the player handles it), the volume is on the phone's buttons (the screen then hides its own), and songs of the Apple Music library cannot be chosen, only files.
 - Volume: Settings, Audio, "Car Music" (`radio_volume`), under the master volume.
 

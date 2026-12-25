@@ -1,6 +1,6 @@
 // The music player of the car (Game/CarMusic.cs, docs/CAR_SCREEN.md). One <audio> element of the page plays everything, so a song is streamed only when it is played and the phone's own decoder does the work.
 // A browser lets a page make sound only after a touch, and an iPhone only from inside the touch itself: the first touch wakes the element with a moment of silence, and a song that was refused starts at the next touch.
-// The player's own songs come from the phone's own file picker. They are never uploaded: the page only gets an address of its own for them, which ends with the page.
+// The player's own songs come from the phone's own file picker. They are never uploaded. The browser keeps a copy in its own storage on this device (IndexedDB), so that they are there next time; where it refuses (a private window, no room) they last until the page is closed.
 mergeInto(LibraryManager.library, {
   $AroMusic: {
     a: null, who: '', want: false, awake: false, state: 0, label: null, input: null, rect: null,
@@ -14,6 +14,17 @@ mergeInto(LibraryManager.library, {
       if (m.want && m.a.paused && m.state === 4) { m.state = 1; m.start(); return; }
       if (!m.awake && !m.want && !m.a.getAttribute('src')) { m.a.src = m.silence; var p = m.a.play(); if (p && p.then) p.then(function () { m.awake = true; if (!m.want) { m.a.pause(); m.a.removeAttribute('src'); } }).catch(function () { if (!m.want) m.a.removeAttribute('src'); }); }
     },
+    // the shelf: the player's songs kept on this device
+    shelf: function (mode, work) {
+      if (!window.indexedDB) return; try {
+        var q = indexedDB.open('aro-car-music', 1); q.onupgradeneeded = function () { q.result.createObjectStore('songs', { keyPath: 'id' }); };
+        q.onsuccess = function () { var db = q.result; try { var t = db.transaction('songs', mode); t.oncomplete = t.onabort = t.onerror = function () { db.close(); }; work(t.objectStore('songs')); } catch (e) { db.close(); } };
+      } catch (e) {}
+    },
+    tell: function (list, kept) { var m = AroMusic; if (m.who) SendMessage(m.who, 'OnOwnSongs', JSON.stringify({ kept: kept, songs: list })); },
+    keep: function (files) {      // at most 60 songs and 400 MB, so that the game never fills somebody's phone
+      AroMusic.shelf('readwrite', function (st) { var all = st.getAll(); all.onsuccess = function () { var n = all.result.length, size = all.result.reduce(function (a, x) { return a + (x.file && x.file.size || 0); }, 0); files.forEach(function (x) { if (n < 60 && size + x.file.size < 4e8) { st.put({ id: x.id, name: x.name, file: x.file }); n++; size += x.file.size; } }); }; });
+    },
     place: function () {
       var m = AroMusic, c = Module['canvas'], r = m.rect; if (!m.label || !c || !r) return; var b = c.getBoundingClientRect(), s = m.label.style;
       s.left = (b.left + r[0] * b.width) + 'px'; s.top = (b.top + r[1] * b.height) + 'px'; s.width = (r[2] * b.width) + 'px'; s.height = (r[3] * b.height) + 'px';
@@ -26,6 +37,7 @@ mergeInto(LibraryManager.library, {
     a.addEventListener('ended', function () { if (m.want) m.state = 2; }); a.addEventListener('playing', function () { if (m.want) m.state = 1; }); a.addEventListener('error', function () { if (m.want && a.getAttribute('src')) m.state = 3; });
     ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (e) { document.addEventListener(e, m.touch, true); });
     window.addEventListener('resize', m.place);
+    m.shelf('readonly', function (st) { var all = st.getAll(); all.onsuccess = function () { var out = all.result.filter(function (x) { return x && x.file; }).map(function (x) { return { id: x.id, name: x.name, url: URL.createObjectURL(x.file) }; }); if (out.length) m.tell(out, true); }; });
   },
   ARO_MusicPlay__deps: ['$AroMusic'],
   ARO_MusicPlay: function (url) { var m = AroMusic; if (!m.a) return; m.state = 1; m.a.src = UTF8ToString(url); m.start(); },
@@ -45,6 +57,10 @@ mergeInto(LibraryManager.library, {
   ARO_MusicState: function () { return AroMusic.state; },
 
   // Lays the phone's own "choose files" control, unseen, over a button of the game (fractions of the picture, from the top left), so that the player's touch lands on it: an iPhone opens the picker in no other way. w = 0 takes it away.
+  // Takes one of the player's songs off this device's shelf again.
+  ARO_MusicForget__deps: ['$AroMusic'],
+  ARO_MusicForget: function (id, url) { var i = UTF8ToString(id); try { URL.revokeObjectURL(UTF8ToString(url)); } catch (e) {} AroMusic.shelf('readwrite', function (st) { st.delete(i); }); },
+
   ARO_MusicPick__deps: ['$AroMusic'],
   ARO_MusicPick: function (x, y, w, h) {
     var m = AroMusic; if (w <= 0) { m.rect = null; if (m.label) m.label.style.display = 'none'; return; }
@@ -52,8 +68,8 @@ mergeInto(LibraryManager.library, {
       var l = m.label = document.createElement('label'), i = m.input = document.createElement('input'); l.id = 'aro-own-songs'; l.setAttribute('aria-label', 'Choose songs from this device'); l.style.cssText = 'position:fixed;z-index:20;cursor:pointer;opacity:0;overflow:hidden;touch-action:manipulation';
       i.type = 'file'; i.multiple = true; i.accept = 'audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac'; i.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:60px'; l.appendChild(i); document.body.appendChild(l);
       i.addEventListener('change', function () {
-        var out = []; for (var k = 0; k < i.files.length && k < 200; k++) { var f = i.files[k]; if (f.type && f.type.indexOf('audio') !== 0 && f.type.indexOf('video') !== 0) continue; out.push({ name: f.name || 'Song', url: URL.createObjectURL(f) }); }
-        i.value = ''; if (m.who) SendMessage(m.who, 'OnOwnSongs', JSON.stringify({ songs: out }));
+        var out = [], keep = [], now = Date.now(); for (var k = 0; k < i.files.length && k < 200; k++) { var f = i.files[k]; if (f.type && f.type.indexOf('audio') !== 0 && f.type.indexOf('video') !== 0) continue; var id = now + '-' + k; keep.push({ id: id, name: f.name || 'Song', file: f }); out.push({ id: id, name: f.name || 'Song', url: URL.createObjectURL(f) }); }
+        i.value = ''; m.tell(out, false); m.keep(keep);
       });
     }
     m.rect = [x, y, w, h]; m.label.style.display = 'block'; m.place();

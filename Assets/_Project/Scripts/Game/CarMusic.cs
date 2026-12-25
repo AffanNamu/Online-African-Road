@@ -16,8 +16,8 @@ namespace ARO.Game
     public sealed class CarMusic : MonoBehaviour
     {
         [Serializable] sealed class Listing { public Entry[] songs; } [Serializable] sealed class Entry { public string file, title, artist, licence, source; public float seconds; }
-        [Serializable] sealed class Picked { public PickedSong[] songs; } [Serializable] sealed class PickedSong { public string name, url; }
-        public sealed class Song { public string Title, Artist, Url; public bool Own; public float Seconds; }
+        [Serializable] sealed class Picked { public bool kept; public PickedSong[] songs; } [Serializable] sealed class PickedSong { public string id, name, url; }
+        public sealed class Song { public string Title, Artist, Url, Id; public bool Own; public float Seconds; }
 
         public readonly List<Song> Songs = new List<Song>(); public int Index { get; private set; } = -1; public bool Playing { get; private set; } public bool Has => Now != null; public int Version { get; private set; }
         public Song Now => Index >= 0 && Index < Songs.Count ? Songs[Index] : null; public string Title => Now != null ? Now.Title : ""; public string Artist => Now != null ? Now.Artist : "";
@@ -27,9 +27,9 @@ namespace ARO.Game
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] static extern void ARO_MusicInit(string who); [DllImport("__Internal")] static extern void ARO_MusicPlay(string url); [DllImport("__Internal")] static extern void ARO_MusicResume(); [DllImport("__Internal")] static extern void ARO_MusicPause();
-        [DllImport("__Internal")] static extern int ARO_MusicVolume(float v); [DllImport("__Internal")] static extern float ARO_MusicTime(); [DllImport("__Internal")] static extern float ARO_MusicLength(); [DllImport("__Internal")] static extern int ARO_MusicState(); [DllImport("__Internal")] static extern void ARO_MusicPick(float x, float y, float w, float h);
+        [DllImport("__Internal")] static extern int ARO_MusicVolume(float v); [DllImport("__Internal")] static extern float ARO_MusicTime(); [DllImport("__Internal")] static extern float ARO_MusicLength(); [DllImport("__Internal")] static extern int ARO_MusicState(); [DllImport("__Internal")] static extern void ARO_MusicPick(float x, float y, float w, float h); [DllImport("__Internal")] static extern void ARO_MusicForget(string id, string url);
 #else
-        static void ARO_MusicInit(string who) { } static void ARO_MusicPlay(string url) { } static void ARO_MusicResume() { } static void ARO_MusicPause() { } static int ARO_MusicVolume(float v) => 1; static float ARO_MusicTime() => 0f; static float ARO_MusicLength() => 0f; static int ARO_MusicState() => 1; static void ARO_MusicPick(float x, float y, float w, float h) { }
+        static void ARO_MusicInit(string who) { } static void ARO_MusicPlay(string url) { } static void ARO_MusicResume() { } static void ARO_MusicPause() { } static int ARO_MusicVolume(float v) => 1; static float ARO_MusicTime() => 0f; static float ARO_MusicLength() => 0f; static int ARO_MusicState() => 1; static void ARO_MusicPick(float x, float y, float w, float h) { } static void ARO_MusicForget(string id, string url) { }
 #endif
 
         public static CarMusic Create(DrivingSession drive) { var m = new GameObject("CarMusic").AddComponent<CarMusic>(); m._drive = drive; ARO_MusicInit(m.gameObject.name); m.StartCoroutine(m.Load()); return m; }
@@ -56,12 +56,18 @@ namespace ARO.Game
         /// <summary>Lays the device's own file chooser over a button of the game: fractions of the screen from the top left. Width 0 takes it away.</summary>
         public void Chooser(Rect r) => ARO_MusicPick(r.x, r.y, r.width, r.height);
 
-        /// <summary>Called by the page with the files the player has chosen.</summary>
+        /// <summary>Called by the page with the files the player has chosen, or, at the start, with those this device has kept from last time.</summary>
         public void OnOwnSongs(string json)
         {
-            Picked p = null; try { p = JsonUtility.FromJson<Picked>(json); } catch (ArgumentException) { } if (p == null || p.songs == null || p.songs.Length == 0) { Trouble = "Those files are not songs"; Version++; return; }
-            int first = Songs.Count; foreach (var s in p.songs) if (s != null && s.url != null && s.url.StartsWith("blob:", StringComparison.Ordinal)) { SongNames.Split(s.name, out var title, out var artist); Songs.Add(new Song { Title = title, Artist = artist.Length > 0 ? artist : "Your own song", Url = s.url, Own = true }); }
-            Debug.Log($"[Music] the player added {Songs.Count - first} songs of their own"); if (Songs.Count > first) Play(first);
+            Picked p = null; try { p = JsonUtility.FromJson<Picked>(json); } catch (ArgumentException) { } if (p == null || p.songs == null || p.songs.Length == 0) { if (p != null && p.kept) return; Trouble = "Those files are not songs"; Version++; return; }
+            int first = Songs.Count; foreach (var s in p.songs) if (s != null && s.url != null && s.url.StartsWith("blob:", StringComparison.Ordinal)) { SongNames.Split(s.name, out var title, out var artist); Songs.Add(new Song { Title = title, Artist = artist.Length > 0 ? artist : "Your own song", Url = s.url, Id = s.id ?? "", Own = true }); }
+            Debug.Log($"[Music] the player added {Songs.Count - first} songs of their own{(p.kept ? " from last time" : "")}"); Version++; if (Songs.Count > first && !p.kept) Play(first);
+        }
+
+        /// <summary>Takes one of the player's own songs out of the list and off this device's shelf. The file itself stays where the player has it.</summary>
+        public void Forget(int i)
+        {
+            if (i < 0 || i >= Songs.Count || !Songs[i].Own) return; var s = Songs[i]; bool on = i == Index; if (on) { Playing = false; ARO_MusicPause(); } Songs.RemoveAt(i); if (on) Index = -1; else if (i < Index) Index--; ARO_MusicForget(s.Id, s.Url); Version++; Debug.Log("[Music] a song of the player's own was taken out");
         }
 
         void Loud() => VolumeWorks = ARO_MusicVolume(Mathf.Clamp01(RuntimeSettings.MusicVolume * AudioListener.volume)) == 1;
