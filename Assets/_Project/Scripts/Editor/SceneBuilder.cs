@@ -34,6 +34,7 @@ namespace ARO.Editor
             EnsureSkyMaterial("ARO/SkyClouds", "ARO_SkyClouds");
             EnsureLightingMaterials();
             EnsureVehicleMaterials();
+            EnsureCarMapMaterial();
             var mats = new
             {
                 good = Mat("RoadGood", new Color(0.16f, 0.16f, 0.17f)),
@@ -67,7 +68,7 @@ namespace ARO.Editor
             camGo.transform.position = new Vector3(0, 10, -20);
             var sun = new GameObject("Sun", typeof(Light)); sun.transform.rotation = Quaternion.Euler(50, -30, 0);
             var l = sun.GetComponent<Light>(); l.type = LightType.Directional; l.intensity = 1.2f; l.shadows = LightShadows.Soft;
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 400; RenderSettings.fogEndDistance = 1200;
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = 0.00035f;      // the mode of the scene file decides which haze shaders are in the build (TimeOfDay.Haze)
             RenderSettings.fogColor = new Color(0.75f, 0.80f, 0.85f);
 
             var boot = new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
@@ -98,6 +99,7 @@ namespace ARO.Editor
             go.AddComponent<NetworkObject>();
             var nt = go.AddComponent<OwnerNetworkTransform>(); nt.Interpolate = true;
             nt.SyncScaleX = nt.SyncScaleY = nt.SyncScaleZ = false;
+            nt.UseQuaternionSynchronization = true; nt.UseQuaternionCompression = true; nt.PositionThreshold = 0.02f; nt.RotAngleThreshold = 0.2f;      // a parked car sends nothing, a moving one about 40 bytes a time
             go.AddComponent<NetworkVehicle>();
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Root}/Prefabs/NetworkPlayer.prefab");
             Object.DestroyImmediate(go);
@@ -109,7 +111,7 @@ namespace ARO.Editor
 
             var nmGo = new GameObject("NetworkManager");
             var nm = nmGo.AddComponent<NetworkManager>(); var utp = nmGo.AddComponent<UnityTransport>();
-            nm.NetworkConfig = new NetworkConfig { NetworkTransport = utp, PlayerPrefab = prefab, EnableSceneManagement = false, ConnectionApproval = false };
+            nm.NetworkConfig = new NetworkConfig { NetworkTransport = utp, PlayerPrefab = prefab, EnableSceneManagement = false, ConnectionApproval = false, TickRate = ARO.NetCore.StreetRules.TicksPerSecond, ClientConnectionBufferTimeout = 30 };      // a slow phone needs more than the usual ten seconds to shake hands
             nm.NetworkConfig.Prefabs.NetworkPrefabsLists.Add(list);
         }
 
@@ -157,7 +159,7 @@ namespace ARO.Editor
         static void EnsureLightingMaterials()
         {
             Directory.CreateDirectory($"{Root}/Resources/Lighting");
-            foreach (var name in new[] { "LampEmit", "LampGlow", "Puddle" })
+            foreach (var name in new[] { "LampEmit", "LampGlow", "Puddle", "Water" })
             {
                 var shader = Shader.Find("ARO/" + name);
                 if (shader == null) { Debug.LogWarning($"[Lamp] shader ARO/{name} not found; that night-lighting layer will be unavailable"); continue; }
@@ -183,6 +185,14 @@ namespace ARO.Editor
                 m.shader = shader; EditorUtility.SetDirty(m); Debug.Log($"[Vehicles] material ready (Resources/VehicleLook/ARO_{name}), shader supported={shader.isSupported} passes={shader.passCount}");
             }
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>The map on the car's screen (docs/CAR_SCREEN.md): in Resources for the same reason, its shader must be in the player build.</summary>
+        static void EnsureCarMapMaterial()
+        {
+            Directory.CreateDirectory($"{Root}/Resources/CarScreen"); var shader = Shader.Find("ARO/CarMap"); if (shader == null) { Debug.LogError("[CarScreen] shader ARO/CarMap not found: the car's screen will show no map"); return; }
+            string path = $"{Root}/Resources/CarScreen/ARO_CarMap.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
+            m.shader = shader; EditorUtility.SetDirty(m); AssetDatabase.SaveAssets(); Debug.Log($"[CarScreen] material ready (Resources/CarScreen/ARO_CarMap), shader supported={shader.isSupported} passes={shader.passCount}");
         }
 
         /// <summary>A sky material in Resources/Sky, so its shader (with every variant of its multi_compile keywords) is part of the build and the game can load it by name.</summary>

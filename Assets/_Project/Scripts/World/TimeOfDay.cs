@@ -31,6 +31,15 @@ namespace ARO.World
         public LightingState State { get; private set; } = LightingModel.Evaluate(12f, 0f);
         Light _moon;
 
+        /// <summary>
+        /// The haze of LightingState on the ground and the buildings. The build only holds the haze shaders of the scene file's fog mode, which was Linear while the game asks for ExponentialSquared, so the haze has never been
+        /// drawn in a real build (measured in the pictures of 2026-12-23: the ground 1.4 km away is as red as the ground close by). The scene now carries ExponentialSquared; a route has to ask for it, so the roads
+        /// that are live keep exactly the look they have (Exponential has no shader in the build, as before) until the owner wants the haze there too.
+        /// </summary>
+        public bool Haze { set { RenderSettings.fogMode = value ? FogMode.ExponentialSquared : FogMode.Exponential; } }
+        /// <summary>A share of the usual haze for a route whose great rocks stand kilometres away (FarHills): they must still be seen.</summary>
+        public float HazeShare = 1f;
+
         void Awake()
         {
             _sky = new Material(Shader.Find("Skybox/Procedural"));
@@ -38,7 +47,7 @@ namespace ARO.World
             if (ARO.Core.RuntimeSettings.TestSkyGradient) UseGradientSky();
             else if (!ARO.Core.RuntimeSettings.TestSkyProcedural) UseCloudSky();
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fog = true; Haze = false;
             // The moon: a second, shadowless directional light that only lights the world while the sun is down, so a night road keeps its shape.
             var moonGo = new GameObject("Moon"); moonGo.transform.SetParent(transform, false);
             moonGo.transform.rotation = Quaternion.Euler(LightingModel.MoonElevationDeg, LightingModel.MoonAzimuthDeg, 0f);
@@ -138,7 +147,7 @@ namespace ARO.World
             RenderSettings.ambientEquatorColor = new Color(st.AmbientEquator.R, st.AmbientEquator.G, st.AmbientEquator.B);
             RenderSettings.ambientGroundColor = new Color(st.AmbientGround.R, st.AmbientGround.G, st.AmbientGround.B);
             RenderSettings.fogColor = new Color(st.FogColor.R, st.FogColor.G, st.FogColor.B);
-            RenderSettings.fogDensity = st.FogDensity;
+            RenderSettings.fogDensity = st.FogDensity * HazeShare;
             LogState(st.Elevation);
         }
 

@@ -76,7 +76,7 @@ namespace ARO.NetCore
             public float Time;
             /// <summary>The view is inside the car: everything is fainter, and the speed is on the car's own dials.</summary>
             public bool Inside;
-            public float Speed; public string Unit; /** 0..1 */ public float Fuel; public bool ShowSpeed;
+            public float Speed; public string Unit; /** 0..1 */ public float Fuel; public bool ShowSpeed; /** points the speed moves up, above a bar of the race */ public float SpeedLift;
             public CameraView View; public Func<CameraView, bool> Offers;
         }
 
@@ -165,7 +165,7 @@ namespace ARO.NetCore
 
         static void Speed(TouchLayout l, Look look, TouchBrush b)
         {
-            float k = l.Scale, x = l.Screen.W * 0.5f, y = Math.Max(12f * k, l.Screen.InsetBottom + 2f); var bar = new TouchRect(x, y + 3f * k, 104f * k, 4f * k); b.Box(bar, 2f * k, false, Dark.With(0.55f), Dark.With(0.55f)); float f = Math.Max(0.03f, Math.Min(1f, look.Fuel)); var ink = look.Fuel < 0.15f ? Red : White.With(0.9f);
+            float k = l.Scale, x = l.Screen.W * 0.5f, y = Math.Max(12f * k, l.Screen.InsetBottom + 2f) + look.SpeedLift; var bar = new TouchRect(x, y + 3f * k, 104f * k, 4f * k); b.Box(bar, 2f * k, false, Dark.With(0.55f), Dark.With(0.55f)); float f = Math.Max(0.03f, Math.Min(1f, look.Fuel)); var ink = look.Fuel < 0.15f ? Red : White.With(0.9f);
             b.Box(TouchRect.At(bar.Left, bar.Bottom, bar.W * f, bar.H), 2f * k, false, ink, ink); b.Icon(TouchIcon.Fuel, bar.Left - 13f * k, bar.Y, ink, 0.56f); b.Word(Number((int)Math.Round(look.Speed)), x - 43f * k, y + 30f * k, 120f * k, 42f * k, White, true, 1); b.Word(look.Unit ?? "km/h", x + 47f * k, y + 22f * k, 60f * k, 13f * k, White.With(0.85f), false, -1);
         }
 

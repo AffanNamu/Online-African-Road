@@ -38,10 +38,17 @@ namespace ARO.NetCore
                 case "shop_row": ShopRow(mb, w, d, h, detail); break;
                 case "kiosk": Kiosk(mb, w, d, h, detail); break;
                 case "market_stall": Stall(mb, w, d, h, detail); break;
+                case "lagos_street_traders_a": case "lagos_street_traders_b": if (detail > 0) Stall(mb, w, d, h, detail, false); else Box(mb, PropSub.Wall, 0, h - 0.4f, 0, w, 0.4f, d); break;
+                case "lagos_danfo_rank_a":
+                    for (int i = -1; i <= 1; i++) { float x = i * w * 0.347f; Box(mb, PropSub.Accent, x, 0.3f, 0, w * 0.295f, 1.65f, d * 0.85f); if (detail > 0) Box(mb, PropSub.Glass, x, 1.15f, 0, w * 0.25f, 0.5f, d * 0.87f); if (detail > 1) foreach (int s in new[] { -1, 1 }) Box(mb, PropSub.Trunk, x + s * w * 0.092f, 0, 0, 0.62f, 0.62f, d * 0.86f); }
+                    break;
+                case "lagos_kiosks_a": for (int i = -1; i <= 1; i++) { Box(mb, i == 0 ? PropSub.Accent : PropSub.Wall, i * w * 0.33f, 0, -d * 0.1f, w * 0.3f, h - 0.1f, d * 0.65f); if (detail > 0) Box(mb, PropSub.Roof, i * w * 0.33f, h - 0.1f, -d * 0.1f, w * 0.32f, 0.1f, d * 0.8f); if (detail > 1) Box(mb, PropSub.Trunk, i * w * 0.33f, 0.95f, d * 0.27f, w * 0.24f, 0.06f, 0.4f); } break;
+                case "lagos_palm_coconut_a": case "lagos_palm_coconut_b": Palm(mb, h, w, detail); break;
                 case "warehouse": Warehouse(mb, w, d, h, detail); break;
                 case "fuel_station": FuelStation(mb, w, d, h, detail); break;
                 case "bus_stop": BusStop(mb, w, d, h, detail); break;
                 case "utility_pole": Pole(mb, h, 0.2f, detail); Box(mb, PropSub.Trunk, 0, h - 0.7f, 0, 2.2f, 0.12f, 0.12f); break;
+                case "lagos_power_pole_a": Box(mb, PropSub.Trunk, 0, 0, 0, 0.25f, h, 0.25f); if (detail > 0) Box(mb, PropSub.Trunk, 0, h - 0.55f, 0, w, 0.12f, 0.12f); if (detail > 1) Box(mb, PropSub.Trunk, 0, h - 1.35f, 0, w, 0.12f, 0.12f); break;
                 case "street_light": StreetLight(mb, h, w, detail); break;
                 case "street_light_village": VillageLight(mb, h, w, detail); break;
                 case "highway_light": HighwayLight(mb, h, w, detail); break;
@@ -217,12 +224,12 @@ namespace ARO.NetCore
             if (detail == 2) Slab(mb, PropSub.Glow, -w * 0.3f, h * 0.35f, d * 0.5f + 0.01f, w * 0.6f, h * 0.3f);
         }
 
-        static void Stall(MeshBuffers mb, float w, float d, float h, int detail)
+        static void Stall(MeshBuffers mb, float w, float d, float h, int detail, bool bulbs = true)
         {
             float pr = 0.04f;
             foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 }) Box(mb, PropSub.Metal, sx * (w * 0.5f - pr), 0, sz * (d * 0.5f - pr), pr * 2f, h, pr * 2f);
             Wedge(mb, PropSub.Accent, 0, h, 0, w * 1.1f, 0.5f, d * 1.1f);
-            foreach (int sx in new[] { -1, 1 }) Box(mb, PropSub.Glow, sx * w * 0.35f, h - 0.3f, d * 0.5f - 0.1f, 0.14f, 0.16f, 0.14f);     // two bulbs under the awning
+            if (bulbs) foreach (int sx in new[] { -1, 1 }) Box(mb, PropSub.Glow, sx * w * 0.35f, h - 0.3f, d * 0.5f - 0.1f, 0.14f, 0.16f, 0.14f);     // two bulbs under the awning
             if (detail == 2) Box(mb, PropSub.Wall, 0, 0.7f, 0, w * 0.9f, 0.1f, d * 0.6f);
         }
 

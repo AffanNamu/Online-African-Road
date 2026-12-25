@@ -48,9 +48,11 @@ heading only, so bumps do not tilt the view), are damped, and are pulled in by o
 | View by number | `1` to `8` | not bound | not bound |
 | Chase distance | mouse wheel (chase and far chase) | not bound | not bound |
 
-The camera button (`Btn_Camera`) is in the top right of the HUD, **left of** the minimap (150 x 76 on the 1920 x 1080 canvas, 18 px clear of the minimap column), and shows the
+The camera button (`Btn_Camera`) is in the top right of the HUD, **left of** the card with the map (150 x 76 on the 1920 x 1080 canvas, 16 px clear of it), and shows the
 current view. It is an ordinary uGUI `Button`: a finger, a mouse and the EventSystem's pointer all work, and nothing in the HUD requires a mouse. `TouchVehicleInput` has the
-same camera edges (`PressCamera`, `PressCameraPrevious`, `PressCameraSelect`) for an on-screen control layer, which does not exist yet (milestone B).
+same camera edges (`PressCamera`, `PressCameraPrevious`, `PressCameraSelect`) for the on-screen controls (`docs/TOUCH_CONTROLS.md`), which offer all views by name.
+
+**The player's own camera place** (2026-12-25, `NetCore/CameraOrbit.cs`): on a touch screen one finger turns the camera and two bring it nearer or further, in every view; `FollowCamera.Orbit` holds it, `FollowCamera.Look()` adds it after the view's own rules, and it is kept on the device with the last view. Without a touch it is zero and every view is as described above.
 
 Requests travel one path: the key / pad / touch edge is read by the vehicle's input (`VehicleInputState.CameraToggled / CameraPrevious / CameraSelect`), the vehicle raises
 `CameraRequested`, `DrivingSession` forwards it to `FollowCamera.Request`. Requests are ignored while the game is paused behind a menu, so typing digits into a menu field never

@@ -10,7 +10,7 @@ namespace ARO.Editor.BlenderImport
 {
     /// <summary>The material kit as the Blender toolchain writes it (aro_materials.json): the library's sRGB colours, roughness and metallic, one entry per surface.</summary>
     [Serializable] public sealed class MaterialKitFile { public int schema; public MaterialKitEntry[] materials; }
-    [Serializable] public sealed class MaterialKitEntry { public string name; public float[] base_color_srgb; public float roughness, metallic; public string note; public string texture, normal; public float cutout, alpha = 1f; public bool two_sided; public bool smoothness_alpha; }
+    [Serializable] public sealed class MaterialKitEntry { public string name; public float[] base_color_srgb; public float roughness, metallic; public string note; public string texture, normal, glow; public float cutout, alpha = 1f; public bool two_sided; public bool smoothness_alpha; }
 
     /// <summary>
     /// Turns a model imported from the Blender toolchain (FBX, or GLB through glTFast) into the structure the game needs from a production prop prefab (see PropPrefabPlan):
@@ -73,6 +73,13 @@ namespace ARO.Editor.BlenderImport
             ti.sRGBTexture = true; ti.alphaIsTransparency = false; ti.alphaSource = TextureImporterAlphaSource.FromInput; ti.mipmapEnabled = true; ti.anisoLevel = 4; ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport();
         }
 
+        /// <summary>The night image of a painted atlas: colour, mip maps, clamped, no alpha.</summary>
+        static void ConfigureGlowTexture(Texture2D tex)
+        {
+            var path = AssetDatabase.GetAssetPath(tex); var ti = AssetImporter.GetAtPath(path) as TextureImporter; if (ti == null || (ti.wrapMode == TextureWrapMode.Clamp && ti.alphaSource == TextureImporterAlphaSource.None)) return;
+            ti.sRGBTexture = true; ti.alphaSource = TextureImporterAlphaSource.None; ti.mipmapEnabled = true; ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport();
+        }
+
         /// <summary>A normal map must be imported as one (not as colour), or the lighting is wrong.</summary>
         static void ConfigureNormalTexture(Texture2D tex)
         {
@@ -107,6 +114,11 @@ namespace ARO.Editor.BlenderImport
             m.SetFloat("_Cull", e.two_sided ? 0f : 2f);
             var nrm = string.IsNullOrEmpty(e.normal) ? null : FindTexture(e.normal);
             if (nrm != null) { ConfigureNormalTexture(nrm); nrm = FindTexture(e.normal); m.SetTexture("_BumpMap", nrm); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
+            var glow = string.IsNullOrEmpty(e.glow) ? null : FindTexture(e.glow);
+            if (glow != null)
+            {   // what shines at night (lit rooms, shop fronts, floodlit walls): black until NightWindows fades it in with the street lamps. The keyword is on in the asset, so the build keeps the shader variant.
+                ConfigureGlowTexture(glow); glow = FindTexture(e.glow); m.SetTexture("_EmissionMap", glow); m.SetColor("_EmissionColor", Color.black); m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
             if (e.alpha < 0.999f)
             {   // glass: URP/Lit as a transparent, alpha-blended surface that does not write depth
                 m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetOverrideTag("RenderType", "Transparent");

@@ -154,7 +154,7 @@ def build(spec):
     for sg in (1, -1):
         m = (lambda q: q) if sg > 0 else mirror
         for y, z in c["handles"]: b.append(skin.lay(soft((-0.006, y - 0.085, z - 0.014), (0.022, y + 0.085, z + 0.014), c.get("handle", "paint"), 0.008), "side", 0.0, sg)); b.append(skin.lay(grid_panel(y - 0.06, y + 0.06, z - 0.022, z + 0.022, 0.002, "seal", nx=4, nz=2, axis="x"), "side", 0.0, sg))
-        my, mz = c["mirror"]; mx = skin.sx(my, mz) or W - 0.1; b.append(m(soft((mx + 0.045, my - 0.085, mz - 0.02), (mx + 0.235, my + 0.035, mz + 0.125), c.get("mirror_col", "paint"), 0.05, levels=2, shape=None if c.get("style") == "suv" else (lambda p: (p[0] * (1 - 0.20 * max(0, -p[1])), p[1], p[2] * (0.90 - 0.16 * p[0] - 0.30 * max(0, -p[1]))))))); b.append(m(box((mx + 0.09, my - 0.088, mz + 0.030), (mx + 0.20, my - 0.074, mz + 0.040), "lamp_amber", 0.003))); b.append(m(box((mx + 0.065, my + 0.036, mz - 0.002), (mx + 0.215, my + 0.042, mz + 0.108), "mirror", 0.003))); b.append(m(tube([(mx - 0.03, my, mz + 0.01), (mx + 0.09, my - 0.01, mz + 0.03)], 0.022, "black", 10)))
+        my, mz = c["mirror"]; mx = skin.sx(my, mz) or W - 0.1; b.append(m(soft((mx + 0.045, my - 0.085, mz - 0.02), (mx + 0.235, my + 0.035, mz + 0.125), c.get("mirror_col", "paint"), 0.05, levels=2, shape=None if c.get("style") == "suv" else (lambda p: (p[0] * (1 - 0.20 * max(0, -p[1])), p[1], p[2] * (0.90 - 0.16 * p[0] - 0.30 * max(0, -p[1]))))))); b.append(m(box((mx + 0.09, my - 0.088, mz + 0.030), (mx + 0.20, my - 0.074, mz + 0.040), "lamp_amber", 0.003))); b += S.mirror_glass((sg * (mx + 0.140), my + 0.046, mz + 0.052), 0.158, 0.112, sg, 0.028, t=0.03); b.append(m(tube([(mx - 0.03, my, mz + 0.01), (mx + 0.09, my - 0.01, mz + 0.03)], 0.022, "black", 10)))
         for y in (axf, axr):
             r = R + c.get("arch", 0.055)
             if c.get("flares"):
@@ -190,6 +190,13 @@ def build(spec):
     return parts
 
 
+def hang(charm, c, my, mz, b):
+    """What hangs from the mirror: wooden beads, a small tree, the flag, or nothing."""
+    if charm == "beads": [b.append(S.uv_ball((0.0, my - 0.005, mz - 0.045 - 0.012 * i), 0.0055, "wood" if i % 3 else "gold")) for i in range(9)]
+    elif charm == "tree": b.append(tube([(0, my - 0.005, mz - 0.03), (0, my - 0.005, mz - 0.075)], 0.0012, "white", 5)); b.append(prism([(x_, mz - z_) for x_, z_ in ((0, 0.072), (0.013, 0.092), (0.007, 0.092), (0.020, 0.112), (0.010, 0.112), (0.026, 0.134), (0.005, 0.134), (0.005, 0.146), (-0.005, 0.146), (-0.005, 0.134), (-0.026, 0.134), (-0.010, 0.112), (-0.020, 0.112), (-0.007, 0.092), (-0.013, 0.092))], "y", my - 0.006, my - 0.004, c.get("charm_col", "green")))
+    elif charm == "flag": b.append(tube([(0, my - 0.005, mz - 0.03), (0, my - 0.005, mz - 0.06)], 0.0012, "white", 5)); [b.append(box((x_, my - 0.006, mz - 0.095), (x_ + 0.018, my - 0.004, mz - 0.06), mm, 0)) for x_, mm in ((-0.027, "green"), (-0.009, "white"), (0.009, "green"))]
+
+
 def IN(c, b, screen, skin, H):
     """The cabin: carpet, dash with screen and vents, console, doors, seats, mirror, visors. `c` picks the materials."""
     W, fl, belt = c["width"], c["floor"], c["belt"]; y0, y1 = c["inside"]; dx = c["wheel_at"][0]; D, D2, A, T = c.get("dash", "dash"), c.get("dash2", "dash"), "accent", c.get("trim", "gloss_black"); ST, SM = c.get("seat", "seat"), c.get("seat_mid", "accent"); x1 = c.get("in_x", W - 0.09); dy, dz = c["dash_at"]
@@ -220,10 +227,8 @@ def IN(c, b, screen, skin, H):
     if s.get("third"):
         ty, tz = s["third"]; b += [soft((-hw, ty - 0.46, tz - 0.14), (hw, ty + 0.02, tz), ST, 0.05, (3, 0, 0)), place(soft((-hw, -0.06, 0), (hw, 0.06, 0.50), ST, 0.05), (0, ty, tz - 0.03), (-14, 0, 0))]
     if c["style"] in ("saloon", "coupe"): b.append(box((-x1, ry + 0.10, belt - 0.05), (x1, y1 + 0.02, belt - 0.02), "lining_dark", 0.005))
-    my, mz = c["glass_mirror"]; b.append(soft((-0.115, my - 0.03, mz - 0.032), (0.115, my + 0.004, mz + 0.032), "black", 0.014)); b.append(box((-0.104, my + 0.003, mz - 0.024), (0.104, my + 0.008, mz + 0.024), "mirror", 0.002)); b.append(tube([(0, my - 0.01, mz + 0.02), (0, my - 0.05, mz + 0.075)], 0.008, "black", 6)); charm = c.get("charm", "beads")
-    if charm == "beads": [b.append(S.uv_ball((0.0, my - 0.005, mz - 0.045 - 0.012 * i), 0.0055, "wood" if i % 3 else "gold")) for i in range(9)]
-    elif charm == "tree": b.append(tube([(0, my - 0.005, mz - 0.03), (0, my - 0.005, mz - 0.075)], 0.0012, "white", 5)); b.append(prism([(x_, mz - z_) for x_, z_ in ((0, 0.072), (0.013, 0.092), (0.007, 0.092), (0.020, 0.112), (0.010, 0.112), (0.026, 0.134), (0.005, 0.134), (0.005, 0.146), (-0.005, 0.146), (-0.005, 0.134), (-0.026, 0.134), (-0.010, 0.112), (-0.020, 0.112), (-0.007, 0.092), (-0.013, 0.092))], "y", my - 0.006, my - 0.004, c.get("charm_col", "green")))
-    elif charm == "flag": b.append(tube([(0, my - 0.005, mz - 0.03), (0, my - 0.005, mz - 0.06)], 0.0012, "white", 5)); [b.append(box((x_, my - 0.006, mz - 0.095), (x_ + 0.018, my - 0.004, mz - 0.06), mm, 0)) for x_, mm in ((-0.027, "green"), (-0.009, "white"), (0.009, "green"))]
+    my, mz = c["glass_mirror"]; b.append(soft((-0.115, my - 0.03, mz - 0.032), (0.115, my + 0.004, mz + 0.032), "black", 0.014)); b.append(box((-0.104, my + 0.003, mz - 0.024), (0.104, my + 0.008, mz + 0.024), "mirror", 0.002)); b.append(tube([(0, my - 0.01, mz + 0.02), (0, my - 0.05, mz + 0.075)], 0.008, "black", 6))
+    hang(c.get("charm", "beads"), c, my, mz, b)
     for x, w in ((dx + 0.04, 0.034), (dx - 0.12, 0.026)): b.append(box((x - w, y0 + 0.16, fl + 0.10), (x + w, y0 + 0.175, fl + 0.18), "steel", 0.003, rot=(-35, 0, 0)))
 
 

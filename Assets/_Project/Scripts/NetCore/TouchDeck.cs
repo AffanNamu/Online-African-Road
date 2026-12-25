@@ -35,7 +35,7 @@ namespace ARO.NetCore
         public bool Learned { get; private set; }
         float _steerUsed, _gasUsed;
 
-        TouchScreenSize _screen; float _topRight; bool _built;
+        TouchScreenSize _screen; float _topRight, _topDown; bool _built;
         const int Max = 10; readonly int[] _id = new int[Max], _own = new int[Max]; readonly TouchKey[] _key = new TouchKey[Max]; readonly float[] _x = new float[Max], _y = new float[Max], _moved = new float[Max]; readonly bool[] _seen = new bool[Max]; int _n;
         readonly TouchFinger[] _drive = new TouchFinger[Max]; float _tapAge = 9f, _tapX, _tapY, _pinch = -1f, _arrFromX, _arrFromY; (float dx, float dy) _arrStart;
         const int OwnDrive = 0, OwnPanel = 1, OwnCamera = 2, OwnNothing = 3;
@@ -44,11 +44,11 @@ namespace ARO.NetCore
         public void SetOptions(TouchOptions o) { Options = o; Rebuild(); }
 
         /// <summary>Tell the deck the screen it is on; it only rebuilds when something changed. True when it did.</summary>
-        public bool SetScreen(TouchScreenSize s, float topRightTaken)
+        public bool SetScreen(TouchScreenSize s, float topRightTaken, float topRightDown = 0f)
         {
-            if (_built && _screen.Same(s) && Math.Abs(topRightTaken - _topRight) < 0.5f) return false; _screen = s; _topRight = topRightTaken; _built = true; Rebuild(); return true;
+            if (_built && _screen.Same(s) && Math.Abs(topRightTaken - _topRight) < 0.5f && Math.Abs(topRightDown - _topDown) < 0.5f) return false; _screen = s; _topRight = topRightTaken; _topDown = topRightDown; _built = true; Rebuild(); return true;
         }
-        void Rebuild() { if (!_built) return; Drive.SetLayout(TouchLayout.Build(_screen, Options, _topRight), Options); if (Panel != TouchPanel.None) Open(Panel, true); }
+        void Rebuild() { if (!_built) return; Drive.SetLayout(TouchLayout.Build(_screen, Options, _topRight, _topDown), Options); if (Panel != TouchPanel.None) Open(Panel, true); }
         public void Release() { _n = 0; _pinch = -1f; Orbit.Held = false; Drive.Release(); }
         public void ClosePanel() { if (Panel != TouchPanel.None) Open(TouchPanel.None); }
 
@@ -173,8 +173,8 @@ namespace ARO.NetCore
 
         void MoveControl(float dx, float dy)
         {
-            var o = Options.Clone(); float k = Layout.Scale; var lead = Arranging == TouchControl.Steer && Options.Style == SteerStyle.Arrows ? TouchControl.SteerLeft : Arranging; o.Moved.Remove(Arranging); var home = TouchLayout.Build(_screen, o, _topRight)[lead];
-            o.Moved[Arranging] = (_arrStart.dx + dx / k, _arrStart.dy + dy / k); var at = TouchLayout.Build(_screen, o, _topRight); var r = at[lead]; o.Moved[Arranging] = ((r.X - home.X) / k, (r.Y - home.Y) / k);      // stored as where it really stands, so a drag past the edge leaves nothing over
+            var o = Options.Clone(); float k = Layout.Scale; var lead = Arranging == TouchControl.Steer && Options.Style == SteerStyle.Arrows ? TouchControl.SteerLeft : Arranging; o.Moved.Remove(Arranging); var home = TouchLayout.Build(_screen, o, _topRight, _topDown)[lead];
+            o.Moved[Arranging] = (_arrStart.dx + dx / k, _arrStart.dy + dy / k); var at = TouchLayout.Build(_screen, o, _topRight, _topDown); var r = at[lead]; o.Moved[Arranging] = ((r.X - home.X) / k, (r.Y - home.Y) / k);      // stored as where it really stands, so a drag past the edge leaves nothing over
             Options = o; OptionsChanged = true; Drive.SetLayout(at, o);
         }
 

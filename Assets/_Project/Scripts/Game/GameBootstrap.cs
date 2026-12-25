@@ -44,7 +44,7 @@ namespace ARO.Game
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
             var rig = new GameObject("RenderingRig").AddComponent<RenderingRig>(); rig.Init(Camera.main, sun);
             var tier = rig.Tier;
-            var worldMats = haveModel ? WorldMaterials.Create(roadGood) : null;
+            var worldMats = haveModel ? WorldMaterials.Create(roadGood, route.Model.Spec.terrain != null && route.Model.Spec.terrain.materialByZone == "coast") : null;
             if (worldMats != null) StartCoroutine(ScannedTextures.Load(worldMats, tier.Name == "low"));     // real scanned road surfaces, streamed after start-up (CC0, fetched by CI)
 
             var streamer = new GameObject("ChunkStreamer").AddComponent<ChunkStreamer>();
@@ -64,14 +64,24 @@ namespace ARO.Game
             // Networked puppets are built from the same definitions/materials as the local vehicle.
             NetVisualContext.Definitions = defs; NetVisualContext.BodyMaterial = truckBody; NetVisualContext.WheelMaterial = truckWheel;
             NetVisualContext.LocalVehicle = () => drive.Vehicle;
-            NetVisualContext.LocalName = () => svc.Profile != null ? svc.Profile.display_name : "Driver";
-            NetVisualContext.LocalVehicleDefinitionId = () => drive.Vehicle != null && drive.Vehicle.definition != null ? drive.Vehicle.definition.id : "truck_light_01";
+            NetVisualContext.LocalName = () => svc.Profile != null ? svc.Profile.display_name : SmokeMode.NetName ?? "Driver";
+            NetVisualContext.LocalLook = () => ARO.NetCore.DriverLook.For(svc.Profile != null ? svc.Profile.id : SmokeMode.NetName);
+            NetVisualContext.InConvoy = () => !svc.Session.IsStreet;
+            drive.VehicleSpawned += v => DriverDresser.Dress(v.gameObject, NetVisualContext.LocalLook());      // the player's own arms wear what the others see
+            new GameObject("StreetOnline").AddComponent<StreetOnline>().Init(svc, drive);      // real players on the same road (docs/MULTIPLAYER.md)
             if (haveModel) new GameObject("AdService").AddComponent<AdService>().Init(svc, route, streamer, SmokeMode.AdTest);      // advertising is optional: off without a backend, silent when the service is down
             var hud = new GameObject("Hud").AddComponent<Hud>(); hud.Init(drive, svc);
             var bus = new GameObject("BusSession").AddComponent<BusSession>(); bus.Init(svc, drive); hud.Bus = bus;
             var pump = new GameObject("PumpStop").AddComponent<PumpStop>(); pump.Init(drive, svc, truckWheel); hud.Pump = pump;     // P1: refuel at a pump (the hose takes the tyre rubber's material)
             var flow = new GameObject("GameFlow").AddComponent<GameFlow>(); flow.Init(svc, drive, hud, bus);
-            new GameObject("TouchControls").AddComponent<TouchControls>().Init(drive, hud, flow.ToggleMenu);      // phones and tablets: shows itself when the screen is touched (docs/TOUCH_CONTROLS.md)
+
+            if (haveModel)
+            {   // open water and the far skyline (a route that has them), and the loading map between the areas of a city. On a test page the loading map is on for Lagos, or with ?area=1.
+                AreaLoader loader = null; WaterSheet.Create(route, worldMats); FarHills.Create(route, worldMats); if (PropInstancer.Enabled) streamer.instancer.SetSkyline(route.Model.Spec.skyline, streamer.chunkSize, tier.Name == "low" ? 8 : tier.Name == "medium" ? 16 : 40);
+                bool test = SmokeMode.Drive && route.Model.Water == null && !Application.absoluteURL.Contains("area=1");
+                if (!test && !(SmokeMode.Drive && Application.absoluteURL.Contains("area=0"))) loader = AreaLoader.Create(drive, streamer, route, () => svc.Session.State == ARO.NetCore.SessionState.InSession, ARO.NetCore.DriveRegions.Get(route.Model.Spec.routeId).Name);
+                if (CityCam.TryParse(SmokeMode.Cams, out var camAt, out var camLook)) { var cc = new GameObject("CityCam").AddComponent<CityCam>(); cc.Drive = drive; cc.Loader = loader; cc.At = camAt; cc.Look = camLook; }
+            }
 
             // Ambient traffic (pooled, quality-scaled); follows the player's vehicle once spawned.
             var traffic = new GameObject("Traffic").AddComponent<TrafficManager>();
@@ -89,7 +99,7 @@ namespace ARO.Game
             { bool sm = Application.absoluteURL != null && Application.absoluteURL.Contains("smoke="); string u = Application.absoluteURL;
               ARO.Core.RuntimeSettings.TestSkyGlow = sm ? ARO.NetCore.LightingHour.QueryNumber(u, "skyglow", 0f, 3f) : -1f; ARO.Core.RuntimeSettings.TestSkyMid = sm ? ARO.NetCore.LightingHour.QueryNumber(u, "skymid", 0.03f, 0.6f) : -1f; ARO.Core.RuntimeSettings.TestSkyExp = sm ? ARO.NetCore.LightingHour.QueryNumber(u, "skyexp", 0.3f, 2f) : -1f; }
             ARO.Core.RuntimeSettings.TestHourRate = SmokeMode.HourRate;
-            var tod = new GameObject("TimeOfDay").AddComponent<TimeOfDay>(); tod.sun = sun; tod.SetSkyQuality(tier.Name == "low");
+            var tod = new GameObject("TimeOfDay").AddComponent<TimeOfDay>(); tod.sun = sun; tod.SetSkyQuality(tier.Name == "low"); if (haveModel && route.Model.Water != null) { tod.Haze = true; rig.SeeTo(6000f); } else if (haveModel && ARO.NetCore.HillGeometry.Any(route.Model.Spec)) { tod.Haze = true; tod.HazeShare = 0.45f; rig.SeeTo(9000f); }
             var weather = new GameObject("Weather").AddComponent<WeatherSystem>();
             weather.timeOfDay = tod; weather.roadMaterials = haveModel ? worldMats.WeatherSet : new[] { roadGood, roadWorn, roadDamaged };
             rig.timeOfDay = tod; rig.weather = weather;
@@ -105,6 +115,10 @@ namespace ARO.Game
                 if (SmokeMode.PeopleCam) crowd.gameObject.AddComponent<PeopleCam>().crowd = crowd;      // test pages: the camera frames the people for the review pictures
                 bus.StopServed += v => { if (crowd != null && drive.Vehicle != null) { var vp = drive.Vehicle.transform.position; crowd.BusStop(drive.Vehicle.transform, 5.0f, v.boarded, v.alighted, route.GroundY(vp.x, vp.z)); } };
             }
+            var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators
+            CarScreen screen = null;
+            if (haveModel) { var nav = CarNav.Create(drive, hud, route); screen = CarScreen.Create(drive, hud, nav, CarMusic.Create(drive), tier.Name); if (screen != null) screen.Hour = () => tod.hour; }      // the screen in the car: the live map, the way, the music (docs/CAR_SCREEN.md)
+            new GameObject("TouchControls").AddComponent<TouchControls>().Init(drive, hud, screen, flow.ToggleMenu);      // phones and tablets: shows itself when the screen is touched (docs/TOUCH_CONTROLS.md)
             var probe = new GameObject("PerfProbe").AddComponent<PerfProbe>(); probe.streamer = streamer; probe.tier = tier;
             drive.VehicleSpawned += v => { weather.vehicle = v.transform; v.SetLights(tod.IsNight || tod.LampsAreOn); if (lamps != null) lamps.SetTarget(v.transform); if (SmokeMode.HighBeam) { v.SetLights(true); v.SetHighBeam(true); } if (SmokeMode.Hazard) v.SetHazard(true); };
             tod.LampsChanged += on => { if (drive.Vehicle != null) drive.Vehicle.SetLights(on); };      // headlights follow the same lamp factor as the street lights (on from the middle of dusk, off in the morning); L still toggles by hand

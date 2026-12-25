@@ -22,7 +22,7 @@ namespace ARO.Game
     public sealed class TouchControls : MonoBehaviour
     {
         const string OptionsKey = "aro.touch.v1", CameraKey = "aro.camera.v1", LearnedKey = "aro.touch.learned";
-        DrivingSession _s; Hud _hud; Action _menu; TouchVehicleInput _input; readonly TouchDeck _deck = new TouchDeck(); readonly TouchBrush _brush = new TouchBrush();
+        DrivingSession _s; Hud _hud; CarScreen _car; Action _menu; TouchVehicleInput _input; readonly TouchDeck _deck = new TouchDeck(); readonly TouchBrush _brush = new TouchBrush();
         GameObject _root; TouchMesh _mesh; TouchAtlas _atlas; readonly List<Text> _words = new List<Text>(); Func<CameraView, bool> _offers;
         bool _touchMode, _shown, _tiltOn, _restored, _wasLearned, _logged; float _px = 1f, _nextScreen, _saveOptionsAt = -1f, _saveCameraAt = -1f, _nextLog; int _w, _h, _orbitSaved, _viewSaved = -1; TouchScreenSize _size; Rect _safe;
         readonly float[] _web = new float[6]; readonly TouchFinger[] _fingers = new TouchFinger[10]; readonly int[] _known = new int[10], _now = new int[10]; int _knownCount;
@@ -32,9 +32,9 @@ namespace ARO.Game
         public TouchDeck Deck => _deck;
         public bool Shown => _shown;
 
-        public void Init(DrivingSession s, Hud hud, Action menu)
+        public void Init(DrivingSession s, Hud hud, CarScreen car, Action menu)
         {
-            _s = s; _hud = hud; _menu = menu; _input = gameObject.AddComponent<TouchVehicleInput>(); ET.EnhancedTouchSupport.Enable(); _touchMode = Application.isMobilePlatform; _offers = v => _s.Cam == null || _s.Cam.Profile == null || _s.Cam.Profile.IsAvailable(v);
+            _s = s; _hud = hud; _car = car; _menu = menu; _input = gameObject.AddComponent<TouchVehicleInput>(); ET.EnhancedTouchSupport.Enable(); _touchMode = Application.isMobilePlatform; _offers = v => _s.Cam == null || _s.Cam.Profile == null || _s.Cam.Profile.IsAvailable(v);
             try { _deck.SetOptions(TouchOptions.Parse(PlayerPrefs.GetString(OptionsKey, ""))); _deck.Orbit = CameraOrbit.Parse(PlayerPrefs.GetString(CameraKey, "")); if (PlayerPrefs.GetInt(LearnedKey, 0) == 1) { _deck.Learn(); _wasLearned = true; } }
             catch (Exception e) { Debug.LogWarning("[Touch] could not read the saved choices: " + e.Message); }
             Build(); if (_s.Cam != null) _s.Cam.Orbit = _deck.Orbit; Show(false); Debug.Log($"[Touch] ready style={_deck.Options.Style} mobile={Application.isMobilePlatform} touchscreen={(Touchscreen.current != null)}");
@@ -51,16 +51,18 @@ namespace ARO.Game
         void OnApplicationPause(bool paused) { if (paused) { LetGo(); Save(true); } }
         void LetGo() { _deck.Release(); if (_input != null) _input.ReleaseAll(); }
 
+        RectTransform Card => _car != null ? _car.Card : null;
         void Show(bool on)
         {
-            if (_shown == on && _root.activeSelf == on) return; _shown = on; _root.SetActive(on); LetGo(); if (!on) _deck.ClosePanel(); if (on && _s.Vehicle != null) _deck.Drive.Reverse = _s.Vehicle.CurrentGear == -1; TouchVehicleInput.Current = on ? _input : null; _hud.SetTouch(on, _safe); Debug.Log("[Touch] controls " + (on ? "on" : "off"));
+            if (_shown == on && _root.activeSelf == on) return; _shown = on; _root.SetActive(on); LetGo(); if (!on) _deck.ClosePanel(); if (on && _s.Vehicle != null) _deck.Drive.Reverse = _s.Vehicle.CurrentGear == -1; TouchVehicleInput.Current = on ? _input : null; _hud.SetTouch(on, _safe, Card); Debug.Log("[Touch] controls " + (on ? "on" : "off"));
         }
 
         // ================================================================================================ each frame
         void Update()
         {
             if (_s == null) return; int n = ReadFingers(); if (n > 0) _touchMode = true; else if (_touchMode && OtherDevice()) _touchMode = false;
-            if (_s.Cam != null) RememberCamera(); bool want = _touchMode && _s.Active && _s.Vehicle != null; if (want != _shown) Show(want); Save(false);
+            if (_s.Cam != null) RememberCamera(); bool want = _touchMode && _s.Active && _s.Vehicle != null && !(_car != null && _car.Big.IsOpen);      // the car's big screen covers the picture: hands off until it is closed
+            if (want != _shown) Show(want); Save(false);
             if (!_shown) return;
             if (Time.unscaledTime >= _nextScreen || Screen.width != _w || Screen.height != _h) ReadScreen();
             var veh = _s.Vehicle; var pump = _hud.Pump; if (_bodyOf != veh) { _bodyOf = veh; _body = veh.GetComponent<Rigidbody>(); _deck.Drive.Reverse = false; } var v = new TouchVehicle { ForwardSpeed = _body != null ? Vector3.Dot(_body.linearVelocity, veh.transform.forward) : 0f, Gear = veh.CurrentGear, Indicator = veh.Indicator, Lights = veh.LightsOn, HighBeam = veh.HighBeam, Hazard = veh.Hazard, AtPump = pump != null && pump.AtPump && !pump.Filling };
@@ -73,7 +75,7 @@ namespace ARO.Game
             if (_deck.Learned && !_wasLearned) { _wasLearned = true; try { PlayerPrefs.SetInt(LearnedKey, 1); } catch (Exception) { } }
 
             var view = _s.Cam != null ? _s.Cam.View : CameraViews.Default; bool inside = view == CameraView.Cockpit || view == CameraView.DriverCabin; _speed = Mathf.Lerp(_speed, veh.SpeedKmh, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime)); bool mph = ARO.Core.RuntimeSettings.SpeedMph;
-            var look = new TouchScene.Look { Time = Time.unscaledTime, Inside = inside, ShowSpeed = !inside, Speed = SettingsEffect.SpeedFor(_speed, mph), Unit = SettingsEffect.SpeedUnit(mph), Fuel = veh.definition != null ? veh.fuelL / Mathf.Max(1f, veh.definition.fuelCapacityL) : 1f, View = view, Offers = _offers };
+            var look = new TouchScene.Look { Time = Time.unscaledTime, Inside = inside, ShowSpeed = !inside, SpeedLift = RaceSession.Now != null ? 26f : 0f, Speed = SettingsEffect.SpeedFor(_speed, mph), Unit = SettingsEffect.SpeedUnit(mph), Fuel = veh.definition != null ? veh.fuelL / Mathf.Max(1f, veh.definition.fuelCapacityL) : 1f, View = view, Offers = _offers };
             _brush.Begin(_atlas, _deck.Layout.Scale); TouchScene.Paint(_deck, v, look, _brush); Present(); if (SmokeMode.Drive) LogForTests(d);
             if (_deck.MenuPressed) { Debug.Log("[Touch] menu pressed"); _menu?.Invoke(); }
         }
@@ -123,7 +125,7 @@ namespace ARO.Game
             if (WebBridge.ScreenInfo(_web)) { _px = _w / _web[0]; l = _web[2]; r = _web[3]; t = _web[4]; b = _web[5]; }
             else { float dpi = Screen.dpi; _px = dpi > 50f ? dpi / 160f : Mathf.Min(_w, _h) / 390f; if (Mathf.Min(_w, _h) / _px < 280f || Mathf.Min(_w, _h) / _px > 1400f) _px = Mathf.Min(_w, _h) / 390f; var s = Screen.safeArea; l = s.xMin / _px; r = (_w - s.xMax) / _px; t = (_h - s.yMax) / _px; b = s.yMin / _px; }
             if (TestInsets(out var i)) { l = i.x; r = i.y; t = i.z; b = i.w; }
-            _size = new TouchScreenSize(_w / _px, _h / _px, l, r, t, b); _safe = Rect.MinMaxRect(l * _px, b * _px, _w - r * _px, _h - t * _px); _hud.SetTouch(true, _safe); bool changed = _deck.SetScreen(_size, _hud.MapPixels / _px + r) || _atlas == null || redraw; float k = _deck.Layout.Scale * _px;
+            _size = new TouchScreenSize(_w / _px, _h / _px, l, r, t, b); _safe = Rect.MinMaxRect(l * _px, b * _px, _w - r * _px, _h - t * _px); _hud.SetTouch(true, _safe, Card); var corner = Hud.CardCorner / _px; bool changed = _deck.SetScreen(_size, corner.x + r, corner.y + t) || _atlas == null || redraw; float k = _deck.Layout.Scale * _px;
             if (changed && k != _drawnFor) { _drawnFor = k; var clock = System.Diagnostics.Stopwatch.StartNew(); _atlas = TouchAtlas.Build(k); _mesh.SetAtlas(_atlas); Debug.Log($"[Touch] screen {_w}x{_h} = {_size.W:0}x{_size.H:0} points, insets {l:0},{r:0},{t:0},{b:0}, shapes {_atlas.Width}x{_atlas.Height} drawn in {clock.ElapsedMilliseconds} ms"); }
         }
         /// <summary>Test pages only: ?insets=47,47,0,21 stands for an iPhone's notch and home bar, which no test browser has.</summary>

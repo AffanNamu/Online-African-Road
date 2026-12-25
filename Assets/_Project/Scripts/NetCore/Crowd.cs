@@ -95,9 +95,11 @@ namespace ARO.NetCore
                 int h = Hash(seed, inst.Prop, inst.Pos.X, inst.Pos.Z);
                 FromProp(m, d, inst, h, res);
             }
-            foreach (var st in Stretches(m))
-                for (int k = 0; k < st.Walkers; k++)
+            foreach (var ws in Starts(m))
+            {   // where every walker of the route starts is worked out once: measuring every path of the city again for every chunk took three quarters of a chunk's planning time (2026-12-23)
+                if (ws.X < minX || ws.X >= maxX || ws.Z < minZ || ws.Z >= maxZ) continue;
                 {
+                    var st = ws.Stretch; int k = ws.K;
                     int h = HI(seed ^ st.Key, k, 41);
                     float sub = Math.Min(st.Length, 40f + U(h, 1) * 70f), a0 = U(h, 2) * (st.Length - sub);
                     var path = st.Slice(a0, a0 + sub, 4f);
@@ -105,8 +107,23 @@ namespace ARO.NetCore
                     var w = CrowdAgent.Walker(path, 1.05f + U(h, 3) * 0.45f, U(h, 4) * 2f * sub);
                     Dress(w, h, "walkway:" + st.Corridor + ":" + st.Side); res.Add(w);
                 }
+            }
             return res;
         }
+
+        sealed class WalkerStart { public Stretch Stretch; public int K; public float X, Z; }
+        static readonly ConditionalWeakTable<RouteModel, List<WalkerStart>> _starts = new ConditionalWeakTable<RouteModel, List<WalkerStart>>();
+        static List<WalkerStart> Starts(RouteModel m) => _starts.GetValue(m, model =>
+        {
+            var l = new List<WalkerStart>(); int seed = model.Spec.seed;
+            foreach (var st in Stretches(model))
+                for (int k = 0; k < st.Walkers; k++)
+                {   // the same draw as PlaceChunk's, which slices the whole path for the walkers of its own chunk
+                    int h = HI(seed ^ st.Key, k, 41); float sub = Math.Min(st.Length, 40f + U(h, 1) * 70f), a0 = U(h, 2) * (st.Length - sub); var path = st.Slice(a0, Math.Min(a0 + 4f, a0 + sub), 4f);
+                    if (path.Length > 0) l.Add(new WalkerStart { Stretch = st, K = k, X = path[0].X, Z = path[0].Z });
+                }
+            return l;
+        });
 
         static void FromProp(RouteModel m, PropDef d, PropInstance inst, int h, List<CrowdAgent> res)
         {

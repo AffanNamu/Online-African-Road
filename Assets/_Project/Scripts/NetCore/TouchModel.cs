@@ -108,9 +108,18 @@ namespace ARO.NetCore
         const float Column = 122f + 12f + 42f + 10f + 50f + 10f + 44f;
 
         /// <param name="topRightTaken">Points at the top right that something else uses (the small map); the row of small buttons stands to its left.</param>
-        public static TouchLayout Build(TouchScreenSize s, TouchOptions o, float topRightTaken = 0f)
+        /// <param name="topRightDown">How far down that reaches.</param>
+        public static TouchLayout Build(TouchScreenSize s, TouchOptions o, float topRightTaken = 0f, float topRightDown = 0f)
         {
-            float shortSide = Math.Min(s.W, s.H), k = ScaleFor(shortSide, o.Size); var l = new TouchLayout { Screen = s, Style = o.Style, Swapped = o.Swapped, Scale = k };
+            // large controls on a small screen: as large as fits below the map (judged before the player moved anything: what they put there themselves stays there)
+            float k = ScaleFor(Math.Min(s.W, s.H), o.Size); var plain = o; if (o.Moved.Count > 0) { plain = o.Clone(); plain.Moved.Clear(); }
+            for (int i = 0; ; i++, k *= 0.96f) { var l = Build(s, plain, topRightTaken, topRightDown, k); if (i == 12 || !l.OnMap(topRightTaken, topRightDown)) return plain == o ? l : Build(s, o, topRightTaken, topRightDown, k); }
+        }
+        bool OnMap(float taken, float down) { if (taken <= 0f || down <= 0f) return false; for (int i = 1; i < Count; i++) if (_on[i] && i != (int)TouchControl.Refuel && _at[i].Right > Screen.W - taken + 0.5f && _at[i].Top > Screen.H - down + 0.5f) return true; return false; }
+
+        static TouchLayout Build(TouchScreenSize s, TouchOptions o, float topRightTaken, float topRightDown, float k)
+        {
+            float shortSide = Math.Min(s.W, s.H); var l = new TouchLayout { Screen = s, Style = o.Style, Swapped = o.Swapped, Scale = k };
             k = Math.Min(k, (s.H - s.InsetTop - s.InsetBottom - (shortSide >= 600f ? shortSide * 0.07f : 0f) - 18f) / (Column + 12f)); l.Scale = k;
             // The designed picture has the pedals right. A swapped one is the same picture in a mirror, so the insets change sides with it.
             float inPedal = o.Swapped ? s.InsetLeft : s.InsetRight, inSteer = o.Swapped ? s.InsetRight : s.InsetLeft;
@@ -124,7 +133,8 @@ namespace ARO.NetCore
             l.Put(TouchControl.Gas, TouchRect.At(R(pr + gasW), bottom, gasW, gasH)); l.Put(TouchControl.Brake, TouchRect.At(R(pr + gasW + gap + brW), bottom, brW, brH));
             float hr = high(inPedal), segW = 50f * k, segH = 42f * k, gearY = bottom + gasH + 12f * k;
             l.Put(TouchControl.GearDrive, TouchRect.At(R(hr + segW), gearY, segW, segH)); l.Put(TouchControl.GearReverse, TouchRect.At(R(hr + segW * 2f), gearY, segW, segH));
-            float round = 50f * k; l.Put(TouchControl.Handbrake, TouchRect.At(R(hr + round), gearY + segH + 10f * k, round, round));
+            float round = 50f * k, hbY = gearY + segH + 10f * k; bool above = o.Swapped || hbY + round <= s.H - topRightDown - 2f;      // no room under the map: beside the lever
+            l.Put(TouchControl.Handbrake, above ? TouchRect.At(R(hr + round), hbY, round, round) : TouchRect.At(R(hr + segW * 2f + 10f * k + round), gearY + (segH - round) * 0.5f + 2f * k, round, round));
 
             // ---- the left thumb: steering in the corner, the indicators above it, horn and lights above them
             float sl = low(inSteer), rowW = 50f * k, rowH = 42f * k, rowGap = 5f * k, rowY, hl = high(inSteer);

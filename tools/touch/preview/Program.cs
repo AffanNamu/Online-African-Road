@@ -15,7 +15,7 @@ static class Program
         string dir = args[0]; Directory.CreateDirectory(dir); var ic = CultureInfo.InvariantCulture; var index = new StringBuilder();
         foreach (var s in Shots())
         {
-            var d = new TouchDeck(); d.SetOptions(s.O); d.SetScreen(s.Screen, TopRight(s.Screen)); if (s.Learned) d.Learn(); if (s.Panel != TouchPanel.None) d.Open(s.Panel); d.Drive.Reverse = s.Reverse; var view = CameraProfiles.Build("car", 1f, 1f, true)[s.View];
+            var d = new TouchDeck(); d.SetOptions(s.O); float unit = (float)Math.Sqrt(s.Screen.W / 1920f * (s.Screen.H / 1080f)); d.SetScreen(s.Screen, (28f + 540f * 0.86f) * unit + s.Screen.InsetRight, (28f + 337.5f * 0.86f) * unit + s.Screen.InsetTop);      // the corner of the car's map card if (s.Learned) d.Learn(); if (s.Panel != TouchPanel.None) d.Open(s.Panel); d.Drive.Reverse = s.Reverse; var view = CameraProfiles.Build("car", 1f, 1f, true)[s.View];
             var f = new TouchFinger[s.Fingers.Length]; for (int step = 0; step < 40; step++) { for (int i = 0; i < f.Length; i++) { float t = Math.Min(1f, step / 12f); var a = s.Fingers[i]; var b = s.To != null && i < s.To.Length ? s.To[i] : a; f[i] = new TouchFinger { Id = i + 1, Began = step == 0, X = a.x + (b.x - a.x) * t, Y = a.y + (b.y - a.y) * t }; } d.Step(f, f.Length, 1f / 60f, s.V, view, s.Tilt); }
             var brush = new TouchBrush(); var atlas = TouchAtlas.Build(s.Dpr * d.Layout.Scale); brush.Begin(atlas, d.Layout.Scale); TouchScene.Paint(d, s.V, new TouchScene.Look { Time = 0.2f, Inside = s.View == CameraView.Cockpit || s.View == CameraView.DriverCabin, Speed = s.Speed, Fuel = 0.7f, Unit = "km/h", ShowSpeed = !(s.View == CameraView.Cockpit || s.View == CameraView.DriverCabin), View = s.View }, brush);
             int W = (int)(s.Screen.W * s.Dpr), H = (int)(s.Screen.H * s.Dpr); File.WriteAllBytes(Path.Combine(dir, s.Name + ".rgba"), Raster(brush, atlas, W, H, s.Dpr)); var w = new StringBuilder();
@@ -24,8 +24,6 @@ static class Program
         }
         File.WriteAllText(Path.Combine(dir, "index.tsv"), index.ToString());
     }
-
-    static float TopRight(TouchScreenSize s) => 132f + s.InsetRight;      // the small map
 
     static IEnumerable<Shot> Shots()
     {

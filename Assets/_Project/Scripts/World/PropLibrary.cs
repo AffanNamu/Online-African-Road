@@ -46,7 +46,7 @@ namespace ARO.World
         public static GameObject ProductionPrefab(string id)
         {
             if (_prefabs.TryGetValue(id, out var p)) return p;
-            return _prefabs[id] = Resources.Load<GameObject>("Props/" + id);
+            p = Resources.Load<GameObject>("Props/" + id); NightWindows.Add(p); return _prefabs[id] = p;
         }
 
         /// <summary>Test hook: registers a prefab-like template for an id (a production asset standing in).</summary>

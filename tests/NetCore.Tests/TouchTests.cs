@@ -16,10 +16,12 @@ namespace NetCore.Tests
         };
         static readonly SteerStyle[] Styles = (SteerStyle[])Enum.GetValues(typeof(SteerStyle));
         static IEnumerable<TouchControl> On(TouchLayout l) => ((TouchControl[])Enum.GetValues(typeof(TouchControl))).Where(c => c != TouchControl.None && l.Has(c));
-        static float Map(TouchScreenSize s) => 328f * (float)Math.Sqrt(s.W / 1920f * (s.H / 1080f)) + s.InsetRight;
+        static float Unit(TouchScreenSize s) => (float)Math.Sqrt(s.W / 1920f * (s.H / 1080f));
+        static float Map(TouchScreenSize s) => (28f + 540f * 0.86f) * Unit(s) + s.InsetRight;      // the card of the car's map on a phone (Hud.CardCorner)
+        static float Down(TouchScreenSize s) => (28f + 337.5f * 0.86f) * Unit(s) + s.InsetTop;
         static TouchVehicle Still => new TouchVehicle { Gear = 1 };
         static CameraViewConfig View(CameraView v = CameraView.RearChase) => CameraProfiles.Build("car", 1f, 1f, true)[v];
-        static TouchDeck Deck(TouchOptions o = null, TouchScreenSize? s = null) { var d = new TouchDeck(); d.SetOptions(o ?? new TouchOptions()); var z = s ?? Screens[1].s; d.SetScreen(z, Map(z)); return d; }
+        static TouchDeck Deck(TouchOptions o = null, TouchScreenSize? s = null) { var d = new TouchDeck(); d.SetOptions(o ?? new TouchOptions()); var z = s ?? Screens[1].s; d.SetScreen(z, Map(z), Down(z)); return d; }
         static TouchFinger F(int id, float x, float y, bool began = false, bool ended = false) => new TouchFinger { Id = id, X = x, Y = y, Began = began, Ended = ended };
         static TouchFinger F(int id, TouchRect r, bool began = false, bool ended = false) => F(id, r.X, r.Y, began, ended);
         static TouchDrive Hold(TouchDeck d, int frames, TouchVehicle v, params TouchFinger[] f) { TouchDrive o = default; for (int i = 0; i < frames; i++) { var g = f.ToArray(); if (i > 0) for (int k = 0; k < g.Length; k++) g[k].Began = false; o = d.Step(g, g.Length, 1f / 60f, v, View()); } return o; }
@@ -29,29 +31,29 @@ namespace NetCore.Tests
         {
             foreach (var (name, s) in Screens) foreach (var style in Styles) foreach (bool swapped in new[] { false, true }) foreach (int size in new[] { 80, 100, 115, 130 })
             {
-                var l = TouchLayout.Build(s, new TouchOptions { Style = style, Swapped = swapped, Size = size }, Map(s)); string at = $"{name} {style} swapped={swapped} size={size}"; var all = On(l).Where(c => c != TouchControl.Refuel).ToList();
+                var l = TouchLayout.Build(s, new TouchOptions { Style = style, Swapped = swapped, Size = size }, Map(s), Down(s)); string at = $"{name} {style} swapped={swapped} size={size}"; var all = On(l).Where(c => c != TouchControl.Refuel).ToList();
                 foreach (var c in all) { var r = l[c]; Assert.True(r.Left >= 0 && r.Right <= s.W && r.Bottom >= s.InsetBottom && r.Top <= s.H - s.InsetTop, $"{at}: {c} leaves the screen"); }
                 for (int i = 0; i < all.Count; i++) for (int j = i + 1; j < all.Count; j++) { var a = all[i]; var b = all[j]; if (style == SteerStyle.Wheel && (a == TouchControl.Steer && b == TouchControl.Horn || a == TouchControl.Horn && b == TouchControl.Steer)) continue; Assert.False(l[a].Overlaps(l[b], -0.5f), $"{at}: {a} and {b} overlap"); }
-                Assert.True(l[TouchControl.Camera].Right <= s.W - Map(s), at + ": the small buttons stand on the map");
+                Assert.True(l[TouchControl.Camera].Right <= s.W - Map(s), at + ": the small buttons stand on the map"); foreach (var c in all) Assert.True(l[c].Right <= s.W - Map(s) + 0.5f || l[c].Top <= s.H - Down(s) + 0.5f, $"{at}: {c} stands on the map");
             }
         }
 
         [Fact]
         public void ButtonsAreLargeEnoughForAThumb()
         {   // 44 points is Apple's rule for a target; the 42 high ones catch 5 more all round
-            foreach (var (name, s) in Screens) { var l = TouchLayout.Build(s, new TouchOptions(), Map(s)); foreach (var c in On(l)) { float w = l[c].W + 10f * l.Scale, h = l[c].H + 10f * l.Scale; Assert.True(w >= 44f && h >= 44f, $"{name}: {c} is {w:0} x {h:0}"); } Assert.True(l[TouchControl.Gas].H >= 100f, name); }
+            foreach (var (name, s) in Screens) { var l = TouchLayout.Build(s, new TouchOptions(), Map(s), Down(s)); foreach (var c in On(l)) { float w = l[c].W + 10f * l.Scale, h = l[c].H + 10f * l.Scale; Assert.True(w >= 44f && h >= 44f, $"{name}: {c} is {w:0} x {h:0}"); } Assert.True(l[TouchControl.Gas].H >= 100f, name); }
         }
 
         [Fact]
         public void WhatStandsHalfWayUpTheSideIsClearOfTheNotch()
         {
-            var s = Screens[1].s; foreach (bool swapped in new[] { false, true }) { var l = TouchLayout.Build(s, new TouchOptions { Swapped = swapped }, Map(s)); foreach (var c in new[] { TouchControl.GearDrive, TouchControl.GearReverse, TouchControl.Handbrake, TouchControl.Horn, TouchControl.IndicatorLeft, TouchControl.IndicatorRight }) Assert.True(l[c].Left >= 47f && l[c].Right <= s.W - 47f, c.ToString()); }
+            var s = Screens[1].s; foreach (bool swapped in new[] { false, true }) { var l = TouchLayout.Build(s, new TouchOptions { Swapped = swapped }, Map(s), Down(s)); foreach (var c in new[] { TouchControl.GearDrive, TouchControl.GearReverse, TouchControl.Handbrake, TouchControl.Horn, TouchControl.IndicatorLeft, TouchControl.IndicatorRight }) Assert.True(l[c].Left >= 47f && l[c].Right <= s.W - 47f, c.ToString()); }
         }
 
         [Fact]
         public void LeftStaysLeftWhenThePedalsChangeSides()
         {
-            var s = Screens[1].s; foreach (bool swapped in new[] { false, true }) { var l = TouchLayout.Build(s, new TouchOptions { Swapped = swapped, Style = SteerStyle.Arrows }, Map(s)); Assert.True(l[TouchControl.IndicatorLeft].X < l[TouchControl.IndicatorRight].X); Assert.True(l[TouchControl.SteerLeft].X < l[TouchControl.SteerRight].X); Assert.True(l[TouchControl.GearReverse].X < l[TouchControl.GearDrive].X); Assert.Equal(swapped, l[TouchControl.Gas].X < s.W / 2); }
+            var s = Screens[1].s; foreach (bool swapped in new[] { false, true }) { var l = TouchLayout.Build(s, new TouchOptions { Swapped = swapped, Style = SteerStyle.Arrows }, Map(s), Down(s)); Assert.True(l[TouchControl.IndicatorLeft].X < l[TouchControl.IndicatorRight].X); Assert.True(l[TouchControl.SteerLeft].X < l[TouchControl.SteerRight].X); Assert.True(l[TouchControl.GearReverse].X < l[TouchControl.GearDrive].X); Assert.Equal(swapped, l[TouchControl.Gas].X < s.W / 2); }
         }
 
         // ---------------------------------------------------------------- driving

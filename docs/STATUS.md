@@ -1,5 +1,11 @@
 # Status
 
+## 2026-12-25: touch controls (`docs/TOUCH_CONTROLS.md`)
+
+| Area | State |
+|---|---|
+| **Steering, pedals, lever, lamps, horn, camera and own arrangement by touch** | **Level 1 and 2** (26 .NET tests). In the WebGL build: see the pictures of the workflow `touch.yml` on the branch `ci-touch`. Not judged on a real phone. |
+
 ## 2026-11-15: the realistic look (read this first; `docs/REALISTIC_LOOK.md`)
 
 | Area | State |
@@ -69,7 +75,7 @@ Legend: **VERIFIED** = executed and passing in CI; **COMPILES** = Unity compiles
 | Traffic (pooled, IDM) | single-corridor model VERIFIED (unchanged, pinned by a digest test); Unity layer seen in CI drives. **Network traffic** (Kano city only, `traffic.network`, approved 2026-11-22): turns at junctions, gives way when joining a road, turning left across one or entering a roundabout; 24 .NET tests over ten simulated minutes at three places (no overlap, no jump, every move along a connector, no deadlock, gap acceptance, cost 0.03 to 0.11 ms a step). **Not yet seen in the game.** No traffic lights, no conflict model inside a junction box beyond one yielding vehicle at a time |
 | HUD (dial, job card, minimap, ETA, toasts) | math VERIFIED; UI COMPILES, never seen rendered |
 | Bus system (server): route, stops, passengers, fares, shop | **VERIFIED** on Postgres. Unity client (route list, run loop, stop serving, bus HUD card, shop screen) compiles and is in the WebGL build, but **has never been driven** (needs a configured backend and a signed-in session); its pure rules (`BusRules`, `BusRunState`) have xunit tests and its JSON payloads have EditMode tests, both passing in CI |
-| Companies, leaderboards, touch UI, Flutter shell | INCOMPLETE - not started |
+| Companies, leaderboards, Flutter shell | INCOMPLETE - not started |
 | Production art (vehicles, roads, buildings, vegetation, signage) | INCOMPLETE - all visuals are primitives |
 | Performance measurements | NOT DONE - nothing has run |
 | **Pointer-down guard** (`RefreshDeferral`, `PointerGuard`; `docs/CI_HEALTH.md`) | **VERIFIED in CI** (software rendering, run 39576201404): a redraw between a press and its release lost 5 of 24 clicks without the guard and 0 of 24 with it; browser suite 525 passed, 0 failed. Not tested on a real device. |
