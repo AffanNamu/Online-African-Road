@@ -24,6 +24,10 @@ const PAGES = [
   { id: 'lugard', route: 'ng-kaduna-city', start: 5400, hour: '10', bumper: true, cams: [['hall', -20, 13, 385, 356, -7], ['square', 300, 60, -650, 345, 9]] },
   { id: 'kadmosque', route: 'ng-kaduna-city', start: 2700, hour: '9', bumper: true, cams: [['mosque', 762, 14, 2675, 176, -7]] },
   { id: 'kadmarket', route: 'ng-kaduna-city', corridor: 'mk_a_1', start: 60, hour: '13', bumper: true, cams: [['roofs', -480, 45, -2000, 140, 14]] },
+  { id: 'patti', route: 'ng-lokoja-city', start: 4700, hour: '10', bumper: true, cams: [['river', 1050, 26, 2500, 262, -2], ['above', 1000, 95, 1500, 318, 6]] },
+  { id: 'rivers', route: 'ng-lokoja-city', start: 15600, hour: '16', bumper: true, cams: [['meet', 480, 60, -6600, 42, 8], ['seam', 900, 130, -5200, 85, 14]] },
+  { id: 'loktown', route: 'ng-lokoja-city', corridor: 'old_ns_1', start: 60, hour: '9', bumper: true, cams: [['house', -385, 14, 470, 262, 1], ['roofs', 760, 70, 700, 300, 12]] },
+  { id: 'ganaja', route: 'ng-lokoja-city', start: 10800, hour: '13', bumper: true, cams: [['creek', -1230, 22, -1660, 232, 8]] },
   { id: 'night', start: 6900, hour: 'night', bumper: true, cams: [['aerial', -700, 90, -1420, 62, 10]] },
 ];
 const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, detail: d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };

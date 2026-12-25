@@ -241,6 +241,7 @@ namespace ARO.NetCore
         public WaterSpec water;                 // optional: open water round the route's land (Water.cs); no land outlines = none
         public GreenerySpec greenery;           // optional: trees on the open ground between the buildings (Greenery.cs); no kinds = none
         public HillSpec[] hills;                // optional: great rocks and hills that stand beyond the loaded ground (FarHills.cs); null = none
+        public WoodSpec[] woods;                // optional: woods on land no road reaches, drawn from afar (FarHills.cs); null = none
         public SkylineSet[] skyline;            // optional: the tall buildings that are seen from far beyond the loaded chunks (Water.cs); null = none
 
         [NonSerialized] internal bool SharedResolved;   // FrontageShared.Resolve has run on this spec (not route data: neither serializer writes or reads it)

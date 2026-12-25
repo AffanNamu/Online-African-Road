@@ -194,6 +194,29 @@ namespace ARO.World
             return Finish(px, size, "ProcGround" + seed, keepReadable);
         }
 
+        /// <summary>
+        /// Forest seen from outside, one tile of about 110 m with some 260 crowns: every crown lit on top and dark at its foot, no two the same green, gaps between them nearly black, dry ones here and there. Seamless; the wooded slopes of
+        /// Mount Patti (Lokoja). Prototyped as a picture with the same formulas first.
+        /// </summary>
+        public static Texture2D Canopy(int size, int seed, bool keepReadable = false)
+        {
+            const int N = 16; var px = new Color32[size * size]; Color dark = new Color(0.050f, 0.075f, 0.030f), deep = new Color(0.120f, 0.200f, 0.065f), light = new Color(0.260f, 0.345f, 0.115f), dry = new Color(0.350f, 0.290f, 0.140f);
+            float H(int a, int b, int k) => ARO.NetCore.Mathx.Hash01(seed + k, ((a % N) + N) % N, ((b % N) + N) % N);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size, v = y / (float)size, fx = u * N, fy = v * N, best = 9f, bx = 0f, by = 0f; int cx = Mathf.FloorToInt(fx), cy = Mathf.FloorToInt(fy), wa = 0, wb = 0;
+                    for (int a = cx - 1; a <= cx + 1; a++) for (int b = cy - 1; b <= cy + 1; b++)
+                        {
+                            float qx = a + 0.15f + 0.7f * H(a, b, 1) - fx, qy = b + 0.15f + 0.7f * H(a, b, 2) - fy, d = Mathf.Sqrt(qx * qx + qy * qy) / (0.62f + 0.42f * H(a, b, 3)); if (d < best) { best = d; wa = a; wb = b; bx = qx; by = qy; }
+                        }
+                    float fine = Fbm(u, v, 40, 3, seed + 20), round = Mathf.Clamp01(1f - best + (fine - 0.5f) * 0.35f), lit = Mathf.Clamp01(0.45f + 0.55f * round - 0.45f * by - 0.12f * bx), kind = H(wa, wb, 4);
+                    var c = Color.Lerp(deep, light, Mathf.Clamp01(0.75f * kind + 0.5f * (fine - 0.35f))); if (kind > 0.90f) c = Color.Lerp(c, dry, 0.45f); c = Color.Lerp(dark, c, Smooth(0.03f, 0.34f, round) * (0.35f + 0.65f * lit)) * (0.80f + 0.45f * fine);
+                    px[y * size + x] = new Color32(Cb(c.r), Cb(c.g), Cb(c.b), 255);
+                }
+            return Finish(px, size, "ProcCanopy" + seed, keepReadable);
+        }
+
         /// <summary>Bare granite seen from far: warm grey with paler sheets, dark water streaks running down the V direction, rust and lichen patches, shrubs in the cracks.</summary>
         public static Texture2D Rock(int size, int seed, bool keepReadable = false)
         {

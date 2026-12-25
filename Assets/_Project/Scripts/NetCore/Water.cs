@@ -15,6 +15,9 @@ namespace ARO.NetCore
         public float level, bed, bank = 7f;
         /// <summary>"" = a built sea wall with a quay (Lagos); "river" = an earth bank that slopes into brown water (Kaduna, Lokoja).</summary>
         public string shore = ""; public bool River => shore == "river";
+        /// <summary>Where two rivers of different colour run side by side (Niger and Benue at Lokoja): x of the seam as a cubic of t = z / 1000, x = a + b t + c t2 + d t3, then the lowest and highest t it holds for. West of it the water has the river's
+        /// own colour, east of it the second, greener colour. Empty = one colour.</summary>
+        public float[] seam = new float[0]; public bool TwoColours => seam != null && seam.Length == 6;
         public LandRing[] land = new LandRing[0];
         /// <summary>JsonUtility makes an empty object for a field the file does not have: a route has water only when it has land outlines.</summary>
         public bool Exists => land != null && land.Length > 0;
@@ -96,6 +99,7 @@ namespace ARO.NetCore
             var w = spec.water; if (w == null || !w.Exists) return;
             if (!(w.bed < w.level - 0.5f)) e.Add("water: the bed must lie at least 0.5 m below the level");
             if (!string.IsNullOrEmpty(w.shore) && w.shore != "river") e.Add("water: shore must be empty or \"river\""); if (w.River && !(w.bank >= 10f && w.bank <= ShoreGeometry.QuayWidth)) e.Add("water: a river's bank must be 10..15 m");
+            if (w.seam != null && w.seam.Length != 0 && (w.seam.Length != 6 || !(w.seam[4] < w.seam[5]))) e.Add("water: seam needs a, b, c, d and the lowest and highest t");
             if (!(w.bank >= 2f && w.bank <= 30f)) e.Add("water: bank must be 2..30 m");
             for (int i = 0; i < w.land.Length; i++)
             {
