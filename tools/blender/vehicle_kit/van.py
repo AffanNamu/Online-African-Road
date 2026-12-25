@@ -65,7 +65,7 @@ def build(spec):
         for x in np.linspace(x0 + 0.08, x1 - 0.08, 3): b.append(tube([(x, y - 0.33, FLOOR), (x, y - 0.33, z - 0.07)], 0.012, "frame", 6)); b.append(tube([(x, y - 0.03, FLOOR), (x, y + 0.02, z), (x, y + 0.13, z + 0.46)], 0.012, "frame", 6))
     b.append(tube([(-0.60, -0.85, 1.90), (-0.60, 1.9, 1.90)], 0.012, "chrome", 8))
     dx = 0.42; new = c["look50"]; MT = c.get("metal", "satin")
-    if new: bow = lambda x: 0.05 * max(0, (abs(x) - 0.55) / 0.3) ** 2; cabin50.big_front(b, screen, c, (-0.850, 0.850), -2.14, -1.50, 1.105, dx, bow, 0.38, (-0.03, -1.20, 0.90, 0.56)); b += cabin50.cloth(-0.78, dx - 0.66, -2.12, -1.50, 1.105, c.get("cloth", "fur"), bow)
+    if new: bow = lambda x: 0.05 * max(0, (abs(x) - 0.55) / 0.3) ** 2; c.setdefault("glass", 1.12); cabin50.big_front(b, screen, c, (-0.850, 0.850), -2.14, -1.50, 1.105, dx, bow, 0.38, (-0.03, -1.20, 0.90, 0.56)); b += cabin50.cloth(-0.78, dx - 0.72, -2.12, -1.50, 1.105, c.get("cloth", "fur"), bow)
     else:
         prof = round_poly([(-2.16, 1.10), (-1.72, 1.13), (-1.56, 1.12), (-1.51, 1.05), (-1.53, 0.90), (-1.66, 0.74), (-2.16, 0.74)], [0.01, 0.05, 0.03, 0.03, 0.04, 0.04, 0.01], 4); n = 20; rows = []
         for i in range(n + 1): x = -0.855 + 1.71 * i / n; k = 0.05 * max(0, (abs(x) - 0.55) / 0.3) ** 2; rows.append([(x, y + (k if y > -1.8 else 0), z) for y, z in prof])

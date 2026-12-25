@@ -114,14 +114,15 @@ def sweep(b, screen, c, span, y0, dy, dz, dx, bow=lambda x: 0.0, drop=0.42):
     ga, gb = dx - 0.69, max(xl + 0.16, dx - 0.93)
     if L.get("grab"): b.append(tube(smooth_path([(ga, face(ga) - 0.01, dz - 0.085), (ga - 0.02, face(ga - 0.02) + 0.045, dz - 0.085), (gb + 0.02, face(gb + 0.02) + 0.045, dz - 0.085), (gb, face(gb) - 0.01, dz - 0.085)], 6), 0.0125, UP, 12)); b += [cyl((x, face(x) + 0.045, dz - 0.085), (x + 0.012, face(x) + 0.045, dz - 0.085), 0.0145, MT, 16, 0.001) for x in (ga - 0.05, gb + 0.038)]
     # one sheet of glass: the instruments in front of the driver, the map beside them, bent round the driver's eyes
-    lean, zb, zt = math.radians(c.get("lean", 11)), dz - 0.022, dz + 0.176; ys = dy - 0.105; gy = lambda x: ys + 0.46 * max(0.0, dx - 0.205 - x) ** 2; xa, xb = (dx - 0.222 if pod else dx - 0.615), dx + 0.222; rows = []
+    g = c.get("glass", 1.0)                                                                              # a lorry's or a bus's driver sits further back: a larger sheet reads the same
+    lean, zb, zt = math.radians(c.get("lean", 11)), dz - 0.022, dz - 0.022 + 0.198 * g; ys = dy - 0.105; gy = lambda x: ys + 0.46 * max(0.0, dx - 0.205 * g - x) ** 2; xa, xb = (dx - 0.222 if pod else dx - 0.615 * g), dx + 0.222 * g; rows = []
     for x in np.linspace(xa, xb, 20 if pod else 30):
         e = min(1.0, min(x - xa, xb - x) / 0.018); q = 0.016 * (1 - math.sqrt(max(0.0, 1 - (1 - e) ** 2))); z0, z1 = zb + q, zt - q; rows.append([(x, gy(x) - (z - zb) * math.tan(lean) + d, z) for d, z in ((0, z0), (0, z1), (-0.009, z1), (-0.009, z0))])
     b.append(S.slices(rows, "glass_black", "glass_bridge")); edge = [(r[1][0], r[1][1] - 0.004, r[1][2]) for r in rows] + [(r[0][0], r[0][1] - 0.004, r[0][2]) for r in rows[::-1]]; b.append(tube(edge, 0.0021, MT, 6, True, up=(0, 1, 0)))
     b.append(tube([(r[0][0], r[0][1] - 0.004, zb - 0.006) for r in rows[2:-2]], 0.0022, "glow", 6, up=(0, 1, 0)))
-    for x in (dx,) if pod else (dx, dx - 0.45): b.append(soft((x - 0.05, gy(x) - 0.055, dz - 0.03), (x + 0.05, gy(x) - 0.018, dz + 0.06), "black", 0.015))
-    w, h, zc = 0.420, 0.1575, (zb + zt) / 2; q = [(sx * w / 2, 0.0, sz * h / 2) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; scr = S.obj("screen", q, [(0, 1, 2, 3)], "screen", 0); place(scr, (dx, gy(dx) - (zc - zb) * math.tan(lean) + 0.0045, zc), (math.degrees(lean), 0, 0)); screen.append(scr)
-    tx = dx - 0.458; c["tablet"] = dict(at=(tx, gy(tx) - (zc - zb) * math.tan(lean) + 0.0150, zc), w=0.296, tilt=math.degrees(lean), yaw=math.degrees(math.atan(0.92 * (dx - 0.205 - tx))), edge="black", frame="glass_black")
+    for x in (dx,) if pod else (dx, dx - 0.45 * g): b.append(soft((x - 0.05, gy(x) - 0.055, dz - 0.03), (x + 0.05, gy(x) - 0.018, dz + 0.06), "black", 0.015))
+    w, h, zc = 0.420 * g, 0.1575 * g, (zb + zt) / 2; q = [(sx * w / 2, 0.0, sz * h / 2) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; scr = S.obj("screen", q, [(0, 1, 2, 3)], "screen", 0); place(scr, (dx, gy(dx) - (zc - zb) * math.tan(lean) + 0.0045, zc), (math.degrees(lean), 0, 0)); screen.append(scr)
+    tx = dx - 0.458 * g; c["tablet"] = dict(at=(tx, gy(tx) - (zc - zb) * math.tan(lean) + 0.0150, zc), w=0.296 * g, tilt=math.degrees(lean), yaw=math.degrees(math.atan(0.92 * (dx - 0.205 * g - tx))), edge="black", frame="glass_black")
     if pod: c["tablet"] = dict(at=(dx - 0.372, dy - 0.060, dz + 0.072), w=0.275, tilt=16, yaw=14, edge=MT, frame="glass_black", stand=(dx - 0.372, dy - 0.135, dz - 0.02))
 
 
