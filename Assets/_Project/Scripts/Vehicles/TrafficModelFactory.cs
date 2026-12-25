@@ -19,7 +19,7 @@ namespace ARO.Vehicles
 
         public sealed class Model
         {
-            public string Id; public Vector3 Size, Centre; internal Mesh HandBody; public Color Paint1, Paint2, Accent;
+            public string Id; public Vector3 Size, Centre; internal Mesh HandBody, Glow; internal Texture2D Skin; public Color Paint1, Paint2, Accent;
             public readonly Mesh[] Levels = new Mesh[3]; public readonly int[][] Parts = new int[3][];        // which materials the parts of a level use, in order: 0 bodywork, 1 head, 2 tail, 3 glass, 4 the driver (always last)
             public Mesh NearBody; public int[] NearParts;                                                        // the nearest level without wheels
             public Mesh MidBody; public int[] MidParts;                                                          // the second one without wheels: the nearest level of the lighter quality settings
@@ -31,7 +31,15 @@ namespace ARO.Vehicles
         public sealed class Body
         {
             public GameObject Go; public Model Model; public Transform[] Wheels; public Renderer[] Bodies; public int Lamps; float _turn;
-            internal Renderer Hand; internal Material[] Seated;
+            internal Renderer Hand; internal Material[] Seated; internal LampGlow Glow; bool _stops;
+            /// <summary>What the lamps show: the brake lights of this one vehicle, its indicators (`turn` -1 left, 1 right) and the shared head and tail lights.</summary>
+            public void Lights(bool brake, int turn, bool blink, float head, float tail)
+            {
+                if (Glow != null) Glow.Set(brake ? 1f : tail * 0.30f, turn < 0 && blink ? 0.95f : 0f, turn > 0 && blink ? 0.95f : 0f, 0f, head * 0.7f);
+                if (brake == _stops) return; _stops = brake; var from = brake ? _tail : _stop; var to = brake ? LampOf(ref _stop, "ARO_TrafficBrakeLamps") : _tail; if (from == null || to == null) return; if (brake) to.SetColor(Emission, new Color(4f, 0f, 0f));
+                foreach (var r in Tails) { if (r == null) continue; var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i] == from) ms[i] = to; r.sharedMaterials = ms; } if (Seated != null) for (int i = 0; i < Seated.Length; i++) if (Seated[i] == from) Seated[i] = to;
+            }
+            internal readonly List<Renderer> Tails = new List<Renderer>();
             /// <summary>The driver takes a hand off the wheel and holds it out of the window, or puts it back.</summary>
             public void Wave(bool on)
             {
@@ -46,10 +54,10 @@ namespace ARO.Vehicles
         }
 
         static readonly Dictionary<string, Model> _models = new Dictionary<string, Model>(); static readonly Dictionary<(string, Color32), Material> _paints = new Dictionary<(string, Color32), Material>();
-        static Material _head, _tail;
+        static Material _head, _tail, _stop;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), Paint2 = Shader.PropertyToID("_Paint2"), Accent = Shader.PropertyToID("_Accent"), Lamp = Shader.PropertyToID("_Lamp"), Emission = Shader.PropertyToID("_EmissionColor");
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() { _models.Clear(); _paints.Clear(); _head = _tail = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() { _models.Clear(); _paints.Clear(); _head = _tail = _stop = null; }
 
         /// <summary>Reads a model and makes its meshes, once. Null (said once in the log) when there is no such file or the vehicle shader does not run here: the caller then draws what it drew before.</summary>
         public static Model Load(string id)
@@ -73,7 +81,7 @@ namespace ARO.Vehicles
         {
             Color P(string n) { var p = a.Find(n); return p == null ? Color.grey : new Color(p.X, p.Y, p.Z, 1f); }
             var lo = a.Find("box_min"); var hi = a.Find("box_max"); if (lo == null || hi == null) throw new FormatException("no size");
-            var m = new Model { Id = a.Id, Size = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z), Centre = new Vector3((lo.X + hi.X) / 2f, (lo.Y + hi.Y) / 2f, (lo.Z + hi.Z) / 2f), Paint1 = P("paint1"), Paint2 = P("paint2"), Accent = P("accent") };
+            var m = new Model { Id = a.Id, Size = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z), Centre = new Vector3((lo.X + hi.X) / 2f, (lo.Y + hi.Y) / 2f, (lo.Z + hi.Z) / 2f), Paint1 = P("paint1"), Paint2 = P("paint2"), Accent = P("accent"), Skin = VehicleModelFactory.SkinOf(a), Glow = LampGlow.MeshOf(a) };
             var nodes = new Dictionary<string, List<VehicleAsset.MeshData>>(); foreach (var d in a.Meshes) { if (!nodes.TryGetValue(d.Node, out var l)) nodes[d.Node] = l = new List<VehicleAsset.MeshData>(); l.Add(d); }
             VehicleAsset.MeshData At(string node, int lod) { VehicleAsset.MeshData best = null; if (nodes.TryGetValue(node, out var l)) foreach (var d in l) if (d.Lod <= lod && (best == null || d.Lod > best.Lod)) best = d; return best; }
             for (int l = 0; l < 3; l++)
@@ -117,6 +125,7 @@ namespace ARO.Vehicles
             if (nv > 65535) { m.SetIndexBufferParams(ni, IndexFormat.UInt32); m.SetIndexBufferData(idx, 0, 0, ni); }
             else { var s = new ushort[ni]; for (int i = 0; i < ni; i++) s[i] = (ushort)idx[i]; m.SetIndexBufferParams(ni, IndexFormat.UInt16); m.SetIndexBufferData(s, 0, 0, ni); }
             m.subMeshCount = subs.Count; for (int i = 0; i < subs.Count; i++) m.SetSubMesh(i, subs[i]);
+            VehicleModelFactory.SkinPlaces(m, nv, lists);
             m.RecalculateBounds(); m.UploadMeshData(true); used = parts.ToArray(); return m;
         }
         static Color32 C(byte[] a, int i) => new Color32(a[i * 4], a[i * 4 + 1], a[i * 4 + 2], a[i * 4 + 3]);
@@ -124,7 +133,7 @@ namespace ARO.Vehicles
         static Material PaintOf(Model m, Color c)
         {
             var key = (m.Id, (Color32)c); if (_paints.TryGetValue(key, out var p) && p != null) return p;
-            p = new Material(VehicleModelFactory.BodyMaterial) { name = m.Id + "_traffic" }; p.SetColor(BaseColor, c); p.SetColor(Paint2, m.Paint2); p.SetColor(Accent, m.Accent); _paints[key] = p; return p;
+            p = new Material(VehicleModelFactory.BodyMaterial) { name = m.Id + "_traffic" }; p.SetColor(BaseColor, c); p.SetColor(Paint2, m.Paint2); p.SetColor(Accent, m.Accent); VehicleModelFactory.Dress(p, m.Skin); _paints[key] = p; return p;
         }
 
         static Material LampOf(ref Material m, string name) { if (m == null) { m = new Material(VehicleModelFactory.BodyMaterial) { name = name }; m.SetFloat(Lamp, 1f); } return m; }
@@ -152,13 +161,14 @@ namespace ARO.Vehicles
             else levels = new[] { new LOD(quality == 0 ? 0.12f : 0.08f, near), new LOD(0.006f, new[] { far }) };
             var g = go.AddComponent<LODGroup>(); g.SetLODs(levels); g.fadeMode = LODFadeMode.None; g.RecalculateBounds();
             var b = new Body { Go = go, Model = m, Wheels = wheels, Bodies = near, Lamps = 4, Hand = hand ? near[near.Length - 1] : null };
+            b.Glow = LampGlow.Add(go.transform, m.Glow); foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (Array.IndexOf(r.sharedMaterials, _tail) >= 0) b.Tails.Add(r);
             var c = go.AddComponent<BoxCollider>(); c.center = m.Centre; c.size = new Vector3(Mathf.Min(m.Size.x, 2.6f), m.Size.y, m.Size.z); return b;
         }
 
         public static void Repaint(Body b, Color? paint)
         {
-            b.Wave(false); var mat = PaintOf(b.Model, paint ?? b.Model.Paint1);
-            foreach (var r in b.Go.GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i] != _head && ms[i] != _tail && ms[i] != VehicleModelFactory.GlassMaterial) ms[i] = mat; r.sharedMaterials = ms; }
+            b.Lights(false, 0, false, 0f, 0f); b.Wave(false); var mat = PaintOf(b.Model, paint ?? b.Model.Paint1);
+            foreach (var r in b.Go.GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i] != _head && ms[i] != _tail && ms[i] != _stop && ms[i] != VehicleModelFactory.GlassMaterial) ms[i] = mat; r.sharedMaterials = ms; }
         }
     }
 }

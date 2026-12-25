@@ -17,10 +17,10 @@ namespace ARO.Vehicles
     {
         [StructLayout(LayoutKind.Sequential)] struct Vertex { public Vector3 pos; public sbyte nx, ny, nz, nw; public Color32 col, par; }
 
-        sealed class Built { public VehicleAsset Asset; public readonly Dictionary<VehicleAsset.MeshData, Mesh> Meshes = new Dictionary<VehicleAsset.MeshData, Mesh>(); public Texture2D Dash; }
+        sealed class Built { public VehicleAsset Asset; public readonly Dictionary<VehicleAsset.MeshData, Mesh> Meshes = new Dictionary<VehicleAsset.MeshData, Mesh>(); public Texture2D Dash, Skin, Display; public bool Digital; }
         static readonly Dictionary<string, Built> _built = new Dictionary<string, Built>();
-        static Material _body, _glass, _dash; static bool _looked;
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), Paint2 = Shader.PropertyToID("_Paint2"), Accent = Shader.PropertyToID("_Accent"), Lamp = Shader.PropertyToID("_Lamp"), BaseMap = Shader.PropertyToID("_BaseMap");
+        static Material _body, _glass, _dash, _screen; static bool _looked;
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), Paint2 = Shader.PropertyToID("_Paint2"), Accent = Shader.PropertyToID("_Accent"), Lamp = Shader.PropertyToID("_Lamp"), SkinMap = Shader.PropertyToID("_Skin"), SkinOn = Shader.PropertyToID("_SkinOn"), BaseMap = Shader.PropertyToID("_BaseMap");
 
         /// <summary>The screen height share at which each level of detail gives way to the next (the last value: where the vehicle is no longer drawn).</summary>
         static readonly float[] LodHeights = { 0.26f, 0.10f, 0.035f, 0.004f };
@@ -34,7 +34,9 @@ namespace ARO.Vehicles
                 try
                 {
                     b = new Built { Asset = VehicleAsset.Parse(file.bytes) };
-                    if (b.Asset.Images.TryGetValue("dash", out var png)) { b.Dash = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = id + "_dash", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Dash.LoadImage(png, true)) b.Dash = null; }
+                    if (b.Asset.Images.TryGetValue("dash", out var png) || (b.Digital = b.Asset.Images.TryGetValue("dash50", out png))) { b.Dash = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = id + "_dash", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Dash.LoadImage(png, true)) b.Dash = null; }
+                    b.Skin = SkinOf(b.Asset);
+                    if (b.Asset.Images.TryGetValue("display", out var rest)) { b.Display = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = id + "_display", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Display.LoadImage(rest, true)) b.Display = null; }
                     Debug.Log($"[Vehicles] {id} read from its vehicle file: {b.Asset.Meshes.Count} meshes, triangles {b.Asset.TrianglesAt(0)}/{b.Asset.TrianglesAt(1)}/{b.Asset.TrianglesAt(2)}/{b.Asset.TrianglesAt(3)}, {file.bytes.Length / 1024} KB");
                 }
                 catch (FormatException e) { Debug.LogError($"[Vehicles] {id}: {e.Message}"); b = null; }
@@ -49,8 +51,8 @@ namespace ARO.Vehicles
         {
             if (!_looked)
             {
-                _looked = true; _body = Resources.Load<Material>("VehicleLook/ARO_Vehicle"); _glass = Resources.Load<Material>("VehicleLook/ARO_VehicleGlass"); _dash = Resources.Load<Material>("VehicleLook/ARO_VehicleDash");
-                foreach (var m in new[] { _body, _glass, _dash }) if (m == null || m.shader == null || !m.shader.isSupported) { Debug.LogError("[Vehicles] a vehicle material is missing or its shader does not run here: vehicle files are not used"); _body = null; break; }
+                _looked = true; _body = Resources.Load<Material>("VehicleLook/ARO_Vehicle"); _glass = Resources.Load<Material>("VehicleLook/ARO_VehicleGlass"); _dash = Resources.Load<Material>("VehicleLook/ARO_VehicleDash"); _screen = Resources.Load<Material>("VehicleLook/ARO_VehicleScreen");
+                foreach (var m in new[] { _body, _glass, _dash, _screen }) if (m == null || m.shader == null || !m.shader.isSupported) { Debug.LogError("[Vehicles] a vehicle material is missing or its shader does not run here: vehicle files are not used"); _body = null; break; }
             }
             return _body != null;
         }
@@ -64,7 +66,7 @@ namespace ARO.Vehicles
             if (b.Meshes.TryGetValue(d, out var m)) return m;
             m = new Mesh { name = $"{b.Asset.Id}_{d.Node}_{d.Lod}" }; int n = d.VertexCount; m.indexFormat = n > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;      // a finely modelled body has more points than 16 bits can number
             var tris = new int[d.Tris.Length]; for (int i = 0; i < tris.Length; i += 3) { tris[i] = d.Tris[i]; tris[i + 1] = d.Tris[i + 2]; tris[i + 2] = d.Tris[i + 1]; }       // the file winds its faces the modelling way, the engine the other way
-            if (d.Bone == null && d.Uv == null)
+            if (d.Bone == null && (d.Uv == null || d.Role != VehicleMeshRole.Screen && d.Role != VehicleMeshRole.Display))
             {
                 var v = new NativeArray<Vertex>(n, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
                 for (int i = 0; i < n; i++) v[i] = new Vertex { pos = new Vector3(d.Pos[i * 3], d.Pos[i * 3 + 1], d.Pos[i * 3 + 2]), nx = d.Nrm[i * 3], ny = d.Nrm[i * 3 + 1], nz = d.Nrm[i * 3 + 2], col = C(d.Col, i), par = C(d.Par, i) };
@@ -86,9 +88,26 @@ namespace ARO.Vehicles
                     m.bindposes = bind;
                 }
             }
+            if (d.Role != VehicleMeshRole.Screen && d.Role != VehicleMeshRole.Display) SkinPlaces(m, n, new[] { new List<VehicleAsset.MeshData> { d } });
             m.SetIndices(tris, MeshTopology.Triangles, 0, true); m.RecalculateBounds();
             if (d.Bone == null) m.UploadMeshData(true);
             b.Meshes[d] = m; return m;
+        }
+
+        /// <summary>The picture of a model that brought its looks as pictures (ARO 3D Studio, scanners), or null: most vehicles keep their colours in their corners.</summary>
+        internal static Texture2D SkinOf(VehicleAsset a)
+        {
+            if (!a.Images.TryGetValue("skin", out var file)) return null;
+            var t = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = a.Id + "_skin", wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 }; return t.LoadImage(file, true) ? t : null;
+        }
+        internal static void Dress(Material m, Texture2D skin) { if (skin == null) return; m.SetTexture(SkinMap, skin); m.SetFloat(SkinOn, 1f); }
+
+        /// <summary>Where each corner lies on that picture (the second set of places; -1 where the corner keeps its own colour). Does nothing when no part has any.</summary>
+        internal static void SkinPlaces(Mesh m, int vertices, List<VehicleAsset.MeshData>[] lists)
+        {
+            bool any = false; foreach (var l in lists) foreach (var d in l) any |= d.Uv != null; if (!any) return;
+            var uv = new Vector2[vertices]; int at = 0; foreach (var l in lists) foreach (var d in l) for (int i = 0; i < d.VertexCount; i++, at++) uv[at] = d.Uv != null ? new Vector2(d.Uv[i * 2], d.Uv[i * 2 + 1]) : new Vector2(-1f, -1f);
+            m.SetUVs(1, uv);
         }
         static Color32 C(byte[] a, int i) => new Color32(a[i * 4], a[i * 4 + 1], a[i * 4 + 2], a[i * 4 + 3]);
 
@@ -104,7 +123,7 @@ namespace ARO.Vehicles
             var a = b.Asset; if (a.Wheels.Count < 4 || a.Wheels.Count % 2 != 0) { Debug.LogError($"[Vehicles] {def.id}: {a.Wheels.Count} wheels cannot be driven"); return null; }
             var spec = VehicleCatalog.Find(def.id) ?? new VehicleSpec { MassKg = def.stats.massKg };
             var go = new GameObject(def.displayName); go.transform.SetPositionAndRotation(pos, rot); var root = go.transform; var rig = go.AddComponent<VehicleRig>();
-            var paint = new Material(_body) { name = a.Id + "_paint" }; paint.SetColor(BaseColor, Paint(a, "paint1", Color.white)); paint.SetColor(Paint2, Paint(a, "paint2", Color.black)); paint.SetColor(Accent, Paint(a, "accent", Color.grey));
+            var paint = new Material(_body) { name = a.Id + "_paint" }; paint.SetColor(BaseColor, Paint(a, "paint1", Color.white)); paint.SetColor(Paint2, Paint(a, "paint2", Color.black)); paint.SetColor(Accent, Paint(a, "accent", Color.grey)); Dress(paint, b.Skin);
             var lamp = new Material(paint) { name = a.Id + "_lamp" }; lamp.SetFloat(Lamp, 1f);
             var anim = go.AddComponent<VehicleAnimator>();
 
@@ -112,12 +131,13 @@ namespace ARO.Vehicles
             var nodes = new Dictionary<string, List<VehicleAsset.MeshData>>(); foreach (var m in a.Meshes) { if (!nodes.TryGetValue(m.Node, out var l)) nodes[m.Node] = l = new List<VehicleAsset.MeshData>(); l.Add(m); }
             var lods = new List<Renderer>[LodHeights.Length]; for (int i = 0; i < lods.Length; i++) lods[i] = new List<Renderer>();
             var head = new List<Renderer>(); var brake = new List<Renderer>(); var rev = new List<Renderer>(); var left = new List<Renderer>(); var right = new List<Renderer>(); var bodies = new List<Renderer>(); var heads = new List<Renderer>();
-            var wheelHolder = new Transform[a.Wheels.Count]; var hubs = new Transform[a.Wheels.Count]; Transform steering = null; Vector3 steerAxis = Vector3.back; Material dash = null; Transform[] bones = null; Transform driverRoot = null;
+            var wheelHolder = new Transform[a.Wheels.Count]; var hubs = new Transform[a.Wheels.Count]; Transform steering = null, selector = null; Vector3 steerAxis = Vector3.back; Material dash = null; Transform[] bones = null; Transform driverRoot = null;
             foreach (var kv in nodes)
             {
                 var list = kv.Value; list.Sort((x, y) => x.Lod.CompareTo(y.Lod)); var first = list[0]; var holder = Child(root, kv.Key, new Vector3(first.Px, first.Py, first.Pz), Quaternion.identity);
                 if (first.Role == VehicleMeshRole.Wheel && kv.Key.StartsWith("wheel_") && int.TryParse(kv.Key.Substring(6), out int wi) && wi < wheelHolder.Length) wheelHolder[wi] = holder;
                 if (first.Role == VehicleMeshRole.Hub && kv.Key.StartsWith("hub_") && int.TryParse(kv.Key.Substring(4), out int hi) && hi < hubs.Length) hubs[hi] = holder;
+                if (first.Role == VehicleMeshRole.Selector) selector = holder;
                 if (first.Role == VehicleMeshRole.Steering) { steering = holder; steerAxis = new Vector3(first.Ax, first.Ay, first.Az).normalized; }
                 var made = new Renderer[list.Count];
                 for (int i = 0; i < list.Count; i++)
@@ -133,10 +153,11 @@ namespace ARO.Vehicles
                         var t = i == 0 ? holder : Child(holder, "lod" + d.Lod, Vector3.zero, Quaternion.identity);
                         t.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh; r = t.gameObject.AddComponent<MeshRenderer>();
                     }
-                    bool glass = d.Role == VehicleMeshRole.Glass, screen = d.Role == VehicleMeshRole.Screen, isLamp = d.Role == VehicleMeshRole.Head || d.Role == VehicleMeshRole.Brake || d.Role == VehicleMeshRole.Reverse || d.Role == VehicleMeshRole.Left || d.Role == VehicleMeshRole.Right;
-                    if (screen) { dash = new Material(_dash) { name = a.Id + "_dash" }; if (b.Dash != null) dash.SetTexture(BaseMap, b.Dash); }
-                    r.sharedMaterial = glass ? _glass : screen ? dash : isLamp ? lamp : paint;
-                    r.shadowCastingMode = d.Role == VehicleMeshRole.Body || d.Role == VehicleMeshRole.Wheel ? ShadowCastingMode.On : ShadowCastingMode.Off; r.receiveShadows = !glass && !screen;
+                    bool glass = d.Role == VehicleMeshRole.Glass, screen = d.Role == VehicleMeshRole.Screen, display = d.Role == VehicleMeshRole.Display, isLamp = d.Role == VehicleMeshRole.Head || d.Role == VehicleMeshRole.Brake || d.Role == VehicleMeshRole.Reverse || d.Role == VehicleMeshRole.Left || d.Role == VehicleMeshRole.Right;
+                    if (screen) { dash = new Material(_dash) { name = a.Id + "_dash" }; if (b.Dash != null) dash.SetTexture(BaseMap, b.Dash); if (b.Digital) { dash.SetFloat("_Style", 1f); var glow = Paint(a, "glow", new Color(0.25f, 0.78f, 0.95f)); dash.SetColor("_Needle", glow); anim.Glow = glow; } }
+                    if (display) { r.sharedMaterial = new Material(_screen) { name = a.Id + "_display" }; rig.screen = go.AddComponent<VehicleScreen>(); rig.screen.Bind(r, b.Display); }
+                    else r.sharedMaterial = glass ? _glass : screen ? dash : isLamp ? lamp : paint;
+                    r.shadowCastingMode = d.Role == VehicleMeshRole.Body || d.Role == VehicleMeshRole.Wheel ? ShadowCastingMode.On : ShadowCastingMode.Off; r.receiveShadows = !glass && !screen && !display;
                     r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; made[i] = r;
                     switch (d.Role)
                     {
@@ -149,7 +170,7 @@ namespace ARO.Vehicles
                         case VehicleMeshRole.DriverHead: heads.Add(r); break;
                     }
                 }
-                int until = first.Role == VehicleMeshRole.Hub || first.Role == VehicleMeshRole.Screen || first.Role == VehicleMeshRole.Steering ? 1 : first.Role == VehicleMeshRole.Driver || first.Role == VehicleMeshRole.DriverHead ? 2 : LodHeights.Length;
+                int until = first.Role == VehicleMeshRole.Hub || first.Role == VehicleMeshRole.Screen || first.Role == VehicleMeshRole.Display || first.Role == VehicleMeshRole.Steering || first.Role == VehicleMeshRole.Selector ? 1 : first.Role == VehicleMeshRole.Driver || first.Role == VehicleMeshRole.DriverHead ? 2 : LodHeights.Length;
                 for (int l = 0; l < until; l++) { int best = 0; for (int i = 0; i < list.Count; i++) if (list[i].Lod <= l) best = i; lods[l].Add(made[best]); }
             }
             var group = go.AddComponent<LODGroup>(); var levels = new LOD[lods.Length]; for (int i = 0; i < lods.Length; i++) levels[i] = new LOD(LodHeights[i], lods[i].ToArray()); group.SetLODs(levels); group.fadeMode = LODFadeMode.None; group.RecalculateBounds();
@@ -190,6 +211,8 @@ namespace ARO.Vehicles
                 var dr = go.AddComponent<DriverRig>(); dr.cabinCameraAnchor = Anchor(root, a, "cabin", "CabinCamera"); dr.driverModel = driverRoot; dr.steeringWheel = steering; dr.proceduralHands = true; rig.driverRig = dr;
             }
             anim.LightCabin(paint); anim.Bind(steering, steerAxis, spec.SteerWheelDeg, bones, a.Bones, dash, spec.DialKmh, spec.DialRpm);
+            var wrist = a.Find("reach_at"); var reach = a.Find("reach_turn"); if (selector != null && wrist != null && reach != null && bones != null) anim.BindSelector(selector, V(wrist), V(reach));
+            rig.glow = LampGlow.Add(root, LampGlow.MeshOf(a));
             return rig;
         }
 

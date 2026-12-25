@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 import numpy as np
-from . import core as K, shapes as S
+from . import cabin50, core as K, shapes as S
 from .shapes import box, soft, cyl, tube, lathe, prism, ring, round_poly, cut, slices, both, copy, place, text, smooth_path
 
 FONT = Path(__file__).resolve().parents[3] / "Assets/_Project/Resources/UI/Fonts"
@@ -92,8 +92,8 @@ def cab(c):
         m = (lambda q: q) if sg > 0 else mirror
         body.append(m(soft((1.178, -1.95, 1.60), (1.205, -1.78, 1.645), "black", 0.012, levels=1))); body.append(m(soft((1.17, -1.98, 1.575), (1.186, -1.75, 1.67), "seal", 0.02, levels=1)))
         body.append(m(tube(smooth_path([(1.09, -3.12, 2.76), (1.28, -3.30, 2.80), (1.36, -3.33, 2.74), (1.37, -3.33, 1.98), (1.30, -3.30, 1.90), (1.13, -3.18, 1.92)], 6), 0.014, "black", 8)))
-        body.append(m(soft((1.255, -3.40, 2.17), (1.50, -3.29, 2.66), c.get("mirror", "paint"), 0.045))); body.append(m(box((1.275, -3.295, 2.20), (1.48, -3.284, 2.63), "mirror", 0.004)))
-        body.append(m(soft((1.26, -3.39, 1.95), (1.48, -3.29, 2.13), c.get("mirror", "paint"), 0.04))); body.append(m(box((1.28, -3.295, 1.975), (1.46, -3.284, 2.105), "mirror", 0.004)))
+        body.append(m(soft((1.255, -3.40, 2.17), (1.50, -3.29, 2.66), c.get("mirror", "paint"), 0.045))); body.extend(S.mirror_glass((sg * 1.3775, -3.274, 2.415), 0.212, 0.445, sg, 0.03, t=0.03))
+        body.append(m(soft((1.26, -3.39, 1.95), (1.48, -3.29, 2.13), c.get("mirror", "paint"), 0.04))); body.extend(S.mirror_glass((sg * 1.37, -3.274, 2.04), 0.19, 0.145, sg, 0.03, 0.45, t=0.03))
         body.append(m(tube(smooth_path([(1.185, -3.20, 1.30), (1.215, -3.21, 1.40), (1.215, -3.21, 1.85), (1.185, -3.20, 1.93)], 5), 0.013, "black", 8)))
     return body, glass
 
@@ -130,10 +130,17 @@ def bumper(c):
     return b, head, ind, lens
 
 
-def interior(c):
-    """Everything the driver sees. The driver sits on the left (+X)."""
-    b, screen = [], []; D, D2, A, ST, SM = c.get("dash", "dash"), c.get("dash2", "dash_light"), "accent", c.get("seat", "seat"), c.get("seat_mid", "accent_cloth"); L = c.get("lining", "lining")
-    b.append(box((-1.10, -3.30, 1.235), (1.10, -1.50, 1.25), "carpet", 0)); b.append(soft((-0.26, -3.05, 1.20), (0.26, -1.55, 1.47), "carpet", 0.06, levels=1))
+def old_cloth(c):
+    """The woollen cloth over the dashboard, with its gold fringe."""
+    cl = []; nn = 40
+    for j in range(5):
+        for i in range(nn + 1): x = -0.98 + 1.16 * i / nn; y = [-3.25, -3.05, -2.86, -2.785, -2.782][j]; z = [1.938, 1.972, 1.965, 1.915, 1.845][j]; cl.append((x, y + 0.02 * math.cos(x * 1.4) + (0.006 if j else 0), z + 0.004 + (0.004 * math.sin(i * 2.1) if j == 4 else 0)))
+    b = [S.obj("cloth", cl, [(j * (nn + 1) + i, j * (nn + 1) + i + 1, (j + 1) * (nn + 1) + i + 1, (j + 1) * (nn + 1) + i) for j in range(4) for i in range(nn)], c.get("cloth", "fur"), 60)] + [cyl((-0.98 + 1.16 * i / 28, -2.782 + 0.02, 1.848), (-0.98 + 1.16 * i / 28, -2.780 + 0.02, 1.812), 0.004, "gold", 5) for i in range(29)]
+    return b
+
+
+def old_dash(c, b, screen, x0, D, D2):
+    """The dashboard of a working truck of today: round dials under a hood, a radio, vents, switches."""
     # the dashboard: one profile across the cab, bent back at both doors
     prof = round_poly([(-3.36, 1.90), (-3.02, 1.965), (-2.86, 1.955), (-2.80, 1.90), (-2.80, 1.70), (-2.86, 1.62), (-2.94, 1.38), (-3.32, 1.38)], [0.01, 0.05, 0.03, 0.03, 0.03, 0.04, 0.03, 0.01], 4); n = 26; rows = []
     for i in range(n + 1): x = -1.115 + 2.23 * i / n; k = 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2; rows.append([(x, y + (k if y > -3.0 else 0) + 0.02 * math.cos(x * 1.4), z) for y, z in prof])
@@ -141,7 +148,6 @@ def interior(c):
     trim = []; 
     for i in range(n + 1): x = -1.10 + 2.20 * i / n; k = 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2; trim.append((x, -2.797 + k + 0.02 * math.cos(x * 1.4), 1.725))
     b.append(tube(trim, 0.032, c.get("trim", "wood"), 8, flat=0.18, up=(0, 1, 0)))
-    x0 = 0.52                                                                                       # the driver's middle
     b.append(soft((x0 - 0.27, -3.06, 1.88), (x0 + 0.27, -2.735, 2.075), D, 0.05, (6, 0, 0), shape=lambda p: (p[0] * (1 - 0.10 * (p[2] + 1) / 2), p[1], p[2] - 0.35 * p[0] ** 2 * (1 if p[2] > 0 else 0)))); hood = b[-1]
     cut(hood, prism(round_poly([(x0 - 0.225, 1.835), (x0 + 0.225, 1.835), (x0 + 0.205, 2.015), (x0 - 0.205, 2.015)], 0.045), "y", -2.815, -2.60, "gloss_black")); cut(b[dash_i], prism(round_poly([(x0 - 0.225, 1.835), (x0 + 0.225, 1.835), (x0 + 0.205, 2.015), (x0 - 0.205, 2.015)], 0.045), "y", -2.815, -2.60, "gloss_black")); K.shade(hood, 40); K.shade(b[dash_i], 40)
     v = [(x0 - 0.205, -2.775, 1.845), (x0 + 0.205, -2.775, 1.845), (x0 + 0.205, -2.808, 1.999), (x0 - 0.205, -2.808, 1.999)]; scr = S.obj("screen", v, [(0, 1, 2, 3)], "screen", 0); S.apply(scr, "SUBSURF", subdivision_type="SIMPLE", levels=2); screen.append(scr)
@@ -157,6 +163,15 @@ def interior(c):
     for vx in (1.0, 0.18 + 0.06, -0.72, -0.95):
         k = 0.10 * max(0, (abs(vx) - 0.70) / 0.41) ** 2; b.append(cyl((vx, -2.82 + k, 1.845), (vx, -2.772 + k, 1.845), 0.052, "black", 24, 0.004)); b.append(lathe([(0, 0.052), (0.008, 0.050), (0.008, 0.043), (0, 0.042)], "chrome", 28, "y")); place(b[-1], (vx, -2.776 + k, 1.845)); [b.append(box((vx - 0.040, -2.790 + k, 1.845 + d - 0.0015), (vx + 0.040, -2.765 + k, 1.845 + d + 0.0015), "plastic_grey", 0)) for d in (-0.024, -0.008, 0.008, 0.024)]
     b.append(soft((-0.98, -2.84, 1.50), (-0.36, -2.775, 1.66), D2 if c.get("bright", True) else D, 0.03, levels=1)); b.append(box((-0.72, -2.777, 1.60), (-0.62, -2.765, 1.625), "chrome", 0.004))
+
+
+def interior(c):
+    """Everything the driver sees. The driver sits on the left (+X)."""
+    b, screen = [], []; D, D2, A, ST, SM = c.get("dash", "dash"), c.get("dash2", "dash_light"), "accent", c.get("seat", "seat"), c.get("seat_mid", "accent_cloth"); L = c.get("lining", "lining")
+    b.append(box((-1.10, -3.30, 1.235), (1.10, -1.50, 1.25), "carpet", 0)); b.append(soft((-0.26, -3.05, 1.20), (0.26, -1.55, 1.47), "carpet", 0.06, levels=1))
+    x0 = 0.52                                                                                       # the driver's middle
+    if c.get("look50"): c.setdefault("glass", 1.22); cabin50.big_front(b, screen, c, (-1.10, 1.10), -3.34, -2.80, 1.955, x0, lambda x: 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2, 0.55, (0.02, -2.40, 1.70, 0.44))
+    else: old_dash(c, b, screen, x0, D, D2)
     # doors
     for sg in (1, -1):
         m = (lambda q: q) if sg > 0 else mirror; w = 1.118
@@ -172,24 +187,27 @@ def interior(c):
     b.append(box((-1.10, -1.52, 1.25), (1.10, -1.49, 2.93), L, 0)); cur = []
     for i in range(61): x = -1.05 + 2.10 * i / 60; cur.append((x, -1.565 + 0.022 * math.sin(i * 1.15)))
     vv = [(x, y, 2.78) for x, y in cur] + [(x * 1.0, y - 0.01, 1.70) for x, y in cur]; b.append(S.obj("curtain", vv, [(i, i + 1, 62 + i, 61 + i) for i in range(60)], c.get("curtain", "accent_cloth"), 60)); b.append(tube([(-1.08, -1.565, 2.795), (1.08, -1.565, 2.795)], 0.012, "chrome", 8))
-    for x in (0.52, -0.55): b += S.seat((x, -1.98 if x > 0 else -1.88, 1.655), 0.54, 0.62, 10, ST, SM, c.get("seat_trim"), base=0.36)
+    if c.get("look50"):
+        for x in (0.52, -0.55): b += cabin50.seat((x, -1.98 if x > 0 else -1.88, 1.655), 0.54, 0.62, 10, ST, SM, c.get("metal", "satin"), 0.36, c.get("look", {}).get("piping"))
+        for sg in (1, -1): q = [tube([(1.070, y, 1.915) for y in np.linspace(-2.66, -1.82, 8)], 0.0034, "glow", 6, up=(1, 0, 0)), tube([(1.070, y, 1.906) for y in np.linspace(-2.66, -1.82, 8)], 0.0040, c.get("metal", "satin"), 6, up=(1, 0, 0))]; b += q if sg > 0 else [mirror(o) for o in q]
+    else:
+      for x in (0.52, -0.55): b += S.seat((x, -1.98 if x > 0 else -1.88, 1.655), 0.54, 0.62, 10, ST, SM, c.get("seat_trim"), base=0.36)
     b += S.seat((-0.02, -1.80, 1.62), 0.34, 0.45, 8, ST, SM, head=False, base=0.22, depth=0.42)
     b.append(tube([(1.075, -1.66, 2.62), (1.078, -1.66, 1.90), (1.07, -1.68, 1.35)], 0.024, "belt", 6, flat=0.12, up=(0, 1, 0))); b.append(box((1.055, -1.70, 1.86), (1.085, -1.63, 1.93), "chrome", 0.006))
     # gear lever, pedals, hand brake
-    b.append(soft((0.12, -2.62, 1.44), (0.24, -2.48, 1.52), "seal", 0.03)); b.append(tube(smooth_path([(0.18, -2.55, 1.48), (0.18, -2.53, 1.66), (0.20, -2.47, 1.80)], 6), 0.010, "chrome", 8)); b.append(soft((0.170, -2.505, 1.79), (0.232, -2.44, 1.865), c.get("trim", "wood"), 0.03))
+    if not c.get("look50"): b.append(soft((0.12, -2.62, 1.44), (0.24, -2.48, 1.52), "seal", 0.03)); b.append(tube(smooth_path([(0.18, -2.55, 1.48), (0.18, -2.53, 1.66), (0.20, -2.47, 1.80)], 6), 0.010, "chrome", 8)); b.append(soft((0.170, -2.505, 1.79), (0.232, -2.44, 1.865), c.get("trim", "wood"), 0.03))
     for x, w in ((0.68, 0.035), (0.54, 0.045), (0.40, 0.032)): b.append(box((x - w, -3.02, 1.34), (x + w, -3.00, 1.46), "rubber", 0.004, rot=(-32, 0, 0))); b.append(tube([(x, -3.02, 1.42), (x, -3.12, 1.60)], 0.010, "frame", 6))
     # what makes it a Nigerian driver's own cab: a woollen dash cloth, a row of pennants, beads, a small flag
     if c.get("decor", True):
-        cl = []; nn = 40
-        for j in range(5):
-            for i in range(nn + 1): x = -0.98 + 1.16 * i / nn; y = [-3.25, -3.05, -2.86, -2.785, -2.782][j]; z = [1.938, 1.972, 1.965, 1.915, 1.845][j]; cl.append((x, y + 0.02 * math.cos(x * 1.4) + (0.006 if j else 0), z + 0.004 + (0.004 * math.sin(i * 2.1) if j == 4 else 0)))
-        b.append(S.obj("cloth", cl, [(j * (nn + 1) + i, j * (nn + 1) + i + 1, (j + 1) * (nn + 1) + i + 1, (j + 1) * (nn + 1) + i) for j in range(4) for i in range(nn)], c.get("cloth", "fur"), 60)); b += [cyl((-0.98 + 1.16 * i / 28, -2.782 + 0.02, 1.848), (-0.98 + 1.16 * i / 28, -2.780 + 0.02, 1.812), 0.004, "gold", 5) for i in range(29)]
+        if c.get("look50"): b += cabin50.cloth(-1.0, x0 - 0.78, -3.30, -2.80, 1.955, c.get("cloth", "fur"), lambda x: 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2)
+        else: b += old_cloth(c)
         for i in range(17):
             x = -0.92 + 1.84 * i / 16; y = front(x, 2.70) + 0.085; m = ("accent_cloth", "gold", "green")[i % 3]; b.append(S.obj("pennant", [(x - 0.05, y, 2.735), (x + 0.05, y, 2.735), (x, y + 0.004, 2.635)], [(0, 1, 2)], m, 0)); b.append(S.uv_ball((x, y + 0.004, 2.628), 0.008, "gold"))
         b.append(tube([(-0.98, front(-0.98, 2.7) + 0.085, 2.738), (0, front(0, 2.7) + 0.085, 2.734), (0.98, front(0.98, 2.7) + 0.085, 2.738)], 0.004, "gold", 6))
         for i in range(10): b.append(S.uv_ball((0.0, front(0, 2.6) + 0.10, 2.60 - 0.017 * i), 0.008, "wood" if i % 3 else "gold"))
-        b.append(cyl((-0.26, -2.98, 1.965), (-0.26, -2.98, 2.13), 0.003, "chrome", 6)); [b.append(box((-0.26 + a, -2.981, 2.055), (-0.26 + a + 0.04, -2.979, 2.13), q, 0)) for a, q in ((0.003, "green"), (0.043, "white"), (0.083, "green"))]
-    rim, rest, col = S.steering((x0, -2.49, 1.96), 44, 0.222, "dash", "plastic", c.get("wheel_inlay"), 0.0165, pad=0.072); b += col
+        if not c.get("look50"): b.append(cyl((-0.26, -2.98, 1.965), (-0.26, -2.98, 2.13), 0.003, "chrome", 6)); [b.append(box((-0.26 + a, -2.981, 2.055), (-0.26 + a + 0.04, -2.979, 2.13), q, 0)) for a, q in ((0.003, "green"), (0.043, "white"), (0.083, "green"))]
+    if c.get("look50"): c.update(wheel_at=[x0, -2.49, 1.935], tilt=44, wheel_r=0.222, wheel_rz=0.200, wheel_p=2.3); rim, rest, col = cabin50.wheel(c, c.get("letter", c["badge"][0]))
+    else: rim, rest, col = S.steering((x0, -2.49, 1.96), 44, 0.222, "dash", "plastic", c.get("wheel_inlay"), 0.0165, pad=0.072); b += col
     b.append(tube(smooth_path([(x0 + 0.05, -2.62, 1.88), (x0 + 0.16, -2.60, 1.91), (x0 + 0.21, -2.585, 1.935)], 5), 0.008, "black", 8)); b.append(tube(smooth_path([(x0 - 0.05, -2.62, 1.88), (x0 - 0.16, -2.60, 1.91), (x0 - 0.21, -2.585, 1.935)], 5), 0.008, "black", 8))
     return b, screen, rim, rest
 
@@ -272,10 +290,11 @@ def deflector(top):
 
 
 def build(spec):
-    K.clear(); c = spec["truck"]; rear = c.get("rear", [2.0]); end = c.get("end", 3.25); top = c.get("top", 3.38)
-    b, glass = cab(c); bb, head, ind, lens = bumper(c); b += bb; glass += lens; bi, screen, rim, rest = interior(c); b += bi; bc, brake, ind2, rev = chassis(c, rear, end); b += bc; ind_rear = ind2; b += [soft_i for soft_i in ind]                       # the front indicators are part of the body: only the rear ones blink as their own lamp
+    K.clear(); c = spec["truck"]; c["look50"] = cabin50.wanted(spec); rear = c.get("rear", [2.0]); end = c.get("end", 3.25); top = c.get("top", 3.38)
+    b, glass = cab(c); bb, head, ind, lens = bumper(c); b += bb; glass += lens; bi, screen, rim, rest = interior(c); b += bi; spec["tablet"] = c.get("tablet", spec.get("tablet")); bc, brake, ind2, rev = chassis(c, rear, end); b += bc; ind_rear = ind2 + ind                                                  # front and rear blink together
     b += box_body(c, -1.28, end, top) if c.get("body", "box") == "box" else container(c, -1.24, end + 0.02, top); b.append(deflector(top))
     parts = {("body", "body"): S.painted(b), ("glass", "glass"): S.painted(glass), ("head", "head"): S.painted(head), ("brake", "brake"): S.painted(brake), ("reverse", "reverse"): S.painted(rev), ("indicators", "indicators"): S.painted(ind_rear), ("screen", "screen"): S.painted(screen)}
+    if c.get("selector"): parts[("selector", "selector")] = S.painted(c["selector"]["parts"]); spec["selector"] = c["selector"]["at"]
     rim.name = "rim"; parts[("steering", "steering")] = S.painted([rim] + rest); R, W = c.get("radius", 0.55), c.get("tyre", 0.29)
     for w in spec["wheels"]:
         y, sg = w["at"]; fr = w["steer"]; o = S.truck_wheel(R, W, 1, dual=not fr and w.get("dual", True), front=fr, face=c.get("rims", "rim_white"))

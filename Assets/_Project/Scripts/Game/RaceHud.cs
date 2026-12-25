@@ -10,7 +10,7 @@ namespace ARO.Game
     /// <summary>What a race shows on the screen: the place, the time, who is ahead with which engine, how far it still is, the countdown, the result, and pedals for a phone. Also the RACE button while driving freely.</summary>
     public sealed class RaceHud : MonoBehaviour
     {
-        static readonly Color Glass = new Color(0.05f, 0.07f, 0.09f, 0.78f), Mine = new Color(0.98f, 0.70f, 0.13f, 0.20f);
+        static readonly Color Glass = new Color(0.035f, 0.036f, 0.044f, 0.80f), Mine = new Color(0.98f, 0.70f, 0.13f, 0.20f);
         RaceSession _race; DrivingSession _drive; GameObject _root, _panel, _result, _leave, _pads, _offer; Text _name, _place, _of, _time, _big, _hint; Transform _t; RectTransform _bar; bool _touched, _shown;
         readonly List<Row> _rows = new List<Row>(); readonly List<RectTransform> _dots = new List<RectTransform>(); int _dotsFor = -1; float _next, _goUntil;
         sealed class Row { public GameObject Go; public Image Back, Chip; public Text No, Name, Hp, Gap; }
@@ -19,31 +19,31 @@ namespace ARO.Game
         {
             _race = race; _drive = drive; var canvas = UIKit.CreateCanvas("RaceHud", 6); _root = canvas.gameObject; _t = canvas.transform; var tl = new Vector2(0, 1);
             var p = UIGfx.Panel(_t, "RacePanel", Glass, tl, tl, new Vector2(28, -386), new Vector2(548, -28)); _panel = p.gameObject; var c = p.transform;
-            _name = Lab(c, "", 20, UIKit.Accent, TextAnchor.MiddleLeft, 22, 16, 300, 26); _time = Lab(c, "", 30, UIKit.TextCol, TextAnchor.MiddleRight, 318, 14, 180, 34);
-            _place = Lab(c, "", 74, UIKit.TextCol, TextAnchor.MiddleLeft, 22, 46, 190, 84); _place.fontStyle = FontStyle.Bold; _of = Lab(c, "", 26, UIKit.Muted, TextAnchor.MiddleLeft, 200, 76, 300, 36);
+            _name = Lab(c, "", 20, Brand.Gold, TextAnchor.MiddleLeft, 22, 16, 300, 26); _time = Lab(c, "", 30, UIKit.TextCol, TextAnchor.MiddleRight, 318, 14, 180, 34);
+            _place = Lab(c, "", 74, UIKit.TextCol, TextAnchor.MiddleLeft, 22, 46, 190, 84); _place.font = Brand.FontOf("ExtraBold"); _of = Lab(c, "", 26, UIKit.Muted, TextAnchor.MiddleLeft, 200, 76, 300, 36);
             for (int i = 0; i < 4; i++)
             {
                 var back = UIGfx.Panel(c, "Row", Color.clear, tl, tl, new Vector2(12, -188 - i * 52), new Vector2(508, -142 - i * 52)); var r = new Row { Go = back.gameObject, Back = back }; var b = back.transform;
-                r.No = Lab(b, "", 24, UIKit.TextCol, TextAnchor.MiddleCenter, 6, 6, 34, 34); r.Chip = UIGfx.Shape(b, "Chip", UIGfx.Disc, Color.white, new Vector2(56, -23), 20f, tl); r.Name = Lab(b, "", 24, UIKit.TextCol, TextAnchor.MiddleLeft, 78, 6, 190, 34); r.Hp = Lab(b, "", 22, UIKit.Accent, TextAnchor.MiddleRight, 262, 6, 100, 34); r.Gap = Lab(b, "", 22, UIKit.Muted, TextAnchor.MiddleRight, 366, 6, 118, 34); _rows.Add(r);
+                r.No = Lab(b, "", 24, UIKit.TextCol, TextAnchor.MiddleCenter, 6, 6, 34, 34); r.Chip = UIGfx.Shape(b, "Chip", UIGfx.Disc, Color.white, new Vector2(56, -23), 20f, tl); r.Name = Lab(b, "", 24, UIKit.TextCol, TextAnchor.MiddleLeft, 78, 6, 190, 34); r.Hp = Lab(b, "", 22, Brand.Gold, TextAnchor.MiddleRight, 262, 6, 100, 34); r.Gap = Lab(b, "", 22, UIKit.Muted, TextAnchor.MiddleRight, 366, 6, 118, 34); _rows.Add(r);
             }
             var bar = UIGfx.Panel(_t, "Bar", Glass, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(-360, 52), new Vector2(360, 78), true); _bar = bar.rectTransform;
-            _big = UIKit.Label(_t, "", 190, UIKit.TextCol, TextAnchor.MiddleCenter, new Vector2(0, 0.52f), new Vector2(1, 0.86f), Vector2.zero, Vector2.zero); _big.fontStyle = FontStyle.Bold; Edge(_big);
+            _big = UIKit.Label(_t, "", 190, UIKit.TextCol, TextAnchor.MiddleCenter, new Vector2(0, 0.52f), new Vector2(1, 0.86f), Vector2.zero, Vector2.zero); _big.font = Brand.FontOf("ExtraBold"); Edge(_big);
             _hint = UIKit.Label(_t, "", 30, UIKit.TextCol, TextAnchor.MiddleCenter, new Vector2(0, 0.45f), new Vector2(1, 0.52f), Vector2.zero, Vector2.zero); Edge(_hint);
             _leave = Press(_t, "LEAVE RACE", tl, new Vector2(28, -396), new Vector2(170, 46), Glass, UIKit.Muted, () => _race.Leave(), 18).gameObject; BuildPads(); Show(false);
 
-            var oc = UIKit.CreateCanvas("RaceOffer", 6); _offer = oc.gameObject; var tr = new Vector2(1, 1); Press(oc.transform, "RACE", tr, new Vector2(-346, -112), new Vector2(150, 66), UIKit.Accent, Color.black, () => _race.OpenMenu()); _offer.SetActive(false);
+            var oc = UIKit.CreateCanvas("RaceOffer", 6); _offer = oc.gameObject; var tr = new Vector2(1, 1); Press(oc.transform, "RACE", tr, new Vector2(-346, -112), new Vector2(150, 66), Brand.Gold, Color.black, () => _race.OpenMenu()); _offer.SetActive(false);
         }
 
         static void Edge(Text t) { var o = t.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0f, 0f, 0f, 0.75f); o.effectDistance = new Vector2(3f, -3f); }
         /// <summary>A label placed from the parent's top left corner.</summary>
-        internal static Text Lab(Transform p, string s, int size, Color col, TextAnchor a, float x, float y, float w, float h) { var tl = new Vector2(0, 1); var t = UIKit.Label(p, s, size, col, a, tl, tl, new Vector2(x, -y - h), new Vector2(x + w, -y)); t.horizontalOverflow = HorizontalWrapMode.Overflow; return t; }
+        internal static Text Lab(Transform p, string s, int size, Color col, TextAnchor a, float x, float y, float w, float h) { var tl = new Vector2(0, 1); var t = UIKit.Label(p, s, size, col, a, tl, tl, new Vector2(x, -y - h), new Vector2(x + w, -y)); t.horizontalOverflow = HorizontalWrapMode.Overflow; t.font = Brand.FontOf(size >= 24 ? "Bold" : "SemiBold"); return t; }
 
         /// <summary>A button whose top right (or the anchor's) corner stands at pos.</summary>
         internal static Button Press(Transform p, string text, Vector2 anchor, Vector2 pos, Vector2 size, Color back, Color ink, System.Action act, int font = 24)
         {
             var go = new GameObject("Btn_" + text, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(p, false); var rt = (RectTransform)go.transform; rt.anchorMin = rt.anchorMax = rt.pivot = anchor; rt.anchoredPosition = pos; rt.sizeDelta = size;
             var img = go.GetComponent<Image>(); img.sprite = UIGfx.Glass; img.type = Image.Type.Sliced; img.color = back; var b = go.GetComponent<Button>(); b.targetGraphic = img; var cb = b.colors; cb.highlightedColor = new Color(1f, 1f, 1f, 0.88f); cb.pressedColor = new Color(0.75f, 0.75f, 0.75f); b.colors = cb; b.onClick.AddListener(() => act());
-            UIKit.Label(go.transform, text, font, ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(8, 0), new Vector2(-8, 0)); return b;
+            UIKit.Label(go.transform, text, font, ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(8, 0), new Vector2(-8, 0)).font = Brand.FontOf("Bold"); return b;
         }
 
         /// <summary>On-screen pedals and steering, for a phone. They only appear once the screen is touched, or on a phone.</summary>
@@ -76,7 +76,7 @@ namespace ARO.Game
             else if (_race.Waiting) { big = "LOADING THE ROAD"; size = 72; hint = "Everybody waits, the clock too"; }
             else if (!sim.Started) { int left = Mathf.CeilToInt(-sim.Clock); big = left > 3 ? "READY" : left.ToString(); if (left > 3) size = 110; hint = _race.Event.Name + ": 2 km. The strongest engine wins."; }
             else if (sim.Clock < 1.4f) { big = "GO!"; col = UIKit.Good; }
-            else if (_race.State == RaceSession.Phase.Over && _result == null && _race.Result != null) { int place = _race.Result.FindIndex(r => r.IsPlayer) + 1; big = place == 1 ? "YOU WON!" : "FINISH: " + RaceSim.PlaceText(place); size = 110; col = place == 1 ? UIKit.Accent : UIKit.TextCol; }
+            else if (_race.State == RaceSession.Phase.Over && _result == null && _race.Result != null) { int place = _race.Result.FindIndex(r => r.IsPlayer) + 1; big = place == 1 ? "YOU WON!" : "FINISH: " + RaceSim.PlaceText(place); size = 110; col = place == 1 ? Brand.Gold : UIKit.TextCol; }
             if (_big.text != big) _big.text = big; _big.fontSize = size; _big.color = col; if (_hint.text != hint) _hint.text = hint;
         }
 
@@ -98,23 +98,24 @@ namespace ARO.Game
         }
 
         static string Gap(float m) => Mathf.Abs(m) < 0.5f ? "" : (m >= 0f ? "+" : "-") + Mathf.Abs(m).ToString("0") + " m";
-        static Color Paint(Racer x) => x.IsPlayer ? UIKit.Accent : new Color(Mathf.Max(0.22f, x.R), Mathf.Max(0.22f, x.G), Mathf.Max(0.22f, x.B), 1f);
+        static Color Paint(Racer x) => x.IsPlayer ? Brand.Gold : new Color(Mathf.Max(0.22f, x.R), Mathf.Max(0.22f, x.G), Mathf.Max(0.22f, x.B), 1f);
 
         /// <summary>The result, with what decided it. Null takes it away.</summary>
         public void ShowResult(List<Racer> list)
         {
             if (_result != null) { Destroy(_result); _result = null; } if (_panel != null) _panel.SetActive(list == null); if (_leave != null) _leave.SetActive(list == null); if (_bar != null) _bar.gameObject.SetActive(list == null); if (list == null) return;
-            var mid = new Vector2(0.5f, 0.5f); var p = UIGfx.Panel(_t, "Result", new Color(0.05f, 0.07f, 0.09f, 0.95f), mid, mid, new Vector2(-470, -330), new Vector2(470, 330)); _result = p.gameObject; p.raycastTarget = true; var c = p.transform; var me = list.First(x => x.IsPlayer); int place = list.IndexOf(me) + 1; var best = list[0];
-            var head = Lab(c, place == 1 ? "YOU WON!" : "YOU CAME " + RaceSim.PlaceText(place).ToUpperInvariant(), 58, place == 1 ? UIKit.Accent : UIKit.TextCol, TextAnchor.MiddleCenter, 0, 26, 940, 70); head.fontStyle = FontStyle.Bold;
+            var mid = new Vector2(0.5f, 0.5f); var p = UIGfx.Panel(_t, "Result", new Color(0.035f, 0.036f, 0.044f, 0.95f), mid, mid, new Vector2(-470, -330), new Vector2(470, 330)); _result = p.gameObject; p.raycastTarget = true; var c = p.transform; var me = list.First(x => x.IsPlayer); int place = list.IndexOf(me) + 1; var best = list[0];
+            var head = Lab(c, place == 1 ? "YOU WON!" : "YOU CAME " + RaceSim.PlaceText(place).ToUpperInvariant(), 58, place == 1 ? Brand.Gold : UIKit.TextCol, TextAnchor.MiddleCenter, 0, 26, 940, 70); head.font = Brand.FontOf("ExtraBold");
             int other = list.Where(x => !x.IsPlayer).Select(x => x.Hp).DefaultIfEmpty(0).Max(); bool weaker = me.Hp <= best.Hp;
-            string why = place == 1 ? (me.Hp > other ? "Your engine was the strongest: " + me.Hp + " hp against " + other + " hp." : "Well driven: the strongest engine had " + other + " hp, yours " + me.Hp + " hp.") : weaker ? best.Name + "'s engine has " + best.Hp + " hp, yours has " + me.Hp + " hp. A stronger engine wins this." : "You had the stronger engine. Stay on the gas from the green light to the line."; Lab(c, why, 26, UIKit.Muted, TextAnchor.MiddleCenter, 0, 100, 940, 34);
+            string why = place == 1 ? (me.Hp > other ? "Your engine was the strongest: " + me.Hp + " hp against " + other + " hp." : "Well driven: the strongest engine had " + other + " hp, yours " + me.Hp + " hp.") : weaker ? best.Name + "'s engine has " + best.Hp + " hp, yours has " + me.Hp + " hp. A stronger engine wins this." : "You had the stronger engine. Stay on the gas from the green light to the line."; Lab(c, why, 21, UIKit.Muted, TextAnchor.MiddleCenter, 0, 100, 940, 34);
             for (int i = 0; i < list.Count && i < 6; i++)
             {
                 var x = list[i]; var tl = new Vector2(0, 1); var row = UIGfx.Panel(c, "Row", x.IsPlayer ? Mine : new Color(1f, 1f, 1f, 0.05f), tl, tl, new Vector2(50, -218 - i * 72), new Vector2(890, -156 - i * 72)).transform;
                 Lab(row, RaceSim.PlaceText(i + 1), 30, UIKit.TextCol, TextAnchor.MiddleLeft, 24, 12, 80, 38); UIGfx.Shape(row, "Chip", UIGfx.Disc, Paint(x), new Vector2(128, -31), 26f, tl); Lab(row, x.IsPlayer ? "You" : x.Name, 30, UIKit.TextCol, TextAnchor.MiddleLeft, 160, 12, 240, 38); Lab(row, RaceMenu.CarName(x.VehicleId), 22, UIKit.Muted, TextAnchor.MiddleLeft, 330, 12, 220, 38);
-                Lab(row, x.Hp + " hp", 30, UIKit.Accent, TextAnchor.MiddleRight, 530, 12, 130, 38); Lab(row, RaceSim.TimeText(x.FinishTime), 30, UIKit.TextCol, TextAnchor.MiddleRight, 680, 12, 140, 38);
+                Lab(row, x.Hp + " hp", 30, Brand.Gold, TextAnchor.MiddleRight, 530, 12, 130, 38); Lab(row, RaceSim.TimeText(x.FinishTime), 30, UIKit.TextCol, TextAnchor.MiddleRight, 680, 12, 140, 38);
             }
-            bool change = place != 1 && weaker; var bl = Vector2.zero; var dark = new Color(0.20f, 0.23f, 0.28f, 1f); Press(c, !change ? "RACE AGAIN" : "STRONGER ENGINE", bl, new Vector2(50, 34), new Vector2(270, 74), UIKit.Accent, Color.black, () => { if (!change) _race.Again(); else _race.ChangeCar(); });
+            if (list.Count <= 4 && _race.Pay.Why != null) { var pay = _race.Pay; var line = Lab(c, pay.Total > 0 ? "+" + RaceShop.N(pay.Total) + " test coins" : "No coins this time", 30, Brand.Gold, TextAnchor.MiddleCenter, 0, 456, 940, 40); line.font = Brand.FontOf("ExtraBold"); Lab(c, pay.Why, 20, UIKit.Muted, TextAnchor.MiddleCenter, 0, 496, 940, 30); }
+            bool change = place != 1 && weaker; var bl = Vector2.zero; var dark = new Color(0.17f, 0.175f, 0.20f, 1f); Press(c, !change ? "RACE AGAIN" : "STRONGER ENGINE", bl, new Vector2(50, 34), new Vector2(270, 74), Brand.Gold, Color.black, () => { if (!change) _race.Again(); else _race.OpenShop(_race.CarId); });
             Press(c, !change ? "OTHER RACE" : "RACE AGAIN", bl, new Vector2(335, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => { if (!change) _race.ChangeCar(); else _race.Again(); }); Press(c, "LEAVE", bl, new Vector2(620, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => _race.Leave());
         }
     }

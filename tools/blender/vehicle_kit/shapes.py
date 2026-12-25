@@ -13,6 +13,7 @@ SURF = {
     "frame": s((0.075, 0.075, 0.08), 0.2, 0.30), "rubber": s((0.08, 0.078, 0.077), 0.0, 0.18, 0, K.RUBBER), "seal": s((0.045, 0.045, 0.045), 0.0, 0.22), "steel": s((0.60, 0.61, 0.63), 0.9, 0.62), "chrome": s((0.90, 0.91, 0.93), 1.0, 0.93), "alloy": s((0.74, 0.75, 0.77), 1.0, 0.76),
     "rim_white": s((0.80, 0.80, 0.78), 0.1, 0.55), "rim_dark": s((0.07, 0.07, 0.075), 0.6, 0.72), "rust": s((0.24, 0.13, 0.08), 0.3, 0.2), "disc": s((0.42, 0.42, 0.43), 0.9, 0.5), "caliper": s((0.70, 0.06, 0.04), 0.1, 0.66),
     "dash": s((0.095, 0.095, 0.10), 0.0, 0.30, 0, K.LEATHER), "dash_light": s((0.42, 0.40, 0.37), 0.0, 0.30, 0, K.LEATHER), "beige": s((0.62, 0.55, 0.45), 0.0, 0.34, 0, K.LEATHER), "lining": s((0.55, 0.53, 0.50), 0.0, 0.08, 0, K.CLOTH), "lining_dark": s((0.13, 0.13, 0.135), 0.0, 0.08, 0, K.CLOTH), "carpet": s((0.085, 0.085, 0.09), 0.0, 0.05, 0, K.CLOTH),
+    "suede": s((0.105, 0.108, 0.118), 0.0, 0.14, 0, K.CLOTH), "ivory": s((0.80, 0.765, 0.70), 0.0, 0.34, 0, K.LEATHER), "glass_black": s((0.012, 0.013, 0.016), 0.0, 0.80), "satin": s((0.74, 0.72, 0.68), 1.0, 0.62), "crystal": s((0.78, 0.86, 0.90), 0.6, 0.97), "glow": s((0.25, 0.78, 0.95), 1.0, 0.0), "glow_trim": s((0.62, 0.05, 0.04), 0.0, 0.35, 0, K.LEATHER),
     "seat": s((0.13, 0.13, 0.14), 0.0, 0.36, 0, K.LEATHER), "seat_cloth": s((0.17, 0.18, 0.21), 0.0, 0.08, 0, K.CLOTH), "wood": s((0.33, 0.16, 0.07), 0.0, 0.88, 0, K.COAT), "mirror": s((0.92, 0.93, 0.95), 1.0, 1.0), "glass": s((1, 1, 1), 0, 1), "floor_metal": s((0.40, 0.41, 0.42), 0.7, 0.35), "belt": s((0.06, 0.06, 0.065), 0.0, 0.2, 0, K.CLOTH),
     "lamp_white": s((0.93, 0.94, 0.95), 0.0, 0.93), "lamp_red": s((0.72, 0.03, 0.03), 0.0, 0.92), "lamp_amber": s((0.92, 0.42, 0.05), 0.0, 0.92), "reflector": s((0.86, 0.88, 0.90), 1.0, 0.88), "screen": s((0.02, 0.02, 0.025), 0.0, 0.8), "green": s((0.02, 0.36, 0.16), 0.0, 0.5), "yellow": s((0.93, 0.66, 0.03), 0.0, 0.7, 0, K.PLAIN), "red": s((0.68, 0.04, 0.04), 0.0, 0.5), "gold": s((0.83, 0.60, 0.20), 0.9, 0.75), "fur": s((0.60, 0.10, 0.10), 0.0, 0.03, 0, K.CLOTH), "wool": s((0.86, 0.82, 0.74), 0.0, 0.03, 0, K.CLOTH), "aluminium": s((0.68, 0.69, 0.70), 0.7, 0.48),
 }
@@ -327,3 +328,31 @@ def binnacle(x0, y, z, m, back=0.32):
     hood = soft((x0 - 0.27, y - back, z - 0.045), (x0 + 0.27, y, z + 0.150), m, 0.05, (6, 0, 0), shape=lambda p: (p[0] * (1 - 0.10 * (p[2] + 1) / 2), p[1], p[2] - 0.35 * p[0] ** 2 * (1 if p[2] > 0 else 0)))
     cut(hood, prism(round_poly([(x0 - 0.225, z - 0.09), (x0 + 0.225, z - 0.09), (x0 + 0.205, z + 0.090), (x0 - 0.205, z + 0.090)], 0.045), "y", y - 0.080, y + 0.13, "gloss_black")); K.shade(hood, 40)
     s = obj("screen", [(x0 - 0.205, y - 0.040, z - 0.080), (x0 + 0.205, y - 0.040, z - 0.080), (x0 + 0.205, y - 0.073, z + 0.074), (x0 - 0.205, y - 0.073, z + 0.074)], [(0, 1, 2, 3)], "screen", 0); apply(s, "SUBSURF", subdivision_type="SIMPLE", levels=2); return hood, s
+
+
+EYE = [0.4, 0.0, 1.2]                                                                              # where the driver's eyes are (build.py sets it), so that the mirrors can be aimed
+
+
+def mirror_glass(at, w, h, side=0, r=0.02, bend=1.1, frame="gloss_black", t=0.012):
+    """A mirror turned the way a driver would turn it: from EYE it shows the road behind, a little outwards for a `side` mirror (+1 left, -1 right); slightly domed. Answers its frame and its glass."""
+    at = Vector(at); n = ((Vector(EYE) - at).normalized() + Vector((side * 0.20, 1.0, -0.03)).normalized()).normalized(); x = Vector((0, 0, 1)).cross(n).normalized() * -1; z = n.cross(x) * -1
+    if z.z < 0: z = -z
+    M = Matrix((x, n, z)).transposed().to_4x4(); M.translation = at; ol = round_poly([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], r, 5); k = len(ol); v = [(0.0, 0.0012, 0.0)]; f = []; R = (0.25, 0.5, 0.75, 0.95)
+    for q in R: v += [(a * q, 0.0012 - ((a * q) ** 2 + (b * q) ** 2) / (2 * bend), b * q) for a, b in ol]
+    f = [(0, 1 + i, 1 + (i + 1) % k) for i in range(k)] + [(1 + j * k + i, 1 + (j + 1) * k + i, 1 + (j + 1) * k + (i + 1) % k, 1 + j * k + (i + 1) % k) for j in range(len(R) - 1) for i in range(k)]
+    g = obj("mirror", v, f, "mirror", 80); fr = prism(ol, "y", -t, -((w / 2) ** 2 + (h / 2) ** 2) / (2 * bend) * 0.86, frame)
+    for o in (g, fr): o.data.transform(M)
+    if sum((p.normal.dot(n) for p in g.data.polygons)) < 0: g.data.flip_normals()
+    K.shade(g, 80); return [fr, g]
+
+
+def tablet(at, w=0.27, tilt=10.0, yaw=8.0, edge="chrome", stand=None, frame="gloss_black"):
+    """The cabin's screen: a thin sheet of black glass, always 16:10, with the surface the game draws on. `at` its middle, `w` the width of the picture, `tilt` leaning back, `yaw` turned to the driver (degrees).
+    Answers (the frame's parts, the surface). The surface has exact picture places: u to the driver's right, v up."""
+    h = w / 1.6; m = 0.007; o = round_poly([(-w / 2 - m, -h / 2 - m), (w / 2 + m, -h / 2 - m), (w / 2 + m, h / 2 + m), (-w / 2 - m, h / 2 + m)], 0.014, 6); rot = (tilt, 0, -yaw)
+    b = [prism(o, "y", -0.0075, 0.0, frame)]; b.append(tube([(x, -0.0040, z) for x, z in o], 0.0022, edge, 6, True, up=(0, 1, 0)))
+    for q in b: place(q, at, rot)
+    if stand: b.append(tube(smooth_path([tuple(at[i] + (0, -0.012, 0)[i] for i in range(3)), tuple((at[i] + stand[i]) / 2 + (0, -0.012, 0)[i] for i in range(3)), tuple(stand)], 5), 0.013, "black", 10, flat=0.6, up=(0, 1, 0)))
+    v = [(-w / 2, 0.0012, -h / 2), (w / 2, 0.0012, -h / 2), (w / 2, 0.0012, h / 2), (-w / 2, 0.0012, h / 2)]; d = obj("display", v, [(0, 1, 2, 3)], "screen", 0); uv = d.data.uv_layers.new(name="UVMap")
+    for l in d.data.loops: x, _, z = d.data.vertices[l.vertex_index].co; uv.data[l.index].uv = (0.5 - x / w, 0.5 + z / h)
+    place(d, at, rot); return b, d

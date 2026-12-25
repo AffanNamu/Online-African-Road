@@ -35,13 +35,20 @@ namespace ARO.World
         readonly Dictionary<int, View> _views = new Dictionary<int, View>();
         readonly Dictionary<string, Stack<View>> _pool = new Dictionary<string, Stack<View>>(); int _pooled;   // by model, so a returned saloon is a saloon again
         public bool ModelsReady => _modelsReady;
+        /// <summary>The nearest moving vehicle of a model (any when null), for the review pictures.</summary>
+        public Transform Nearest(Vector3 to, string model, float within, out string found)
+        {
+            Transform best = null; float d = within * within; found = null;
+            foreach (var v in _views.Values) { if (v.body == null || model != null && v.body.Model.Id != model) continue; float q = (v.go.transform.position - to).sqrMagnitude; if (q < d) { d = q; best = v.go.transform; found = v.body.Model.Id; } }
+            return best;
+        }
         bool _modelsReady;                          // the traffic models are read one a frame when the drive starts; until then nothing is spawned from them
         float[] _limits;           // per segment speed limit (m/s)
         float[] _cum;
         MaterialPropertyBlock _mpb;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), ColorId = Shader.PropertyToID("_Color");
 
-        class View { public GameObject go; public Rigidbody rb; public Renderer[] renders; public string key; public float lift; public int lamps; public TrafficModelFactory.Body body; public Vector3 last; public float front, rear, half; public int turn; }
+        class View { public GameObject go; public Rigidbody rb; public Renderer[] renders; public string key; public float lift; public int lamps; public TrafficModelFactory.Body body; public TrafficLampState state; public int signal; public Vector3 last; public float front, rear, half; public int turn; }
 
         static readonly Color[] CarColours = { new Color(.75f,.75f,.78f), new Color(.1f,.1f,.12f), new Color(.7f,.12f,.1f), new Color(.15f,.3f,.6f), new Color(.9f,.9f,.9f), new Color(.25f,.45f,.3f) };
 
@@ -151,13 +158,20 @@ namespace ARO.World
                 alive.Add(a.Id); _net.Pose(a, out var p, out var fw);
                 var pos = new Vector3(p.X, p.Y, p.Z); var rot = Quaternion.LookRotation(new Vector3(fw.X, 0f, fw.Z), Vector3.up);
                 if (!_views.TryGetValue(a.Id, out var v)) { v = Rent(a.Kind, a.Id, pos, rot); _views[a.Id] = v; }
-                pos.y += v.lift;
+                pos.y += v.lift; v.signal = SignalOf(a);
                 Place(v, pos, rot);
             }
             while (_net.Reactions.Count > 0) { var r = _net.Reactions.Dequeue(); if (_views.TryGetValue(r.Agent, out var w)) Reacted?.Invoke(r, w.go.transform, w.body); }
             List<int> gone = null;
             foreach (var id in _views.Keys) if (!alive.Contains(id)) (gone ?? (gone = new List<int>())).Add(id);
             if (gone != null) foreach (var id in gone) { Return(_views[id]); _views.Remove(id); }
+        }
+
+        /// <summary>The indicator of a vehicle that turns at the junction it is in or comes to: it starts about thirty metres before.</summary>
+        int SignalOf(NetAgent a)
+        {
+            var lanes = _net.Net.Lanes; var l = a.Lane >= 0 && a.Lane < lanes.Count ? lanes[a.Lane] : null; if (l == null) return 0; if (l.Kind != NetLaneKind.Connector) { if (a.Next < 0 || a.Next >= lanes.Count || a.ToGo > 30f) return 0; l = lanes[a.Next]; }
+            switch (l.Move) { case NetMove.Left: case NetMove.UTurn: return -1; case NetMove.Right: case NetMove.RingExit: return 1; default: return 0; }
         }
 
         void Sync()
@@ -220,13 +234,15 @@ namespace ARO.World
                 pos.y += (v.front + v.rear) * 0.5f; rot *= Quaternion.Euler(-Mathf.Atan2(v.front - v.rear, 2f * v.half) * Mathf.Rad2Deg, 0f, 0f);
             }
             v.rb.MovePosition(pos); v.rb.MoveRotation(rot);
-            if (v.body != null) v.body.Roll(Vector3.Dot(pos - v.last, rot * Vector3.forward)); v.last = pos;
+            if (v.body != null) { float gone = Vector3.Dot(pos - v.last, rot * Vector3.forward); v.body.Roll(gone); v.state.Step(gone, Time.fixedDeltaTime, v.signal); } v.last = pos;
         }
 
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
         void Update()
         {   // the lamps of the traffic follow the street lights' level, as the lamp boxes did
             if (StreetLightSystem.TrafficHead != null && StreetLightSystem.TrafficTail != null) TrafficModelFactory.SetLamps(StreetLightSystem.TrafficHead.GetColor(EmissionId), StreetLightSystem.TrafficTail.GetColor(EmissionId));
+            float head = StreetLightSystem.TrafficHead != null ? Mathf.Clamp01(StreetLightSystem.TrafficHead.GetColor(EmissionId).maxColorComponent / 2f) : 0f; var eye = Camera.main != null ? Camera.main.transform.position : player != null ? player.position : Vector3.zero;
+            foreach (var v in _views.Values) if (v.body != null) { bool near = (v.go.transform.position - eye).sqrMagnitude < 220f * 220f; v.body.Lights(near && v.state.Brake, near ? v.state.Turn : 0, VehicleLights.Blink, near ? head : 0f, near ? head : 0f); }
         }
 
         /// <summary>A vehicle of the traffic from a vehicle file. Heavier kinds weigh what the boxes weighed.</summary>

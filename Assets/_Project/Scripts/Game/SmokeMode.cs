@@ -38,9 +38,15 @@ namespace ARO.Game
         public static string RaceEvent { get { if (!Drive) return null; var e = RaceEvents.Find(NightLighting.QueryValue(Url, "race")); return e != null ? e.Id : null; } }
         /// <summary>"&race=menu": the race menu over the race ground.</summary>
         public static bool RaceMenu => Drive && NightLighting.QueryValue(Url, "race") == "menu";
+        /// <summary>"&race=shop": the race garage and coin shop, with test coins.</summary>
+        public static bool RaceShop => Drive && NightLighting.QueryValue(Url, "race") == "shop";
         public static int RaceStage => Drive ? Mathf.Clamp(Mathf.RoundToInt(LightingHour.QueryNumber(Url, "stage", 0f, 3f)), 0, 3) : 0;
+        /// <summary>"&watch=van_danfo_01,keke_01" beside orbit: the review camera rides beside moving vehicles of these models. Null when absent.</summary>
+        public static string Watch { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "watch"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9_,]{3,200}$") ? v : null; } }
         /// <summary>"?smoke=drive&hold=1&orbit=35:12:7,145:12:7": the review camera goes round the held vehicle (yaw : height angle : metres; see VehicleReviewCam). Null when absent.</summary>
         public static string Orbit { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "orbit"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[-0-9.:,]{5,200}$") ? v : null; } }
+        /// <summary>"?smoke=drive&hold=1&slow=0.12": time runs at that share once the vehicle is held, so that a hand on its way to the gear or a blinking lamp can be photographed. -1 when absent.</summary>
+        public static float Slow => Hold ? LightingHour.QueryNumber(Url, "slow", 0.02f, 1f) : -1f;
         /// <summary>"?smoke=drive&adtest=1": advertising fixture. Every board in a loaded chunk shows a generated test image through the real atlas and mesh path, no network (CI proves the rendering path; the data path is the API contract).</summary>
         public static bool AdTest => Drive && Url.Contains("adtest=1");
         /// <summary>"?smoke=drive&weather=clear|cloudy|rain|wet": a named test weather. Null when absent or unknown.</summary>
