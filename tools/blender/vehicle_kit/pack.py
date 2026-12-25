@@ -14,7 +14,7 @@ import struct
 import numpy as np
 
 VERSION = 2
-ROLES = ["body", "glass", "wheel", "steering", "head", "brake", "reverse", "left", "right", "driver", "driver_head", "screen", "hub", "needle_speed", "needle_rpm", "display"]
+ROLES = ["body", "glass", "wheel", "steering", "head", "brake", "reverse", "left", "right", "driver", "driver_head", "screen", "hub", "needle_speed", "needle_rpm", "display", "selector"]
 
 
 def _s(t):

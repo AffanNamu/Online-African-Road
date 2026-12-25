@@ -170,7 +170,7 @@ def interior(c):
     b, screen = [], []; D, D2, A, ST, SM = c.get("dash", "dash"), c.get("dash2", "dash_light"), "accent", c.get("seat", "seat"), c.get("seat_mid", "accent_cloth"); L = c.get("lining", "lining")
     b.append(box((-1.10, -3.30, 1.235), (1.10, -1.50, 1.25), "carpet", 0)); b.append(soft((-0.26, -3.05, 1.20), (0.26, -1.55, 1.47), "carpet", 0.06, levels=1))
     x0 = 0.52                                                                                       # the driver's middle
-    if c.get("look50"): cabin50.big_front(b, screen, c, (-1.10, 1.10), -3.34, -2.80, 1.955, x0, lambda x: 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2, 0.55, (0.02, -2.32, 1.66))
+    if c.get("look50"): c.setdefault("glass", 1.22); cabin50.big_front(b, screen, c, (-1.10, 1.10), -3.34, -2.80, 1.955, x0, lambda x: 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2, 0.55, (0.02, -2.40, 1.70, 0.44))
     else: old_dash(c, b, screen, x0, D, D2)
     # doors
     for sg in (1, -1):
@@ -199,7 +199,7 @@ def interior(c):
     for x, w in ((0.68, 0.035), (0.54, 0.045), (0.40, 0.032)): b.append(box((x - w, -3.02, 1.34), (x + w, -3.00, 1.46), "rubber", 0.004, rot=(-32, 0, 0))); b.append(tube([(x, -3.02, 1.42), (x, -3.12, 1.60)], 0.010, "frame", 6))
     # what makes it a Nigerian driver's own cab: a woollen dash cloth, a row of pennants, beads, a small flag
     if c.get("decor", True):
-        if c.get("look50"): b += cabin50.cloth(-1.0, x0 - 0.66, -3.30, -2.80, 1.955, c.get("cloth", "fur"), lambda x: 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2)
+        if c.get("look50"): b += cabin50.cloth(-1.0, x0 - 0.78, -3.30, -2.80, 1.955, c.get("cloth", "fur"), lambda x: 0.10 * max(0, (abs(x) - 0.70) / 0.41) ** 2)
         else: b += old_cloth(c)
         for i in range(17):
             x = -0.92 + 1.84 * i / 16; y = front(x, 2.70) + 0.085; m = ("accent_cloth", "gold", "green")[i % 3]; b.append(S.obj("pennant", [(x - 0.05, y, 2.735), (x + 0.05, y, 2.735), (x, y + 0.004, 2.635)], [(0, 1, 2)], m, 0)); b.append(S.uv_ball((x, y + 0.004, 2.628), 0.008, "gold"))
@@ -291,9 +291,10 @@ def deflector(top):
 
 def build(spec):
     K.clear(); c = spec["truck"]; c["look50"] = cabin50.wanted(spec); rear = c.get("rear", [2.0]); end = c.get("end", 3.25); top = c.get("top", 3.38)
-    b, glass = cab(c); bb, head, ind, lens = bumper(c); b += bb; glass += lens; bi, screen, rim, rest = interior(c); b += bi; spec["tablet"] = c.get("tablet", spec.get("tablet")); bc, brake, ind2, rev = chassis(c, rear, end); b += bc; ind_rear = ind2; b += [soft_i for soft_i in ind]                       # the front indicators are part of the body: only the rear ones blink as their own lamp
+    b, glass = cab(c); bb, head, ind, lens = bumper(c); b += bb; glass += lens; bi, screen, rim, rest = interior(c); b += bi; spec["tablet"] = c.get("tablet", spec.get("tablet")); bc, brake, ind2, rev = chassis(c, rear, end); b += bc; ind_rear = ind2 + ind                                                  # front and rear blink together
     b += box_body(c, -1.28, end, top) if c.get("body", "box") == "box" else container(c, -1.24, end + 0.02, top); b.append(deflector(top))
     parts = {("body", "body"): S.painted(b), ("glass", "glass"): S.painted(glass), ("head", "head"): S.painted(head), ("brake", "brake"): S.painted(brake), ("reverse", "reverse"): S.painted(rev), ("indicators", "indicators"): S.painted(ind_rear), ("screen", "screen"): S.painted(screen)}
+    if c.get("selector"): parts[("selector", "selector")] = S.painted(c["selector"]["parts"]); spec["selector"] = c["selector"]["at"]
     rim.name = "rim"; parts[("steering", "steering")] = S.painted([rim] + rest); R, W = c.get("radius", 0.55), c.get("tyre", 0.29)
     for w in spec["wheels"]:
         y, sg = w["at"]; fr = w["steer"]; o = S.truck_wheel(R, W, 1, dual=not fr and w.get("dual", True), front=fr, face=c.get("rims", "rim_white"))

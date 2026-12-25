@@ -47,6 +47,8 @@ namespace ARO.Game
         public static string Cams => Hold ? NightLighting.QueryValue(Url, "cams") : null;
         /// <summary>"?smoke=drive&areametres=700": a shorter loading-map distance, so a test reaches the next area sooner. -1 = the game's own.</summary>
         public static float AreaMetres => Drive ? LightingHour.QueryNumber(Url, "areametres", 200f, 5000f) : -1f;
+        /// <summary>"?smoke=drive&hold=1&slow=0.12": time runs at that share once the vehicle is held, so that a hand on its way to the gear or a blinking lamp can be photographed. -1 when absent.</summary>
+        public static float Slow => Hold ? LightingHour.QueryNumber(Url, "slow", 0.02f, 1f) : -1f;
         /// <summary>"?smoke=drive&adtest=1": advertising fixture. Every board in a loaded chunk shows a generated test image through the real atlas and mesh path, no network (CI proves the rendering path; the data path is the API contract).</summary>
         public static bool AdTest => Drive && Url.Contains("adtest=1");
         /// <summary>"?smoke=drive&weather=clear|cloudy|rain|wet": a named test weather. Null when absent or unknown.</summary>

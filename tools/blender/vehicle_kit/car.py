@@ -182,6 +182,7 @@ def build(spec):
         from . import cabin50; S.SURF["glow"] = S.s(spec.get("glow", (0.25, 0.78, 0.95)), 1.0, 0.0); cabin50.IN(c, b, screen, skin, H); rim, rest_, col = cabin50.wheel(c, c.get("letter", "A")); spec["tablet"] = c["tablet"]
     else: IN(c, b, screen, skin, H); rim, rest_, col = S.steering(tuple(c["wheel_at"]), c.get("tilt", 24), c.get("wheel_r", 0.185), "dash", c.get("spoke", "plastic_grey"), c.get("wheel_inlay"), 0.0155, spokes=((-1, 0.05), (1, 0.05), (0, -1)), pad=0.064); b += col
     parts = {("body", "body"): S.painted(b), ("glass", "glass"): S.painted(glass), ("head", "head"): S.painted(head), ("brake", "brake"): S.painted(brake), ("reverse", "reverse"): S.painted(rev), ("indicators", "indicators"): S.painted(ind), ("screen", "screen"): S.painted(screen)}
+    if c.get("selector"): parts[("selector", "selector")] = S.painted(c["selector"]["parts"]); spec["selector"] = c["selector"]["at"]
     rim.name = "rim"; parts[("steering", "steering")] = S.painted([rim] + rest_)
     for w in spec["wheels"]:
         y, sg = w["at"]; q = S.car_wheel(R, c.get("tyre", 0.215), R * c.get("rim", 0.66), 1, c.get("spokes", 5), c.get("rim_look", "alloy"), c.get("twin", True))

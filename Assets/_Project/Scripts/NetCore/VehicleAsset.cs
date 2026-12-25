@@ -6,7 +6,7 @@ using System.Text;
 namespace ARO.NetCore
 {
     /// <summary>What a mesh of a vehicle file is for. The order is the file format (tools/blender/vehicle_kit/pack.py): only ever add at the end.</summary>
-    public enum VehicleMeshRole { Body, Glass, Wheel, Steering, Head, Brake, Reverse, Left, Right, Driver, DriverHead, Screen, Hub, NeedleSpeed, NeedleRpm, Display }
+    public enum VehicleMeshRole { Body, Glass, Wheel, Steering, Head, Brake, Reverse, Left, Right, Driver, DriverHead, Screen, Hub, NeedleSpeed, NeedleRpm, Display, Selector }
 
     /// <summary>
     /// A vehicle of the game as one file, made by tools/blender/vehicle_kit from any 3D model (our own Blender code, a GLB of ARO 3D Studio, an openly licensed GLB): the one way a model comes into the

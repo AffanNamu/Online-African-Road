@@ -170,7 +170,15 @@ namespace ARO.Vehicles
         void RigidPose(CameraViewConfig cfg, out Vector3 pos, out Quaternion rot)
         {
             var anchor = RigidAnchor(cfg.View);
-            if (anchor != null) { pos = anchor.position; rot = anchor.rotation; return; }
+            if (anchor != null)
+            {
+                pos = anchor.position; rot = anchor.rotation; var d = _rig.driverRig;
+                if (d != null && cfg.View == CameraView.Cockpit)
+                {   // the driver's own head: it nods a little with the car and glances at the selector while the hand is there (the Camera Shake setting turns both down)
+                    float k = Mathf.Clamp01(ARO.Core.RuntimeSettings.CameraShake); rot *= Quaternion.Euler(d.nod * k + 6f * d.glance * k, 5f * d.glance * k, 0f); pos += anchor.forward * (0.006f * d.nod * k);
+                }
+                return;
+            }
             pos = target.TransformPoint(new Vector3(cfg.X, cfg.Y, cfg.Z));
             rot = target.rotation * Quaternion.Euler(cfg.PitchDeg, 0f, 0f);
         }

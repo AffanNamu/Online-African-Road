@@ -133,7 +133,7 @@ Shader "ARO/Vehicle"
                     c0 += isCoat * 0.045 * sunLight * ndl * Highlight(n, v, sun.direction, 0.09) * 2.0;
                 }
                 float lightLine = step(0.98, i.par.x) * step(i.par.y, 0.02); c0 = lerp(c0, lin * 1.7, lightLine);                          // metal without any smoothness does not exist: it marks a line of light in a cabin
-                c0 += lin * 0.45 * _Lamp;                                                           // a lamp glass catches light from all sides, so it reads as a lamp by day too
+                c0 += lin * _Lamp * lerp(0.03, 0.45, smoothstep(0.10, 0.40, dot(_AroSkyMid.rgb, 0.3333)));      // a lamp glass catches light from all sides, so it reads as a lamp by day too; after dark an unlit one is dark
                 c0 += Lin(_EmissionColor.rgb) * (0.35 + 0.65 * lin) * _Lamp;
                 float3 shown = Shown(c0);
                 return float4(MixFog(shown, i.lightFog.w), 1.0);

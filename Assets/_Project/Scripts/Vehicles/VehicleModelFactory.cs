@@ -131,12 +131,13 @@ namespace ARO.Vehicles
             var nodes = new Dictionary<string, List<VehicleAsset.MeshData>>(); foreach (var m in a.Meshes) { if (!nodes.TryGetValue(m.Node, out var l)) nodes[m.Node] = l = new List<VehicleAsset.MeshData>(); l.Add(m); }
             var lods = new List<Renderer>[LodHeights.Length]; for (int i = 0; i < lods.Length; i++) lods[i] = new List<Renderer>();
             var head = new List<Renderer>(); var brake = new List<Renderer>(); var rev = new List<Renderer>(); var left = new List<Renderer>(); var right = new List<Renderer>(); var bodies = new List<Renderer>(); var heads = new List<Renderer>();
-            var wheelHolder = new Transform[a.Wheels.Count]; var hubs = new Transform[a.Wheels.Count]; Transform steering = null; Vector3 steerAxis = Vector3.back; Material dash = null; Transform[] bones = null; Transform driverRoot = null;
+            var wheelHolder = new Transform[a.Wheels.Count]; var hubs = new Transform[a.Wheels.Count]; Transform steering = null, selector = null; Vector3 steerAxis = Vector3.back; Material dash = null; Transform[] bones = null; Transform driverRoot = null;
             foreach (var kv in nodes)
             {
                 var list = kv.Value; list.Sort((x, y) => x.Lod.CompareTo(y.Lod)); var first = list[0]; var holder = Child(root, kv.Key, new Vector3(first.Px, first.Py, first.Pz), Quaternion.identity);
                 if (first.Role == VehicleMeshRole.Wheel && kv.Key.StartsWith("wheel_") && int.TryParse(kv.Key.Substring(6), out int wi) && wi < wheelHolder.Length) wheelHolder[wi] = holder;
                 if (first.Role == VehicleMeshRole.Hub && kv.Key.StartsWith("hub_") && int.TryParse(kv.Key.Substring(4), out int hi) && hi < hubs.Length) hubs[hi] = holder;
+                if (first.Role == VehicleMeshRole.Selector) selector = holder;
                 if (first.Role == VehicleMeshRole.Steering) { steering = holder; steerAxis = new Vector3(first.Ax, first.Ay, first.Az).normalized; }
                 var made = new Renderer[list.Count];
                 for (int i = 0; i < list.Count; i++)
@@ -169,7 +170,7 @@ namespace ARO.Vehicles
                         case VehicleMeshRole.DriverHead: heads.Add(r); break;
                     }
                 }
-                int until = first.Role == VehicleMeshRole.Hub || first.Role == VehicleMeshRole.Screen || first.Role == VehicleMeshRole.Display || first.Role == VehicleMeshRole.Steering ? 1 : first.Role == VehicleMeshRole.Driver || first.Role == VehicleMeshRole.DriverHead ? 2 : LodHeights.Length;
+                int until = first.Role == VehicleMeshRole.Hub || first.Role == VehicleMeshRole.Screen || first.Role == VehicleMeshRole.Display || first.Role == VehicleMeshRole.Steering || first.Role == VehicleMeshRole.Selector ? 1 : first.Role == VehicleMeshRole.Driver || first.Role == VehicleMeshRole.DriverHead ? 2 : LodHeights.Length;
                 for (int l = 0; l < until; l++) { int best = 0; for (int i = 0; i < list.Count; i++) if (list[i].Lod <= l) best = i; lods[l].Add(made[best]); }
             }
             var group = go.AddComponent<LODGroup>(); var levels = new LOD[lods.Length]; for (int i = 0; i < lods.Length; i++) levels[i] = new LOD(LodHeights[i], lods[i].ToArray()); group.SetLODs(levels); group.fadeMode = LODFadeMode.None; group.RecalculateBounds();
@@ -210,6 +211,8 @@ namespace ARO.Vehicles
                 var dr = go.AddComponent<DriverRig>(); dr.cabinCameraAnchor = Anchor(root, a, "cabin", "CabinCamera"); dr.driverModel = driverRoot; dr.steeringWheel = steering; dr.proceduralHands = true; rig.driverRig = dr;
             }
             anim.LightCabin(paint); anim.Bind(steering, steerAxis, spec.SteerWheelDeg, bones, a.Bones, dash, spec.DialKmh, spec.DialRpm);
+            var wrist = a.Find("reach_at"); var reach = a.Find("reach_turn"); if (selector != null && wrist != null && reach != null && bones != null) anim.BindSelector(selector, V(wrist), V(reach));
+            rig.glow = LampGlow.Add(root, LampGlow.MeshOf(a));
             return rig;
         }
 

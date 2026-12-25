@@ -23,6 +23,7 @@ namespace ARO.Vehicles
         [Header("Lights (emissive renderers use _EmissionColor; Lights are optional real lights)")]
         public Light[] headlightLights;
         public Renderer[] headlightEmitters, brakeEmitters, reverseEmitters, indicatorLeftEmitters, indicatorRightEmitters;
+        [System.NonSerialized] public LampGlow glow;      // the light around the lamps, when the model names its lamps
         [Header("Surface")]
         public Renderer[] dirtyRenderers;   // body panels that receive road-grime tint
     }

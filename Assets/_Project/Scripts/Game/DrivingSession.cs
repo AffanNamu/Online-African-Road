@@ -242,7 +242,7 @@ namespace ARO.Game
                 Debug.Log($"[Drive] smoke hold: pose snapped to the spawn point (moved {Vector2.Distance(new Vector2(before.x, before.z), new Vector2(_spawnPos.x, _spawnPos.z)):F2} m, turned {Mathf.DeltaAngle(yawBefore, _spawnRot.eulerAngles.y):F1} deg)");
             }
             rb.constraints = RigidbodyConstraints.FreezeAll;
-            var p = t.position;
+            var p = t.position; if (SmokeMode.Slow > 0f) Time.timeScale = SmokeMode.Slow;
             if (ARO.Core.RuntimeSettings.TestHourRate > 0f) ARO.Core.RuntimeSettings.TestHourRateT0 = Time.unscaledTime;      // the filmed dusk or dawn starts now
             Debug.Log($"[Drive] smoke hold: vehicle frozen at ({p.x:F1},{p.y:F2},{p.z:F1}) yaw={t.eulerAngles.y:F0} upright={upright:F2} tries={_freezeTries} for reproducible screenshots");
             if (SmokeMode.Probe) ProbeSurroundings();
