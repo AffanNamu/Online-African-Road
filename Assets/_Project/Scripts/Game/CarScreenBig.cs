@@ -96,9 +96,10 @@ namespace ARO.Game
         void BuildPlaces()
         {
             bool free = _s.Nav.CanChoose; Title("Places", free ? "The nearest ones first" : _s.Nav.For == NavFor.Race ? "The race has its own finish line" : "Your " + (_s.Nav.For == NavFor.Bus ? "bus route" : "job") + " leads the way now"); int n = Kinds.Length; bool friends = false; foreach (var a in NetworkVehicle.Active) if (!a.IsMine && a.Shown != null) friends = true;
-            if (!friends && _kind == n) _kind = 0; for (int i = 0; i < (friends ? n + 1 : n); i++)
+            var shown = new List<int>(); for (int i = 0; i < n; i++) { bool any = !_s.Nav.MapDone; foreach (var p in _s.Nav.Map.Places) if (p.Kind == Kinds[i].kind) { any = true; break; } if (any) shown.Add(i); } if (friends) shown.Add(n); if (!shown.Contains(_kind)) _kind = shown.Count > 0 ? shown[0] : 0;      // only what this city has
+            for (int c = 0; c < shown.Count; c++)
             {
-                int k = i; bool on = _kind == i; float x = 40 + i % 2 * 236, y = 146 + i / 2 * 106; var b = Ui.Rounded(_page, "Kind", on ? Brand.Gold : Row, x, y, 224, 94, 24); Ui.Icon(b.transform, i == n ? "ic_people" : Kinds[i].icon, on ? Brand.Ink : Brand.Gold, 18, 27, 40); var t = Ui.Label(b.transform, i == n ? "Friends" : Kinds[i].name, "SemiBold", 26, on ? Brand.Ink : Color.white, 70, 0, 150, 94, TextAnchor.MiddleLeft); if (t.preferredWidth > 148f) t.fontSize = 23; Ui.Click(b.transform, "Btn_CarKind_" + i, 0, 0, 224, 94, () => { _kind = k; Turn("places"); });
+                int k = shown[c]; bool on = _kind == k; float x = 40 + c % 2 * 236, y = 146 + c / 2 * 106; var b = Ui.Rounded(_page, "Kind", on ? Brand.Gold : Row, x, y, 224, 94, 24); Ui.Icon(b.transform, k == n ? "ic_people" : Kinds[k].icon, on ? Brand.Ink : Brand.Gold, 18, 27, 40); var t = Ui.Label(b.transform, k == n ? "Friends" : Kinds[k].name, "SemiBold", 26, on ? Brand.Ink : Color.white, 70, 0, 150, 94, TextAnchor.MiddleLeft); if (t.preferredWidth > 148f) t.fontSize = 23; Ui.Click(b.transform, "Btn_CarKind_" + k, 0, 0, 224, 94, () => { _kind = k; Turn("places"); });
             }
             float lx = 544, lw = PW - lx - 40; int row = 0;
             void Line(string name, string more, Action go)
