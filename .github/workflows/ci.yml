@@ -212,6 +212,8 @@ jobs:
           - { id: victoria, pages: "link,victoria,lekki" }
           - { id: abuja-avenue, pages: "avenue,abujanight" }
           - { id: abuja-ends, pages: "gate,assembly,independence" }
+          - { id: kaduna-river, pages: "kadbridge,kadmarket" }
+          - { id: kaduna-town, pages: "lugard,kadmosque" }
           - { id: speed, pages: "" }
     permissions: { contents: read }
     steps:
@@ -234,6 +236,7 @@ jobs:
         run: |
           node tools/webgl-drive.js Builds/WebGL webgl-city-ride || true
           DRIVE_QUERY="&route=ng-abuja-central&start=5600&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-abuja || true
+          DRIVE_QUERY="&route=ng-kaduna-city&start=7200&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-kaduna || true
       - name: "Freezes while driving Kano, with and without the loading map (informational: the slow stage and [Area] lines of the two logs)"
         if: matrix.part.id == 'speed'
         continue-on-error: true

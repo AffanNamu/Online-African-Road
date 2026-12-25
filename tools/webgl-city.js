@@ -20,6 +20,10 @@ const PAGES = [
   { id: 'assembly', route: 'ng-abuja-central', start: 9300, hour: '16', bumper: true, cams: [['arms', 1300, 55, 1330, 72, 3], ['rock', 1110, 22, 1437, 60, -4]] },
   { id: 'independence', route: 'ng-abuja-central', start: 13200, hour: '15', bumper: true, cams: [['centre', 800, 40, 260, 240, 6]] },
   { id: 'abujanight', route: 'ng-abuja-central', start: 5900, hour: 'night', bumper: true, cams: [['aerial', -700, 60, 280, 64, 5]] },
+  { id: 'kadbridge', route: 'ng-kaduna-city', start: 9900, hour: '16', bumper: true, cams: [['deck', -1615, 18, -3895, 222, 2], ['river', -1560, 16, -4130, 305, 4], ['bank', -1840, 30, -3945, 338, 14]] },
+  { id: 'lugard', route: 'ng-kaduna-city', start: 5400, hour: '10', bumper: true, cams: [['hall', -20, 13, 385, 356, -7], ['square', 300, 60, -650, 345, 9]] },
+  { id: 'kadmosque', route: 'ng-kaduna-city', start: 2700, hour: '9', bumper: true, cams: [['mosque', 762, 14, 2675, 176, -7]] },
+  { id: 'kadmarket', route: 'ng-kaduna-city', corridor: 'mk_a_1', start: 60, hour: '13', bumper: true, cams: [['roofs', -480, 45, -2000, 140, 14]] },
   { id: 'night', start: 6900, hour: 'night', bumper: true, cams: [['aerial', -700, 90, -1420, 62, 10]] },
 ];
 const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, detail: d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };

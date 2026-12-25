@@ -13,6 +13,8 @@ namespace ARO.NetCore
     public class WaterSpec
     {
         public float level, bed, bank = 7f;
+        /// <summary>"" = a built sea wall with a quay (Lagos); "river" = an earth bank that slopes into brown water (Kaduna, Lokoja).</summary>
+        public string shore = ""; public bool River => shore == "river";
         public LandRing[] land = new LandRing[0];
         /// <summary>JsonUtility makes an empty object for a field the file does not have: a route has water only when it has land outlines.</summary>
         public bool Exists => land != null && land.Length > 0;
@@ -85,6 +87,7 @@ namespace ARO.NetCore
         public float Ground(float land, float x, float z)
         {
             float d = Shore(x, z); if (d >= Spec.bank) return land; if (d <= -1f) return Spec.bed;
+            if (Spec.River) return Mathx.Lerp(Spec.bed, land, Mathx.SmoothStep(Mathx.Clamp01((d - 3f) / (Spec.bank - 3f))));      // the seen bank is ShoreGeometry's; the coarse ground keeps under it
             return Mathx.Lerp(Spec.bed, land, Mathx.SmoothStep((d + 1f) / (Spec.bank + 1f)));
         }
 
@@ -92,6 +95,7 @@ namespace ARO.NetCore
         {
             var w = spec.water; if (w == null || !w.Exists) return;
             if (!(w.bed < w.level - 0.5f)) e.Add("water: the bed must lie at least 0.5 m below the level");
+            if (!string.IsNullOrEmpty(w.shore) && w.shore != "river") e.Add("water: shore must be empty or \"river\""); if (w.River && !(w.bank >= 10f && w.bank <= ShoreGeometry.QuayWidth)) e.Add("water: a river's bank must be 10..15 m");
             if (!(w.bank >= 2f && w.bank <= 30f)) e.Add("water: bank must be 2..30 m");
             for (int i = 0; i < w.land.Length; i++)
             {
@@ -155,6 +159,7 @@ namespace ARO.NetCore
 
         static void Piece(RouteModel m, MeshBuffers mb, V3 o, float ax, float az, V2 na, float bx, float bz, V2 nb, float ua, float ub)
         {
+            if (m.Water.Spec.River) { Bank(m, mb, o, ax, az, na, bx, bz, nb); return; }
             float level = m.Water.Spec.level, ya = m.Terrain.HillsAt(ax, az) + 0.12f, yb = m.Terrain.HillsAt(bx, bz) + 0.12f, wa = Quay(m, ax, az, na), wb = Quay(m, bx, bz, nb);
             // inside a sharp bend the inner edge would run backwards: the quay narrows there until it does not
             for (int i = 0; i < 6 && (bx + nb.X * wb - ax - na.X * wa) * (bx - ax) + (bz + nb.Y * wb - az - na.Y * wa) * (bz - az) <= 0f; i++) { wa = Math.Max(WallTop, wa * 0.5f); wb = Math.Max(WallTop, wb * 0.5f); }
@@ -173,6 +178,40 @@ namespace ARO.NetCore
             }
             V3 a0 = P(ax, az, na, WallTop, ya), b0 = P(bx, bz, nb, WallTop, yb), a1 = P(ax, az, na, wa, ya), b1 = P(bx, bz, nb, wb, yb); Up(a0, b0, b1); Up(a0, b1, a1);
             Q(RoadSub.Concrete, P(ax, az, na, wa, ya), P(bx, bz, nb, wb, yb), P(ax, az, na, wa, ya - 0.8f), P(bx, bz, nb, wb, yb - 0.8f), land, 0f, 0.8f);
+        }
+
+        static readonly float[] BankAt = { -2.5f, 1f, 3f, 5f, 7.5f, 10f, 13f, QuayWidth, QuayWidth + 2.5f };
+        /// <summary>Height of a river's bank `d` metres in from the outline: from under the water in a round shoulder up to the land, always above the terrain that falls away below it (WaterModel.Ground).</summary>
+        public static float BankHeight(WaterSpec w, float land, float d)
+        {
+            if (d > QuayWidth) return land - 0.35f; float t = Mathx.Clamp01((d + 2.5f) / (QuayWidth + 2.5f)), low = w.level - 1.1f; return low + (land + 0.10f - low) * (1f - (float)Math.Pow(1f - t, 1.8f));
+        }
+
+        static void Bank(RouteModel m, MeshBuffers mb, V3 o, float ax, float az, V2 na, float bx, float bz, V2 nb)
+        {
+            var w = m.Water.Spec; float ka = Quay(m, ax, az, na) / QuayWidth, kb = Quay(m, bx, bz, nb) / QuayWidth, ya = m.Terrain.HillsAt(ax, az), yb = m.Terrain.HillsAt(bx, bz); if (ka < 0.2f && kb < 0.2f) return;
+            for (int i = 0; i < 6 && (bx + nb.X * QuayWidth * kb - ax - na.X * QuayWidth * ka) * (bx - ax) + (bz + nb.Y * QuayWidth * kb - az - na.Y * QuayWidth * ka) * (bz - az) <= 0f; i++) { ka *= 0.7f; kb *= 0.7f; }
+            V3 P(float x, float z, V2 n, float k, float y, float d) => new V3(x + n.X * d * (d > 0f ? k : 1f) - o.X, BankHeight(w, y, d) - o.Y, z + n.Y * d * (d > 0f ? k : 1f) - o.Z);
+            V2 Uv(V3 v) => new V2((v.X + o.X) / 4f, (v.Z + o.Z) / 4f);
+            void Up(V3 p, V3 q, V3 r) { float t = MeshBuffers.Cross(q - p, r - p).Y; if (Math.Abs(t) < 1e-3f) return; if (t < 0f) { var x = q; q = r; r = x; } mb.Tri(RoadSub.Verge, mb.Add(p, Uv(p)), mb.Add(q, Uv(q)), mb.Add(r, Uv(r))); }
+            for (int i = 0; i + 1 < BankAt.Length; i++) { V3 a0 = P(ax, az, na, ka, ya, BankAt[i]), b0 = P(bx, bz, nb, kb, yb, BankAt[i]), a1 = P(ax, az, na, ka, ya, BankAt[i + 1]), b1 = P(bx, bz, nb, kb, yb, BankAt[i + 1]); Up(a0, b0, b1); Up(a0, b1, a1); }
+        }
+
+        /// <summary>A river has no parapet, so an unseen fence stands at the water's edge: nobody drives into the river. Collision only.</summary>
+        public static MeshBuffers Fence(RouteModel m, float x0, float z0, float x1, float z1, V3 origin)
+        {
+            var mb = new MeshBuffers(RoadSub.CountE1); if (m.Water == null || !m.Water.Spec.River) return mb; float lo = m.Water.Spec.level - 1f - origin.Y, hi = m.Water.Spec.level + 3f - origin.Y;
+            foreach (var e in m.Water.Edges)
+            {
+                float len = (float)Math.Sqrt((e.X1 - e.X0) * (e.X1 - e.X0) + (e.Z1 - e.Z0) * (e.Z1 - e.Z0)); if (Math.Max(e.X0, e.X1) < x0 || Math.Min(e.X0, e.X1) > x1 || Math.Max(e.Z0, e.Z1) < z0 || Math.Min(e.Z0, e.Z1) > z1) continue; int parts = Math.Max(1, (int)Math.Ceiling(len / Step)); var n = Right(e.X0, e.Z0, e.X1, e.Z1);
+                for (int q = 0; q < parts; q++)
+                {
+                    float t0 = q / (float)parts, t1 = (q + 1) / (float)parts, ax = e.X0 + (e.X1 - e.X0) * t0 + n.X, az = e.Z0 + (e.Z1 - e.Z0) * t0 + n.Y, bx = e.X0 + (e.X1 - e.X0) * t1 + n.X, bz = e.Z0 + (e.Z1 - e.Z0) * t1 + n.Y, mx = (ax + bx) * 0.5f, mz = (az + bz) * 0.5f; if (mx < x0 || mx >= x1 || mz < z0 || mz >= z1) continue;
+                    var a = new V3(ax - origin.X, lo, az - origin.Z); var b = new V3(bx - origin.X, lo, bz - origin.Z); var c = new V3(bx - origin.X, hi, bz - origin.Z); var d = new V3(ax - origin.X, hi, az - origin.Z); var land = new V3(n.X, 0f, n.Y); var uv = new V2(0f, 0f);
+                    mb.QuadFacing(RoadSub.Concrete, d, c, a, b, land, uv, uv, uv, uv); mb.QuadFacing(RoadSub.Concrete, d, c, a, b, new V3(-n.X, 0f, -n.Y), uv, uv, uv, uv);
+                }
+            }
+            return mb;
         }
 
         /// <summary>How deep the quay is here: its full width, or up to the edge of the first road.</summary>
@@ -199,8 +238,15 @@ namespace ARO.NetCore
         {
             var mb = new MeshBuffers(TerrainSub.Count); if (m.Water == null) return mb;
             float y = m.Spec.terrain.baseElevation - Math.Abs(m.Spec.terrain.hillAmplitude) - FarLandDrop;
-            foreach (var r in m.Water.Spec.land) Flat(mb, r.xz, y, maxEdge);
+            foreach (var r in m.Water.Spec.land) Flat(mb, m.Water.Spec.River ? Inset(r.xz, 11f) : r.xz, y, maxEdge);      // a river's bank slopes down below the sheet, so the sheet ends behind its shoulder
             return mb;
+        }
+
+        static float[] Inset(float[] xz, float d)
+        {
+            int n = xz.Length / 2; var res = new float[xz.Length];
+            for (int i = 0; i < n; i++) { int h = (i + n - 1) % n, j = (i + 1) % n; var k = Mitre(xz[h * 2], xz[h * 2 + 1], xz[i * 2], xz[i * 2 + 1], xz[j * 2], xz[j * 2 + 1]); res[i * 2] = xz[i * 2] + k.X * d; res[i * 2 + 1] = xz[i * 2 + 1] + k.Y * d; }
+            return res;
         }
 
         /// <summary>One clockwise outline as a flat sheet at height y.</summary>

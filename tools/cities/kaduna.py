@@ -129,7 +129,7 @@ def route(c, main):
         {"rings": c.shore}, "kaduna_skyline.json", lambda s: "kaduna_bridge" if a - 40 < s < b + 40 else "abuja_avenue", lambda s: "urban",
         [dict(id="kaduna_bridge", name="Kaduna Bridge", startS=a, endS=b, valleyDepth=0.0, deckThickness=1.5, pierSpacing=30.0, pierGaps=c.gaps, overRoad=True)],
         [dict(id="wp_kawo", name="Kawo", kind="district", s=0.0), way("wp_mosque", "Sultan Bello Mosque", 329800, 1167560), way("wp_lugard", "Lugard Hall", 328850, 1165915), way("wp_abw", "Ahmadu Bello Way", 328146, 1164500), way("wp_market", "Central Market", 328250, 1162810), way("wp_bridge", "Kaduna Bridge", 327577, 1161340), way("wp_south", "Barnawa", 326965, 1160000)], ZONES)
-    r["terrain"].update(materialByZone="garden", hillAmplitude=0.35); r["water"].update(level=WATER_Y, bed=WATER_Y - 3.0, bank=9.0)
+    r["terrain"].update(materialByZone="garden", hillAmplitude=0.35); r["water"].update(level=WATER_Y, bed=WATER_Y - 3.0, bank=14.0, shore="river")
     keep = {p["id"]: p for p in json.loads((G.ROUTES / "ng-kano-city.route.json").read_text())["propRules"]}; tree, shade = "rg_ngn_tree_street_broadleaf_a", "rg_ngn_tree_large_shade_a"
     pr = [dict(keep["lights_arterial_median"], profiles="kano_arterial,abuja_avenue,kaduna_bridge"), dict(keep["lights_collector"]), dict(keep["lights_local"]), dict(keep["trees_collector"], prop=shade, spacingMin=34.0, spacingMax=60.0, side="both"),
           dict(keep["trees_arterial"], prop=shade, profiles="kano_arterial,abuja_avenue", offsetMin=1.0, offsetMax=2.6, spacingMin=30.0, spacingMax=52.0, presence=0.8), dict(keep["trees_arterial"], id="trees_avenue_b", prop=tree, profiles="abuja_avenue", offsetMin=1.0, offsetMax=2.6, spacingMin=34.0, spacingMax=60.0, presence=0.7),
@@ -137,7 +137,7 @@ def route(c, main):
           dict(keep["cars_parked"], id="kiosks", prop="lagos_kiosks_a", side="both", profiles="kano_local,kano_collector", exclusionMargin=0.1, clearOfPoles=True, offsetMin=1.15, offsetMax=1.3, spacingMin=38.0, spacingMax=80.0, presence=0.7, clearLength=9.3, clearDepth=2.2)]
     r["propRules"] = pr; r["traffic"] = dict(densityScale=0.85, speedLimitScale=1.0, vehicleMix=["saloon_car", "minibus", "motorcycle", "tricycle_taxi", "truck"], network=True)
     put = lambda i, prop, e, n, yaw: AB.free(c, i, prop, P(e, n), yaw); m = at(327269, 1160981)
-    r["props"] = [put("lugard_hall", "lmk_kaduna_lugard_hall_a", 328968, 1165470, 0.0), put("stand_w", "kaduna_grandstand_a", 327905, 1161100, 90.0), put("stand_e", "kaduna_grandstand_a", 328085, 1161170, -90.0)] + [dict(id="rail_%d" % k, prop="kaduna_rail_span_a", text="", corridor="", s=round(m + 48.0 * (k - 1.5), 1), lateral=30.0, yawDeg=90.0, scale=1.0) for k in range(4)]
+    r["props"] = [put("lugard_hall", "lmk_kaduna_lugard_hall_a", 328968, 1165470, 180.0), put("stand_w", "kaduna_grandstand_a", 327905, 1161100, 90.0), put("stand_e", "kaduna_grandstand_a", 328085, 1161170, -90.0)] + [dict(id="rail_%d" % k, prop="kaduna_rail_span_a", text="", corridor="", s=round(m + 48.0 * (k - 1.5), 1), lateral=30.0, yawDeg=90.0, scale=1.0) for k in range(4)]
     r["sites"] = [AB.plate(c, "murtala_square", "Murtala Square", P(329470, 1164800), 0.0, 96.0, 60.0)]
     r["greenery"] = dict(kinds=[dict(prop=shade, weight=1.2, room=5.0), dict(prop=tree, weight=1.0, room=3.5), dict(prop="rg_ngn_tree_street_broadleaf_b", weight=1.0, room=3.0)], perHectare=16.0, patch=170.0, bare=0.40, margin=3.5, keepOff=[*P(328968, 1165470), 48.0, *P(327995, 1161135), 105.0, *P(329470, 1164800), 150.0])
     return r

@@ -26,7 +26,7 @@ public abstract class CityDistrict<T>
         string Of(RouteModel m, int i, int j) => string.Join(";", PropScatter.PlaceChunk(m, x0 + i * 200f, z0 + j * 200f, x0 + (i + 1) * 200f, z0 + (j + 1) * 200f).Select(q => $"{q.Prop} {q.Pos.X:R} {q.Pos.Y:R} {q.Pos.Z:R} {q.YawDeg:R}"));
         var a = new Dictionary<(int, int), string>(); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a[(i, j)] = Of(one, i, j);
         for (int i = 1; i >= -1; i--) for (int j = 1; j >= -1; j--) Assert.Equal(a[(i, j)], Of(two, i, j));
-        Assert.Contains(a.Values, v => v.Contains("lagos_") || v.Contains("abuja_"));
+        Assert.Contains(a.Values, v => v.Contains("lagos_") || v.Contains("abuja_") || v.Contains("kaduna_"));
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public class LagosVictoriaTests : LagosDistrict<LagosVictoriaTests>
 /// <summary>The packed route files the game ships (PackedText.cs) against the readable ones.</summary>
 public class PackedTextTests
 {
-    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")] [InlineData("ng-abuja-central")]
+    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")] [InlineData("ng-abuja-central")] [InlineData("ng-kaduna-city")]
     public void TheShippedFileIsTheReadableOne(string id)
     {
         string F(string ext) => Path.Combine(AppContext.BaseDirectory, id + ".route" + ext); var packed = File.ReadAllBytes(F(".bytes")); Assert.True(PackedText.IsPacked(packed)); Assert.Equal(File.ReadAllText(F(".json")), PackedText.Read(packed));

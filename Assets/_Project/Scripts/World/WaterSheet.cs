@@ -23,6 +23,7 @@ namespace ARO.World
                 Debug.LogWarning("[Water] ARO/Water is not available; the lagoon is drawn with a plain material"); w._mat = new Material(mats.Prop[PropSub.Glass]) { color = new Color(0.10f, 0.17f, 0.17f) };
                 if (w._mat.HasProperty("_BaseColor")) w._mat.SetColor("_BaseColor", new Color(0.10f, 0.17f, 0.17f));
             }
+            if (m.Water.Spec.River) { var mud = new Color(0.20f, 0.15f, 0.085f); if (w._mat.HasProperty("_Deep")) { w._mat.SetColor("_Deep", mud); w._mat.SetFloat("_Ripple", 0.035f); } else if (w._mat.HasProperty("_BaseColor")) w._mat.SetColor("_BaseColor", mud); }      // a river carries earth
             var quad = new Mesh { name = "WaterSheet" }; float r = 9000f;
             quad.vertices = new[] { new Vector3(-r, 0, -r), new Vector3(-r, 0, r), new Vector3(r, 0, r), new Vector3(r, 0, -r) }; quad.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up }; quad.triangles = new[] { 0, 1, 2, 0, 2, 3 };
             w._sheet = Renderer("Sheet", go.transform, quad, w._mat).transform;
