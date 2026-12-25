@@ -120,12 +120,25 @@ def lamp_points(ob):
     out = []
     for (role, _), o in ob.items():
         if role not in ("brake", "left", "right", "reverse", "head"): continue
-        v = np.array([K.to_game(p) for p in verts([o])]); n = 0
-        for front in (True, False):
-            for lo_, hi_ in ((-9, -0.12), (-0.12, 0.12), (0.12, 9)):
-                q = v[((v[:, 2] > 0) == front) & (v[:, 0] > lo_) & (v[:, 0] <= hi_)]
-                if len(q) < 3 or (role in ("brake", "reverse") and front) or (role == "head" and not front): continue
-                a, b = q.min(0), q.max(0); out.append((f"lamp_{role}_{n}", tuple(float(x) for x in ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[2] + 0.015 if front else a[2] - 0.015)), (float(max(0.02, (b[0] - a[0]) / 2)), float(max(0.015, (b[1] - a[1]) / 2))))); n += 1
+        me = o.data; v = np.array([K.to_game(o.matrix_world @ p.co) for p in me.vertices]); up = np.arange(len(v))
+        def root(i):
+            while up[i] != i: up[i] = up[up[i]]; i = up[i]
+            return i
+        for e in me.edges: up[root(e.vertices[0])] = root(e.vertices[1])
+        near = lambda a, b: all(a[0][k] - 0.03 < b[1][k] and b[0][k] - 0.03 < a[1][k] for k in (0, 1)) and (a[0][2] > 0) == (b[0][2] > 0) and not (a[1][0] < 0 < b[0][0] or b[1][0] < 0 < a[0][0])      # pieces of one lamp touch or nearly do, on one side of the car
+        lamps = []; r = np.array([root(i) for i in range(len(v))])
+        for k in np.unique(r):
+            q = v[r == k]; one = [q.min(0), q.max(0)]
+            while True:
+                hit = next((x for x in lamps if near(x, one)), None)
+                if hit is None: break
+                lamps.remove(hit); one = [np.minimum(hit[0], one[0]), np.maximum(hit[1], one[1])]
+            lamps.append(one)
+        n = 0
+        for a, b in sorted(lamps, key=lambda x: (-x[0][2], x[0][0], x[0][1])):
+            front = a[2] > 0
+            if (role in ("brake", "reverse") and front) or (role == "head" and not front) or max(b[0] - a[0], b[1] - a[1]) < 0.02: continue
+            out.append((f"lamp_{role}_{n}", tuple(float(x) for x in ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[2] + 0.015 if front else a[2] - 0.015)), (float(max(0.02, (b[0] - a[0]) / 2)), float(max(0.015, (b[1] - a[1]) / 2))))); n += 1
     return out
 
 
