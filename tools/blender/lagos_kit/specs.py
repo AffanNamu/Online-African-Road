@@ -1,7 +1,7 @@
 """The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They are kept in a table of their own (_R), apart from the transport kit's."""
 from __future__ import annotations
 from transport_kit import registry as _REG
-from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D        # noqa: F401  (patterns registers the facades and colours)
+from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D, abuja_street as AS        # noqa: F401  (patterns registers the facades and colours)
 from aro_blender import materials as AM
 from transport_kit import surface as SB
 AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
@@ -52,6 +52,9 @@ spec("lagos_kiosks_a", "props", K.kiosks_a, [(-4.6, -0.75, 0.0, 4.4, 0.95, 2.5)]
 spec("lagos_palm_coconut_a", "vegetation", K.palm_a, [(-0.2, -0.2, 0.0, 0.2, 0.2, 6.0)], "coconut palm, about 11 m, leaning", target=[7.5, 6.5, 11.5], surface=(512, 256, 128), version=1)
 spec("lagos_palm_coconut_b", "vegetation", K.palm_b, [(-0.2, -0.2, 0.0, 0.2, 0.2, 5.0)], "coconut palm, about 8.5 m", target=[6.5, 6.5, 9.0], surface=(512, 256, 128), version=1)
 
+spec("abuja_taxi_rank_a", "props", AS.taxi_rank_a, [(x - 2.3, -0.88, 0.0, x + 2.3, 0.88, 1.5) for x in (-5.4, 0.05, 5.45)], "three green taxis with a white band waiting at the kerb (generic, no make)", target=[15.5, 1.8, 1.6], surface=(512, 256, 128), version=1)
+spec("abuja_hedge_beds_a", "props", AS.hedge_beds_a, [(-6.5, -0.8, 0.0, 6.5, 0.8, 0.95)], "clipped hedge with flowering bushes in two kerbed beds", target=[13.0, 1.6, 1.0], surface=(512, 256, 128), version=1)
+
 _A = [  # Abuja (docs/ABUJA_CITY.md): id, builder, collision boxes, note, target, texture sizes, tag
     ("lmk_abuja_national_mosque_a", A.national_mosque_a, [(-29.0, -29.0, 0.0, 29.0, 29.0, 14.0)], "the National Mosque, interpreted from photographs: a ribbed eight-sided hall, a gold dome, four slim minarets with gold spires", [77, 77, 76], (2048, 512, 256), "mosque"),
     ("lmk_abuja_christian_centre_a", A.christian_centre_a, [(-36.0, -7.0, 0.0, 31.0, 23.0, 9.0), (-10.6, -21.6, 0.0, -1.4, -12.4, 60.0)], "the National Christian Centre, interpreted from photographs: a climbing salmon roof over rows of pointed arches, a cross-shaped tower with a glazed head", [76, 50, 76], (2048, 512, 256), "church"),
@@ -74,7 +77,7 @@ for _i, _f, _b, _n, _t, _s, _g in _A + _D: spec(_i, "buildings", _f, _b, _n, tar
 
 from transport_kit import common as _C
 for _id, _sp in _R.items():
-    if _id.startswith(("abuja_", "lmk_abuja_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC", A.REF, tags=(next(a[6] for a in _A if a[0] == _id),)); continue
+    if _id.startswith(("abuja_", "lmk_abuja_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC", A.REF, tags=(next((a[6] for a in _A if a[0] == _id), "street"),)); continue
     if _id.startswith(("kaduna_", "lmk_kaduna_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC", D.REF, tags=(next(a[6] for a in _D if a[0] == _id),)); continue
     if _id.startswith(("lagos_", "lmk_lagos_", "rg_ngs_")):
         _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC" if _id.startswith("lagos_") else "REGIONAL", ["LAG-01", "LAG-07"], tags=tuple(t for t in (["tower"] if "tower" in _id else ["church"] if "church" in _id or "chapel" in _id or "cathedral" in _id else ["mosque"] if "mosque" in _id else ["shops"] if "tenement" in _id or "market" in _id else ["office"])))
