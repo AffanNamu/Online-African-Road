@@ -115,7 +115,7 @@ namespace ARO.Game
                 Lab(row, x.Hp + " hp", 30, UIKit.Accent, TextAnchor.MiddleRight, 530, 12, 130, 38); Lab(row, RaceSim.TimeText(x.FinishTime), 30, UIKit.TextCol, TextAnchor.MiddleRight, 680, 12, 140, 38);
             }
             bool change = place != 1 && weaker; var bl = Vector2.zero; var dark = new Color(0.20f, 0.23f, 0.28f, 1f); Press(c, !change ? "RACE AGAIN" : "STRONGER ENGINE", bl, new Vector2(50, 34), new Vector2(270, 74), UIKit.Accent, Color.black, () => { if (!change) _race.Again(); else _race.ChangeCar(); });
-            Press(c, !change ? "OTHER RACE OR CAR" : "RACE AGAIN", bl, new Vector2(335, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => { if (!change) _race.ChangeCar(); else _race.Again(); }); Press(c, "LEAVE", bl, new Vector2(620, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => _race.Leave());
+            Press(c, !change ? "OTHER RACE" : "RACE AGAIN", bl, new Vector2(335, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => { if (!change) _race.ChangeCar(); else _race.Again(); }); Press(c, "LEAVE", bl, new Vector2(620, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => _race.Leave());
         }
     }
 

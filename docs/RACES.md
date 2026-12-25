@@ -31,6 +31,29 @@ Real wheels lose power differently in every model: in the first race pictures (2
 
 `RaceSim` keeps the clock, the order and the computer drivers; their cars use the player's own engine model, so nobody has speed that their engine does not give. Every place in a race has a driver kind: `Computer`, `Here` (this player's own physics) or `Online` (another player). `RaceSim.Place` puts a person's car where their own game says it is; a computer driver cannot be moved that way and a real player is never driven by the computer. To let friends race: give the places of a field to the players of a session, start the countdown at a shared time, send each car's distance, speed and side position, and draw it with `RaceSession.Move`. For prizes between players the server must decide the engine and check the time (below).
 
+## For the map screen in the car and for rooms (read this, do not build a second one)
+
+Owner, 2026-12-24: the car's screen shows a live map "for every part of the game", races included, and players "will create their own room and play".
+
+**The map.** `RaceSession.Now` is the session of the running race, null when there is none. `RaceSession.Now.Map` (`RaceMap` in `NetCore/RaceModel.cs`) has everything a map draws and changes nothing:
+
+| Read | What it is |
+| --- | --- |
+| `Course` | world x and z (`V2.X`, `V2.Y`) of the middle of the strip, start to finish, every 20 m; `WidthM` is the width |
+| `Start`, `Finish`, `LengthM`, `Name` | the two lines, the length, the place's name |
+| `ToGoM` | metres the player still has to go |
+| `Racers` | first place first: `X`, `Z`, `HeadingDeg`, `Place`, `Name`, colour, `Done` (0..1), `IsPlayer`, `Finished`, `Driver` |
+
+It is brought up to date with every physics step; read it as often as the screen redraws. On the race ground without a race, `RaceTracks.ForRoute(routeId)` gives the start and finish distances.
+
+**Rooms.** The room itself (making it, joining, who is ready) belongs to the online work. A race takes a room's players like this:
+
+1. Make a racer for each other player: `RaceSim.Make(name, vehicleId, engineStage, 0.34f, false)` and set its `Id`.
+2. Call `RaceSession.Begin(event, myCar, myStage, friends)` on every device. Each friend takes a computer driver's place, the weakest first.
+3. About ten times a second send `Sim.Player.S`, `.V` and `.Lat`; on arrival call `RaceSession.MoveOnline(id, s, v, lat)`. The car, the order, the list on the screen and the map follow.
+
+Still open for rooms: one shared start time (each device counts down for itself today), smoothing between two messages, more than four racers (a second row works in the rules, not yet checked on screen), and a check by the server of which engine a player really owns.
+
 ## What the live game would need (a proposal, NOT applied; needs the owner's yes)
 
 Money and progress only ever change by server rules (`docs/DECISIONS.md`), so a race with prizes needs, as `SECURITY DEFINER` functions with database tests:

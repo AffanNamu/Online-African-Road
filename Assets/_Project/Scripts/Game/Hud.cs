@@ -289,7 +289,7 @@ namespace ARO.Game
             var sb = new System.Text.StringBuilder();
             if (!hasInfo)
             {   // a live session without server data (e.g. the convoy call failed): show only what the session itself can say
-                sb.Append($"YOUR ROOM  ({NetworkVehicle.Players.Count})\n"); var ldr = NetworkVehicle.Players.Leader;
+                sb.Append($"CONVOY  ({NetworkVehicle.Players.Count})\n"); var ldr = NetworkVehicle.Players.Leader;
                 foreach (var m in NetworkVehicle.Players.Members) sb.Append(m.Name).Append(m == ldr ? "  leader\n" : "\n");
                 _convoy.text = sb.ToString(); return;
             }
@@ -298,7 +298,7 @@ namespace ARO.Game
             var rows = LiveRoster.Build(info.members.Select(m => (m.display_name, m.is_leader, m.connected)), avatars, null, info.phase);
             var ui = ConvoyStates.Derive(new ConvoyFacts { InConvoy = true, Phase = info.phase, Session = _svc.Session.State, AnyMemberReady = false });
             string state = ConvoyStates.Label(ui); string col = ui == ConvoyUiState.Reconnecting ? "#f66" : ui == ConvoyUiState.InSession ? "#5ecb7c" : "#f9b521";
-            sb.Append($"YOUR ROOM  <color={col}>{state}</color>\n");
+            sb.Append($"CONVOY  <color={col}>{state}</color>\n");
             var spline = _s != null && _s.Route != null && _s.Route.Model != null ? _s.Route.Model.Main.Spline : null; float length = spline != null ? _s.Route.Model.Main.Length : 0f;
             foreach (var r in rows)
             {

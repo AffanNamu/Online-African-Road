@@ -22,17 +22,17 @@ namespace ARO.Game
             bool hasRoute = c.route != null && c.route.Exists; var place = string.IsNullOrEmpty(c.place) ? null : RoomPlan.World(c.activity, c.place);
             if (c.activity == RoomPlan.Job)
             {
-                if (!c.HasJob) return ("JOB TOGETHER", "No job chosen yet", null, null); var j = JobService.ToJobDto(c.job);
-                return ("JOB TOGETHER", j.cargo_type + ": " + j.origin.name + " to " + j.destination.name, $"{j.distance_km:0.#} km", Money.Format(j.reward) + " coins each");
+                if (!c.HasJob) return ("CONVOY JOB", "No job chosen yet", null, null); var j = JobService.ToJobDto(c.job);
+                return ("CONVOY JOB", j.cargo_type + ": " + j.origin.name + " to " + j.destination.name, $"{j.distance_km:0.#} km", Money.Format(j.reward) + " coins each");
             }
-            if (c.activity == RoomPlan.Race) { var e = RaceEvents.Find(c.race); return ("RACE", e != null ? e.Name : "No race chosen yet", place != null ? place.Name : null, null); }
-            if (!string.IsNullOrEmpty(c.place)) return ("DRIVE TOGETHER", place != null ? place.Name : "A place your game does not have yet", null, null);
-            return (RoomPlan.Supported(c.activity) ? "DRIVE TOGETHER" : "ROUTE", hasRoute ? c.route.from + " to " + c.route.to : "Nothing chosen yet", hasRoute && c.route.distance_km > 0 ? $"{c.route.distance_km:0.#} km" : null, hasRoute && c.route.est_minutes > 0 ? JobMath.FormatDuration(c.route.est_minutes) : null);
+            if (c.activity == RoomPlan.Race) { var e = RaceEvents.Find(c.race); return ("CONVOY RACE", e != null ? e.Name : "No race chosen yet", place != null ? place.Name : null, null); }
+            if (!string.IsNullOrEmpty(c.place)) return ("CONVOY DRIVE", place != null ? place.Name : "A place your game does not have yet", null, null);
+            return (RoomPlan.Supported(c.activity) ? "CONVOY DRIVE" : "ROUTE", hasRoute ? c.route.from + " to " + c.route.to : "Nothing chosen yet", hasRoute && c.route.distance_km > 0 ? $"{c.route.distance_km:0.#} km" : null, hasRoute && c.route.est_minutes > 0 ? JobMath.FormatDuration(c.route.est_minutes) : null);
         }
 
         void OpenPlanDialog()
         {
-            if (_mpMine == null || !_mpMine.is_leader) { Toast("Only the leader chooses what the room does."); return; }
+            if (_mpMine == null || !_mpMine.is_leader) { Toast("Only the leader chooses what the convoy does."); return; }
             if (!RoomPlan.Supported(_mpMine.activity)) { OpenRouteDialog(); return; }                  // a server that only knows routes
             _planTab = _mpMine.activity; BuildPlanDialog(); if (_planTab == RoomPlan.Job) _ = LoadPlanJobs();
         }
@@ -40,8 +40,8 @@ namespace ARO.Game
         void BuildPlanDialog()
         {
             var c = _mpMine; if (c == null) return;
-            var m = OpenModal("What does your room do?", 900, 700); const float x0 = 510, y0 = 190;
-            var kinds = new (string key, string title, string note, string icon)[] { (RoomPlan.Drive, "Drive together", "Meet and drive where you like", "ic_road"), (RoomPlan.Job, "Job together", "One job, everybody is paid", "ic_box"), (RoomPlan.Race, "Race", "Your cars against each other", "ic_gauge") };
+            var m = OpenModal("What does your convoy do?", 900, 700); const float x0 = 510, y0 = 190;
+            var kinds = new (string key, string title, string note, string icon)[] { (RoomPlan.Drive, "Convoy drive", "Meet and drive where you like", "ic_road"), (RoomPlan.Job, "Convoy job", "One job, everybody is paid", "ic_box"), (RoomPlan.Race, "Convoy race", "Your cars against each other", "ic_gauge") };
             for (int i = 0; i < kinds.Length; i++)
             {
                 var k = kinds[i]; bool on = _planTab == k.key; float x = x0 + 28 + i * 284, y = y0 + 80;

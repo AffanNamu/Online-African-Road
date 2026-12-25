@@ -312,7 +312,7 @@ namespace ARO.Game
             if (_busy || c == null) return;
             var world = RoomPlan.World(c.activity, c.place);
             if (world == null) { Toast("Your game does not have this place yet. Reload the page to get the newest game.", 7f, NoticeLevel.Bad); return; }
-            if (FirstTruckOrAny() == null) { Toast("You need a vehicle to drive with your room.", 5f, NoticeLevel.Bad); return; }
+            if (FirstTruckOrAny() == null) { Toast("You need a vehicle to drive with the convoy.", 5f, NoticeLevel.Bad); return; }
             if (world.RouteId != DriveRegionStore.Current.RouteId)
             {   // everybody has to be in the same world: load it first, then this same step runs again there
                 if (_drive.Job != null || _bus.Active) { Toast("Finish or abandon your job or bus route first.", 6f, NoticeLevel.Bad); return; }
@@ -333,7 +333,7 @@ namespace ARO.Game
                     if (_svc.Session.State != ARO.NetCore.SessionState.InSession)
                     {
                         await _svc.Convoys.EndDriving();
-                        Toast("The live session ended, so your room is back in the lobby. Start again when everyone is ready.", 7f, NoticeLevel.Bad); if (_dash != null) _dash.ReloadMultiplayer(); return;
+                        Toast("The live session ended, so the convoy is back in the lobby. Start again when everyone is ready.", 7f, NoticeLevel.Bad); if (_dash != null) _dash.ReloadMultiplayer(); return;
                     }
                 }
                 else if (_svc.Session.State != ARO.NetCore.SessionState.InSession)
@@ -370,7 +370,7 @@ namespace ARO.Game
             string id = _roomAfterLoad; _roomAfterLoad = null; if (id == null || _svc.Profile == null) return false;
             var r = await _svc.Convoys.LoadMine(); var c = r.Ok && r.Value.convoy != null && r.Value.convoy.Exists ? r.Value.convoy : null;
             Debug.Log($"[Room] world ready, room {(c != null && c.id == id ? c.phase : "gone")}");
-            if (c == null || c.id != id) { Toast("The room is not there any more.", 6f, NoticeLevel.Bad); return true; }
+            if (c == null || c.id != id) { Toast("The convoy is not there any more.", 6f, NoticeLevel.Bad); return true; }
             if (!c.is_leader && !c.Driving) { if (_dash != null) _dash.OpenMultiplayer(); return true; }      // the leader went back to the lobby meanwhile
             await ConvoyDriveFlow(c); return true;
         }
@@ -385,7 +385,7 @@ namespace ARO.Game
             var target = DriveRegions.Get(routeId);
             if (target.RouteId == DriveRegionStore.Current.RouteId) { CloseMap(); if (_drive.Vehicle != null) Resume(); else { HideMenus(); StartDrive(null); } return; }
             if (_drive.Job != null || _bus.Active) { Toast("Finish or abandon your job or bus route first.", 6f, NoticeLevel.Bad); return; }
-            if (_svc.Convoys.CurrentConvoyId != null) { Toast("Leave your room first, or let its leader choose where you all drive.", 6f, NoticeLevel.Bad); return; }
+            if (_svc.Convoys.CurrentConvoyId != null) { Toast("Leave your convoy first, or let its leader choose where you all drive.", 6f, NoticeLevel.Bad); return; }
             await ReloadWorld(target, null);
         }
 
