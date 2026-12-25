@@ -215,6 +215,7 @@ namespace ARO.Game
                     if ((still || t > 45f) && !_onGrid && (_drive.Streamer.PendingWork == 0 || t > 20f)) { _onGrid = true; Room.Ready(Stage); }
                     if (!_onGrid) return; Room.Follow(Sim, Corridor, false); var clock = Room.Clock; if (clock.HasValue && clock.Value > -RoomRaceRules.LeadS + 1f) { Sim.SetClock(clock.Value); State = Phase.Racing; Debug.Log($"[Race] grid ready, {Sim.Racers.Count} players"); }
                     return;
+                }
                 if ((still || t > 45f) && (_drive.Streamer.PendingWork == 0 || t > 20f)) { State = Phase.Racing; Debug.Log($"[Race] grid ready after {t:F1} s"); }
                 return;
             }

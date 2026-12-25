@@ -7,7 +7,7 @@ namespace ARO.Game
     [DefaultExecutionOrder(1000)]
     public sealed class OnlineReviewCam : MonoBehaviour
     {
-        const float Seconds = 60f; int _shot = -1; float _next = -1f;
+        const float Seconds = 90f; int _shot = -1; float _next = -1f;
 
         void LateUpdate()
         {

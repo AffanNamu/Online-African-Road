@@ -293,7 +293,7 @@ namespace ARO.NetCore
             var order = _sim.Order(); Racers.Clear();
             for (int i = 0; i < order.Count; i++)
             {
-                var r = order[i]; if (!_of.TryGetValue(r, out var d)) _of[r] = d = new Dot { Id = r.Id, Name = r.Name, IsPlayer = r.IsPlayer, R = r.R, G = r.G, B = r.B };      // a player of the convoy who came to the grid later float s = Math.Max(0f, Math.Min(_road.Length, r.S)); var p = At(s, r.Lat); _road.Spline.TangentAt(s, out float tx, out float tz);
+                var r = order[i]; if (!_of.TryGetValue(r, out var d)) _of[r] = d = new Dot { Id = r.Id, Name = r.Name, IsPlayer = r.IsPlayer, R = r.R, G = r.G, B = r.B }; /* a player of the convoy who came to the grid later */ float s = Math.Max(0f, Math.Min(_road.Length, r.S)); var p = At(s, r.Lat); _road.Spline.TangentAt(s, out float tx, out float tz);
                 d.X = p.X; d.Z = p.Y; d.HeadingDeg = (float)(Math.Atan2(tx, tz) * 180.0 / Math.PI); d.Done = Mathx.Clamp01((r.S - _sim.Track.StartS) / LengthM); d.Place = i + 1; d.Finished = r.Finished; d.Driver = r.Driver; Racers.Add(d); if (r.IsPlayer) ToGoM = Math.Max(0f, _sim.Track.FinishS - r.S);
             }
         }
