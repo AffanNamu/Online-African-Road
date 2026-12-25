@@ -1,5 +1,5 @@
 // Pictures of the vehicles in the real WebGL build. Usage: node tools/webgl-vehicles.js <build-dir> <out-prefix>      (VEH_ONLY=car_sport_01 limits it)
-// For every new vehicle: round the outside in a Kano street by day, the cockpit and cabin views, a drive with the wheel turned (the hands must follow), and the cockpit at night.
+// For every new vehicle: round the outside in a Kano street by day, the cockpit and cabin views, a drive with the wheel turned (the hands must follow), and the cockpit at night (the lamps come on by themselves after dark: pressing L would switch them off).
 // It checks what a program can check (the vehicle file was used, the vehicle stood on the road, drove and steered, nothing threw); whether it LOOKS right is for a person to judge from the pictures.
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), prefix = process.argv[3] || 'webgl-veh';
@@ -40,7 +40,7 @@ function serve() {
       await p.page.close();
     });
     for (const [tag, hour] of [['day', 11], ['night', 21]]) jobs.push(async () => {      // the lamps from behind, as the player sees them, and the hand on its way to the gear; time runs slowly so that both can be caught
-      const p = await open(id, 'lamps-' + tag, `&hour=${hour}&quality=medium&hold=1&slow=0.12`); await p.waitFor(/smoke hold: vehicle frozen/, 60); await p.page.mouse.click(640, 200); await p.view('3', 'RearChase'); if (tag === 'night') { await p.page.keyboard.press('l', { delay: 900 }); } await p.page.waitForTimeout(6000); await p.shot(`lamps-${tag}-off`);
+      const p = await open(id, 'lamps-' + tag, `&hour=${hour}&quality=medium&hold=1&slow=0.12`); await p.waitFor(/smoke hold: vehicle frozen/, 60); await p.page.mouse.click(640, 200); await p.view('3', 'RearChase'); await p.page.waitForTimeout(6000); await p.shot(`lamps-${tag}-off`);
       let n = p.logs.length; await p.page.keyboard.down(' '); check(`${id}: the brake lamps light (${tag})`, await p.waitFor(/brakeLamp=True/, 20, n)); await p.page.waitForTimeout(3500); await p.shot(`lamps-${tag}-brake`); await p.page.keyboard.up(' ');
       n = p.logs.length; await p.page.keyboard.press('q', { delay: 900 }); check(`${id}: the left indicator blinks (${tag})`, await p.waitFor(/indicatorLeft=True/, 40, n)); await p.page.waitForTimeout(900); await p.shot(`lamps-${tag}-left`); await p.page.keyboard.press('q', { delay: 900 });
       await p.page.keyboard.down('s'); await p.page.waitForTimeout(6000); await p.shot(`lamps-${tag}-reverse`); await p.page.keyboard.up('s'); await p.view('1', 'Cockpit'); await p.page.waitForTimeout(6000);
@@ -54,7 +54,7 @@ function serve() {
       const snd = p.logs.find(l => /\[Sound\] engine/.test(l)); check(`${id}: the engine has its sound`, snd, (snd || '').slice(0, 160)); await p.page.close();
     });
     jobs.push(async () => {
-      const p = await open(id, 'night', '&hour=21&quality=medium&hold=1'); await p.waitFor(/smoke hold: vehicle frozen/, 60); await p.page.mouse.click(640, 200); await p.page.keyboard.press('l', { delay: 900 }); await p.page.waitForTimeout(3000); await p.view('1', 'Cockpit'); await p.page.waitForTimeout(4000); await p.shot('night-cockpit'); await p.view('2', 'DriverCabin'); await p.page.waitForTimeout(4000); await p.shot('night-cabin'); await p.page.close();
+      const p = await open(id, 'night', '&hour=21&quality=medium&hold=1'); await p.waitFor(/smoke hold: vehicle frozen/, 60); await p.page.mouse.click(640, 200); await p.view('1', 'Cockpit'); await p.page.waitForTimeout(4000); await p.shot('night-cockpit'); await p.view('2', 'DriverCabin'); await p.page.waitForTimeout(4000); await p.shot('night-cabin'); await p.page.close();
     });
   }
   if (!process.env.VEH_ONLY || process.env.VEH_ONLY === 'traffic') jobs.splice(4, 0, async () => {      // the traffic: the camera rides beside one moving vehicle after another
