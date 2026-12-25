@@ -12,6 +12,8 @@ Shader "ARO/Vehicle"
         _Metallic ("Paint metal", Range(0, 1)) = 0.35
         _Smoothness ("Paint smoothness", Range(0, 1)) = 0.6
         _Lamp ("Is a lamp", Float) = 0
+        [NoScaleOffset] _Skin ("Picture of a model that brought its looks as pictures", 2D) = "white" {}
+        _SkinOn ("Has such a picture (TEXCOORD1; below 0 the corner keeps its own colour)", Float) = 0
         _CabinAt ("Cabin light: where the dials are (world), w reach in metres", Vector) = (0, 0, 0, 1)
         _CabinFwd ("Cabin light: which way the vehicle points", Vector) = (0, 0, 1, 0)
         _CabinTint ("Cabin light: colour, linear light; black outside the inside views", Vector) = (0, 0, 0, 0)
@@ -26,7 +28,7 @@ Shader "ARO/Vehicle"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _Paint2, _Accent, _EmissionColor;
             float4 _CabinAt, _CabinFwd, _CabinTint;
-            float _Metallic, _Smoothness, _Lamp;
+            float _Metallic, _Smoothness, _Lamp, _SkinOn;
         CBUFFER_END
         ENDHLSL
 
@@ -45,16 +47,17 @@ Shader "ARO/Vehicle"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "ARO_VehicleCommon.hlsl"
 
-            struct Attributes { float4 pos : POSITION; float3 nrm : NORMAL; float4 col : COLOR; float4 par : TEXCOORD0; };
+            TEXTURE2D(_Skin); SAMPLER(sampler_Skin);
+            struct Attributes { float4 pos : POSITION; float3 nrm : NORMAL; float4 col : COLOR; float4 par : TEXCOORD0; float2 skin : TEXCOORD1; };
             struct Varyings
             {
-                float4 pos : SV_POSITION; float4 col : COLOR; float4 par : TEXCOORD0; float3 world : TEXCOORD1; float3 nrm : TEXCOORD2; float3 local : TEXCOORD3; float4 lightFog : TEXCOORD4;
+                float4 pos : SV_POSITION; float4 col : COLOR; float4 par : TEXCOORD0; float3 world : TEXCOORD1; float3 nrm : TEXCOORD2; float3 local : TEXCOORD3; float4 lightFog : TEXCOORD4; float2 skin : TEXCOORD5;
             };
 
             Varyings vert(Attributes v)
             {
                 Varyings o; o.world = TransformObjectToWorld(v.pos.xyz); o.pos = TransformWorldToHClip(o.world); o.nrm = TransformObjectToWorldNormal(v.nrm);
-                o.col = v.col; o.par = v.par; o.local = v.pos.xyz; o.lightFog = float4(0, 0, 0, ComputeFogFactor(o.pos.z));
+                o.col = v.col; o.par = v.par; o.skin = v.skin; o.local = v.pos.xyz; o.lightFog = float4(0, 0, 0, ComputeFogFactor(o.pos.z));
                 #if defined(_ADDITIONAL_LIGHTS_VERTEX)
                     o.lightFog.rgb = VertexLighting(o.world, normalize(o.nrm));
                 #endif
@@ -75,12 +78,18 @@ Shader "ARO/Vehicle"
                 float3 v = GetWorldSpaceNormalizeViewDir(i.world);
                 float dist = length(_WorldSpaceCameraPos - i.world);
                 float metal = i.par.x, smooth = i.par.y, mask = i.par.z * 3.0, kind = i.par.w * 4.0, ao = i.col.a;
-                float3 col = i.col.rgb;
+                float3 col = i.col.rgb; float3 pic = SAMPLE_TEXTURE2D(_Skin, sampler_Skin, i.skin).rgb; if (_SkinOn > 0.5 && i.skin.x > -0.5) col = pic;
                 col *= lerp(lerp(lerp(float3(1, 1, 1), _BaseColor.rgb, saturate(mask)), _Paint2.rgb, saturate(mask - 1.0)), _Accent.rgb, saturate(mask - 2.0));
                 float isCoat = saturate(kind - 3.0) * step(3.5, kind), isRubber = step(2.5, kind) * step(kind, 3.5), isCloth = step(1.5, kind) * step(kind, 2.5), isLeather = step(0.5, kind) * step(kind, 1.5);
                 float close = saturate(1.0 - dist / 4.0);
                 if (close > 0.0 && isLeather + isCloth > 0.5) n = Relief(n, TransformWorldToObjectDir(n), i.local, isCloth > 0.5 ? 1100.0 : 520.0, (isCloth > 0.5 ? 0.5 : 0.42) * close);
                 if (isRubber > 0.5) { float w = Noise(i.local.yz * 60.0); smooth *= 0.7 + 0.5 * w; col *= 0.92 + 0.16 * w; }
+
+                if (_Lamp > 0.5)
+                {   // a lamp glass is moulded in rows of small lenses with a darker rim round each: near to, that is what tells a lamp from a coloured block
+                    float3 on = abs(TransformWorldToObjectDir(n)); float2 q = (on.x > on.z ? i.local.zy : i.local.xy) * float2(46.0, 62.0); float2 in1 = frac(q) - 0.5; float r2 = dot(in1, in1);
+                    float near1 = saturate(1.4 - dist / 9.0); col *= lerp(0.86, 1.12 - 1.7 * r2, near1); n = normalize(n + TransformObjectToWorldDir(on.x > on.z ? float3(0, in1.y, in1.x) : float3(in1, 0), false) * 0.55 * near1);
+                }
 
                 float ndv = saturate(dot(n, v)); if (ndv < 0.02) ndv = 0.02;
                 float3 lin = Lin(col), f0 = lerp(float3(0.04, 0.04, 0.04), lin, metal), diffuse = lin * (1.0 - metal * 0.92);
@@ -123,6 +132,7 @@ Shader "ARO/Vehicle"
                     float f = 0.075 + 0.88 * fr; c0 = c0 * (1.0 - f * isCoat) + isCoat * f * White(Surroundings(reflect(-v, n), 0.02, i.world)) * hide * 1.35;
                     c0 += isCoat * 0.045 * sunLight * ndl * Highlight(n, v, sun.direction, 0.09) * 2.0;
                 }
+                float lightLine = step(0.98, i.par.x) * step(i.par.y, 0.02); c0 = lerp(c0, lin * 1.7, lightLine);                          // metal without any smoothness does not exist: it marks a line of light in a cabin
                 c0 += lin * 0.45 * _Lamp;                                                           // a lamp glass catches light from all sides, so it reads as a lamp by day too
                 c0 += Lin(_EmissionColor.rgb) * (0.35 + 0.65 * lin) * _Lamp;
                 float3 shown = Shown(c0);

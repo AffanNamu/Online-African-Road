@@ -35,6 +35,13 @@ namespace ARO.World
         readonly Dictionary<int, View> _views = new Dictionary<int, View>();
         readonly Dictionary<string, Stack<View>> _pool = new Dictionary<string, Stack<View>>(); int _pooled;   // by model, so a returned saloon is a saloon again
         public bool ModelsReady => _modelsReady;
+        /// <summary>The nearest moving vehicle of a model (any when null), for the review pictures.</summary>
+        public Transform Nearest(Vector3 to, string model, out string found)
+        {
+            Transform best = null; float d = float.MaxValue; found = null;
+            foreach (var v in _views.Values) { if (v.body == null || model != null && v.body.Model.Id != model) continue; float q = (v.go.transform.position - to).sqrMagnitude; if (q < d) { d = q; best = v.go.transform; found = v.body.Model.Id; } }
+            return best;
+        }
         bool _modelsReady;                          // the traffic models are read one a frame when the drive starts; until then nothing is spawned from them
         float[] _limits;           // per segment speed limit (m/s)
         float[] _cum;

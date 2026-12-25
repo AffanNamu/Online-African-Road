@@ -64,7 +64,7 @@ def join(objs, name):
     o = bpy.context.view_layer.objects.active; o.name = name; o.data.name = name; return o
 
 
-def decimate(o, ratio, weld=True, keep_edges=False, inward=0.0):
+def decimate(o, ratio, weld=True, keep_edges=False, inward=0.0, normals=True):
     """Collapses to `ratio` of the triangles in place (UVs and corner attributes are interpolated, sharp edges are kept by the normals of the source)."""
     if ratio >= 0.999: return
     bpy.context.view_layer.objects.active = o
@@ -82,7 +82,7 @@ def decimate(o, ratio, weld=True, keep_edges=False, inward=0.0):
     if g: m.vertex_group = g.name; m.vertex_group_factor = 1.0
     bpy.ops.object.modifier_apply(modifier="d")
     if g: o.vertex_groups.remove(o.vertex_groups["_in"])
-    if ratio >= 0.1:
+    if ratio >= 0.1 and normals:
         t = o.modifiers.new("n", "DATA_TRANSFER"); t.object = src; t.use_loop_data = True; t.data_types_loops = {"CUSTOM_NORMAL"}; t.loop_mapping = "NEAREST_POLYNOR"; bpy.ops.object.modifier_apply(modifier="n")
     bpy.data.objects.remove(src, do_unlink=True)
 

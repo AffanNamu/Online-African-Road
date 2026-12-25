@@ -7,14 +7,14 @@ u16 meshes: str node, u8 role, u8 lod, f32 pivot x y z, f32 axis x y z, u32 vert
   when skinned planes(bone u8[v,4]), planes(weight u8[v,4]); indices u24, column by column, byte plane by byte plane, each as (the next unused vertex) - index, which is 0 for a new vertex.
   planes(a[v,c]) = column by column the difference to the vertex before, zigzag, low bytes first and then high bytes;
 u16 bones: str name, f32 x y z (joint in the vehicle);
-u16 images: str name, u32 bytes, PNG.
+u16 images: str name, u32 bytes, PNG or JPEG ("dash" the dials or "dash50" the digital ones, "display" what the cabin screen shows until the game draws on it, "skin" the picture of a model that brought its looks as pictures: its near meshes have uv, -1 where a corner keeps its own colour).
 str = u8 length and UTF-8. Axes of the game: x right, y up, z forward, metres."""
 from __future__ import annotations
 import struct
 import numpy as np
 
 VERSION = 2
-ROLES = ["body", "glass", "wheel", "steering", "head", "brake", "reverse", "left", "right", "driver", "driver_head", "screen", "hub", "needle_speed", "needle_rpm"]
+ROLES = ["body", "glass", "wheel", "steering", "head", "brake", "reverse", "left", "right", "driver", "driver_head", "screen", "hub", "needle_speed", "needle_rpm", "display"]
 
 
 def _s(t):
@@ -61,7 +61,7 @@ def write(path, v):
     for m in v["meshes"]:
         d = m["data"]; skinned = "bone" in d; o, idx = order(np.asarray(d["idx"]).ravel(), len(d["pos"])); n = len(o)
         b += _s(m["node"]) + struct.pack("<BB6fIIB", ROLES.index(m["role"]), m["lod"], *m.get("pivot", (0, 0, 0)), *m.get("axis", (0, 0, 1)), n, len(idx), skinned)
-        ext = float(max(np.abs(d["pos"]).max(), 0.01)); uv = m["role"] == "screen"
+        ext = float(max(np.abs(d["pos"]).max(), 0.01)); uv = m["role"] in ("screen", "display") or m.get("skin", False)
         b += struct.pack("<f", ext) + planes(np.round(d["pos"][o] / ext * 16383), 16) + planes(d["nrm"][o], 8) + planes(d["col"][o], 8) + planes(d["par"][o], 8) + struct.pack("<B", uv)
         if uv: b += d["uv"][o].astype("<f2").tobytes()
         if skinned: b += planes(d["bone"][o], 8) + planes(d["weight"][o], 8)

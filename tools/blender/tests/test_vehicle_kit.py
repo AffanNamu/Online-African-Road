@@ -33,6 +33,8 @@ def test_every_spec_is_complete(vid):
     if s.get("only_traffic"):
         assert len(s["lods"]) == 3 and s["riders"] and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); fleet = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/TrafficFleet.cs").read_text(); assert f'"{vid}"' in fleet, "nothing in the traffic uses it"; return
     assert s["lods"][0] == 1.0 and len(s["lods"]) == 4 and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); assert s["dial_kmh"] % 20 == 0 and s["dial_rpm"] % 1000 == 0
+    assert s.get("cabin_look") == "2050" or 0.2 <= s["tablet"]["w"] <= 0.45 and len(s["tablet"]["at"]) == 3, "every cabin has the screen for the map"
+    if s.get("cabin_look") == "2050": assert s["builder"] in ("car", "truck", "van", "bus") and len(s["glow"]) == 3, "a 2050 cabin has its colour of light"
     cat = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/VehicleCatalog.cs").read_text(); assert f'Id = "{vid}"' in cat, "give it its figures in VehicleCatalog"
 
 
@@ -52,3 +54,58 @@ def test_a_small_copy_keeps_the_shape():
     g = np.stack(np.meshgrid(np.linspace(0, 1, 30), np.linspace(0, 1, 30), indexing="ij"), -1).reshape(-1, 2); n = 30; q = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(n - 1) for j in range(n - 1)]; t = np.array([x for a, b, c, d in q for x in ((a, b, c), (a, c, d))], np.uint32)
     d = dict(pos=np.column_stack([g, np.zeros(len(g))]).astype(np.float32), nrm=np.tile(np.array([0, 0, 127], np.int8), (len(g), 1)), col=np.full((len(g), 4), 200, np.uint8), par=np.full((len(g), 4), 9, np.uint8), uv=np.zeros((len(g), 2), np.float32), idx=t.ravel())
     s = B.clustered(d, 0.1); assert len(s["pos"]) < 140 and len(s["idx"]) < len(d["idx"]) / 5 and s["idx"].max() < len(s["pos"]); np.testing.assert_allclose(s["pos"].max(0)[:2], 1, atol=0.06); assert (s["nrm"][:, 2] == 127).all() and (s["col"] == 200).all()
+
+
+def test_a_generated_model_in_one_skin_with_pictures_becomes_a_traffic_vehicle(tmp_path, monkeypatch):
+    """What ARO 3D Studio gives: one mesh, no wheels of its own, its colours in a picture. The wheels are cut out where the spec says, and the near level gets a small picture of its own."""
+    import io, json, hashlib
+    import bpy, numpy as np
+    from PIL import Image
+    from vehicle_kit import build as B, core as K, intake, preview
+    K.clear(); bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.8)); box = bpy.context.object; box.scale = (1.2, 2.4, 0.8); objs = [box]
+    for x, y in ((0, -0.9), (0.55, 0.8), (-0.55, 0.8)): bpy.ops.mesh.primitive_cylinder_add(radius=0.22, depth=0.14, vertices=24, location=(x, y, 0.22), rotation=(0, np.pi / 2, 0)); objs.append(bpy.context.object)
+    for k, o in enumerate(objs):                                                                      # the picture's left half is yellow (the body), the right half is dark (the tyres)
+        uv = o.data.uv_layers[0].data; [setattr(d, "uv", ((0.02 + 0.44 * d.uv[0]) + (0.5 if k else 0.0), d.uv[1])) for d in uv]
+    img = bpy.data.images.new("look", 64, 64); a = np.ones((64, 64, 4), np.float32); a[:, :32, :3] = (0.9, 0.6, 0.05); a[:, 32:, :3] = (0.06, 0.06, 0.06); img.pixels.foreach_set(a.ravel()); img.pack()
+    m = bpy.data.materials.new("raw_surface"); m.use_nodes = True; t = m.node_tree.nodes.new("ShaderNodeTexImage"); t.image = img; m.node_tree.links.new(t.outputs["Color"], next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"])
+    for o in objs: o.data.materials.clear(); o.data.materials.append(m)
+    bpy.ops.object.select_all(action="SELECT"); bpy.context.view_layer.objects.active = box; bpy.ops.object.join(); glb = tmp_path / "one_skin.glb"; bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB")
+    spec = json.loads((intake.SPECS / "keke_01.json").read_text()); [spec.pop(k) for k in ("builder", "kind", "riders")]
+    cut = lambda x, y: dict(at=[x, y, 0.22], radius=0.24, width=0.2)
+    spec.update(id="one_skin_01", source=dict(file=str(glb)), skin=dict(side=256), lods=[1.0, 0.5, 0.2], surfaces={".*": dict(smooth=0.4)}, wheels=[dict(node="fl", steer=True, drive=False, cut=cut(0, -0.9)), dict(node="rl", steer=False, drive=True, cut=cut(0.55, 0.8)), dict(node="rr", steer=False, drive=True, cut=cut(-0.55, 0.8))])
+    (tmp_path / "one_skin_01.json").write_text(json.dumps(spec)); monkeypatch.setattr(intake, "SPECS", tmp_path); B.build("one_skin_01", tmp_path, ao_samples=8)
+    v = preview.read(str(tmp_path / "one_skin_01_traffic.bytes")); assert len(v["wheels"]) == 3 and all(abs(w["radius"] - 0.22) < 0.02 for w in v["wheels"])
+    pic = np.asarray(Image.open(io.BytesIO(v["images"]["skin"])).convert("RGB")).astype(float) / 255; assert pic.shape == (256, 256, 3)
+    def seen(node):
+        d = next(q for q in v["meshes"] if q["node"] == node and q["lod"] == 0); u = d["uv"]; u = u[u[:, 0] > -0.5]; assert len(u), node; h = 256
+        t = u[d["idx"].reshape(-1, 3)].mean(1) if len(u) == len(d["uv"]) else u; return np.median(pic[np.clip(((1 - t[:, 1]) * h).astype(int), 0, h - 1), np.clip((t[:, 0] * h).astype(int), 0, h - 1)], axis=0)
+    body, wheel = seen("body"), seen("wheel_0"); assert body[0] > 0.7 and body[2] < 0.3, body; assert wheel.max() < 0.25, wheel
+    assert all(q["uv"] is None for q in v["meshes"] if q["lod"] == 1), "the levels further away keep their colours in their corners"
+
+
+def test_a_wheel_cut_where_nothing_stands_is_refused():
+    import bpy
+    from mathutils import Matrix
+    from vehicle_kit import core as K, intake
+    K.clear(); bpy.ops.mesh.primitive_cube_add(size=1)
+    with pytest.raises(SystemExit): intake.cut_wheel([bpy.context.object], Matrix.Identity(4), dict(node="fl", cut=dict(at=[9, 9, 9], radius=0.2, width=0.2)))
+
+
+def test_the_cabin_screen_is_a_tablet_with_exact_picture_places():
+    """The game draws one picture for every cabin: 16:10, its left at the driver's left and its top up, however the screen is turned."""
+    from vehicle_kit import core as K, shapes as S
+    K.clear(); fr, d = S.tablet((0.1, -0.5, 1.0), 0.32, 12, 20); assert len(fr) >= 2
+    c = {tuple(round(q) for q in d.data.uv_layers["UVMap"].data[l.index].uv): np.array(d.data.vertices[l.vertex_index].co) for l in d.data.loops}
+    assert len(c) == 4; wide, high = np.linalg.norm(c[(1, 0)] - c[(0, 0)]), np.linalg.norm(c[(0, 1)] - c[(0, 0)]); assert abs(wide / high - 1.6) < 1e-3 and abs(wide - 0.32) < 1e-4
+    assert c[(0, 0)][0] > c[(1, 0)][0] and c[(0, 1)][2] > c[(0, 0)][2] and c[(0, 1)][1] < c[(0, 0)][1], "left is +x, up is +z, the top leans away from the driver"
+    n = np.cross(c[(1, 0)] - c[(0, 0)], c[(0, 1)] - c[(0, 0)]); n *= np.sign(n[1]); assert n[0] > 0, "turned to the driver, who sits at +x"
+
+
+def test_the_digital_face_has_its_picture_and_its_digits():
+    """The game sets the speed from ten digits in a strip under the picture (ARO/VehicleDash, _Style 1): the picture is 1024 x 480, each digit 60 wide."""
+    import io
+    from PIL import Image
+    from vehicle_kit import build as B
+    im = Image.open(io.BytesIO(B.dash50_png(dict(name="X", dial_kmh=240, glow=[1, 0.7, 0.3])))).convert("L"); assert im.size == (1024, 480); a = np.asarray(im); strip = a[384:]
+    for i in range(10): cell = strip[:, i * 60:(i + 1) * 60]; assert cell.max() > 240 and cell[:, 0].max() < 40 and cell[:, -1].max() < 40, f"digit {i} stands inside its cell"
+    assert strip[:, 600:].max() == 0
