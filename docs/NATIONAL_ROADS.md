@@ -1,6 +1,15 @@
-# One road network for Nigeria (plan, nothing built yet)
+# One road network for Nigeria
 
 Owner direction, 23 December 2026: after Lagos come Kaduna, Abuja and Kogi, then Yola, Mubi and others. Long jobs run between cities (Yola to Kano, Yola to Lagos), and the player chooses the road, for example out of Yola by Jos or by Jalingo.
+
+## Built (25 December 2026)
+
+The finished maps are joined. By road from Lagos to Kano: Victoria Island, Lagos Island, the Ibadan road, Lokoja, Abuja, Kaduna, Kano, and back.
+
+- `Resources/WorldMap/road_network.json`: the links. Each names a road end in one map and a road end in another, the road and its real length. `NetCore/RoadNetwork.cs` checks them and finds the shortest way between two maps (for long jobs later).
+- `GateKeeper.cs`: from 320 m before the end of such a road a sign shows where it leads; at the end a cover comes up, the next map loads, and the same vehicle stands on the other side of the same road, 110 m inside. Not while a job, a bus route or a convoy is running: the sign then says why.
+- `RoadNetworkTests` checks that every link leaves its map at a free road end. `tools/webgl-gates.js` drives two of them in the real build.
+- Still open: the road between two cities is not built, the drive goes on in the next map. Whether to build shortened stretches, and how long, is the owner's decision. Fuel is not taken for the way between.
 
 ## The real roads
 

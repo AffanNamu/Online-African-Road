@@ -15,7 +15,8 @@ namespace ARO.Game
         const float LoadingBudgetMs = 90f, QuietBudgetMs = 4f, MinSeconds = 1.4f; const int MapPx = 512, LandPx = 128;
         DrivingSession _drive; ChunkStreamer _streamer; RouteDefinition _route; System.Func<bool> _live; float _metres; V3 _centre; bool _have, _busy;
         Canvas _canvas; Image _bar; Text _percent, _title; RawImage _land, _roads; RectTransform _you; CanvasGroup _group; float _barWidth;
-        public bool Busy => _busy; public static int Loads { get; private set; }
+        public bool Busy => _busy; /// <summary>The first area stands and the loading map goes away.</summary>
+        public event System.Action Ready; public static int Loads { get; private set; }
 
         /// <summary>Returns null for a route that is not driven in areas.</summary>
         public static AreaLoader Create(DrivingSession drive, ChunkStreamer streamer, RouteDefinition route, System.Func<bool> liveSession, string areaName)
@@ -43,7 +44,7 @@ namespace ARO.Game
             Paint(p, vehicle.eulerAngles.y); Show(0f); _group.alpha = 1f; _canvas.gameObject.SetActive(true); yield return null; yield return null; HideWorld(true);
             var work = _streamer.Prepare(c, radius, LoadingBudgetMs, Show); while (work.MoveNext()) yield return work.Current;
             while (Time.unscaledTime - t0 < MinSeconds) yield return null;
-            HideWorld(false); yield return null; yield return null;             // two frames of the finished world behind the map, so the first picture is not a frozen one
+            Ready?.Invoke(); HideWorld(false); yield return null; yield return null;             // two frames of the finished world behind the map, so the first picture is not a frozen one
             _busy = false; if (!spawn && Time.timeScale == 0f && _drive.Active) Time.timeScale = scale > 0f ? scale : 1f;
             Debug.Log($"[Area] loading map {Loads} was up for {Time.unscaledTime - t0:0.0} s{(spawn ? " (start of the drive)" : "")}");
             for (float a = 1f; a > 0f; a -= Time.unscaledDeltaTime * 3f) { _group.alpha = a; yield return null; }

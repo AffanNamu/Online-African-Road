@@ -216,6 +216,7 @@ jobs:
           - { id: kaduna-town, pages: "lugard,kadmosque" }
           - { id: lokoja-river, pages: "patti,rivers" }
           - { id: lokoja-town, pages: "loktown,ganaja" }
+          - { id: journey, pages: "" }
           - { id: speed, pages: "" }
     permissions: { contents: read }
     steps:
@@ -231,6 +232,9 @@ jobs:
       - name: The places of this part, by day and night, and the loading map (docs/LAGOS_CITY.md)
         if: matrix.part.pages != ''
         run: node tools/webgl-city.js Builds/WebGL "webgl-city-${{ matrix.part.id }}" medium "${{ matrix.part.pages }}"
+      - name: Drive out of one city and into the next (docs/NATIONAL_ROADS.md)
+        if: matrix.part.id == 'journey'
+        run: node tools/webgl-gates.js Builds/WebGL webgl-city-journey
       - name: "Drive through an area change on the Marina (the loading map must come up, the drive must go on; informational until two runs agree)"
         if: matrix.part.id == 'speed'
         continue-on-error: true

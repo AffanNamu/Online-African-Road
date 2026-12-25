@@ -69,13 +69,15 @@ namespace ARO.Game
             var hud = new GameObject("Hud").AddComponent<Hud>(); hud.Init(drive, svc);
             var bus = new GameObject("BusSession").AddComponent<BusSession>(); bus.Init(svc, drive); hud.Bus = bus;
             var pump = new GameObject("PumpStop").AddComponent<PumpStop>(); pump.Init(drive, svc, truckWheel); hud.Pump = pump;     // P1: refuel at a pump (the hose takes the tyre rubber's material)
-            new GameObject("GameFlow").AddComponent<GameFlow>().Init(svc, drive, hud, bus);
+            var flow = new GameObject("GameFlow").AddComponent<GameFlow>(); flow.Init(svc, drive, hud, bus);
 
             if (haveModel)
             {   // open water and the far skyline (a route that has them), and the loading map between the areas of a city. On a test page the loading map is off for Kano (its tests are older than it) unless with ?area=1.
                 AreaLoader loader = null; WaterSheet.Create(route, worldMats); FarHills.Create(route, worldMats, tier.Name == "low" ? 0.35f : tier.Name == "medium" ? 0.65f : 1f); if (PropInstancer.Enabled) streamer.instancer.SetSkyline(route.Model.Spec.skyline, streamer.chunkSize, tier.Name == "low" ? 8 : tier.Name == "medium" ? 16 : 40);
                 bool test = SmokeMode.Drive && route.Model.Water == null && !ARO.NetCore.HillGeometry.Any(route.Model.Spec) && !Application.absoluteURL.Contains("area=1");
                 if (!test && !(SmokeMode.Drive && Application.absoluteURL.Contains("area=0"))) loader = AreaLoader.Create(drive, streamer, route, () => svc.Session.State == ARO.NetCore.SessionState.InSession, ARO.NetCore.DriveRegions.Get(route.Model.Spec.routeId).Name);
+                var gates = GateKeeper.Create(drive, route); if (gates != null) { gates.Blocked = flow.CannotTravel; gates.Go = flow.TravelTo; }           // the roads on to the next maps
+                if (GateKeeper.TravelCover.Up) { if (loader != null) loader.Ready += GateKeeper.TravelCover.Hide; else drive.VehicleSpawned += v => GateKeeper.TravelCover.Hide(); }
                 if (CityCam.TryParse(SmokeMode.Cams, out var camAt, out var camLook)) { var cc = new GameObject("CityCam").AddComponent<CityCam>(); cc.Drive = drive; cc.Loader = loader; cc.At = camAt; cc.Look = camLook; }
             }
 
