@@ -39,7 +39,7 @@ insert into cities(country_code, name, lat, lng, slug, region, status, unlock_le
   ('NG', 'Benin City', 6.335, 5.6037, 'benin-city', 'Nigeria', 'PLANNED', 3, 1323.8, 673.3),
   ('NG', 'Port Harcourt', 4.8156, 7.0498, 'port-harcourt', 'Nigeria', 'PLANNED', 6, 1393.2, 738.6),
   ('NG', 'Abuja', 9.0765, 7.3986, 'abuja', 'Nigeria', 'PLANNED', 5, 1358.0, 570.5),
-  ('NG', 'Lokoja', 7.8023, 6.7333, 'lokoja', 'Nigeria', 'PLANNED', 6, 1343.0, 618.0),
+  ('NG', 'Lokoja', 7.8023, 6.7333, 'lokoja', 'Nigeria', 'PLANNED', 6, 1343.0, 613.0),
   ('NG', 'Kaduna', 10.5105, 7.4165, 'kaduna', 'Nigeria', 'PLANNED', 7, 1361.3, 517.1),
   ('NG', 'Kano', 12.0022, 8.592, 'kano', 'Nigeria', 'PLANNED', 9, 1419.3, 458.3),
   ('NE', 'Niamey', 13.5116, 2.1254, 'niamey', 'Niger', 'PLANNED', 14, 989.1, 350.5),

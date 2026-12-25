@@ -29,8 +29,8 @@ end $$;
 
 -- ===== WORLD STATE
 insert into fx select 'world', testkit.as_user(pg_temp.u('A'), 'select get_world_state()::text');
-select testkit.assert_eq('all 23 cities are served', jsonb_array_length((select v::jsonb->'cities' from fx where k = 'world'))::text, '23');
-select testkit.assert_eq('all 12 routes are served', jsonb_array_length((select v::jsonb->'routes' from fx where k = 'world'))::text, '12');
+select testkit.assert_eq('all 24 cities are served', jsonb_array_length((select v::jsonb->'cities' from fx where k = 'world'))::text, '24');
+select testkit.assert_eq('all 13 routes are served', jsonb_array_length((select v::jsonb->'routes' from fx where k = 'world'))::text, '13');
 select testkit.assert_eq('the corridor city is OPEN', (select e->>'effective_status' from jsonb_array_elements((select v::jsonb->'cities' from fx where k = 'world')) e where e->>'slug' = 'lagos'), 'OPEN');
 select testkit.assert_eq('a planned city is PLANNED', (select e->>'effective_status' from jsonb_array_elements((select v::jsonb->'cities' from fx where k = 'world')) e where e->>'slug' = 'abuja'), 'PLANNED');
 select testkit.assert_eq('the playable route is OPEN', (select e->>'effective_status' from jsonb_array_elements((select v::jsonb->'routes' from fx where k = 'world')) e where e->>'code' = 'lagos-ibadan'), 'OPEN');

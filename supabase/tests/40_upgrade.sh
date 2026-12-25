@@ -121,7 +121,7 @@ same "players from before onboarding are not asked to onboard again" "0" "$(q -c
 same "every city has a slug" "0" "$(q -c "select count(*) from cities where slug is null")"
 same "legacy cities are OPEN" "2" "$(q -c "select count(*) from cities where slug in ('lagos','ibadan') and status = 'OPEN'")"
 same "the playable route exists exactly once" "1" "$(q -c "select count(*) from world_routes where code = 'lagos-ibadan'")"
-same "world seed: 23 cities, 12 routes" "23/12" "$(q -c "select (select count(*) from cities) || '/' || (select count(*) from world_routes)")"
+same "world seed: 24 cities, 13 routes" "24/13" "$(q -c "select (select count(*) from cities) || '/' || (select count(*) from world_routes)")"
 same "content seeded" "7" "$(q -c "select count(*) from content_items")"
 same "legacy delivery earned the first-delivery achievement silently" "1" "$(q -c "select count(*) from player_achievements where player_id='$LARRY' and achievement_id='first_delivery'")"
 same "no retroactive notifications" "0" "$(q -c "select count(*) from notifications")"
