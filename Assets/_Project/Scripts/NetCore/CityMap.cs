@@ -28,7 +28,7 @@ namespace ARO.NetCore
         {
             _m = m; _names = names ?? new NavNames(m); foreach (var c in m.AllCorridors) Strips.Add(StripOf(c)); Strips.Sort((a, b) => a.Rank.CompareTo(b.Rank));
             foreach (var s in Strips) for (int i = 0; i < s.Count; i++) { MinX = Math.Min(MinX, s.X[i]); MaxX = Math.Max(MaxX, s.X[i]); MinZ = Math.Min(MinZ, s.Z[i]); MaxZ = Math.Max(MaxZ, s.Z[i]); }
-            if (m.Spec.water != null && m.Spec.water.Exists) { Land = new List<float>(); foreach (var r in m.Spec.water.land) Triangulate(r.xz, Land); }
+            if (m.Spec.water != null && m.Spec.water.Exists) { Land = new List<float>(); foreach (var ring in RunOn(m.Spec.water.land)) Triangulate(ring, Land); }
             foreach (var w in m.Spec.waypoints ?? new WaypointSpec[0]) { var p = m.Main.Spline.PositionAt(Mathx.Clamp(w.s, 0f, m.Length)); Places.Add(new MapPlace { Kind = KindOfWaypoint(w.kind), Name = NavNames.Clean(w.name), Road = "", X = p.X, Z = p.Z }); }
             foreach (var s in m.Sites) Places.Add(new MapPlace { Kind = PlaceKind.Park, Name = NavNames.Clean(s.Spec.name), Road = "", X = s.Cx, Z = s.Cz });
         }
@@ -70,6 +70,18 @@ namespace ARO.NetCore
                 }
             }
             return Done = _rule >= f.Length;
+        }
+
+        /// <summary>The outlines end where the city's data ends, in a straight line. There the land goes on for some kilometres more, so that the map does not show open sea behind that line.</summary>
+        static IEnumerable<float[]> RunOn(LandRing[] land)
+        {
+            const float far = 12000f; float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue; foreach (var r in land) for (int i = 0; i + 1 < r.xz.Length; i += 2) { x0 = Math.Min(x0, r.xz[i]); x1 = Math.Max(x1, r.xz[i]); z0 = Math.Min(z0, r.xz[i + 1]); z1 = Math.Max(z1, r.xz[i + 1]); }
+            foreach (var r in land)
+            {
+                var o = (float[])r.xz.Clone(); int n = o.Length / 2;
+                for (int i = 0; i < n; i++) { int a = (i + n - 1) % n, b = (i + 1) % n; bool Side(int axis, float at) => Math.Abs(r.xz[i * 2 + axis] - at) < 8f && (Math.Abs(r.xz[a * 2 + axis] - at) < 8f || Math.Abs(r.xz[b * 2 + axis] - at) < 8f); if (Side(0, x0)) o[i * 2] -= far; else if (Side(0, x1)) o[i * 2] += far; if (Side(1, z0)) o[i * 2 + 1] -= far; else if (Side(1, z1)) o[i * 2 + 1] += far; }
+                yield return o;
+            }
         }
 
         /// <summary>Cuts a closed outline (x, z, x, z ...) into triangles by taking off one ear after another. Good for any outline that does not cross itself; where it gets stuck it closes the rest as a fan.</summary>
@@ -124,11 +136,11 @@ namespace ARO.NetCore
     public struct MapEye
     {
         public float X, Z, HeadingDeg, TiltDeg, Height;           // the point of the ground in the middle of the view, the direction that is up, the lean from straight down, the height over the ground
-        /// <summary>The driving view: closer in town and at crossings, further out at speed. `nextMetres`: how far the next turn is.</summary>
-        public static MapEye Drive(float x, float z, float headingDeg, float kmh, float nextMetres)
+        /// <summary>The driving view: closer in town and at crossings, further out at speed. `nextMetres`: how far the next turn is. `ahead`: how much of the height the view looks ahead of the car; 0.29 puts the car a third of the way up, 0.21 a little higher.</summary>
+        public static MapEye Drive(float x, float z, float headingDeg, float kmh, float nextMetres, float ahead = 0.29f)
         {
             float k = Mathx.Clamp01(kmh / 110f), h = Mathx.Lerp(150f, 420f, Mathx.SmoothStep(k)); if (nextMetres < 220f) h = Mathx.Lerp(Math.Min(h, 140f), h, Mathx.SmoothStep(Mathx.Clamp01((nextMetres - 60f) / 160f)));
-            float r = headingDeg * (float)Math.PI / 180f, ahead = h * 0.42f; return new MapEye { X = x + (float)Math.Sin(r) * ahead, Z = z + (float)Math.Cos(r) * ahead, HeadingDeg = headingDeg, TiltDeg = 50f, Height = h };
+            float r = headingDeg * (float)Math.PI / 180f, far = h * ahead; return new MapEye { X = x + (float)Math.Sin(r) * far, Z = z + (float)Math.Cos(r) * far, HeadingDeg = headingDeg, TiltDeg = 50f, Height = h };
         }
         /// <summary>The whole of a box, flat and north up, for a picture `aspect` times as wide as high. fovDeg is the painter's vertical field of view.</summary>
         public static MapEye Whole(float x0, float z0, float x1, float z1, float aspect, float fovDeg)

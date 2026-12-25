@@ -278,8 +278,8 @@ namespace ARO.Game
             if (_svc.Convoys.CurrentConvoyId != null && !_convoyPolling && Time.unscaledTime > _nextConvoyPoll) { _nextConvoyPoll = Time.unscaledTime + 5f; PollConvoy(); }
             bool live = NetworkVehicle.Players.Count > 0;
             int near = hasInfo || live ? 0 : StreetOnline.Others;
-            _convoyPanel.SetActive(hasInfo || live || near > 0);
-            if (near > 0) { _convoy.text = StreetOnline.PanelText(_s != null && _s.Vehicle != null ? _s.Vehicle.transform.position : Vector3.zero); return; }
+            Show(_convoyPanel, hasInfo || live || near > 0 && !_inside);      // the others of a street are on the map of the tablet
+            if (near > 0 && _inside) return; if (near > 0) { _convoy.text = StreetOnline.PanelText(_s != null && _s.Vehicle != null ? _s.Vehicle.transform.position : Vector3.zero); return; }
             if (!hasInfo && !live) return;
             var sb = new System.Text.StringBuilder();
             if (!hasInfo)

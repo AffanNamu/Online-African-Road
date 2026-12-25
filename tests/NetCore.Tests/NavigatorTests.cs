@@ -60,8 +60,9 @@ public class NavigatorTests
         {
             var m = Of(id); var map = new CityMap(m); Assert.Equal(m.AllCorridors.Count(), map.Strips.Count); foreach (var s in map.Strips) { Assert.InRange(s.Rank, 1, 3); Assert.True(s.Count >= 2); }
             if (m.Spec.water == null || !m.Spec.water.Exists) { Assert.Null(map.Land); continue; }
-            double tri = 0, outline = 0; for (int i = 0; i + 5 < map.Land.Count; i += 6) tri += Math.Abs(((double)map.Land[i + 2] - map.Land[i]) * ((double)map.Land[i + 5] - map.Land[i + 1]) - ((double)map.Land[i + 4] - map.Land[i]) * ((double)map.Land[i + 3] - map.Land[i + 1])) / 2;
-            foreach (var ring in m.Spec.water.land) { double a = 0; int n = ring.xz.Length / 2; for (int i = 0, j = n - 1; i < n; j = i++) a += (double)ring.xz[j * 2] * ring.xz[i * 2 + 1] - (double)ring.xz[i * 2] * ring.xz[j * 2 + 1]; outline += Math.Abs(a / 2); } Assert.InRange(tri / outline, 0.999, 1.001);
+            double Triangles(List<float> l) { double t = 0; for (int i = 0; i + 5 < l.Count; i += 6) t += Math.Abs(((double)l[i + 2] - l[i]) * ((double)l[i + 5] - l[i + 1]) - ((double)l[i + 4] - l[i]) * ((double)l[i + 3] - l[i + 1])) / 2; return t; }
+            double outline = 0; var cut = new List<float>(); foreach (var ring in m.Spec.water.land) { double a = 0; int n = ring.xz.Length / 2; for (int i = 0, j = n - 1; i < n; j = i++) a += (double)ring.xz[j * 2] * ring.xz[i * 2 + 1] - (double)ring.xz[i * 2] * ring.xz[j * 2 + 1]; outline += Math.Abs(a / 2); CityMap.Triangulate(ring.xz, cut); }
+            Assert.InRange(Triangles(cut) / outline, 0.999, 1.001); Assert.True(Triangles(map.Land) > outline, "the land goes on beyond the data");
         }
         var specs = Fx.LoadCatalog().props.ToDictionary(p => p.id); PropDef Def(string id) => specs.TryGetValue(id, out var d) ? d : null; var kano = new CityMap(Of("ng-kano-city")); int guard = 0; while (!kano.Step(Def, 8) && guard++ < 100000) { } Assert.True(kano.Done);
         foreach (var kind in new[] { PlaceKind.Fuel, PlaceKind.Worship, PlaceKind.Market, PlaceKind.Hospital }) { var l = kano.Near(kind, 0f, 0f, 5); Assert.True(l.Count > 0, "Kano has no " + kind); for (int i = 1; i < l.Count; i++) Assert.True(l[i].X * l[i].X + l[i].Z * l[i].Z >= l[i - 1].X * l[i - 1].X + l[i - 1].Z * l[i - 1].Z); }

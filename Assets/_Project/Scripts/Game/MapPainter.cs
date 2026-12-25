@@ -13,7 +13,7 @@ namespace ARO.Game
     {
         public const float Fov = 40f; const float BlockCell = 1000f;
         static readonly Color Back = new Color(0.039f, 0.051f, 0.071f), Casing = new Color(0.018f, 0.025f, 0.036f), WayEdge = new Color(0.46f, 0.31f, 0.04f), Water = new Color(0.055f, 0.125f, 0.178f);
-        static readonly Color32[] Streets = { new Color32(56, 66, 83, 255), new Color32(78, 92, 115, 255), new Color32(110, 127, 155, 255) };
+        static readonly Color32[] Streets = { new Color32(70, 82, 104, 255), new Color32(96, 112, 140, 255), new Color32(128, 146, 176, 255) };
         static readonly int VP = Shader.PropertyToID("_MapVP"), Eye = Shader.PropertyToID("_MapEye"), Fog = Shader.PropertyToID("_MapFog"), BackId = Shader.PropertyToID("_MapBack");
         static readonly int Flat = Shader.PropertyToID("_Flat"), MinPx = Shader.PropertyToID("_MinPx"), Grow = Shader.PropertyToID("_Grow"), Cut = Shader.PropertyToID("_Cut"), Soft = Shader.PropertyToID("_Soft");
 

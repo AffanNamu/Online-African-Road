@@ -5,7 +5,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), which = process.argv[3] || 'kano';
 const ROOM = 'cs' + Date.now().toString(36);      // a street of its own for this run: it never meets a real player
 const PAGES = {
-  kano: 'vehicle=car_lux_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=16.5&goto=hospital:1', lagos: 'vehicle=van_danfo_01&route=ng-lagos-island&hour=19.2&goto=market:3',
+  kano: 'vehicle=car_lux_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=16.5&goto=hospital:3', lagos: 'vehicle=van_danfo_01&route=ng-lagos-island&start=6700&hour=10&goto=market:4',
   phone: 'vehicle=car_saloon_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=11&goto=worship:3', race: 'route=ng-kano-raceway&race=street&vehicle=car_saloon_01&stage=1&hour=16',
   job: 'vehicle=truck_medium_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=9&goto=job', friends: `vehicle=suv_family_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=17&net=${ROOM}&name=Musa`,
 };

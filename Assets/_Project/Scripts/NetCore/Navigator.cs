@@ -260,7 +260,7 @@ namespace ARO.NetCore
             switch (s.Turn)
             {
                 case NavTurn.SlightRight: return "Keep right"; case NavTurn.Right: return "Turn right"; case NavTurn.SharpRight: return "Sharp right"; case NavTurn.SlightLeft: return "Keep left"; case NavTurn.Left: return "Turn left"; case NavTurn.SharpLeft: return "Sharp left";
-                case NavTurn.UTurn: return "Turn round"; case NavTurn.Arrive: return "You are there"; case NavTurn.Roundabout: return "Roundabout: " + Ordinal(s.Exit) + " exit"; default: return "Straight on";
+                case NavTurn.UTurn: return "Turn round"; case NavTurn.Arrive: return "Your destination"; case NavTurn.Roundabout: return "Roundabout: " + Ordinal(s.Exit) + " exit"; default: return "Straight on";
             }
         }
         public static string Ordinal(int n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : n % 10 == 1 ? "st" : n % 10 == 2 ? "nd" : n % 10 == 3 ? "rd" : "th");

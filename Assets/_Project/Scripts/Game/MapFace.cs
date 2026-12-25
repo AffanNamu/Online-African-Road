@@ -41,14 +41,14 @@ namespace ARO.Game
         public void Put(MapPainter p, CarNav nav, float carX, float carZ, float carHeading, Vector2? pick = null)
         {
             if (p.Picture != null) { _pic.texture = p.Picture; _pic.color = Color.white; } float up = p.View.HeadingDeg;
-            bool on = At(p, carX, carZ, 0.1f, out var at); if (_you.gameObject.activeSelf != on) _you.gameObject.SetActive(on); if (on) { _you.anchoredPosition = at; _you.localRotation = Quaternion.Euler(0f, 0f, up - carHeading); float lean = Mathf.Cos(p.View.TiltDeg * Mathf.Deg2Rad * 0.55f); _you.localScale = new Vector3(1f, lean, 1f); }
-            on = nav.Going && nav.Plan != null && At(p, nav.Plan.DestX, nav.Plan.DestZ, 0.05f, out at); if (_goal.gameObject.activeSelf != on) _goal.gameObject.SetActive(on); if (on) { _goal.anchoredPosition = at; Write(_goalBack, _goalName, nav.Goal); }
+            bool on = At(p, carX, carZ, 0.1f, out var at); var me = on ? at : new Vector2(-9999f, 0f); if (_you.gameObject.activeSelf != on) _you.gameObject.SetActive(on); if (on) { _you.anchoredPosition = at; _you.localRotation = Quaternion.Euler(0f, 0f, up - carHeading); float lean = Mathf.Cos(p.View.TiltDeg * Mathf.Deg2Rad * 0.55f); _you.localScale = new Vector3(1f, lean, 1f); }
+            on = nav.Going && nav.Plan != null && At(p, nav.Plan.DestX, nav.Plan.DestZ, 0.05f, out at); if (_goal.gameObject.activeSelf != on) _goal.gameObject.SetActive(on); if (on) { _goal.anchoredPosition = at; Write(_goalBack, _goalName, nav.Meeting ? "" : nav.Goal); }
             on = pick.HasValue && At(p, pick.Value.x, pick.Value.y, 0.05f, out at); if (_pick.gameObject.activeSelf != on) _pick.gameObject.SetActive(on); if (on) _pick.anchoredPosition = at;
             var dots = nav.Others(); while (_others.Count < dots.Count) _others.Add(Another());
             for (int i = 0; i < _others.Count; i++)
             {
                 var m = _others[i]; on = false; at = default; if (i < dots.Count) on = At(p, dots[i].X, dots[i].Z, 0.05f, out at); if (m.Rt.gameObject.activeSelf != on) m.Rt.gameObject.SetActive(on); if (!on) continue;
-                m.Rt.anchoredPosition = at; m.Arrow.color = dots[i].Tint; ((RectTransform)m.Arrow.transform.parent).localRotation = Quaternion.Euler(0f, 0f, up - dots[i].Heading); Write(m.Back, m.Name, dots[i].Name);
+                m.Rt.anchoredPosition = at; m.Arrow.color = dots[i].Tint; ((RectTransform)m.Arrow.transform.parent).localRotation = Quaternion.Euler(0f, 0f, up - dots[i].Heading); Write(m.Back, m.Name, (at - me).magnitude < 76f * _k ? "" : dots[i].Name);
             }
             _you.SetAsLastSibling();
         }

@@ -35,14 +35,21 @@ namespace ARO.Game
         /// <summary>Drives after another player: the goal goes with their car.</summary>
         public void Meet(NetworkVehicle who) { if (who == null) return; var p = who.transform.position; GoTo(p.x, p.z, who.PlayerNameText.Replace('<', ' ')); _after = who; }
         public void Stop() { _hasOwn = false; _after = null; _nextLook = 0f; }
-        public bool CanChoose => For == NavFor.None || For == NavFor.Player;
+        /// <summary>The goal is another player, who has an arrow and a name on the map already.</summary>
+        public bool Meeting => _after != null && For == NavFor.Player; public bool CanChoose => For == NavFor.None || For == NavFor.Player;
 
         /// <summary>The road at a point as a driver would call it.</summary>
         public string RoadAt(float x, float z, string otherwise = "") { if (_nav == null || !_nav.Snap(x, z, float.NaN, out var c, out float s, out float d) || d > 80f) return otherwise; var n = _nav.Names.Of(c, s); return n.Length > 0 ? n : otherwise; }
 
+        /// <summary>The buildings and places come rule by rule, for a few milliseconds of every frame (more on a page that runs slowly, so that it is done in seconds there too).</summary>
+        void Finish()
+        {
+            float until = Time.realtimeSinceStartup + Mathf.Clamp(Time.unscaledDeltaTime * 0.12f, 0.003f, 0.25f); do { if (!Map.Step(PropLibrary.Def, 1)) continue; MapDone = true; Debug.Log($"[CarNav] map complete: {Map.Blocks.Count} buildings, {Map.Places.Count} places"); return; } while (Time.realtimeSinceStartup < until);
+        }
+
         void Update()
         {
-            if (_nav == null) return; if (!MapDone && Map.Step(PropLibrary.Def, 1)) { MapDone = true; Debug.Log($"[CarNav] map complete: {Map.Blocks.Count} buildings, {Map.Places.Count} places"); }
+            if (_nav == null) return; if (!MapDone) Finish();
             var v = _drive.Vehicle; if (v == null) { For = NavFor.None; return; } var p = v.transform.position; float dt = Mathf.Min(Time.deltaTime, 0.25f);
             if (Going && Plan != null) Guide.Update(p.x, p.z, dt, v.SpeedKmh);
             if (Time.unscaledTime >= _nextLook) { _nextLook = Time.unscaledTime + 0.25f; Look(); }

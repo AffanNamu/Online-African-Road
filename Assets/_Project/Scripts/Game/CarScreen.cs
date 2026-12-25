@@ -62,7 +62,7 @@ namespace ARO.Game
         {
             int w = RuntimeSettings.TierName == "Low" ? 768 : 1024, h = w * 5 / 8; _tabletRt = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32) { name = "CarTablet", useMipMap = true, autoGenerateMips = true, filterMode = FilterMode.Trilinear, anisoLevel = 8, wrapMode = TextureWrapMode.Clamp }; _tabletRt.Create();
             var go = new GameObject("TabletCanvas", typeof(Canvas), typeof(CanvasScaler)); go.transform.SetParent(transform, false); go.layer = Hidden; _tabletCanvas = go.GetComponent<Canvas>(); _tabletCanvas.renderMode = RenderMode.WorldSpace; go.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = w / CarGlance.W; var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(CarGlance.W, CarGlance.H); rt.position = Away; rt.localScale = Vector3.one * 0.01f;
-            _tablet = new CarGlance(go.transform, false); Layer(go.transform, Hidden); var cg = new GameObject("TabletCamera"); cg.transform.SetParent(transform, false); cg.transform.position = Away + Vector3.back * 5f; _cam = cg.AddComponent<Camera>(); _cam.enabled = false; _cam.orthographic = true; _cam.orthographicSize = CarGlance.H * 0.005f; _cam.nearClipPlane = 1f; _cam.farClipPlane = 10f;
+            _tablet = new CarGlance(go.transform, false, 34f); Layer(go.transform, Hidden); var cg = new GameObject("TabletCamera"); cg.transform.SetParent(transform, false); cg.transform.position = Away + Vector3.back * 5f; _cam = cg.AddComponent<Camera>(); _cam.enabled = false; _cam.orthographic = true; _cam.orthographicSize = CarGlance.H * 0.005f; _cam.nearClipPlane = 1f; _cam.farClipPlane = 10f;
             _cam.cullingMask = 1 << Hidden; _cam.clearFlags = CameraClearFlags.SolidColor; _cam.backgroundColor = new Color(0.035f, 0.043f, 0.059f); _cam.allowHDR = false; _cam.allowMSAA = false; _cam.targetTexture = _tabletRt; _tabletCanvas.worldCamera = _cam;
         }
         public static void Layer(Transform t, int layer) { t.gameObject.layer = layer; for (int i = 0; i < t.childCount; i++) Layer(t.GetChild(i), layer); }
@@ -85,27 +85,28 @@ namespace ARO.Game
             {
                 bool moved = Mathf.Abs(p.x - _lastX) + Mathf.Abs(p.z - _lastZ) > 0.05f || Mathf.Abs(Mathf.DeltaAngle(_head, _lastHead)) > 0.05f || Nav.Others().Count > 0; if (moved || _dirty || Big.Moving) { Draw(face, p); _lastX = p.x; _lastZ = p.z; _lastHead = _head; _dirty = false; _next = Time.unscaledTime + _slow; if (tablet) words = true; }
             }
-            if (!words && !_dirty) return; if (Time.unscaledTime >= _nextWords) { _nextWords = Time.unscaledTime + 0.2f; float fuel = v.fuelL / Mathf.Max(1f, v.definition.fuelCapacityL); if (Big.IsOpen) Big.Tell(hour, fuel); if (card) _card.Tell(Nav, hour, fuel, Music); if (tablet) _tablet.Tell(Nav, hour, fuel, Music); }
+            if (!words && !_dirty) return; if (Time.unscaledTime >= _nextWords) { _nextWords = Time.unscaledTime + 0.2f; float fuel = Mathf.Clamp01(v.fuelL / Mathf.Max(1f, v.definition.fuelCapacityL)); if (Big.IsOpen) Big.Tell(hour, fuel); if (card) _card.Tell(Nav, hour, fuel, Music); if (tablet) _tablet.Tell(Nav, hour, fuel, Music); }
             if (tablet && !Big.IsOpen) { _cam.Render(); _rig.screen.Show(_tabletRt); if (SmokeMode.Drive && Time.unscaledTime > _nextSay) { _nextSay = Time.unscaledTime + 4f; Debug.Log($"[CarScreen] tablet at x={_tabletAt.center.x.ToString("0.000", CultureInfo.InvariantCulture)} y={(1f - _tabletAt.center.y).ToString("0.000", CultureInfo.InvariantCulture)}"); } if (!_said) { _said = true; Debug.Log($"[CarScreen] the map is on the tablet of {v.definition.id}, {_tabletRt.width}x{_tabletRt.height}, seen at {_tabletAt.width.ToString("0.000", CultureInfo.InvariantCulture)} x {_tabletAt.height.ToString("0.000", CultureInfo.InvariantCulture)} of the screen"); } }
         }
 
         void Draw(MapFace face, Vector3 car)
         {
             int w, h; if (face == Big.Map) { float k = _root != null ? _root.scaleFactor : 1f; w = Mathf.Clamp(Mathf.RoundToInt(face.Area.rect.width * k / 32f) * 32, 640, 1600); h = Mathf.RoundToInt(w / face.Aspect); } else if (_tablet != null && face == _tablet.Map) { w = _tabletRt.width; h = _tabletRt.height; } else { float k = _root != null ? _root.scaleFactor : 1f; w = Mathf.Clamp(Mathf.RoundToInt(((RectTransform)_cardGo.transform).sizeDelta.x * k / 32f) * 32, 320, 960); h = w * 5 / 8; }
-            Paint.Size(w, h, _smooth); var e = Eye(face == Big.Map, face.Aspect, car); Paint.Draw(e, Nav.Plan != null ? Nav.Guide.S : -1f); face.Put(Paint, Nav, car.x, car.z, _head, face == Big.Map ? Big.Pick : null);
+            Paint.Size(w, h, _smooth); var e = Eye(face == Big.Map, face.Aspect, car, _tablet != null && face == _tablet.Map ? 0.21f : 0.29f); Paint.Draw(e, Nav.Plan != null ? Nav.Guide.S : -1f); face.Put(Paint, Nav, car.x, car.z, _head, face == Big.Map ? Big.Pick : null);
         }
 
-        MapEye Eye(bool big, float aspect, Vector3 car)
+        MapEye Eye(bool big, float aspect, Vector3 car, float ahead)
         {
             if (big && Mode == Look.Free) return Free; if (big && Mode == Look.Whole) return WholeWay(aspect, car);
-            float next = 1e6f; if (Nav.Plan != null) Nav.Guide.Next(out next); var e = MapEye.Drive(car.x, car.z, _head, _kmh, next); if (big && Mathf.Abs(Zoom - 1f) > 0.01f) { float r = _head * Mathf.Deg2Rad, a = e.Height * 0.42f; e.Height *= Zoom; e.X = car.x + Mathf.Sin(r) * a * Zoom; e.Z = car.z + Mathf.Cos(r) * a * Zoom; } return e;
+            float next = 1e6f; if (Nav.Plan != null) Nav.Guide.Next(out next); var e = MapEye.Drive(car.x, car.z, _head, _kmh, next, ahead); if (big && Mathf.Abs(Zoom - 1f) > 0.01f) { float r = _head * Mathf.Deg2Rad, a = e.Height * ahead; e.Height *= Zoom; e.X = car.x + Mathf.Sin(r) * a * Zoom; e.Z = car.z + Mathf.Cos(r) * a * Zoom; } return e;
         }
 
         /// <summary>All of the way still to drive, flat and north up; the whole city when nobody is going anywhere.</summary>
         MapEye WholeWay(float aspect, Vector3 car)
         {
             float x0 = car.x, x1 = car.x, z0 = car.z, z1 = car.z; if (Nav.Plan != null) { foreach (var q in Nav.Plan.Points) if (q.S >= Nav.Guide.S) { x0 = Mathf.Min(x0, q.X); x1 = Mathf.Max(x1, q.X); z0 = Mathf.Min(z0, q.Z); z1 = Mathf.Max(z1, q.Z); } } else { x0 = Nav.Map.MinX; x1 = Nav.Map.MaxX; z0 = Nav.Map.MinZ; z1 = Nav.Map.MaxZ; }
-            return MapEye.Whole(x0, z0, x1, z1, aspect, MapPainter.Fov);
+            float left = 0.03f, right = 0.11f, low = 0.19f, high = 0.10f, w = x1 - x0 + 120f, h = z1 - z0 + 120f, tall = Mathf.Max(h / (1f - low - high), w / (1f - left - right) / aspect);      // the cards and keys lie over the edges: the way goes into the free middle
+            return new MapEye { X = (x0 + x1) * 0.5f + (right - left) * 0.5f * tall * aspect, Z = (z0 + z1) * 0.5f - (low - high) * 0.5f * tall, Height = tall * 0.5f / Mathf.Tan(MapPainter.Fov * 0.5f * Mathf.Deg2Rad) };
         }
 
         /// <summary>Where the cabin's tablet stands on the screen (0..1 from the bottom left). False when the driver does not see it.</summary>
@@ -120,7 +121,7 @@ namespace ARO.Game
         {
             if (UnityEngine.Input.GetKeyDown(KeyCode.M)) { if (Big.IsOpen) Big.Close(); else Big.Open("map"); return; } if (!tablet || Big.IsOpen) return;
             if (UnityEngine.Input.GetMouseButtonDown(0)) { var e = EventSystem.current; bool ui = e != null && (UnityEngine.Input.touchCount > 0 ? e.IsPointerOverGameObject(UnityEngine.Input.GetTouch(0).fingerId) : e.IsPointerOverGameObject()); _pressed = !ui && Hit() ? Time.unscaledTime : -1f; }
-            if (UnityEngine.Input.GetMouseButtonUp(0)) { if (_pressed >= 0f && Time.unscaledTime - _pressed < 1.5f && Hit()) { Debug.Log("[CarScreen] the tablet was touched"); Big.Open("map"); } _pressed = -1f; }
+            if (UnityEngine.Input.GetMouseButtonUp(0)) { if (_pressed >= 0f && Time.unscaledTime - _pressed < 1.5f + Time.unscaledDeltaTime * 2f && Hit()) { Debug.Log("[CarScreen] the tablet was touched"); Big.Open("map"); } _pressed = -1f; }
         }
         bool Hit() { var m = UnityEngine.Input.mousePosition; var p = new Vector2(m.x / Screen.width, m.y / Screen.height); float gx = 0.012f, gy = 0.02f; return p.x > _tabletAt.xMin - gx && p.x < _tabletAt.xMax + gx && p.y > _tabletAt.yMin - gy && p.y < _tabletAt.yMax + gy; }
 
