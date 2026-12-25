@@ -96,7 +96,7 @@ namespace ARO.Game
         /// <summary>The finger landed on a button of something else (the race's leave button, a message): that button gets it, not the steering.</summary>
         bool OverOther(Vector2 at)
         {
-            var es = EventSystem.current; if (es == null) return false; if (_pointer == null) _pointer = new PointerEventData(es); _pointer.position = at; _under.Clear(); es.RaycastAll(_pointer, _under); foreach (var u in _under) if (u.gameObject != _mesh.gameObject) return true; return false;
+            var es = EventSystem.current; if (es == null) return false; if (_pointer == null) _pointer = new PointerEventData(es); _pointer.position = at; _under.Clear(); es.RaycastAll(_pointer, _under); foreach (var u in _under) if (u.gameObject != _mesh.gameObject && (ExecuteEvents.GetEventHandler<IPointerClickHandler>(u.gameObject) != null || ExecuteEvents.GetEventHandler<IPointerDownHandler>(u.gameObject) != null || ExecuteEvents.GetEventHandler<IDragHandler>(u.gameObject) != null)) return true; return false;      // a word or a picture that does nothing stands in nobody's way
         }
         bool OverControl(Vector2 screen)
         {
