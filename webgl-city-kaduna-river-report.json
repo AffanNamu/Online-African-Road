@@ -1,0 +1,57 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "kadbridge",
+   "area": [
+    "[Area] ng-kaduna-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 32.9 s: planning 31.8 s, 34 models 0.0 s, building 1.1 s\n",
+    "[Area] loading map 1 was up for 38.6 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (-6, -17) took 74 ms\n"
+   ]
+  },
+  {
+   "id": "kadmarket",
+   "area": [
+    "[Area] ng-kaduna-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 26.9 s: planning 26.3 s, 31 models 0.0 s, building 0.5 s\n",
+    "[Area] loading map 1 was up for 32.0 s (start of the drive)\n"
+   ],
+   "slow": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "kadbridge: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 32.9 s: planning 31.8 s, 34 models 0.0 s, building 1.1 s\n"
+  },
+  {
+   "name": "kadbridge: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.4s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "kadbridge: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kadmarket: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 26.9 s: planning 26.3 s, 31 models 0.0 s, building 0.5 s\n"
+  },
+  {
+   "name": "kadmarket: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.4s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "kadmarket: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

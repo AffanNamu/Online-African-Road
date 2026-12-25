@@ -1,0 +1,55 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "bridge",
+   "area": [
+    "[Area] ng-lagos-island is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.3 s: planning 4.0 s, 36 models 0.1 s, building 0.2 s\n",
+    "[Area] loading map 1 was up for 7.1 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "ringroad",
+   "area": [
+    "[Area] ng-lagos-island is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.0 s: planning 3.4 s, 46 models 0.1 s, building 0.5 s\n",
+    "[Area] loading map 1 was up for 6.6 s (start of the drive)\n"
+   ],
+   "slow": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "bridge: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.3 s: planning 4.0 s, 36 models 0.1 s, building 0.2 s\n"
+  },
+  {
+   "name": "bridge: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.3s at y=17.46; vehicle released\n"
+  },
+  {
+   "name": "bridge: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ringroad: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.0 s: planning 3.4 s, 46 models 0.1 s, building 0.5 s\n"
+  },
+  {
+   "name": "ringroad: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=17.45; vehicle released\n"
+  },
+  {
+   "name": "ringroad: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

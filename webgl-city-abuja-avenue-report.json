@@ -1,0 +1,55 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "avenue",
+   "area": [
+    "[Area] ng-abuja-central is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 9.3 s: planning 8.9 s, 43 models 0.2 s, building 0.3 s\n",
+    "[Area] loading map 1 was up for 11.8 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "abujanight",
+   "area": [
+    "[Area] ng-abuja-central is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 6.7 s: planning 6.5 s, 43 models 0.1 s, building 0.1 s\n",
+    "[Area] loading map 1 was up for 8.9 s (start of the drive)\n"
+   ],
+   "slow": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "avenue: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 9.3 s: planning 8.9 s, 43 models 0.2 s, building 0.3 s\n"
+  },
+  {
+   "name": "avenue: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "avenue: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "abujanight: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 6.7 s: planning 6.5 s, 43 models 0.1 s, building 0.1 s\n"
+  },
+  {
+   "name": "abujanight: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "abujanight: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

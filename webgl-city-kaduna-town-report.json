@@ -1,0 +1,57 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "lugard",
+   "area": [
+    "[Area] ng-kaduna-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 26.7 s: planning 26.3 s, 37 models 0.0 s, building 0.4 s\n",
+    "[Area] loading map 1 was up for 31.9 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (-3, 4) took 139 ms\n"
+   ]
+  },
+  {
+   "id": "kadmosque",
+   "area": [
+    "[Area] ng-kaduna-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 26.6 s: planning 26.2 s, 38 models 0.0 s, building 0.4 s\n",
+    "[Area] loading map 1 was up for 31.3 s (start of the drive)\n"
+   ],
+   "slow": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "lugard: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 26.7 s: planning 26.3 s, 37 models 0.0 s, building 0.4 s\n"
+  },
+  {
+   "name": "lugard: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.5s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "lugard: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kadmosque: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 26.6 s: planning 26.2 s, 38 models 0.0 s, building 0.4 s\n"
+  },
+  {
+   "name": "kadmosque: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.5s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "kadmosque: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

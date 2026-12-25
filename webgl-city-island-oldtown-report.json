@@ -1,0 +1,60 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "tenements",
+   "area": [
+    "[Area] ng-lagos-island is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 5.6 s: planning 4.9 s, 53 models 0.1 s, building 0.6 s\n",
+    "[Area] loading map 1 was up for 8.8 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (0, 1) took 117 ms\n",
+    "[World] slow stage: Props of chunk (1, 1) took 65 ms\n"
+   ]
+  },
+  {
+   "id": "night",
+   "area": [
+    "[Area] ng-lagos-island is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.9 s: planning 4.2 s, 53 models 0.1 s, building 0.6 s\n",
+    "[Area] loading map 1 was up for 7.6 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (-2, -6) took 110 ms\n"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "name": "tenements: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 5.6 s: planning 4.9 s, 53 models 0.1 s, building 0.6 s\n"
+  },
+  {
+   "name": "tenements: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "tenements: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "night: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.9 s: planning 4.2 s, 53 models 0.1 s, building 0.6 s\n"
+  },
+  {
+   "name": "night: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.1s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "night: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

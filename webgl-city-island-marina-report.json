@@ -1,0 +1,55 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "marina",
+   "area": [
+    "[Area] ng-lagos-island is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 3.0 s: planning 2.6 s, 53 models 0.1 s, building 0.3 s\n",
+    "[Area] loading map 1 was up for 5.2 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "broad",
+   "area": [
+    "[Area] ng-lagos-island is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 2.6 s: planning 2.0 s, 53 models 0.1 s, building 0.4 s\n",
+    "[Area] loading map 1 was up for 4.6 s (start of the drive)\n"
+   ],
+   "slow": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "marina: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 3.0 s: planning 2.6 s, 53 models 0.1 s, building 0.3 s\n"
+  },
+  {
+   "name": "marina: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "marina: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "broad: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 2.6 s: planning 2.0 s, 53 models 0.1 s, building 0.4 s\n"
+  },
+  {
+   "name": "broad: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "broad: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
