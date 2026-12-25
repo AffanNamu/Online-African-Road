@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Draws the touch controls over a photo of the game, without Unity: the same code and the same quads as the game. See docs/TOUCH_CONTROLS.md. No packages. -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion></PropertyGroup>
+  <ItemGroup><Compile Include="../../../Assets/_Project/Scripts/NetCore/Touch*.cs;../../../Assets/_Project/Scripts/NetCore/Camera*.cs" Link="NetCore/%(Filename)%(Extension)" /></ItemGroup>
+</Project>

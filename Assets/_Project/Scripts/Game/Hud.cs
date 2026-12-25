@@ -38,15 +38,15 @@ namespace ARO.Game
             // Contextual prompt (centre-bottom), e.g. "Stop to load cargo".
             _prompt = UIKit.Label(t, "", 30, UIKit.TextCol, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.16f), new Vector2(0.75f, 0.24f), Vector2.zero, Vector2.zero);
             BuildPump(t);
-            UIKit.Label(t, "W/S drive   A/D steer   Space brake   L lights   Q/E indicators   H horn   F refuel   C / Shift+C / 1-8 camera   Esc menu", 16,
-                new Color(1, 1, 1, 0.35f), TextAnchor.LowerCenter, new Vector2(0, 0), new Vector2(1, 0.035f), Vector2.zero, Vector2.zero);
+            _keyLine = UIKit.Label(t, "W/S drive   A/D steer   Space brake   L lights   Q/E indicators   H horn   F refuel   C / Shift+C / 1-8 camera   Esc menu", 16,
+                new Color(1, 1, 1, 0.35f), TextAnchor.LowerCenter, new Vector2(0, 0), new Vector2(1, 0.035f), Vector2.zero, Vector2.zero).gameObject;
             SetVisible(false);
         }
 
         // ---------------------------------------------------------------- layout
         void BuildDial(Transform t)
         {
-            var panel = UIGfx.Panel(t, "DialPanel", Glass, new Vector2(0, 0), new Vector2(0, 0), new Vector2(28, 28), new Vector2(560, 272)).transform;
+            var panel = UIGfx.Panel(t, "DialPanel", Glass, new Vector2(0, 0), new Vector2(0, 0), new Vector2(28, 28), new Vector2(560, 272)).transform; _dialPanel = panel.gameObject;
             // Zero-size node at the panel's bottom-left: children use (0,0) anchors, so anchoredPosition is measured from there.
             var originGo = new GameObject("Origin", typeof(RectTransform)); originGo.transform.SetParent(panel, false);
             var originRt = (RectTransform)originGo.transform; originRt.anchorMin = originRt.anchorMax = Vector2.zero; originRt.pivot = Vector2.zero; originRt.anchoredPosition = Vector2.zero; originRt.sizeDelta = Vector2.zero;
@@ -104,11 +104,11 @@ namespace ARO.Game
         {
             var holder = new GameObject("MinimapHolder", typeof(RectTransform)); holder.transform.SetParent(t, false);
             var rt = (RectTransform)holder.transform; rt.anchorMin = rt.anchorMax = new Vector2(1, 1); rt.pivot = new Vector2(1, 1);
-            rt.anchoredPosition = new Vector2(-28, -28); rt.sizeDelta = new Vector2(300, 300);
+            rt.anchoredPosition = new Vector2(-28, -28); rt.sizeDelta = new Vector2(300, 300); _mapHolder = rt;
             _map = gameObject.AddComponent<MinimapView>(); _map.Build(holder.transform, Vector2.zero, 240f);
-            var chip = UIGfx.Panel(t, "EtaChip", Glass, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-298, -352), new Vector2(-28, -300), true);
+            var chip = UIGfx.Panel(t, "EtaChip", Glass, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-298, -352), new Vector2(-28, -300), true); _etaChip = chip.rectTransform;
             _eta = UIKit.Label(chip.transform, "", 22, UIKit.TextCol, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var wal = UIGfx.Panel(t, "Wallet", Glass, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-298, -410), new Vector2(-28, -364), true);
+            var wal = UIGfx.Panel(t, "Wallet", Glass, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-298, -410), new Vector2(-28, -364), true); _walletChip = wal.gameObject;
             _wallet = UIKit.Label(wal.transform, "", 22, UIKit.Accent, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         }
 
@@ -193,6 +193,24 @@ namespace ARO.Game
             return new Vector2((corners[0].x + corners[2].x) * 0.5f / Screen.width, 1f - (corners[0].y + corners[2].y) * 0.5f / Screen.height);
         }
 
+        GameObject _dialPanel, _keyLine, _walletChip; RectTransform _mapHolder, _etaChip; bool _touch; Rect _touchSafe;
+        /// <summary>
+        /// The driving display for a phone: while the touch controls show, their own speed line replaces the big dial (it stands where the left thumb steers), the camera button is one of theirs, the line of keyboard
+        /// keys goes, and the job card is larger and clear of the notch. `safe` is the part of the screen without notch and rounded corners, in pixels. Off = everything as it was.
+        /// </summary>
+        public void SetTouch(bool on, Rect safe)
+        {
+            if (_root == null || on == _touch && (!on || safe == _touchSafe)) return; _touch = on; _touchSafe = safe; float k = PixelsPerUnit;
+            float left = on ? safe.xMin / k : 0f, right = on ? (Screen.width - safe.xMax) / k : 0f, top = on ? (Screen.height - safe.yMax) / k : 0f;
+            _dialPanel.SetActive(!on); _keyLine.SetActive(!on); _walletChip.SetActive(!on); _camBtn.gameObject.SetActive(!on); if (on) _refuelBtn.SetActive(false); else _etaChip.gameObject.SetActive(true);
+            var job = (RectTransform)_jobCard.transform; job.pivot = new Vector2(0f, 1f); job.anchoredPosition = new Vector2(28f + left, -28f - top); job.localScale = Vector3.one * (on ? 1.22f : 1f);
+            _mapHolder.anchoredPosition = new Vector2(-28f - right, -28f - top); _etaChip.anchoredPosition = on ? new Vector2(-481f - right, -176f - top) : new Vector2(-163f, -326f);
+        }
+        /// <summary>How many pixels at the top right the small map takes, its margin included.</summary>
+        public float MapPixels => _root == null ? 0f : (_mapHolder.sizeDelta.x + 28f) * PixelsPerUnit;
+        /// <summary>The canvas scaler's own rule (UIKit.CreateCanvas: 1920 x 1080, width and height counting the same), so it is right before the canvas has been shown once.</summary>
+        static float PixelsPerUnit => Mathf.Max(0.05f, Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f)));
+
         public void SetVisible(bool v) { if (_root) _root.SetActive(v); if (_map != null) _map.SetVisible(v && ARO.Core.RuntimeSettings.ShowMinimap); }
 
         // ---------------------------------------------------------------- update
@@ -256,11 +274,12 @@ namespace ARO.Game
                 _prompt.text = d < (deliver ? DrivingSession.DeliverRadius : DrivingSession.PickupRadius) * 2f
                     ? (deliver ? "Come to a stop to deliver" : "Come to a stop to load cargo") : "";
             }
+            if (_touch) { bool eta = _eta.text.Length > 0; if (_etaChip.gameObject.activeSelf != eta) _etaChip.gameObject.SetActive(eta); }
             _map.SetTarget(v.transform); _map.Tick(dest);
             if (Pump != null)
             {
                 _pumpLine.text = Pump.Line;
-                bool show = Pump.AtPump && !Pump.Filling; if (_refuelBtn.activeSelf != show) _refuelBtn.SetActive(show);
+                bool show = Pump.AtPump && !Pump.Filling && !_touch; if (_refuelBtn.activeSelf != show) _refuelBtn.SetActive(show);
                 if (show && !_refuelLogged)
                 {   // where the button is, for the browser test (fractions of the screen, origin top-left)
                     _refuelLogged = true; var k = new Vector3[4]; ((RectTransform)_refuelBtn.transform).GetWorldCorners(k);   // overlay canvas: world == screen pixels
