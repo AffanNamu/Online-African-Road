@@ -237,13 +237,51 @@ namespace ARO.NetCore
             return false;
         }
 
-        /// <summary>All the land of the route as one flat sheet a little below the real ground, in triangles no longer than `maxEdge` (so per-vertex haze stays right): what is seen of the land beyond the loaded chunks.</summary>
+        /// <summary>All the land of the route as one flat sheet a little below the real ground: what is seen of the land beyond the loaded chunks. It is laid in square cells no wider than `maxEdge` near the roads (so per-vertex haze stays right)
+        /// and ever wider ones away from them; a cell the shore runs through is cut along the shore. (Triangles from the outline alone would be needles across the whole map: a finely drawn river bank gave millions of pieces.)</summary>
         public static MeshBuffers FarLand(RouteModel m, float maxEdge = 350f)
         {
             var mb = new MeshBuffers(TerrainSub.Count); if (m.Water == null) return mb;
-            float y = m.Spec.terrain.baseElevation - Math.Abs(m.Spec.terrain.hillAmplitude) - FarLandDrop;
-            foreach (var r in m.Water.Spec.land) Flat(mb, m.Water.Spec.River ? Inset(r.xz, 11f) : r.xz, y, maxEdge);      // a river's bank slopes down below the sheet, so the sheet ends behind its shoulder
+            float y = m.Spec.terrain.baseElevation - Math.Abs(m.Spec.terrain.hillAmplitude) - FarLandDrop, bx0 = float.MaxValue, bz0 = float.MaxValue, bx1 = float.MinValue, bz1 = float.MinValue;
+            void Grow(ControlPoint[] cps) { foreach (var c in cps ?? new ControlPoint[0]) { bx0 = Math.Min(bx0, c.x); bx1 = Math.Max(bx1, c.x); bz0 = Math.Min(bz0, c.z); bz1 = Math.Max(bz1, c.z); } }
+            Grow(m.Spec.controlPoints); foreach (var r in m.Spec.roads ?? new RoadSpec[0]) Grow(r.controlPoints);
+            foreach (var r in m.Water.Spec.land)      // a river's bank slopes down below the sheet, so the sheet ends behind its shoulder
+            {
+                var xz = m.Water.Spec.River ? Inset(r.xz, 11f) : r.xz; float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue; var all = new List<int>();
+                for (int i = 0; i < xz.Length / 2; i++) { all.Add(i); x0 = Math.Min(x0, xz[i * 2]); x1 = Math.Max(x1, xz[i * 2]); z0 = Math.Min(z0, xz[i * 2 + 1]); z1 = Math.Max(z1, xz[i * 2 + 1]); }
+                Cell(mb, xz, all, y, x0, z0, Math.Max(x1 - x0, z1 - z0) + 1f, maxEdge * 0.75f, bx0, bz0, bx1, bz1);
+            }
             return mb;
+        }
+
+        /// <summary>One square of the sheet. `edges` are the outline's edges that share a z with it (enough to tell inside from outside along a line of constant z).</summary>
+        static void Cell(MeshBuffers mb, float[] xz, List<int> edges, float y, float x0, float z0, float size, float max, float bx0, float bz0, float bx1, float bz1)
+        {
+            float x1 = x0 + size, z1 = z0 + size, dx = Math.Max(0f, Math.Max(bx0 - x1, x0 - bx1)), dz = Math.Max(0f, Math.Max(bz0 - z1, z0 - bz1)), d = (float)Math.Sqrt(dx * dx + dz * dz); int n = xz.Length / 2;
+            var near = new List<int>(); foreach (int i in edges) { int j = (i + 1) % n; float a = xz[i * 2 + 1], b = xz[j * 2 + 1]; if (Math.Max(a, b) > z0 && Math.Min(a, b) < z1) near.Add(i); }
+            if (near.Count == 0) return;
+            if (size > Math.Max(max, d * 0.3f)) { float h = size * 0.5f; for (int k = 0; k < 4; k++) Cell(mb, xz, near, y, x0 + h * (k & 1), z0 + h * (k >> 1), h, max, bx0, bz0, bx1, bz1); return; }
+            // the cell in level strips, a strip ending where an edge begins, ends or leaves the cell's sides: inside one strip every edge is a straight side of what is filled
+            var zs = new List<float> { z0, z1 };
+            foreach (int i in near)
+            {
+                int j = (i + 1) % n; float ax = xz[i * 2], az = xz[i * 2 + 1], bx = xz[j * 2], bz = xz[j * 2 + 1]; if (Math.Max(ax, bx) < x0 || Math.Min(ax, bx) > x1) continue;
+                void At(float z) { if (z > z0 && z < z1) zs.Add(z); } At(az); At(bz);
+                foreach (float s in new[] { x0, x1 }) if ((ax - s) * (bx - s) < 0f) At(az + (bz - az) * (s - ax) / (bx - ax));
+            }
+            zs.Sort(); var cut = new List<(float mid, float lo, float hi)>();
+            int V(float x, float z) => mb.Add(new V3(x, y, z), new V2(x / TerrainGeometry.TileMetres, z / TerrainGeometry.TileMetres));
+            for (int k = 0; k + 1 < zs.Count; k++)
+            {
+                float lo = zs[k], hi = zs[k + 1], mid = (lo + hi) * 0.5f; if (hi - lo < 0.01f) continue; cut.Clear();
+                foreach (int i in near) { int j = (i + 1) % n; float ax = xz[i * 2], az = xz[i * 2 + 1], bx = xz[j * 2], bz = xz[j * 2 + 1]; if ((az > mid) == (bz > mid)) continue; float X(float z) => ax + (bx - ax) * Mathx.Clamp01((z - az) / (bz - az)); cut.Add((X(mid), X(lo), X(hi))); }
+                cut.Sort((p, q) => p.mid.CompareTo(q.mid)); float Side(float x) => Math.Min(x1, Math.Max(x0, x));
+                for (int c = 0; c + 1 < cut.Count; c += 2)
+                {
+                    if (cut[c + 1].mid <= x0 || cut[c].mid >= x1) continue; float a0 = Side(cut[c].lo), a1 = Side(cut[c].hi), b0 = Side(cut[c + 1].lo), b1 = Side(cut[c + 1].hi); int p = V(a0, lo), q = V(a1, hi), r = V(b1, hi), s = V(b0, lo);
+                    if (b1 - a1 > 0.001f) mb.Tri(TerrainSub.Ground, p, q, r); if (b0 - a0 > 0.001f) mb.Tri(TerrainSub.Ground, p, r, s);
+                }
+            }
         }
 
         static float[] Inset(float[] xz, float d)

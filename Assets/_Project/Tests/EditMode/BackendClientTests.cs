@@ -194,7 +194,7 @@ namespace ARO.Tests
 
         [Test] public void WorldStateDrivesTheMapModel()
         {
-            var w = Parse<WorldState>("get_world_state"); Assert.AreEqual(23, w.cities.Length); Assert.AreEqual(12, w.routes.Length);
+            var w = Parse<WorldState>("get_world_state"); Assert.AreEqual(25, w.cities.Length); Assert.AreEqual(15, w.routes.Length);
             var ta = Resources.Load<TextAsset>("WorldMap/world_map"); var model = new WorldMapModel(JsonUtility.FromJson<WorldMapData>(ta.text)); model.RequireServerState = true;
             Assert.AreEqual(RouteState.Unavailable, model.StateFor(model.Route("lagos-ibadan"), 99), "fails closed before the server answers");
             WorldService.Apply(model, w);

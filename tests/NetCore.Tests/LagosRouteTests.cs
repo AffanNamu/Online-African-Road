@@ -26,7 +26,7 @@ public abstract class CityDistrict<T>
         string Of(RouteModel m, int i, int j) => string.Join(";", PropScatter.PlaceChunk(m, x0 + i * 200f, z0 + j * 200f, x0 + (i + 1) * 200f, z0 + (j + 1) * 200f).Select(q => $"{q.Prop} {q.Pos.X:R} {q.Pos.Y:R} {q.Pos.Z:R} {q.YawDeg:R}"));
         var a = new Dictionary<(int, int), string>(); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a[(i, j)] = Of(one, i, j);
         for (int i = 1; i >= -1; i--) for (int j = 1; j >= -1; j--) Assert.Equal(a[(i, j)], Of(two, i, j));
-        Assert.Contains(a.Values, v => v.Contains("lagos_") || v.Contains("abuja_") || v.Contains("kaduna_") || v.Contains("lokoja_"));
+        Assert.Contains(a.Values, v => v.Contains("lagos_") || v.Contains("abuja_") || v.Contains("kaduna_") || v.Contains("lokoja_") || v.Contains("yola_"));
     }
 
     [Fact]
@@ -46,6 +46,16 @@ public abstract class CityDistrict<T>
         foreach (var kv in cells) for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (cells.TryGetValue((kv.Key.Item1 + i, kv.Key.Item2 + j), out var near))
                         foreach (var p in kv.Value) foreach (var q in near) if ((p.X, p.Z).CompareTo((q.X, q.Z)) < 0 && FrontagePlacement.Overlap(p, q, -0.3f)) { hits++; if (first == "") first = p.Prop + " (" + p.Rule + ") and " + q.Prop + " (" + q.Rule + ") at " + p.X.ToString("0") + ", " + p.Z.ToString("0"); }
         Assert.True(hits == 0, hits + " pairs of buildings overlap, first: " + first);
+    }
+
+    /// <summary>The flat sheet of far land covers exactly the land and stays light (a finely drawn river bank once made two million triangles of it).</summary>
+    [Fact]
+    public void TheFarLandIsWholeAndLight()
+    {
+        if (M.Water == null) return; var far = ShoreGeometry.FarLand(M); Assert.True(far.Validate(out var err), err); Assert.InRange(far.TriangleCount, 500, 45000); var t = far.Triangles[TerrainSub.Ground]; double area = 0;
+        for (int i = 0; i < t.Count; i += 3) { V3 a = far.Vertices[t[i]], b = far.Vertices[t[i + 1]], c = far.Vertices[t[i + 2]]; double y = MeshBuffers.Cross(b - a, c - a).Y * 0.5; Assert.True(y > 0, "a piece faces down"); area += y; }
+        double land = 0; foreach (var r in M.Water.Spec.land) for (int n = r.xz.Length / 2, k = 0; k < n; k++) { int j = (k + 1) % n; land -= 0.5 * ((double)r.xz[k * 2] * r.xz[j * 2 + 1] - (double)r.xz[j * 2] * r.xz[k * 2 + 1]); }
+        Assert.InRange(area / land, 0.985, 1.0005);
     }
 
     protected int Placed(Func<string, bool> f) => Lots().Count(p => f(p.Prop));

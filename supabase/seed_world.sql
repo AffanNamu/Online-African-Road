@@ -42,6 +42,7 @@ insert into cities(country_code, name, lat, lng, slug, region, status, unlock_le
   ('NG', 'Lokoja', 7.8023, 6.7333, 'lokoja', 'Nigeria', 'PLANNED', 6, 1343.0, 613.0),
   ('NG', 'Kaduna', 10.5105, 7.4165, 'kaduna', 'Nigeria', 'PLANNED', 7, 1361.3, 517.1),
   ('NG', 'Kano', 12.0022, 8.592, 'kano', 'Nigeria', 'PLANNED', 9, 1419.3, 458.3),
+  ('NG', 'Yola', 9.2075, 12.49, 'yola', 'Nigeria', 'PLANNED', 12, 1612.0, 566.0),
   ('NE', 'Niamey', 13.5116, 2.1254, 'niamey', 'Niger', 'PLANNED', 14, 989.1, 350.5),
   ('BF', 'Ouagadougou', 12.3714, -1.5197, 'ouagadougou', 'Burkina Faso', 'PLANNED', 15, 819.1, 441.7),
   ('ML', 'Bamako', 12.6392, -8.0029, 'bamako', 'Mali', 'PLANNED', 16, 595.2, 371.0)
@@ -57,6 +58,8 @@ select v.code, v.name, v.via, a.id, b.id, v.region, v.km, v.src, v.status::world
   ('abuja-lokoja', 'Abuja → Lokoja', array['abuja','lokoja']::text[], null, 207.3::numeric, 'estimated', 'PLANNED', 6, null, null),
   ('abuja-kaduna', 'Abuja → Kaduna', array['abuja','kaduna']::text[], null, 207.3::numeric, 'estimated', 'PLANNED', 7, null, null),
   ('kaduna-kano', 'Kaduna → Kano', array['kaduna','kano']::text[], null, 272.5::numeric, 'estimated', 'PLANNED', 9, null, null),
+  ('kaduna-yola', 'Kaduna → Yola', array['kaduna','yola']::text[], null, 746.7::numeric, 'estimated', 'PLANNED', 12, null, null),
+  ('abuja-yola', 'Abuja → Yola', array['abuja','yola']::text[], null, 726.9::numeric, 'estimated', 'PLANNED', 12, null, null),
   ('lagos-accra', 'Lagos → Accra', array['lagos','cotonou','lome','accra']::text[], null, 532.6::numeric, 'estimated', 'PLANNED', 10, null, null),
   ('accra-kumasi', 'Accra → Kumasi', array['accra','kumasi']::text[], null, 259.4::numeric, 'estimated', 'PLANNED', 11, null, null),
   ('accra-abidjan', 'Accra → Abidjan', array['accra','abidjan']::text[], null, 551.0::numeric, 'estimated', 'PLANNED', 12, null, null),

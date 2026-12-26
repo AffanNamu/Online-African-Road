@@ -43,14 +43,12 @@ namespace ARO.NetCore
                     for (int i = -1; i <= 1; i++) { float x = i * w * 0.347f; Box(mb, PropSub.Accent, x, 0.3f, 0, w * 0.295f, 1.65f, d * 0.85f); if (detail > 0) Box(mb, PropSub.Glass, x, 1.15f, 0, w * 0.25f, 0.5f, d * 0.87f); if (detail > 1) foreach (int s in new[] { -1, 1 }) Box(mb, PropSub.Trunk, x + s * w * 0.092f, 0, 0, 0.62f, 0.62f, d * 0.86f); }
                     break;
                 case "lagos_kiosks_a": for (int i = -1; i <= 1; i++) { Box(mb, i == 0 ? PropSub.Accent : PropSub.Wall, i * w * 0.33f, 0, -d * 0.1f, w * 0.3f, h - 0.1f, d * 0.65f); if (detail > 0) Box(mb, PropSub.Roof, i * w * 0.33f, h - 0.1f, -d * 0.1f, w * 0.32f, 0.1f, d * 0.8f); if (detail > 1) Box(mb, PropSub.Trunk, i * w * 0.33f, 0.95f, d * 0.27f, w * 0.24f, 0.06f, 0.4f); } break;
+                case "abuja_taxi_rank_a":
+                    for (int i = -1; i <= 1; i++) { float x = i * w * 0.35f; Box(mb, PropSub.Foliage, x, 0.3f, 0, w * 0.29f, 0.65f, d * 0.88f); if (detail > 0) Box(mb, PropSub.Glass, x, 0.95f, 0, w * 0.16f, 0.5f, d * 0.8f); if (detail > 1) foreach (int s in new[] { -1, 1 }) Box(mb, PropSub.Trunk, x + s * w * 0.09f, 0, 0, 0.6f, 0.6f, d * 0.9f); }
+                    break;
+                case "abuja_hedge_beds_a": Box(mb, PropSub.Foliage, 0, 0.1f, 0, w * 0.96f, h - 0.1f, d * 0.7f); if (detail > 0) Box(mb, PropSub.Wall, 0, 0, 0, w, 0.16f, d); if (detail > 1) foreach (int s in new[] { -1, 1 }) Box(mb, PropSub.Accent, s * w * 0.28f, h * 0.55f, 0, w * 0.12f, h * 0.45f, d * 0.82f); break;
+                case "lokoja_canoes_a": for (int i = -1; i <= 1; i++) { Box(mb, PropSub.Trunk, 0, 2.6f, i * d * 0.39f, w * 0.72f, 0.5f, 1.1f); if (detail > 0) Box(mb, PropSub.Accent, 0, 2.95f, i * d * 0.39f, w * 0.62f, 0.12f, 1.2f); if (detail > 1) Box(mb, PropSub.Trunk, i * w * 0.46f, 0, i * 1.3f, 0.12f, h, 0.12f); } break;
                 case "lagos_palm_coconut_a": case "lagos_palm_coconut_b": Palm(mb, h, w, detail); break;
-                case "abuja_taxi_rank_a":       // three saloon cars in a row
-                    for (int i = -1; i <= 1; i++) { float x = i * w * 0.347f; Box(mb, PropSub.Accent, x, 0.3f, 0, w * 0.295f, h * 0.38f, d * 0.95f); Box(mb, detail > 0 ? PropSub.Glass : PropSub.Accent, x, 0.3f + h * 0.38f, 0, w * 0.16f, h * 0.62f - 0.3f, d * 0.82f); if (detail > 0) Box(mb, PropSub.Trunk, x, 0, 0, w * 0.22f, 0.4f, d * 0.8f); if (detail > 1) foreach (int e in new[] { -1, 1 }) Box(mb, PropSub.Trunk, x + e * w * 0.092f, 0, 0, 0.62f, 0.62f, d * 0.97f); }
-                    break;
-                case "abuja_hedge_beds_a":      // clipped hedges in kerbed beds: two beds near by, one further off, the hedge alone far away
-                    if (detail == 0) { Box(mb, PropSub.Foliage, 0, 0, 0, w, h, d); break; }
-                    for (int i = detail == 2 ? -1 : 0; i <= (detail == 2 ? 1 : 0); i += 2) { float x = i * w * 0.255f, l = detail == 2 ? w * 0.49f : w; Box(mb, PropSub.Wall, x, 0, 0, l, h * 0.2f, d); Box(mb, PropSub.Foliage, x, h * 0.2f, 0, l - 0.2f, h * 0.8f, d - 0.2f); }
-                    break;
                 case "warehouse": Warehouse(mb, w, d, h, detail); break;
                 case "fuel_station": FuelStation(mb, w, d, h, detail); break;
                 case "bus_stop": BusStop(mb, w, d, h, detail); break;
@@ -71,7 +69,7 @@ namespace ARO.NetCore
                     else if (def.tags != null && Array.IndexOf(def.tags, "bus_stop") >= 0) KitShelter(mb, def, detail);     // the kit's bus shelter (2026-11-16) until its prefab is staged: an open shelter, not a solid box
                     else if (def.category == "vegetation" && lod < 2) Tree(mb, h, w, detail);       // any other tree id (the environment kit's street trees, 2026-11-16): the generic tree until its prefab is staged
                     else if (def.category == "vegetation") Box(mb, PropSub.Foliage, 0, h * 0.45f, 0, w * 0.7f, h * 0.5f, w * 0.7f);   // and a crown box far away
-                    else { Box(mb, PropSub.Wall, 0, 0, 0, w, h, d); if (levels > 1) for (int i = 1; i <= detail; i++) Box(mb, PropSub.Trunk, 0, 0, 0, w * (1f + 0.01f * i), h * 0.12f / i, d * (1f + 0.02f * i)); }      // a foot round it near by, so that every level is cheaper than the one before
+                    else Box(mb, PropSub.Wall, 0, 0, 0, w, h, d);
                     break;
             }
             return mb;
