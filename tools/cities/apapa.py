@@ -82,7 +82,7 @@ def build():
     A("theatre", "road past the National Theatre station", U([(540950, 715075), (540985, 715330), (540930, 715530), (540780, 715620), (540500, 715690), (540250, 715690), (539920, 715660)]), "kano_collector", **T)
     A("costain", "street of Iganmu", U([(540700, 715055), (540715, 715250), (540680, 715420), (540570, 715540), (540510, 715690)]), "kano_collector", **T)
     c.network(); c.water(DATA["rings"]); c.close_roads(); BL.keep_free(c)
-    HB.reserve(c, PORT); disc = lambda e, n, a, b, yaw: HB.block(c, P(e, n), a, b, yaw); disc(542790, 711612, 216.0, 84.0, 25.0); disc(543072, 711482, 216.0, 84.0, 25.0); disc(542054, 711852, 206.0, 110.0, 0.0)
+    HB.reserve(c, PORT); HB.block(c, P(540780, 715655), 110.0, 74.0, 180.0); disc = lambda e, n, a, b, yaw: HB.block(c, P(e, n), a, b, yaw); disc(542790, 711612, 216.0, 84.0, 25.0); disc(543072, 711482, 216.0, 84.0, 25.0); disc(542054, 711852, 206.0, 110.0, 0.0)
     c.landmark("port_silos_a", *SIZE["port_silos_a"], "commercial", P(541400, 712450), 1, 10.0, "silos"); c.landmark("port_tanks_a", *SIZE["port_tanks_a"], RID, P(541010, 712790), -1, 9.0, "tanks_a"); c.landmark("port_tanks_a", *SIZE["port_tanks_a"], RID, P(540700, 713090), -1, 9.0, "tanks_b")
     c.fabric(STYLES); return c, main
 
