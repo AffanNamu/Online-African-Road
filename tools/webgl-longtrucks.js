@@ -32,6 +32,7 @@ function serve() {
   };
   const SCENES = {
     look_480: look('aro_titan_480', 'trailer_box_01:box', '480-container'), look_460: look('aro_titan_460', 'trailer_tank_01:fuel', '460-tank'), look_440: look('aro_titan_440', 'trailer_open_01:sacks', '440-open', STREET), look_board: look('aro_titan_440', 'trailer_flat_01:pipes', '440-pipes', EXPRESS, 16.5),
+    look_40: look('aro_titan_40', 'trailer_flat_01:cement', '40-cement', STREET, 9), look_60: look('aro_titan_60', 'trailer_box_01:box', '60-container', EXPRESS, 17),
     inside: async () => {
       const p = await open('aro_titan_480', 'inside', `${STREET}&hour=11&quality=medium&hold=1&trailer=trailer_box_01:box`); await p.waitFor(/smoke hold: vehicle frozen/, 60); await p.wait(6000); await p.page.mouse.click(640, 200); await p.shot('chase');
       for (const [key, name, file] of [['1', 'Cockpit', 'cockpit'], ['2', 'DriverCabin', 'cabin'], ['4', 'FarChase', 'far'], ['5', 'Left', 'left'], ['6', 'Right', 'right'], ['7', 'Overhead', 'top']]) { check(`inside: view ${key} ${name}`, await p.view(key, name)); await p.wait(4500); await p.shot('view-' + file); } await p.done();

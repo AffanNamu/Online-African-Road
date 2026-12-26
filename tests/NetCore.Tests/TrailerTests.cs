@@ -97,7 +97,7 @@ public class TrailerTests
 
     [Fact] public void TheHeadsOfTheLongTrucksAreInTheCatalogAndPullTheirLoad()
     {
-        var heads = VehicleCatalog.All.Where(v => v.Head).ToArray(); Assert.Equal(new[] { "aro_titan_440", "aro_titan_460", "aro_titan_480" }, heads.Select(h => h.Id).ToArray());
+        var heads = VehicleCatalog.All.Where(v => v.Head).ToArray(); Assert.Equal(new[] { "aro_titan_40", "aro_titan_60", "aro_titan_440", "aro_titan_460", "aro_titan_480" }, heads.Select(h => h.Id).ToArray());
         foreach (var h in heads) { Assert.InRange(h.MassKg, 6500, 10000); Assert.True(h.TorqueNm * h.Gears[0] * h.FinalDrive / 0.55f > (h.MassKg + 38000f) * 9.81f * 0.10f, h.Id + " cannot pull a full body up a slope of ten in a hundred"); }
     }
 }

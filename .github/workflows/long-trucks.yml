@@ -162,7 +162,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [look_480, look_460, look_440, look_board, inside, connect, drive, yard, job]
+        scene: [look_480, look_460, look_440, look_board, look_40, look_60, inside, connect, drive, yard, job]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

@@ -1,6 +1,6 @@
 # Long trucks: heads and bodies
 
-The player drives the **head** (Aro Titan 440, 460, 480) alone, reverses up to a **body** (container, fuel tank, long board, open body), connects it, drives with it and drops it. A job asks for the body its cargo needs.
+The player drives the **head** (Aro Titan 40, 60, 440, 460, 480) alone, reverses up to a **body** (container, fuel tank, long board, open body), connects it, drives with it and drops it. A job asks for the body its cargo needs.
 
 ## Where things are
 
@@ -34,7 +34,7 @@ Connecting: within 16 m behind the head the panel shows the distance and the sid
 
 ## What the live database needs (nothing has been changed; the owner decides)
 
-* `vehicle_definitions`: `aro_titan_480` exists as "coming soon"; `aro_titan_440` and `aro_titan_460` do not exist yet. Players can own a head once its row is there and available.
+* `vehicle_definitions`: `aro_titan_480` exists as "coming soon"; the other four heads do not exist yet. Players can own a head once its row is there and available.
 * Jobs weigh at most about 4 tonnes today. The body already fits the cargo's name; until jobs carry 5 tonnes or more the driving uses a full load of its kind.
 
 ## Test pages

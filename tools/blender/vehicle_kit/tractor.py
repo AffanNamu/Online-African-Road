@@ -90,7 +90,9 @@ def shell(c, H):
 
 def face(c, H):
     """The mask of black glass, the slats that dip to the middle like the neck of a gown, the name, the line of light."""
-    b = []; F = H.front
+    b = []; F = H.front; style = c.get("face", "slats")
+    if style == "classic": return b + face_classic(c, H) + wipers(c, H)
+    if style == "shield": return b + face_shield(c, H) + wipers(c, H)
     b.append(H.patch(-1.06, 1.06, 1.03, 2.00, 0.010, "gloss_black", 0.03, 22, 14, lambda u, w: (-(2 * u - 1) * 0.10 * (1 - w) ** 1.5, 0.045 * abs(2 * u - 1) ** 2 * w)))
     b.append(tube([(x, F(x, 2.030 + 0.045 * (x / 1.08) ** 2) - 0.012, 2.030 + 0.045 * (x / 1.08) ** 2) for x in np.linspace(-1.10, 1.10, 29)], 0.0085, "glow", 8, up=(0, 1, 0)))
     n = 7
@@ -100,21 +102,69 @@ def face(c, H):
         if i % 2 == 0 or i == n - 1: b.append(tube([(x, F(x, dip(x) + 0.013) - 0.050, dip(x) + 0.013) for x in X], 0.0042, c.get("trim_metal", "gold"), 6, up=(0, 0, 1)))
     b.append(text("ARO", "chrome", 0.215, (0, F(0, 1.83) - 0.026, 1.815), (90, 0, 0), 0.022, HEAVY)); [S.apply(o, "BEVEL", width=0.0025, segments=1, limit_method="ANGLE", angle_limit=0.9) for o in b[-1:]]
     m = c.get("name_metal", "gold"); b.append(text(c.get("line", "TITAN"), m, 0.088, (-0.70, F(0.70, 1.80) - 0.024, 1.795), (90, 0, -4), 0.010, HEAVY)); b.append(text(c["model"], m, 0.098, (0.70, F(0.70, 1.80) - 0.024, 1.795), (90, 0, 4), 0.010, HEAVY))
-    # corner blades that lead the air past the doors
+    return b + blades(H) + wipers(c, H)
+
+
+def blades(H, m="gloss_black", z0=1.05, z1=1.97):
+    """Corner blades that lead the air past the doors."""
     def blade(s):
         out = []
-        for z in np.linspace(1.05, 1.97, 24):
+        for z in np.linspace(z0, z1, 24):
             w, f, r = H.side(z), H.at(z, H.f), H.corner; T = np.radians(np.linspace(18, 60, 9)); out.append([(w - r + (r + q) * math.sin(t), f + r - (r + q) * math.cos(t) - H.crown * (1 - ((w - r + r * math.sin(t)) / w) ** 2) * math.cos(t), z) for q, TT in ((0.022, T), (-0.03, T[::-1])) for t in TT])
-        return slices(out, "gloss_black", "blade")
-    b += two(blade)
-    # wipers, visor
+        return slices(out, m, "blade")
+    return two(blade)
+
+
+def on_mask(H, pts, off, r, m, sides=8, closed=False, flat=1.0, up=(0, 1, 0)):
+    """A tube laid on the front along points (x, z)."""
+    return tube([(x, H.front(x, z) - off, z) for x, z in pts], r, m, sides, closed, flat=flat, up=up)
+
+
+def face_classic(c, H):
+    """The Titan 40: a painted front with a broad band of the second colour, a wide mouth with thick painted bars and the name in tall letters over it, as the lorries of the long roads always had it."""
+    b = []; F = H.front; tm = c.get("trim_metal", "chrome")
+    b.append(H.patch(-1.05, 1.05, 1.70, 1.985, 0.006, "paint2", 0.02, 24, 6, lambda u, w: (0, 0.035 * abs(2 * u - 1) ** 2)))
+    b.append(H.patch(-0.88, 0.88, 1.06, 1.60, 0.004, "black", 0.02, 22, 10, lambda u, w: (-(2 * u - 1) * 0.10 * (1 - w) ** 2, 0)))
+    for x in np.linspace(-0.82, 0.82, 34): b.append(on_mask(H, [(x * (0.90 + 0.10 * t), 1.075 + 0.51 * t) for t in np.linspace(0, 1, 5)], 0.014, 0.0055, "plastic", 6))
+    for i in range(4): z = 1.145 + i * 0.125; e = 0.80 + 0.022 * i; P = [(x, z) for x in np.linspace(-e, e, 21)]; b.append(on_mask(H, P, 0.044, 0.034, "paint", 12, flat=0.55, up=(0, 0, 1))); b.append(on_mask(H, [(x, q + 0.020) for x, q in P], 0.060, 0.0050, tm, 6))
+    out = round_poly([(-0.80, 1.045), (0.80, 1.045), (0.905, 1.615), (-0.905, 1.615)], [0.09, 0.09, 0.07, 0.07], 6); b.append(on_mask(H, out, 0.022, 0.017, tm, 10, True))
+    b.append(text("ARO", c.get("badge", tm), 0.235, (0, F(0, 1.84) - 0.034, 1.842), (90, 0, 0), 0.020, HEAVY)); m = c.get("name_metal", "chrome")
+    b.append(text(c.get("line", "TITAN"), m, 0.080, (-0.76, F(0.76, 1.845) - 0.034, 1.845), (90, 0, -5), 0.010, HEAVY)); b.append(text(c["model"], m, 0.115, (0.76, F(0.76, 1.845) - 0.034, 1.845), (90, 0, 5), 0.010, HEAVY))
+    return b + blades(H, "paint", 1.05, 1.66)
+
+
+def face_shield(c, H):
+    """The Titan 60, the heaviest of the family: a tall shield of upright blades in a bright frame, lines of light that run from its shoulders to the lamps, and a guard of steel tube in front."""
+    b = []; F = H.front; tm = c.get("trim_metal", "gold")
+    b.append(H.patch(-1.06, 1.06, 1.03, 2.00, 0.010, "gloss_black", 0.03, 22, 14, lambda u, w: (-(2 * u - 1) * 0.10 * (1 - w) ** 1.5, 0.045 * abs(2 * u - 1) ** 2 * w)))
+    half = lambda z: float(np.interp(z, [1.06, 1.12, 1.30, 1.62, 1.72], [0.40, 0.53, 0.66, 0.735, 0.70])); X = np.linspace(-0.69, 0.69, 19)
+    for i, x in enumerate(X):
+        zs = [z for z in np.linspace(1.075, 1.705, 30) if half(z) > abs(x) + 0.018]
+        if len(zs) > 3: b.append(on_mask(H, [(x, z) for z in zs[:: max(1, len(zs) // 8)] + [zs[-1]]], 0.040, 0.021, "satin" if i % 2 else "black", 8, flat=0.5, up=(1, 0, 0)))
+    out = round_poly([(-0.40, 1.045), (0.40, 1.045), (0.675, 1.285), (0.755, 1.735), (-0.755, 1.735), (-0.675, 1.285)], [0.05, 0.05, 0.16, 0.05, 0.05, 0.16], 6); b.append(on_mask(H, out, 0.030, 0.024, "chrome", 12, True)); b.append(on_mask(H, [(x * 0.955, 1.39 + (z - 1.39) * 0.945) for x, z in out], 0.052, 0.0065, tm, 6, True))
+    b.append(text("ARO", "chrome", 0.205, (0, F(0, 1.86) - 0.026, 1.865), (90, 0, 0), 0.022, HEAVY)); m = c.get("name_metal", "gold")
+    b.append(text(c.get("line", "TITAN"), m, 0.088, (-0.70, F(0.70, 1.865) - 0.024, 1.860), (90, 0, -4), 0.010, HEAVY)); b.append(text(c["model"], m, 0.110, (0.70, F(0.70, 1.865) - 0.024, 1.860), (90, 0, 4), 0.010, HEAVY))
+    for sg in (1, -1):
+        for d, q in ((0.0, 0.0095), (0.075, 0.0055)): b.append(on_mask(H, [(sg * (x + d), z - d * 0.5) for x, z in smooth_path([(0.80, 1.74), (0.875, 1.66), (0.90, 1.46), (0.885, 1.26), (0.94, 1.10)], 6)], 0.016, q, "glow", 8))
+    # the guard: two hoops and their feet, clear of the lamps
+    Y = lambda x: -3.965 + 0.10 * (abs(x) / 0.72) ** 2
+    for z, e in ((0.60, 0.70), (1.03, 0.62), (1.22, 0.50)): b.append(tube([(x, Y(x), z) for x in np.linspace(-e, e, 17)], 0.030, "chrome", 14))
+    for x in (-0.44, 0.44): b.append(tube(smooth_path([(x * 1.35, -3.80, 0.50), (x * 1.30, Y(x) - 0.004, 0.60), (x * 1.18, Y(x), 0.95), (x * 1.0, Y(x), 1.20), (x * 0.92, F(x, 1.27) - 0.05, 1.27)], 6), 0.034, "chrome", 14))
+    return b + blades(H)
+
+
+def wipers(c, H):
+    """Wipers, and the sun visor with the owner's words on it where a head carries some."""
+    b = []; F = H.front
     for x0, x1 in ((-0.86, -0.10), (0.00, 0.76)):
         b.append(cyl((x0, F(x0, 2.075) - 0.005, 2.075), (x0, F(x0, 2.075) - 0.042, 2.080), 0.020, "black", 14)); b.append(tube([(x0, F(x0, 2.09) - 0.038, 2.085), ((x0 + x1) / 2, F((x0 + x1) / 2, 2.13) - 0.036, 2.125), (x1, F(x1, 2.16) - 0.030, 2.155)], 0.009, "black", 8)); b.append(tube([(x, F(x, 2.13 + (x - x0) * 0.045) - 0.020, 2.128 + (x - x0) * 0.045) for x in np.linspace(x0 + 0.10, x1 + 0.12, 8)], 0.0085, "rubber", 6))
     v, f, k = [], [], 18; row = ((3.05, 0.020), (3.035, 0.150), (2.905, 0.205), (2.898, 0.196), (3.020, 0.135), (3.035, 0.020))
     for zz, out in row:
         for i in range(k + 1): x = -1.09 + 2.18 * i / k; v.append((x, F(x, min(zz, 3.05)) - out * (1 - 0.30 * abs(x / 1.09) ** 4), zz + 0.012 * (1 - (x / 1.09) ** 2)))
     for q in range(len(row) - 1): f += [(q * (k + 1) + i, q * (k + 1) + i + 1, (q + 1) * (k + 1) + i + 1, (q + 1) * (k + 1) + i) for i in range(k)]
-    b.append(S.obj("visor", v, f, "gloss_black"))
+    b.append(S.obj("visor", v, f, c.get("visor", "gloss_black")))
+    if c.get("words"):                                                                               # painted on the visor, as every lorry on the long roads has its own words
+        o = text(c["words"], c.get("words_paint", "white"), 0.090, (0, 0, 2.972), (90, 0, 0), 0.003, HEAVY); out = lambda x, z: F(x, z) - (float(np.interp(z, [2.905, 3.035], [0.205, 0.150])) + 0.012) * (1 - 0.30 * abs(x / 1.09) ** 4); [setattr(p.co, "y", p.co.y + out(p.co.x, p.co.z)) for p in o.data.vertices]; b.append(o)
     return b
 
 
@@ -148,7 +198,7 @@ def sides(c, H):
             o = prism(ol, "x", 0.0, 0.004, m) if w is None else ring(ol, w, "x", 0.0, 0.003, m); [setattr(v.co, "x", H.side(v.co.z) + off + v.co.x) for v in o.data.vertices]; return o if sum(p.normal.x * p.area for p in o.data.polygons if p.normal.x > 0) else o
         b += two(lambda s: [panel(round_poly(L, 0.03, 4), "seal", 0.0005, 0.007), panel(W2, "gloss_black", 0.002), panel(W2, "satin", 0.004, 0.008), cyl((1.232, bk - 0.30, 1.25), (1.243, bk - 0.30, 1.25), 0.016, "black", 12)])
         z = 2.53; b.append(text("ARO", c.get("side_name", "gold"), 0.30, (H.side(z) + 0.001, (bk - 2.20) / 2, z), (90, 0, 90), 0.012, HEAVY)); b.append(text("ARO", c.get("side_name", "gold"), 0.30, (-H.side(z) - 0.001, (bk - 2.20) / 2, z), (90, 0, -90), 0.012, HEAVY))
-        for sg in (1, -1): b.append(text(f"{c.get('line', 'TITAN')} {c['model']}", "gloss_black", 0.085, (sg * (H.side(2.33) + 0.001), (bk - 2.20) / 2, 2.345), (90, 0, 90 * sg), 0.006, HEAVY))
+        for sg in (1, -1): b.append(text(f"{c.get('line', 'TITAN')} {c['model']}", c.get("small_name", "gloss_black"), 0.085, (sg * (H.side(2.33) + 0.001), (bk - 2.20) / 2, 2.345), (90, 0, 90 * sg), 0.006, HEAVY))
     else: b += two(lambda s: [H.band([(-3.36, 1.50, 0.004), (-2.90, 1.52, 0.020), (-2.40, 1.60, 0.026), (bk - 0.08, 1.74, 0.012)], "paint2")]); b += [text(f"{c.get('line', 'TITAN')} {c['model']}", c.get("side_name", "gold"), 0.105, (sg * (H.side(1.90) + 0.001), -2.84, 1.885), (90, 0, 90 * sg), 0.008, HEAVY) for sg in (1, -1)]
     # guides that close the gap to the body behind: thin wings, a little inwards
     zt = H.top - 0.16
@@ -176,7 +226,7 @@ def bumper(c):
     b, head, ind, lens = [], [], [], []; W, Y = 1.250, -3.835; rows = []
     for z, ins in ((0.36, 0.055), (0.39, 0.018), (0.46, 0.0), (0.86, 0.0), (0.975, 0.010), (1.005, 0.035)):
         p = round_poly([(-W + ins, Y + ins), (W - ins, Y + ins), (W - ins, -3.10), (-W + ins, -3.10)], [0.27, 0.27, 0.02, 0.02], 8); a, d = np.array(p[8]), np.array(p[9]); q = p[:9] + [a + (d - a) * t for t in np.linspace(0, 1, 11)[1:-1]] + p[9:]; rows.append([(x, y - 0.070 * (1 - (x / W) ** 2) * max(0.0, 1 - (y - Y) / 0.27), z) for x, y in q])
-    fr = lambda x: Y - 0.070 * (1 - (x / W) ** 2); o = slices(rows, "paint", "bumper"); mouth = round_poly([(-0.60, 0.46), (0.60, 0.46), (0.68, 0.80), (0.0, 0.735), (-0.68, 0.80)], [0.03, 0.03, 0.05, 0.02, 0.05], 5); cuts = [prism(mouth, "y", -4.1, -3.70, "seal")]
+    fr = lambda x: Y - 0.070 * (1 - (x / W) ** 2); o = slices(rows, c.get("bumper", "paint"), "bumper"); mouth = round_poly([(-0.60, 0.46), (0.60, 0.46), (0.68, 0.80), (0.0, 0.735), (-0.68, 0.80)], [0.03, 0.03, 0.05, 0.02, 0.05], 5); cuts = [prism(mouth, "y", -4.1, -3.70, "seal")]
     blade = lambda sg: round_poly([(sg * 0.780, 0.50), (sg * 1.165, 0.50), (sg * 1.200, 0.965), (sg * 0.900, 0.965)], 0.045, 6)
     for sg in (1, -1): cuts.append(prism(blade(sg)[::sg], "y", -4.1, -3.60, "gloss_black")); cuts += [box((sg * 1.18 if sg > 0 else -1.4, -3.50, z), (1.4 if sg > 0 else -1.18 * 1.0, -3.13, z + 0.19), "seal", 0) for z in (0.44, 0.72)]
     cut(o, cuts); S.apply(o, "BEVEL", width=0.006, segments=1, limit_method="ANGLE", angle_limit=0.9); K.shade(o, 34); b.append(o)
@@ -185,8 +235,9 @@ def bumper(c):
     b += [box((-0.27, fr(0) - 0.020, 0.835), (0.27, fr(0) - 0.006, 0.945), "white", 0.004), text(c.get("plate", "ARO-480 KN"), "green", 0.074, (0, fr(0) - 0.0225, 0.890), (90, 0, 0), 0.002, BOLD)]
     for sg in (1, -1):
         for z, x, h in ((0.600, 0.975, 0.074), (0.765, 1.010, 0.068)):                               # two cells of light, one over the other
-            q = lathe([(0.10, 0.010), (0.085, h * 0.55), (0.04, h * 0.95), (0.0, h * 1.12), (-0.008, h * 1.12), (-0.008, h * 1.20), (0.05, h * 1.05), (0.11, 0.02)], "reflector", 6, "y"); place(q, (0, 0, 0), (0, 30, 0)); place(q, (sg * x, -3.705, z), scale=(1.30, 1, 1)); b.append(q); head.append(soft((sg * x - h * 0.62, -3.715, z - h * 0.46), (sg * x + h * 0.62, -3.675, z + h * 0.46), "lamp_white", 0.012, levels=1))
-        head.append(tube([(sg * 0.835, -3.745, 0.530), (sg * 0.872, -3.742, 0.700), (sg * 0.922, -3.735, 0.905), (sg * 1.150, -3.690, 0.915)], 0.0115, "lamp_white", 8, up=(0, 1, 0)))
+            q = lathe([(0.10, 0.010), (0.085, h * 0.55), (0.04, h * 0.95), (0.0, h * 1.12), (-0.008, h * 1.12), (-0.008, h * 1.20), (0.05, h * 1.05), (0.11, 0.02)], "reflector", 28 if c.get("lamps") == "round" else 6, "y"); place(q, (0, 0, 0), (0, 30, 0)); place(q, (sg * x, -3.705, z), scale=(1.0 if c.get("lamps") == "round" else 1.30, 1, 1)); b.append(q); head.append(soft((sg * x - h * 0.62, -3.715, z - h * 0.46), (sg * x + h * 0.62, -3.675, z + h * 0.46), "lamp_white", 0.012, levels=1))
+        if c.get("lamps") == "round": [head.append(tube([(sg * x + (h * 1.16) * math.cos(t), -3.738, z + (h * 1.16) * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 29)[:-1]], 0.0085, "lamp_white", 8, True, up=(0, 1, 0))) for z, x, h in ((0.600, 0.975, 0.074), (0.765, 1.010, 0.068))]      # a ring of light round each
+        else: head.append(tube([(sg * 0.835, -3.745, 0.530), (sg * 0.872, -3.742, 0.700), (sg * 0.922, -3.735, 0.905), (sg * 1.150, -3.690, 0.915)], 0.0115, "lamp_white", 8, up=(0, 1, 0)))
         ind.append(tube([(sg * 1.140, -3.680, 0.530), (sg * 1.150, -3.678, 0.700), (sg * 1.163, -3.676, 0.860)], 0.0165, "lamp_amber", 8, up=(0, 1, 0)))
         L = prism(blade(sg)[::sg], "y", 0.0, 0.006, "glass"); [setattr(v.co, "y", fr(v.co.x) + 0.018 + v.co.y + 0.27 * max(0, (abs(v.co.x) - 1.00) / 0.25) ** 2) for v in L.data.vertices]; lens.append(L)
         b.append(cyl((sg * 0.34, fr(0.34) + 0.03, 0.43), (sg * 0.34, fr(0.34) - 0.004, 0.43), 0.026, "black", 14)); b += [box((sg * 1.135 - 0.10, -3.49, z), (sg * 1.135 + 0.10, -3.14, z + 0.014), "floor_metal", 0.003) for z in (0.445, 0.725)]
@@ -281,6 +332,6 @@ def build(spec):
             for q in o: place(q, scale=(-1, 1, 1)) if sg < 0 else None; place(q, (sg * 1.075, y, R))
             parts[("wheel", node)] = P(o)
     # what the game needs to couple a trailer, and the boxes the head hits things with (a cab and a low frame: a trailer reaches over the frame)
-    top = max(H.top, c.get("deflector", 0)); spec["extra_points"] = [("king", game((0, king, PLATE_Z)), (0, 0))] + [(f"hose_{i}", game((x, H.back + 0.085, 1.66)), (0, 0)) for i, x in enumerate((-0.22, 0.0, 0.22))]
+    top = max(H.top, c.get("deflector") or 0); spec["extra_points"] = [("king", game((0, king, PLATE_Z)), (0, 0))] + [(f"hose_{i}", game((x, H.back + 0.085, 1.66)), (0, 0)) for i, x in enumerate((-0.22, 0.0, 0.22))]
     for i, (lo, hi) in enumerate((((-1.20, -3.86, 0.50), (1.20, H.back + 0.10, top)), ((-1.15, H.back + 0.10, 0.50), (1.15, end, 1.02)))): spec["extra_points"] += [(f"hit_{i}_min", game((hi[0], hi[1], lo[2])), (0, 0)), (f"hit_{i}_max", game((lo[0], lo[1], hi[2])), (0, 0))]
     return parts
