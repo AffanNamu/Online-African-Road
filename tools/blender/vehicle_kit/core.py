@@ -119,6 +119,19 @@ def shade(o, angle=38.0):
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(angle), keep_sharp_edges=True)
 
 
+def _buried(me, s, dark=0.22, rounds=5):
+    """A corner that lies inside another piece (a panel behind the steering column) sees no light at all and would draw a dirty star on the open surface round it: it takes the light of the corners beside it."""
+    e = np.zeros(len(me.edges) * 2, np.int64); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2); s = s.copy(); bad = s < dark
+    for _ in range(rounds):
+        ok = ~bad; a = np.zeros(len(s)); n = np.zeros(len(s))
+        for i, j in ((0, 1), (1, 0)): m = ok[e[:, j]]; np.add.at(a, e[m, i], s[e[m, j]]); np.add.at(n, e[m, i], 1)
+        fix = bad & (n > 0); s[fix] = a[fix] / n[fix] * 0.92; bad &= ~fix
+    co = np.zeros(len(s) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); e = e[np.linalg.norm(co[e[:, 0]] - co[e[:, 1]], axis=1) < 0.05]      # the light is computed from few rays: neighbours a few centimetres apart share theirs, or a plain panel looks stained
+    for _ in range(3):
+        a = np.zeros(len(s)); n = np.zeros(len(s)); np.add.at(a, e[:, 0], s[e[:, 1]]); np.add.at(a, e[:, 1], s[e[:, 0]]); np.add.at(n, e.ravel(), 1); s = np.where(n > 0, 0.5 * s + 0.5 * a / np.maximum(n, 1), s)
+    return s
+
+
 def _open_panels(me, vi, ao, big=0.012):
     """On big flat panels a vertex that lies under a rib or a rivet would throw a dark fan across the whole panel: there the shadow is taken from the open neighbours. So it is all
     over painted bodywork: a joint or a trim strip must not smudge the paint beside it."""
@@ -151,7 +164,7 @@ def bake_ao(objs, hidden=(), samples=48, distance=0.7, floor=True):
     for o in objs:
         me = o.data; n = len(me.loops); ao = np.zeros(n * 4, np.float32); me.color_attributes["ao"].data.foreach_get("color", ao); ao = ao.reshape(-1, 4)[:, 0]
         vi = np.zeros(n, np.int32); me.loops.foreach_get("vertex_index", vi); nv = len(me.vertices)                               # a vertex shares its occlusion: no seams, less noise
-        s = np.bincount(vi, ao, nv) / np.maximum(np.bincount(vi, minlength=nv), 1); s = _open_panels(me, vi, s); ao = s[vi]
+        s = np.bincount(vi, ao, nv) / np.maximum(np.bincount(vi, minlength=nv), 1); s = _buried(me, _open_panels(me, vi, s)); ao = s[vi]
         col = np.zeros(n * 4, np.float32); me.color_attributes["col"].data.foreach_get("color", col); col = col.reshape(-1, 4); col[:, 3] = np.clip(ao, 0.0, 1.0); me.color_attributes["col"].data.foreach_set("color", col.ravel())
         me.color_attributes.remove(me.color_attributes["ao"]); me.materials.clear()
     if ground: bpy.data.objects.remove(ground, do_unlink=True)

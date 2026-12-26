@@ -36,10 +36,17 @@ namespace ARO.World
         readonly Dictionary<string, Stack<View>> _pool = new Dictionary<string, Stack<View>>(); int _pooled;   // by model, so a returned saloon is a saloon again
         public bool ModelsReady => _modelsReady;
         /// <summary>The nearest moving vehicle of a model (any when null), for the review pictures.</summary>
+        /// <summary>Whether the ground under a moving vehicle is built yet (further out the traffic drives over ground that is still to come).</summary>
+        public static bool Grounded(Transform t)
+        {
+            int n = Physics.RaycastNonAlloc(t.position + Vector3.up * 1.5f, Vector3.down, Under, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (!Under[i].collider.transform.IsChildOf(t)) return true; return false;
+        }
+        static readonly RaycastHit[] Under = new RaycastHit[8];
         public Transform Nearest(Vector3 to, string model, float within, out string found)
         {
             Transform best = null; float d = within * within; found = null;
-            foreach (var v in _views.Values) { if (v.body == null || model != null && v.body.Model.Id != model) continue; float q = (v.go.transform.position - to).sqrMagnitude; if (q < d) { d = q; best = v.go.transform; found = v.body.Model.Id; } }
+            foreach (var v in _views.Values) { if (v.body == null || model != null && v.body.Model.Id != model) continue; float q = (v.go.transform.position - to).sqrMagnitude; if (q < d && Grounded(v.go.transform)) { d = q; best = v.go.transform; found = v.body.Model.Id; } }
             return best;
         }
         bool _modelsReady;                          // the traffic models are read one a frame when the drive starts; until then nothing is spawned from them
