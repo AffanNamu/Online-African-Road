@@ -131,7 +131,7 @@ namespace ARO.Vehicles
             // ---- the pieces, by node; a node has one mesh per level of detail
             var nodes = new Dictionary<string, List<VehicleAsset.MeshData>>(); foreach (var m in a.Meshes) { if (!nodes.TryGetValue(m.Node, out var l)) nodes[m.Node] = l = new List<VehicleAsset.MeshData>(); l.Add(m); }
             var lods = new List<Renderer>[LodHeights.Length]; for (int i = 0; i < lods.Length; i++) lods[i] = new List<Renderer>();
-            var head = new List<Renderer>(); var brake = new List<Renderer>(); var rev = new List<Renderer>(); var left = new List<Renderer>(); var right = new List<Renderer>(); var bodies = new List<Renderer>(); var heads = new List<Renderer>();
+            var head = new List<Renderer>(); var brake = new List<Renderer>(); var rev = new List<Renderer>(); var left = new List<Renderer>(); var right = new List<Renderer>(); var bodies = new List<Renderer>(); var heads = new List<Renderer>(); var panes = new List<Renderer>();
             var wheelHolder = new Transform[a.Wheels.Count]; var hubs = new Transform[a.Wheels.Count]; Transform steering = null, selector = null; Vector3 steerAxis = Vector3.back; Material dash = null; Transform[] bones = null; Transform driverRoot = null;
             foreach (var kv in nodes)
             {
@@ -162,6 +162,7 @@ namespace ARO.Vehicles
                     r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; made[i] = r;
                     switch (d.Role)
                     {
+                        case VehicleMeshRole.Glass: panes.Add(r); break;
                         case VehicleMeshRole.Body: bodies.Add(r); break;
                         case VehicleMeshRole.Head: head.Add(r); break;
                         case VehicleMeshRole.Brake: brake.Add(r); break;
@@ -218,8 +219,15 @@ namespace ARO.Vehicles
             }
             anim.LightCabin(paint, inner); anim.Bind(steering, steerAxis, spec.SteerWheelDeg, bones, a.Bones, dash, spec.DialKmh, spec.DialRpm);
             var wrist = a.Find("reach_at"); var reach = a.Find("reach_turn"); if (selector != null && wrist != null && reach != null && bones != null) anim.BindSelector(selector, V(wrist), V(reach));
-            rig.glow = LampGlow.Add(root, LampGlow.MeshOf(a));
+            rig.glow = LampGlow.Add(root, LampGlow.MeshOf(a)); if (go.TryGetComponent<VehicleDamageLook>(out var marks)) marks.BindGlass(panes, _glass, PanePoints(a), rig.glow);
             return rig;
+        }
+
+        /// <summary>The points of the windows with the way each faces, by turns: where glass can crack.</summary>
+        static Vector3[] PanePoints(VehicleAsset a)
+        {
+            var l = new List<Vector3>(); foreach (var d in a.Meshes) if (d.Role == VehicleMeshRole.Glass && d.Lod == 0) for (int i = 0; i < d.VertexCount; i++) { l.Add(new Vector3(d.Px + d.Pos[i * 3], d.Py + d.Pos[i * 3 + 1], d.Pz + d.Pos[i * 3 + 2])); l.Add(new Vector3(d.Nrm[i * 3], d.Nrm[i * 3 + 1], d.Nrm[i * 3 + 2]) / 127f); }
+            return l.ToArray();
         }
 
         static void Box(GameObject go, Vector3 centre, Vector3 size) { var c = go.AddComponent<BoxCollider>(); c.center = centre; c.size = size; }

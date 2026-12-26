@@ -13,7 +13,7 @@ One damage figure, the one the game always had (0 to 100, from the force of each
 | 70 to 100 | it also misfires, will not go over 45 km/h, and smokes more and darker |
 | 100 | the engine is dead: no power until help comes |
 
-A crash is seen: up to six dents are pressed into the bodywork where it was hit, the paint is rubbed off to the primer, lamps and grille bend with the sheet (`VehicleDamageLook`, `ARO_VehicleDents.hlsl`), and smoke comes from under the bonnet (`ARO_VehicleSmoke.shader`, worked out on the graphics chip). The marks stay until the vehicle is repaired.
+A crash is seen: up to six dents are pressed into the bodywork where it was hit, the paint is rubbed off to the primer, lamps and grille bend with the sheet (`VehicleDamageLook`, `ARO_VehicleDents.hlsl`), a lamp in the middle of the blow is broken and gives no light, a blow of 14 % or more cracks the window next to it, seen from outside and from the driver's seat (`ARO_VehicleGlass.shader`), and smoke comes from under the bonnet (`ARO_VehicleSmoke.shader`, worked out on the graphics chip). The marks stay until the vehicle is repaired.
 
 ## The call for help (`Game/RoadsideHelp.cs`, rules in `NetCore/Breakdown.cs`, the truck's way in `NetCore/HelpPath.cs`)
 

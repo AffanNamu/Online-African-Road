@@ -25,8 +25,36 @@ namespace ARO.Vehicles
         /// <summary>`sheet`: the materials that draw the bodywork and its lamps; `lo`, `hi`: the vehicle's box; `vent`: where smoke comes out.</summary>
         public void Bind(Material[] sheet, Vector3 lo, Vector3 hi, Vector3 vent) { _sheet = sheet; _lo = lo; _hi = hi; _vent = vent; _size = Mathf.Clamp((hi.y - lo.y) / 1.5f, 1f, 1.7f); }
 
+        // ---- glass and lamps
+        static readonly int Crack0 = Shader.PropertyToID("_Crack0"), Crack1 = Shader.PropertyToID("_Crack1"), Cull = Shader.PropertyToID("_Cull");
+        List<Renderer> _panes; Material _whole, _cracked; Vector3[] _pane; LampGlow _glow; readonly Vector4[] _cracks = new Vector4[2];
+        /// <summary>`panes`: what draws the windows, all with the shared `whole` glass; `points`: points of the windows and the way each faces, by turns.</summary>
+        public void BindGlass(List<Renderer> panes, Material whole, Vector3[] points, LampGlow glow) { _panes = panes; _whole = whole; _pane = points; _glow = glow; }
+
+        /// <summary>A blow near a window, hard enough, leaves a star of cracks in the pane next to it.</summary>
+        void Crack(Vector3 at, float percent)
+        {
+            if (_panes == null || _pane == null || _pane.Length == 0 || percent < 14f) return; int near = 0; float best = float.MaxValue, low = Mathf.Lerp(_lo.y, _hi.y, 0.42f); at.y += 0.35f;      // lower down glass is the cover of a lamp
+            for (int i = 0; i < _pane.Length; i += 2) { float d = _pane[i].y < low ? float.MaxValue : (_pane[i] - at).sqrMagnitude; if (d < best) { best = d; near = i; } }
+            if (best > 2.4f * 2.4f * _size * _size) return; var mid = Vector3.zero; int n = 0;
+            for (int i = 0; i < _pane.Length; i += 2) if ((_pane[i] - _pane[near]).sqrMagnitude < 0.2f && Vector3.Dot(_pane[i + 1], _pane[near + 1]) > 0.75f) { mid += _pane[i]; n++; }
+            mid /= Mathf.Max(1, n); float reach = Mathf.Clamp(0.22f + percent * 0.009f, 0.3f, 0.7f); int slot = _cracks[0].w <= 0f || Vector3.Distance(_cracks[0], mid) < 0.5f ? 0 : 1; if (_cracks[slot].w < reach) _cracks[slot] = new Vector4(mid.x, mid.y, mid.z, reach); ShowGlass();
+        }
+        void ShowGlass()
+        {
+            if (_panes == null) return; bool any = _cracks[0].w + _cracks[1].w > 0f; if (any && _cracked == null) { _cracked = new Material(_whole) { name = "glass_cracked" }; _cracked.SetFloat(Cull, 0f); }
+            if (any) { _cracked.SetVector(Crack0, _cracks[0]); _cracked.SetVector(Crack1, _cracks[1]); } foreach (var r in _panes) if (r != null) r.sharedMaterial = any ? _cracked : _whole;
+        }
+        /// <summary>The two hardest dents put out the lamps in the middle of them.</summary>
+        void ShowLamps()
+        {
+            if (_glow == null) return; Vector4 a = Vector4.zero, b = Vector4.zero; float wa = 0.07f, wb = 0.07f;
+            foreach (var d in _dents) { if (d.push.w <= wb) continue; var o = d.at; o.w *= 0.45f; if (d.push.w > wa) { b = a; wb = wa; a = o; wa = d.push.w; } else { b = o; wb = d.push.w; } }
+            _glow.Broken(a, b);
+        }
+
         void Start() { _v = GetComponent<VehicleController>(); _rb = GetComponent<Rigidbody>(); if (_v != null) _v.Hit += OnHit; }
-        void OnDestroy() { if (_v != null) _v.Hit -= OnHit; }
+        void OnDestroy() { if (_v != null) _v.Hit -= OnHit; if (_cracked != null) Destroy(_cracked); }
 
         void OnHit(Vector3 at, Vector3 way, float percent)
         {
@@ -44,15 +72,15 @@ namespace ARO.Vehicles
             for (int i = 0; i < _dents.Count; i++) { float d = Vector3.Distance(_dents[i].at, at); if (d < best && Vector3.Dot(_dents[i].push, way) > 0.5f) { best = d; near = i; } if (_dents[i].push.w < _dents[least].push.w) least = i; }
             if (near >= 0 && best < 0.45f * _size) { var o = _dents[near]; depth = Mathf.Min(0.24f * _size, Mathf.Sqrt(o.push.w * o.push.w + depth * depth)); at = Vector3.Lerp(o.at, at, 0.35f); _dents[near] = Make(at, way, depth); }
             else if (_dents.Count < Most) _dents.Add(Make(at, way, depth)); else if (_dents[least].push.w < depth) _dents[least] = Make(at, way, depth);
-            Show();
+            Show(); Crack(at, percent);
         }
         (Vector4, Vector4) Make(Vector3 at, Vector3 way, float depth) => (new Vector4(at.x, at.y, at.z, Mathf.Clamp(0.42f * _size + depth * 2.6f, 0.45f, 1.5f)), new Vector4(way.x, way.y, way.z, depth));
 
-        public void Mend() { if (_dents.Count == 0) return; _dents.Clear(); Show(); }
+        public void Mend() { if (_dents.Count == 0) return; _dents.Clear(); _cracks[0] = _cracks[1] = Vector4.zero; Show(); ShowGlass(); }
 
         void Show()
         {
-            if (_sheet == null) return;
+            if (_sheet == null) return; ShowLamps();
             foreach (var m in _sheet) { if (m == null) continue; m.SetFloat(Count, _dents.Count); for (int i = 0; i < _dents.Count; i++) { m.SetVector(At[i], _dents[i].at); m.SetVector(Push[i], _dents[i].push); } }
         }
 
