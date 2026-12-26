@@ -123,17 +123,25 @@ namespace ARO.Game
         void Keys(bool tablet)
         {
             if (UnityEngine.Input.GetKeyDown(KeyCode.M)) { if (Big.IsOpen) Big.Close(); else Big.Open("map"); return; } if (!tablet || Big.IsOpen) return;
-            if (UnityEngine.Input.GetMouseButtonDown(0)) { var e = EventSystem.current; bool ui = e != null && (UnityEngine.Input.touchCount > 0 ? e.IsPointerOverGameObject(UnityEngine.Input.GetTouch(0).fingerId) : e.IsPointerOverGameObject()); _pressed = !ui && Hit() ? Time.unscaledTime : -1f; }
-            if (UnityEngine.Input.GetMouseButtonUp(0)) { if (_pressed >= 0f && Time.unscaledTime - _pressed < 1.5f + Time.unscaledDeltaTime * 2f && Hit()) { Debug.Log("[CarScreen] the tablet was touched"); Big.Open("map"); } _pressed = -1f; }
+            // a finger is read as a finger: it counts when it goes up, with the place where it came down, so that a press inside one slow frame is not lost
+            int n = UnityEngine.Input.touchCount; if (n > 0) _fingers = Time.unscaledTime; for (int i = 0; i < n; i++) { var t = UnityEngine.Input.GetTouch(i); if (t.phase == TouchPhase.Ended && Hit(t.rawPosition) && Hit(t.position) && !Covered(t.rawPosition)) { Touched(); return; } }
+            if (n > 0 || Time.unscaledTime - _fingers < 1f) { _pressed = -1f; return; } var m = UnityEngine.Input.mousePosition;
+            if (UnityEngine.Input.GetMouseButtonDown(0)) _pressed = Hit(m) && !Covered(m) ? Time.unscaledTime : -1f;
+            if (UnityEngine.Input.GetMouseButtonUp(0)) { if (_pressed >= 0f && Time.unscaledTime - _pressed < 1.5f + Time.unscaledDeltaTime * 2f && Hit(m)) Touched(); _pressed = -1f; }
         }
-        bool Hit() { var m = UnityEngine.Input.mousePosition; var p = new Vector2(m.x / Screen.width, m.y / Screen.height); float gx = 0.012f, gy = 0.02f; return p.x > _tabletAt.xMin - gx && p.x < _tabletAt.xMax + gx && p.y > _tabletAt.yMin - gy && p.y < _tabletAt.yMax + gy; }
+        void Touched() { Debug.Log("[CarScreen] the tablet was touched"); _pressed = -1f; Big.Open("map"); }
+        /// <summary>A button or a panel lies over that place.</summary>
+        static bool Covered(Vector2 at) { var e = EventSystem.current; if (e == null) return false; _over.Clear(); e.RaycastAll(new PointerEventData(e) { position = at }, _over); return _over.Count > 0; }
+        static readonly System.Collections.Generic.List<RaycastResult> _over = new System.Collections.Generic.List<RaycastResult>(); float _fingers = -9f;
+        bool Hit(Vector2 m) { var p = new Vector2(m.x / Screen.width, m.y / Screen.height); float gx = 0.012f, gy = 0.02f; return p.x > _tabletAt.xMin - gx && p.x < _tabletAt.xMax + gx && p.y > _tabletAt.yMin - gy && p.y < _tabletAt.yMax + gy; }
 
         // ------------------------------------------------------------------ test pages (SmokeMode)
         void Test() { if (_want == null) return; if (_wantAt < 0f) _wantAt = Time.unscaledTime + 3f; if (Time.unscaledTime < _wantAt || !Nav.MapDone) return; Big.Open(_want); Debug.Log("[CarScreen] test page opened " + _want); _want = null; }
         System.Collections.IEnumerator TestGoal()
         {
-            while (!Nav.MapDone || Drive.Vehicle == null) yield return null; var parts = SmokeMode.GoTo.Split(':'); int n = parts.Length > 1 && int.TryParse(parts[1], out int k) ? k : 1; var p = Drive.Vehicle.transform.position;
+            if (SmokeMode.Travelled != null) yield break; while (!Nav.MapDone || Drive.Vehicle == null) yield return null; var parts = SmokeMode.GoTo.Split(':'); int n = parts.Length > 1 && int.TryParse(parts[1], out int k) ? k : 1; var p = Drive.Vehicle.transform.position;
             if (parts[0] == "job") { ARO.Backend.LocationDto L(PlaceKind k, int nth) { var a = Nav.Map.Near(k, p.x, p.z, nth); var q = a[a.Count - 1]; return new ARO.Backend.LocationDto { name = q.Name, world_x = q.X, world_z = q.Z }; } Drive.BeginJob(new ARO.Backend.JobDto { code = "TEST-1", cargo_type = "Rice", reward = 18500, difficulty = 2, origin = L(PlaceKind.Market, 2), destination = L(PlaceKind.Hotel, 1) }, "test"); yield break; }      // the job of a test page: the way to its pick-up; no server knows it
+            if (parts[0] == "city") { foreach (var c in Nav.Cities()) if (parts.Length > 1 && c.Route.Contains(parts[1])) { Nav.GoToCity(c.Route); break; } yield break; }      // by road to another city
             if (!Enum.TryParse(parts[0], true, out PlaceKind kind)) yield break; var l = Nav.Map.Near(kind, p.x, p.z, n); if (l.Count == 0) { Debug.LogWarning("[CarScreen] no such place here: " + parts[0]); yield break; } var g = l[l.Count - 1]; Nav.GoTo(g.X, g.Z, g.Name);
         }
 

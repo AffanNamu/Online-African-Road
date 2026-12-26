@@ -7,7 +7,7 @@ Every vehicle has a tablet. It shows a live map that leads the driver to where t
 |---|---|
 | Inside, on the cabin's tablet | the map from behind and above, the next turn with its distance and road, the time and the way left, the clock, the song. The big speed panel, the job card, the money and the key line of the outside views are gone: the car's own dials and this screen say it |
 | Outside, a card top right (`Show Minimap` switches it) | the same picture |
-| The big screen | **Map** (drag, two fingers, + and -, the whole way, touch a place to go there), **Places** (the nearest fuel, food, markets, hospitals ... and friends on the same road), **Music**, **Car** (speed, fuel, condition, lights, the job) |
+| The big screen | **Map** (drag, two fingers, + and -, the whole way, touch a place to go there), **Places** (the nearest fuel, food, markets, hospitals ... friends on the same road, and the other **Cities** a road leads to), **Music**, **Car** (speed, fuel, condition, lights, the job) |
 
 The destination comes from the game itself, the most binding first: the finish of a race, the next stop of a bus route, the pick-up or delivery of a job, and only then a place the player chose. Other players on the same road (a room, a convoy, the street) are blue arrows with their names; the cars of a race have their own colours.
 
@@ -23,6 +23,10 @@ The destination comes from the game itself, the most binding first: the finish o
 
 The tablet itself belongs to the vehicles (`VehicleRig.screen`, docs/VEHICLE_KIT.md). An old box vehicle has none; it keeps the panels and the card.
 
+## From city to city
+
+Places > Cities lists every map the road network joins to this one (docs/NATIONAL_ROADS.md), with the kilometres and the road. The way then leads to the end of the road out of the city, on the side of the road that leads out (`Navigator.Plan`'s last two figures); `GateKeeper` changes the map there. The city stays chosen over the change of the map, so in the next one the way goes on by itself, until the car is in the city: "Welcome to Kano". Choosing another place, Stop, or changing the map by hand ends it.
+
 ## Music
 - **The game's own songs:** `StreamingAssets/Music/manifest.json` lists `{ "songs": [ { "file", "title", "artist", "licence", "source", "seconds" } ] }`; a build without it has none. A song is fetched when it is played. Every song needs its licence in docs/ASSET_LICENSES.md first.
 - **The player's own songs:** the button "Play my own songs" carries the device's own file chooser. The files stay on the device: the page plays them from there, nothing is uploaded, nobody else hears them. The browser keeps a copy on the same device (at most 60 songs, 400 MB), so they are there next time; the X beside a song takes it out again.
@@ -30,4 +34,4 @@ The tablet itself belongs to the vehicles (`VehicleRig.screen`, docs/VEHICLE_KIT
 - Volume: Settings, Audio, "Car Music" (`radio_volume`), under the master volume.
 
 ## Test pages
-`?smoke=drive&route=ng-kano-city&goto=hospital:2&screen=map`: `goto` takes a kind of place and which of the nearest, `screen` opens the big screen at `map`, `places`, `music` or `car`. `tools/webgl-carscreen.js` takes the pictures; the workflow `car-screen.yml` puts them on the branch `ci-car-screen`.
+`?smoke=drive&route=ng-kano-city&goto=hospital:2&screen=map`: `goto` takes a kind of place and which of the nearest, `goto=city:kano` leads by road to another city, `screen` opens the big screen at `map`, `places`, `cities`, `music` or `car`. `tools/webgl-carscreen.js` takes the pictures; the workflow `car-screen.yml` puts them on the branch `ci-car-screen`.

@@ -38,6 +38,26 @@ public class NavigatorTests
     }
 
     [Fact]
+    public void TheWayToAnotherCityLeavesByItsRoadOnTheSideThatLeadsOut()
+    {   // the car has to face the way out at the end of the road, or the next map would never come (GateKeeper)
+        var net = new RoadNetwork(JsonSerializer.Deserialize<RoadNetworkData>(File.ReadAllText(Fx.Path("road_network.json")), Fx.Opt)); var r = new Random(3); int gates = 0;
+        foreach (var route in net.Data.links.SelectMany(l => new[] { l.a.route, l.b.route }).Distinct())
+        {
+            var m = Of(route); var nav = new Navigator(m);
+            foreach (var g in net.GatesOf(route))
+            {
+                var p = GatePlace.Of(m, g); Assert.True(p != null, g.Link.id); gates++; var to = p.At - p.Out * 6f;
+                for (int i = 0; i < 12; i++)
+                {
+                    var a = Somewhere(m, r); var plan = nav.Plan(a.x, a.z, a.y, a.hx, a.hz, to.X, to.Z, p.Out.X, p.Out.Z); string at = $"{route} by {g.Link.id} from {a.x:0},{a.z:0}"; Assert.True(plan != null, at + ": no way"); if (plan.Length < 120f) continue;
+                    var e = plan.At(plan.Length - 2f); var b = plan.At(plan.Length - 42f); float left = p.MetresLeft(new V3(e.X, p.At.Y, e.Z), e.X - b.X, e.Z - b.Z); Assert.True(left >= 0f || (e.X - b.X) * p.Out.X + (e.Z - b.Z) * p.Out.Z > 20f, at + ": the car does not drive out"); Assert.True(left < GatePlace.LeaveMetres, at + $": the way ends {left:0} m before the gate");
+                }
+            }
+        }
+        Assert.Equal(net.Data.links.Length * 2, gates);
+    }
+
+    [Fact]
     public void TheGuideFollowsTheCarAndNoticesWhenItLeavesTheWay()
     {
         var m = Of("ng-kano-city"); var nav = new Navigator(m); var r = new Random(9); NavPlan plan; do { var a = Somewhere(m, r); var b = Somewhere(m, r); plan = nav.Plan(a.x, a.z, a.y, a.hx, a.hz, b.x, b.z); } while (plan == null || plan.Length < 2500f || plan.TurnRound);

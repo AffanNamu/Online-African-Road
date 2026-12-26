@@ -59,7 +59,7 @@ namespace ARO.Game
 
         void Turn(string tab)
         {
-            if (!_rail.ContainsKey(tab)) tab = "map"; _tab = tab; foreach (var kv in _rail) { bool on = kv.Key == tab; kv.Value.back.color = on ? Brand.Gold : Color.clear; kv.Value.icon.color = on ? Brand.Ink : Color.white; kv.Value.text.color = on ? Brand.Ink : Mild; }
+            if (tab == "cities") { _kind = Kinds.Length + 1; tab = "places"; } if (!_rail.ContainsKey(tab)) tab = "map"; _tab = tab; foreach (var kv in _rail) { bool on = kv.Key == tab; kv.Value.back.color = on ? Brand.Gold : Color.clear; kv.Value.icon.color = on ? Brand.Ink : Color.white; kv.Value.text.color = on ? Brand.Ink : Mild; }
             _chooser = null; if (_s.Music != null) _s.Music.Chooser(default); _fuel = _cond = _gear = _kmh = _lights = _hazard = _at = _len = _trouble = null; _bar = _volume = _fuelBar = _condBar = null; UIKit.Clear(_page); _mapPage.gameObject.SetActive(tab == "map"); _songs = -1; _known = _s.Nav.MapDone ? 1 : 0;
             if (tab == "places") BuildPlaces(); else if (tab == "music") BuildMusic(); else if (tab == "car") BuildCar(); _s.Redraw();
         }
@@ -96,17 +96,18 @@ namespace ARO.Game
         void BuildPlaces()
         {
             bool free = _s.Nav.CanChoose; Title("Places", free ? "The nearest ones first" : _s.Nav.For == NavFor.Race ? "The race has its own finish line" : "Your " + (_s.Nav.For == NavFor.Bus ? "bus route" : "job") + " leads the way now"); int n = Kinds.Length; bool friends = false; foreach (var a in NetworkVehicle.Active) if (!a.IsMine && a.Shown != null) friends = true;
-            var shown = new List<int>(); for (int i = 0; i < n; i++) { bool any = !_s.Nav.MapDone; foreach (var p in _s.Nav.Map.Places) if (p.Kind == Kinds[i].kind) { any = true; break; } if (any) shown.Add(i); } if (friends) shown.Add(n); if (!shown.Contains(_kind)) _kind = shown.Count > 0 ? shown[0] : 0;      // only what this city has
+            var shown = new List<int>(); for (int i = 0; i < n; i++) { bool any = !_s.Nav.MapDone; foreach (var p in _s.Nav.Map.Places) if (p.Kind == Kinds[i].kind) { any = true; break; } if (any) shown.Add(i); } if (friends) shown.Add(n); int city = n + 1; var cities = _s.Nav.Cities(); if (cities.Count > 0) shown.Add(city); if (!shown.Contains(_kind)) _kind = shown.Count > 0 ? shown[0] : 0;      // only what this city has
             for (int c = 0; c < shown.Count; c++)
             {
-                int k = shown[c]; bool on = _kind == k; float x = 40 + c % 2 * 236, y = 146 + c / 2 * 106; var b = Ui.Rounded(_page, "Kind", on ? Brand.Gold : Row, x, y, 224, 94, 24); Ui.Icon(b.transform, k == n ? "ic_people" : Kinds[k].icon, on ? Brand.Ink : Brand.Gold, 18, 27, 40); var t = Ui.Label(b.transform, k == n ? "Friends" : Kinds[k].name, "SemiBold", 26, on ? Brand.Ink : Color.white, 70, 0, 150, 94, TextAnchor.MiddleLeft); if (t.preferredWidth > 148f) t.fontSize = 23; Ui.Click(b.transform, "Btn_CarKind_" + k, 0, 0, 224, 94, () => { _kind = k; Turn("places"); });
+                int k = shown[c]; bool on = _kind == k; float x = 40 + c % 2 * 236, y = 146 + c / 2 * 106; var b = Ui.Rounded(_page, "Kind", on ? Brand.Gold : Row, x, y, 224, 94, 24); Ui.Icon(b.transform, k == n ? "ic_people" : k == city ? "ic_road" : Kinds[k].icon, on ? Brand.Ink : Brand.Gold, 18, 27, 40); var t = Ui.Label(b.transform, k == n ? "Friends" : k == city ? "Cities" : Kinds[k].name, "SemiBold", 26, on ? Brand.Ink : Color.white, 70, 0, 150, 94, TextAnchor.MiddleLeft); if (t.preferredWidth > 148f) t.fontSize = 23; Ui.Click(b.transform, "Btn_CarKind_" + k, 0, 0, 224, 94, () => { _kind = k; Turn("places"); });
             }
-            float lx = 544, lw = PW - lx - 40; int row = 0;
+            float lx = 544, lw = PW - lx - 40; int row = 0; float pitch = _kind == city ? 108f : 128f, tall = _kind == city ? 98f : 114f;
             void Line(string name, string more, Action go)
             {
-                float y = 146 + row * 128; var r = Ui.Rounded(_page, "Place", Row, lx, y, lw, 114, 26); CarGlance.Fit(Ui.Label(r.transform, "", "Bold", 32, Color.white, 28, 16, lw - 270, 44, TextAnchor.MiddleLeft), name, lw - 270); CarGlance.Fit(Ui.Label(r.transform, "", "Regular", 26, Mild, 28, 60, lw - 270, 36, TextAnchor.MiddleLeft), more, lw - 270); if (free) GoKey(r.transform, "Btn_CarPlace_" + row, lw - 192, 12, 180, go); row++;
+                float y = 146 + row * pitch; var r = Ui.Rounded(_page, "Place", Row, lx, y, lw, tall, 26); CarGlance.Fit(Ui.Label(r.transform, "", "Bold", 32, Color.white, 28, tall * 0.5f - 41f, lw - 270, 44, TextAnchor.MiddleLeft), name, lw - 270); CarGlance.Fit(Ui.Label(r.transform, "", "Regular", 26, Mild, 28, tall * 0.5f + 3f, lw - 270, 36, TextAnchor.MiddleLeft), more, lw - 270); if (free) GoKey(r.transform, "Btn_CarPlace_" + row, lw - 192, tall * 0.5f - 45f, 180, go); row++;
             }
             if (_kind == n) { foreach (var a in NetworkVehicle.Active) if (row < 5 && !a.IsMine && a.Shown != null) { var who = a; var p = a.transform.position; Line(a.PlayerNameText.Replace('<', ' '), NavWords.Metres(Straight(new Vector2(p.x, p.z))) + " away  \u00b7  " + _s.Nav.RoadAt(p.x, p.z, "on the road"), () => { _s.Nav.Meet(who); Turn("map"); _s.Mode = CarScreen.Look.Whole; }); } return; }
+            if (_kind == city) { foreach (var c in cities) if (row < 6) { var q = c; Line(c.Name, Mathf.RoundToInt(c.Km) + " km  \u00b7  " + c.By, () => { if (!_s.Nav.GoToCity(q.Route)) return; Turn("map"); _s.Mode = CarScreen.Look.Whole; }); } return; }
             var v = _s.Drive.Vehicle; if (v == null) return; var here = v.transform.position; foreach (var p in _s.Nav.Map.Near(Kinds[_kind].kind, here.x, here.z, 5)) { var q = p; string road = _s.Nav.RoadAt(p.X, p.Z); Line(p.Name, NavWords.Metres(Straight(new Vector2(p.X, p.Z))) + " away" + (road.Length > 0 ? "  \u00b7  " + road : ""), () => { _s.Nav.GoTo(q.X, q.Z, q.Name); Turn("map"); _s.Mode = CarScreen.Look.Whole; }); }
             if (row == 0) Ui.Paragraph(_page, _s.Nav.MapDone ? "There is none on this map." : "The map is still being drawn. It takes a few seconds.", "Regular", 30, Mild, lx, 160, lw, 90);
         }
@@ -186,7 +187,7 @@ namespace ARO.Game
             else if (way)
             {
                 var g = nav.Guide; var n = g.Next(out float m); _turnSign.sprite = CarIcons.Of(n); Say(_far, g.Arrived ? "Here" : n.Turn == NavTurn.UTurn ? "Now" : NavWords.Metres(m)); CarGlance.Fit(_what, n.Turn == NavTurn.Roundabout ? "Roundabout, " + NavWords.Ordinal(n.Exit) + " exit" : NavWords.Of(n), 306f); into = n.Turn == NavTurn.Arrive ? nav.Goal : string.IsNullOrEmpty(n.Road) ? "" : "into " + n.Road; then = g.Then(n, out var after) && !g.Arrived; if (then) { _thenSign.sprite = CarIcons.Of(after); }
-                Say(_time, TripFormat.Eta(g.Seconds)); Say(_left, NavWords.Metres(g.Left) + "  \u00b7  arrive " + CarScreen.Clock(hour + g.Seconds / 3600f)); CarGlance.Fit(_goal, nav.Goal, 720f);
+                Say(_time, TripFormat.Eta(g.Seconds)); Say(_left, NavWords.Metres(g.Left) + (nav.City != null ? "  \u00b7  then " + Mathf.RoundToInt(nav.CityKm) + " km by road" : "  \u00b7  arrive " + CarScreen.Clock(hour + g.Seconds / 3600f))); CarGlance.Fit(_goal, nav.Goal, 720f);
             }
             else if (nav.Going) { Say(_time, nav.NoWay ? "No road" : "\u2026"); Say(_left, nav.NoWay ? "I cannot find a road there" : "Finding the way"); CarGlance.Fit(_goal, nav.Goal, 720f); }
             On(_then, then); On(_intoBox.gameObject, into.Length > 0); if (into.Length > 0) CarGlance.Fit(_into, into, 430f);

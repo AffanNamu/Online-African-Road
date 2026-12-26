@@ -81,10 +81,11 @@ namespace ARO.NetCore
 
         /// <summary>
         /// The quickest way from (x, z) to (dx, dz). (hx, hz) is the direction the vehicle faces, `y` its height (NaN when unknown). Null when the two places are not joined by road.
+        /// (ex, ez) is the direction the vehicle has to drive in at the end, zero when either side of the road will do: a road out of the city is left on the side that leads out.
         /// </summary>
-        public NavPlan Plan(float x, float z, float y, float hx, float hz, float dx, float dz)
+        public NavPlan Plan(float x, float z, float y, float hx, float hz, float dx, float dz, float ex = 0f, float ez = 0f)
         {
-            var from = Seats(x, z, y, hx, hz, hx * hx + hz * hz > 1e-4f); var to = Seats(dx, dz, float.NaN, 0f, 0f, false); if (from.Count == 0 || to.Count == 0) return null;
+            var from = Seats(x, z, y, hx, hz, hx * hx + hz * hz > 1e-4f); var to = Seats(dx, dz, float.NaN, ex, ez, ex * ex + ez * ez > 1e-4f); if (to.Exists(q => !q.Against)) to.RemoveAll(q => q.Against); if (from.Count == 0 || to.Count == 0) return null;
             int n = _net.Lanes.Count; var cost = new float[n]; var prev = new int[n]; var seat = new int[n]; for (int i = 0; i < n; i++) { cost[i] = float.MaxValue; prev[i] = -1; seat[i] = -1; }
             float best = float.MaxValue; int bestConn = -1, bestSeat = -1, bestEnd = -1; var open = new Heap();
             void Leave(NetLane lane, float u, float at, int via, int st)

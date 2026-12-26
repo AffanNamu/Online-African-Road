@@ -75,8 +75,8 @@ namespace ARO.Game
         public static string NetRoom { get { if (!Drive || !BackendOverride.PageIsLoopback(Url)) return null; var v = NightLighting.QueryValue(Url, "net"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9]{2,24}$") ? v : null; } }
         public static string NetName { get { if (NetRoom == null) return null; var v = NightLighting.QueryValue(Url, "name"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z]{2,16}$") ? v : null; } }
         /// <summary>"&goto=hospital:2": a test page drives to the second nearest hospital (a PlaceKind of the map); "&screen=map|places|music|car" opens the car's big screen at that page (docs/CAR_SCREEN.md). Null when absent.</summary>
-        public static string GoTo { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "goto"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z]{3,12}(:[0-9]{1,2})?$") ? v : null; } }
-        public static string ScreenPage { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "screen"); return v == "map" || v == "places" || v == "music" || v == "car" ? v : null; } }
+        public static string GoTo { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "goto"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z]{3,12}(:[a-z0-9]{1,12})?$") ? v : null; } }
+        public static string ScreenPage { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "screen"); return v == "map" || v == "places" || v == "cities" || v == "music" || v == "car" ? v : null; } }
         /// <summary>"&netcam=1": once another player is there the camera looks at THEIR car, then at their driver (review pictures; see OnlineReviewCam).</summary>
         public static bool NetCam => NetRoom != null && Url.Contains("netcam=1");
         /// <summary>The page is a loopback test page that asked for a scripted sign-in on a throw-away backend.</summary>
