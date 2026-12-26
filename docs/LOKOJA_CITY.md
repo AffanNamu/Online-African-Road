@@ -32,3 +32,8 @@ One map, true to scale and position: a 17 km main drive and 89 km of streets. In
 | LOK-02 | Wikimedia Commons, pictures of Ganaja junction and of the town from Mount Patti; Nigeria Galleria and Blueprint on the first residence and the town's history | street furniture, roofs, the house on stilts (brought from England in parts, built without nails) |
 
 Photographs were looked at, never copied into the repository. No picture, map tile or outline from OpenStreetMap or Google is used. Landmarks are interpretations: no close photograph of the residence could be opened, so its veranda and roof follow houses of the same kind. Hill heights other than Mount Patti's are estimates.
+
+## Mount Patti and the rivers (2026-12-27)
+
+- Mount Patti now has its peak with radio masts (`masts`) on a long lower ridge, read from Dotun55's photograph from the main road (Wikimedia Commons, CC BY-SA 4.0), looked at only.
+- The rivers are drawn as lighter, silt-coloured water with short ripples and drifting patches (`WaterSheet`, `ARO/Water` `_Scale`, `_Swirl`); before, the water was so dark that it read as bare ground.

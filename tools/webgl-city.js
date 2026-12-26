@@ -23,7 +23,7 @@ const PAGES = [
   { id: 'gate', route: 'ng-abuja-central', corridor: 'south_arm_0', start: 1060, hour: '9', bumper: true, cams: [['gate', -4428, 13, -1850, 244, -7], ['stadium', -3790, 62, -1830, 323, 8]] },
   { id: 'avenue', route: 'ng-abuja-central', start: 5600, hour: '10', bumper: true, cams: [['aerial', -700, 55, 280, 64, 5]] },
   { id: 'nmosque', route: 'ng-abuja-central', start: 6560, hour: '9', bumper: true, cams: [['mosque', -20, 16, 680, 32, -13]] },
-  { id: 'assembly', route: 'ng-abuja-central', corridor: 'assembly_way_0', start: 880, hour: '10', bumper: true, cams: [['front', 2104, 16, 1398, 25, -6], ['rock', 1960, 40, 1240, 58, -2]] },
+  { id: 'assembly', route: 'ng-abuja-central', corridor: 'assembly_way_0', start: 880, hour: '10', bumper: true, cams: [['front', 2070, 12, 1395, 34, 0], ['rock', 1960, 40, 1240, 58, 2]] },
   { id: 'independence', route: 'ng-abuja-central', start: 13320, hour: '15', bumper: true, cams: [['centre', 573, 14, 153, 211, -13], ['tower', 440, 22, 190, 327, -20]] },
   { id: 'abujanight', route: 'ng-abuja-central', start: 5900, hour: 'night', bumper: true, cams: [['aerial', -700, 60, 280, 64, 5]] },
   { id: 'kadbridge', route: 'ng-kaduna-city', start: 9900, hour: '16', bumper: true, cams: [['deck', -1615, 18, -3895, 222, 2], ['river', -1600, 18, -4110, 305, 5], ['bank', -1840, 30, -3945, 338, 14]] },

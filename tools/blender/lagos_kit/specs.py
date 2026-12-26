@@ -86,6 +86,7 @@ _Y = [  # Yola (docs/YOLA_CITY.md)
 spec("lokoja_canoes_a", "props", K2.canoes_a, [], "three wooden river canoes tied to poles; the origin is on the river bed, they float 2.85 m above it (generic)", target=[12.8, 7.0, 4.6], surface=(512, 256, 128), version=1)
 spec("kaduna_lawn_a", "props", GD.lawn_a, [], "20 x 14 m of mown lawn with hedges and flowering bushes (generic)", target=[19.9, 14.2, 1.2], surface=(512, 512, 256), version=1)
 spec("kaduna_railing_a", "props", GD.railing_a, [(-6.0, -0.25, 0.0, 6.0, 0.25, 1.9)], "12 m of low white wall with railings and pillars (generic)", target=[12.1, 0.7, 2.0], surface=(512, 256, 128), version=1)
+spec("abuja_flags_a", "props", GD.flags_a, [(-9.6, -0.7, 0.0, 9.6, 0.7, 0.62)], "a row of five national flags on white poles over a flower bed (generic)", target=[20.0, 1.4, 11.2], surface=(512, 256, 128), version=1)
 _SH = (1024, 512, 128); _TX = (512, 256, 128)
 _P = [  # the port and the city railway (docs/LAGOS_PORT_AND_RAIL.md); everything afloat and every railway car has no collision box: nothing drives there
     ("port_ship_bow_a", PO.ship_bow_a, [], "the first 50 m of a container ship, dark blue (generic, no name)", None, _SH, "ship"), ("port_ship_mid_box_a", PO.ship_mid_box_a, [], "50 m of a container ship with four bays of boxes on deck (generic)", None, (2048, 512, 256), "ship"),

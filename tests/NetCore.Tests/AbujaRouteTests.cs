@@ -45,4 +45,22 @@ public class AbujaRouteTests : CityDistrict<AbujaRouteTests>
         Assert.InRange(trees, 200, 2500);                       // 100 hectares
         var spec = Load(); spec.greenery.perHectare = 500f; spec.greenery.kinds[0].prop = "no_such_tree"; var e = RouteSpecValidator.Validate(spec, Defs.Keys.ToHashSet()); Assert.Contains(e, s => s.Contains("perHectare")); Assert.Contains(e, s => s.Contains("unknown prop 'no_such_tree'"));
     }
+
+    [Fact]
+    public void NoTreeStandsBetweenTheRoadAndTheNationalAssembly()
+    {
+        var v = M.Spec.openViews; Assert.True(v.Length >= 3 && v.Length % 3 == 0); int lights = 0;
+        for (int q = 0; q < v.Length; q += 3)
+            for (float x = (float)Math.Floor((v[q] - v[q + 2]) / 200f) * 200f; x < v[q] + v[q + 2]; x += 200f) for (float z = (float)Math.Floor((v[q + 1] - v[q + 2]) / 200f) * 200f; z < v[q + 1] + v[q + 2]; z += 200f)
+                foreach (var t in PropScatter.PlaceChunk(M, x, z, x + 200f, z + 200f).Where(t => Math.Sqrt((t.Pos.X - v[q]) * (t.Pos.X - v[q]) + (t.Pos.Z - v[q + 1]) * (t.Pos.Z - v[q + 1])) < v[q + 2])) { Assert.DoesNotContain("_tree_", t.Prop); if (t.Origin.StartsWith("lights_")) lights++; }
+        Assert.True(lights >= 2, "the street lights stay"); var bad = Load(); bad.openViews = new[] { 1f, 2f }; Assert.Contains(RouteSpecValidator.Validate(bad, Defs.Keys.ToHashSet()), e => e.Contains("openViews"));
+    }
+
+    [Fact]
+    public void AsoRockIsOneRoundRockWithASteepFace()
+    {
+        var h = M.Spec.hills.Single(k => k.id == "aso_rock"); Assert.Equal(1f, h.dome); var a = HillGeometry.Build(h); Assert.True(a.Validate(out var e), e); float top = a.Vertices.Max(v => v.Y); Assert.InRange(top, 350f, 450f);
+        double At(float lo, float hi) => a.Vertices.Where(v => { double u = Math.Sqrt(v.X * v.X + v.Z * v.Z) / ((h.radiusX + h.radiusZ) * 0.5); return u >= lo && u < hi; }).Average(v => v.Y);
+        Assert.True(At(0f, 0.35f) > top * 0.8f, "the top is rounded, not a point"); Assert.True(a.Triangles[HillSub.Rock].Count > 5 * a.Triangles[HillSub.Scrub].Count, "bare rock"); var bad = Load(); bad.hills[0].dome = 2f; Assert.Contains(RouteSpecValidator.Validate(bad, Defs.Keys.ToHashSet()), x => x.Contains("dome must be"));
+    }
 }

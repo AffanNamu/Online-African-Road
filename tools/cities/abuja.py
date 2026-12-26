@@ -102,12 +102,29 @@ def build():
 
 
 HILLS = [  # the granite round the city: middle, height above the ground, half widths, turn, how bald (heights: Aso Rock 400 m from the published figure, the others estimated)
-    ("aso_rock", (339118, 1004389), 400.0, 1050.0, 720.0, 12.0, 1.0, 7), ("aso_east", (340650, 1004050), 290.0, 760.0, 560.0, -20.0, 0.95, 11), ("aso_shoulder", (340000, 1005400), 210.0, 1300.0, 800.0, 25.0, 0.45, 17), ("asokoro_ridge", (341400, 1001500), 170.0, 900.0, 1700.0, 8.0, 0.35, 23),
+    ("aso_rock", (339118, 1004389), 410.0, 640.0, 470.0, 28.0, 1.0, 7), ("aso_foot", (339120, 1004620), 175.0, 1050.0, 900.0, -30.0, 0.7, 13), ("aso_north", (338800, 1004960), 235.0, 620.0, 430.0, 62.0, 0.95, 19), ("aso_east", (340650, 1004050), 250.0, 760.0, 560.0, -20.0, 0.95, 11), ("aso_shoulder", (340000, 1005400), 210.0, 1300.0, 800.0, 25.0, 0.45, 17), ("asokoro_ridge", (341400, 1001500), 170.0, 900.0, 1700.0, 8.0, 0.35, 23),
     ("katampe", (331900, 1006700), 160.0, 900.0, 600.0, 30.0, 0.55, 29), ("north_hills", (335800, 1008600), 230.0, 2200.0, 900.0, -8.0, 0.4, 31), ("north_east", (343500, 1007400), 330.0, 1900.0, 1300.0, 18.0, 0.7, 37), ("east_hills", (345200, 1002300), 300.0, 1400.0, 2400.0, 0.0, 0.5, 41),
     ("guzape", (338600, 998300), 120.0, 700.0, 520.0, 15.0, 0.6, 43), ("stadium_hill", (329300, 1000420), 45.0, 210.0, 170.0, 30.0, 0.5, 47), ("south_hills", (331500, 993300), 190.0, 2600.0, 900.0, 6.0, 0.35, 53), ("west_hills", (324200, 1003800), 210.0, 1200.0, 2300.0, -14.0, 0.45, 59)]
+DOME = dict(aso_rock=1.0, aso_north=0.6, katampe=0.35, guzape=0.35)        # the great bare rocks: rounded tops, nearly upright streaked faces (from photographs of Aso Rock seen from the west)
 ZONES = [("maitama", (-1300, 2750, 2000, 5200), 74.0, 0.6, ["kano_duplex_a", "aro_villa_2storey_hip_a"] * 3 + ["kano_midrise_apartments_a", "lagos_tower_luxe_a"]), ("wuse", (-4100, 2900, -1300, 4600), 72.0, 0.62, ["kano_midrise_apartments_a", "kano_duplex_a"] * 3 + ["lagos_office_mid_a", "lagos_office_mid_b"]),
          ("wuye", (-7600, -400, -4300, 3600), 78.0, 0.5, ["kano_midrise_apartments_a", "kano_duplex_a", "aro_villa_2storey_hip_a"] * 2 + ["lagos_office_mid_a"]), ("garki south", (-2400, -5200, 1300, -3150), 72.0, 0.6, ["kano_midrise_apartments_a", "kano_duplex_a"] * 3 + ["lagos_office_mid_a", "lagos_tower_flats_a"]),
          ("asokoro", (2600, -3000, 5600, 900), 78.0, 0.55, ["kano_duplex_a", "aro_villa_2storey_hip_a"] * 3 + ["kano_midrise_apartments_a"])]
+
+
+def front(x, d):
+    """A point of the Assembly's grounds: x metres to the right as one looks out of its front door, d metres before the middle of the building."""
+    a = math.radians(208.0); return ASSEMBLY[0] + d * math.sin(a) + x * math.cos(a), ASSEMBLY[1] + d * math.cos(a) - x * math.sin(a)
+
+
+def assembly_grounds(c):
+    """The lawns, flags and railings before the National Assembly (its real front is a wide mown lawn with a straight walk, from photographs)."""
+    out = [("abuja_flags_a", *front(s * 26.0, 47.0), 208.0) for s in (-1, 1)] + [("kaduna_lawn_a", *front(s * x, d), 208.0) for s in (-1, 1) for x in (17.6, 38.4, 59.2) for d in (77.5, 92.5)]
+    out += [("abuja_hedge_beds_a", *front(s * 8.2, d), 208.0 - 90.0 * s) for s in (-1, 1) for d in (77.0, 92.0)]
+    done = [free(c, "grounds_%d" % k, prop, xz, yaw) for k, (prop, xz, yaw) in enumerate((q[0], (q[1], q[2]), q[3]) for q in out)]
+    road, s0, d, side, _ = beside(c, front(0.0, 100.0)); st = next(q for q in c.streets if q.id == road); h = c.prof["kano_collector"]; half = h["laneWidth"] + h["shoulderWidth"] + h["drainWidth"] + h["vergeWidth"] + h["sidewalkWidth"]
+    for s in (-1, 1):       # the railings follow the road, with a gate 18 m wide at the walk
+        for k in range(6): done.append(dict(id="grounds_rail_%s%d" % ("lr"[s > 0], k), prop="kaduna_railing_a", text="", corridor=road, s=round(s0 + s * (15.1 + 12.08 * k), 2), lateral=round(side * (half + 7.0), 2), yawDeg=-90.0 * side, scale=1.0))
+    return done
 
 
 def backdrop(c, hills):
@@ -131,9 +148,9 @@ def route(c, main):
     r["profiles"] = list(c.prof.values()); r["controlPoints"] = [dict(id="m_%d" % i, x=x, z=z, elevation=Y, zone="urban", surface="good", profile="abuja_avenue") for i, (x, z) in enumerate(main.pts)]
     r["roads"] = c.roads(); r["rings"] = c.ring_specs(); r["frontage"] = c.rules
     keep = {p["id"]: p for p in json.loads((G.ROUTES / "ng-kano-city.route.json").read_text())["propRules"]}; tree, shade = "rg_ngn_tree_street_broadleaf_a", "rg_ngn_tree_large_shade_a"
-    pr = [dict(keep["lights_arterial_median"], profiles="kano_arterial,abuja_avenue,abuja_expressway"), dict(keep["lights_collector"]), dict(keep["lights_local"]), dict(keep["trees_collector"], prop=shade, spacingMin=34.0, spacingMax=56.0, side="both", presence=0.7), dict(keep["trees_local_a"], side="both", presence=0.8),
-          dict(keep["trees_arterial"], prop=tree, profiles="kano_arterial,abuja_avenue", offsetMin=1.0, offsetMax=2.6, spacingMin=17.0, spacingMax=25.0, presence=0.9), dict(keep["trees_arterial"], id="trees_avenue_b", prop=shade, profiles="abuja_avenue", offsetMin=6.5, offsetMax=8.5, spacingMin=46.0, spacingMax=80.0, presence=0.6),
-          dict(keep["trees_expressway"], profiles="abuja_expressway"), dict(keep["cars_parked"], exclusionMargin=0.1, clearOfPoles=True, clearDepth=1.8), dict(keep["shelters_collector"]), dict(keep["shelters_arterial"], profiles="kano_arterial,abuja_avenue"),
+    pr = [dict(keep["lights_arterial_median"], profiles="kano_arterial,abuja_avenue,abuja_expressway"), dict(keep["lights_collector"]), dict(keep["lights_local"]), dict(keep["trees_collector"], hidesView=True, prop=shade, spacingMin=34.0, spacingMax=56.0, side="both", presence=0.7), dict(keep["trees_local_a"], hidesView=True, side="both", presence=0.8),
+          dict(keep["trees_arterial"], hidesView=True, prop=tree, profiles="kano_arterial,abuja_avenue", offsetMin=1.0, offsetMax=2.6, spacingMin=17.0, spacingMax=25.0, presence=0.9), dict(keep["trees_arterial"], id="trees_avenue_b", hidesView=True, prop=shade, profiles="abuja_avenue", offsetMin=6.5, offsetMax=8.5, spacingMin=46.0, spacingMax=80.0, presence=0.6),
+          dict(keep["trees_expressway"], profiles="abuja_expressway"), dict(keep["cars_parked"], exclusionMargin=0.1, clearOfPoles=True, clearDepth=1.8), dict(keep["shelters_collector"], hidesView=True), dict(keep["shelters_arterial"], profiles="kano_arterial,abuja_avenue"),
           dict(keep["cars_parked"], id="kiosks", prop="lagos_kiosks_a", side="both", profiles="kano_local", exclusionMargin=0.1, clearOfPoles=True, offsetMin=1.15, offsetMax=1.3, spacingMin=60.0, spacingMax=120.0, presence=0.5, clearLength=9.3, clearDepth=2.2),
           dict(keep["cars_parked"], id="taxis", prop="abuja_taxi_rank_a", side="both", profiles="kano_collector", exclusionMargin=0.1, clearOfPoles=True, offsetMin=1.05, offsetMax=1.2, spacingMin=70.0, spacingMax=130.0, presence=0.7, clearLength=15.5, clearDepth=1.9),
           dict(keep["cars_parked"], id="hedges", prop="abuja_hedge_beds_a", side="both", profiles="abuja_avenue,kano_arterial,kano_collector", exclusionMargin=0.3, clearOfPoles=True, offsetMin=3.2, offsetMax=3.5, spacingMin=16.0, spacingMax=30.0, presence=0.85, clearLength=13.0, clearDepth=1.6)]
@@ -141,13 +158,13 @@ def route(c, main):
     way = lambda i, n, e, nn: dict(id=i, name=n, kind="district", s=round(mc.nearest(P(e, nn))[0], 1))
     r["waypoints"] = [dict(id="wp_airport_road", name="Airport Road", kind="district", s=0.0), way("wp_gate", "Abuja City Gate", 329400, 999158), way("wp_constitution", "Constitution Avenue", 331500, 1000285), way("wp_three_arms", "Three Arms Zone", 335150, 1002550), way("wp_independence", "Independence Avenue", 335050, 1001438)]
     put = lambda i, prop, xz, yaw: free(c, i, prop, xz, yaw)
-    r["props"] = [put("city_gate", "lmk_abuja_city_gate_a", GATE, 62.0), put("assembly", "lmk_abuja_national_assembly_a", ASSEMBLY, 208.0)]
+    r["props"] = [put("city_gate", "lmk_abuja_city_gate_a", GATE, 62.0), put("assembly", "lmk_abuja_national_assembly_a", ASSEMBLY, 208.0)] + assembly_grounds(c)
     for k in range(12): a = 2 * math.pi * k / 12; r["props"].append(put("stadium_%d" % k, "abuja_stadium_bay_a", (STADIUM[0] + 136.0 * math.sin(a), STADIUM[1] + 136.0 * math.cos(a)), math.degrees(a)))
-    shade3 = [("rg_ngn_tree_street_broadleaf_a", x, z, 0.0) for x in (-40.0, -20.0, 20.0, 40.0) for z in (-12.0, 12.0)]
-    r["sites"] = [plate(c, "assembly_court", "Forecourt of the National Assembly", P(336122, 1002474), 208.0, 100.0, 36.0, props=shade3), plate(c, "eagle_square", "Eagle Square", P(335332, 1001895), 238.0, 90.0, 56.0)]
-    ring = [v for q in r["props"] if q["id"].startswith("stadium") is False for v in (*(GATE if q["id"] == "city_gate" else ASSEMBLY), 30.0 if q["id"] == "city_gate" else 52.0)]
+    r["sites"] = [plate(c, "assembly_court", "Forecourt of the National Assembly", P(336122, 1002474), 208.0, 100.0, 36.0), plate(c, "assembly_walk", "Walk to the National Assembly", front(0.0, 92.0), 208.0, 13.0, 45.0), plate(c, "eagle_square", "Eagle Square", P(335332, 1001895), 238.0, 90.0, 56.0)]
+    view = [*(round(v, 1) for v in front(0.0, 96.0)), 78.0]; r["openViews"] = view + [*(round(v, 1) for v in front(0.0, 170.0)), 70.0]        # nothing tall between the road and the dome
+    ring = [*r["openViews"]] + [v for q in r["props"] if q["id"] in ("city_gate", "assembly") for v in (*(GATE if q["id"] == "city_gate" else ASSEMBLY), 30.0 if q["id"] == "city_gate" else 52.0)]
     r["greenery"] = dict(kinds=[dict(prop="rg_ngn_tree_large_shade_a", weight=1.0, room=5.0), dict(prop="rg_ngn_tree_street_broadleaf_a", weight=1.2, room=3.5), dict(prop="rg_ngn_tree_street_broadleaf_b", weight=1.0, room=3.0)], perHectare=20.0, patch=190.0, bare=0.33, margin=4.0, keepOff=[*STADIUM, 170.0, *ring])
-    r["hills"] = [dict(id=i, x=P(*xz)[0], z=P(*xz)[1], height=h, radiusX=a, radiusZ=b, yawDeg=w, bald=q, seed=s) for i, xz, h, a, b, w, q, s in HILLS]
+    r["hills"] = [dict(id=i, x=P(*xz)[0], z=P(*xz)[1], height=h, radiusX=a, radiusZ=b, yawDeg=w, bald=q, seed=s, **({"dome": DOME[i]} if i in DOME else {})) for i, xz, h, a, b, w, q, s in HILLS]
     sky = Path(__file__).parent / "data" / "abuja_skyline.json"; r["skyline"] = (json.loads(sky.read_text()) if sky.is_file() else []) + backdrop(c, r["hills"])
     return r
 

@@ -5,7 +5,7 @@ import numpy as np
 from kano_kit.geo import Part
 from aro_blender import materials as AM
 from transport_kit import surface as SB
-from . import abuja_street as _AS                                      # noqa: F401  (registers the hedge and bloom colours)
+from . import abuja as _AB, abuja_street as _AS                                      # noqa: F401  (registers the hedge and bloom colours)
 
 REF = ["KAD-02"]
 
@@ -46,4 +46,21 @@ def railing_a(lod):
     for z in (0.72, 1.55): p.box(-5.7, -0.025, z, 5.7, 0.025, z + 0.05, D, skip=("left", "right"))
     if lod == 0:
         for k in range(46): x = -5.45 + 0.2422 * k; p.box(x - 0.012, -0.012, 0.55, x + 0.012, 0.012, 1.72, D, skip=("bottom", "top"))
+    return p
+
+
+def flags_a(lod):
+    """Five white poles in a row, 18 m long and 11 m high, on a low stone kerb with flowers, each with the green, white and green flag waving to +X."""
+    p = Part("flags"); H = 11.0; p.box(-9.6, -0.7, 0.0, 9.6, 0.7, 0.28, "concrete", skip=("bottom",))
+    if lod < 2: p.box(-9.4, -0.5, 0.28, 9.4, 0.5, 0.62 if lod == 0 else 0.5, "hedge_clipped", skip=("bottom",))
+    for k in range(5):
+        x = -8.9 + 3.9 * k; h = H - 0.35 * abs(k - 2); p.tube((x, 0, 0.28), (x, 0, h), 0.075, 0.045, 8 if lod == 0 else 4 if lod == 1 else 3, "paint_white", caps=(False, lod == 0))
+        if lod == 2:
+            p.face([(x + 0.05, 0, h - 1.7), (x + 2.7, 0, h - 1.7), (x + 2.7, 0, h - 0.15), (x + 0.05, 0, h - 0.15)], "flag_green"); p.face([(x + 0.05, 0, h - 0.15), (x + 2.7, 0, h - 0.15), (x + 2.7, 0, h - 1.7), (x + 0.05, 0, h - 1.7)], "flag_green"); continue
+        if lod == 0:
+            p.blob((x, 0, h + 0.08), (0.12, 0.12, 0.12), "paint_white", subdiv=0)
+            for s in (-1, 1): p.blob((x + 1.4, 0.32 * s, 0.68), (0.36, 0.2, 0.2), ("bloom_pink", "bloom_orange")[(k + (s > 0)) % 2], subdiv=0, jitter=0.2, seed=k * 3 + s + 4)
+        n = 15 if lod == 0 else 3; wave = lambda t: (x + 0.05 + 2.65 * t, 0.34 * t * float(np.sin(2.2 * np.pi * t + k * 1.3)), -0.30 * t * t)
+        for i in range(n):
+            (xa, ya, da), (xb, yb, db) = wave(i / n), wave((i + 1) / n); key = "paint_white" if i // (n // 3) == 1 else "flag_green"; q = [(xa, ya, h - 1.7 + da), (xb, yb, h - 1.7 + db), (xb, yb, h - 0.15 + db), (xa, ya, h - 0.15 + da)]; p.face(q, key); p.face(q[::-1], key)
     return p
