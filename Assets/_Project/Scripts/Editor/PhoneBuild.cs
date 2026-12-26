@@ -91,7 +91,8 @@ namespace ARO.Editor
             PlayerSettings.Android.startInFullscreen = true; PlayerSettings.Android.renderOutsideSafeArea = true;      // the picture reaches behind the camera hole; the buttons keep clear of it (TouchLayout)
             PlayerSettings.Android.optimizedFramePacing = true;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
-            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });      // the newer way first; older phones take the second
+// OpenGL ES 3 only, for now: every Android 8 phone has it, and it is the way the pretend phone can prove. Vulkan may be faster on newer phones; it joins once a real phone has shown it draws the same.
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
 
             // the key: the owner's own when it is in GitHub's secrets, otherwise the workflow's test key. Never one from this repository.
             string store = Or("-androidKeystoreName", null);

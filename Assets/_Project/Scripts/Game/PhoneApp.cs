@@ -7,7 +7,7 @@ namespace ARO.Game
 {
     /// <summary>
     /// What only the phone apps need (docs/PHONE_APPS.md); the web page does not contain it. The screen stays on while somebody drives (a thumb that rests on the gas is not a touch every second), and a TEST app
-    /// shows one small line at the bottom: its number, how long it took to open and the pictures per second, so the owner can judge a real phone and send a screenshot. A store app has no such line.
+    /// shows one small line at the top: its number, how long it took to open and the pictures per second, so the owner can judge a real phone and send a screenshot. A store app has no such line.
     /// </summary>
     public sealed class PhoneApp : MonoBehaviour
     {
@@ -25,9 +25,9 @@ namespace ARO.Game
             if (!IsTest) return;
             var c = new GameObject("TestLine").AddComponent<Canvas>(); c.transform.SetParent(transform, false); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 30000;
             var s = c.gameObject.AddComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1600, 720); s.matchWidthOrHeight = 1f;
-            _line = new GameObject("Line").AddComponent<Text>(); _line.transform.SetParent(c.transform, false); _line.raycastTarget = false; _line.font = Brand.FontOf("SemiBold"); _line.fontSize = 17; _line.alignment = TextAnchor.LowerCenter;
+            _line = new GameObject("Line").AddComponent<Text>(); _line.transform.SetParent(c.transform, false); _line.raycastTarget = false; _line.font = Brand.FontOf("SemiBold"); _line.fontSize = 17; _line.alignment = TextAnchor.UpperCenter;
             _line.color = new Color(1f, 1f, 1f, 0.6f); _line.horizontalOverflow = HorizontalWrapMode.Overflow; _line.verticalOverflow = VerticalWrapMode.Overflow;
-            var r = _line.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0f); r.anchoredPosition = new Vector2(0f, 4f); r.sizeDelta = new Vector2(700f, 24f);
+            var r = _line.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.38f, 1f); r.anchoredPosition = new Vector2(0f, -3f); r.sizeDelta = new Vector2(700f, 24f);
         }
 
         void Update()

@@ -7,7 +7,7 @@ on:
     branches: ['work/phone-apps']
     paths-ignore: ['docs/**', '**/*.md']
 
-concurrency: { group: phone-apps, cancel-in-progress: true }
+# No run stops another: the two Unity steps wait for the shared licence by themselves.
 permissions: { contents: read, actions: read }
 
 jobs:

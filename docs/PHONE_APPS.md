@@ -16,7 +16,7 @@ Asked for by the owner on 2026-12-26: "we should build the Android version and i
 
 Pictures and sizes are published on the branch `ci-phones`. Marks in a commit message: `[android only]`, `[iphone only]`, `[testflight]`.
 
-* **Settings** are code: `Assets/_Project/Scripts/Editor/PhoneBuild.cs`. Landscape, Android 8 or newer, iOS 15 or newer, 64-bit, made for Android 16 (API 36, which Google Play asks for since 31 August 2026).
+* **Settings** are code: `Assets/_Project/Scripts/Editor/PhoneBuild.cs`. Landscape, Android 8 or newer, iOS 15 or newer, 64-bit, OpenGL ES 3 (Vulkan later, once a real phone has shown it draws the same), made for Android 16 (API 36, which Google Play asks for since 31 August 2026).
 * **Only in the apps**: `Game/PhoneApp.cs`. The screen stays on while driving. A TEST app shows one small line (number, how long it took to open, pictures a second); an app whose ID does not end in `.test` has no such line.
 * **Test addresses** (`aro-test://`) exist only in the app for the pretend phones, never in the one people install.
 
