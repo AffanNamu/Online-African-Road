@@ -39,3 +39,7 @@ The controls show when the screen is touched, and go when a key, a mouse or a ga
 
 ## For the phone apps (not built today)
 The same code runs there. The iPhone app still needs an Apple developer account, a build on a Mac runner and a text saying why the app reads motion; the Android app a signing key and a Play account; both a Unity build target in the workflow, a safe-area check on devices, and a frame rate set to the screen's (60 or 120).
+
+## The web version on a phone
+A phone's graphics chip reads pictures in ASTC, a computer's in DXT. One web build holds one of the two, and the other device unpacks everything in its memory, which can be too much for a phone. So the build of `touch.yml` makes both (`BuildScript`, `-phoneTextures`): the page asks the browser what it can read and loads that data file only. The host sends the packed files with `Content-Encoding: gzip`, so the browser unpacks them while they arrive.
+The test page for real phones is `tools/testpage` (workflows `testpage.yml`, `testpage-live.yml`).

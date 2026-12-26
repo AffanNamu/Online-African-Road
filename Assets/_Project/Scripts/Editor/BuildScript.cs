@@ -54,6 +54,21 @@ namespace ARO.Editor
             return null;
         }
 
+        /// <summary>
+        /// The same web build a second time with the pictures in ASTC, the only form a phone's graphics chip reads by itself; the DXT of a computer would be unpacked in the phone's memory (four to eight times the size, and Safari closes a page
+        /// that takes too much). Only the data file is kept, beside the first one, and the page picks the right one (Unity manual, "Texture compression in Web"). CI asks for it with -phoneTextures.
+        /// </summary>
+        static bool PhoneData(string[] scenes, string output)
+        {
+            string second = output + "Phone", name = Path.GetFileName(output);
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = second, target = BuildTarget.WebGL, options = BuildOptions.None, subtarget = (int)WebGLTextureSubtarget.ASTC });
+            Console.WriteLine($"Build for phones {report.summary.result}: {report.summary.totalSize / 1048576} MB in {report.summary.totalTime}"); if (report.summary.result != BuildResult.Succeeded) return false;
+            string from = Directory.GetFiles(Path.Combine(second, "Build"), "*.data*").First(), ext = Path.GetFileName(from).Substring((name + "Phone").Length), first = name + ext, phone = name + "_Phone" + ext; File.Copy(from, Path.Combine(output, "Build", phone), true); Directory.Delete(second, true);
+            string page = Path.Combine(output, "index.html"), html = File.ReadAllText(page), plain = "\"/" + first + "\""; if (!html.Contains(plain)) { Console.Error.WriteLine("[ARO] the page does not name " + plain); return false; }
+            html = html.Replace(plain, "(window.aroPhone ? \"/" + phone + "\" : " + plain + ")").Replace("</head>", "    <script>" + PickPhone + "</script>\n  </head>"); File.WriteAllText(page, html); return true;
+        }
+        const string PickPhone = "window.aroPhone = (() => { if (/[?&]textures=phone/.test(location.search)) return true; try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const has = n => !!g.getExtension(n), phone = has('WEBGL_compressed_texture_astc') && !has('WEBGL_compressed_texture_s3tc'); const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return phone; } catch (e) { return false; } })();";
+
         static void Build(BuildTarget target, string output)
         {
             // Headless CI has no human to click the menu: generate the scene, materials and URP asset first.
@@ -69,7 +84,7 @@ namespace ARO.Editor
                 scenes = scenes, locationPathName = output, target = target, options = BuildOptions.None
             });
             Console.WriteLine($"Build {report.summary.result}: {report.summary.totalSize / 1048576} MB in {report.summary.totalTime}");
-            if (target == BuildTarget.WebGL && report.summary.result == BuildResult.Succeeded) WebBrand.Apply(output);
+            if (target == BuildTarget.WebGL && report.summary.result == BuildResult.Succeeded) { WebBrand.Apply(output); if (Environment.GetCommandLineArgs().Contains("-phoneTextures") && !PhoneData(scenes, output)) { EditorApplication.Exit(1); return; } }
             EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
     }
