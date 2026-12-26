@@ -79,7 +79,7 @@ namespace ARO.Game
             if (!Paint.Ready) return; if (Nav.MapDone && !_blocks) { _blocks = true; Paint.SetBlocks(Nav.Map); } if (_blocks && Paint.Step()) _dirty = true; if (_way != Nav.Version) { _way = Nav.Version; Paint.SetWay(Nav.Plan); _dirty = true; }
             var v = Drive.Vehicle; if (v != _of) { _of = v; _rig = v != null ? v.GetComponent<VehicleRig>() : null; if (v != null) _head = v.transform.eulerAngles.y; _dirty = true; } bool on = v != null && Drive.Active && Hud.Shown;
             if (!on) { if (Big.IsOpen) Big.Close(); if (_cardGo.activeSelf) _cardGo.SetActive(false); return; }
-            bool inside = _rig != null && _rig.screen != null && _rig.screen.InView, tablet = inside && Tablet(out _tabletAt); Hud.Inside = inside; bool card = !tablet && !Big.IsOpen && RuntimeSettings.ShowMinimap; if (_cardGo.activeSelf != card) { _cardGo.SetActive(card); _dirty = true; }
+            bool inside = _rig != null && _rig.screen != null && _rig.screen.InView, tablet = inside && Tablet(out _tabletAt); Hud.Inside = inside; Hud.Covered = Big.IsOpen; bool card = !tablet && !Big.IsOpen && RuntimeSettings.ShowMinimap; if (_cardGo.activeSelf != card) { _cardGo.SetActive(card); _dirty = true; }
             if (tablet && _tablet == null) BuildTablet(); Keys(tablet); Test();
             var face = Big.IsOpen ? Big.Map : tablet ? _tablet.Map : card ? _card.Map : null; if (face != _on) { _on = face; _dirty = true; _nextWords = 0f; }
             var p = v.transform.position; float dt = Mathf.Min(Time.unscaledDeltaTime, 0.2f); _head = Mathf.LerpAngle(_head, v.transform.eulerAngles.y, 1f - Mathf.Exp(-dt * 7f)); _kmh = Mathf.Lerp(_kmh, v.SpeedKmh, 1f - Mathf.Exp(-dt * 1.2f));

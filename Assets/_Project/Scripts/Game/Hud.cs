@@ -195,7 +195,9 @@ namespace ARO.Game
             return new Vector2((corners[0].x + corners[2].x) * 0.5f / Screen.width, 1f - (corners[0].y + corners[2].y) * 0.5f / Screen.height);
         }
 
-        bool _touch; Rect _touchSafe; RectTransform _card; const float CardOnPhone = 0.86f;
+        /// <summary>The car's big screen is open: the camera button would look out from behind it.</summary>
+        public bool Covered { set { _covered = value; bool on = !_touch && !value; if (_camBtn != null && _camBtn.gameObject.activeSelf != on) _camBtn.gameObject.SetActive(on); } }
+        bool _covered, _touch; Rect _touchSafe; RectTransform _card; const float CardOnPhone = 0.86f;
         /// <summary>
         /// The driving display for a phone: while the touch controls show, their own speed line replaces the big dial (it stands where the left thumb steers), the camera button is one of theirs, the line of keyboard
         /// keys and the money go, the job card is larger, the map card a little smaller, and both keep clear of the notch. `safe` is the part of the screen without notch and rounded corners, in pixels. Off = everything as it was.
@@ -203,7 +205,7 @@ namespace ARO.Game
         public void SetTouch(bool on, Rect safe, RectTransform card)
         {
             if (_root == null || on == _touch && (!on || safe == _touchSafe)) return; _touch = on; _touchSafe = safe; _card = card; float k = PixelsPerUnit, left = on ? safe.xMin / k : 0f, right = on ? (Screen.width - safe.xMax) / k : 0f, top = on ? (Screen.height - safe.yMax) / k : 0f;
-            Panels(); _camBtn.gameObject.SetActive(!on); if (on) _refuelBtn.SetActive(false); var job = (RectTransform)_jobCard.transform; job.pivot = new Vector2(0f, 1f); job.anchoredPosition = new Vector2(28f + left, -28f - top); job.localScale = Vector3.one * (on ? 1.22f : 1f);
+            Panels(); _camBtn.gameObject.SetActive(!on && !_covered); if (on) _refuelBtn.SetActive(false); var job = (RectTransform)_jobCard.transform; job.pivot = new Vector2(0f, 1f); job.anchoredPosition = new Vector2(28f + left, -28f - top); job.localScale = Vector3.one * (on ? 1.22f : 1f);
             if (card != null) { card.anchoredPosition = new Vector2(-28f - right, -28f - top); card.localScale = Vector3.one * (on ? CardOnPhone : 1f); }
         }
         /// <summary>The corner at the top right that the map card takes on a phone, in pixels: from the right edge and from the top.</summary>
