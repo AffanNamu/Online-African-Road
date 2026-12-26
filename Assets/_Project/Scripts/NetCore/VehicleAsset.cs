@@ -96,7 +96,7 @@ namespace ARO.NetCore
 
         static MeshData ReadMesh(BinaryReader r)
         {
-            var m = new MeshData { Node = Str(r) }; int role = r.ReadByte(); if (role > (int)VehicleMeshRole.Display) throw new FormatException($"vehicle asset: {m.Node} has unknown role {role}");
+            var m = new MeshData { Node = Str(r) }; int role = r.ReadByte(); if (role > (int)VehicleMeshRole.Selector) throw new FormatException($"vehicle asset: {m.Node} has unknown role {role}");
             m.Role = (VehicleMeshRole)role; m.Lod = r.ReadByte(); if (m.Lod > 5) throw new FormatException($"vehicle asset: {m.Node} has level of detail {m.Lod}");
             m.Px = F(r, m.Node); m.Py = F(r, m.Node); m.Pz = F(r, m.Node); m.Ax = F(r, m.Node); m.Ay = F(r, m.Node); m.Az = F(r, m.Node);
             int nv = checked((int)r.ReadUInt32()), ni = checked((int)r.ReadUInt32()); bool skinned = r.ReadByte() != 0;
