@@ -55,6 +55,19 @@ namespace ARO.NetCore
         public static float[] Click() { var a = Burst(0.07f, 1150f, 90f, 0.35f, 0.5f, 8); var d = new float[(int)(Rate * 0.13f)]; for (int i = 0; i < a.Length; i++) { d[i] += a[i]; int j = i + (int)(Rate * 0.045f); if (j < d.Length) d[j] += a[i] * 0.6f; } return Level(d, 0.5f); }
         /// <summary>The relay of the indicators: on is brighter than off.</summary>
         public static float[] Tick(bool on) => Burst(0.03f, on ? 2100f : 1500f, 210f, 0.25f, on ? 0.42f : 0.34f, on ? 9 : 10);
+        /// <summary>A crash: the dull blow, sheet metal folding, and bits that ring on. `hard` 0 a scrape of the bumper, 1 a wreck.</summary>
+        public static float[] Crash(float hard)
+        {
+            hard = Math.Max(0f, Math.Min(1f, hard)); float len = 0.45f + 0.75f * hard; int n = (int)(Rate * len); var rough = Noise(new Random(31), n, 0.55f); var deep = Noise(new Random(32), n, 0.05f); var d = new float[n]; var rng = new Random(33); int rings = 4 + (int)(5 * hard);
+            for (int i = 0; i < n; i++) { float t = i / (float)Rate; float fold = 0.55f + 0.45f * (float)Math.Sin(2 * Math.PI * (19f * t + 6f * t * t)); d[i] = deep[i] * 3.2f * (float)Math.Exp(-t * 11f) + rough[i] * fold * (0.35f + 0.5f * hard) * (float)Math.Exp(-t * (9f - 4f * hard)); }
+            for (int k = 0; k < rings; k++) { float f = 380f + 1900f * (float)rng.NextDouble(), at = 0.02f + 0.22f * len * (float)rng.NextDouble(), g = 0.10f + 0.10f * (float)rng.NextDouble(); for (int i = (int)(at * Rate); i < n; i++) { float t = i / (float)Rate - at; d[i] += g * (float)(Math.Sin(2 * Math.PI * f * t) * Math.Exp(-t * 13f)); } }
+            for (int i = 0; i < 300; i++) d[n - 1 - i] *= i / 300f; return Level(d, 0.55f + 0.4f * hard);
+        }
+        /// <summary>A hurt engine misses a beat: a soft bang in the exhaust.</summary>
+        public static float[] Pop() => Burst(0.16f, 96f, 26f, 0.35f, 0.8f, 12);
+        /// <summary>The warning of a truck that backs up: one tone and as long a silence, as a loop.</summary>
+        public static float[] Beep() { int n = Rate; var d = new float[n]; for (int i = 0; i < n / 2; i++) { float t = i / (float)Rate; d[i] = 0.5f * Math.Min(1f, Math.Min(i, n / 2 - i) / 220f) * (float)(Math.Sin(2 * Math.PI * 1120 * t) + 0.25 * Math.Sin(2 * Math.PI * 2240 * t)); } return Level(d, 0.6f); }
+
         /// <summary>The air a lorry or a bus lets go when its brakes come off.</summary>
         public static float[] Air()
         {
