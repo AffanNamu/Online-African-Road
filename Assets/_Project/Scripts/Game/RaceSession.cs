@@ -65,6 +65,15 @@ namespace ARO.Game
         // the garage and coin shop (test coins only)
         public void OpenShop(string car, bool coins = false) { _menu.Close(); _hud.ShowResult(null); _shop.Open(car, coins); }
         public void CloseShop() { _shop.Close(); _menu.Open(Event ?? RaceEvents.All[0], CarId, Stage); }
+        const string GarageId = "garage";
+        /// <summary>A drive on the race ground in a vehicle of the test garage, with its engine and looks. Its figures are a copy: the vehicle players drive elsewhere stays as it is.</summary>
+        public string TestDrive(string id)
+        {
+            var track = TrackHere; var spec = VehicleCatalog.Find(id); if (track == null || spec == null || !_defs.ContainsKey(id)) return "It cannot be driven here."; _shop.Close(); Clear(); Corridor = _drive.Route.Model.Main; Pose(track.StartS - 60f, 0f, out var at, out var rot);
+            var d = _defs[GarageId] = spec.Existing ? Instantiate(_defs[id]) : VehicleDefinition.FromSpec(spec); d.stats.torqueNm *= EngineUpgrades.Get(RaceShop.Purse.Stage(id)).Power;
+            _drive.Enter(new OwnedVehicleDto { id = GarageId, definition_id = GarageId, fuel_l = spec.FuelL, damage_pct = 0 }, at + Vector3.up * 0.3f, rot); if (!_drive.Active) _drive.Pause(false);
+            if (_drive.Vehicle != null) VehicleDresser.Apply(_drive.Vehicle.GetComponentInChildren<VehicleRig>(), id, RaceShop.Purse.Look(id)); Corridor = null; Debug.Log($"[Shop] test drive {id} stage {RaceShop.Purse.Stage(id)}"); return null;
+        }
         public void RaceFromShop(RaceEvent e, string car) { _shop.Close(); var err = Begin(e, car, RaceShop.Purse.Stage(car)); if (err != null) { _menu.Open(e, car, 0); _drive.Say(err, 6f, Severity.Error); } }
 
         /// <summary>The race button: on the race ground it opens the race menu, anywhere else it takes the player there first (the world is loaded anew).</summary>
@@ -99,6 +108,7 @@ namespace ARO.Game
             var d = _car.definition; d.maxSpeedKmh = me.Tuned.TopSpeedKmh; d.stats.torqueNm = me.Tuned.TorqueNm; d.stats.gears = (float[])me.Tuned.Gears.Clone(); d.stats.finalDrive = me.Tuned.FinalDrive; d.stats.reverseRatio = me.Tuned.ReverseRatio;
             d.idleRpm = me.Tuned.IdleRpm; d.maxRpm = me.Tuned.MaxRpm; d.upshiftRpm = me.Tuned.UpshiftRpm; d.downshiftRpm = me.Tuned.DownshiftRpm;
             foreach (var a in _car.axles) foreach (var w in new[] { a.left, a.right }) { var f = w.forwardFriction; f.stiffness = RaceTune.Tyres; w.forwardFriction = f; } _car.Initialize();      // everyone on the same race tyres
+            VehicleDresser.Apply(_car.GetComponentInChildren<VehicleRig>(), carId, RaceShop.Purse.Look(carId));
 
             _pace = new RacePace(me); foreach (var r in Sim.Racers) if (!r.IsPlayer) AddRival(r);
             if (_start != null) _start.Lamps(0, false);
@@ -251,7 +261,7 @@ namespace ARO.Game
         /// <summary>Test pages (?smoke=drive&amp;race=street&amp;vehicle=car_saloon_01&amp;stage=0): sets the race up at once and drives it by itself.</summary>
         public void BeginSmoke()
         {
-            RaceShop.Purse = new TestPurse(); Time.maximumDeltaTime = 0.06f;      // a page without a graphics card draws a frame a second: short steps keep the steering honest
+            string own = SmokeMode.VehicleId ?? "car_saloon_01"; RaceShop.Purse = TestPurse.Load($"2|5000|{own}:{SmokeMode.RaceStage}|0,0,0||{own}:{SmokeMode.RaceLook}"); Time.maximumDeltaTime = 0.06f;      // a page without a graphics card draws a frame a second: short steps keep the steering honest
             var err = Begin(RaceEvents.Find(SmokeMode.RaceEvent), SmokeMode.VehicleId ?? "car_saloon_01", SmokeMode.RaceStage); if (err != null) { Debug.LogError("[Race] " + err); return; }
             gameObject.AddComponent<RaceReview>().Init(this, _drive, _hud, _hudMain);
         }

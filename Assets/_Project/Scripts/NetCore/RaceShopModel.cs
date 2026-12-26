@@ -14,11 +14,16 @@ namespace ARO.NetCore
         /// <summary>The car every new racer owns. It can win the first race with one engine step, which the starting coins pay for.</summary>
         public const string Starter = "car_hatch_01";
         public const int StartCoins = 5000;
+        /// <summary>The lorry every player owns.</summary>
+        public const string StarterTruck = "truck_light_01";
         static readonly Dictionary<string, int> _cars = new Dictionary<string, int>
         {
             ["van_danfo_01"] = 14000, ["car_hatch_01"] = 15000, ["pickup_01"] = 20000, ["car_saloon_01"] = 24000, ["van_family_01"] = 28000, ["suv_sahel_01"] = 36000, ["suv_family_01"] = 48000,
             ["car_coupe_01"] = 85000, ["car_lux_01"] = 100000, ["car_sport_01"] = 150000,
+            ["truck_light_01"] = 40000, ["bus_city_01"] = 65000, ["truck_medium_01"] = 70000, ["aro_titan_40"] = 80000, ["aro_titan_440"] = 88000, ["aro_titan_460"] = 92000, ["aro_titan_480"] = 95000, ["aro_titan_60"] = 130000,
         };
+        /// <summary>The lorries and buses of the shop: those of the price list that this build of the game has (the long Aro Titans come with their own branch).</summary>
+        public static string[] Trucks => _cars.Keys.Where(k => { var v = VehicleCatalog.Find(k); return v != null && RaceTune.Heavy(v); }).OrderBy(k => VehicleCatalog.Find(k).PowerKw).ToArray();
         static readonly float[] Share = { 0f, 0.10f, 0.20f, 0.35f };
         public static int Car(string id) => _cars.TryGetValue(id ?? "", out var p) ? p : -1;
         /// <summary>The price of one engine step (0 = the engine the car came with). Steps are bought in order.</summary>
@@ -76,13 +81,23 @@ namespace ARO.NetCore
     public sealed class TestPurse
     {
         public int Coins { get; private set; } = RacePrices.StartCoins;
-        readonly SortedDictionary<string, int> _cars = new SortedDictionary<string, int>(StringComparer.Ordinal) { [RacePrices.Starter] = 0 };
+        readonly SortedDictionary<string, int> _cars = new SortedDictionary<string, int>(StringComparer.Ordinal) { [RacePrices.Starter] = 0, [RacePrices.StarterTruck] = 0 };
+        readonly SortedDictionary<string, VehicleStyle> _looks = new SortedDictionary<string, VehicleStyle>(StringComparer.Ordinal);
         readonly SortedDictionary<string, int> _paid = new SortedDictionary<string, int>(StringComparer.Ordinal);         // race -> the prize already paid today
         int _day, _races, _spentKobo;
 
         public bool Owns(string car) => _cars.ContainsKey(car ?? "");
         public int Stage(string car) => _cars.TryGetValue(car ?? "", out var s) ? s : 0;
-        public IEnumerable<string> Cars => _cars.Keys;
+        /// <summary>The cars this player can race.</summary>
+        public IEnumerable<string> Cars => _cars.Keys.Where(c => Array.IndexOf(RaceEvents.Cars, c) >= 0);
+        /// <summary>How the player's own vehicle looks (a copy).</summary>
+        public VehicleStyle Look(string car) => _looks.TryGetValue(car ?? "", out var l) ? l.Copy() : new VehicleStyle();
+        /// <summary>Pays for a new look and keeps it.</summary>
+        public string BuyLook(string id, VehicleStyle to)
+        {
+            if (!Owns(id)) return "Buy it first."; var now = Look(id); if (now.Same(to)) return "It looks like that already."; if (to.Wheels != "" && !VehicleStyles.TakesWheels(VehicleCatalog.Find(id))) return "This one keeps its own wheels.";
+            int price = VehicleStyles.Price(id, now, to); if (Coins < price) return Short(price); Coins -= price; if (to.Factory) _looks.Remove(id); else _looks[id] = to.Copy(); return null;
+        }
         void Day(int day) { if (day == _day) return; _day = day; _races = 0; _spentKobo = 0; _paid.Clear(); }
 
         /// <summary>Buys a car. Returns what is wrong, or null.</summary>
@@ -117,14 +132,15 @@ namespace ARO.NetCore
             Coins += pay.Total; return pay;
         }
 
-        public string Save() => string.Join("|", "1", Coins.ToString(CultureInfo.InvariantCulture), string.Join(",", _cars.Select(c => c.Key + ":" + c.Value)), _day + "," + _races + "," + _spentKobo, string.Join(",", _paid.Select(c => c.Key + ":" + c.Value)));
+        public string Save() => string.Join("|", "2", Coins.ToString(CultureInfo.InvariantCulture), string.Join(",", _cars.Select(c => c.Key + ":" + c.Value)), _day + "," + _races + "," + _spentKobo, string.Join(",", _paid.Select(c => c.Key + ":" + c.Value)), string.Join(",", _looks.Select(c => c.Key + ":" + c.Value.Save())));
         /// <summary>A purse from its saved text; a fresh one if the text is missing or makes no sense.</summary>
         public static TestPurse Load(string text)
         {
-            var p = new TestPurse(); var f = (text ?? "").Split('|'); if (f.Length != 5 || f[0] != "1" || !int.TryParse(f[1], out int coins) || coins < 0) return p;
+            var p = new TestPurse(); var f = (text ?? "").Split('|'); if (!(f.Length == 5 && f[0] == "1" || f.Length == 6 && f[0] == "2") || !int.TryParse(f[1], out int coins) || coins < 0) return p;
             p.Coins = coins; foreach (var c in f[2].Split(',')) { var k = c.Split(':'); if (k.Length == 2 && RacePrices.Car(k[0]) >= 0 && int.TryParse(k[1], out int s) && s >= 0 && s < EngineUpgrades.All.Count) p._cars[k[0]] = s; }
             var d = f[3].Split(','); if (d.Length == 3 && int.TryParse(d[0], out int day) && int.TryParse(d[1], out int races) && int.TryParse(d[2], out int spent)) { p._day = day; p._races = races; p._spentKobo = spent; }
-            foreach (var c in f[4].Split(',')) { var k = c.Split(':'); if (k.Length == 2 && RaceEvents.Find(k[0]) != null && int.TryParse(k[1], out int s)) p._paid[k[0]] = s; } return p;
+            foreach (var c in f[4].Split(',')) { var k = c.Split(':'); if (k.Length == 2 && RaceEvents.Find(k[0]) != null && int.TryParse(k[1], out int s)) p._paid[k[0]] = s; }
+            if (f.Length == 6) foreach (var c in f[5].Split(',')) { var k = c.Split(':'); if (k.Length == 2 && p.Owns(k[0])) { var l = VehicleStyle.Load(k[1]); if (!l.Factory) p._looks[k[0]] = l; } } return p;
         }
     }
 }

@@ -59,7 +59,7 @@ Still open for convoys: one shared start time (each device counts down for itsel
 Money and progress only ever change by server rules (`docs/DECISIONS.md`), so a race with prizes needs, as `SECURITY DEFINER` functions with database tests:
 
 1. The ten cars in `vehicle_definitions` (price, level). Until then nobody can own them.
-2. `vehicle_engines (player_vehicle_id, stage)` and `buy_engine(vehicle, stage, key)`: one step at a time, coins from the wallet through the ledger, idempotent like `buy_vehicle`.
+2. `vehicle_styles (player_vehicle_id, paint, windows, wheels, wheel_paint)` with `buy_style`, priced on the server; and `vehicle_engines (player_vehicle_id, stage)` and `buy_engine(vehicle, stage, key)`: one step at a time, coins from the wallet through the ledger, idempotent like `buy_vehicle`.
 3. `race_events` (rivals, prizes) and `race_runs`; `start_race(event, vehicle)` stores the engine stage on the server, `finish_race(run, seconds, place)` pays once. The server works out the least time that engine can need (`RaceTune` in SQL, held equal by a contract test) and refuses anything faster.
 4. Pay the full prize of an event once a day and a tenth after that, so that nobody earns by repeating a 45 second race.
 
@@ -81,6 +81,12 @@ The owner chose coin packs as the first way to earn (2026-12-25). `RaceShop` is 
 | Zuma RS 408 hp | 85,000 | 8,500 / 17,000 / 29,800 |
 | Obudu Regent 435 hp | 100,000 | 10,000 / 20,000 / 35,000 |
 | Zuma GT 517 hp | 150,000 | 15,000 / 30,000 / 52,500 |
+
+**Classes** (`VehicleClasses`, owner 2026-12-26: "categorize"), by the power of the engine a vehicle has now. Cars: Town under 150 hp, Street from 150, Sport from 250, Super from 450; each has its race (Danfo run, Street race, City cup, Kings of Kano). Trucks and buses: Light under 250 hp, Heavy from 250, Giant from 450. A stronger engine can lift a vehicle into the next class.
+
+**Trucks.** The first car and a basic truck (Savanna 4x2, worth 40,000) are free. City bus 65,000, Harmattan 6x2 70,000. The long Aro Titans have their prices in `RacePrices` already (80,000 to 130,000) and show up by themselves once `work/long-trucks` is merged. "Take it for a drive" puts the truck on the race ground with its engine and colours; its figures are a copy, so ordinary driving stays as it is.
+
+**Looks** (`VehicleStyles`, `VehicleDresser`): 12 body colours (2% of the vehicle's price, gold twice that), dark windows (1%), five wheel designs built from figures (`WheelBuilder`, 4 to 6%), seven wheel colours (1%), and back to the factory look for nothing. A look is tried on in the room before it is paid, stays on the car in a race, and never changes how it drives. Trucks and buses keep their own wheels. Another player does not see it yet: that needs the style in the network state (`work/online-play`) and in the database.
 
 Prizes for the first place, once a day: Danfo run 300, Street race 500, City cup 1,500, Kings of Kano 4,000; second place half, third a quarter. Every finished race also pays 150, at most 20 times a day.
 
@@ -111,7 +117,7 @@ Sources: paystack.com/pricing; support.paystack.com articles 2123970, 2128898, 2
 
 ## Pictures and checks
 
-`races.yml` runs on this branch: .NET tests, one WebGL build, then `tools/webgl-races.js` runs whole races in a browser (`?smoke=drive&route=ng-kano-raceway&race=street&vehicle=car_saloon_01&stage=0`) and publishes pictures and logs to the branch `ci-races`. The page `race=shop` is clicked through like a player would: engine, coin pack, car, race. It checks the place, the order, that the car stays on the strip and that the real physics needs the time the rules promise.
+`races.yml` runs on this branch: .NET tests, one WebGL build, then `tools/webgl-races.js` runs whole races in a browser (`?smoke=drive&route=ng-kano-raceway&race=street&vehicle=car_saloon_01&stage=0`) and publishes pictures and logs to the branch `ci-races`. The page `race=shop` is clicked through like a player would: engine, coin pack, car, colour, windows, wheels, inside, the free truck and a drive in it. It checks the place, the order, that the car stays on the strip and that the real physics needs the time the rules promise.
 
 ## Before a merge
 
