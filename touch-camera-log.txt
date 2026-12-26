@@ -1,7 +1,7 @@
 You can reduce startup time if you configure your web server to add "Content-Encoding: gzip" response header when serving "Build/WebGL.framework.js.unityweb" file.
 You can reduce startup time if you configure your web server to add "Content-Encoding: gzip" response header when serving "Build/WebGL.wasm.unityweb" file.
 You can reduce startup time if you configure your web server to add "Content-Encoding: gzip" response header when serving "Build/WebGL.data.unityweb" file.
-[UnityCache] 'http://127.0.0.1:40113/Build/WebGL.data.unityweb' successfully downloaded and stored in the browser cache
+[UnityCache] 'http://127.0.0.1:38757/Build/WebGL.data.unityweb' successfully downloaded and stored in the browser cache
 [UnityMemory] Configuration Parameters - Can be set up in boot.config
 
     "memorysetup-allocator-temp-initial-block-size-main=262144"
@@ -98,7 +98,7 @@ Input Manager initialize...
 
 Input System initialize...
 
-UnloadTime: 0.000000 ms
+UnloadTime: 0.200001 ms
 
 [Settings] applied master=1.00 engine=1.00 steering=1.00 shake=1.00 hour=-1.0 names=True minimap=True shadows=True post=True speed=km/h quality=auto traffic=medium fps=False startup=True
 
@@ -117,7 +117,7 @@ The AudioContext was not allowed to start. It must be resumed (or created) after
 
 [Route] ng-kano-city: 11 control points, 3.9 km (real road 210 km), 2 profile runs, 1 bridges, 482 junctions, 157 polyline nodes
 
-[Render] tier=low (url='http://127.0.0.1:40113/index.html?smoke=drive&quality=low&vehicle=car_sport_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=16.5&hold=1&insets=47,47,0,21&remember=1') shadows=60m x1 msaa=1 renderScale=0.8 loadRadius=2 post=on (tonemap=True(neutral) grade=False vignette=False bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=
+[Render] tier=low (url='http://127.0.0.1:38757/index.html?smoke=drive&quality=low&vehicle=car_sport_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=16.5&hold=1&insets=47,47,0,21&remember=1') shadows=60m x1 msaa=1 renderScale=0.8 loadRadius=2 post=on (tonemap=True(neutral) grade=False vignette=False bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=
 [Instancing] on: real buildings are drawn with GPU instancing
 
 [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
@@ -134,7 +134,7 @@ The AudioContext was not allowed to start. It must be resumed (or created) after
 
 [Crowd] real people: 10 designs, atlas 2048 px, LOD0 3194 / LOD1 896 triangles
 
-[CarNav] ng-kano-city: 483 roads, 5336 lanes in 45 ms
+[CarNav] ng-kano-city: 483 roads, 5336 lanes in 82 ms
 
 [Touch] controls off
 
@@ -180,7 +180,7 @@ Failed to load resource: the server responded with a status of 404 (Not Found)
 
 [Touch] controls on
 
-[Touch] screen 1688x780 = 844x390 points, insets 47,47,0,21, shapes 1024x1024 drawn in 20 ms
+[Touch] screen 1688x780 = 844x390 points, insets 47,47,0,21, shapes 1024x1024 drawn in 34 ms
 
 [Touch] t=0.02 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
 
@@ -197,218 +197,416 @@ Failed to load resource: the server responded with a status of 404 (Not Found)
 [Traffic] model car_hatch_01: triangles 70700/25802/5640, 2262 KB
 
 The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
-[Drive] ground ready after 1.6s at y=9.96; vehicle released
+[Drive] ground ready after 2.8s at y=9.67; vehicle released
 
 [Traffic] model van_family_01: triangles 77820/28327/6253, 2508 KB
 
-[World] slow stage: Props of chunk (7, 8) took 489 ms
-
-[Touch] t=0.42 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Drive] t=0.4 pos=(1418.7,10.98,1674.8) kmh=0.0 dist=0.4 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+[Drive] t=0.2 pos=(1418.7,11.49,1674.8) kmh=0.0 dist=0.4 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
 
 [Traffic] model suv_family_01: triangles 73394/26780/5843, 2358 KB
 
+[World] slow stage: Props of chunk (7, 8) took 856 ms
+
 The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
+[Touch] t=0.49 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=0.5 pos=(1418.7,10.81,1674.8) kmh=0.0 dist=0.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Perf] tier=low visibleTris=160921 drawEstimate=31 visibleRenderers=20 chunks=25 textures=162 textureMB=32.8 heapMB=49.7 avgFrameMs=1230.0 engineDraws=64 engineTris=184857 setPass=23 instancedBuildings=4 instancedDraws=6 terrainTris=960 roadTris=1820 propTris=0 props=19 pending=94 buildMs=868 worstStageMs=856
+
 [Traffic] model pickup_01: triangles 72259/26369/5795, 2302 KB
 
 [Traffic] model car_lux_01: triangles 72768/26926/5967, 2334 KB
 
 [Traffic] model keke_01: triangles 35515/12914/3784, 1182 KB
 
-The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
 [Traffic] model okada_01: triangles 33647/12055/3580, 1071 KB
 
-[Touch] t=0.94 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Touch] places Steer=108,61,168,60 Gas=787,86,66,122 Brake=713,73,62,96 GearReverse=716,180,50,42 GearDrive=766,180,50,42 Handbrake=766,236,50,50 Horn=78,186,50,50 Lights=138,186,50,50 IndicatorLeft=78,130,50,42 Hazard=133,130,50,42 IndicatorRight=188,130,50,42 Menu=465,356,44,44 Camera=569,356,44,44 Setup=517,356,44,44 Refuel=422,140,150,46
+[World] slow stage: Props of chunk (8, 8) took 86 ms
 
 [Traffic] model van_danfo_01: triangles 46879/16711/3576, 1608 KB
 
+The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
 [Traffic] model suv_sahel_01: triangles 78034/28366/6358, 2521 KB
 
-[Materials] scanned road textures: 6 of 6 slots draw real photographs (Poly Haven, CC0), 5 pictures at 512 px, 1308 ms
-
-[Traffic] model truck_light_01: triangles 73036/25846/6056, 2512 KB
-
-[Traffic] model truck_medium_01: triangles 80067/28260/6809, 2648 KB
-
-[Traffic] model bus_city_01: triangles 60794/21720/5448, 2173 KB
-
-[Touch] t=1.48 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+[Touch] t=1.09 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
 
 [Touch] places Steer=108,61,168,60 Gas=787,86,66,122 Brake=713,73,62,96 GearReverse=716,180,50,42 GearDrive=766,180,50,42 Handbrake=766,236,50,50 Horn=78,186,50,50 Lights=138,186,50,50 IndicatorLeft=78,130,50,42 Hazard=133,130,50,42 IndicatorRight=188,130,50,42 Menu=465,356,44,44 Camera=569,356,44,44 Setup=517,356,44,44 Refuel=422,140,150,46
 
-[Drive] t=1.5 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+[Traffic] model truck_light_01: triangles 73036/25846/6057, 2512 KB
 
-[Perf] tier=low visibleTris=190216 drawEstimate=87 visibleRenderers=30 chunks=25 textures=243 textureMB=32.8 heapMB=45.7 avgFrameMs=446.6 engineDraws=144 engineTris=225189 setPass=36 instancedBuildings=22 instancedDraws=25 terrainTris=5744 roadTris=17004 propTris=0 props=141 pending=74 buildMs=731 worstStageMs=489
+[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=2 lamps=15 halos=15 pools=15 streaks=15 glowVerts=375 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=2
 
-[TrafficNet] ng-kano-city: drivers calm; 5336 lanes and junction connectors, built in 89 ms; cap 20 vehicles
+[Traffic] model truck_medium_01: triangles 80067/28261/6810, 2648 KB
 
-[Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
+[World] slow stage: Props of chunk (7, 9) took 113 ms
 
-[TrafficNet] agents=1 main=0 roads=1 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
-
-[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
-
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=8 focused=True
+[Crowd] agents=56 visible=15 tris=18036 density=1.00 hour=16.5 transient=0 people=real
 
 The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
-The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
+[Touch] t=1.76 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Touch] places Steer=108,61,168,60 Gas=787,86,66,122 Brake=713,73,62,96 GearReverse=716,180,50,42 GearDrive=766,180,50,42 Handbrake=766,236,50,50 Horn=78,186,50,50 Lights=138,186,50,50 IndicatorLeft=78,130,50,42 Hazard=133,130,50,42 IndicatorRight=188,130,50,42 Menu=465,356,44,44 Camera=569,356,44,44 Setup=517,356,44,44 Refuel=422,140,150,46
+
 [Drive] smoke hold: pose snapped to the spawn point (moved 0.00 m, turned 0.0 deg)
 
 [Drive] smoke hold: vehicle frozen at (1418.7,9.81,1674.8) yaw=303 upright=1.00 tries=0 for reproducible screenshots
 
-The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
-The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
-[Touch] t=2.29 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Drive] t=2.3 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+[Drive] t=1.8 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
 
 [UIDiag] targets (fraction of screen, origin top-left): screen=1688x780
   TARGET Button 'Btn_CarScreen' x=0.821 y=0.177
-
-[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=8 lamps=86 halos=86 pools=86 streaks=84 glowVerts=2126 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=5
-
-[Crowd] agents=175 visible=20 tris=20220 density=1.00 hour=16.5 transient=0 people=real
-
-The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
-The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
-[Touch] t=2.63 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
-[Drive] t=3.0 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
-
-[World] slow stage: Props of chunk (6, 9) took 62 ms
-
-Audio context resumed after 9.207 seconds.
-[Touch] t=3.29 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[World] slow stage: Props of chunk (7, 10) took 62 ms
-
-[Touch] t=3.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Drive] t=4.0 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
-
-[Perf] tier=low visibleTris=237147 drawEstimate=124 visibleRenderers=40 chunks=25 textures=263 textureMB=32.8 heapMB=48.5 avgFrameMs=455.5 engineDraws=189 engineTris=277656 setPass=42 instancedBuildings=27 instancedDraws=33 terrainTris=8874 roadTris=30204 propTris=600 props=240 pending=58 buildMs=972 worstStageMs=489
-
-[Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
-
-[TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
-
-[Touch] t=4.65 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Drive] t=4.7 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
-
-[Instancing] buildings=27 draws=33 tris=14273 registered=247 beyondLodOrCull=165 far=0 outOfView=55 chunks=11 plans=31 prefabFallback=0 lodBias=0.7 fov=48
-
-[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
-
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=2 focused=True
-
-[Touch] t=5.32 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=11 lamps=128 halos=128 pools=128 streaks=126 glowVerts=3176 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=8
-
-[Crowd] agents=250 visible=20 tris=22518 density=1.00 hour=16.5 transient=0 people=real
-
-[Drive] t=5.7 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
-
-[Touch] t=5.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Touch] t=6.65 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Drive] t=6.7 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
-
-[Perf] tier=low visibleTris=247450 drawEstimate=130 visibleRenderers=43 chunks=25 textures=286 textureMB=32.8 heapMB=49.4 avgFrameMs=503.6 engineDraws=194 engineTris=290447 setPass=42 instancedBuildings=27 instancedDraws=32 terrainTris=9712 roadTris=38496 propTris=1060 props=300 pending=46 buildMs=1080 worstStageMs=489
-
-[Touch] t=7.32 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[UIDiag] mouse pressed at 0,0 of 1688x780; ui hits=[]
-
-[UIDiag] key pressed; selected=none
-
-[Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
-
-[TrafficNet] agents=20 main=0 roads=18 rings=0 junctions=2 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
-
-[Touch] t=7.72 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Touch] places Steer=108,61,168,60 Gas=787,86,66,122 Brake=713,73,62,96 GearReverse=716,180,50,42 GearDrive=766,180,50,42 Handbrake=766,236,50,50 Horn=78,186,50,50 Lights=138,186,50,50 IndicatorLeft=78,130,50,42 Hazard=133,130,50,42 IndicatorRight=188,130,50,42 Menu=465,356,44,44 Camera=569,356,44,44 Setup=517,356,44,44 Refuel=422,140,150,46 key100=189,286,62,64 key101=255,286,62,64 key107=321,286
-[Drive] t=7.7 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
-
-[Touch] t=8.21 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Touch] t=8.63 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Drive] t=8.6 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
 
 [UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
 
 [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
 
+[Traffic] model bus_city_01: triangles 60794/21721/5450, 2173 KB
+
+[Materials] scanned road textures: 6 of 6 slots draw real photographs (Poly Haven, CC0), 5 pictures at 512 px, 4978 ms
+
+[TrafficNet] ng-kano-city: drivers calm; 5336 lanes and junction connectors, built in 98 ms; cap 20 vehicles
+
+[Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
+
+[TrafficNet] agents=1 main=0 roads=1 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+
+[Touch] t=2.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=2.2 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
+The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
+The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
+Audio context resumed after 11.205 seconds.
+[Touch] t=2.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=2.5 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Perf] tier=low visibleTris=208814 drawEstimate=86 visibleRenderers=31 chunks=25 textures=227 textureMB=32.8 heapMB=47.5 avgFrameMs=443.6 engineDraws=143 engineTris=248999 setPass=38 instancedBuildings=22 instancedDraws=25 terrainTris=3836 roadTris=10368 propTris=0 props=91 pending=82 buildMs=1154 worstStageMs=856
+
+[Touch] t=2.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=2.8 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
 [Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=17 lamps=214 halos=214 pools=214 streaks=211 glowVerts=5314 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=13
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=4 lamps=30 halos=30 pools=30 streaks=30 glowVerts=750 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=4
 
-[Crowd] agents=359 visible=20 tris=24815 density=1.00 hour=16.5 transient=0 people=real
+[Instancing] buildings=22 draws=25 tris=11712 registered=91 beyondLodOrCull=34 far=0 outOfView=35 chunks=4 plans=20 prefabFallback=0 lodBias=0.7 fov=48
 
-[Perf] tier=low visibleTris=249886 drawEstimate=135 visibleRenderers=46 chunks=25 textures=286 textureMB=32.8 heapMB=55.6 avgFrameMs=412.7 engineDraws=199 engineTris=293339 setPass=42 instancedBuildings=27 instancedDraws=32 terrainTris=11112 roadTris=52298 propTris=1520 props=402 pending=27 buildMs=1259 worstStageMs=489
+[Crowd] agents=79 visible=20 tris=20221 density=1.00 hour=16.5 transient=0 people=real
 
-[Touch] t=9.30 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+[World] slow stage: Props of chunk (7, 7) took 124 ms
 
-[UIDiag] mouse pressed at 782,571 of 1688x780; ui hits=[Shapes ]
+[Touch] t=3.30 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
 
-[UIDiag] key pressed; selected=none
+[Drive] t=3.3 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
 
-[Camera] view=RearChase number=3 name=Chase source=input available=8/8 main=True cameras=1
+[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
 
-[Touch] t=9.68 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Drive] t=9.7 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
-
-Manual synchronization of Unity Application.persistentDataPath via JS_FileSystem_Sync() is deprecated and will be later removed in a future Unity version. The persistent data directory will be automatically synchronized instead on file modification. Pass config.autoSyncPersistentDataPath = true; to configuration in createUnityInstance() to opt in to the new behavior.
-[Touch] kept camera
-
-[Touch] t=10.34 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
-
-[Drive] t=10.7 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
 
 [Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
 
 [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
 
-[Touch] t=11.06 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+[Touch] t=3.64 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
 
-[Touch] places Steer=108,61,168,60 Gas=787,86,66,122 Brake=713,73,62,96 GearReverse=716,180,50,42 GearDrive=766,180,50,42 Handbrake=766,236,50,50 Horn=78,186,50,50 Lights=138,186,50,50 IndicatorLeft=78,130,50,42 Hazard=133,130,50,42 IndicatorRight=188,130,50,42 Menu=465,356,44,44 Camera=569,356,44,44 Setup=517,356,44,44 Refuel=422,140,150,46 key100=189,286,62,64 key101=255,286,62,64 key107=321,286
-[Instancing] buildings=25 draws=32 tris=13523 registered=440 beyondLodOrCull=358 far=0 outOfView=57 chunks=20 plans=36 prefabFallback=0 lodBias=0.7 fov=51
+[Drive] t=3.6 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
 
-[Drive] t=11.4 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+[Perf] tier=low visibleTris=218819 drawEstimate=97 visibleRenderers=34 chunks=25 textures=239 textureMB=32.8 heapMB=50.0 avgFrameMs=800.0 engineDraws=154 engineTris=256706 setPass=38 instancedBuildings=22 instancedDraws=25 terrainTris=4792 roadTris=13360 propTris=0 props=115 pending=77 buildMs=1313 worstStageMs=856
 
-[Perf] tier=low visibleTris=228337 drawEstimate=114 visibleRenderers=40 chunks=25 textures=286 textureMB=32.8 heapMB=52.8 avgFrameMs=457.2 engineDraws=178 engineTris=270857 setPass=39 instancedBuildings=25 instancedDraws=32 terrainTris=12230 roadTris=63832 propTris=1980 props=458 pending=10 buildMs=1429 worstStageMs=489
+[Touch] t=3.97 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
 
-[Touch] t=11.73 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+[Drive] t=4.0 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[World] slow stage: Props of chunk (8, 9) took 62 ms
+
+[Touch] t=4.61 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=4.6 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
 
 [Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=23 lamps=255 halos=255 pools=255 streaks=252 glowVerts=6339 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=19
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=6 lamps=60 halos=60 pools=60 streaks=59 glowVerts=1488 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=6
 
-[Crowd] agents=419 visible=20 tris=24815 density=1.00 hour=16.5 transient=0 people=real
+[Crowd] agents=126 visible=20 tris=22518 density=1.00 hour=16.5 transient=0 people=real
 
-[Touch] t=12.40 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+[Touch] t=4.94 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
 
-[Drive] t=12.4 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+[Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+
+[TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+
+[Touch] t=5.28 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=5.3 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
 
 [UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
 
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=2 focused=True
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
 
-[Touch] t=13.06 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+[Perf] tier=low visibleTris=229315 drawEstimate=108 visibleRenderers=37 chunks=25 textures=243 textureMB=32.8 heapMB=48.2 avgFrameMs=1000.0 engineDraws=165 engineTris=269500 setPass=38 instancedBuildings=22 instancedDraws=25 terrainTris=5744 roadTris=20076 propTris=0 props=141 pending=72 buildMs=1412 worstStageMs=856
 
-[World] slow stage: Props of chunk (9, 10) took 68 ms
+[Touch] t=5.61 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
 
-[Touch] t=13.40 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+[Drive] t=5.6 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
 
-[Drive] t=13.4 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.6 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+[Touch] t=5.94 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
 
-[Touch] t=13.73 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+[Drive] t=5.9 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Touch] t=6.31 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=6.3 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Instancing] buildings=22 draws=24 tris=11903 registered=173 beyondLodOrCull=99 far=0 outOfView=52 chunks=8 plans=29 prefabFallback=0 lodBias=0.7 fov=48
+
+[Touch] t=6.64 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=6.6 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=8 lamps=86 halos=86 pools=86 streaks=84 glowVerts=2126 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=8
+
+[Perf] tier=low visibleTris=229506 drawEstimate=107 visibleRenderers=37 chunks=25 textures=257 textureMB=32.8 heapMB=52.0 avgFrameMs=800.2 engineDraws=163 engineTris=272180 setPass=38 instancedBuildings=22 instancedDraws=24 terrainTris=7634 roadTris=22454 propTris=600 props=176 pending=65 buildMs=1532 worstStageMs=856
+
+[Crowd] agents=175 visible=20 tris=24816 density=1.00 hour=16.5 transient=0 people=real
+
+[Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+
+[TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+
+[Touch] t=7.11 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=7.1 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
+
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
+
+[Touch] t=7.44 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Touch] t=7.78 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=7.8 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Perf] tier=low visibleTris=234720 drawEstimate=122 visibleRenderers=39 chunks=25 textures=263 textureMB=32.8 heapMB=50.2 avgFrameMs=881.2 engineDraws=186 engineTris=279902 setPass=44 instancedBuildings=27 instancedDraws=32 terrainTris=8594 roadTris=30204 propTris=600 props=201 pending=60 buildMs=1754 worstStageMs=856
+
+[Touch] t=8.44 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=8.4 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=10 lamps=119 halos=119 pools=119 streaks=117 glowVerts=2951 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=10
+
+[Crowd] agents=221 visible=20 tris=24814 density=1.00 hour=16.5 transient=0 people=real
+
+[Touch] t=8.78 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=8.8 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+
+[TrafficNet] agents=20 main=0 roads=18 rings=0 junctions=2 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+
+[Touch] t=9.11 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=9.1 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
+
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
+
+[Touch] cost 1.692 ms a frame
+
+[Touch] t=9.51 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=9.5 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Perf] tier=low visibleTris=239212 drawEstimate=127 visibleRenderers=42 chunks=25 textures=279 textureMB=32.8 heapMB=49.3 avgFrameMs=1076.6 engineDraws=191 engineTris=284392 setPass=45 instancedBuildings=27 instancedDraws=32 terrainTris=9432 roadTris=35458 propTris=1060 props=274 pending=50 buildMs=3988 worstStageMs=2020
+
+[Instancing] buildings=27 draws=32 tris=14464 registered=266 beyondLodOrCull=184 far=0 outOfView=55 chunks=12 plans=33 prefabFallback=0 lodBias=0.7 fov=48
+
+[Touch] t=9.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Touch] places Steer=108,61,168,60 Gas=787,86,66,122 Brake=713,73,62,96 GearReverse=716,180,50,42 GearDrive=766,180,50,42 Handbrake=766,236,50,50 Horn=78,186,50,50 Lights=138,186,50,50 IndicatorLeft=78,130,50,42 Hazard=133,130,50,42 IndicatorRight=188,130,50,42 Menu=465,356,44,44 Camera=569,356,44,44 Setup=517,356,44,44 Refuel=422,140,150,46 key100=88,286,62,64 key101=154,286,62,64 key107=220,286,
+[Drive] t=9.8 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[UIDiag] mouse pressed at 0,0 of 1688x780; ui hits=[]
+
+[UIDiag] key pressed; selected=none
+
+[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=12 lamps=147 halos=147 pools=147 streaks=145 glowVerts=3651 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=12
+
+[Crowd] agents=250 visible=20 tris=24814 density=1.00 hour=16.5 transient=0 people=real
+
+[Touch] t=10.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=10.2 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+
+[TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+
+[Touch] t=10.51 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=10.5 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
+
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=0 focused=True
+
+[Perf] tier=low visibleTris=239212 drawEstimate=127 visibleRenderers=42 chunks=25 textures=286 textureMB=32.8 heapMB=51.8 avgFrameMs=1403.3 engineDraws=191 engineTris=284848 setPass=44 instancedBuildings=27 instancedDraws=32 terrainTris=9712 roadTris=38496 propTris=1060 props=300 pending=46 buildMs=5035 worstStageMs=2020
+
+[Touch] t=10.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=10.8 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Touch] t=11.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=11.2 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=13 lamps=164 halos=164 pools=164 streaks=162 glowVerts=4076 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=13
+
+[Crowd] agents=304 visible=20 tris=22518 density=1.00 hour=16.5 transient=0 people=real
+
+[Touch] t=11.59 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Touch] t=11.93 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=11.9 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Perf] tier=low visibleTris=247424 drawEstimate=134 visibleRenderers=45 chunks=25 textures=286 textureMB=32.8 heapMB=50.5 avgFrameMs=800.0 engineDraws=198 engineTris=290764 setPass=44 instancedBuildings=27 instancedDraws=32 terrainTris=9992 roadTris=46428 propTris=1060 props=322 pending=40 buildMs=5129 worstStageMs=2020
+
+[Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+
+[TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+
+[Touch] t=12.48 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=12.5 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
+
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
+
+[Instancing] buildings=27 draws=32 tris=14464 registered=355 beyondLodOrCull=272 far=0 outOfView=56 chunks=15 plans=36 prefabFallback=0 lodBias=0.7 fov=48
+
+[Touch] t=12.81 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=12.8 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=16 lamps=195 halos=195 pools=195 streaks=193 glowVerts=4851 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=16
+
+[Crowd] agents=328 visible=20 tris=22518 density=1.00 hour=16.5 transient=0 people=real
+
+[Touch] t=13.15 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Perf] tier=low visibleTris=247704 drawEstimate=135 visibleRenderers=46 chunks=25 textures=286 textureMB=32.8 heapMB=54.8 avgFrameMs=1000.0 engineDraws=199 engineTris=291044 setPass=44 instancedBuildings=27 instancedDraws=32 terrainTris=10552 roadTris=50326 propTris=1060 props=363 pending=33 buildMs=5293 worstStageMs=2020
+
+[Drive] t=13.5 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Touch] t=13.81 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=13.8 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+
+[TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+
+[Touch] t=14.15 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=14.1 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=Left
+
+[Touch] t=14.48 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=Left panel=Views orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[UIDiag] mouse pressed at 580,571 of 1688x780; ui hits=[Shapes ]
+
+[UIDiag] key pressed; selected=none
+
+[Camera] view=RearChase number=3 name=Chase source=input available=8/8 main=True cameras=1
+
+[Touch] t=14.89 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=14.9 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=18 lamps=220 halos=220 pools=220 streaks=217 glowVerts=5464 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=18
+
+[Perf] tier=low visibleTris=247704 drawEstimate=135 visibleRenderers=46 chunks=25 textures=286 textureMB=32.8 heapMB=52.7 avgFrameMs=1000.0 engineDraws=199 engineTris=291044 setPass=44 instancedBuildings=27 instancedDraws=32 terrainTris=11112 roadTris=52482 propTris=1520 props=402 pending=25 buildMs=5420 worstStageMs=2020
+
+[Crowd] agents=360 visible=20 tris=22518 density=1.00 hour=16.5 transient=0 people=real
+
+Manual synchronization of Unity Application.persistentDataPath via JS_FileSystem_Sync() is deprecated and will be later removed in a future Unity version. The persistent data directory will be automatically synchronized instead on file modification. Pass config.autoSyncPersistentDataPath = true; to configuration in createUnityInstance() to opt in to the new behavior.
+[Touch] kept camera
+
+[Touch] t=15.22 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=15.2 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+[Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+
+[TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+
+[Touch] t=15.56 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=15.6 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+[Instancing] buildings=27 draws=32 tris=13705 registered=391 beyondLodOrCull=309 far=0 outOfView=55 chunks=18 plans=36 prefabFallback=0 lodBias=0.7 fov=50
+
+[Touch] t=16.09 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Touch] places Steer=108,61,168,60 Gas=787,86,66,122 Brake=713,73,62,96 GearReverse=716,180,50,42 GearDrive=766,180,50,42 Handbrake=766,236,50,50 Horn=78,186,50,50 Lights=138,186,50,50 IndicatorLeft=78,130,50,42 Hazard=133,130,50,42 IndicatorRight=188,130,50,42 Menu=465,356,44,44 Camera=569,356,44,44 Setup=517,356,44,44 Refuel=422,140,150,46 key100=88,286,62,64 key101=154,286,62,64 key107=220,286,
+[Drive] t=16.1 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+[Touch] t=16.43 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=16.4 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+[Perf] tier=low visibleTris=223870 drawEstimate=111 visibleRenderers=39 chunks=25 textures=286 textureMB=32.8 heapMB=50.9 avgFrameMs=865.4 engineDraws=175 engineTris=268574 setPass=41 instancedBuildings=25 instancedDraws=32 terrainTris=11672 roadTris=57936 propTris=1520 props=435 pending=19 buildMs=5548 worstStageMs=2020
+
+[Touch] t=16.76 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=20 lamps=236 halos=236 pools=236 streaks=233 glowVerts=5864 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=20
+
+[Crowd] agents=386 visible=20 tris=24815 density=1.00 hour=16.5 transient=0 people=real
+
+[Touch] t=17.09 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=17.1 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+[Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+
+[TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+
+[Touch] t=17.43 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=17.4 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+[Touch] t=17.76 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=17.8 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+[Perf] tier=low visibleTris=223870 drawEstimate=111 visibleRenderers=39 chunks=25 textures=286 textureMB=32.8 heapMB=50.9 avgFrameMs=1077.8 engineDraws=175 engineTris=270872 setPass=41 instancedBuildings=25 instancedDraws=32 terrainTris=11950 roadTris=61548 propTris=1980 props=458 pending=14 buildMs=5625 worstStageMs=2020
+
+[Touch] t=18.09 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=18.1 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+[Touch] t=18.43 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=18.4 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+[Light] hour=16.500 source=url night=False elev=0.383 sun=on sunIntensity=0.850 sunColor=(1.000,0.971,0.914) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=16.50 mode=Auto chunks=22 lamps=248 halos=248 pools=248 streaks=245 glowVerts=6164 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=22
+
+[Crowd] agents=419 visible=20 tris=24815 density=1.00 hour=16.5 transient=0 people=real
+
+[Touch] t=18.76 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=Views orbit=60,5,0.57 horn=False lights=False ind=0 hazard=False wheel=0.0
+
+[Drive] t=18.8 pos=(1418.7,9.81,1674.8) kmh=0.0 dist=1.3 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
