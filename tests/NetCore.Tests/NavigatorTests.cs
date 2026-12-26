@@ -92,6 +92,8 @@ public class NavigatorTests
     [InlineData("fuel_station", true, PlaceKind.Fuel)]
     [InlineData("mosque_grand", true, PlaceKind.Worship)]
     [InlineData("wholesale", true, PlaceKind.Warehouse)]
+    [InlineData("lamido_palace", true, PlaceKind.Landmark)]
+    [InlineData("christian_centre", true, PlaceKind.Worship)]
     [InlineData("mosque_small", false, PlaceKind.Landmark)]
     [InlineData("house_small", false, PlaceKind.Landmark)]
     public void ABuildingIsWhatItsWordSays(string tag, bool place, PlaceKind kind) { Assert.Equal(place, CityMap.KindOfTag(tag, out var k)); if (place) Assert.Equal(kind, k); }
