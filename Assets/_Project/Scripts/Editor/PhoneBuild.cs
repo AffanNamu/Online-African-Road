@@ -148,6 +148,26 @@ namespace ARO.Editor
         }
     }
 
+    /// <summary>
+    /// Pictures on phones: ASTC with 6 x 6 blocks (3.6 bits a point) for every compressed picture of the models and the game, in place of Unity's own choice of 8 bits. A phone draws straight from this form, so the app
+    /// is smaller AND the pictures take less than half the memory. A picture whose importer asked for no compression (icons, flags) or chose its own phone form (the world map) keeps it. The web build is untouched.
+    /// </summary>
+    public sealed class PhoneTextures : AssetPostprocessor
+    {
+        public override int GetPostprocessOrder() => 1000;      // after the importers that know a picture better
+        void OnPreprocessTexture()
+        {
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android && EditorUserBuildSettings.activeBuildTarget != BuildTarget.iOS) return;
+            if (!assetPath.StartsWith("Assets/", StringComparison.Ordinal)) return;
+            var t = (TextureImporter)assetImporter; if (t.textureCompression == TextureImporterCompression.Uncompressed) return;
+            foreach (var name in new[] { "Android", "iPhone" })
+            {
+                var s = t.GetPlatformTextureSettings(name); if (s.overridden) continue;
+                s.name = name; s.overridden = true; s.maxTextureSize = t.maxTextureSize; s.format = TextureImporterFormat.ASTC_6x6; s.compressionQuality = 50; t.SetPlatformTextureSettings(s);
+            }
+        }
+    }
+
 #if UNITY_ANDROID
     /// <summary>Gives the pretend phone's app, and only that one, the address by which the build machine opens a test page.</summary>
     public sealed class PhoneTestManifest : UnityEditor.Android.IPostGenerateGradleAndroidProject

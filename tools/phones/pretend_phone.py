@@ -23,6 +23,7 @@ class Phone:
         self.emu = subprocess.Popen([f"{SDK}/emulator/emulator", "-avd", "phone", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot", "-gpu", "swiftshader_indirect", "-memory", "4096", "-cores", "4"], stdout=open(os.path.join(self.out, "emulator.log"), "w"), stderr=subprocess.STDOUT)
         for _ in range(100):
             if adb("shell", "getprop", "sys.boot_completed").strip() == "1": break
+            if self.emu.poll() is not None: raise SystemExit("the pretend phone stopped: " + open(os.path.join(self.out, "emulator.log")).read()[-3000:])
             time.sleep(3)
         else: raise SystemExit("the pretend phone never started: " + open(os.path.join(self.out, "emulator.log")).read()[-3000:])
         time.sleep(8); adb("shell", "settings", "put", "global", "window_animation_scale", "0"); adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"); adb("logcat", "-G", "16M")

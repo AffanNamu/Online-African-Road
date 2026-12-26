@@ -8,7 +8,7 @@ on:
     paths-ignore: ['docs/**', '**/*.md']
 
 concurrency: { group: phone-apps, cancel-in-progress: true }
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 
 jobs:
   content:
@@ -125,27 +125,10 @@ jobs:
         with: { name: pretend-phone-apk, path: Builds/Phones/pretend-phone.apk, compression-level: 0, retention-days: 3 }
 
   android-pictures:
-    name: The app on a pretend Android phone (${{ matrix.part }})
+    name: The app on a pretend Android phone
     needs: android
-    runs-on: ubuntu-latest
-    timeout-minutes: 75
-    strategy: { fail-fast: false, matrix: { part: [open, kano, lagos] } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: pretend-phone-apk, path: /tmp/app }
-      - name: A pretend phone with a small screen (720 x 1600), like many phones in use
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          T="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-34;google_apis;x86_64"
-          "$T/sdkmanager" --install platform-tools emulator "$I" > /tmp/sdk.log 2>&1 || { tail -30 /tmp/sdk.log; exit 1; }
-          echo no | "$T/avdmanager" create avd -n phone -k "$I" -d pixel_6 --force
-          C="$HOME/.android/avd/phone.avd/config.ini"; [ -f "$C" ] || C="$HOME/.config/.android/avd/phone.avd/config.ini"
-          sed -i '/^hw.lcd\|^hw.ramSize\|^skin\|^showDeviceFrame/d' "$C"; printf 'hw.lcd.width=720\nhw.lcd.height=1600\nhw.lcd.density=320\nhw.ramSize=4096\n' >> "$C"
-      - run: python3 tools/phones/pretend_phone.py /tmp/app/pretend-phone.apk ${{ matrix.part }} --out pics
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: 'pictures-android-${{ matrix.part }}', path: pics, if-no-files-found: warn, retention-days: 14 }
+    uses: ./.github/workflows/phones-look.yml
+    with: { run: "${{ github.run_id }}" }
 
   iphone-project:
     name: iPhone project (Unity)
