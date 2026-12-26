@@ -209,7 +209,7 @@ namespace ARO.Game
         /// <summary>The corner at the top right that the map card takes on a phone, in pixels: from the right edge and from the top.</summary>
         public static Vector2 CardCorner => new Vector2(28f + CarScreen.CardWidth * CardOnPhone, 28f + CarScreen.CardHeight * CardOnPhone) * PixelsPerUnit;
         /// <summary>The canvas scaler's own rule (UIKit.CreateCanvas: 1920 x 1080, width and height counting the same), so it is right before the canvas has been shown once.</summary>
-        static float PixelsPerUnit => Mathf.Max(0.05f, Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f)));
+        internal static float PixelsPerUnit => Mathf.Max(0.05f, Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f)));
 
         public void SetVisible(bool v) { if (_root) _root.SetActive(v); }
 

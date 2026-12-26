@@ -107,6 +107,34 @@ namespace ARO.NetCore
         /// <summary>The column of the pedals side, from the gas to the handbrake, and the row at the top, in designed points: larger controls than the screen has room for are never made.</summary>
         const float Column = 122f + 12f + 42f + 10f + 50f + 10f + 44f;
 
+        /// <summary>
+        /// Inside the car the thumbs must not lie on the car's own screen. The buttons stay where the hands know them, so the head gives way: it rests a few degrees to the side, and sees a little wider, just enough.
+        /// </summary>
+        /// <param name="corners">The eight corners of the car's screen as x (right), y (up), z (forward) seen from the driver's eye, looking straight on.</param>
+        /// <param name="fov">The height of view in degrees.</param>
+        /// <returns>Degrees to the right, and degrees more of height of view.</returns>
+        public (float Turn, float Wider) HeadFor(float[] corners, float fov)
+        {
+            float best = float.MaxValue, turn = 0f, wider = 0f;
+            for (int w = 0; w <= 4; w++) for (int t = 0; t <= 18; t++)
+            {
+                float covered = Covered(OnScreen(corners, fov + w * 2f, t * 0.5f)), cost = covered * 1000f + t * 0.5f + w * 1.4f; if (cost < best) { best = cost; turn = t * 0.5f; wider = w * 2f; }
+            }
+            return (turn, wider);
+        }
+        public TouchRect OnScreen(float[] c, float fov, float turn)
+        {
+            float a = turn * (float)Math.PI / 180f, sn = (float)Math.Sin(a), cs = (float)Math.Cos(a), f = Screen.H * 0.5f / (float)Math.Tan(fov * Math.PI / 360f), x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f;
+            for (int i = 0; i + 2 < c.Length; i += 3) { float x = c[i] * cs - c[i + 2] * sn, z = Math.Max(0.05f, c[i] * sn + c[i + 2] * cs), px = Screen.W * 0.5f + x / z * f, py = Screen.H * 0.5f + c[i + 1] / z * f; x0 = Math.Min(x0, px); x1 = Math.Max(x1, px); y0 = Math.Min(y0, py); y1 = Math.Max(y1, py); }
+            return new TouchRect((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, x1 - x0, y1 - y0);
+        }
+        /// <summary>The share of a place on the screen that lies under buttons.</summary>
+        public float Covered(TouchRect r)
+        {
+            float sum = 0f; for (int i = 1; i < Count; i++) { var c = (TouchControl)i; if (c == TouchControl.Refuel || !Has(c)) continue; var q = this[c]; float w = Math.Min(q.Right, r.Right) - Math.Max(q.Left, r.Left) + 3f, h = Math.Min(q.Top, r.Top) - Math.Max(q.Bottom, r.Bottom) + 3f; if (w > 0f && h > 0f) sum += w * h; }
+            return sum / Math.Max(1f, r.W * r.H);
+        }
+
         /// <param name="topRightTaken">Points at the top right that something else uses (the small map); the row of small buttons stands to its left.</param>
         /// <param name="topRightDown">How far down that reaches.</param>
         public static TouchLayout Build(TouchScreenSize s, TouchOptions o, float topRightTaken = 0f, float topRightDown = 0f)

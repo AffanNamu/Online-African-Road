@@ -59,7 +59,7 @@ namespace ARO.NetCore
             float k = Math.Min(Layout.Scale * 100f / Options.Size, 1.25f), W = _screen.W, H = _screen.H, safeL = Math.Max(8f, _screen.InsetLeft), safeR = Math.Max(8f, _screen.InsetRight), mid = (safeL + W - safeR) * 0.5f, wide = W - safeL - safeR;
             if (p == TouchPanel.Views)
             {
-                float gap = 4f * k, pad = 8f * k, tw = Math.Min(62f * k, (wide - pad * 2f - gap * 8f) / 8f), th = 64f * k, sw = tw * 8f + gap * 8f + pad * 2f, sh = th + pad * 2f; float top = Layout[TouchControl.Camera].Bottom - 8f * k; Sheet = TouchRect.At(mid - sw * 0.5f, top - sh, sw, sh);
+                float gap = 4f * k, pad = 8f * k, room = _topRight > 0f ? W - _topRight - 8f * k - safeL : wide, tw = Math.Min(62f * k, (room - pad * 2f - gap * 8f) / 8f), th = 64f * k, sw = tw * 8f + gap * 8f + pad * 2f, sh = th + pad * 2f; float top = Layout[TouchControl.Camera].Bottom - 8f * k; Sheet = TouchRect.At(Math.Min(mid - sw * 0.5f, safeL + room - sw), top - sh, sw, sh);      // beside the map card, never on it
                 float x = Sheet.Left + pad; for (int i = 0; i < ViewOrder.Length; i++) { Keys.Add(new Key { Id = TouchKey.View0 + (int)ViewOrder[i], R = TouchRect.At(x, Sheet.Bottom + pad, tw, th) }); x += tw + (i == 2 ? gap * 2f : gap); }      // a wider gap parts inside from outside
                 Keys.Add(new Key { Id = TouchKey.ViewReset, R = new TouchRect(Sheet.X, Sheet.Bottom - 22f * k, 168f * k, 32f * k) });
             }

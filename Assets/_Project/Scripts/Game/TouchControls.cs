@@ -31,6 +31,8 @@ namespace ARO.Game
         /// <summary>The controls as they stand now, for test pages and other parts of the driving display.</summary>
         public TouchDeck Deck => _deck;
         public bool Shown => _shown;
+        /// <summary>Pixels at the left that the cut-out of the screen takes.</summary>
+        public static float SafeLeft { get; private set; }
 
         public void Init(DrivingSession s, Hud hud, CarScreen car, Action menu)
         {
@@ -54,11 +56,18 @@ namespace ARO.Game
         RectTransform Card => _car != null ? _car.Card : null;
         void Show(bool on)
         {
-            if (_shown == on && _root.activeSelf == on) return; _shown = on; _root.SetActive(on); LetGo(); if (!on) _deck.ClosePanel(); if (on && _s.Vehicle != null) _deck.Drive.Reverse = _s.Vehicle.CurrentGear == -1; TouchVehicleInput.Current = on ? _input : null; _hud.SetTouch(on, _safe, Card); Debug.Log("[Touch] controls " + (on ? "on" : "off"));
+            if (_shown == on && _root.activeSelf == on) return; _shown = on; _root.SetActive(on); LetGo(); if (!on) { _deck.ClosePanel(); if (_s.Cam != null) _s.Cam.HeadTurn = _s.Cam.HeadWider = 0f; } if (on && _s.Vehicle != null) _deck.Drive.Reverse = _s.Vehicle.CurrentGear == -1; TouchVehicleInput.Current = on ? _input : null; _hud.SetTouch(on, _safe, Card); Debug.Log("[Touch] controls " + (on ? "on" : "off"));
         }
 
         // ================================================================================================ each frame
         void Update()
+        {
+            if (!SmokeMode.Drive) { Step(); return; }
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Step(); _spent += System.Diagnostics.Stopwatch.GetTimestamp() - t0; if (++_frames < 40) return; Debug.Log(string.Format(CultureInfo.InvariantCulture, "[Touch] cost {0:0.000} ms a frame", _spent * 1000.0 / System.Diagnostics.Stopwatch.Frequency / _frames)); _spent = 0; _frames = 0;      // test pages only
+        }
+        long _spent; int _frames;
+
+        void Step()
         {
             if (_s == null) return; int n = ReadFingers(); if (n > 0) _touchMode = true; else if (_touchMode && OtherDevice()) _touchMode = false;
             if (_s.Cam != null) RememberCamera(); bool want = _touchMode && _s.Active && _s.Vehicle != null && !(_car != null && _car.Big.IsOpen);      // the car's big screen covers the picture: hands off until it is closed
@@ -68,6 +77,7 @@ namespace ARO.Game
             var veh = _s.Vehicle; var pump = _hud.Pump; if (_bodyOf != veh) { _bodyOf = veh; _body = veh.GetComponent<Rigidbody>(); _deck.Drive.Reverse = false; } var v = new TouchVehicle { ForwardSpeed = _body != null ? Vector3.Dot(_body.linearVelocity, veh.transform.forward) : 0f, Gear = veh.CurrentGear, Indicator = veh.Indicator, Lights = veh.LightsOn, HighBeam = veh.HighBeam, Hazard = veh.Hazard, AtPump = pump != null && pump.AtPump && !pump.Filling };
             if (_size.Portrait) { LetGo(); _brush.Begin(_atlas, 1f); TouchScene.TurnPhone(_size, _brush); Present(); return; }
 
+            if (Time.unscaledTime >= _nextHead || _s.Cam != null && _s.Cam.View != _headView) RestHead();
             var d = _deck.Step(_fingers, n, Time.unscaledDeltaTime, v, _s.Cam != null ? _s.Cam.Config : null, Tilt());
             _input.SetSteer(d.Steer); _input.SetThrottle(d.Throttle); _input.SetBrake(d.Brake); _input.SetHandbrake(d.Handbrake); _input.SetHorn(d.Horn); if (d.LightsPressed) _input.PressLights(); if (d.HighBeamPressed) _input.PressHighBeam(); if (d.LeftPressed) _input.PressIndicatorLeft(); if (d.RightPressed) _input.PressIndicatorRight(); if (d.HazardPressed) _input.PressHazard();
             if (_deck.ViewChosen.HasValue) _input.PressCameraSelect(CameraViews.Digit(_deck.ViewChosen.Value)); if (_deck.RefuelPressed && pump != null) pump.Request();
@@ -79,6 +89,17 @@ namespace ARO.Game
             _brush.Begin(_atlas, _deck.Layout.Scale); TouchScene.Paint(_deck, v, look, _brush); Present(); if (SmokeMode.Drive) LogForTests(d);
             if (_deck.MenuPressed) { Debug.Log("[Touch] menu pressed"); _menu?.Invoke(); }
         }
+        float _nextHead; CameraView _headView; readonly float[] _corners = new float[24];
+
+        /// <summary>In the inside view the driver's head rests so that the car's screen stands clear of the thumbs (TouchLayout.HeadFor).</summary>
+        void RestHead()
+        {
+            _nextHead = Time.unscaledTime + 0.5f; var cam = _s.Cam; if (cam == null) return; _headView = cam.View; if (_headView != CameraView.Cockpit || cam.target != _s.Vehicle.transform || cam.Config == null) return;
+            var rig = _s.Vehicle.GetComponent<ARO.Vehicles.VehicleRig>(); var screen = rig != null && rig.screen != null ? rig.screen.Surface : null; if (screen == null) { cam.HeadTurn = cam.HeadWider = 0f; return; }
+            cam.Eye(cam.Config, out var eye, out var look); var back = Quaternion.Inverse(look); for (int i = 0; i < 8; i++) { var p = back * (Corner(screen, i) - eye); _corners[i * 3] = p.x; _corners[i * 3 + 1] = p.y; _corners[i * 3 + 2] = p.z; }
+            var (turn, wider) = _deck.Layout.HeadFor(_corners, cam.Config.Fov); if (Mathf.Abs(turn - cam.HeadTurn) > 0.6f || wider != cam.HeadWider) { cam.HeadTurn = turn; cam.HeadWider = wider; if (SmokeMode.Drive) Debug.Log($"[Touch] head turn={turn:0.0} wider={wider:0}"); }
+        }
+        static Vector3 Corner(Renderer r, int i) { var b = r.localBounds; return r.transform.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))); }
         float _speed, _drawnFor; ARO.Vehicles.VehicleController _bodyOf; Rigidbody _body;
 
         // ---------------------------------------------------------------- the fingers
@@ -125,7 +146,7 @@ namespace ARO.Game
             if (WebBridge.ScreenInfo(_web)) { _px = _w / _web[0]; l = _web[2]; r = _web[3]; t = _web[4]; b = _web[5]; }
             else { float dpi = Screen.dpi; _px = dpi > 50f ? dpi / 160f : Mathf.Min(_w, _h) / 390f; if (Mathf.Min(_w, _h) / _px < 280f || Mathf.Min(_w, _h) / _px > 1400f) _px = Mathf.Min(_w, _h) / 390f; var s = Screen.safeArea; l = s.xMin / _px; r = (_w - s.xMax) / _px; t = (_h - s.yMax) / _px; b = s.yMin / _px; }
             if (TestInsets(out var i)) { l = i.x; r = i.y; t = i.z; b = i.w; }
-            _size = new TouchScreenSize(_w / _px, _h / _px, l, r, t, b); _safe = Rect.MinMaxRect(l * _px, b * _px, _w - r * _px, _h - t * _px); _hud.SetTouch(true, _safe, Card); var corner = Hud.CardCorner / _px; bool changed = _deck.SetScreen(_size, corner.x + r, corner.y + t) || _atlas == null || redraw; float k = _deck.Layout.Scale * _px;
+            _size = new TouchScreenSize(_w / _px, _h / _px, l, r, t, b); _safe = Rect.MinMaxRect(l * _px, b * _px, _w - r * _px, _h - t * _px); SafeLeft = _safe.xMin; _hud.SetTouch(true, _safe, Card); var corner = Hud.CardCorner / _px; bool changed = _deck.SetScreen(_size, corner.x + r, corner.y + t) || _atlas == null || redraw; float k = _deck.Layout.Scale * _px;
             if (changed && k != _drawnFor) { _drawnFor = k; var clock = System.Diagnostics.Stopwatch.StartNew(); _atlas = TouchAtlas.Build(k); _mesh.SetAtlas(_atlas); Debug.Log($"[Touch] screen {_w}x{_h} = {_size.W:0}x{_size.H:0} points, insets {l:0},{r:0},{t:0},{b:0}, shapes {_atlas.Width}x{_atlas.Height} drawn in {clock.ElapsedMilliseconds} ms"); }
         }
         /// <summary>Test pages only: ?insets=47,47,0,21 stands for an iPhone's notch and home bar, which no test browser has.</summary>
@@ -173,14 +194,14 @@ namespace ARO.Game
         {
             if (Time.unscaledTime < _nextLog) return; _nextLog = Time.unscaledTime + 0.5f; var ic = CultureInfo.InvariantCulture; var v = _s.Vehicle;
             Debug.Log(string.Format(ic, "[Touch] t={0:0.00} steer={1:0.00} gas={2:0.00} brake={3:0.00} hand={4} gear={5} lever={6} kmh={7:0.0} view={8} panel={9} orbit={10:0},{11:0},{12:0.00} horn={13} lights={14}{15} ind={16} hazard={17} wheel={18:0.0}", Time.time, d.Steer, d.Throttle, d.Brake, d.Handbrake, v.CurrentGear, _deck.Drive.Reverse ? "R" : "D", v.SpeedKmh, _s.Cam.View, _deck.Panel, _deck.Orbit[_s.Cam.View].Yaw, _deck.Orbit[_s.Cam.View].Pitch, _deck.Orbit[_s.Cam.View].Distance, v.HornActive, v.LightsOn, v.HighBeam ? "+high" : "", v.Indicator, v.Hazard, v.axles != null && v.axles.Length > 0 && v.axles[0].left != null ? v.axles[0].left.steerAngle : 0f));
-            int key = (int)_s.Cam.View * 8 + (int)_deck.Panel + (_logged ? 0 : 1000) + 64 * (int)_deck.Options.Style + (_deck.Options.Swapped ? 512 : 0); if (key == _placesFor || _s.Cam.IsBlending) return; _placesFor = key; _logged = true; var sb = new System.Text.StringBuilder("[Touch] places"); var l = _deck.Layout;
+            int key = (int)_s.Cam.View * 8 + (int)_deck.Panel + (_logged ? 0 : 1000) + 64 * (int)_deck.Options.Style + (_deck.Options.Swapped ? 512 : 0); if (key == _placesFor || _s.Cam.IsBlending || !_s.Cam.HeadAtRest) return; _placesFor = key; _logged = true; var sb = new System.Text.StringBuilder("[Touch] places"); var l = _deck.Layout;
             for (int i = 1; i < TouchLayout.Count; i++) { var c = (TouchControl)i; if (l.Has(c)) sb.AppendFormat(ic, " {0}={1:0},{2:0},{3:0},{4:0}", c, l[c].X, l[c].Y, l[c].W, l[c].H); } foreach (var q in _deck.Keys) sb.AppendFormat(ic, " key{0}={1:0},{2:0},{3:0},{4:0}", (int)q.Id, q.R.X, q.R.Y, q.R.W, q.R.H); Debug.Log(sb.ToString());
-            if (_s.Cam.View != CameraView.Cockpit) return; var rig = v.GetComponent<ARO.Vehicles.VehicleRig>(); if (rig == null || rig.screen == null) return; var rend = rig.screen.Surface; if (rend != null) Debug.Log("[Touch] car screen at " + OnScreen(rend.bounds));
+            if (_s.Cam.View != CameraView.Cockpit) return; var rig = v.GetComponent<ARO.Vehicles.VehicleRig>(); if (rig == null || rig.screen == null) return; var rend = rig.screen.Surface; if (rend != null) Debug.Log("[Touch] car screen at " + OnScreen(rend));
         }
         int _placesFor = -1;
-        string OnScreen(Bounds b)
+        string OnScreen(Renderer b)
         {
-            var cam = Camera.main; float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (int i = 0; i < 8; i++) { var p = cam.WorldToScreenPoint(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))); x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); y0 = Mathf.Min(y0, p.y); y1 = Mathf.Max(y1, p.y); }
+            var cam = Camera.main; float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (int i = 0; i < 8; i++) { var p = cam.WorldToScreenPoint(Corner(b, i)); x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); y0 = Mathf.Min(y0, p.y); y1 = Mathf.Max(y1, p.y); }
             return string.Format(CultureInfo.InvariantCulture, "{0:0},{1:0},{2:0},{3:0}", (x0 + x1) * 0.5f / _px, (y0 + y1) * 0.5f / _px, (x1 - x0) / _px, (y1 - y0) / _px);
         }
     }

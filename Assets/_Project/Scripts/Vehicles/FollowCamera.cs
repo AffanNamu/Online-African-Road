@@ -30,11 +30,14 @@ namespace ARO.Vehicles
         public string ViewName => Config != null ? Config.Name : "";
         public VehicleCameraProfile Profile => _profile;
         public bool IsBlending => _blending;
+        public bool HeadAtRest => _sel.Current != CameraView.Cockpit || Mathf.Abs(_headTurn - HeadTurn) < 0.2f;
         /// <summary>The scale of the chase distance in the current view (1 = the configured distance).</summary>
         public float Zoom => _zoom[(int)_sel.Current];
 
         /// <summary>Where the player placed the camera, on top of the views (finger drag and pinch; Game/TouchControls). Null or untouched = every view exactly as configured.</summary>
         public CameraOrbit Orbit;
+        /// <summary>How the driver's head rests in the inside view: degrees to the right and degrees of view more. The touch controls use it to keep the car's screen clear of the thumbs; zero otherwise.</summary>
+        public float HeadTurn, HeadWider; float _headTurn;
 
         const int HitBuffer = 32;   // a vehicle model has many colliders of its own; they must not use up the slots an obstacle needs
 
@@ -140,6 +143,7 @@ namespace ARO.Vehicles
             }
 
             Vector3 pos; Quaternion rot;
+            _headTurn = CameraMath.Damp(_headTurn, HeadTurn, 5f, dt);
             if (cfg.Rigid) RigidPose(cfg, out pos, out rot); else FollowPose(cfg, dt, speed, out pos, out rot);
 
             if (_blending)
@@ -151,7 +155,7 @@ namespace ARO.Vehicles
             }
             transform.SetPositionAndRotation(pos, rot);
             Inside(cfg);
-            if (_cam != null) _cam.fieldOfView = CameraMath.Damp(_cam.fieldOfView, CameraMath.Fov(cfg, speed), 3f, dt);
+            if (_cam != null) _cam.fieldOfView = CameraMath.Damp(_cam.fieldOfView, CameraMath.Fov(cfg, speed) + (cfg.View == CameraView.Cockpit ? HeadWider : 0f), 3f, dt);
         }
 
         /// <summary>Inside a modelled cabin the wheel and the hands are half a metre away: the near plane comes in, and the driver's own head is not drawn in front of the driver's own eyes.</summary>
@@ -172,10 +176,14 @@ namespace ARO.Vehicles
 
         void RigidPose(CameraViewConfig cfg, out Vector3 pos, out Quaternion rot)
         {
-            var anchor = RigidAnchor(cfg.View);
-            if (anchor != null) { pos = anchor.position; rot = anchor.rotation * Look(cfg.View); return; }
-            pos = target.TransformPoint(new Vector3(cfg.X, cfg.Y, cfg.Z));
-            rot = target.rotation * Quaternion.Euler(cfg.PitchDeg, 0f, 0f) * Look(cfg.View);
+            Eye(cfg, out pos, out rot); if (cfg.View == CameraView.Cockpit && Mathf.Abs(_headTurn) > 0.01f) rot *= Quaternion.Euler(0f, _headTurn, 0f); rot *= Look(cfg.View);
+        }
+
+        /// <summary>Where a view fixed to the vehicle looks from, straight on: before the head is turned.</summary>
+        public void Eye(CameraViewConfig cfg, out Vector3 pos, out Quaternion rot)
+        {
+            var anchor = RigidAnchor(cfg.View); if (anchor != null) { pos = anchor.position; rot = anchor.rotation; return; }
+            pos = target.TransformPoint(new Vector3(cfg.X, cfg.Y, cfg.Z)); rot = target.rotation * Quaternion.Euler(cfg.PitchDeg, 0f, 0f);
         }
 
         /// <summary>The head turned to look about (inside views).</summary>

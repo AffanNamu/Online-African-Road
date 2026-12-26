@@ -27,6 +27,7 @@ The controls show when the screen is touched, and go when a key, a mouse or a ga
 
 * **Fast**: the fingers are read before the vehicle in the same frame; one draw call and one picture for all buttons; no picture files to load; the mesh is made again only when something changed.
 * **One road in**: the thumbs join in `KeyboardVehicleInput.Read`, so a city drive, a job, a race and a drive with friends have them without their own code. A race has no pads of its own any more while these show.
+* **The car's own screen stays free** inside: the buttons keep their places, and the driver's head rests a few degrees to the side and sees a little wider, only as much as that vehicle and that phone need (`TouchLayout.HeadFor`, `FollowCamera.HeadTurn`).
 * **The lever** uses the inputs the vehicle already has (its brake at a standstill means back); the driving code is unchanged. So the engine button and gears by hand are not here: they need a change in the driving code, which is the owner's to allow.
 
 ## Tests

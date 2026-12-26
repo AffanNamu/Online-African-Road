@@ -200,6 +200,32 @@ namespace NetCore.Tests
             foreach (var bad in new[] { null, "", "style=plane\nsize=9000\nstrength=-4\nsensitivity=x\nmove.Horn=a,b\nmove.Menu=5,5\n===", "move.Gas=1e30,5" }) { var p = TouchOptions.Parse(bad); Assert.InRange(p.Size, TouchOptions.MinSize, TouchOptions.MaxSize); Assert.InRange(p.Strength, TouchOptions.MinStrength, 100); Assert.Equal(SteerStyle.Slide, p.Style); Assert.Empty(p.Moved); }
         }
 
+        /// <summary>The screens of three cabins as the driver's eye sees them (measured on pictures of the real game of 2026-12-25): the thumbs used to lie on them.</summary>
+        [Fact]
+        public void InsideTheCarTheThumbsLeaveTheCarsScreenFree()
+        {
+            var cabins = new[] { (0.43f, 0.955f, -0.40f, -0.10f), (0.436f, 1.03f, -0.426f, -0.04f), (0.35f, 0.75f, -0.42f, -0.10f) };
+            foreach (var (x0, x1, y0, y1) in cabins)
+            {
+                var c = new[] { x0, y0, 1f, x1, y0, 1f, x0, y1, 1f, x1, y1, 1f };
+                foreach (var s in new[] { new TouchScreenSize(844, 390, 47, 47, 0, 21), new TouchScreenSize(873, 393, 28, 0, 0, 0), new TouchScreenSize(932, 430, 59, 59, 0, 21) })
+                {
+                    var d = Deck(null, s); var (turn, wider) = d.Layout.HeadFor(c, 64f); Assert.InRange(turn, 0f, 7f); Assert.InRange(wider, 0f, 8f); Assert.True(d.Layout.Covered(d.Layout.OnScreen(c, 64f + wider, turn)) < 0.001f, $"{s.W}x{s.H} {x1}: turn {turn} wider {wider}");
+                }
+                var small = Deck(null, Screens[0].s); var (st, sw) = small.Layout.HeadFor(c, 64f); Assert.True(small.Layout.Covered(small.Layout.OnScreen(c, 64f + sw, st)) < 0.12f, $"small {x1}: {small.Layout.Covered(small.Layout.OnScreen(c, 64f + sw, st))} turn {st} wider {sw}");
+            }
+            var free = Deck(); Assert.Equal((0f, 0f), free.Layout.HeadFor(new[] { 0.1f, -0.3f, 1f, 0.4f, -0.1f, 1f }, 64f));      // a screen in the middle: the head stays straight
+        }
+
+        [Fact]
+        public void TheCameraChoiceStandsBesideTheMap()
+        {
+            foreach (var (s, card, down) in new[] { (new TouchScreenSize(844, 390, 47, 47, 0, 21), 243f, 126f), (new TouchScreenSize(667, 375, 0, 0, 0, 0), 171f, 111f), (new TouchScreenSize(873, 393, 28, 0, 0, 0), 200f, 118f) })
+            {
+                var d = new TouchDeck(); d.SetScreen(s, card, down); d.Open(TouchPanel.Views); Assert.True(d.Sheet.Right <= s.W - card, $"{s.W}: {d.Sheet.Right}"); Assert.True(d.Sheet.Left >= s.InsetLeft); foreach (var q in d.Keys) if (q.Id != TouchKey.ViewReset) Assert.True(q.R.W >= 44f, $"{s.W}: a choice only {q.R.W} wide");
+            }
+        }
+
         // ---------------------------------------------------------------- drawing
         [Fact]
         public void DrawingIsOneTextureFewQuadsAndNoGarbage()
