@@ -88,7 +88,7 @@ namespace ARO.NetCore
             Course = new Course(f.path, f.loop); if (Course.Loop && !HasStops) { _cycle = Course.Length / Math.Max(0.01f, f.speed); return; }
             var s = new List<float>(); float L = Course.Length;
             if (Course.Loop) { foreach (var q in f.stops) s.Add(q); s.Sort(); s.Add(s[0] + L); }
-            else { s.Add(0f); if (HasStops) foreach (var q in f.stops) if (q > 5f && q < L - 5f) s.Add(q); s.Add(L); s.Sort(); }
+            else { s.Add(f.kind == "train" && f.at != null && f.at.Length > 0 ? Math.Min(L * 0.5f, f.at[f.at.Length - 1] + 10f) : 0f); if (HasStops) foreach (var q in f.stops) if (q > s[0] + 5f && q < L - 5f) s.Add(q); s.Add(L); s.Sort(); }
             _legS = s.ToArray(); _legT = new float[_legS.Length]; for (int i = 1; i < _legS.Length; i++) _legT[i] = _legT[i - 1] + f.dwell + LegTime(_legS[i] - _legS[i - 1]);      // time of arrival at each stop: it waits, then goes
             _cycle = Course.Loop ? _legT[_legT.Length - 1] : 2.0 * _legT[_legT.Length - 1];
         }

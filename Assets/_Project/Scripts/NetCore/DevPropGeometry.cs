@@ -69,7 +69,10 @@ namespace ARO.NetCore
                     else if (def.tags != null && Array.IndexOf(def.tags, "bus_stop") >= 0) KitShelter(mb, def, detail);     // the kit's bus shelter (2026-11-16) until its prefab is staged: an open shelter, not a solid box
                     else if (def.category == "vegetation" && lod < 2) Tree(mb, h, w, detail);       // any other tree id (the environment kit's street trees, 2026-11-16): the generic tree until its prefab is staged
                     else if (def.category == "vegetation") Box(mb, PropSub.Foliage, 0, h * 0.45f, 0, w * 0.7f, h * 0.5f, w * 0.7f);   // and a crown box far away
-                    else Box(mb, PropSub.Wall, 0, 0, 0, w, h, d);
+                    else
+                    {   // any other piece (boats, railway cars, road works: 2026-12-26): its body, an upper part and a band until its prefab is staged
+                        Box(mb, PropSub.Wall, 0, 0, 0, w, detail > 0 ? h * 0.7f : h, d); if (detail > 0) Box(mb, PropSub.Accent, 0, h * 0.7f, 0, w * 0.8f, h * 0.3f, d * 0.8f); if (detail > 1) Box(mb, PropSub.Metal, 0, h * 0.3f, 0, w * 1.0f + 0.02f, h * 0.1f, d * 1.0f + 0.02f);
+                    }
                     break;
             }
             return mb;

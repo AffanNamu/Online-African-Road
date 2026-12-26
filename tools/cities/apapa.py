@@ -60,20 +60,29 @@ def build():
     A("ew_c", "street of Apapa", U([(540460, 712560), (540912, 712530), (541408, 712420), (541640, 712452)]), "kano_local", **T)
     A("ns_a", "street of Apapa", U([(541150, 711460), (541150, 711775), (541150, 712135), (541150, 712480), (541175, 712692)]), "kano_local", **T)
     A("ns_b", "street of Apapa", U([(540650, 711330), (540640, 711755), (540660, 712150), (540690, 712545), (540700, 713090)]), "kano_local", **T)
+    for k, (n0, x0, x1) in enumerate(((711960, 540400, 541810), (712330, 540425, 541402))): A("ew_%s" % "de"[k], "street of Apapa", U([(x0, n0), (540645, n0), (540905, n0), (541150, n0), (541398, n0)] + ([(541815, n0)] if k == 0 else [])), "kano_local", **T)
+    A("ns_c", "street of Apapa", U([(541610, 711620), (541600, 711795), (541610, 711960), (541610, 712105)]), "kano_local", **T)
+    A("wns_a", "street west of the warehouses", U([(540050, 711690), (540040, 712000), (540060, 712255), (540080, 712718), (540070, 713100), (540056, 713585)]), "kano_local", **T)
+    A("west_ew3", "street of Apapa", U([(539660, 713180), (540070, 713130), (540530, 713100)]), "kano_local", **T)
+    A("wns_b", "street of Ijora", U([(540600, 715040), (540590, 714840), (540600, 714640), (540570, 714290)]), "kano_local", **T)
+    A("iganmu_b", "street of Iganmu", U([(540150, 715150), (540400, 715230), (540700, 715260)]), "kano_local", **T)
+    A("western_b", "street of Ebute Metta", U([(541560, 715660), (541800, 715700), (542050, 715780)]), "kano_local", **T); A("western_c", "street of Ebute Metta", U([(541495, 715868), (541700, 715930), (542050, 716000), (542230, 716030)]), "kano_local", **T)
+    A("iddo", "road to Iddo", U([(542052, 715968), (542065, 715780), (542090, 715560), (542060, 715330), (541960, 715180)]), "kano_collector", **T)
+    A("iddo_b", "street of Ebute Metta", U([(542088, 715590), (542280, 715640), (542440, 715720)]), "kano_local", **T); A("iddo_c", "street of Ebute Metta", U([(542072, 715380), (542230, 715420), (542400, 715500)]), "kano_local", **T)
     A("oshodi", "Apapa to Oshodi road", U([(540420, 713570), (540050, 713620), (539600, 713640), (539100, 713560), (538900, 713500)]), "kano_arterial", **H)
     A("west", "street west of the warehouses", U([(539680, 712100), (539720, 712700), (539600, 713640)]), "kano_collector", **T)
     A("west_ew", "street of Apapa", U([(539690, 712330), (540050, 712260), (540410, 712150)]), "kano_local", **T); A("west_ew2", "street of Apapa", U([(539720, 712700), (540100, 712720), (540470, 712760)]), "kano_local", **T)
     # ---- Ijora and Iganmu
     A("western", "Western Avenue", U([(541550, 715340), (541585, 715480), (541560, 715660), (541400, 715960), (541180, 716300)]), "kano_arterial", **T)
     A("iganmu", "Iganmu road", U([(540330, 714930), (540150, 715150), (539980, 715480), (539880, 715800), (539700, 716150)]), "kano_arterial", **T)
-    A("ijora_a", "street of Ijora", U([(540950, 715075), (540960, 714800), (540900, 714500), (540700, 714300), (540240, 714250)]), "kano_collector", **H)
-    A("ijora_b", "street of Ijora", U([(540245, 714600), (540600, 714640), (540930, 714640)]), "kano_local", **H)
+    A("ijora_a", "street of Ijora", U([(540880, 715065), (540870, 714800), (540840, 714500), (540690, 714310), (540240, 714250)]), "kano_collector", **H)
+    A("ijora_b", "street of Ijora", U([(540245, 714600), (540600, 714640), (540860, 714640)]), "kano_local", **H)
     A("waterside", "Marine road", U([(540240, 714060), (540560, 714050), (540800, 713880), (540860, 713600), (540800, 713300), (540710, 713080)]), "kano_collector", left=["halls", "street"], right=["halls", "street"])
     A("ijora_c", "road under the bridge", U([(541280, 715140), (541370, 714930), (541560, 714780), (541720, 714720)]), "kano_local", **H)
     A("theatre", "road past the National Theatre station", U([(540950, 715075), (540985, 715330), (540930, 715530), (540780, 715620), (540500, 715690), (540250, 715690), (539920, 715660)]), "kano_collector", **T)
     A("costain", "street of Iganmu", U([(540700, 715055), (540715, 715250), (540680, 715420), (540570, 715540), (540510, 715690)]), "kano_collector", **T)
     c.network(); c.water(DATA["rings"]); c.close_roads(); BL.keep_free(c)
-    HB.reserve(c, PORT)
+    HB.reserve(c, PORT); disc = lambda e, n, a, b, yaw: HB.block(c, P(e, n), a, b, yaw); disc(542790, 711612, 216.0, 84.0, 25.0); disc(543072, 711482, 216.0, 84.0, 25.0); disc(542054, 711852, 206.0, 110.0, 0.0)
     c.landmark("port_silos_a", *SIZE["port_silos_a"], "commercial", P(541400, 712450), 1, 10.0, "silos"); c.landmark("port_tanks_a", *SIZE["port_tanks_a"], RID, P(541010, 712790), -1, 9.0, "tanks_a"); c.landmark("port_tanks_a", *SIZE["port_tanks_a"], RID, P(540700, 713090), -1, 9.0, "tanks_b")
     c.fabric(STYLES); return c, main
 
@@ -86,10 +95,20 @@ FLEETS = [dict(id="ferries", props=["port_boat_ferry_a"], path=CHANNEL, speed=6.
           dict(id="tug", props=["port_boat_tug_a"], path=U([(541900, 712650), (542700, 712330), (543500, 712030), (543700, 712150), (543200, 712350), (542300, 712700)]), speed=2.8, count=1), dict(id="barge", props=["port_boat_barge_a"], path=U([(541250, 713450), (541500, 713050), (542100, 712780), (542900, 712480), (543600, 712230), (543950, 711900), (544060, 711880), (543760, 712170), (543000, 712540), (542200, 712860), (541600, 713150), (541350, 713550)]), speed=2.2, count=1),
           dict(id="canoes_n", props=["port_boat_canoe_a"], path=U([(541700, 714100), (541800, 713900), (541720, 713650), (541560, 713500), (541450, 713700), (541550, 713950)]), speed=0.8, count=4), dict(id="canoes_s", props=["port_boat_canoe_a"], path=U([(542700, 711400), (542500, 711430), (542200, 711400), (542250, 711300), (542600, 711250), (542850, 711220)]), speed=0.7, count=3),
           dict(id="bananas_s", props=["port_boat_banana_a"], path=U([(541300, 711260), (542000, 711370), (542600, 711400), (543100, 711180), (543500, 711090), (543480, 711050), (543050, 711110), (542500, 711310), (542000, 711270), (541400, 711190)]), speed=7.5, count=2)]
-ZONES = [("lagos island", (-1420, -1900, 1500, 300), 85.0, 0.75, LG.T("rib", "band", "black", "blue", "white", "old") + ["lagos_office_mid_a", "lagos_tenement_a", "lagos_tenement_d"] * 3), ("ebute metta", (-1700, 1500, 300, 4400), 85.0, 0.6, ["lagos_tenement_%s" % k for k in "abdef"] * 2 + ["lagos_office_mid_a", "lagos_tower_flats_a"]),
+ZONES = [("lagos island", (-1420, -1900, 1500, 300), 85.0, 0.75, LG.T("rib", "band", "black", "blue", "white", "old") + ["lagos_office_mid_a", "lagos_tenement_a", "lagos_tenement_d"] * 3), ("ebute metta", (-1700, 1000, 300, 4400), 85.0, 0.6, ["lagos_tenement_%s" % k for k in "abdef"] * 2 + ["lagos_office_mid_a", "lagos_tower_flats_a"]),
          ("surulere", (-6200, 1900, -2500, 4400), 110.0, 0.5, ["lagos_tenement_%s" % k for k in "abdef"] + ["lagos_office_mid_b", "lagos_tower_flats_a"]), ("ajegunle", (-7300, -2700, -4800, 1400), 110.0, 0.5, ["lagos_tenement_%s" % k for k in "abdef"]), ("victoria island", (1100, -4300, 3400, -2300), 95.0, 0.6, LG.T("glass_twin", "blue", "black", "luxe", "white") + ["lagos_office_mid_a"] * 2)]
 CLEAR = (90,)
 TROUBLES = [("wharf_holes", (541180, 712690), (541560, 712497), "broken", 2, "both"), ("creek_works", (541620, 711620), (541430, 711550), "works", 2, "right"), ("creek_holes", (541060, 711430), (540760, 711352), "broken", 3, "both")]
+
+
+def truck_park(c, i, e, n, w, d, yaw):
+    """A paved yard full of waiting trucks between the terminal's roads, with its painted bays."""
+    mark = lambda kind, x, z, a=0.0, l=0.0, w_=0.0, k=1, y=False: dict(kind=kind, x=x, z=z, angleDeg=a, length=l, width=w_, count=k, closed=False, yellow=y); bays = int((w - 12.0) / 4.2); x0 = -bays * 2.1; ps = []
+    for row, (z, turn) in enumerate(((-d / 2 + 11.0, 90.0), (d / 2 - 11.0, -90.0))):
+        for k in range(bays // 4):
+            if (k * 7 + row * 3) % 5 != 2: ps.append(("port_trucks_parked_a", round(x0 + 4.2 * (4 * k + 1.5), 1), z, turn))
+    ps += [("port_stack_c", round(x, 1), 0.0, 90.0) for x in (-w * 0.30, w * 0.12, w * 0.12 + 16.0)] + [("port_reach_stacker_a", round(-w * 0.12, 1), 2.0, 160.0)]
+    return dict(AB.plate(c, i, "truck park of the port", P(e, n), yaw, w, d, "concrete", ps), kerb="none", marks=[mark("bay_row", round(x0, 1), -d / 2 + 2.0, 0.0, 18.0, 4.2, bays), mark("bay_row", round(x0, 1), d / 2 - 20.0, 0.0, 18.0, 4.2, bays), mark("line", -w / 2 + 6.0, 9.6, 90.0, w - 12.0, 0.25, y=True), mark("line", -w / 2 + 6.0, -9.6, 90.0, w - 12.0, 0.25, y=True)])
 
 
 def loading_yard(c):
@@ -115,7 +134,9 @@ def route(c, main):
     q = next(k for k in r["propRules"] if k["id"] == "lights_bridge2"); r["propRules"].append(dict(q, id="lights_port", profiles="port_yard", spacingMin=52.0, spacingMax=52.0))
     line = mc.nearest; r["skyline"] = [dict(q, at=[v for k in range(0, len(q["at"]), 4) if not q.get("beyond") or (line((q["at"][k], q["at"][k + 2]))[1] > 45 and BL.near((q["at"][k], q["at"][k + 2]))[0] > 40) for v in q["at"][k:k + 4]]) for q in r["skyline"]]      # no far building on the bridge or the railway
     HB.furnish(c, r, PORT, FLEETS, WATER_Y, main); BL.add(r, WATER_Y, CLEAR, ("theatre",))
-    r["sites"] = [loading_yard(c)]
+    off = [v for e, n, q in ((542300, 711980, 420.0), (542800, 711800, 400.0), (543300, 711550, 420.0), (541990, 711900, 300.0), (540780, 715700, 60.0)) for v in (*P(e, n), q)]
+    r["greenery"] = dict(kinds=[dict(prop="lagos_palm_coconut_a", weight=1.0, room=3.0), dict(prop="rg_ngn_tree_large_shade_a", weight=0.8, room=5.0), dict(prop="rg_ngn_tree_street_broadleaf_a", weight=1.0, room=3.5)], perHectare=11.0, patch=150.0, bare=0.42, margin=4.0, keepOff=off)      # the open ground by the water and between the streets
+    r["sites"] = [loading_yard(c), truck_park(c, "park_a", 542790, 711612, 210.0, 78.0, 25.0), truck_park(c, "park_b", 543072, 711482, 210.0, 78.0, 25.0)] + HB.apron(c, PORT)
     r["troubles"] = [dict(id=i, corridor="", kind=k, **{"from": round(at(*a), 1), "to": round(at(*b), 1)}, severity=v, side=w) for i, a, b, k, v, w in TROUBLES]
     for t in r["troubles"]:                                                                            # the rough stretches read as damaged road to the traffic and the surface material too
         for p, s in zip(r["controlPoints"], mc.knots):

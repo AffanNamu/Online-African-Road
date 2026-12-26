@@ -155,6 +155,7 @@ namespace ARO.NetCore
                 return;
             }
             if (Has(d, "rail_station")) { Station(d, inst, h, res); return; }
+            if (d.id == "port_trucks_parked_a") { for (int k = 0; k < 3; k++) if (U(h, 3 + k) < 0.7f) Idle(L(-w * 0.5f - 1.2f - U(h, 60 + k), (k - 1) * 4.2f + U(h, 70 + k)), k == 1 ? 180f : 0f, k, "port:driver"); return; }     // drivers waiting in front of their cabs
             if (d.id == "port_shed_a" || d.id == "port_gate_a")
             {   // the port's own people: loaders at the doors of a shed, a guard and a clerk at the gate
                 int n = d.id == "port_gate_a" ? 2 : 3 + (int)(U(h, 3) * 4f);

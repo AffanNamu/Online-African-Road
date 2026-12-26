@@ -169,7 +169,7 @@ def catalog_entries():
     return out
 
 
-def dump(o): return json.dumps(o, indent=1, ensure_ascii=False) + "\n"
+def dump(o): return json.dumps(o, separators=(",", ":"), ensure_ascii=False) + "\n"          # compact, as the city itself (the 6 MB budget of Resources)
 
 
 def main():
@@ -178,7 +178,8 @@ def main():
     cat = json.loads(CATALOG.read_text()); have = {p["id"]: p for p in cat["props"]}
     for e in catalog_entries(): have[e["id"]] = e
     order = [p["id"] for p in cat["props"]] + sorted(k for k in have if k not in {p["id"] for p in cat["props"]}); cat["props"] = [have[k] for k in order]
-    new_cat = json.dumps(cat, indent=1, ensure_ascii=False)                       # the file has indent 1 and no trailing newline
+    text = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":")); props = cat.pop("props")                          # one entry a line, as tools/cities/kit_catalog.py writes it
+    new_cat = text(cat)[:-1] + "," + '"props":[\n' + ",\n".join(text(p) for p in props) + "\n]}\n"
     files[CATALOG] = new_cat
     bad = [str(p.relative_to(ROOT)) for p, t in files.items() if (p.read_text() if p.exists() else "") != t]
     if check:
