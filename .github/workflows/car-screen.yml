@@ -113,6 +113,10 @@ jobs:
         with:
           path: Library
           key: Library-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+      - name: The game's own songs (tools/music; made here, so no sound file is kept in the repository)
+        run: |
+          command -v ffmpeg || { sudo apt-get update -q && sudo apt-get install -yq ffmpeg; }
+          python3 -m venv /tmp/music && /tmp/music/bin/pip install -q numpy && /tmp/music/bin/python tools/music/songs.py Assets/StreamingAssets/Music && ls -l Assets/StreamingAssets/Music
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_SERIAL: ${{ env.UNITY_SERIAL }}
