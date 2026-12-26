@@ -184,7 +184,7 @@ def open_body(c):
         t = 0.05 + j * 0.10
         for d in (0.10, -0.10):
             if 0.02 < t + d < 0.98: q.append(tube([(u * (W + 0.052), y0 + 0.06 + (y1 - y0 - 0.10) * (t + d * (u + 1) / 2), crown(u, t + d * (u + 1) / 2) + 0.012) for u in np.linspace(-0.97, 0.97, 13)], 0.010, "wool", 5))
-    for sg in (1, -1): q += [tube([(sg * (W + 0.052), y, zt + 0.02), (sg * (W + 0.052), y + 0.10, DECK - 0.09)], 0.009, "wool", 5) for y in np.arange(-0.55, END - 0.4, 0.95)]
+    for sg in (1, -1): q += [tube([(sg * (W + 0.052), y, zt + 0.02), (sg * (W + 0.052), y + 0.10, DECK - 0.09)], 0.009, "wool", 5) for y in np.arange(-0.55, END - 0.4, 0.95) if not 2.5 < y < 7.3]
     return b, {"load_sacks": q}
 
 

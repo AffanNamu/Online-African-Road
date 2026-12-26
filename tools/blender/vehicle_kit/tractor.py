@@ -103,8 +103,8 @@ def face(c, H):
     # corner blades that lead the air past the doors
     def blade(s):
         out = []
-        for z in np.linspace(1.05, 1.97, 10):
-            w, f, r = H.side(z), H.at(z, H.f), H.corner; T = np.radians(np.linspace(20, 66 - 14 * abs(z - 1.5), 7)); out.append([(w - r + (r + q) * math.sin(t), f + r - (r + q) * math.cos(t) - H.crown * (1 - ((w - r + r * math.sin(t)) / w) ** 2) * math.cos(t), z) for q, TT in ((0.012, T), (-0.02, T[::-1])) for t in TT])
+        for z in np.linspace(1.05, 1.97, 24):
+            w, f, r = H.side(z), H.at(z, H.f), H.corner; T = np.radians(np.linspace(18, 60, 9)); out.append([(w - r + (r + q) * math.sin(t), f + r - (r + q) * math.cos(t) - H.crown * (1 - ((w - r + r * math.sin(t)) / w) ** 2) * math.cos(t), z) for q, TT in ((0.022, T), (-0.03, T[::-1])) for t in TT])
         return slices(out, "gloss_black", "blade")
     b += two(blade)
     # wipers, visor
