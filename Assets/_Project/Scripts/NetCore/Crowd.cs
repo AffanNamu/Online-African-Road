@@ -154,6 +154,13 @@ namespace ARO.NetCore
                 if (clear(b0) && clear(b1) && clear(L(0f, -dep * 0.5f - 0.9f))) { var a = CrowdAgent.Walker(new[] { b0, b1 }, 1.0f + U(h, 6) * 0.3f, U(h, 7) * 2f * (w + 3f)); Dress(a, HI(h, 9, 7), "stop:walk"); res.Add(a); }
                 return;
             }
+            if (Has(d, "rail_station")) { Station(d, inst, h, res); return; }
+            if (d.id == "port_shed_a" || d.id == "port_gate_a")
+            {   // the port's own people: loaders at the doors of a shed, a guard and a clerk at the gate
+                int n = d.id == "port_gate_a" ? 2 : 3 + (int)(U(h, 3) * 4f);
+                for (int k = 0; k < n; k++) Idle(L((U(h, 60 + k) - 0.5f) * (w - 6f), dep * 0.5f + 0.8f + U(h, 70 + k) * 2f), k % 2 == 0 ? 90f + U(h, 80 + k) * 40f : -90f - U(h, 80 + k) * 40f, k, "port");
+                return;
+            }
             if (d.id == "kiosk" || d.id == "market_stall")
             {   // a customer or two at the counter, the seller behind
                 int n = 1 + (int)(U(h, 3) * 2f);
@@ -174,6 +181,28 @@ namespace ARO.NetCore
             {   // someone walking along the frontage
                 var p0 = L(-w * 0.5f + 1f, dep * 0.5f + 1.6f); var p1 = L(w * 0.5f - 1f, dep * 0.5f + 1.6f);
                 if (clear(p0) && clear(p1) && clear(L(0f, dep * 0.5f + 1.6f))) { var a = CrowdAgent.Walker(new[] { p0, p1 }, 1.0f + U(h, 6) * 0.4f, U(h, 7) * 2f * (w - 2f)); Dress(a, HI(h, 9, 7), "front:walk"); res.Add(a); }
+            }
+        }
+
+        /// <summary>
+        /// A station of the city railway (tools/blender/lagos_kit/rail.py `_station`; 2026-12-26, "people are walking through the terminal"): passengers waiting on both platforms, people going up and down its two stairs from
+        /// the street and walking along the platform. All of it lies on the station's own ground: nobody sets foot on a road.
+        /// </summary>
+        static void Station(PropDef d, PropInstance inst, int h, List<CrowdAgent> res)
+        {
+            const float street = 3.12f, landing = 8.2f, platform = 13.65f; float half = d.widthM * 0.5f - 1.2f, stair = half * 0.55f + 6f;
+            V3 At(float x, float z, float y) => PropBatcher.Place(new V3(x, y, z), inst.Pos, inst.YawDeg, 1f);
+            void Add(CrowdAgent a, int k, string src) { Dress(a, HI(h, k, 7), src); res.Add(a); }
+            for (int k = 0; k < 14; k++)
+            {   // waiting, on the side of the platform away from the edge, more of them near the stairs
+                int side = k % 2 == 0 ? 1 : -1; float x = (U(h, 100 + k) * 2f - 1f) * (half - 6f);
+                Add(new CrowdAgent { Spot = At(x, side * (6.2f + U(h, 120 + k) * 2.2f), platform), Yaw = inst.YawDeg + (side > 0 ? 180f : 0f) + U(h, 140 + k) * 60f - 30f, Offset = U(h, 160 + k) * 4f }, 200 + k, "station:platform");
+            }
+            for (int k = 0; k < 8; k++)
+            {   // up the stairs from the footpath and along the platform, and back the same way
+                float x = (k % 2 == 0 ? 1f : -1f) * stair + U(h, 220 + k) * 1.6f - 0.8f, on = -Math.Sign(x) * (4f + U(h, 240 + k) * (stair - 6f)), z = 6.4f + U(h, 260 + k) * 0.8f;
+                var path = new[] { At(x + (U(h, 280 + k) - 0.5f) * 14f, 21.5f, 3f), At(x, 18.2f, street), At(x, 17.5f, street), At(x, 11f, landing), At(x, 8.8f, landing), At(x, 7.0f, platform), At(x, z, platform), At(on, z, platform) };
+                Add(CrowdAgent.Walker(path, 0.9f + U(h, 300 + k) * 0.4f, U(h, 320 + k) * 160f), 340 + k, "station:walk");
             }
         }
 

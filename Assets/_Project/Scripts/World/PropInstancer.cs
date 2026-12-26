@@ -159,6 +159,47 @@ namespace ARO.World
         }
         public int ChunkCount => _chunks.Count;
 
+        // ---- ships, boats and trains (RouteSpec.fleets): the same instanced drawing, each piece where the shared clock says it is; nothing of it collides with anything
+        readonly List<(Fleet Fleet, Plan[] Plans, float Cull)> _fleets = new List<(Fleet, Plan[], float)>(); readonly List<Fleet.Piece> _pieces = new List<Fleet.Piece>();
+        public int FleetCount => _fleets.Count; public static int LastMoving { get; private set; }
+
+        /// <summary>`reach`: the share of a fleet's own viewing distance this device draws. A fleet with a model that is not staged (a development build) is left out.</summary>
+        public void SetFleets(FleetSpec[] fleets, float reach = 1f)
+        {
+            _fleets.Clear();
+            foreach (var f in fleets ?? new FleetSpec[0])
+            {
+                var plans = new Plan[f.props.Length]; bool all = true;
+                for (int i = 0; i < plans.Length; i++) { plans[i] = PlanFor(PropLibrary.ProductionPrefab(f.props[i]), f.props[i]); all &= plans[i] != null; }
+                if (all) _fleets.Add((new Fleet(f), plans, f.cull * reach));
+            }
+            if (fleets != null && fleets.Length > 0) Debug.Log($"[Fleet] {_fleets.Count} of {fleets.Length} ships, boats and trains");
+        }
+
+        void AddFleets(Vector3 cp, float fov, float bias, float farClip)
+        {
+            int n = 0; double t = CrowdRenderer.Clock;
+            foreach (var (fleet, plans, cull) in _fleets)
+            {
+                _pieces.Clear(); fleet.At(t, _pieces);
+                for (int i = 0; i < _pieces.Count; i++)
+                {
+                    var q = _pieces[i]; var plan = plans[i % plans.Length]; var pos = new Vector3(q.Pos.X, q.Pos.Y, q.Pos.Z); float d = Vector3.Distance(cp, pos); if (d > cull) continue;
+                    var rot = Quaternion.Euler(q.Pitch, q.Yaw, q.Roll); var mid = pos + rot * plan.RefPoint; int lod = InstancedLod.Choose(plan.Size, d, fov, bias, plan.Heights, cull); if (lod < 0) lod = plan.Lods.Length - 1;
+                    float k = FarShell.Scale(d, farClip); if (!GeometryUtility.TestPlanesAABB(_planes, new Bounds(cp + (mid - cp) * k, Vector3.one * (plan.Size * k * 1.1f)))) continue;
+                    n++; var m = Matrix4x4.TRS(cp + (pos - cp) * k, rot, Vector3.one * k);
+                    foreach (var part in plan.Lods[lod])
+                    {
+                        var shadow = d < 160f ? part.Shadow : ShadowCastingMode.Off; var key = (part.Mesh, part.Sub, part.Mat, shadow);
+                        if (!_batches.TryGetValue(key, out var b)) _batches[key] = b = new Batch { Part = new Part { Mesh = part.Mesh, Sub = part.Sub, Mat = part.Mat, Local = part.Local, Shadow = shadow, Receive = part.Receive, Tris = part.Tris } };
+                        if (b.N == b.M.Length) System.Array.Resize(ref b.M, b.M.Length * 2);
+                        b.M[b.N++] = m * part.Local;
+                    }
+                }
+            }
+            LastMoving = n;
+        }
+
         void LateUpdate()
         {
             var cam = Camera.main; if (cam == null) return;
@@ -182,6 +223,7 @@ namespace ARO.World
                     }
                 }
             if (_far.Count > 0) AddFar(cp, cam.farClipPlane);
+            if (_fleets.Count > 0) AddFleets(cp, fov, bias, cam.farClipPlane);
             int draws = 0; long tris = 0; var bounds = new Bounds(cp, Vector3.one * 8000f);
             foreach (var b in _batches.Values)
             {
@@ -196,7 +238,7 @@ namespace ARO.World
                 tris += (long)b.Part.Tris * b.N;
             }
             LastDrawCalls = draws; LastTriangles = tris; LastInstances = instances;
-            if (Time.unscaledTime >= _nextLog) { _nextLog = Time.unscaledTime + 10f; Debug.Log($"[Instancing] buildings={instances} draws={draws} tris={tris} registered={registered} beyondLodOrCull={beyond} far={LastFar} outOfView={outOfView} chunks={_chunks.Count} plans={_plans.Count} prefabFallback={_refused.Count} lodBias={bias:0.##} fov={fov:0}"); }
+            if (Time.unscaledTime >= _nextLog) { _nextLog = Time.unscaledTime + 10f; Debug.Log($"[Instancing] buildings={instances} draws={draws} tris={tris} registered={registered} beyondLodOrCull={beyond} far={LastFar} moving={LastMoving} outOfView={outOfView} chunks={_chunks.Count} plans={_plans.Count} prefabFallback={_refused.Count} lodBias={bias:0.##} fov={fov:0}"); }
         }
     }
 }

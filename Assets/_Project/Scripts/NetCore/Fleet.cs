@@ -11,7 +11,7 @@ namespace ARO.NetCore
     public class FleetSpec
     {
         public string id, kind = "boat";        // boat | ship | train: a boat rolls on the swell, a train runs on rails
-        public string[] props;                  // the pieces from the front to the back
+        public string[] props;                  // the pieces from the front to the back; a piece looks along its own -x axis (the kit builds it looking along Blender's +X)
         public float[] at;                      // where the middle of each piece is, metres behind the front reference point (0 = the reference itself); one per piece
         public float[] turn;                    // degrees each piece is turned against the direction of travel; empty = none (the rear car of a train: 180)
         public float[] path;                    // x, z pairs of the course; one pair = it lies still, looking `yaw` degrees (0 = +z, 90 = +x)
@@ -126,7 +126,7 @@ namespace ARO.NetCore
                     if (Course == null) { double a = Spec.yaw * Math.PI / 180.0; x = Spec.path[0] - (float)Math.Sin(a) * back; z = Spec.path[1] - (float)Math.Cos(a) * back; yaw = Spec.yaw; }
                     else if (Spec.kind == "ship") { Course.Pose(front, 60f, out x, out z, out yaw); double a = yaw * Math.PI / 180.0; x -= (float)Math.Sin(a) * back; z -= (float)Math.Cos(a) * back; }      // a ship is one rigid thing
                     else Course.Pose(front - back, Spec.kind == "train" ? 6.3f : 5f, out x, out z, out yaw);
-                    var q = new Piece { Prop = Spec.props[k], Pos = new V3(x, Spec.y, z), Yaw = yaw + (Spec.turn != null && k < Spec.turn.Length ? Spec.turn[k] : 0f) };
+                    var q = new Piece { Prop = Spec.props[k], Pos = new V3(x, Spec.y, z), Yaw = yaw + 90f + (Spec.turn != null && k < Spec.turn.Length ? Spec.turn[k] : 0f) };
                     if (swell) { q.Pos.Y += big * (0.07f * (float)Math.Sin(p * 1.1) + 0.04f * (float)Math.Sin(p * 2.3 + 1.0)); if (big == 1f) { q.Roll = 1.8f * (float)Math.Sin(p * 1.3 + 0.7); q.Pitch = 1.2f * (float)Math.Sin(p * 0.9); } }
                     into.Add(q);
                 }
@@ -181,8 +181,8 @@ namespace ARO.NetCore
         /// <summary>The route's far skyline with its viaducts: they are long and low, but a line of piers across the water is what the eye looks for.</summary>
         public static SkylineSet[] WithRails(RouteSpec spec)
         {
-            if (spec.rails == null || spec.rails.Length == 0) return spec.skyline; var by = new SortedDictionary<string, List<float>>(StringComparer.Ordinal);
-            foreach (var p in Pieces(spec)) { if (!by.TryGetValue(p.Prop, out var l)) by[p.Prop] = l = new List<float>(); l.Add(p.Pos.X); l.Add(p.Pos.Y); l.Add(p.Pos.Z); l.Add(p.Yaw); }
+            if (spec.rails == null || spec.rails.Length == 0) return spec.skyline; var by = new SortedDictionary<string, List<float>>(StringComparer.Ordinal); var there = new HashSet<string>(); foreach (var s in spec.skyline ?? new SkylineSet[0]) if (s.prop == spec.rails[0].span || !s.beyond) there.Add(s.prop);      // a station tall enough to be in the list already is not added twice
+            foreach (var p in Pieces(spec)) { if (there.Contains(p.Prop)) continue; if (!by.TryGetValue(p.Prop, out var l)) by[p.Prop] = l = new List<float>(); l.Add(p.Pos.X); l.Add(p.Pos.Y); l.Add(p.Pos.Z); l.Add(p.Yaw); }
             var all = new List<SkylineSet>(spec.skyline ?? new SkylineSet[0]); foreach (var k in by) all.Add(new SkylineSet { prop = k.Key, at = k.Value.ToArray() }); return all.ToArray();
         }
 

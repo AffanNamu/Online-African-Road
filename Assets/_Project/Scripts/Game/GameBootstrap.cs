@@ -73,7 +73,8 @@ namespace ARO.Game
 
             if (haveModel)
             {   // open water and the far skyline (a route that has them), and the loading map between the areas of a city. On a test page the loading map is off for Kano (its tests are older than it) unless with ?area=1.
-                AreaLoader loader = null; WaterSheet.Create(route, worldMats); FarHills.Create(route, worldMats, tier.Name == "low" ? 0.35f : tier.Name == "medium" ? 0.65f : 1f); if (PropInstancer.Enabled) streamer.instancer.SetSkyline(route.Model.Spec.skyline, streamer.chunkSize, tier.Name == "low" ? 8 : tier.Name == "medium" ? 16 : 40);
+                AreaLoader loader = null; WaterSheet.Create(route, worldMats); FarHills.Create(route, worldMats, tier.Name == "low" ? 0.35f : tier.Name == "medium" ? 0.65f : 1f); if (PropInstancer.Enabled) streamer.instancer.SetSkyline(ARO.NetCore.Railway.WithRails(route.Model.Spec), streamer.chunkSize, tier.Name == "low" ? 8 : tier.Name == "medium" ? 16 : 40);
+                if (PropInstancer.Enabled) streamer.instancer.SetFleets(route.Model.Spec.fleets, tier.Name == "low" ? 0.6f : tier.Name == "medium" ? 0.8f : 1f);     // ships, boats and trains
                 bool test = SmokeMode.Drive && route.Model.Water == null && !ARO.NetCore.HillGeometry.Any(route.Model.Spec) && !Application.absoluteURL.Contains("area=1");
                 if (!test && !(SmokeMode.Drive && Application.absoluteURL.Contains("area=0"))) loader = AreaLoader.Create(drive, streamer, route, () => svc.Session.State == ARO.NetCore.SessionState.InSession, ARO.NetCore.DriveRegions.Get(route.Model.Spec.routeId).Name);
                 var gates = GateKeeper.Create(drive, route); if (gates != null) { gates.Blocked = flow.CannotTravel; gates.Go = flow.TravelTo; }           // the roads on to the next maps
