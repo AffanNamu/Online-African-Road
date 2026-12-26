@@ -263,7 +263,10 @@ def write(route, path):
         g = {k: v for k, v in f.items() if k not in ("mix", "anchors") and not (k in FRONTAGE_DEFAULTS and FRONTAGE_DEFAULTS[k] == v)}; g["mixId"] = name(f["mix"])
         if f.get("anchors"): g["anchorsId"] = name(f["anchors"])
         fr.append(g)
-    route = dict(route, frontage=fr, mixes=mixes); text = json.dumps(route, separators=(",", ":"), ensure_ascii=False) + "\n"; Path(path).write_text(text); pack(path); return len(text)
+    route = dict(route, frontage=fr, mixes=mixes)
+    # the far skyline to the metre: it is only seen from beyond the loaded chunks, and it is the biggest part of a city's file
+    if route.get("skyline"): route["skyline"] = [dict(q, at=[round(v, 1) if i % 4 == 1 else round(v) for i, v in enumerate(q["at"])]) for q in route["skyline"]]
+    text = json.dumps(route, separators=(",", ":"), ensure_ascii=False) + "\n"; Path(path).write_text(text); pack(path); return len(text)
 
 
 def pack(path):
