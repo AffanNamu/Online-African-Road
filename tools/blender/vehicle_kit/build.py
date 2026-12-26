@@ -174,7 +174,7 @@ def traffic_file(path, veh, first=1):
 
 def waving(dr, W):
     """The driver with one hand off the wheel, for the traffic."""
-    a, b, _, _ = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), wave=True, **dr.get("pose", {})); return [a, b]
+    a, b, _, _ = D.build(dr["outfit"], dr["seed"], dr["skin"], dr["hip"], dr["recline_deg"], W, top=dr.get("top"), folds=False, wave=True, **dr.get("pose", {})); return [a, b]
 
 
 def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES", "48"))):
