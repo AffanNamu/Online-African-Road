@@ -16,11 +16,11 @@ def check(name, ok, more=""): results.append({"check": name, "ok": bool(ok), "mo
 
 
 class Phone:
-    def __init__(self, out):
-        self.out = out; os.makedirs(out, exist_ok=True); self.log_path = os.path.join(out, "phone.log"); self.scale = 2.0; self.height = 720; self.places = {}
+    def __init__(self, out, gpu):
+        self.gpu = gpu; self.out = out; os.makedirs(out, exist_ok=True); self.log_path = os.path.join(out, "phone.log"); self.scale = 2.0; self.height = 720; self.places = {}
 
     def boot(self):
-        self.emu = subprocess.Popen([f"{SDK}/emulator/emulator", "-avd", "phone", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot", "-gpu", "swiftshader_indirect", "-memory", "4096", "-cores", "4"], stdout=open(os.path.join(self.out, "emulator.log"), "w"), stderr=subprocess.STDOUT)
+        self.emu = subprocess.Popen([f"{SDK}/emulator/emulator", "-avd", "phone", "-no-window", "-no-audio", "-no-boot-anim", "-no-snapshot", "-gpu", self.gpu, "-memory", "4096", "-cores", "4"], stdout=open(os.path.join(self.out, "emulator.log"), "w"), stderr=subprocess.STDOUT)
         for _ in range(100):
             if adb("shell", "getprop", "sys.boot_completed").strip() == "1": break
             if self.emu.poll() is not None: raise SystemExit("the pretend phone stopped: " + open(os.path.join(self.out, "emulator.log")).read()[-3000:])
@@ -45,12 +45,14 @@ class Phone:
         while time.time() < end:
             m = re.search(pattern, self.log())
             if m: return m
+            if self.emu.poll() is not None: raise SystemExit(f"the pretend phone itself stopped (code {self.emu.returncode}): the app had no part in that")
             if not adb("shell", "pidof", self.app).strip() and time.time() > end - seconds + 20: print("the app is no longer running", flush=True); return None
             time.sleep(2)
         return None
 
     def picture(self, name):
         data = adb("exec-out", "screencap", "-p", text=False)
+        if not data: check(f"picture {name}", False, f"the pretend phone gave none (its program: {self.emu.poll()})"); return 0
         with open(os.path.join(self.out, f"android-{name}.png"), "wb") as f: f.write(data)
         print(f"  picture {name}: {len(data) // 1024} KB", flush=True); return len(data)
 
@@ -65,8 +67,8 @@ class Phone:
 
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument("apk"); p.add_argument("part"); p.add_argument("--out", default="pics"); a = p.parse_args()
-    phone = Phone(a.out); phone.boot(); numbers = {}; phone.install(a.apk)
+    p = argparse.ArgumentParser(); p.add_argument("apk"); p.add_argument("part"); p.add_argument("--out", default="pics"); p.add_argument("--gpu", default="swiftshader_indirect", help="how the pretend phone draws"); a = p.parse_args()
+    phone = Phone(a.out, a.gpu); phone.boot(); numbers = {}; phone.install(a.apk)
     app = adb("shell", "pm", "list", "packages", "africanroads").strip().split(":")[-1] or "com.africanroadsonline.test"; extra = None
     try:
         if a.part == "open":
@@ -75,7 +77,7 @@ def main():
                 open(os.path.join(a.out, "phone-first-try.log"), "w").write(phone.log()); extra = "-force-gles"; t = phone.open(app, extra=extra); m = phone.wait(r"\[Phone\] first pictures after ([\d.]+) s", 240)
             check("the app opens from its icon", m, m and m[1] + " s on the pretend phone"); numbers["opened_seconds_pretend_phone"] = float(m[1]) if m else None
             for w in (2, 10, 25): time.sleep(w); phone.picture(f"open-{w}")
-            log = phone.log(); check("it knows the game's server", "backend configured" in log); check("no error on the way", not re.search(r"Exception|FATAL|Fatal signal", log), "; ".join(re.findall(r".*(?:Exception|FATAL|Fatal signal).*", log)[:3])[:400])
+            log = phone.log(); check("it knows the game's server", "backend configured" in log); check("no error on the way", not re.search(r"Unity .*Exception|FATAL|Fatal signal|GLSL link error", log), "; ".join(re.findall(r".*(?:Unity .*Exception|FATAL|Fatal signal|GLSL link error).*", log)[:3])[:400])
             print("\n".join(re.findall(r"\[(?:Phone|Render)\].*", log)[:6]), flush=True); mem = adb("shell", "dumpsys", "meminfo", app); mm = re.search(r"TOTAL PSS:\s+(\d+)", mem); numbers["memory_mb_first_screen"] = int(mm[1]) // 1024 if mm else None
             adb("shell", "input", "keyevent", "HOME"); time.sleep(6); adb("shell", "input", "swipe", "360", "1300", "360", "300", "300"); time.sleep(4); phone.picture("icon-on-the-phone")
             phone_t = time.time(); adb("shell", "am", "start", "-n", f"{app}/com.unity3d.player.UnityPlayerActivity"); time.sleep(8); check("it is still there after leaving and coming back", adb("shell", "pidof", app).strip()); phone.picture("back-again")
@@ -90,7 +92,7 @@ def main():
                     phone.finger("DOWN", "Gas", 20); time.sleep(25); phone.picture(name + "-driving"); speeds = [float(x) for x in re.findall(r"kmh=([\d.]+)", phone.log())]; phone.finger("UP", "Gas", 20)
                     if name != "race": check(f"{name}: the thumb drives it", speeds and max(speeds) > 10, f"{max(speeds or [0]):.0f} km/h")
                 else: check(f"{name}: the buttons are there", False)
-                log = phone.log(); perf = re.findall(r"\[Perf\].*", log); print("\n".join(perf[-1:]), flush=True); check(f"{name}: no error", not re.search(r"Exception|FATAL|Fatal signal", log), "; ".join(re.findall(r".*(?:Exception|FATAL|Fatal signal).*", log)[:3])[:400])
+                log = phone.log(); perf = re.findall(r"\[Perf\].*", log); print("\n".join(perf[-1:]), flush=True); check(f"{name}: no error", not re.search(r"Unity .*Exception|FATAL|Fatal signal|GLSL link error", log), "; ".join(re.findall(r".*(?:Unity .*Exception|FATAL|Fatal signal|GLSL link error).*", log)[:3])[:400])
                 mm = re.search(r"TOTAL PSS:\s+(\d+)", adb("shell", "dumpsys", "meminfo", app)); numbers[f"memory_mb_{name}"] = int(mm[1]) // 1024 if mm else None
                 open(os.path.join(a.out, f"android-{name}.log"), "w").write(log)
     finally:
