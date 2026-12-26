@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['work/touch-controls']
-    paths-ignore: ['docs/**', '**/*.md']
+    paths-ignore: ['docs/**', '**/*.md', 'tools/testpage/**', '.github/workflows/testpage.yml', '.github/workflows/touch.yml']
 
 concurrency: { group: touch-controls, cancel-in-progress: true }
 
