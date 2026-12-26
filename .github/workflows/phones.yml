@@ -1,0 +1,276 @@
+name: Phone apps (Android and iPhone)
+# The game as an Android app and as an iPhone app (docs/PHONE_APPS.md). Built the way the owner's EleagueHub3 builds its apps: GitHub does everything, the run number is the app's number, the signing keys are GitHub secrets.
+# Nothing is sent to a store from here unless the commit message says [testflight] AND the owner's Apple secrets are there. Commit marks: [android only], [iphone only].
+on:
+  workflow_dispatch:
+  push:
+    branches: ['work/phone-apps']
+    paths-ignore: ['docs/**', '**/*.md']
+
+concurrency: { group: phone-apps, cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  content:
+    name: Models, vehicles, road pictures and the icon
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: The buildings and people (kept between runs while their code is unchanged)
+        id: content
+        uses: actions/cache@v4
+        with:
+          path: Assets/ThirdParty/ARO
+          key: content-${{ hashFiles('tools/blender/**/*.py', 'tools/blender/**/*.json', 'tools/blender/*.sh', 'tools/blender/requirements.txt', '!tools/blender/vehicle_kit/**') }}
+      - run: pip install --no-input -r tools/blender/requirements.txt
+      - name: The CC0 MakeHuman base data the driver is built on
+        run: echo "ARO_MAKEHUMAN_DATA=$(tools/blender/people_kit/fetch_makehuman.sh "$RUNNER_TEMP/mpfb2" | tail -1)" >> "$GITHUB_ENV"
+      - if: steps.content.outputs.cache-hit != 'true'
+        run: tools/blender/build_content.sh Assets/ThirdParty/ARO
+      - run: PYTHONPATH=tools/blender python -m vehicle_kit.build --out Assets/ThirdParty/ARO/Resources/Vehicles
+      - run: python3 tools/textures/fetch_scanned.py || echo "::warning::scanned road textures not downloaded"
+      - run: python3 tools/phones/make_icons.py
+      - run: |
+          mkdir -p Assets/StreamingAssets; tar -czf /tmp/phone-content.tar.gz Assets/ThirdParty/ARO Assets/StreamingAssets Assets/_Project/Generated; ls -lh /tmp/phone-content.tar.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: phone-content, path: /tmp/phone-content.tar.gz, compression-level: 0, retention-days: 3 }
+
+  android:
+    name: Android app (Unity)
+    needs: content
+    if: ${{ vars.UNITY_CI_ENABLED == 'true' && !contains(github.event.head_commit.message, '[iphone only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    concurrency: { group: unity-license, cancel-in-progress: false, queue: max }      # one Unity activation at a time, shared with every other build
+    env: { HAVE_KEY: "${{ secrets.KEYSTORE_B64 != '' && '1' || '0' }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: actions/download-artifact@v4
+        with: { name: phone-content, path: /tmp }
+      - run: tar -xzf /tmp/phone-content.tar.gz
+      - &space
+        name: Make room (Unity's Android and iPhone images are large)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          sudo docker image prune --all --force > /dev/null || true; df -h /
+      # The key an app is signed with. A phone takes a newer version over an older one only when both carry the same key. The owner's own key comes from GitHub's secrets; until then a TEST key, made here once
+      # and kept in this branch's cache (never in the repository), signs the test app. A store never gets an app with the test key.
+      - name: The test key, kept between runs
+        if: env.HAVE_KEY == '0'
+        uses: actions/cache@v4
+        with: { path: aro.keystore, key: aro-phone-test-key-v1 }
+      - name: The signing key
+        env: { KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}" }
+        run: |
+          if [ "$HAVE_KEY" = 1 ]; then printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > aro.keystore; echo "the owner's key"
+          elif [ ! -s aro.keystore ]; then keytool -genkeypair -keystore aro.keystore -storetype PKCS12 -storepass aro-test -keypass aro-test -alias aro-test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=African Roads Online TEST"; echo "a new test key: an older test app must be removed from the phone first"
+          else echo "the same test key as before"; fi
+      - &serial
+        name: Derive Unity serial from the license file (masked)      # why: docs/BUILD.md
+        env: { UNITY_LICENSE: "${{ secrets.UNITY_LICENSE }}" }
+        run: |
+          python3 - <<'PY'
+          import os, re, base64
+          m = re.search(r'DeveloperData Value="([^"]+)"', os.environ["UNITY_LICENSE"]); s = re.search(rb"[A-Za-z0-9]{2}(?:-[A-Za-z0-9]{4}){5}", base64.b64decode(m.group(1))) if m else None
+          if not s: raise SystemExit("UNITY_LICENSE has no serial-backed DeveloperData; see docs/BUILD.md")
+          serial = s.group(0).decode(); print("::add-mask::" + serial); print("::add-mask::" + serial[:-5])
+          with open(os.environ["GITHUB_ENV"], "a") as f: f.write("UNITY_SERIAL=" + serial + "\n")
+          PY
+      - &docker
+        name: Docker Hub login (optional)
+        env: { DH_USER: "${{ secrets.DOCKERHUB_USERNAME }}", DH_TOKEN: "${{ secrets.DOCKERHUB_TOKEN }}" }
+        run: if [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin; else echo "anonymous pulls"; fi
+      - name: Fetch the Unity image (retry with backoff)
+        run: for i in 1 2 3 4 5 6 7 8; do docker pull -q unityci/editor:ubuntu-6000.0.58f2-android-3 && exit 0; sleep $((i*30)); done; exit 1
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_SERIAL: ${{ env.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          buildMethod: ARO.Editor.PhoneBuild.BuildAndroid
+          versioning: None
+          androidVersionCode: ${{ github.run_number }}
+          androidTargetSdkVersion: AndroidApiLevel36
+          androidKeystoreName: aro.keystore
+          androidKeystorePass: ${{ secrets.KEYSTORE_B64 != '' && secrets.STORE_PASSWORD || 'aro-test' }}
+          androidKeyaliasName: ${{ secrets.KEYSTORE_B64 != '' && secrets.KEY_ALIAS || 'aro-test' }}
+          androidKeyaliasPass: ${{ secrets.KEYSTORE_B64 != '' && secrets.KEY_PASSWORD || 'aro-test' }}
+          customParameters: -aroNumber ${{ github.run_number }} -aroTestDevice 1 ${{ secrets.KEYSTORE_B64 != '' && '-aroBundle 1' || '' }} ${{ vars.PHONE_APP_ID != '' && format('-aroAppId {0}', vars.PHONE_APP_ID) || '' }} ${{ vars.PHONE_APP_VERSION != '' && format('-aroVersion {0}', vars.PHONE_APP_VERSION) || '' }} ${{ secrets.SUPABASE_ANON_KEY != '' && format('-supabaseUrl {0} -supabaseAnonKey {1}', vars.SUPABASE_URL || secrets.SUPABASE_URL || 'https://echmdzqxlbiszyeawbcd.supabase.co', secrets.SUPABASE_ANON_KEY) || '' }}
+      - if: always()
+        run: sudo rm -f aro.keystore.bak; ls -lh Builds/Phones || true
+      - name: What is inside, how large, and whether Google Play's rules are met
+        run: |
+          sudo chown -R "$(id -u)" Builds; cp Builds/Phones/african-roads-online.apk "African-Roads-Online-TEST-${{ github.run_number }}.apk"
+          python3 tools/phones/check_apk.py "African-Roads-Online-TEST-${{ github.run_number }}.apk" --json android-size.json | tee android-size.txt
+          { echo '```'; cat android-size.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: The app itself, as one file a phone can open (no zip)
+        id: app
+        uses: actions/upload-artifact@v7
+        with: { path: "African-Roads-Online-TEST-${{ github.run_number }}.apk", archive: false, if-no-files-found: error, retention-days: 30 }
+      - run: |
+          echo "### [Download the Android app](${{ steps.app.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"; echo "${{ steps.app.outputs.artifact-url }}" > android-link.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: android-notes, path: "android-*.*", retention-days: 30 }
+      - if: ${{ env.HAVE_KEY == '1' }}
+        uses: actions/upload-artifact@v4
+        with: { name: google-play-aab, path: Builds/Phones/african-roads-online.aab, retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        with: { name: pretend-phone-apk, path: Builds/Phones/pretend-phone.apk, compression-level: 0, retention-days: 3 }
+
+  android-pictures:
+    name: The app on a pretend Android phone (${{ matrix.part }})
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy: { fail-fast: false, matrix: { part: [open, kano, lagos] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: pretend-phone-apk, path: /tmp/app }
+      - name: A pretend phone with a small screen (720 x 1600), like many phones in use
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          T="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-34;google_apis;x86_64"
+          "$T/sdkmanager" --install platform-tools emulator "$I" > /tmp/sdk.log 2>&1 || { tail -30 /tmp/sdk.log; exit 1; }
+          echo no | "$T/avdmanager" create avd -n phone -k "$I" -d pixel_6 --force
+          C="$HOME/.android/avd/phone.avd/config.ini"; [ -f "$C" ] || C="$HOME/.config/.android/avd/phone.avd/config.ini"
+          sed -i '/^hw.lcd\|^hw.ramSize\|^skin\|^showDeviceFrame/d' "$C"; printf 'hw.lcd.width=720\nhw.lcd.height=1600\nhw.lcd.density=320\nhw.ramSize=4096\n' >> "$C"
+      - run: python3 tools/phones/pretend_phone.py /tmp/app/pretend-phone.apk ${{ matrix.part }} --out pics
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'pictures-android-${{ matrix.part }}', path: pics, if-no-files-found: warn, retention-days: 14 }
+
+  iphone-project:
+    name: iPhone project (Unity)
+    needs: [content, android]
+    if: ${{ !cancelled() && vars.UNITY_CI_ENABLED == 'true' && needs.content.result == 'success' && (needs.android.result == 'success' || needs.android.result == 'skipped') && !contains(github.event.head_commit.message, '[android only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency: { group: unity-license, cancel-in-progress: false, queue: max }
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: actions/download-artifact@v4
+        with: { name: phone-content, path: /tmp }
+      - run: tar -xzf /tmp/phone-content.tar.gz
+      - *space
+      - *serial
+      - *docker
+      - name: Fetch the Unity image (retry with backoff)
+        run: for i in 1 2 3 4 5 6 7 8; do docker pull -q unityci/editor:ubuntu-6000.0.58f2-ios-3 && exit 0; sleep $((i*30)); done; exit 1
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_SERIAL: ${{ env.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: iOS
+          buildMethod: ARO.Editor.PhoneBuild.BuildIos
+          versioning: None
+          customParameters: -aroNumber ${{ github.run_number }} -aroTestDevice 1 ${{ vars.PHONE_APP_ID != '' && format('-aroAppId {0}', vars.PHONE_APP_ID) || '' }} ${{ vars.PHONE_APP_VERSION != '' && format('-aroVersion {0}', vars.PHONE_APP_VERSION) || '' }} ${{ secrets.SUPABASE_ANON_KEY != '' && format('-supabaseUrl {0} -supabaseAnonKey {1}', vars.SUPABASE_URL || secrets.SUPABASE_URL || 'https://echmdzqxlbiszyeawbcd.supabase.co', secrets.SUPABASE_ANON_KEY) || '' }}
+      - name: Pack the two projects (tar keeps which files are programs)
+        run: cd Builds/Phones; for d in ios ios-simulator; do sudo tar -cf - $d | zstd -q -T0 -3 -o /tmp/$d.tar.zst; done; ls -lh /tmp/*.zst
+      - uses: actions/upload-artifact@v4
+        with: { name: xcode-ios, path: /tmp/ios.tar.zst, compression-level: 0, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: xcode-ios-simulator, path: /tmp/ios-simulator.tar.zst, compression-level: 0, retention-days: 3 }
+
+  iphone:
+    name: iPhone app (Mac)
+    needs: iphone-project
+    if: ${{ !cancelled() && needs.iphone-project.result == 'success' }}
+    runs-on: macos-26      # Apple takes only apps made with Xcode 26 or newer (learned in EleagueHub3); GitHub's standard Macs cost nothing in a public repository
+    timeout-minutes: 120
+    env:
+      HAVE_SIGN: ${{ secrets.IOS_DIST_CERT_P12_B64 != '' && secrets.IOS_DIST_CERT_PASSWORD != '' && secrets.IOS_PROVISION_PROFILE_B64 != '' && '1' || '0' }}
+      HAVE_STORE: ${{ secrets.ASC_API_KEY_ID != '' && secrets.ASC_API_ISSUER_ID != '' && secrets.ASC_API_KEY_P8_B64 != '' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: xcode-ios, path: /tmp/x }
+      - name: Build it for a real iPhone (not signed yet)
+        run: |
+          set -o pipefail; xcodebuild -version; zstd -dc /tmp/x/ios.tar.zst | tar -xf -; rm -rf /tmp/x; cd ios
+          find . -name '*.sh' -exec chmod +x {} +; find . -path '*IL2CPP/build*' -type f ! -name '*.*' -exec chmod +x {} +; chmod +x usymtool* 2>/dev/null || true
+          xcodebuild archive -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$PWD/../app.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" COMPILER_INDEX_STORE_ENABLE=NO > ../xcode.log 2>&1 || { grep -E 'error:|fatal|FAILED' ../xcode.log | head -40; tail -40 ../xcode.log; exit 1; }
+          tail -3 ../xcode.log
+      - name: What is inside and how large
+        run: |
+          A=$(ls -d app.xcarchive/Products/Applications/*.app); mkdir -p Payload && cp -R "$A" Payload/ && zip -qry "African-Roads-Online-UNSIGNED-${{ github.run_number }}.ipa" Payload && rm -rf Payload
+          { P=/usr/libexec/PlistBuddy; for k in CFBundleDisplayName CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName; do echo "$k: $($P -c "Print :$k" "$A/Info.plist" 2>/dev/null)"; done
+            echo "to download: $(du -m African-Roads-Online-UNSIGNED-*.ipa | cut -f1) MB, on the phone: $(du -sm "$A" | cut -f1) MB"; echo "privacy manifests: $(find "$A" -name PrivacyInfo.xcprivacy | wc -l | tr -d ' ')"; lipo -archs "$A/Frameworks/UnityFramework.framework/UnityFramework"; } | tee iphone-size.txt
+          { echo '```'; cat iphone-size.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone-app-unsigned, path: "African-Roads-Online-UNSIGNED-*.ipa", compression-level: 0, retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone-notes, path: iphone-size.txt }
+      - name: Sign it with the owner's Apple certificate and profile
+        if: ${{ env.HAVE_SIGN == '1' }}
+        env:
+          P12: ${{ secrets.IOS_DIST_CERT_P12_B64 }}
+          P12_PASS: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROVISION_PROFILE_B64 }}
+        run: |
+          set -euo pipefail; K="$RUNNER_TEMP/sign.keychain-db"; KP=$(uuidgen); echo "::add-mask::$KP"
+          printf '%s' "$P12" | tr -d '[:space:]' | base64 --decode -o "$RUNNER_TEMP/c.p12"; printf '%s' "$PROFILE" | tr -d '[:space:]' | base64 --decode -o "$RUNNER_TEMP/p.mobileprovision"
+          security create-keychain -p "$KP" "$K"; security set-keychain-settings -lut 21600 "$K"; security unlock-keychain -p "$KP" "$K"
+          security import "$RUNNER_TEMP/c.p12" -P "$P12_PASS" -A -t cert -f pkcs12 -k "$K"; security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KP" "$K" > /dev/null; security list-keychain -d user -s "$K" $(security list-keychain -d user | tr -d '"')
+          security cms -D -i "$RUNNER_TEMP/p.mobileprovision" > p.plist; B() { /usr/libexec/PlistBuddy -c "Print :$1" p.plist; }; TEAM=$(B TeamIdentifier:0); NAME=$(B Name); FULL=$(B Entitlements:application-identifier)
+          D="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; mkdir -p "$D" "$HOME/Library/MobileDevice/Provisioning Profiles"; for d in "$D" "$HOME/Library/MobileDevice/Provisioning Profiles"; do cp "$RUNNER_TEMP/p.mobileprovision" "$d/$(B UUID).mobileprovision"; done
+          ID=$(/usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleIdentifier" app.xcarchive/Info.plist); [ "$FULL" = "$TEAM.$ID" ] || { echo "::error::the profile is for ${FULL#*.}, the app is $ID: set the repository variable PHONE_APP_ID to the profile's ID"; exit 1; }
+          printf '%s' "{\"method\":\"app-store-connect\",\"teamID\":\"$TEAM\",\"signingStyle\":\"manual\",\"signingCertificate\":\"Apple Distribution\",\"provisioningProfiles\":{\"$ID\":\"$NAME\"},\"uploadSymbols\":true,\"manageAppVersionAndBuildNumber\":false}" > e.json; plutil -convert xml1 e.json -o ExportOptions.plist
+          xcodebuild -exportArchive -archivePath app.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath signed; ls -lh signed
+      - if: ${{ env.HAVE_SIGN == '1' }}
+        uses: actions/upload-artifact@v4
+        with: { name: iphone-app-signed, path: signed/*.ipa, compression-level: 0, retention-days: 30 }
+      - name: Send it to TestFlight (only when the commit message says so)
+        if: ${{ env.HAVE_SIGN == '1' && env.HAVE_STORE == '1' && contains(github.event.head_commit.message, '[testflight]') }}
+        env: { KEY_ID: "${{ secrets.ASC_API_KEY_ID }}", ISSUER: "${{ secrets.ASC_API_ISSUER_ID }}", P8: "${{ secrets.ASC_API_KEY_P8_B64 }}" }
+        run: |
+          set -euo pipefail; KEY_ID=$(printf '%s' "$KEY_ID" | tr -d '[:space:]'); ISSUER=$(printf '%s' "$ISSUER" | tr -d '[:space:]'); mkdir -p ~/private_keys; printf '%s' "$P8" | tr -d '[:space:]' | base64 --decode -o ~/private_keys/AuthKey_$KEY_ID.p8
+          xcrun altool --upload-app --type ios --file "$(ls signed/*.ipa | head -1)" --apiKey "$KEY_ID" --apiIssuer "$ISSUER"
+      - if: always()
+        run: security delete-keychain "$RUNNER_TEMP/sign.keychain-db" 2>/dev/null || true; rm -f "$RUNNER_TEMP"/c.p12 "$RUNNER_TEMP"/p.mobileprovision ~/private_keys/*.p8 p.plist
+
+  iphone-pictures:
+    name: The app on a pretend iPhone (Mac)
+    needs: iphone-project
+    if: ${{ !cancelled() && needs.iphone-project.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: xcode-ios-simulator, path: /tmp/x }
+      - name: Build it for the pretend iPhone
+        run: |
+          set -o pipefail; zstd -dc /tmp/x/ios-simulator.tar.zst | tar -xf -; rm -rf /tmp/x; cd ios-simulator
+          find . -name '*.sh' -exec chmod +x {} +; find . -path '*IL2CPP/build*' -type f ! -name '*.*' -exec chmod +x {} +; chmod +x usymtool* 2>/dev/null || true
+          xcodebuild build -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ../dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > ../xcode-sim.log 2>&1 || { grep -E 'error:|fatal|FAILED' ../xcode-sim.log | head -40; tail -40 ../xcode-sim.log; exit 1; }
+      - run: python3 tools/phones/pretend_iphone.py "$(ls -d dd/Build/Products/*-iphonesimulator/*.app | head -1)" --out pics
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: pictures-iphone, path: pics, if-no-files-found: warn, retention-days: 14 }
+
+  publish:
+    name: Publish the pictures and the sizes
+    needs: [android, android-pictures, iphone, iphone-pictures]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }      # only to publish the pictures to the ci-phones branch
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: '{pictures-*,*-notes}', path: /tmp/shots, merge-multiple: true }
+      - run: |      # one commit more on the picture branch, never over the ones before
+          mkdir -p /tmp/shots /tmp/pics && cd /tmp/pics && git init -q && git config user.name "ci" && git config user.email "ci@users.noreply.github.com" && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin ci-phones; then git checkout -q -B ci-phones FETCH_HEAD && git rm -rqf . ; else git checkout -q -b ci-phones; fi
+          cp -R /tmp/shots/. . ; echo "run ${{ github.run_id }} number ${{ github.run_number }} commit ${{ github.sha }}" > README.txt; git add -A && git commit -qm "phone app pictures for ${{ github.sha }}" && git push -q origin ci-phones
