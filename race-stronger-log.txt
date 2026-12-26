@@ -1,0 +1,1579 @@
+ EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES_sample_variables OES_shader_multisample_interpolation OES_texture_float_linear OVR_multiview2 WEBGL_clip_cull_d
+GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compressed_texture_etc1 GL_WEBGL_compressed_texture_s3tc GL_WEBGL_compressed_texture_s3tc_srgb 
+[Smoke] driving the test corridor ng-kano-raceway
+
+[Route] ng-kano-raceway: 8 control points, 3.4 km (real road 3 km), 1 profile runs, 0 bridges, 0 junctions, 136 polyline nodes
+
+[Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+[Crowd] ready: 10 designs, budget 60 people within 140 m
+
+[Crowd] real people: 10 designs, atlas 2048 px, LOD0 3194 / LOD1 896 triangles
+
+[Race] stand_start: 200 spectators, 179190 triangles
+
+[Race] stand_finish_right: 200 spectators, 179196 triangles
+
+[Race] stand_finish_left: 200 spectators, 179193 triangles
+
+[Race] Kano Raceway built in 191 ms
+
+[Smoke] drive scenario: skipping sign-in
+
+[Vehicles] car_saloon_01 read from its vehicle file: 34 meshes, triangles 193117/92932/50645/34004, 6119 KB
+
+[Vehicles] suv_sahel_01 read from its vehicle file: 34 meshes, triangles 205927/97889/52293/34343, 6583 KB
+
+[Vehicles] car_hatch_01 read from its vehicle file: 34 meshes, triangles 187086/90465/49661/33638, 5904 KB
+
+[Vehicles] van_danfo_01 read from its vehicle file: 34 meshes, triangles 141459/68012/41989/32158, 4401 KB
+
+[Race] street on kano_raceway: 1:Amina suv_sahel_01 stage 0 231 hp top 222, 2:YOU car_saloon_01 stage 1 245 hp top 226, 3:Musa car_hatch_01 stage 2 156 hp top 194, 4:Tunde van_danfo_01 stage 2 143 hp top 189
+
+[Camera] bound vehicle=Zuma Saloon category=Car view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+
+[Crowd] agents=0 visible=0 tris=0 density=1.00 hour=16.0 transient=0 people=real
+
+[Perf] tier=medium visibleTris=856974 drawEstimate=113 visibleRenderers=78 chunks=62 textures=133 textureMB=20.9 heapMB=65.2 avgFrameMs=704.9 engineDraws=214 engineTris=1040454 setPass=46 instancedBuildings=4 instancedDraws=4 terrainTris=6950 roadTris=1380 propTris=1152 props=43 pending=157 buildMs=127 worstStageMs=77
+
+[Perf] tier=medium visibleTris=888385 drawEstimate=158 visibleRenderers=118 chunks=62 textures=133 textureMB=20.9 heapMB=61.2 avgFrameMs=4267.0 engineDraws=323 engineTris=1315863 setPass=60 instancedBuildings=4 instancedDraws=4 terrainTris=10236 roadTris=1380 propTris=1152 props=43 pending=156 buildMs=142 worstStageMs=77
+
+[Crowd] agents=28 visible=24 tris=28394 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] no ground after 10s; releasing the vehicle anyway
+
+[Perf] tier=medium visibleTris=856974 drawEstimate=113 visibleRenderers=78 chunks=62 textures=133 textureMB=20.9 heapMB=65.3 avgFrameMs=2180.0 engineDraws=214 engineTris=1040454 setPass=46 instancedBuildings=4 instancedDraws=4 terrainTris=11196 roadTris=1380 propTris=2048 props=62 pending=150 buildMs=149 worstStageMs=77
+
+[Drive] t=0.7 pos=(296.8,1.46,-2.4) kmh=0.0 dist=0.0 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=0.8 pos=(296.8,1.40,-2.4) kmh=0.0 dist=0.1 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=28 visible=24 tris=28394 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=0.9 pos=(296.8,1.31,-2.4) kmh=0.0 dist=0.2 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=0.9 pos=(296.8,1.19,-2.4) kmh=0.0 dist=0.3 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.0 pos=(296.8,1.02,-2.4) kmh=0.0 dist=0.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=901286 drawEstimate=169 visibleRenderers=124 chunks=62 textures=145 textureMB=20.9 heapMB=62.7 avgFrameMs=874.6 engineDraws=358 engineTris=1395414 setPass=59 instancedBuildings=7 instancedDraws=4 terrainTris=14780 roadTris=3040 propTris=2304 props=101 pending=143 buildMs=186 worstStageMs=77
+
+[Drive] t=1.1 pos=(296.8,0.47,-2.4) kmh=0.0 dist=1.0 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.2 pos=(296.8,0.18,-2.4) kmh=0.0 dist=1.3 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=909488 drawEstimate=185 visibleRenderers=127 chunks=62 textures=145 textureMB=20.9 heapMB=64.9 avgFrameMs=2592.0 engineDraws=405 engineTris=1419636 setPass=61 instancedBuildings=21 instancedDraws=14 terrainTris=20260 roadTris=3972 propTris=2688 props=120 pending=131 buildMs=206 worstStageMs=77
+
+[Crowd] agents=41 visible=37 tris=40042 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Race] grid ready after 29.9 s
+
+[Race] shot grid at -4.00
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=858639 drawEstimate=139 visibleRenderers=89 chunks=62 textures=145 textureMB=20.9 heapMB=67.7 avgFrameMs=938.7 engineDraws=252 engineTris=1118164 setPass=48 instancedBuildings=39 instancedDraws=14 terrainTris=25860 roadTris=3972 propTris=2688 props=120 pending=111 buildMs=243 worstStageMs=77
+
+[Crowd] agents=41 visible=37 tris=40042 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=879381 drawEstimate=152 visibleRenderers=94 chunks=62 textures=145 textureMB=20.9 heapMB=63.7 avgFrameMs=1124.2 engineDraws=261 engineTris=1145008 setPass=48 instancedBuildings=38 instancedDraws=14 terrainTris=33900 roadTris=3972 propTris=3328 props=140 pending=98 buildMs=275 worstStageMs=77
+
+[Crowd] agents=46 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=889143 drawEstimate=159 visibleRenderers=97 chunks=62 textures=145 textureMB=20.9 heapMB=64.6 avgFrameMs=2729.0 engineDraws=268 engineTris=1153508 setPass=48 instancedBuildings=37 instancedDraws=14 terrainTris=34740 roadTris=3972 propTris=3328 props=140 pending=89 buildMs=287 worstStageMs=77
+
+[Crowd] agents=46 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=905855 drawEstimate=169 visibleRenderers=101 chunks=62 textures=145 textureMB=20.9 heapMB=66.0 avgFrameMs=1557.3 engineDraws=272 engineTris=1159820 setPass=48 instancedBuildings=36 instancedDraws=14 terrainTris=39500 roadTris=4904 propTris=3328 props=140 pending=82 buildMs=301 worstStageMs=77
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=49 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=908335 drawEstimate=173 visibleRenderers=105 chunks=62 textures=145 textureMB=20.9 heapMB=67.6 avgFrameMs=1390.8 engineDraws=276 engineTris=1162300 setPass=48 instancedBuildings=36 instancedDraws=14 terrainTris=45620 roadTris=4904 propTris=3328 props=180 pending=61 buildMs=321 worstStageMs=77
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=50 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=909175 drawEstimate=176 visibleRenderers=108 chunks=62 textures=145 textureMB=20.9 heapMB=62.4 avgFrameMs=1440.0 engineDraws=279 engineTris=1163140 setPass=48 instancedBuildings=36 instancedDraws=14 terrainTris=51020 roadTris=4904 propTris=3328 props=180 pending=38 buildMs=334 worstStageMs=77
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=910015 drawEstimate=179 visibleRenderers=111 chunks=62 textures=145 textureMB=20.9 heapMB=64.1 avgFrameMs=1418.3 engineDraws=282 engineTris=1163980 setPass=48 instancedBuildings=36 instancedDraws=14 terrainTris=53816 roadTris=5840 propTris=3328 props=225 pending=16 buildMs=343 worstStageMs=77
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=910295 drawEstimate=180 visibleRenderers=112 chunks=62 textures=145 textureMB=20.9 heapMB=65.3 avgFrameMs=1370.3 engineDraws=283 engineTris=1164260 setPass=48 instancedBuildings=36 instancedDraws=14 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=4 buildMs=355 worstStageMs=77
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=910295 drawEstimate=180 visibleRenderers=112 chunks=62 textures=145 textureMB=20.9 heapMB=65.9 avgFrameMs=1139.0 engineDraws=283 engineTris=1164260 setPass=48 instancedBuildings=36 instancedDraws=14 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=910295 drawEstimate=180 visibleRenderers=112 chunks=62 textures=145 textureMB=20.9 heapMB=65.9 avgFrameMs=1893.7 engineDraws=283 engineTris=1164260 setPass=48 instancedBuildings=36 instancedDraws=14 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=910295 drawEstimate=180 visibleRenderers=112 chunks=62 textures=145 textureMB=20.9 heapMB=66.0 avgFrameMs=1894.3 engineDraws=283 engineTris=1164260 setPass=48 instancedBuildings=36 instancedDraws=14 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=1.3 pos=(296.8,-0.13,-2.4) kmh=0.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Race] shot grid done
+
+[Drive] t=1.4 pos=(296.8,-0.06,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.5 pos=(296.8,-0.03,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=9080 drawEstimate=17 visibleRenderers=0 chunks=62 textures=145 textureMB=20.9 heapMB=66.1 avgFrameMs=816.4 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=39 instancedDraws=17 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=1.6 pos=(296.8,0.00,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.7 pos=(296.8,0.00,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.8 pos=(296.8,-0.01,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=8393 drawEstimate=15 visibleRenderers=0 chunks=62 textures=145 textureMB=20.9 heapMB=66.2 avgFrameMs=999.6 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=37 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=1.8 pos=(296.8,-0.01,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=1.9 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=2.0 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=2.1 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=12695 drawEstimate=16 visibleRenderers=0 chunks=62 textures=144 textureMB=12.9 heapMB=66.3 avgFrameMs=1000.0 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=37 instancedDraws=16 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=2.2 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=2.3 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=2.3 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=12673 drawEstimate=16 visibleRenderers=0 chunks=62 textures=144 textureMB=12.9 heapMB=66.3 avgFrameMs=1000.0 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=36 instancedDraws=16 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=2.5 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=2.6 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=2.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=12864 drawEstimate=15 visibleRenderers=0 chunks=62 textures=144 textureMB=12.9 heapMB=66.5 avgFrameMs=427.2 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=3.0 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=3.2 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=3.4 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=3.6 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=12864 drawEstimate=15 visibleRenderers=0 chunks=62 textures=144 textureMB=12.9 heapMB=66.6 avgFrameMs=346.8 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=3.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.1 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=4.2 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=12864 drawEstimate=15 visibleRenderers=0 chunks=62 textures=144 textureMB=12.9 heapMB=66.9 avgFrameMs=332.9 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=4.5 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.7 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Race] shot lights at -0.50
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=873089 drawEstimate=257 visibleRenderers=162 chunks=62 textures=145 textureMB=20.9 heapMB=67.0 avgFrameMs=364.0 engineDraws=482 engineTris=1409871 setPass=60 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=873089 drawEstimate=257 visibleRenderers=162 chunks=62 textures=145 textureMB=20.9 heapMB=67.1 avgFrameMs=747.7 engineDraws=482 engineTris=1409871 setPass=60 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=873089 drawEstimate=257 visibleRenderers=162 chunks=62 textures=145 textureMB=20.9 heapMB=67.2 avgFrameMs=1394.7 engineDraws=482 engineTris=1409871 setPass=60 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=873089 drawEstimate=257 visibleRenderers=162 chunks=62 textures=145 textureMB=20.9 heapMB=67.2 avgFrameMs=1810.0 engineDraws=482 engineTris=1409871 setPass=60 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=873089 drawEstimate=257 visibleRenderers=162 chunks=62 textures=145 textureMB=20.9 heapMB=67.3 avgFrameMs=1404.5 engineDraws=482 engineTris=1409871 setPass=60 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=873089 drawEstimate=257 visibleRenderers=162 chunks=62 textures=145 textureMB=20.9 heapMB=67.3 avgFrameMs=2765.5 engineDraws=482 engineTris=1409871 setPass=60 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=873089 drawEstimate=257 visibleRenderers=162 chunks=62 textures=145 textureMB=20.9 heapMB=67.4 avgFrameMs=2365.7 engineDraws=482 engineTris=1409871 setPass=60 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=873089 drawEstimate=257 visibleRenderers=162 chunks=62 textures=145 textureMB=20.9 heapMB=67.5 avgFrameMs=1424.3 engineDraws=482 engineTris=1409871 setPass=60 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Race] shot lights done
+
+[Drive] t=4.8 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=5.0 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=5.0 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=394060 drawEstimate=180 visibleRenderers=104 chunks=62 textures=145 textureMB=20.9 heapMB=67.5 avgFrameMs=1110.8 engineDraws=203 engineTris=395362 setPass=26 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=5.1 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=5.2 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Race] go t=5.30
+
+[Race] t=0.0 you=-3m 0kmh gear=1 rpm=792 lat=2.25 lane=2 | model=-3m 0kmh | place=1 pending=0
+
+[Drive] t=5.3 pos=(296.8,-0.02,-2.4) kmh=0.0 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=12864 drawEstimate=15 visibleRenderers=0 chunks=62 textures=145 textureMB=20.9 heapMB=67.6 avgFrameMs=800.0 engineDraws=26 engineTris=2730 setPass=14 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] throttle on t=5.32
+
+[Drive] t=5.4 pos=(296.8,-0.02,-2.4) kmh=0.8 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=5.4 pos=(296.8,-0.02,-2.4) kmh=2.2 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=5.5 pos=(296.9,-0.02,-2.4) kmh=3.5 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=394060 drawEstimate=180 visibleRenderers=104 chunks=62 textures=144 textureMB=12.9 heapMB=67.7 avgFrameMs=2076.0 engineDraws=202 engineTris=395002 setPass=24 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=5.6 pos=(297.0,-0.02,-2.4) kmh=4.8 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=5.6 pos=(297.1,-0.02,-2.4) kmh=6.1 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=5.7 pos=(297.2,-0.02,-2.4) kmh=7.4 dist=1.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=394060 drawEstimate=180 visibleRenderers=104 chunks=62 textures=144 textureMB=12.9 heapMB=67.8 avgFrameMs=1809.7 engineDraws=201 engineTris=395002 setPass=23 instancedBuildings=36 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=5.8 pos=(297.5,-0.02,-2.4) kmh=10.0 dist=1.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=5.9 pos=(297.7,-0.02,-2.4) kmh=11.3 dist=1.7 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=6.0 pos=(298.3,-0.02,-2.4) kmh=14.7 dist=2.1 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=411623 drawEstimate=190 visibleRenderers=107 chunks=62 textures=144 textureMB=12.9 heapMB=61.9 avgFrameMs=593.4 engineDraws=210 engineTris=412764 setPass=23 instancedBuildings=36 instancedDraws=16 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=6.2 pos=(298.9,-0.02,-2.4) kmh=17.5 dist=2.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Race] t=1.0 you=0m 21kmh gear=2 rpm=3537 lat=2.25 lane=2 | model=0m 22kmh | place=1 pending=0
+
+[Drive] t=6.3 pos=(299.9,-0.02,-2.4) kmh=20.6 dist=3.4 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=6.5 pos=(301.0,-0.02,-2.4) kmh=24.4 dist=4.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=6.6 pos=(301.9,-0.02,-2.4) kmh=26.9 dist=5.3 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=411076 drawEstimate=190 visibleRenderers=107 chunks=62 textures=144 textureMB=12.9 heapMB=62.0 avgFrameMs=470.0 engineDraws=209 engineTris=412776 setPass=23 instancedBuildings=35 instancedDraws=16 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=6.8 pos=(303.4,-0.02,-2.4) kmh=31.2 dist=6.8 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=7.0 pos=(305.1,-0.02,-2.4) kmh=34.8 dist=8.4 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.2 pos=(307.0,-0.02,-2.4) kmh=38.3 dist=10.3 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=420546 drawEstimate=195 visibleRenderers=109 chunks=62 textures=144 textureMB=12.9 heapMB=62.1 avgFrameMs=440.0 engineDraws=214 engineTris=421884 setPass=23 instancedBuildings=35 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Race] t=2.1 you=9m 42kmh gear=2 rpm=4070 lat=2.26 lane=2 | model=9m 43kmh | place=1 pending=0
+
+[Drive] t=7.4 pos=(309.0,-0.02,-2.4) kmh=42.4 dist=12.3 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Race] shot go at 2.24
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=993180 drawEstimate=252 visibleRenderers=164 chunks=62 textures=145 textureMB=20.9 heapMB=62.2 avgFrameMs=461.6 engineDraws=496 engineTris=1588225 setPass=63 instancedBuildings=37 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=993180 drawEstimate=252 visibleRenderers=164 chunks=62 textures=145 textureMB=20.9 heapMB=62.2 avgFrameMs=752.1 engineDraws=496 engineTris=1588225 setPass=63 instancedBuildings=37 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=993180 drawEstimate=252 visibleRenderers=164 chunks=62 textures=145 textureMB=20.9 heapMB=62.3 avgFrameMs=1035.0 engineDraws=496 engineTris=1588225 setPass=63 instancedBuildings=37 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=993180 drawEstimate=252 visibleRenderers=164 chunks=62 textures=145 textureMB=20.9 heapMB=62.3 avgFrameMs=1103.0 engineDraws=496 engineTris=1588225 setPass=63 instancedBuildings=37 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=40 tris=42730 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=993180 drawEstimate=252 visibleRenderers=164 chunks=62 textures=145 textureMB=20.9 heapMB=62.4 avgFrameMs=2031.5 engineDraws=496 engineTris=1588225 setPass=63 instancedBuildings=37 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=993180 drawEstimate=252 visibleRenderers=164 chunks=62 textures=145 textureMB=20.9 heapMB=62.4 avgFrameMs=1363.3 engineDraws=496 engineTris=1588225 setPass=63 instancedBuildings=37 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Crowd] agents=58 visible=39 tris=41834 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=7.5 pos=(311.3,-0.02,-2.4) kmh=46.3 dist=14.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Race] shot go done
+
+[Drive] t=7.7 pos=(312.9,-0.02,-2.4) kmh=48.7 dist=16.1 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=7.7 pos=(313.7,-0.02,-2.4) kmh=49.5 dist=17.0 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=427159 drawEstimate=197 visibleRenderers=110 chunks=62 textures=145 textureMB=20.9 heapMB=62.4 avgFrameMs=1083.0 engineDraws=217 engineTris=426906 setPass=23 instancedBuildings=34 instancedDraws=14 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=7.8 pos=(315.4,-0.02,-2.4) kmh=52.2 dist=18.7 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=38 tris=40937 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=8.0 pos=(317.2,-0.02,-2.4) kmh=54.6 dist=20.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=426727 drawEstimate=197 visibleRenderers=110 chunks=62 textures=145 textureMB=20.9 heapMB=62.5 avgFrameMs=1000.3 engineDraws=217 engineTris=426009 setPass=23 instancedBuildings=35 instancedDraws=14 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=8.1 pos=(319.1,-0.02,-2.4) kmh=56.7 dist=22.3 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=8.1 pos=(320.1,-0.02,-2.4) kmh=58.3 dist=23.3 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=37 tris=40042 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=8.3 pos=(322.3,-0.02,-2.4) kmh=60.6 dist=25.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=11808 drawEstimate=15 visibleRenderers=0 chunks=62 textures=144 textureMB=12.9 heapMB=62.6 avgFrameMs=833.3 engineDraws=23 engineTris=2360 setPass=13 instancedBuildings=35 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Race] t=3.1 you=23m 62kmh gear=2 rpm=2538 lat=2.26 lane=2 | model=24m 63kmh | place=1 pending=0
+
+[Drive] t=8.4 pos=(324.3,-0.02,-2.4) kmh=62.4 dist=27.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=8.5 pos=(326.5,-0.02,-2.4) kmh=64.3 dist=29.7 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=37 tris=33149 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=8.6 pos=(328.7,-0.02,-2.4) kmh=66.6 dist=31.9 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=426464 drawEstimate=198 visibleRenderers=110 chunks=62 textures=144 textureMB=12.9 heapMB=62.6 avgFrameMs=715.8 engineDraws=219 engineTris=418221 setPass=24 instancedBuildings=35 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=8.8 pos=(332.1,-0.02,-2.4) kmh=70.9 dist=35.4 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=9.0 pos=(335.8,-0.02,-2.4) kmh=74.3 dist=39.0 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=9.1 pos=(338.3,-0.02,-2.4) kmh=76.6 dist=41.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=426532 drawEstimate=198 visibleRenderers=110 chunks=62 textures=144 textureMB=12.9 heapMB=62.9 avgFrameMs=511.8 engineDraws=218 engineTris=425119 setPass=23 instancedBuildings=37 instancedDraws=15 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Crowd] agents=58 visible=37 tris=40047 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=9.3 pos=(342.2,-0.02,-2.4) kmh=80.1 dist=45.5 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Race] t=4.1 you=44m 81kmh gear=3 rpm=4515 lat=2.27 lane=2 | model=45m 83kmh | place=1 pending=0
+
+[Drive] t=9.5 pos=(346.3,-0.02,-2.4) kmh=83.1 dist=49.6 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=9.6 pos=(350.6,-0.02,-2.3) kmh=86.1 dist=53.8 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=416573 drawEstimate=191 visibleRenderers=108 chunks=62 textures=144 textureMB=12.9 heapMB=63.0 avgFrameMs=434.2 engineDraws=212 engineTris=416889 setPass=23 instancedBuildings=35 instancedDraws=14 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=9.8 pos=(355.0,-0.02,-2.3) kmh=88.7 dist=58.2 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=34 tris=37359 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=10.0 pos=(359.5,-0.02,-2.3) kmh=91.3 dist=62.7 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=10.2 pos=(364.1,-0.02,-2.3) kmh=93.6 dist=67.3 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=391811 drawEstimate=176 visibleRenderers=102 chunks=62 textures=144 textureMB=12.9 heapMB=63.1 avgFrameMs=439.6 engineDraws=197 engineTris=386237 setPass=23 instancedBuildings=35 instancedDraws=14 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Race] t=5.1 you=69m 96kmh gear=3 rpm=4897 lat=2.27 lane=2 | model=70m 96kmh | place=1 pending=0
+
+[Drive] t=10.4 pos=(368.9,-0.02,-2.3) kmh=95.8 dist=72.1 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=10.6 pos=(373.7,-0.02,-2.3) kmh=97.8 dist=76.9 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=28 tris=25083 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=10.7 pos=(378.7,-0.02,-2.3) kmh=99.9 dist=81.9 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=10.9 pos=(383.7,-0.02,-2.3) kmh=102.3 dist=87.0 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=363116 drawEstimate=166 visibleRenderers=101 chunks=62 textures=144 textureMB=12.9 heapMB=63.3 avgFrameMs=428.5 engineDraws=206 engineTris=387855 setPass=24 instancedBuildings=36 instancedDraws=14 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=0 buildMs=368 worstStageMs=77
+
+[Drive] t=11.1 pos=(388.9,-0.02,-2.3) kmh=104.6 dist=92.1 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Drive] t=11.3 pos=(394.2,-0.02,-2.3) kmh=106.9 dist=97.4 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Crowd] agents=58 visible=25 tris=24695 density=1.00 hour=16.0 transient=0 people=real
+
+[Race] t=6.1 you=98m 108kmh gear=3 rpm=5426 lat=2.28 lane=2 | model=99m 110kmh | place=1 pending=0
+
+[Drive] t=11.5 pos=(399.6,-0.02,-2.3) kmh=109.2 dist=102.9 ground=-0.02 fuel=60.0 chunks=62 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=352822 drawEstimate=159 visibleRenderers=98 chunks=69 textures=144 textureMB=12.9 heapMB=63.4 avgFrameMs=430.5 engineDraws=178 engineTris=343100 setPass=23 instancedBuildings=37 instancedDraws=16 terrainTris=54656 roadTris=5840 propTris=3328 props=225 pending=53 buildMs=368 worstStageMs=77
+
+[Drive] t=11.6 pos=(405.2,-0.02,-2.3) kmh=111.4 dist=108.4 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=11.8 pos=(410.8,-0.02,-2.3) kmh=113.5 dist=114.0 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=12.0 pos=(416.6,-0.02,-2.2) kmh=115.6 dist=119.8 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=68 visible=22 tris=26603 density=1.00 hour=16.0 transient=0 people=real
+
+[Perf] tier=medium visibleTris=336971 drawEstimate=152 visibleRenderers=97 chunks=69 textures=144 textureMB=12.9 heapMB=62.4 avgFrameMs=427.2 engineDraws=172 engineTris=328366 setPass=23 instancedBuildings=38 instancedDraws=15 terrainTris=53924 roadTris=6772 propTris=3456 props=274 pending=14 buildMs=442 worstStageMs=77
+
+[Drive] t=12.2 pos=(422.4,-0.02,-2.2) kmh=117.6 dist=125.6 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=12.4 pos=(428.3,-0.02,-2.2) kmh=119.5 dist=131.5 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Race] t=7.1 you=130m 120kmh gear=3 rpm=5881 lat=2.28 lane=2 | model=132m 121kmh | place=1 pending=1
+
+[Drive] t=12.5 pos=(434.4,-0.02,-2.2) kmh=121.4 dist=137.6 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=12.7 pos=(440.5,-0.02,-2.2) kmh=123.1 dist=143.7 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=314015 drawEstimate=133 visibleRenderers=88 chunks=69 textures=144 textureMB=12.9 heapMB=63.5 avgFrameMs=422.7 engineDraws=154 engineTris=300459 setPass=23 instancedBuildings=36 instancedDraws=14 terrainTris=56600 roadTris=6772 propTris=3456 props=274 pending=0 buildMs=469 worstStageMs=77
+
+[Crowd] agents=68 visible=16 tris=21226 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=12.9 pos=(446.7,-0.02,-2.2) kmh=124.9 dist=149.9 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=13.1 pos=(453.0,-0.02,-2.2) kmh=126.9 dist=156.2 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=13.3 pos=(459.4,-0.02,-2.2) kmh=128.6 dist=162.6 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=315441 drawEstimate=135 visibleRenderers=88 chunks=69 textures=144 textureMB=12.9 heapMB=63.5 avgFrameMs=416.1 engineDraws=152 engineTris=289924 setPass=23 instancedBuildings=38 instancedDraws=16 terrainTris=56600 roadTris=6772 propTris=3456 props=274 pending=0 buildMs=469 worstStageMs=77
+
+[Race] t=8.1 you=166m 130kmh gear=4 rpm=5086 lat=2.27 lane=2 | model=168m 130kmh | place=1 pending=0
+
+[Drive] t=13.4 pos=(465.9,-0.02,-2.2) kmh=130.2 dist=169.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=68 visible=9 tris=8062 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=13.6 pos=(472.4,-0.02,-2.2) kmh=131.6 dist=175.6 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=13.8 pos=(479.1,-0.02,-2.2) kmh=133.0 dist=182.3 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=315991 drawEstimate=133 visibleRenderers=87 chunks=69 textures=144 textureMB=12.9 heapMB=63.6 avgFrameMs=416.2 engineDraws=150 engineTris=286855 setPass=23 instancedBuildings=35 instancedDraws=16 terrainTris=56600 roadTris=6772 propTris=3456 props=274 pending=0 buildMs=469 worstStageMs=77
+
+[Drive] t=14.0 pos=(485.8,-0.02,-2.2) kmh=134.5 dist=189.0 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=14.2 pos=(492.5,-0.02,-2.2) kmh=136.2 dist=195.7 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=68 visible=6 tris=5374 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=14.3 pos=(499.4,-0.02,-2.2) kmh=138.0 dist=202.6 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Race] t=9.1 you=203m 139kmh gear=4 rpm=5376 lat=2.28 lane=2 | model=205m 140kmh | place=1 pending=0
+
+[Drive] t=14.5 pos=(506.3,-0.02,-2.2) kmh=139.7 dist=209.5 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=313408 drawEstimate=131 visibleRenderers=85 chunks=69 textures=144 textureMB=12.9 heapMB=63.7 avgFrameMs=417.6 engineDraws=146 engineTris=284041 setPass=24 instancedBuildings=32 instancedDraws=16 terrainTris=56600 roadTris=6772 propTris=3456 props=274 pending=0 buildMs=469 worstStageMs=77
+
+[Drive] t=14.7 pos=(513.4,-0.02,-2.2) kmh=141.4 dist=216.6 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=14.9 pos=(520.5,-0.02,-2.2) kmh=143.1 dist=223.7 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=68 visible=6 tris=5374 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=15.1 pos=(527.7,-0.02,-2.2) kmh=144.8 dist=230.9 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=308875 drawEstimate=120 visibleRenderers=80 chunks=69 textures=144 textureMB=12.9 heapMB=63.7 avgFrameMs=413.1 engineDraws=135 engineTris=283293 setPass=22 instancedBuildings=32 instancedDraws=13 terrainTris=56600 roadTris=6772 propTris=3456 props=274 pending=0 buildMs=469 worstStageMs=77
+
+[Drive] t=15.2 pos=(535.0,-0.02,-2.2) kmh=146.4 dist=238.2 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=15.4 pos=(542.4,-0.02,-2.2) kmh=148.0 dist=245.6 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Race] t=10.2 you=244m 148kmh gear=4 rpm=5677 lat=2.28 lane=2 | model=246m 149kmh | place=1 pending=0
+
+[Drive] t=15.6 pos=(549.8,-0.02,-2.2) kmh=149.5 dist=253.0 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=309979 drawEstimate=117 visibleRenderers=77 chunks=69 textures=144 textureMB=12.9 heapMB=63.8 avgFrameMs=410.8 engineDraws=128 engineTris=282159 setPass=22 instancedBuildings=30 instancedDraws=14 terrainTris=56600 roadTris=6772 propTris=3456 props=274 pending=0 buildMs=469 worstStageMs=77
+
+[Drive] t=15.8 pos=(557.3,-0.02,-2.2) kmh=151.1 dist=260.5 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=68 visible=5 tris=4478 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=16.0 pos=(564.9,-0.02,-2.2) kmh=152.6 dist=268.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=16.1 pos=(572.6,-0.02,-2.2) kmh=154.0 dist=275.8 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=16.3 pos=(580.4,-0.02,-2.2) kmh=155.4 dist=283.6 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=124584 drawEstimate=109 visibleRenderers=74 chunks=69 textures=144 textureMB=12.9 heapMB=63.9 avgFrameMs=411.3 engineDraws=118 engineTris=97652 setPass=21 instancedBuildings=34 instancedDraws=14 terrainTris=56600 roadTris=6772 propTris=3456 props=274 pending=0 buildMs=469 worstStageMs=77
+
+[Race] t=11.2 you=286m 156kmh gear=4 rpm=5928 lat=2.29 lane=2 | model=289m 157kmh | place=1 pending=0
+
+[Drive] t=16.5 pos=(588.2,-0.02,-2.2) kmh=156.8 dist=291.4 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=68 visible=2 tris=6385 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=16.7 pos=(596.0,-0.02,-2.2) kmh=158.1 dist=299.3 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=16.9 pos=(604.0,-0.02,-2.2) kmh=159.5 dist=307.2 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=121461 drawEstimate=112 visibleRenderers=78 chunks=69 textures=144 textureMB=12.9 heapMB=65.8 avgFrameMs=384.9 engineDraws=123 engineTris=96360 setPass=22 instancedBuildings=35 instancedDraws=14 terrainTris=53938 roadTris=7708 propTris=3456 props=321 pending=34 buildMs=480 worstStageMs=77
+
+[Drive] t=17.0 pos=(612.0,-0.02,-2.2) kmh=160.8 dist=315.2 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=17.2 pos=(620.1,-0.02,-2.2) kmh=162.3 dist=323.3 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=17.4 pos=(628.2,-0.02,-2.2) kmh=163.6 dist=331.5 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=73 visible=6 tris=5371 density=1.00 hour=16.0 transient=0 people=real
+
+[Race] t=12.2 you=331m 164kmh gear=5 rpm=5241 lat=2.30 lane=2 | model=335m 164kmh | place=1 pending=5
+
+[Drive] t=17.6 pos=(636.5,-0.02,-2.2) kmh=164.8 dist=339.7 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=127360 drawEstimate=102 visibleRenderers=72 chunks=69 textures=144 textureMB=12.9 heapMB=63.8 avgFrameMs=384.2 engineDraws=112 engineTris=91192 setPass=22 instancedBuildings=35 instancedDraws=15 terrainTris=57528 roadTris=7708 propTris=4480 props=321 pending=0 buildMs=548 worstStageMs=77
+
+[Drive] t=17.8 pos=(644.7,-0.02,-2.2) kmh=165.9 dist=347.9 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=17.9 pos=(653.1,-0.02,-2.2) kmh=167.1 dist=356.3 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=18.1 pos=(661.5,-0.02,-2.2) kmh=168.2 dist=364.7 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=73 visible=6 tris=5371 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=123960 drawEstimate=104 visibleRenderers=74 chunks=69 textures=144 textureMB=12.9 heapMB=63.8 avgFrameMs=382.0 engineDraws=116 engineTris=92472 setPass=23 instancedBuildings=33 instancedDraws=14 terrainTris=57528 roadTris=7708 propTris=4480 props=321 pending=0 buildMs=548 worstStageMs=77
+
+[Race] shot mid at 13.00
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=305080 drawEstimate=160 visibleRenderers=112 chunks=69 textures=145 textureMB=20.9 heapMB=63.9 avgFrameMs=460.1 engineDraws=293 engineTris=436592 setPass=50 instancedBuildings=32 instancedDraws=14 terrainTris=57528 roadTris=7708 propTris=4480 props=321 pending=0 buildMs=548 worstStageMs=77
+
+[Crowd] agents=73 visible=6 tris=5371 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=305080 drawEstimate=160 visibleRenderers=112 chunks=69 textures=145 textureMB=20.9 heapMB=63.9 avgFrameMs=717.5 engineDraws=293 engineTris=436592 setPass=50 instancedBuildings=32 instancedDraws=14 terrainTris=57528 roadTris=7708 propTris=4480 props=321 pending=0 buildMs=548 worstStageMs=77
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=73 visible=6 tris=5371 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=305080 drawEstimate=160 visibleRenderers=112 chunks=69 textures=145 textureMB=20.9 heapMB=63.9 avgFrameMs=824.0 engineDraws=293 engineTris=436592 setPass=50 instancedBuildings=32 instancedDraws=14 terrainTris=57528 roadTris=7708 propTris=4480 props=321 pending=0 buildMs=548 worstStageMs=77
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=73 visible=6 tris=5371 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=18.3 pos=(669.9,-0.02,-2.1) kmh=169.2 dist=373.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Race] shot mid done
+
+[Race] t=13.2 you=378m 171kmh gear=5 rpm=5417 lat=2.31 lane=2 | model=381m 171kmh | place=1 pending=0
+
+[Drive] t=18.5 pos=(678.4,-0.02,-2.1) kmh=170.5 dist=381.6 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=121915 drawEstimate=104 visibleRenderers=74 chunks=69 textures=145 textureMB=20.9 heapMB=63.9 avgFrameMs=649.1 engineDraws=116 engineTris=92472 setPass=23 instancedBuildings=34 instancedDraws=14 terrainTris=57528 roadTris=7708 propTris=4480 props=321 pending=0 buildMs=548 worstStageMs=77
+
+[Drive] t=18.6 pos=(684.1,-0.02,-2.1) kmh=171.4 dist=387.3 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=73 visible=6 tris=5371 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=18.8 pos=(692.7,-0.02,-2.1) kmh=172.8 dist=395.9 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=18.9 pos=(698.5,-0.02,-2.1) kmh=173.7 dist=401.7 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=119845 drawEstimate=104 visibleRenderers=74 chunks=69 textures=145 textureMB=20.9 heapMB=64.0 avgFrameMs=608.1 engineDraws=116 engineTris=97849 setPass=23 instancedBuildings=35 instancedDraws=14 terrainTris=57528 roadTris=7708 propTris=4480 props=321 pending=0 buildMs=548 worstStageMs=77
+
+[Drive] t=19.1 pos=(707.2,-0.02,-2.1) kmh=175.0 dist=410.4 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=19.3 pos=(716.0,-0.02,-2.0) kmh=176.4 dist=419.2 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Crowd] agents=73 visible=12 tris=10748 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=19.4 pos=(724.9,-0.02,-2.0) kmh=177.7 dist=428.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Race] t=14.2 you=426m 178kmh gear=5 rpm=5618 lat=2.32 lane=2 | model=430m 179kmh | place=1 pending=0
+
+[Perf] tier=medium visibleTris=120865 drawEstimate=104 visibleRenderers=73 chunks=69 textures=144 textureMB=12.9 heapMB=64.1 avgFrameMs=372.9 engineDraws=113 engineTris=97465 setPass=22 instancedBuildings=36 instancedDraws=16 terrainTris=57528 roadTris=7708 propTris=4480 props=321 pending=0 buildMs=548 worstStageMs=77
+
+[Drive] t=19.6 pos=(733.8,-0.02,-1.9) kmh=179.0 dist=437.0 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=19.8 pos=(742.8,-0.02,-1.9) kmh=180.3 dist=446.0 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=20.0 pos=(751.8,-0.02,-1.9) kmh=181.5 dist=455.0 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Drive] t=20.2 pos=(760.9,-0.02,-1.8) kmh=182.8 dist=464.1 ground=-0.02 fuel=60.0 chunks=69 yaw=90 cam=RearChase
+
+[Perf] tier=medium visibleTris=119654 drawEstimate=104 visibleRenderers=74 chunks=69 textures=144 textureMB=12.9 heapMB=64.2 avgFrameMs=384.9 engineDraws=115 engineTris=105250 setPass=22 instancedBuildings=35 instancedDraws=14 terrainTris=57528 roadTris=7708 propTris=4480 props=321 pending=0 buildMs=548 worstStageMs=77
+
+[Crowd] agents=73 visible=10 tris=13554 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=20.3 pos=(770.1,-0.02,-1.8) kmh=184.0 dist=473.3 ground=-0.02 fuel=60.0 chunks=69 yaw=89 cam=RearChase
+
+[Race] t=15.2 you=477m 185kmh gear=5 rpm=5802 lat=2.34 lane=2 | model=480m 186kmh | place=1 pending=0
+
+[Drive] t=20.5 pos=(779.4,-0.02,-1.7) kmh=185.2 dist=482.6 ground=-0.02 fuel=60.0 chunks=69 yaw=89 cam=RearChase
+
+[Drive] t=20.7 pos=(788.7,-0.02,-1.6) kmh=186.4 dist=491.9 ground=-0.02 fuel=60.0 chunks=69 yaw=89 cam=RearChase
+
+[Drive] t=20.9 pos=(798.0,-0.02,-1.6) kmh=187.5 dist=501.2 ground=-0.02 fuel=60.0 chunks=69 yaw=89 cam=RearChase
+
+[Perf] tier=medium visibleTris=120762 drawEstimate=109 visibleRenderers=77 chunks=69 textures=144 textureMB=12.9 heapMB=64.3 avgFrameMs=379.4 engineDraws=120 engineTris=99699 setPass=22 instancedBuildings=35 instancedDraws=13 terrainTris=57528 roadTris=7708 propTris=4480 props=321 pending=0 buildMs=548 worstStageMs=77
+
+[Drive] t=21.1 pos=(807.4,-0.02,-1.5) kmh=188.7 dist=510.6 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=RearChase
+
+[Crowd] agents=82 visible=10 tris=8958 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=21.2 pos=(816.9,-0.02,-1.4) kmh=189.8 dist=520.1 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=RearChase
+
+[Camera] view=Cockpit number=1 name=Cockpit source=code available=8/8 main=True cameras=1
+
+[Drive] t=21.4 pos=(826.4,-0.02,-1.3) kmh=190.9 dist=529.6 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=Cockpit
+
+[Race] t=16.2 you=530m 191kmh gear=5 rpm=5968 lat=2.36 lane=2 | model=534m 192kmh | place=1 pending=14
+
+[Perf] tier=medium visibleTris=117868 drawEstimate=102 visibleRenderers=73 chunks=68 textures=144 textureMB=12.9 heapMB=63.4 avgFrameMs=388.6 engineDraws=113 engineTris=109867 setPass=22 instancedBuildings=40 instancedDraws=13 terrainTris=54790 roadTris=8636 propTris=5248 props=361 pending=14 buildMs=612 worstStageMs=77
+
+[Drive] t=21.6 pos=(836.0,-0.02,-1.2) kmh=192.0 dist=539.2 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=Cockpit
+
+[Drive] t=21.8 pos=(845.6,-0.02,-1.1) kmh=193.0 dist=548.8 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=Cockpit
+
+[Crowd] agents=82 visible=12 tris=10751 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=22.0 pos=(855.3,-0.02,-1.0) kmh=194.1 dist=558.5 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=Cockpit
+
+[Drive] t=22.1 pos=(865.0,-0.02,-0.9) kmh=195.2 dist=568.2 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=120869 drawEstimate=102 visibleRenderers=73 chunks=68 textures=144 textureMB=12.9 heapMB=64.5 avgFrameMs=379.5 engineDraws=112 engineTris=98258 setPass=22 instancedBuildings=40 instancedDraws=14 terrainTris=57436 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=650 worstStageMs=77
+
+[Drive] t=22.3 pos=(874.8,-0.02,-0.8) kmh=196.3 dist=578.0 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=Cockpit
+
+[Race] t=17.2 you=584m 197kmh gear=6 rpm=5404 lat=2.38 lane=2 | model=588m 198kmh | place=1 pending=0
+
+[Drive] t=22.5 pos=(884.7,-0.02,-0.6) kmh=197.3 dist=587.9 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=Cockpit
+
+[Drive] t=22.7 pos=(894.6,-0.02,-0.5) kmh=198.3 dist=597.8 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=Cockpit
+
+[Crowd] agents=82 visible=14 tris=12549 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=22.9 pos=(904.5,-0.02,-0.3) kmh=199.3 dist=607.7 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=121173 drawEstimate=104 visibleRenderers=74 chunks=68 textures=144 textureMB=12.9 heapMB=64.6 avgFrameMs=378.2 engineDraws=114 engineTris=100442 setPass=22 instancedBuildings=38 instancedDraws=14 terrainTris=57436 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=650 worstStageMs=77
+
+[Drive] t=23.0 pos=(914.5,-0.02,-0.2) kmh=200.2 dist=617.7 ground=-0.02 fuel=60.0 chunks=68 yaw=89 cam=Cockpit
+
+[Drive] t=23.2 pos=(924.5,-0.02,0.0) kmh=201.1 dist=627.7 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=23.4 pos=(934.6,-0.02,0.2) kmh=202.0 dist=637.8 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Race] t=18.2 you=640m 202kmh gear=6 rpm=5527 lat=2.38 lane=2 | model=644m 203kmh | place=1 pending=22
+
+[Perf] tier=medium visibleTris=124271 drawEstimate=107 visibleRenderers=74 chunks=72 textures=144 textureMB=12.9 heapMB=66.9 avgFrameMs=377.4 engineDraws=114 engineTris=103002 setPass=22 instancedBuildings=39 instancedDraws=17 terrainTris=55996 roadTris=8636 propTris=5248 props=361 pending=22 buildMs=680 worstStageMs=77
+
+[Crowd] agents=82 visible=14 tris=12549 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=23.6 pos=(944.7,-0.02,0.4) kmh=202.9 dist=647.9 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=23.8 pos=(954.9,-0.02,0.5) kmh=203.9 dist=658.1 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=23.9 pos=(965.1,-0.02,0.7) kmh=205.0 dist=668.4 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.1 pos=(975.4,-0.02,0.9) kmh=206.1 dist=678.6 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=121167 drawEstimate=104 visibleRenderers=74 chunks=72 textures=144 textureMB=12.9 heapMB=62.8 avgFrameMs=379.3 engineDraws=114 engineTris=100241 setPass=23 instancedBuildings=40 instancedDraws=15 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Race] shot cockpit at 19.00
+
+[Crowd] agents=82 visible=8 tris=11772 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=674667 drawEstimate=192 visibleRenderers=122 chunks=72 textures=145 textureMB=20.9 heapMB=62.8 avgFrameMs=419.3 engineDraws=341 engineTris=827605 setPass=46 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Crowd] agents=82 visible=8 tris=11772 density=1.00 hour=16.0 transient=0 people=real
+
+[Perf] tier=medium visibleTris=674667 drawEstimate=192 visibleRenderers=122 chunks=72 textures=145 textureMB=20.9 heapMB=62.8 avgFrameMs=885.6 engineDraws=341 engineTris=827605 setPass=46 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=674667 drawEstimate=192 visibleRenderers=122 chunks=72 textures=145 textureMB=20.9 heapMB=62.9 avgFrameMs=1139.3 engineDraws=341 engineTris=827605 setPass=46 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Crowd] agents=82 visible=8 tris=11772 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=674667 drawEstimate=192 visibleRenderers=122 chunks=72 textures=145 textureMB=20.9 heapMB=62.9 avgFrameMs=1000.0 engineDraws=341 engineTris=827605 setPass=46 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Crowd] agents=82 visible=8 tris=11772 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=674667 drawEstimate=192 visibleRenderers=122 chunks=72 textures=145 textureMB=20.9 heapMB=62.9 avgFrameMs=1000.0 engineDraws=341 engineTris=827605 setPass=46 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Crowd] agents=82 visible=8 tris=11772 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=674667 drawEstimate=192 visibleRenderers=122 chunks=72 textures=145 textureMB=20.9 heapMB=62.9 avgFrameMs=1393.3 engineDraws=341 engineTris=827605 setPass=46 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=674667 drawEstimate=192 visibleRenderers=122 chunks=72 textures=145 textureMB=20.9 heapMB=62.9 avgFrameMs=2946.5 engineDraws=341 engineTris=827605 setPass=46 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Crowd] agents=82 visible=8 tris=11772 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=674667 drawEstimate=192 visibleRenderers=122 chunks=72 textures=145 textureMB=20.9 heapMB=62.9 avgFrameMs=2016.5 engineDraws=341 engineTris=827605 setPass=46 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Crowd] agents=82 visible=8 tris=11772 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=674667 drawEstimate=192 visibleRenderers=122 chunks=72 textures=145 textureMB=20.9 heapMB=62.9 avgFrameMs=2066.5 engineDraws=341 engineTris=827605 setPass=46 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Crowd] agents=82 visible=8 tris=11772 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=24.3 pos=(985.8,-0.02,1.1) kmh=207.3 dist=689.0 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=674667 drawEstimate=192 visibleRenderers=122 chunks=72 textures=145 textureMB=20.9 heapMB=63.0 avgFrameMs=2684.0 engineDraws=341 engineTris=827605 setPass=46 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Race] shot cockpit done
+
+[Drive] t=24.4 pos=(992.7,-0.02,1.3) kmh=208.0 dist=695.9 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Race] t=19.2 you=697m 208kmh gear=6 rpm=5666 lat=2.35 lane=2 | model=701m 209kmh | place=1 pending=0
+
+[Drive] t=24.5 pos=(999.6,-0.02,1.4) kmh=208.7 dist=702.9 ground=-0.02 fuel=59.9 chunks=72 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=131676 drawEstimate=112 visibleRenderers=78 chunks=72 textures=145 textureMB=20.9 heapMB=63.0 avgFrameMs=1000.0 engineDraws=121 engineTris=103963 setPass=23 instancedBuildings=40 instancedDraws=16 terrainTris=58556 roadTris=8636 propTris=5248 props=361 pending=0 buildMs=719 worstStageMs=77
+
+[Crowd] agents=82 visible=8 tris=7172 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=24.6 pos=(1003.1,-0.02,1.5) kmh=209.1 dist=706.3 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Drive] t=24.7 pos=(1006.6,-0.02,1.5) kmh=209.4 dist=709.8 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Drive] t=24.8 pos=(1013.6,-0.02,1.7) kmh=210.2 dist=716.8 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=130229 drawEstimate=111 visibleRenderers=78 chunks=71 textures=145 textureMB=20.9 heapMB=65.4 avgFrameMs=1000.0 engineDraws=122 engineTris=112395 setPass=23 instancedBuildings=40 instancedDraws=14 terrainTris=57622 roadTris=9572 propTris=5248 props=409 pending=36 buildMs=733 worstStageMs=77
+
+[Drive] t=24.8 pos=(1017.1,-0.02,1.7) kmh=210.5 dist=720.3 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Crowd] agents=83 visible=10 tris=22760 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=25.0 pos=(1024.1,-0.02,1.9) kmh=211.2 dist=727.4 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=113652 drawEstimate=102 visibleRenderers=73 chunks=71 textures=144 textureMB=12.9 heapMB=66.4 avgFrameMs=1000.0 engineDraws=110 engineTris=103639 setPass=21 instancedBuildings=39 instancedDraws=14 terrainTris=51382 roadTris=9572 propTris=4352 props=409 pending=18 buildMs=749 worstStageMs=77
+
+[Drive] t=25.1 pos=(1031.2,-0.02,2.0) kmh=211.9 dist=734.4 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Drive] t=25.2 pos=(1038.3,-0.02,2.2) kmh=212.6 dist=741.5 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Crowd] agents=83 visible=10 tris=8966 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=25.3 pos=(1041.8,-0.02,2.2) kmh=213.0 dist=745.0 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=112225 drawEstimate=100 visibleRenderers=71 chunks=71 textures=144 textureMB=12.9 heapMB=67.5 avgFrameMs=1000.0 engineDraws=108 engineTris=94861 setPass=21 instancedBuildings=39 instancedDraws=14 terrainTris=50974 roadTris=9572 propTris=3712 props=409 pending=7 buildMs=769 worstStageMs=77
+
+[Drive] t=25.3 pos=(1045.4,-0.02,2.3) kmh=213.3 dist=748.6 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Drive] t=25.4 pos=(1048.9,-0.02,2.4) kmh=213.6 dist=752.2 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Race] t=20.2 you=755m 214kmh gear=6 rpm=5801 lat=2.35 lane=2 | model=760m 215kmh | place=1 pending=1
+
+[Drive] t=25.5 pos=(1056.1,-0.02,2.5) kmh=214.3 dist=759.3 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=118382 drawEstimate=100 visibleRenderers=72 chunks=71 textures=144 textureMB=12.9 heapMB=63.5 avgFrameMs=1149.0 engineDraws=109 engineTris=95527 setPass=21 instancedBuildings=38 instancedDraws=13 terrainTris=58280 roadTris=9572 propTris=5632 props=409 pending=1 buildMs=800 worstStageMs=77
+
+[Crowd] agents=83 visible=12 tris=10758 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=25.6 pos=(1059.6,-0.02,2.6) kmh=214.7 dist=762.9 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Drive] t=25.6 pos=(1063.2,-0.02,2.7) kmh=215.0 dist=766.4 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Drive] t=25.7 pos=(1066.8,-0.02,2.8) kmh=215.3 dist=770.0 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=119926 drawEstimate=103 visibleRenderers=73 chunks=71 textures=144 textureMB=12.9 heapMB=63.5 avgFrameMs=1468.0 engineDraws=110 engineTris=98983 setPass=21 instancedBuildings=35 instancedDraws=15 terrainTris=58280 roadTris=9572 propTris=5632 props=409 pending=0 buildMs=800 worstStageMs=77
+
+[Drive] t=25.7 pos=(1070.4,-0.02,2.8) kmh=215.7 dist=773.6 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Crowd] agents=83 visible=12 tris=10758 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=25.8 pos=(1074.0,-0.02,2.9) kmh=216.0 dist=777.2 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Drive] t=25.9 pos=(1077.6,-0.02,3.0) kmh=216.3 dist=780.8 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=119256 drawEstimate=101 visibleRenderers=73 chunks=71 textures=144 textureMB=12.9 heapMB=63.5 avgFrameMs=1837.7 engineDraws=110 engineTris=98983 setPass=21 instancedBuildings=37 instancedDraws=13 terrainTris=58280 roadTris=9572 propTris=5632 props=409 pending=0 buildMs=800 worstStageMs=77
+
+[Drive] t=26.0 pos=(1084.7,-0.02,3.2) kmh=217.0 dist=787.9 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Crowd] agents=83 visible=12 tris=10758 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=26.0 pos=(1088.3,-0.02,3.2) kmh=217.3 dist=791.5 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Drive] t=26.1 pos=(1091.9,-0.02,3.3) kmh=217.6 dist=795.1 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Perf] tier=medium visibleTris=123413 drawEstimate=102 visibleRenderers=73 chunks=71 textures=144 textureMB=12.9 heapMB=63.6 avgFrameMs=841.6 engineDraws=113 engineTris=98667 setPass=22 instancedBuildings=37 instancedDraws=14 terrainTris=58280 roadTris=9572 propTris=5632 props=409 pending=0 buildMs=800 worstStageMs=77
+
+[Drive] t=26.2 pos=(1099.2,-0.02,3.5) kmh=218.3 dist=802.4 ground=-0.02 fuel=59.9 chunks=71 yaw=89 cam=Cockpit
+
+[Drive] t=26.3 pos=(1106.5,-0.02,3.7) kmh=218.9 dist=809.7 ground=-0.02 fuel=59.9 chunks=71 yaw=88 cam=Cockpit
+
+[Crowd] agents=83 visible=12 tris=10758 density=1.00 hour=16.0 transient=0 people=real
+
+[Perf] tier=medium visibleTris=123009 drawEstimate=102 visibleRenderers=73 chunks=71 textures=144 textureMB=12.9 heapMB=63.6 avgFrameMs=1033.3 engineDraws=113 engineTris=98667 setPass=22 instancedBuildings=36 instancedDraws=14 terrainTris=58280 roadTris=9572 propTris=5632 props=409 pending=0 buildMs=800 worstStageMs=77
+
+[Drive] t=26.4 pos=(1113.8,-0.02,3.8) kmh=219.6 dist=817.0 ground=-0.02 fuel=59.9 chunks=71 yaw=88 cam=Cockpit
+
+[Race] t=21.2 you=817m 220kmh gear=6 rpm=5928 lat=2.37 lane=2 | model=822m 221kmh | place=1 pending=0
+
+[Drive] t=26.6 pos=(1124.8,-0.02,4.1) kmh=220.5 dist=828.0 ground=-0.02 fuel=59.9 chunks=71 yaw=88 cam=Cockpit
+
+[Drive] t=26.7 pos=(1132.1,-0.02,4.3) kmh=221.1 dist=835.4 ground=-0.02 fuel=59.9 chunks=71 yaw=88 cam=Cockpit
+
+[Perf] tier=medium visibleTris=119473 drawEstimate=103 visibleRenderers=74 chunks=71 textures=144 textureMB=12.9 heapMB=63.7 avgFrameMs=691.7 engineDraws=115 engineTris=97258 setPass=22 instancedBuildings=36 instancedDraws=13 terrainTris=58280 roadTris=9572 propTris=5632 props=409 pending=0 buildMs=800 worstStageMs=77
+
+[Crowd] agents=83 visible=10 tris=13563 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=26.9 pos=(1143.2,-0.02,4.6) kmh=222.0 dist=846.4 ground=-0.02 fuel=59.9 chunks=71 yaw=88 cam=Cockpit
+
+[Drive] t=27.1 pos=(1154.3,-0.02,4.9) kmh=222.9 dist=857.6 ground=-0.02 fuel=59.9 chunks=71 yaw=88 cam=Cockpit
+
+[Drive] t=27.3 pos=(1165.5,-0.02,5.2) kmh=223.8 dist=868.7 ground=-0.02 fuel=59.9 chunks=71 yaw=88 cam=Cockpit
+
+[Perf] tier=medium visibleTris=120073 drawEstimate=104 visibleRenderers=75 chunks=71 textures=144 textureMB=12.9 heapMB=63.8 avgFrameMs=393.7 engineDraws=116 engineTris=99228 setPass=22 instancedBuildings=37 instancedDraws=13 terrainTris=58280 roadTris=9572 propTris=5632 props=409 pending=0 buildMs=800 worstStageMs=77
+
+[Drive] t=27.5 pos=(1176.7,-0.02,5.5) kmh=224.7 dist=880.0 ground=-0.02 fuel=59.9 chunks=71 yaw=88 cam=Cockpit
+
+[Race] t=22.2 you=879m 225kmh gear=6 rpm=6040 lat=2.40 lane=2 | model=884m 226kmh | place=1 pending=0
+
+[Crowd] agents=83 visible=6 tris=9975 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=27.6 pos=(1188.0,-0.02,5.8) kmh=225.6 dist=891.2 ground=-0.02 fuel=59.9 chunks=71 yaw=88 cam=Cockpit
+
+[Drive] t=27.8 pos=(1199.3,-0.02,6.1) kmh=225.9 dist=902.5 ground=-0.02 fuel=59.9 chunks=71 yaw=88 cam=Cockpit
+
+[Drive] t=28.0 pos=(1210.6,-0.02,6.4) kmh=225.9 dist=913.8 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Perf] tier=medium visibleTris=122437 drawEstimate=109 visibleRenderers=76 chunks=70 textures=144 textureMB=12.9 heapMB=65.3 avgFrameMs=379.0 engineDraws=119 engineTris=96038 setPass=22 instancedBuildings=35 instancedDraws=15 terrainTris=57992 roadTris=9460 propTris=5632 props=409 pending=38 buildMs=816 worstStageMs=77
+
+[Drive] t=28.2 pos=(1221.8,-0.02,6.8) kmh=225.8 dist=925.1 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Crowd] agents=83 visible=6 tris=5377 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=28.4 pos=(1233.1,-0.02,7.1) kmh=225.9 dist=936.4 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Race] t=23.2 you=941m 226kmh gear=6 rpm=6018 lat=2.42 lane=2 | model=946m 226kmh | place=1 pending=9
+
+[Drive] t=28.5 pos=(1244.4,-0.02,7.5) kmh=225.9 dist=947.7 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Drive] t=28.7 pos=(1255.7,-0.02,7.9) kmh=225.9 dist=959.0 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Perf] tier=medium visibleTris=122653 drawEstimate=106 visibleRenderers=74 chunks=70 textures=144 textureMB=12.9 heapMB=64.0 avgFrameMs=388.2 engineDraws=115 engineTris=96217 setPass=22 instancedBuildings=35 instancedDraws=16 terrainTris=58000 roadTris=9460 propTris=5504 props=409 pending=0 buildMs=892 worstStageMs=77
+
+[Drive] t=28.9 pos=(1267.0,-0.02,8.2) kmh=225.9 dist=970.2 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Drive] t=29.1 pos=(1278.3,-0.02,8.6) kmh=225.8 dist=981.5 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Crowd] agents=83 visible=8 tris=7166 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=29.3 pos=(1289.6,-0.02,9.0) kmh=225.9 dist=992.8 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Perf] tier=medium visibleTris=121014 drawEstimate=104 visibleRenderers=74 chunks=70 textures=144 textureMB=12.9 heapMB=64.0 avgFrameMs=376.8 engineDraws=115 engineTris=99914 setPass=22 instancedBuildings=32 instancedDraws=14 terrainTris=58000 roadTris=9460 propTris=5504 props=409 pending=0 buildMs=892 worstStageMs=77
+
+[Drive] t=29.4 pos=(1300.9,-0.02,9.4) kmh=225.9 dist=1004.1 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Race] t=24.2 you=1004m 226kmh gear=6 rpm=5827 lat=2.44 lane=2 | model=1009m 226kmh | place=1 pending=0
+
+[Drive] t=29.6 pos=(1312.1,-0.02,9.9) kmh=225.9 dist=1015.4 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Drive] t=29.8 pos=(1323.4,-0.02,10.3) kmh=225.9 dist=1026.7 ground=-0.02 fuel=59.9 chunks=70 yaw=88 cam=Cockpit
+
+[Drive] t=30.0 pos=(1334.7,-0.02,10.7) kmh=225.8 dist=1038.0 ground=-0.02 fuel=59.9 chunks=70 yaw=87 cam=Cockpit
+
+[Crowd] agents=83 visible=9 tris=8061 density=1.00 hour=16.0 transient=0 people=real
+
+[Perf] tier=medium visibleTris=120843 drawEstimate=102 visibleRenderers=73 chunks=70 textures=144 textureMB=12.9 heapMB=64.0 avgFrameMs=377.7 engineDraws=113 engineTris=95828 setPass=22 instancedBuildings=33 instancedDraws=14 terrainTris=58000 roadTris=9460 propTris=5504 props=409 pending=0 buildMs=892 worstStageMs=77
+
+[Drive] t=30.2 pos=(1346.0,-0.02,11.2) kmh=225.9 dist=1049.3 ground=-0.02 fuel=59.9 chunks=70 yaw=87 cam=Cockpit
+
+[Drive] t=30.3 pos=(1357.3,-0.02,11.7) kmh=225.9 dist=1060.6 ground=-0.02 fuel=59.9 chunks=70 yaw=87 cam=Cockpit
+
+[Race] t=25.2 you=1068m 226kmh gear=6 rpm=5843 lat=2.46 lane=2 | model=1073m 226kmh | place=1 pending=0
+
+[Drive] t=30.5 pos=(1368.6,-0.02,12.1) kmh=225.9 dist=1071.9 ground=-0.02 fuel=59.9 chunks=70 yaw=87 cam=Cockpit
+
+[Drive] t=30.7 pos=(1379.8,-0.02,12.6) kmh=225.9 dist=1083.1 ground=-0.02 fuel=59.9 chunks=70 yaw=87 cam=Cockpit
+
+[Perf] tier=medium visibleTris=116796 drawEstimate=95 visibleRenderers=63 chunks=70 textures=144 textureMB=12.9 heapMB=64.2 avgFrameMs=377.6 engineDraws=104 engineTris=97752 setPass=21 instancedBuildings=36 instancedDraws=16 terrainTris=58000 roadTris=9460 propTris=5504 props=409 pending=0 buildMs=892 worstStageMs=77
+
+[Crowd] agents=83 visible=9 tris=14955 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=30.9 pos=(1391.1,-0.02,13.1) kmh=225.8 dist=1094.4 ground=-0.02 fuel=59.9 chunks=70 yaw=87 cam=Cockpit
+
+[Drive] t=31.1 pos=(1402.4,-0.02,13.6) kmh=225.9 dist=1105.7 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Drive] t=31.2 pos=(1413.7,-0.02,14.2) kmh=225.9 dist=1117.0 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Perf] tier=medium visibleTris=120906 drawEstimate=98 visibleRenderers=64 chunks=69 textures=144 textureMB=12.9 heapMB=67.1 avgFrameMs=378.5 engineDraws=108 engineTris=99444 setPass=21 instancedBuildings=33 instancedDraws=15 terrainTris=61002 roadTris=8416 propTris=5504 props=395 pending=33 buildMs=919 worstStageMs=77
+
+[Drive] t=31.4 pos=(1425.0,-0.02,14.7) kmh=225.9 dist=1128.3 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Race] t=26.2 you=1131m 226kmh gear=6 rpm=6056 lat=2.46 lane=2 | model=1136m 226kmh | place=1 pending=29
+
+[Drive] t=31.6 pos=(1436.3,-0.02,15.3) kmh=225.9 dist=1139.6 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Crowd] agents=59 visible=10 tris=8958 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=31.8 pos=(1447.5,-0.02,15.8) kmh=225.8 dist=1150.9 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Drive] t=32.0 pos=(1458.8,-0.02,16.4) kmh=225.9 dist=1162.2 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Perf] tier=medium visibleTris=113140 drawEstimate=91 visibleRenderers=61 chunks=69 textures=144 textureMB=12.9 heapMB=64.1 avgFrameMs=380.5 engineDraws=101 engineTris=99176 setPass=21 instancedBuildings=34 instancedDraws=15 terrainTris=60314 roadTris=8416 propTris=6272 props=395 pending=3 buildMs=984 worstStageMs=77
+
+[Drive] t=32.1 pos=(1470.1,-0.02,16.9) kmh=225.9 dist=1173.4 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Drive] t=32.3 pos=(1481.4,-0.02,17.5) kmh=225.9 dist=1184.7 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Drive] t=32.5 pos=(1492.6,-0.02,18.1) kmh=225.9 dist=1196.0 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Crowd] agents=59 visible=13 tris=11648 density=1.00 hour=16.0 transient=0 people=real
+
+[Race] t=27.2 you=1194m 226kmh gear=6 rpm=5820 lat=2.44 lane=2 | model=1199m 226kmh | place=1 pending=0
+
+[Drive] t=32.7 pos=(1503.9,-0.02,18.7) kmh=225.8 dist=1207.3 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Perf] tier=medium visibleTris=117340 drawEstimate=94 visibleRenderers=62 chunks=69 textures=144 textureMB=12.9 heapMB=64.2 avgFrameMs=383.0 engineDraws=103 engineTris=93559 setPass=21 instancedBuildings=36 instancedDraws=16 terrainTris=57754 roadTris=8416 propTris=5504 props=395 pending=0 buildMs=986 worstStageMs=77
+
+[Drive] t=32.9 pos=(1515.2,-0.02,19.3) kmh=225.9 dist=1218.6 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Drive] t=33.0 pos=(1526.5,-0.02,20.0) kmh=225.9 dist=1229.9 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Drive] t=33.2 pos=(1537.8,-0.02,20.6) kmh=225.9 dist=1241.2 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Perf] tier=medium visibleTris=119043 drawEstimate=91 visibleRenderers=61 chunks=69 textures=144 textureMB=12.9 heapMB=64.3 avgFrameMs=370.6 engineDraws=99 engineTris=97699 setPass=20 instancedBuildings=37 instancedDraws=15 terrainTris=57754 roadTris=8416 propTris=5504 props=395 pending=0 buildMs=986 worstStageMs=77
+
+[Crowd] agents=59 visible=10 tris=15856 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=33.4 pos=(1549.0,-0.02,21.2) kmh=225.9 dist=1252.5 ground=-0.02 fuel=59.9 chunks=69 yaw=87 cam=Cockpit
+
+[Race] t=28.2 you=1256m 226kmh gear=6 rpm=5843 lat=2.43 lane=2 | model=1261m 226kmh | place=1 pending=0
+
+[Drive] t=33.6 pos=(1560.3,-0.02,21.9) kmh=225.8 dist=1263.7 ground=-0.02 fuel=59.9 chunks=69 yaw=86 cam=Cockpit
+
+[Drive] t=33.8 pos=(1571.6,-0.02,22.5) kmh=225.9 dist=1275.0 ground=-0.02 fuel=59.9 chunks=69 yaw=86 cam=Cockpit
+
+[Drive] t=33.9 pos=(1582.9,-0.02,23.2) kmh=225.9 dist=1286.3 ground=-0.02 fuel=59.9 chunks=69 yaw=86 cam=Cockpit
+
+[Perf] tier=medium visibleTris=112165 drawEstimate=91 visibleRenderers=60 chunks=69 textures=144 textureMB=12.9 heapMB=64.4 avgFrameMs=382.5 engineDraws=103 engineTris=95117 setPass=21 instancedBuildings=34 instancedDraws=13 terrainTris=57754 roadTris=8416 propTris=5504 props=395 pending=0 buildMs=986 worstStageMs=77
+
+[Drive] t=34.1 pos=(1594.1,-0.02,23.9) kmh=225.9 dist=1297.6 ground=-0.02 fuel=59.9 chunks=69 yaw=86 cam=Cockpit
+
+[Crowd] agents=59 visible=9 tris=8065 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=34.3 pos=(1605.4,-0.02,24.5) kmh=225.9 dist=1308.9 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Drive] t=34.5 pos=(1616.7,-0.02,25.2) kmh=225.8 dist=1320.2 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Race] t=29.2 you=1319m 226kmh gear=6 rpm=6056 lat=2.43 lane=2 | model=1324m 226kmh | place=1 pending=32
+
+[Drive] t=34.7 pos=(1627.9,-0.02,25.9) kmh=225.9 dist=1331.4 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Perf] tier=medium visibleTris=99471 drawEstimate=79 visibleRenderers=50 chunks=68 textures=144 textureMB=12.9 heapMB=67.9 avgFrameMs=372.8 engineDraws=91 engineTris=77745 setPass=20 instancedBuildings=33 instancedDraws=13 terrainTris=60166 roadTris=8860 propTris=5504 props=397 pending=27 buildMs=1023 worstStageMs=77
+
+[Drive] t=34.8 pos=(1639.2,-0.02,26.6) kmh=225.9 dist=1342.7 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Drive] t=35.0 pos=(1650.5,-0.02,27.3) kmh=225.9 dist=1354.0 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Crowd] agents=60 visible=6 tris=5378 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=35.2 pos=(1661.8,-0.02,28.1) kmh=225.9 dist=1365.3 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Perf] tier=medium visibleTris=102096 drawEstimate=79 visibleRenderers=50 chunks=68 textures=144 textureMB=12.9 heapMB=64.1 avgFrameMs=384.5 engineDraws=91 engineTris=77559 setPass=20 instancedBuildings=33 instancedDraws=13 terrainTris=57464 roadTris=8860 propTris=4992 props=397 pending=0 buildMs=1059 worstStageMs=77
+
+[Drive] t=35.4 pos=(1673.0,-0.02,28.8) kmh=225.8 dist=1376.6 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Race] t=30.2 you=1382m 226kmh gear=6 rpm=5820 lat=2.43 lane=2 | model=1387m 226kmh | place=1 pending=0
+
+[Drive] t=35.6 pos=(1684.3,-0.02,29.6) kmh=225.9 dist=1387.9 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Drive] t=35.7 pos=(1695.6,-0.02,30.3) kmh=225.9 dist=1399.1 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Crowd] agents=60 visible=9 tris=8067 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=35.9 pos=(1706.8,-0.02,31.1) kmh=225.9 dist=1410.4 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Perf] tier=medium visibleTris=104387 drawEstimate=79 visibleRenderers=49 chunks=68 textures=144 textureMB=12.9 heapMB=64.2 avgFrameMs=369.2 engineDraws=89 engineTris=79864 setPass=20 instancedBuildings=37 instancedDraws=15 terrainTris=57464 roadTris=8860 propTris=4992 props=397 pending=0 buildMs=1059 worstStageMs=77
+
+[Drive] t=36.1 pos=(1718.1,-0.02,31.8) kmh=225.9 dist=1421.7 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Drive] t=36.3 pos=(1729.4,-0.02,32.6) kmh=225.8 dist=1433.0 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Drive] t=36.5 pos=(1740.6,-0.02,33.4) kmh=225.9 dist=1444.3 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Race] t=31.3 you=1446m 226kmh gear=6 rpm=5826 lat=2.43 lane=2 | model=1451m 226kmh | place=1 pending=0
+
+[Drive] t=36.6 pos=(1751.9,-0.02,34.2) kmh=225.9 dist=1455.6 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Perf] tier=medium visibleTris=102750 drawEstimate=79 visibleRenderers=50 chunks=68 textures=144 textureMB=12.9 heapMB=64.2 avgFrameMs=368.6 engineDraws=91 engineTris=78454 setPass=20 instancedBuildings=34 instancedDraws=13 terrainTris=57464 roadTris=8860 propTris=4992 props=397 pending=0 buildMs=1059 worstStageMs=77
+
+[Crowd] agents=60 visible=7 tris=6273 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=36.8 pos=(1763.2,-0.02,35.0) kmh=225.9 dist=1466.8 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Drive] t=37.0 pos=(1774.4,-0.02,35.8) kmh=225.9 dist=1478.1 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Drive] t=37.2 pos=(1785.7,-0.02,36.7) kmh=225.8 dist=1489.4 ground=-0.02 fuel=59.9 chunks=68 yaw=86 cam=Cockpit
+
+[Perf] tier=medium visibleTris=107170 drawEstimate=85 visibleRenderers=52 chunks=68 textures=144 textureMB=12.9 heapMB=64.2 avgFrameMs=374.7 engineDraws=96 engineTris=79570 setPass=20 instancedBuildings=37 instancedDraws=14 terrainTris=57464 roadTris=8860 propTris=4992 props=397 pending=0 buildMs=1059 worstStageMs=77
+
+[Drive] t=37.4 pos=(1797.0,-0.02,37.5) kmh=225.9 dist=1500.7 ground=-0.02 fuel=59.9 chunks=68 yaw=85 cam=Cockpit
+
+[Race] t=32.3 you=1509m 226kmh gear=6 rpm=6064 lat=2.43 lane=2 | model=1514m 226kmh | place=1 pending=49
+
+[Drive] t=37.5 pos=(1808.2,-0.02,38.3) kmh=225.9 dist=1512.0 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Crowd] agents=56 visible=6 tris=19166 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=37.7 pos=(1819.5,-0.02,39.2) kmh=225.9 dist=1523.2 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Drive] t=37.9 pos=(1830.7,-0.02,40.1) kmh=225.9 dist=1534.5 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Perf] tier=medium visibleTris=108945 drawEstimate=77 visibleRenderers=48 chunks=67 textures=144 textureMB=12.9 heapMB=68.3 avgFrameMs=386.3 engineDraws=88 engineTris=92623 setPass=20 instancedBuildings=36 instancedDraws=14 terrainTris=64334 roadTris=8860 propTris=5632 props=403 pending=26 buildMs=1104 worstStageMs=77
+
+[Drive] t=38.1 pos=(1842.0,-0.02,40.9) kmh=225.8 dist=1545.8 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Drive] t=38.3 pos=(1853.3,-0.02,41.8) kmh=225.9 dist=1557.1 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Crowd] agents=56 visible=10 tris=8961 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=38.4 pos=(1864.5,-0.02,42.7) kmh=225.9 dist=1568.4 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Race] t=33.3 you=1571m 226kmh gear=6 rpm=5817 lat=2.43 lane=2 | model=1576m 226kmh | place=1 pending=0
+
+[Drive] t=38.6 pos=(1875.8,-0.02,43.6) kmh=225.9 dist=1579.6 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Perf] tier=medium visibleTris=109441 drawEstimate=83 visibleRenderers=50 chunks=67 textures=144 textureMB=12.9 heapMB=64.0 avgFrameMs=379.2 engineDraws=91 engineTris=81554 setPass=20 instancedBuildings=35 instancedDraws=17 terrainTris=57096 roadTris=8860 propTris=5376 props=403 pending=0 buildMs=1148 worstStageMs=77
+
+[Drive] t=38.8 pos=(1887.0,-0.02,44.5) kmh=225.9 dist=1590.9 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Drive] t=39.0 pos=(1898.3,-0.02,45.4) kmh=225.8 dist=1602.2 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Drive] t=39.2 pos=(1909.5,-0.02,46.3) kmh=225.9 dist=1613.5 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Crowd] agents=56 visible=12 tris=10754 density=1.00 hour=16.0 transient=0 people=real
+
+[Perf] tier=medium visibleTris=107055 drawEstimate=82 visibleRenderers=50 chunks=67 textures=144 textureMB=12.9 heapMB=64.1 avgFrameMs=377.7 engineDraws=91 engineTris=83347 setPass=20 instancedBuildings=33 instancedDraws=16 terrainTris=57096 roadTris=8860 propTris=5376 props=403 pending=0 buildMs=1148 worstStageMs=77
+
+[Drive] t=39.3 pos=(1920.8,-0.02,47.3) kmh=225.9 dist=1624.8 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Drive] t=39.5 pos=(1932.1,-0.02,48.2) kmh=225.9 dist=1636.0 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Race] t=34.3 you=1634m 226kmh gear=6 rpm=5826 lat=2.44 lane=2 | model=1639m 226kmh | place=1 pending=0
+
+[Drive] t=39.7 pos=(1943.3,-0.02,49.2) kmh=225.9 dist=1647.3 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Drive] t=39.9 pos=(1954.6,-0.02,50.2) kmh=225.8 dist=1658.6 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Perf] tier=medium visibleTris=107587 drawEstimate=78 visibleRenderers=49 chunks=67 textures=144 textureMB=12.9 heapMB=64.1 avgFrameMs=379.5 engineDraws=89 engineTris=87444 setPass=20 instancedBuildings=31 instancedDraws=14 terrainTris=57096 roadTris=8860 propTris=5376 props=403 pending=0 buildMs=1148 worstStageMs=77
+
+[Crowd] agents=56 visible=11 tris=14456 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=40.1 pos=(1965.8,-0.02,51.1) kmh=225.9 dist=1669.9 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Drive] t=40.2 pos=(1977.1,-0.02,52.1) kmh=225.9 dist=1681.1 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Drive] t=40.4 pos=(1988.3,-0.02,53.1) kmh=225.9 dist=1692.4 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Race] t=35.3 you=1697m 226kmh gear=6 rpm=6064 lat=2.46 lane=2 | model=1702m 226kmh | place=1 pending=0
+
+[Drive] t=40.6 pos=(1999.6,-0.02,54.1) kmh=225.9 dist=1703.7 ground=-0.02 fuel=59.9 chunks=67 yaw=85 cam=Cockpit
+
+[Perf] tier=medium visibleTris=114391 drawEstimate=92 visibleRenderers=54 chunks=67 textures=144 textureMB=12.9 heapMB=64.2 avgFrameMs=380.8 engineDraws=103 engineTris=96149 setPass=20 instancedBuildings=33 instancedDraws=14 terrainTris=57096 roadTris=8860 propTris=5376 props=403 pending=0 buildMs=1148 worstStageMs=77
+
+[Drive] t=40.8 pos=(2010.8,-0.02,55.2) kmh=225.8 dist=1715.0 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Crowd] agents=55 visible=11 tris=14458 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=41.0 pos=(2022.1,-0.02,56.2) kmh=225.9 dist=1726.2 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Drive] t=41.1 pos=(2033.3,-0.02,57.3) kmh=225.9 dist=1737.5 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=487621 drawEstimate=99 visibleRenderers=52 chunks=66 textures=144 textureMB=12.9 heapMB=68.6 avgFrameMs=383.4 engineDraws=107 engineTris=456496 setPass=20 instancedBuildings=38 instancedDraws=17 terrainTris=54616 roadTris=8876 propTris=4224 props=401 pending=18 buildMs=1208 worstStageMs=77
+
+[Drive] t=41.3 pos=(2044.5,-0.02,58.3) kmh=225.9 dist=1748.8 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Drive] t=41.5 pos=(2055.8,-0.02,59.4) kmh=225.9 dist=1760.1 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Race] t=36.3 you=1760m 226kmh gear=6 rpm=5817 lat=2.45 lane=2 | model=1765m 226kmh | place=1 pending=1
+
+[Crowd] agents=55 visible=11 tris=21347 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=41.7 pos=(2067.0,-0.02,60.5) kmh=225.8 dist=1771.3 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Drive] t=41.9 pos=(2078.3,-0.02,61.5) kmh=225.9 dist=1782.6 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=484995 drawEstimate=101 visibleRenderers=55 chunks=66 textures=144 textureMB=12.9 heapMB=64.0 avgFrameMs=415.9 engineDraws=114 engineTris=470195 setPass=20 instancedBuildings=37 instancedDraws=16 terrainTris=56496 roadTris=8876 propTris=5120 props=401 pending=0 buildMs=1240 worstStageMs=77
+
+[Drive] t=42.0 pos=(2089.5,-0.02,62.6) kmh=225.9 dist=1793.9 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Drive] t=42.2 pos=(2100.7,-0.02,63.7) kmh=225.9 dist=1805.2 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Crowd] agents=55 visible=11 tris=9858 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=42.4 pos=(2112.0,-0.02,64.9) kmh=225.9 dist=1816.4 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=484997 drawEstimate=109 visibleRenderers=59 chunks=66 textures=144 textureMB=12.9 heapMB=64.0 avgFrameMs=440.7 engineDraws=129 engineTris=460284 setPass=20 instancedBuildings=35 instancedDraws=15 terrainTris=56496 roadTris=8876 propTris=5120 props=401 pending=0 buildMs=1240 worstStageMs=77
+
+[Race] t=37.3 you=1822m 226kmh gear=6 rpm=5826 lat=2.43 lane=2 | model=1827m 226kmh | place=1 pending=0
+
+[Drive] t=42.6 pos=(2123.2,-0.02,66.0) kmh=225.8 dist=1827.7 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Drive] t=42.8 pos=(2134.5,-0.02,67.1) kmh=225.9 dist=1839.0 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Drive] t=42.9 pos=(2145.7,-0.02,68.3) kmh=225.9 dist=1850.2 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=483632 drawEstimate=108 visibleRenderers=59 chunks=66 textures=144 textureMB=12.9 heapMB=64.0 avgFrameMs=442.0 engineDraws=131 engineTris=456772 setPass=20 instancedBuildings=36 instancedDraws=14 terrainTris=56496 roadTris=8876 propTris=5120 props=401 pending=0 buildMs=1240 worstStageMs=77
+
+[Crowd] agents=55 visible=7 tris=6274 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=43.1 pos=(2156.9,-0.02,69.4) kmh=225.9 dist=1861.5 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Drive] t=43.3 pos=(2168.2,-0.02,70.5) kmh=225.9 dist=1872.8 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Drive] t=43.5 pos=(2179.4,-0.02,71.7) kmh=225.8 dist=1884.1 ground=-0.02 fuel=59.9 chunks=66 yaw=84 cam=Cockpit
+
+[Race] t=38.3 you=1885m 226kmh gear=6 rpm=6064 lat=2.41 lane=2 | model=1890m 226kmh | place=1 pending=0
+
+[Drive] t=43.7 pos=(2190.6,-0.02,72.9) kmh=225.9 dist=1895.3 ground=-0.02 fuel=59.8 chunks=66 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=487072 drawEstimate=112 visibleRenderers=60 chunks=66 textures=144 textureMB=12.9 heapMB=64.1 avgFrameMs=440.5 engineDraws=134 engineTris=456973 setPass=20 instancedBuildings=36 instancedDraws=15 terrainTris=56496 roadTris=8876 propTris=5120 props=401 pending=0 buildMs=1240 worstStageMs=77
+
+[Crowd] agents=55 visible=2 tris=1792 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=43.8 pos=(2201.9,-0.02,74.0) kmh=225.9 dist=1906.6 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Drive] t=44.0 pos=(2213.1,-0.02,75.2) kmh=225.9 dist=1917.9 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Drive] t=44.2 pos=(2224.3,-0.02,76.4) kmh=225.9 dist=1929.1 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=483009 drawEstimate=109 visibleRenderers=60 chunks=65 textures=144 textureMB=12.9 heapMB=68.3 avgFrameMs=443.1 engineDraws=132 engineTris=450278 setPass=20 instancedBuildings=36 instancedDraws=14 terrainTris=52380 roadTris=8876 propTris=4608 props=401 pending=18 buildMs=1280 worstStageMs=77
+
+[Drive] t=44.4 pos=(2235.6,-0.02,77.6) kmh=225.8 dist=1940.4 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Crowd] agents=50 visible=6 tris=5377 density=1.00 hour=16.0 transient=0 people=real
+
+[Race] t=39.3 you=1948m 226kmh gear=6 rpm=5817 lat=2.39 lane=2 | model=1953m 226kmh | place=1 pending=8
+
+[Drive] t=44.6 pos=(2246.8,-0.02,78.8) kmh=225.9 dist=1951.7 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Drive] t=44.7 pos=(2258.0,-0.02,80.0) kmh=225.9 dist=1963.0 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=486559 drawEstimate=110 visibleRenderers=59 chunks=65 textures=144 textureMB=12.9 heapMB=64.3 avgFrameMs=445.9 engineDraws=131 engineTris=456383 setPass=20 instancedBuildings=33 instancedDraws=16 terrainTris=56208 roadTris=8876 propTris=5632 props=401 pending=0 buildMs=1324 worstStageMs=77
+
+[Drive] t=44.9 pos=(2269.3,-0.02,81.2) kmh=225.9 dist=1974.2 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Drive] t=45.1 pos=(2280.5,-0.02,82.4) kmh=225.9 dist=1985.5 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Crowd] agents=50 visible=6 tris=7675 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Race] shot finish at 40.00
+
+[Perf] tier=medium visibleTris=535286 drawEstimate=120 visibleRenderers=61 chunks=65 textures=145 textureMB=20.9 heapMB=64.3 avgFrameMs=437.9 engineDraws=239 engineTris=658151 setPass=24 instancedBuildings=37 instancedDraws=16 terrainTris=56208 roadTris=8876 propTris=5632 props=401 pending=0 buildMs=1324 worstStageMs=77
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=535286 drawEstimate=120 visibleRenderers=61 chunks=65 textures=145 textureMB=20.9 heapMB=64.3 avgFrameMs=481.0 engineDraws=239 engineTris=658151 setPass=24 instancedBuildings=37 instancedDraws=16 terrainTris=56208 roadTris=8876 propTris=5632 props=401 pending=0 buildMs=1324 worstStageMs=77
+
+[Crowd] agents=50 visible=6 tris=7675 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=535286 drawEstimate=120 visibleRenderers=61 chunks=65 textures=145 textureMB=20.9 heapMB=64.3 avgFrameMs=828.0 engineDraws=239 engineTris=658151 setPass=24 instancedBuildings=37 instancedDraws=16 terrainTris=56208 roadTris=8876 propTris=5632 props=401 pending=0 buildMs=1324 worstStageMs=77
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Crowd] agents=50 visible=6 tris=7675 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=535286 drawEstimate=120 visibleRenderers=61 chunks=65 textures=145 textureMB=20.9 heapMB=64.3 avgFrameMs=842.8 engineDraws=239 engineTris=658151 setPass=24 instancedBuildings=37 instancedDraws=16 terrainTris=56208 roadTris=8876 propTris=5632 props=401 pending=0 buildMs=1324 worstStageMs=77
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Crowd] agents=50 visible=6 tris=7675 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=45.3 pos=(2291.7,-0.02,83.6) kmh=225.8 dist=1996.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=Cockpit
+
+[Perf] tier=medium visibleTris=535286 drawEstimate=120 visibleRenderers=61 chunks=65 textures=145 textureMB=20.9 heapMB=64.3 avgFrameMs=967.8 engineDraws=239 engineTris=658151 setPass=24 instancedBuildings=37 instancedDraws=16 terrainTris=56208 roadTris=8876 propTris=5632 props=401 pending=0 buildMs=1324 worstStageMs=77
+
+[Race] shot finish done
+
+[Camera] view=RearChase number=3 name=Chase source=code available=8/8 main=True cameras=1
+
+[Race] model finish 40.02
+
+[Drive] t=45.3 pos=(2295.4,-0.02,84.1) kmh=225.9 dist=2000.5 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=RearChase
+
+[Race] finish place=1 of 4 1:YOU:245hp:40.09 2:Amina:231hp:40.97 3:Musa:156hp:45.98 4:Tunde:143hp:47.24
+
+[Drive] t=45.5 pos=(2302.9,-0.02,84.9) kmh=225.4 dist=2008.0 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=RearChase
+
+[Crowd] agents=50 visible=6 tris=5377 density=1.00 hour=16.0 transient=0 people=real
+
+[Race] t=40.3 you=2010m 223kmh gear=6 rpm=5153 lat=2.38 lane=2 | model=2016m 226kmh | place=1 pending=0
+
+[Drive] t=45.6 pos=(2310.3,-0.02,85.7) kmh=222.4 dist=2015.5 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=RearChase
+
+[Perf] tier=medium visibleTris=8572 drawEstimate=16 visibleRenderers=0 chunks=65 textures=145 textureMB=20.9 heapMB=64.4 avgFrameMs=603.0 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=38 instancedDraws=16 terrainTris=56208 roadTris=8876 propTris=5632 props=401 pending=0 buildMs=1324 worstStageMs=77
+
+[Drive] t=45.7 pos=(2317.6,-0.02,86.5) kmh=219.3 dist=2022.8 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=RearChase
+
+[Drive] t=45.8 pos=(2324.8,-0.02,87.3) kmh=216.2 dist=2030.0 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=RearChase
+
+[Drive] t=45.9 pos=(2331.9,-0.02,88.1) kmh=213.2 dist=2037.1 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=RearChase
+
+[Perf] tier=medium visibleTris=5995 drawEstimate=15 visibleRenderers=0 chunks=65 textures=144 textureMB=12.9 heapMB=64.4 avgFrameMs=668.5 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=36 instancedDraws=15 terrainTris=56208 roadTris=8876 propTris=5632 props=401 pending=0 buildMs=1324 worstStageMs=77
+
+[Drive] t=46.1 pos=(2338.9,-0.02,88.8) kmh=210.1 dist=2044.2 ground=-0.02 fuel=59.8 chunks=65 yaw=84 cam=RearChase
+
+[Crowd] agents=50 visible=6 tris=7676 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=46.3 pos=(2352.6,-0.02,90.3) kmh=204.0 dist=2057.9 ground=-0.02 fuel=59.8 chunks=65 yaw=83 cam=RearChase
+
+[Drive] t=46.5 pos=(2362.6,-0.02,91.5) kmh=199.4 dist=2068.0 ground=-0.02 fuel=59.8 chunks=65 yaw=83 cam=RearChase
+
+[Race] t=41.3 you=2070m 197kmh gear=6 rpm=4568 lat=2.36 lane=2 | model=2080m 226kmh | place=1 pending=0
+
+[Drive] t=46.7 pos=(2372.4,-0.02,92.5) kmh=194.8 dist=2077.8 ground=-0.02 fuel=59.8 chunks=65 yaw=83 cam=RearChase
+
+[Perf] tier=medium visibleTris=4782 drawEstimate=13 visibleRenderers=0 chunks=65 textures=144 textureMB=12.9 heapMB=64.6 avgFrameMs=333.9 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=35 instancedDraws=13 terrainTris=56208 roadTris=8876 propTris=5632 props=401 pending=0 buildMs=1324 worstStageMs=77
+
+[Drive] t=46.8 pos=(2381.9,-0.02,93.6) kmh=190.3 dist=2087.4 ground=-0.02 fuel=59.8 chunks=65 yaw=83 cam=RearChase
+
+[Crowd] agents=50 visible=6 tris=14572 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=47.1 pos=(2394.3,-0.02,95.0) kmh=184.2 dist=2099.8 ground=-0.02 fuel=59.8 chunks=65 yaw=83 cam=RearChase
+
+[Drive] t=47.3 pos=(2403.3,-0.02,96.0) kmh=179.6 dist=2108.8 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=47.4 pos=(2412.1,-0.02,97.0) kmh=175.1 dist=2117.7 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Perf] tier=medium visibleTris=7337 drawEstimate=14 visibleRenderers=0 chunks=64 textures=144 textureMB=12.9 heapMB=67.0 avgFrameMs=334.7 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=36 instancedDraws=14 terrainTris=52018 roadTris=8892 propTris=5632 props=396 pending=32 buildMs=1344 worstStageMs=77
+
+[Race] t=42.3 you=2121m 172kmh gear=6 rpm=3985 lat=2.34 lane=2 | model=2142m 226kmh | place=1 pending=30
+
+[Drive] t=47.6 pos=(2420.7,-0.02,98.0) kmh=170.5 dist=2126.3 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=47.8 pos=(2429.0,-0.02,98.9) kmh=166.0 dist=2134.6 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Crowd] agents=49 visible=6 tris=5377 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=48.0 pos=(2439.8,-0.02,100.2) kmh=159.9 dist=2145.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=48.2 pos=(2447.6,-0.02,101.1) kmh=155.4 dist=2153.3 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Perf] tier=medium visibleTris=7528 drawEstimate=14 visibleRenderers=0 chunks=64 textures=144 textureMB=12.9 heapMB=65.0 avgFrameMs=334.1 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=36 instancedDraws=14 terrainTris=55946 roadTris=8892 propTris=5376 props=396 pending=2 buildMs=1419 worstStageMs=77
+
+[Drive] t=48.4 pos=(2455.2,-0.02,101.9) kmh=150.8 dist=2160.9 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Race] t=43.3 you=2165m 147kmh gear=6 rpm=3404 lat=2.34 lane=2 | model=2205m 226kmh | place=1 pending=0
+
+[Drive] t=48.6 pos=(2462.5,-0.02,102.8) kmh=146.3 dist=2168.3 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=48.8 pos=(2469.7,-0.02,103.6) kmh=141.8 dist=2175.5 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Crowd] agents=49 visible=5 tris=4481 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=48.9 pos=(2476.6,-0.02,104.4) kmh=137.3 dist=2182.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Perf] tier=medium visibleTris=8249 drawEstimate=16 visibleRenderers=0 chunks=64 textures=144 textureMB=12.9 heapMB=65.8 avgFrameMs=336.3 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=32 instancedDraws=16 terrainTris=55946 roadTris=8892 propTris=5376 props=396 pending=0 buildMs=1421 worstStageMs=77
+
+[Drive] t=49.2 pos=(2485.5,-0.02,105.5) kmh=131.3 dist=2191.3 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=49.4 pos=(2491.8,-0.02,106.2) kmh=126.7 dist=2197.7 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Race] t=44.3 you=2203m 122kmh gear=6 rpm=2826 lat=2.33 lane=2 | model=2268m 226kmh | place=1 pending=0
+
+[Drive] t=49.6 pos=(2500.0,-0.02,107.2) kmh=120.7 dist=2205.9 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Crowd] agents=49 visible=4 tris=3585 density=1.00 hour=16.0 transient=0 people=real
+
+[Perf] tier=medium visibleTris=9150 drawEstimate=16 visibleRenderers=0 chunks=64 textures=144 textureMB=12.9 heapMB=65.8 avgFrameMs=333.5 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=34 instancedDraws=16 terrainTris=55946 roadTris=8892 propTris=5376 props=396 pending=0 buildMs=1421 worstStageMs=77
+
+[Drive] t=49.8 pos=(2505.9,-0.02,107.9) kmh=116.2 dist=2211.8 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=50.0 pos=(2511.5,-0.02,108.6) kmh=111.7 dist=2217.5 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=50.2 pos=(2518.7,-0.02,109.4) kmh=105.8 dist=2224.7 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=50.4 pos=(2523.8,-0.02,110.0) kmh=101.3 dist=2229.8 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Perf] tier=medium visibleTris=7463 drawEstimate=16 visibleRenderers=0 chunks=64 textures=144 textureMB=12.9 heapMB=65.9 avgFrameMs=334.4 engineDraws=3 engineTris=1682 setPass=3 instancedBuildings=31 instancedDraws=16 terrainTris=55946 roadTris=8892 propTris=5376 props=396 pending=0 buildMs=1421 worstStageMs=77
+
+[Race] t=45.3 you=2233m 97kmh gear=4 rpm=3105 lat=2.31 lane=2 | model=2331m 226kmh | place=1 pending=0
+
+[Drive] t=50.6 pos=(2528.7,-0.02,110.6) kmh=96.8 dist=2234.7 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Crowd] agents=49 visible=0 tris=0 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=50.8 pos=(2534.9,-0.02,111.4) kmh=90.8 dist=2241.0 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Race] shot result at 45.58
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Perf] tier=medium visibleTris=223341 drawEstimate=88 visibleRenderers=52 chunks=64 textures=145 textureMB=20.9 heapMB=66.6 avgFrameMs=358.8 engineDraws=159 engineTris=312037 setPass=28 instancedBuildings=30 instancedDraws=13 terrainTris=55946 roadTris=8892 propTris=5376 props=396 pending=0 buildMs=1421 worstStageMs=77
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Crowd] agents=49 visible=0 tris=0 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Perf] tier=medium visibleTris=223341 drawEstimate=88 visibleRenderers=52 chunks=64 textures=145 textureMB=20.9 heapMB=66.6 avgFrameMs=522.5 engineDraws=159 engineTris=312037 setPass=28 instancedBuildings=30 instancedDraws=13 terrainTris=55946 roadTris=8892 propTris=5376 props=396 pending=0 buildMs=1421 worstStageMs=77
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Crowd] agents=49 visible=0 tris=0 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Perf] tier=medium visibleTris=223341 drawEstimate=88 visibleRenderers=52 chunks=64 textures=145 textureMB=20.9 heapMB=66.7 avgFrameMs=689.3 engineDraws=159 engineTris=312037 setPass=28 instancedBuildings=30 instancedDraws=13 terrainTris=55946 roadTris=8892 propTris=5376 props=396 pending=0 buildMs=1421 worstStageMs=77
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Perf] tier=medium visibleTris=223341 drawEstimate=88 visibleRenderers=52 chunks=64 textures=145 textureMB=20.9 heapMB=66.7 avgFrameMs=713.8 engineDraws=159 engineTris=312037 setPass=28 instancedBuildings=30 instancedDraws=13 terrainTris=55946 roadTris=8892 propTris=5376 props=396 pending=0 buildMs=1421 worstStageMs=77
+
+[Crowd] agents=49 visible=0 tris=0 density=1.00 hour=16.0 transient=0 people=real
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Drive] t=50.9 pos=(2536.3,-0.02,111.5) kmh=89.3 dist=2242.4 ground=-0.02 fuel=59.8 chunks=64 yaw=83 cam=RearChase
+
+[Race] shot result done
+
+[Race] review over
