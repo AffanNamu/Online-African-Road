@@ -50,6 +50,26 @@ public class TrailerTests
         Assert.Contains("straighten", At(3f, 0f, 50f).Hint); Assert.Contains("Too far", At(-1f, 0f, 0f).Hint); Assert.Contains("left", At(4f, -1f, 0f).Hint); Assert.Contains("straight", At(4f, 0.1f, 0f).Hint); Assert.Equal("", At(40f, 0f, 0f).Hint); Assert.False(At(5f, 0f, 170f).Near);
     }
 
+    [Fact] public void TheWheelsTurnFullyAtAWalkAndLittleAtSpeed()
+    {
+        Assert.Equal(90f, LongSteer.LimitDeg(3f, 3.9f, LongSteer.Full)); Assert.InRange(LongSteer.LimitDeg(12f, 3.9f, LongSteer.Full), 35f, 45f); Assert.InRange(LongSteer.LimitDeg(30f, 3.9f, LongSteer.Full), 6f, 9f); Assert.InRange(LongSteer.LimitDeg(90f, 3.9f, LongSteer.Full), 2.4f, 3f);
+        float last = 91f; for (float v = 0f; v < 120f; v += 2f) { float d = LongSteer.LimitDeg(v, 3.9f, LongSteer.Empty); Assert.True(d <= last); last = d; } Assert.True(LongSteer.Pull(false, 0f) > LongSteer.Pull(true, 0f) && LongSteer.Pull(true, 0f) > LongSteer.Pull(true, 1f)); Assert.Equal(LongSteer.Full, LongSteer.Pull(true, 7f)); Assert.Equal(90f, LongSteer.LimitDeg(float.NaN, 3.9f, 2f));
+    }
+
+    [Fact] public void TheEngineFollowsTheNumberInTheName()
+    {
+        var heads = VehicleCatalog.All.Where(v => v.Head).OrderBy(h => int.Parse(h.Id.Split('_')[2])).ToArray(); for (int i = 1; i < heads.Length; i++) { Assert.True(heads[i].PowerKw > heads[i - 1].PowerKw, heads[i].Id); Assert.True(heads[i].TorqueNm > heads[i - 1].TorqueNm, heads[i].Id); Assert.True(heads[i].CargoKg > heads[i - 1].CargoKg, heads[i].Id); Assert.True(heads[i].TopSpeedKmh >= heads[i - 1].TopSpeedKmh, heads[i].Id); }
+        foreach (var h in heads) { int n = int.Parse(h.Id.Split('_')[2]); if (n >= 400) Assert.InRange(h.PowerKw * 1.35962f, n - 3f, n + 3f); }
+    }
+
+    [Fact] public void WarehousesAreSortedByDistanceAndTheirJobsByPay()
+    {
+        WarehouseJob J(int i, string slug, double x, long pay, bool ok = true) => new WarehouseJob { Index = i, Slug = slug, Place = slug, X = x, Reward = pay, Eligible = ok };
+        var l = Warehouses.Near(new[] { J(0, "far", 5000, 10), J(1, "near", 900, 100), J(2, "near", 900, 700), J(3, "gone", 90000, 9), J(4, "shut", 10, 9, false), J(5, "near", double.NaN, 9) }, 0, 0);
+        Assert.Equal(new[] { "near", "far" }, l.Select(w => w.Name).ToArray()); Assert.Equal(new[] { 2, 1 }, l[0].Jobs.Select(j => j.Index).ToArray()); Assert.Empty(Warehouses.Near(null, 0, 0)); Assert.Equal("900 m", Warehouses.Away(904f)); Assert.Equal("5.0 km", Warehouses.Away(5000f));
+        Assert.Equal("ahead", Warehouses.Where(-10f)); Assert.Equal("to the right", Warehouses.Where(90f)); Assert.Equal("to the left", Warehouses.Where(-60f)); Assert.Equal("behind you", Warehouses.Where(-175f));
+    }
+
     [Fact] public void ABodyFollowsItsPinAndSettlesOnTheCurve()
     {
         float yaw = 40f; for (int i = 0; i < 400; i++) yaw = FollowBody.Yaw(yaw, 0f, 0.1f); Assert.InRange(yaw, 0f, 0.6f);                             // forward in a straight line: the bend dies out
@@ -97,7 +117,7 @@ public class TrailerTests
 
     [Fact] public void TheHeadsOfTheLongTrucksAreInTheCatalogAndPullTheirLoad()
     {
-        var heads = VehicleCatalog.All.Where(v => v.Head).ToArray(); Assert.Equal(new[] { "aro_titan_40", "aro_titan_60", "aro_titan_440", "aro_titan_460", "aro_titan_480" }, heads.Select(h => h.Id).ToArray());
+        var heads = VehicleCatalog.All.Where(v => v.Head).ToArray(); Assert.Equal(new[] { "aro_titan_40", "aro_titan_60", "aro_titan_440", "aro_titan_460", "aro_titan_480", "aro_titan_560", "aro_titan_620" }, heads.Select(h => h.Id).ToArray());
         foreach (var h in heads) { Assert.InRange(h.MassKg, 6500, 10000); Assert.True(h.TorqueNm * h.Gears[0] * h.FinalDrive / 0.55f > (h.MassKg + 38000f) * 9.81f * 0.10f, h.Id + " cannot pull a full body up a slope of ten in a hundred"); }
     }
 }

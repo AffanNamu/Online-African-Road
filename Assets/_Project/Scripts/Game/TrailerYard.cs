@@ -14,10 +14,12 @@ namespace ARO.Game
     /// </summary>
     public sealed class TrailerYard : MonoBehaviour
     {
-        DrivingSession _s; TrafficManager _traffic; Rigidbody _rb; VehicleController _v; bool _head; readonly List<Trailer> _bodies = new List<Trailer>(); Trailer _on, _near; CouplingState _state; string _load = ""; float _next, _placeAt; bool _loggedNear;
+        DrivingSession _s; TrafficManager _traffic; Rigidbody _rb; VehicleController _v; bool _head; readonly List<Trailer> _bodies = new List<Trailer>(); Trailer _on, _near, _left; CouplingState _state; string _load = ""; float _wheelbase = 3.9f, _craneAt; WarehouseStop _atWarehouse; float _next, _placeAt; bool _loggedNear;
         string _jobId; TrailerSpec _need; string _needLoad; TrailerSpots.Spot _spot; TrailerSpec _spotFor; readonly Queue<(TrailerSpec spec, TrailerSpots.Spot spot)> _waiting = new Queue<(TrailerSpec, TrailerSpots.Spot)>();
         /// <summary>The body behind the player's head, or null.</summary>
         public Trailer On => _on;
+        /// <summary>The head stands close to a body that it could connect.</summary>
+        public bool Beside => _near != null && _state.Near;
         /// <summary>The yard of this world (the review camera and the test pages ask it).</summary>
         public static TrailerYard Current { get; private set; }
         /// <summary>What to tell the other players about it (TrailerNet): nothing without a body.</summary>
@@ -32,9 +34,10 @@ namespace ARO.Game
         // ---------------------------------------------------------------- the player's vehicle
         void Spawned(VehicleController v)
         {
-            if (_v != null) _v.HitchRequested -= Press; foreach (var b in _bodies) if (b != null) Destroy(b.gameObject); _bodies.Clear(); _waiting.Clear(); _on = _near = null; _jobId = null; _need = null; _spotFor = null; if (_s.Cam != null) { _s.Cam.towed = null; _s.Cam.CoupleAt = null; } if (_traffic != null) _traffic.PlayerTail = 0f;
+            if (_v != null) _v.HitchRequested -= Press; foreach (var b in _bodies) if (b != null) Destroy(b.gameObject); _bodies.Clear(); _waiting.Clear(); _on = _near = _left = null; _jobId = null; _need = null; _spotFor = null; if (_s.Cam != null) { _s.Cam.towed = null; _s.Cam.CoupleAt = null; } if (_traffic != null) _traffic.PlayerTail = 0f;
             _v = v; var spec = v != null && v.definition != null ? VehicleCatalog.Find(v.definition.id) : null; _head = spec != null && spec.Head && Trailer.PlateOf(v) != null; if (!_head) { Show(false); return; }
-            _rb = v.GetComponent<Rigidbody>(); v.HitchRequested += Press; _placeAt = -1f; Debug.Log($"[Trailer] {v.definition.id} can pull a body");
+            _rb = v.GetComponent<Rigidbody>(); v.HitchRequested += Press; _craneAt = 0f; if (_atWarehouse == null) _atWarehouse = FindFirstObjectByType<WarehouseStop>();
+            float front = 0f, rear = 0f; int n = 0; foreach (var a in v.axles) { float z = a.left.transform.localPosition.z; if (z > 0f) front = z; else { rear += z; n++; } } _wheelbase = Mathf.Clamp(front - (n > 0 ? rear / n : -3f), 3f, 8f); _placeAt = -1f; Debug.Log($"[Trailer] {v.definition.id} can pull a body");
         }
 
         /// <summary>Once the head stands on the ground: the body a test page asks for, or the four bodies beside the road for a drive without a job.</summary>
@@ -72,7 +75,7 @@ namespace ARO.Game
             if (Time.unscaledTime >= _next)
             {
                 _next = Time.unscaledTime + 0.1f; FollowJob(); if (_waiting.Count > 0) { var w = _waiting.Dequeue(); if (!Place(w.spec, w.spot, out _) && Flat(_v.transform.position, w.spot) < 1500f) _waiting.Enqueue(w); }
-                _near = null; _state = default; float best = 1e9f; if (_on == null) foreach (var b in _bodies) { if (b == null) continue; var m = b.Measure(_v); if (m.Near && Mathf.Abs(m.Back) < best) { best = Mathf.Abs(m.Back); _near = b; _state = m; } }
+                _near = null; _state = default; float best = 1e9f; if (_on == null) foreach (var b in _bodies) { if (b == null || b == _left && !_v.Reversing) continue; var m = b.Measure(_v); if (m.Near && Mathf.Abs(m.Back) < best) { best = Mathf.Abs(m.Back); _near = b; _state = m; } }
                 if (_near != null && !_loggedNear) { _loggedNear = true; Debug.Log(System.FormattableString.Invariant($"[Trailer] near {_near.Spec.Id} back={_state.Back:F1} side={_state.Side:F2} angle={_state.AngleDeg:F0}")); } if (_near == null) _loggedNear = false;
             }
             else if (_near != null && _on == null) _state = _near.Measure(_v);
@@ -81,6 +84,9 @@ namespace ARO.Game
                 bool look = _near != null && _on == null && _state.Near && (_v.Reversing || _s.Cam.CoupleAt.HasValue && _v.SpeedKmh < 4f); if (look) _s.Cam.CoupleAt = Vector3.Lerp(Trailer.PlateOf(_v).position, _near.Pin.position, 0.5f); else if (_s.Cam.CoupleAt.HasValue && (_on == null || _on.Now == Trailer.State.Coupled && _on.LegsUp > 0.9f || _v.SpeedKmh > 4f)) _s.Cam.CoupleAt = null;
             }
             if (SmokeMode.AutoHitch && _near != null && _on == null && _state.Ready && _v.SpeedKmh < 1f) Press();
+            _v.SteerLimitDeg = LongSteer.LimitDeg(_v.SpeedKmh, _wheelbase, LongSteer.Pull(_on != null, _on != null ? _on.LoadKg / _on.Spec.MaxLoadKg : 0f));
+            if (_left != null && (Trailer.PlateOf(_v).position - _left.Pin.position).sqrMagnitude > 64f) { if (_s.Cam != null && _on == null) _s.Cam.towed = null; _left = null; }      // only now does the camera come in again: until here it stood behind the body
+            if (SmokeMode.Crane && _on != null && _on.Now == Trailer.State.Coupled) { if (_craneAt <= 0f) _craneAt = Time.time + 6f; else if (Time.time > _craneAt && _on.Load == "" && !_on.Hanging) _on.Receive("container", 24000f, 7f, 14f); }
             Panel(); if (SmokeMode.Drive) Report();
         }
 
@@ -138,11 +144,11 @@ namespace ARO.Game
             if (!_head || _v == null || !_s.Active) return;
             if (_on != null)
             {
-                if (_on.Now != Trailer.State.Coupled) return; if (_v.SpeedKmh > 2f) { _s.Say("Stop first, then drop the body.", 3f, Severity.Warning); return; }
+                if (_on.Now != Trailer.State.Coupled) return; if (_on.Hanging) { _s.Say("Wait until the crane is done.", 3f, Severity.Warning); return; } if (_v.SpeedKmh > 2f) { _s.Say("Stop first, then drop the body.", 3f, Severity.Warning); return; }
                 if (_s.Phase == JobPhase.ToDestination) { _s.Say("Deliver the cargo first.", 3f, Severity.Warning); return; }
                 _on.Drop(); _s.Say("Legs coming down. Wait, then drive out slowly.", 4f); return;
             }
-            if (_near == null) { _s.Say("Reverse up to a body to connect it.", 3f); return; }
+            if (_near == null) { if (_atWarehouse != null && _atWarehouse.At != null) return; _s.Say("Reverse up to a body to connect it.", 3f); return; }
             if (!_state.Ready) { _s.Say(_state.Hint, 3f); return; }
             if (_v.SpeedKmh > Coupling.MaxKmh) { _s.Say("Slower, then connect.", 3f, Severity.Warning); return; }
             if (_near.Couple(_v)) TakeOn(_near);
@@ -150,26 +156,26 @@ namespace ARO.Game
 
         void TakeOn(Trailer t)
         {
-            _on = t; _near = null; if (_s.Cam != null) _s.Cam.towed = t.transform; if (_traffic != null) _traffic.PlayerTail = 11.5f;
+            _on = t; _near = _left = null; _stoodAt = Time.unscaledTime; if (_s.Cam != null) _s.Cam.towed = t.transform; if (_traffic != null) _traffic.PlayerTail = 11.5f;
             t.Coupled += OnCoupled; t.Dropped += OnDropped; if (t.Now == Trailer.State.Coupled) OnCoupled(t);
         }
         void OnCoupled(Trailer t) { bool right = _need == null || t.Spec == _need; _s.Say(right ? t.Spec.Name + " connected." : $"{t.Spec.Name} connected, but this job needs a {_need.Name.ToLowerInvariant()}.", 4f, right ? Severity.Success : Severity.Warning); }
         void OnDropped(Trailer t)
         {
-            t.Coupled -= OnCoupled; t.Dropped -= OnDropped; if (_on == t) _on = null; if (_s.Cam != null) { _s.Cam.towed = null; _s.Cam.CoupleAt = null; } if (_traffic != null) _traffic.PlayerTail = 0f; if (_v != null) _s.Say("Body dropped. Drive out slowly.", 4f);
+            t.Coupled -= OnCoupled; t.Dropped -= OnDropped; if (_on == t) _on = null; _left = t; if (_s.Cam != null) _s.Cam.CoupleAt = null; if (_traffic != null) _traffic.PlayerTail = 0f; if (_v != null) _s.Say("Body dropped. Drive out slowly.", 4f);
         }
 
         // ---------------------------------------------------------------- the small panel: what stands behind, how far, how straight
-        Canvas _canvas; CanvasGroup _group; Text _title, _hint, _metres, _key; RectTransform _dot; Image _dotImage, _button; float _shown; bool _loggedButton;
+        Canvas _canvas; CanvasGroup _group, _info; float _stoodAt; Text _title, _hint, _metres, _key; RectTransform _dot; Image _dotImage, _button; float _shown; bool _loggedButton;
         void BuildPanel()
         {
             _canvas = UIKit.CreateCanvas("TrailerHud", 11); _canvas.transform.SetParent(transform, false); _group = _canvas.gameObject.AddComponent<CanvasGroup>(); _group.alpha = 0f; _group.blocksRaycasts = false; var c = _canvas.transform;
             var p = UIGfx.Panel(c, "Body", new Color(0.035f, 0.035f, 0.04f, 0.90f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-330f, 150f), new Vector2(330f, 262f)).transform;
-            UIGfx.Panel(p, "Edge", Brand.Gold, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(14f, 18f), new Vector2(18f, -18f), true);
+            _info = p.gameObject.AddComponent<CanvasGroup>(); _info.blocksRaycasts = false; UIGfx.Panel(p, "Edge", Brand.Gold, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(14f, 18f), new Vector2(18f, -18f), true);
             _title = UIKit.Label(p, "", 17, Brand.Gold, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(34f, -40f), new Vector2(-210f, -14f)); _hint = UIKit.Label(p, "", 24, Color.white, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(34f, -74f), new Vector2(-205f, -38f)); _hint.horizontalOverflow = HorizontalWrapMode.Overflow;
             var track = UIGfx.Panel(p, "Track", new Color(1f, 1f, 1f, 0.16f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(34f, 20f), new Vector2(434f, 26f), true).transform; UIGfx.Panel(track, "Middle", new Color(1f, 1f, 1f, 0.55f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-28f, -5f), new Vector2(28f, 5f), true);
             _dotImage = UIGfx.Shape(track, "Dot", UIGfx.Disc, Brand.Gold, Vector2.zero, 24f, new Vector2(0.5f, 0.5f)); _dot = _dotImage.rectTransform;
-            var b = new GameObject("Btn_Hitch", typeof(RectTransform), typeof(Image), typeof(Button)); b.transform.SetParent(p, false); var rt = (RectTransform)b.transform; rt.anchorMin = rt.anchorMax = new Vector2(1f, 0.5f); rt.pivot = new Vector2(1f, 0.5f); rt.anchoredPosition = new Vector2(-16f, 0f); rt.sizeDelta = new Vector2(176f, 80f);
+            var b = new GameObject("Btn_Hitch", typeof(RectTransform), typeof(Image), typeof(Button)); b.transform.SetParent(c, false); var rt = (RectTransform)b.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f); rt.pivot = new Vector2(1f, 0.5f); rt.anchoredPosition = new Vector2(314f, 206f); rt.sizeDelta = new Vector2(176f, 80f);
             _button = b.GetComponent<Image>(); _button.sprite = UIGfx.Glass; _button.type = Image.Type.Sliced; var bt = b.GetComponent<Button>(); bt.targetGraphic = _button; bt.onClick.AddListener(Press);
             _metres = UIKit.Label(b.transform, "", 26, Brand.Ink, TextAnchor.MiddleCenter, new Vector2(0f, 0.28f), Vector2.one, Vector2.zero, Vector2.zero); _metres.fontStyle = FontStyle.Bold; _key = UIKit.Label(b.transform, "", 15, Brand.Ink, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(1f, 0.36f), new Vector2(0f, 6f), Vector2.zero);
         }
@@ -181,12 +187,13 @@ namespace ARO.Game
             if (SmokeMode.Orbit != null) { Show(false); return; }
             if (_on != null)
             {   // connected: a word while the legs move, and the way to drop it once the truck stands
-                bool busy = _on.Now != Trailer.State.Coupled || _on.LegsUp < 1f, still = _v.SpeedKmh < 1.5f && _s.Phase != JobPhase.ToDestination; Show(busy || still); if (!busy && !still) return;
+                bool busy = _on.Now != Trailer.State.Coupled || _on.LegsUp < 1f, still = _v.SpeedKmh < 1.5f && _s.Phase != JobPhase.ToDestination; if (busy || !still) _stoodAt = Time.unscaledTime; Show(busy || still); if (!busy && !still) return;
+                _info.alpha = Mathf.MoveTowards(_info.alpha, busy || Time.unscaledTime - _stoodAt < 4f ? 1f : 0f, Time.unscaledDeltaTime * 3f);      // after a moment only the button stays, so that the road and the wheel are free
                 _title.text = _on.Spec.Name.ToUpperInvariant() + (_on.LoadKg > 0f ? $"   {_on.LoadKg / 1000f:0} T" : "   EMPTY"); _hint.text = _on.Now == Trailer.State.Coupling ? "Connecting" : _on.Now == Trailer.State.Dropping ? "Legs going down" : _on.LegsUp < 1f ? "Legs going up" : "Connected";
                 float g = _on.Now == Trailer.State.Coupling ? 0f : _on.LegsUp; _dot.anchoredPosition = new Vector2(Mathf.Lerp(-188f, 188f, g), 0f); _dotImage.color = Brand.Good; Key(!busy, "DROP"); return;
             }
             if (_near == null || !_state.Near) { Show(false); return; }
-            Show(true); _title.text = _near.Spec.Name.ToUpperInvariant() + (_need != null && _near.Spec != _need ? "   NOT FOR THIS JOB" : ""); _hint.text = _state.Hint; _dot.anchoredPosition = new Vector2(Mathf.Clamp(_state.Side / 3f, -1f, 1f) * 188f, 0f); _dotImage.color = Mathf.Abs(_state.Side) <= Coupling.MaxSideM ? Brand.Good : Brand.Gold; Key(_state.Ready, "CONNECT");
+            _info.alpha = 1f; Show(true); _title.text = _near.Spec.Name.ToUpperInvariant() + (_need != null && _near.Spec != _need ? "   NOT FOR THIS JOB" : ""); _hint.text = _state.Hint; _dot.anchoredPosition = new Vector2(Mathf.Clamp(_state.Side / 3f, -1f, 1f) * 188f, 0f); _dotImage.color = Mathf.Abs(_state.Side) <= Coupling.MaxSideM ? Brand.Good : Brand.Gold; Key(_state.Ready, "CONNECT");
         }
 
         void Key(bool on, string word)

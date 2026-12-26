@@ -28,7 +28,7 @@ namespace ARO.Vehicles
         public float TotalKg => Spec.TareKg + LoadKg;
         public event System.Action<Trailer> Coupled, Dropped;
 
-        const float SlideSeconds = 0.9f, LegSeconds = 2.6f, Balance = 5.7f, Over = 8.21f, WheelR = 0.52f, YawStop = 88f;
+        const float SlideSeconds = 0.9f, LegSeconds = 2.6f, Balance = 5.7f, Over = 8.21f, WheelR = 0.52f, YawStop = 78f;
         static readonly int Emission = Shader.PropertyToID("_EmissionColor");
         VehicleModelFactory.TrailerParts _p; Rigidbody _rb, _headRb; Transform _plate; ConfigurableJoint _joint; MaterialPropertyBlock _mpb; Vector3 _legHome, _from; Quaternion _fromRot; float _t, _grip = 1f, _brake, _left, _right, _back; WheelCollider[] _rear; JointSpring[] _rearWas; GameObject _headLines; AirLines _lines;
 
@@ -44,8 +44,40 @@ namespace ARO.Vehicles
         // ---------------------------------------------------------------- the load
         public void SetLoad(string load, float kg)
         {
-            Load = load ?? ""; LoadKg = Load == "" ? 0f : Mathf.Clamp(kg, 0f, Spec.MaxLoadKg); foreach (var l in _p.Loads) if (l.Value.activeSelf != (l.Key == Load)) l.Value.SetActive(l.Key == Load); Weigh();
+            Load = load ?? ""; LoadKg = Load == "" ? 0f : Mathf.Clamp(kg, 0f, Spec.MaxLoadKg); if (Hanging) { Hanging = false; _hungDone = null; if (_hook != null) _hook.localPosition = _hookHome; } foreach (var l in _p.Loads) if (l.Value.activeSelf != (l.Key == Load)) l.Value.SetActive(l.Key == Load); Weigh();
             if (Head != null && Now == State.Coupled) Springs(true);
+        }
+
+        // ---------------------------------------------------------------- a crane brings the load or takes it away
+        /// <summary>A load hangs over the deck on somebody's hook.</summary>
+        public bool Hanging { get; private set; }
+        string _hung; Transform _hook; Vector3 _hookHome; float _hungKg, _high, _hungT, _hungSeconds, _dip; bool _up; System.Action<Trailer> _hungDone;
+        /// <summary>The part of this body that is a load ("container" on the long board), for a crane that wants its cable to end on it; null when this body has no such load.</summary>
+        public Transform LoadPart(string load) => _p.Loads.TryGetValue(load ?? "", out var g) ? g.transform : null;
+        /// <summary>Where the middle of a load's underside comes to rest, in the world; the load lies along the body (forward = to the head).</summary>
+        public Vector3 LoadSpot => transform.TransformPoint(new Vector3(0f, 1.50f, -5.0f));
+
+        /// <summary>
+        /// A crane sets `load` down on this empty body: it appears `height` metres over the deck and comes down in `seconds`, slower at the end; then its weight is on the wheels and `landed` is called. It waits while the truck rolls.
+        /// False when the body is not free or has no such load. The crane itself, and the container on its way from the ship to that point, are not here (docs/LONG_TRUCKS.md).
+        /// </summary>
+        public bool Receive(string load, float kg, float height = 7f, float seconds = 9f, System.Action<Trailer> landed = null) => Hang(load, kg, height, seconds, false, landed);
+
+        /// <summary>A crane lifts the load off again: the weight is gone at once, the load rises `height` metres and disappears there (the crane carries its own from that point on).</summary>
+        public bool GiveUp(float height = 7f, float seconds = 7f, System.Action<Trailer> gone = null) { string l = Load; if (l == "") return false; SetLoad("", 0f); return Hang(l, 0f, height, seconds, true, gone); }
+
+        bool Hang(string load, float kg, float height, float seconds, bool up, System.Action<Trailer> done)
+        {
+            var t = LoadPart(load); if (t == null || Hanging || Load != "" || Now == State.Coupling || Now == State.Dropping) return false; if (_hook != t) { _hook = t; _hookHome = t.localPosition; }
+            _hung = load; _hungKg = kg; _high = Mathf.Max(0.1f, height); _hungSeconds = Mathf.Max(0.5f, seconds); _hungT = 0f; _up = up; _hungDone = done; Hanging = true; t.localPosition = _hookHome + Vector3.up * (up ? 0f : _high); t.gameObject.SetActive(true); return true;
+        }
+
+        void Swing()
+        {
+            if (_dip > 0f) { _dip = 0f; if (!_rb.isKinematic) _rb.AddForceAtPosition(Vector3.down * LoadKg * 0.5f, LoadSpot, ForceMode.Impulse); }
+            if (!Hanging || _hook == null) return; if (_rb.isKinematic || _rb.linearVelocity.sqrMagnitude < 0.25f) _hungT += Time.deltaTime / _hungSeconds; float s = Mathf.Clamp01(_hungT), h = _high * Mathf.Pow(_up ? s : 1f - s, 1.5f), sway = Mathf.Min(1f, h) * 0.05f;
+            _hook.localPosition = _hookHome + new Vector3(Mathf.Sin(Time.time * 1.1f) * sway, h, Mathf.Sin(Time.time * 0.8f) * sway); if (s < 1f) return;
+            Hanging = false; _hook.localPosition = _hookHome; if (_up) _hook.gameObject.SetActive(false); else { SetLoad(_hung, _hungKg); _dip = 1f; Debug.Log($"[Trailer] {_hung} set down on {Spec.Id}, total {TotalKg:F0} kg"); } var d = _hungDone; _hungDone = null; d?.Invoke(this);
         }
 
         void Weigh()
@@ -93,6 +125,7 @@ namespace ARO.Vehicles
             _rb.isKinematic = false; var j = gameObject.AddComponent<ConfigurableJoint>(); j.autoConfigureConnectedAnchor = false; j.connectedBody = _headRb; j.anchor = _p.Pin.localPosition; j.connectedAnchor = _headRb.transform.InverseTransformPoint(_plate.position); j.axis = Vector3.up; j.secondaryAxis = Vector3.right;
             j.xMotion = j.yMotion = j.zMotion = ConfigurableJointMotion.Locked; j.angularXMotion = j.angularYMotion = j.angularZMotion = ConfigurableJointMotion.Limited;
             j.lowAngularXLimit = new SoftJointLimit { limit = -YawStop }; j.highAngularXLimit = new SoftJointLimit { limit = YawStop }; j.angularYLimit = new SoftJointLimit { limit = 14f }; j.angularZLimit = new SoftJointLimit { limit = 7f };      // turn, nod, lean
+            j.angularXDrive = new JointDrive { positionSpring = 0f, positionDamper = 45000f, maximumForce = 160000f };                     // the plate rubs: the body does not whip round
             j.enableCollision = false; j.enablePreprocessing = false; j.projectionMode = JointProjectionMode.PositionAndRotation; j.projectionDistance = 0.04f; j.projectionAngle = 8f; _joint = j;
             OnPlate(rot, out var p); transform.SetPositionAndRotation(p, rot); _rb.position = p; _rb.rotation = rot; Physics.SyncTransforms(); _rb.linearVelocity = _headRb.GetPointVelocity(_plate.position); _rb.angularVelocity = Vector3.zero;
             _headRb.solverIterations = Mathf.Max(_headRb.solverIterations, 24); _headRb.solverVelocityIterations = Mathf.Max(_headRb.solverVelocityIterations, 8); if (_p.LegBox != null) _p.LegBox.enabled = false; foreach (var w in _p.Wheels) { w.brakeTorque = 0f; w.motorTorque = 0.0001f; }
@@ -134,13 +167,17 @@ namespace ARO.Vehicles
             var st = Head.definition.stats; float pedal = Mathf.Clamp01(Head.axles[0].left.brakeTorque / Mathf.Max(1f, st.brakeTorqueNm * 0.5f)); if (Head.HandbrakeOn || Now == State.Dropping) pedal = 1f; float torque = pedal * TotalKg / _p.Wheels.Length * 9.81f * WheelR * 0.62f;
             bool grip = !Mathf.Approximately(_grip, Head.GripMultiplier); if (grip) _grip = Head.GripMultiplier;
             foreach (var w in _p.Wheels) { w.brakeTorque = torque; w.motorTorque = pedal > 0f ? 0f : 0.0001f; if (grip) { var f = w.forwardFriction; f.stiffness = Spec.Grip * _grip; w.forwardFriction = f; var s = w.sidewaysFriction; s.stiffness = Spec.SideGrip * _grip; w.sidewaysFriction = s; } }
+            // the driven wheels of the head do not spin: with the weight of a body behind them they would only dig in and shift up
+            foreach (var a in Head.axles) if (a.drive) { Hold(a.left); Hold(a.right); }
             // a loaded truck drinks more
             Head.fuelL = Mathf.Max(0f, Head.fuelL - Head.SpeedKmh / 3.6f * Time.fixedDeltaTime / 1000f * st.fuelBurnLPerKm * 0.7f * TotalKg / 30000f * (0.3f + Head.Pedal * 0.7f));
         }
 
+        static void Hold(WheelCollider w) { if (w.motorTorque != 0f && w.GetGroundHit(out var h)) { float slip = Mathf.Abs(h.forwardSlip); if (slip > 0.22f) w.motorTorque *= Mathf.Clamp01(1f - (slip - 0.22f) * 3.2f); } }
+
         void Update()
         {
-            if (Now == State.Parked) return; Legs(); if (Now == State.Coupling || Head == null) return;
+            Swing(); if (Now == State.Parked) return; Legs(); if (Now == State.Coupling || Head == null) return;
             for (int i = 0; i < _p.Wheels.Length; i++) if (_p.WheelVisuals[i] != null) { _p.Wheels[i].GetWorldPose(out var pos, out var rot); _p.WheelVisuals[i].SetPositionAndRotation(pos, rot); }
             VehicleLightPolicy.Indicators(Head.Indicator, Head.Hazard, VehicleLights.Blink, out bool l, out bool r); Lamps(VehicleLightPolicy.TailLevel(Head.LightsOn, Head.BrakeLit), l, r, Head.Reversing);
         }

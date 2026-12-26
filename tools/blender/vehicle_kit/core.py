@@ -64,9 +64,33 @@ def join(objs, name):
     o = bpy.context.view_layer.objects.active; o.name = name; o.data.name = name; return o
 
 
+def laid_on(o, out):
+    """Marks lettering and thin panels that lie on a bigger surface, with the way they face: in the coarser levels they keep their shape longer and stand a little further off, because the surface under them wanders
+    by a centimetre or two there and would break through them in patches."""
+    at = o.data.attributes.new("laid_on", "FLOAT_VECTOR", "POINT"); at.data.foreach_set("vector", np.tile(np.array(out, np.float32), len(o.data.vertices))); return o
+
+
+def apart(o):
+    """The marked parts of `o` as an object of their own (None when it has none); `o` keeps the rest."""
+    at = o.data.attributes.get("laid_on")
+    if at is None: return None
+    import bmesh
+    n = len(o.data.vertices); v = np.empty(n * 3, np.float32); at.data.foreach_get("vector", v); on = np.abs(v.reshape(-1, 3)).sum(1) > 0.5
+    if not on.any() or on.all(): return None
+    c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c)
+    for q, gone in ((o, on), (c, ~on)): bm = bmesh.new(); bm.from_mesh(q.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.flatnonzero(gone)], context="VERTS"); bm.to_mesh(q.data); bm.free()
+    return c
+
+
 def decimate(o, ratio, weld=True, keep_edges=False, inward=0.0, normals=True):
     """Collapses to `ratio` of the triangles in place (UVs and corner attributes are interpolated, sharp edges are kept by the normals of the source)."""
     if ratio >= 0.999: return
+    top = apart(o)
+    if top is not None:
+        decimate(o, ratio, weld, keep_edges, inward, normals); at = top.data.attributes["laid_on"]; n = len(top.data.vertices); v = np.empty(n * 3, np.float32); at.data.foreach_get("vector", v); co = np.empty(n * 3, np.float32); top.data.vertices.foreach_get("co", co)
+        top.data.vertices.foreach_set("co", co + v * (0.010 if ratio > 0.2 else 0.022 if ratio > 0.08 else 0.045)); top.data.attributes.remove(at); decimate(top, min(1.0, ratio * 1.7 if ratio > 0.2 else 0.45 if ratio > 0.08 else ratio * 2.0), weld, keep_edges, 0.0, normals)
+        for q in (o, top): q.select_set(False)
+        bpy.ops.object.select_all(action="DESELECT"); o.hide_set(False); top.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join(); return
     bpy.context.view_layer.objects.active = o
     if weld:
         w = o.modifiers.new("w", "WELD"); w.merge_threshold = 1e-5; bpy.ops.object.modifier_apply(modifier="w")

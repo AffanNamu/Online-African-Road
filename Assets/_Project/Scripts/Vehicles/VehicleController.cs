@@ -44,6 +44,8 @@ namespace ARO.Vehicles
         public bool HandbrakeOn => _state.Handbrake;
         public float Pedal => CurrentGear == -1 ? _state.Brake : _state.Throttle;
         public bool BrakePedal => (CurrentGear == -1 ? _state.Throttle : _state.Brake) > 0.05f;
+        /// <summary>The most the front wheels may turn at this moment, degrees: the head of a long truck lowers it with speed and load (Trailer, TrailerYard). 90 for every other vehicle: nothing changes.</summary>
+        public float SteerLimitDeg { get; set; } = 90f;
         /// <summary>1 = dry. WeatherSystem lowers it in rain; applied to tyre friction.</summary>
         public float GripMultiplier { get; set; } = 1f;
         public float SuspensionJolt { get; private set; }   // 0..1 recent vertical impulse, for camera/audio
@@ -192,7 +194,7 @@ namespace ARO.Vehicles
 
             // Steering reduces with speed so a truck does not flip at 100 km/h.
             BrakeLit = brake > 0.05f || _state.Handbrake;
-            float steerAngle = _state.Steer * st.maxSteerDeg * Mathf.Lerp(1f, 0.25f, SpeedKmh / definition.maxSpeedKmh);
+            float steerAngle = _state.Steer * st.maxSteerDeg * Mathf.Lerp(1f, 0.25f, SpeedKmh / definition.maxSpeedKmh); if (steerAngle > SteerLimitDeg) steerAngle = SteerLimitDeg; else if (steerAngle < -SteerLimitDeg) steerAngle = -SteerLimitDeg;
             float brakeTorque = brake * st.brakeTorqueNm * 0.5f;
             float handbrake = _state.Handbrake ? st.brakeTorqueNm : 0f;
 

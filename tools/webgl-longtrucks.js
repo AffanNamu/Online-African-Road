@@ -52,6 +52,25 @@ function serve() {
       await p.view('3', 'RearChase'); await p.wait(3000); let n = p.logs.length; await p.down(' '); await p.wait(3500); await p.shot('brake-lamps'); await p.wait(9000); await p.up(' '); await p.tap('q'); await p.waitFor(/indicatorLeft=True/, 20, n); await p.shot('indicator'); await p.tap('q'); await p.down('s'); await p.wait(9000); await p.shot('reversing'); await p.up('s');
       const s = states(p); check('drive: it moves under load', Math.max(0, ...s.map(x => x.kmh)) > 15, `top ${Math.max(0, ...s.map(x => x.kmh)).toFixed(0)} km/h with ${s.length ? s[0].kg : 0} kg`); check('drive: the body bends behind the head', Math.max(0, ...s.map(x => Math.abs(x.bend))) > 3, `at most ${Math.max(0, ...s.map(x => Math.abs(x.bend))).toFixed(1)} degrees`); calm(p, 'drive'); s.forEach(x => console.log('   ', JSON.stringify(x))); await p.done();
     },
+    look_560: look('aro_titan_560', 'trailer_flat_01:container', '560-container', EXPRESS, 9, '32:6:21,150:9:21,90:3:23,-18:3:13'), look_620: look('aro_titan_620', 'trailer_open_01:sacks', '620-open', STREET, 11, '32:6:21,150:9:21,90:3:23,-18:3:13'),
+    alone: async () => {      // the two long noses by themselves, near
+      for (const [id, n] of [['aro_titan_560', '560'], ['aro_titan_620', '620']]) { const p = await open(id, 'alone', `${EXPRESS}&hour=${n === '560' ? 8 : 16.5}&quality=high&hold=1&orbit=28:4:11,150:7:12,62:2:9`); for (let i = 0; i < 3; i++) { const l = await p.waitFor(new RegExp(`\\[Review\\] shot ${i} `), 150); if (!l) { check(`alone: ${n} picture ${i}`, false); break; } await p.wait(3000); await p.shot(`${n}-${['front', 'rear', 'near'][i]}`); } await p.done(); }
+    },
+    inside_long: async () => {
+      for (const [id, n] of [['aro_titan_560', '560'], ['aro_titan_620', '620'], ['aro_titan_40', '40']]) { const p = await open(id, 'inside', `${EXPRESS}&hour=11&quality=medium&hold=1`); await p.waitFor(/smoke hold: vehicle frozen/, 60); await p.wait(6000); await p.page.mouse.click(640, 200); await p.shot(`${n}-chase`); for (const [key, name, f] of [['1', 'Cockpit', 'cockpit'], ['2', 'DriverCabin', 'cabin']]) { check(`inside: ${n} ${name}`, await p.view(key, name)); await p.wait(5000); await p.shot(`${n}-${f}`); } await p.done(); }
+    },
+    crane: async () => {      // a container comes down on the long board, as a crane sets it there
+      const p = await open('aro_titan_560', 'crane', `${EXPRESS}&hour=9&quality=medium&trailer=trailer_flat_01&crane=1`); await p.page.mouse.click(640, 200); await p.view('5', 'Left'); await p.wait(3000); await p.shot('1-over'); await p.wait(9000); await p.shot('2-low'); check('crane: the container lands', await p.waitFor(/container set down on trailer_flat_01/, 90)); await p.wait(2500); await p.shot('3-on');
+      await p.view('3', 'RearChase'); await p.down('w'); await p.wait(12000); await p.up('w'); await p.shot('4-away'); const s = states(p); check('crane: it drives off with the weight', s.length && s[s.length - 1].kg > 30000 && Math.max(...s.map(x => x.kmh)) > 8, s.length ? `${s[s.length - 1].kg} kg` : ''); calm(p, 'crane'); await p.done();
+    },
+    warehouse: async () => {  // the head alone goes to another warehouse and takes a job there
+      const p = await open('aro_titan_40', 'warehouse', `${EXPRESS}&hour=10&quality=medium&warehouse=1`); await p.page.mouse.click(640, 200); await p.wait(4000); await p.shot('1-nearby'); await p.down('w'); for (let i = 0; i < 120; i++) { await p.wait(500); const l = p.logs.some(x => /\[Warehouse\] at/.test(x)); if (l || i > 26) break; } await p.up('w'); await p.down(' ');
+      const at = await p.waitFor(/\[Warehouse\] at Second depot: 3 jobs/, 40); await p.wait(2500); await p.up(' '); check('warehouse: the list opens there', at, at || ''); await p.shot('2-list'); await p.tap('g'); check('warehouse: G takes the job', await p.waitFor(/\[Warehouse\] took TEST-B ok=True/, 20)); check('warehouse: the job asks for its body', await p.waitFor(/needs trailer_box_01/, 20)); await p.wait(4000); await p.shot('3-taken'); await p.done();
+    },
+    barrier: async () => {    // the body rubs along the barrier in the middle of the road; it must not climb it
+      const p = await open('aro_titan_480', 'barrier', `${EXPRESS}&hour=10&quality=low&trailer=trailer_box_01:box`); await p.wait(4000); await p.page.mouse.click(640, 200); await p.down('w'); await p.wait(9000); await p.down('a'); await p.wait(2200); await p.up('a'); await p.shot('1-touch'); await p.wait(5000); await p.shot('2-along'); await p.view('7', 'Overhead'); await p.wait(3000); await p.shot('3-top'); await p.up('w'); await p.wait(2000);
+      const s = states(p); check('barrier: the body stays upright', s.length && Math.max(...s.map(x => Math.abs(x.lean))) < 6, s.length ? `leans ${Math.max(...s.map(x => Math.abs(x.lean)))}` : ''); states(p).forEach(x => console.log('   ', JSON.stringify(x))); await p.done();
+    },
     yard: async () => {
       const p = await open('aro_titan_440', 'yard', `${EXPRESS}&hour=9&quality=medium&bodies=1`); await p.page.mouse.click(640, 200); for (const b of ['box', 'tank', 'flat', 'open']) check(`yard: the ${b} body waits beside the road`, await p.waitFor(new RegExp(`\\[Trailer\\] trailer_${b}_01 waits`), 60)); await p.wait(5000); await p.shot('street'); await p.view('7', 'Overhead'); await p.wait(4000); await p.shot('top'); await p.done();
     },
@@ -60,6 +79,6 @@ function serve() {
     },
   };
   const want = process.env.SCENE ? process.env.SCENE.split(',') : Object.keys(SCENES); for (const s of want) { try { await SCENES[s](); console.log(`  (${Math.round((Date.now() - t00) / 1000)} s)`); } catch (e) { check(`${s} ended early`, false, String(e).slice(0, 300)); } }
-  fs.writeFileSync(`${prefix}-log.txt`, allLogs.filter(l => /\[(Trailer|Vehicles|Camera|Light|Review|Smoke|Perf|Drive|Traffic|Hud)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 400)).slice(0, 2500).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
+  fs.writeFileSync(`${prefix}-log.txt`, allLogs.filter(l => /\[(Trailer|Warehouse|Vehicles|Camera|Light|Review|Smoke|Perf|Drive|Traffic|Hud)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 400)).slice(0, 2500).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   await browser.close(); server.close(); process.exit(results.every(r => r.ok) ? 0 : 1);
 })();

@@ -88,6 +88,7 @@ def main(argv):
     for name in views:
         lod = int(name[-1]) if name[-1].isdigit() else 0; nm = name.rstrip("0123456789"); K.clear(); stage(); scene(v, lod, nm == "cockpit"); W, H, Lz = v["points"]["size"][0]; r = max(Lz, 4.0)
         if nm in ("cockpit", "cabin"): p, (pi, ya) = v["points"][nm]; p = np.array(p); shot(f"{out}_{name}.png", p, p + direction(pi, ya), {"cockpit": 21, "cabin": 22}[nm])
+        elif nm == "home": p = np.array([-0.05, 2.62, 2.86]); shot(f"{out}_{name}.png", p, p + direction(6, 172), 17)                      # from the windscreen of a long nose to the room behind the seats
         else:
             a = {"front": (0.62, 0.30, 0.85), "rear": (-0.70, 0.36, -0.80), "side": (-1.05, 0.22, 0.0), "wheel": (-0.42, 0.12, 0.42), "face": (0.42, 0.02, 0.86), "tail": (0.55, 0.10, -0.95)}[nm]; mid = np.array([0, H * 0.42, (v["points"]["box_min"][0][2] + v["points"]["box_max"][0][2]) / 2])
             if nm == "wheel": mid = np.array(v["wheels"][0]["hub"])
