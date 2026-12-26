@@ -1,0 +1,64 @@
+// Pictures and checks of the long trucks in the real WebGL build. Usage: SCENE=connect node tools/webgl-longtrucks.js <build-dir> <out-prefix>      (no SCENE: all of them)
+// A program can check that a body connects, follows, keeps its pin on the plate, stands up and comes off again; whether it LOOKS right is for a person to judge from the pictures.
+const http = require('http'), fs = require('fs'), path = require('path');
+const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), prefix = process.argv[3] || 'webgl-long';
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
+const STREET = '&route=ng-kano-city&corridor=fi02_street_1&start=400', EXPRESS = '&start=9000';
+const results = []; const check = (n, ok, d) => { results.push({ n, ok: !!ok, d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
+function serve() {
+  return new Promise(r => { const s = http.createServer((q, a) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(dir, p);
+    if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { a.writeHead(404); a.end(); return; } a.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(a); }).listen(0, '127.0.0.1', () => r(s)); });
+}
+(async () => {
+  const t00 = Date.now(); const { chromium } = require('playwright'); const server = await serve(), port = server.address().port; const allLogs = [];
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+  async function open(id, tag, query, size = { width: 1280, height: 720 }) {
+    const page = await browser.newPage({ viewport: size }); page.setDefaultTimeout(240000); page.setDefaultNavigationTimeout(240000); const logs = [], errors = []; page.on('console', m => { logs.push(m.text()); allLogs.push(`${tag} ${m.text()}`); }); page.on('pageerror', e => errors.push(String(e)));
+    const waitFor = async (re, secs, from = 0) => { for (let i = 0; i < secs * 4; i++) { const l = logs.slice(from).find(x => re.test(x)); if (l) return l; await page.waitForTimeout(250); } return null; };
+    await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&vehicle=${id}${query}`);
+    const ok = await waitFor(/\[Smoke\] drive scenario/, 150) && await waitFor(/\[Drive\] ground ready/, 120); if (!ok) check(`${tag}: the page starts`, false);
+    const view = async (key, name) => { for (let i = 0; i < 4; i++) { const n = logs.length; await page.keyboard.press(key, { delay: 900 }); if (await waitFor(new RegExp('\\[Camera\\] view=' + name), 8, n)) return true; } return false; };
+    const done = async () => { const e = logs.find(l => /Exception/.test(l)); check(`${tag}: no exception`, !errors.length && !e, (e || errors[0] || '').slice(0, 300)); await page.close(); };
+    return { page, logs, waitFor, view, ok, done, wait: ms => page.waitForTimeout(ms), down: k => page.keyboard.down(k), up: k => page.keyboard.up(k), tap: k => page.keyboard.press(k, { delay: 700 }), shot: n => page.screenshot({ path: `${prefix}-${n}.jpg`, type: 'jpeg', quality: 90 }), last: re => { for (let i = logs.length - 1; i >= 0; i--) { const m = re.exec(logs[i]); if (m) return m; } return null; } };
+  }
+  const STATE = /\[Trailer\] t=([\d.]+) (\w+) (\w+) kg=(\d+) legs=([\d.]+) bend=([-\d.]+) nod=([-\d.]+) lean=([-\d.]+) gap=([\d.]+) kmh=([\d.]+)/;
+  const states = p => p.logs.map(l => STATE.exec(l)).filter(Boolean).map(m => ({ t: +m[1], now: m[2], kg: +m[4], legs: +m[5], bend: +m[6], nod: +m[7], lean: +m[8], gap: +m[9], kmh: +m[10] }));
+  const calm = (p, tag) => { const s = states(p).filter(x => x.now === 'Coupled'); check(`${tag}: the pin stays on the plate`, s.length > 2 && Math.max(...s.map(x => x.gap)) < 0.12, s.length ? `at most ${Math.max(...s.map(x => x.gap)).toFixed(3)} m` : 'no lines'); check(`${tag}: it stands up straight`, s.length && Math.max(...s.map(x => Math.abs(x.lean))) < 9 && Math.max(...s.map(x => Math.abs(x.nod))) < 9, s.length ? `leans ${Math.max(...s.map(x => Math.abs(x.lean))).toFixed(1)}, nods ${Math.max(...s.map(x => Math.abs(x.nod))).toFixed(1)}` : ''); };
+  // a truck with its body on, held still, from four sides
+  const look = (id, trailer, names, where = EXPRESS, hour = 10, orbits = '34:7:20,150:9:20,90:3:21,-22:4:15') => async () => {
+    const tag = names; const p = await open(id, tag, `${where}&hour=${hour}&quality=medium&hold=1&trailer=${trailer}&orbit=${orbits}`);
+    check(`${tag}: head and body come from their files`, p.logs.some(l => l.includes(`[Vehicles] ${id} read`)) && p.logs.some(l => l.includes(`[Vehicles] ${trailer.split(':')[0]} read`))); check(`${tag}: coupled`, await p.waitFor(/\[Trailer\] coupled/, 30));
+    for (let i = 0; i < orbits.split(',').length; i++) { const l = await p.waitFor(new RegExp(`\\[Review\\] shot ${i} `), 150); if (!l) { check(`${tag}: picture ${i}`, false); break; } await p.wait(3000); await p.shot(`${names}-${['front', 'rear', 'side', 'low', 'more'][i] || i}`); } calm(p, tag); await p.done();
+  };
+  const SCENES = {
+    look_480: look('aro_titan_480', 'trailer_box_01:box', '480-container'), look_460: look('aro_titan_460', 'trailer_tank_01:fuel', '460-tank'), look_440: look('aro_titan_440', 'trailer_open_01:sacks', '440-open', STREET), look_board: look('aro_titan_440', 'trailer_flat_01:pipes', '440-pipes', EXPRESS, 16.5),
+    inside: async () => {
+      const p = await open('aro_titan_480', 'inside', `${STREET}&hour=11&quality=medium&hold=1&trailer=trailer_box_01:box`); await p.waitFor(/smoke hold: vehicle frozen/, 60); await p.wait(6000); await p.page.mouse.click(640, 200); await p.shot('chase');
+      for (const [key, name, file] of [['1', 'Cockpit', 'cockpit'], ['2', 'DriverCabin', 'cabin'], ['4', 'FarChase', 'far'], ['5', 'Left', 'left'], ['6', 'Right', 'right'], ['7', 'Overhead', 'top']]) { check(`inside: view ${key} ${name}`, await p.view(key, name)); await p.wait(4500); await p.shot('view-' + file); } await p.done();
+    },
+    connect: async () => {
+      const p = await open('aro_titan_480', 'connect', `${EXPRESS}&hour=10&quality=low&trailer=trailer_box_01:box&gap=8`); await p.wait(5000); await p.page.mouse.click(640, 200); await p.shot('1-waiting');
+      await p.down('s'); let mid = false; for (let i = 0; i < 240; i++) { await p.wait(500); const m = p.last(/reversing back=([-\d.]+) side=([-\d.]+) angle=([-\d.]+) ready=(\w+) kmh=([\d.]+)/); if (!m) continue; if (!mid && +m[1] < 3.5) { mid = true; await p.shot('2-reversing'); } if (m[4] === 'True' && +m[1] < 0.35) break; }
+      await p.up('s'); const m = p.last(/reversing back=([-\d.]+) side=([-\d.]+) angle=([-\d.]+) ready=(\w+)/); check('connect: reversing brings the pin into the jaw', m && m[4] === 'True', m ? m[0] : 'never near'); await p.wait(2000); await p.shot('3-ready');
+      await p.tap('g'); check('connect: G connects', await p.waitFor(/\[Trailer\] coupled/, 40)); await p.wait(1200); await p.shot('4-connecting'); for (let i = 0; i < 60; i++) { await p.wait(500); const s = states(p).pop(); if (s && s.legs >= 1) break; } check('connect: the legs come up', (states(p).pop() || {}).legs >= 1); await p.wait(2500); await p.shot('5-connected');
+      await p.down('w'); await p.wait(14000); await p.shot('6-driving-off'); await p.up('w'); check('connect: it drives off with the body', Math.max(0, ...states(p).map(s => s.kmh)) > 8, `top ${Math.max(0, ...states(p).map(s => s.kmh)).toFixed(0)} km/h`);
+      await p.down(' '); for (let i = 0; i < 60; i++) { await p.wait(500); if ((states(p).pop() || {}).kmh < 0.3) break; } await p.shot('7-braking'); await p.wait(1500); await p.tap('g'); check('connect: G drops it', await p.waitFor(/\[Trailer\] parked/, 60)); await p.up(' '); await p.wait(1500); await p.shot('8-dropped');
+      await p.down('w'); await p.wait(9000); await p.up('w'); await p.shot('9-head-alone'); calm(p, 'connect'); states(p).forEach(s => console.log('   ', JSON.stringify(s))); await p.done();
+    },
+    drive: async () => {
+      const p = await open('aro_titan_460', 'drive', `${EXPRESS}&hour=16.5&quality=low&trailer=trailer_tank_01:fuel`); await p.wait(5000); await p.page.mouse.click(640, 200); await p.down('w'); await p.wait(20000); await p.shot('straight');
+      await p.down('d'); await p.wait(2500); await p.shot('turn'); await p.wait(2500); await p.view('7', 'Overhead'); await p.wait(2500); await p.shot('turn-top'); await p.up('d'); await p.down('a'); await p.wait(4000); await p.shot('turn-left-top'); await p.up('a'); await p.view('5', 'Left'); await p.wait(4000); await p.shot('side'); await p.up('w');
+      await p.view('3', 'RearChase'); await p.wait(3000); let n = p.logs.length; await p.down(' '); await p.wait(3500); await p.shot('brake-lamps'); await p.wait(9000); await p.up(' '); await p.tap('q'); await p.waitFor(/indicatorLeft=True/, 20, n); await p.shot('indicator'); await p.tap('q'); await p.down('s'); await p.wait(9000); await p.shot('reversing'); await p.up('s');
+      const s = states(p); check('drive: it moves under load', Math.max(0, ...s.map(x => x.kmh)) > 15, `top ${Math.max(0, ...s.map(x => x.kmh)).toFixed(0)} km/h with ${s.length ? s[0].kg : 0} kg`); check('drive: the body bends behind the head', Math.max(0, ...s.map(x => Math.abs(x.bend))) > 3, `at most ${Math.max(0, ...s.map(x => Math.abs(x.bend))).toFixed(1)} degrees`); calm(p, 'drive'); s.forEach(x => console.log('   ', JSON.stringify(x))); await p.done();
+    },
+    yard: async () => {
+      const p = await open('aro_titan_440', 'yard', `${EXPRESS}&hour=9&quality=medium&bodies=1`); await p.page.mouse.click(640, 200); for (const b of ['box', 'tank', 'flat', 'open']) check(`yard: the ${b} body waits beside the road`, await p.waitFor(new RegExp(`\\[Trailer\\] trailer_${b}_01 waits`), 60)); await p.wait(5000); await p.shot('street'); await p.view('7', 'Overhead'); await p.wait(4000); await p.shot('top'); await p.done();
+    },
+    job: async () => {
+      const p = await open('aro_titan_460', 'job', `${EXPRESS}&hour=12&quality=medium&cargo=Fuel%20(Diesel)`); await p.page.mouse.click(640, 200); check('job: a fuel job asks for the tank', await p.waitFor(/needs trailer_tank_01 \(fuel\)/, 40)); check('job: the tank waits near the pickup', await p.waitFor(/trailer_tank_01 waits/, 60)); await p.wait(3000); await p.shot('asked'); await p.down('w'); await p.wait(9000); await p.up('w'); await p.down(' '); await p.wait(6000); await p.shot('near'); await p.up(' '); await p.done();
+    },
+  };
+  const want = process.env.SCENE ? process.env.SCENE.split(',') : Object.keys(SCENES); for (const s of want) { try { await SCENES[s](); console.log(`  (${Math.round((Date.now() - t00) / 1000)} s)`); } catch (e) { check(`${s} ended early`, false, String(e).slice(0, 300)); } }
+  fs.writeFileSync(`${prefix}-log.txt`, allLogs.filter(l => /\[(Trailer|Vehicles|Camera|Light|Review|Smoke|Perf|Drive|Traffic|Hud)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 400)).slice(0, 2500).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
+  await browser.close(); server.close(); process.exit(results.every(r => r.ok) ? 0 : 1);
+})();

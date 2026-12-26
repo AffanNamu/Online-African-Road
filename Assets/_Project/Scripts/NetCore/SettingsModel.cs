@@ -234,6 +234,7 @@ namespace ARO.NetCore
             new Binding { Device = "Keyboard", Action = "Hazard lights", Keys = "T", KeyProps = new[] { "tKey" } },
             new Binding { Device = "Keyboard", Action = "Left indicator", Keys = "Q", KeyProps = new[] { "qKey" } },
             new Binding { Device = "Keyboard", Action = "Right indicator", Keys = "E", KeyProps = new[] { "eKey" } },
+            new Binding { Device = "Keyboard", Action = "Connect or drop a trailer (long trucks)", Keys = "G", KeyProps = new[] { "gKey" } },
             new Binding { Device = "Keyboard", Action = "Refuel (stopped at a pump)", Keys = "F", KeyProps = new[] { "fKey" } },
             new Binding { Device = "Keyboard", Action = "Next camera", Keys = "C", KeyProps = new[] { "cKey" }, Mapped = true },
             new Binding { Device = "Keyboard", Action = "Previous camera", Keys = "Shift + C", KeyProps = new[] { "cKey", "leftShiftKey", "rightShiftKey" }, Mapped = true },
@@ -248,6 +249,7 @@ namespace ARO.NetCore
             new Binding { Device = "Gamepad", Action = "High beam", Keys = "D-pad down", KeyProps = new[] { "dpad.down" } },
             new Binding { Device = "Gamepad", Action = "Hazard lights", Keys = "D-pad left", KeyProps = new[] { "dpad.left" } },
             new Binding { Device = "Gamepad", Action = "Change camera", Keys = "Y (north)", KeyProps = new[] { "buttonNorth" } },
+            new Binding { Device = "Gamepad", Action = "Connect or drop a trailer (long trucks)", Keys = "D-pad right", KeyProps = new[] { "dpad.right" } },
             new Binding { Device = "Gamepad", Action = "Refuel (stopped at a pump)", Keys = "B (east)", KeyProps = new[] { "buttonEast" } },
         };
     }

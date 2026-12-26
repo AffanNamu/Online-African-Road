@@ -37,6 +37,10 @@ namespace ARO.Game
         const float KillY = -25f, HoldTimeout = 10f;
         public System.Action<CompleteJobResult> JobCompleted;
         public System.Action<VehicleController> VehicleSpawned;
+        /// <summary>Asked before a job's cargo is loaded or handed over: the head of a long truck needs the right body behind it first (TrailerYard answers). Null: every vehicle carries its cargo itself.</summary>
+        public System.Func<JobPhase, bool> CargoReady;
+        /// <summary>The vehicle still waits for the ground under it.</summary>
+        public bool Holding => _holding;
 
         public void Init(GameServices svc, RouteDefinition route, Dictionary<string, VehicleDefinition> defs,
                          Material body, Material wheel, Material marker, ChunkStreamer streamer)
@@ -146,8 +150,8 @@ namespace ARO.Game
 
             bool stopped = Vehicle.SpeedKmh < StopSpeedKmh;
             float d = DistanceToTarget;
-            if (Phase == JobPhase.ToPickup && d < PickupRadius && stopped) _ = LoadCargo();
-            else if (Phase == JobPhase.ToDestination && d < DeliverRadius && stopped) _ = Deliver();
+            if (Phase == JobPhase.ToPickup && d < PickupRadius && stopped && (CargoReady == null || CargoReady(Phase))) _ = LoadCargo();
+            else if (Phase == JobPhase.ToDestination && d < DeliverRadius && stopped && (CargoReady == null || CargoReady(Phase))) _ = Deliver();
             if (_markerGo != null) _markerGo.transform.Rotate(0, 60f * Time.deltaTime, 0);
             if (Phase == JobPhase.ToDestination && !_sampling && Time.time >= _nextSample) _ = SendSample();
         }

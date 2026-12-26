@@ -38,7 +38,7 @@ namespace ARO.Game
             // Contextual prompt (centre-bottom), e.g. "Stop to load cargo".
             _prompt = UIKit.Label(t, "", 30, UIKit.TextCol, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.16f), new Vector2(0.75f, 0.24f), Vector2.zero, Vector2.zero);
             BuildPump(t);
-            UIKit.Label(t, "W/S drive   A/D steer   Space brake   L lights   Q/E indicators   H horn   F refuel   C / Shift+C / 1-8 camera   Esc menu", 16,
+            UIKit.Label(t, "W/S drive   A/D steer   Space brake   L lights   Q/E indicators   H horn   F refuel   G trailer   C / Shift+C / 1-8 camera   Esc menu", 16,
                 new Color(1, 1, 1, 0.35f), TextAnchor.LowerCenter, new Vector2(0, 0), new Vector2(1, 0.035f), Vector2.zero, Vector2.zero);
             SetVisible(false);
         }

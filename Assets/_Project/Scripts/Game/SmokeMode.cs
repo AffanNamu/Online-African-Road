@@ -34,6 +34,17 @@ namespace ARO.Game
         public static string Autopilot { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "autopilot"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9_:]{1,40}$") ? v : null; } }
         /// <summary>"?smoke=drive&vehicle=truck_light_01|truck_medium_01|bus_city_01": which vehicle the test page drives (default the light truck). Only the ids of the vehicle catalog are honoured (the newer ones, such as car_sport_01, included).</summary>
         public static string VehicleId { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "vehicle"); return VehicleCatalog.Find(v) != null ? v : null; } }
+        /// <summary>"&trailer=trailer_box_01:box" beside a head (vehicle=aro_titan_480): it starts with that body on, loaded; "&gap=9" puts the body that many metres behind the plate instead, standing on its legs; "&bend=25" turns it.</summary>
+        public static bool Trailer(out TrailerSpec spec, out string load, out float gap, out float bend)
+        {
+            spec = null; load = null; gap = -1f; bend = 0f; if (!Drive) return false; var v = NightLighting.QueryValue(Url, "trailer"); if (string.IsNullOrEmpty(v)) return false; var p = v.Replace("%3A", ":").Split(':'); spec = TrailerCatalog.Find(p[0]); if (spec == null) return false;
+            if (p.Length > 1 && spec.FullOf(p[1]) > 0f) load = p[1]; gap = LightingHour.QueryNumber(Url, "gap", 0f, 60f); bend = Mathf.Max(0f, LightingHour.QueryNumber(Url, "bend", 0f, 80f)); return true;
+        }
+        /// <summary>"&bodies=1": the four bodies stand beside the road, as in a drive without a job. "&hitch=1": the head connects by itself once it stands right.</summary>
+        public static bool Bodies => Drive && Url.Contains("bodies=1");
+        /// <summary>"&cargo=Cement Bags": a job with that cargo, 120 m ahead, on this page alone: shows which body it asks for and where that waits.</summary>
+        public static string Cargo { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "cargo"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z &()]{3,40}$") ? v : null; } }
+        public static bool AutoHitch => Drive && Url.Contains("hitch=1");
         /// <summary>"&watch=van_danfo_01,keke_01" beside orbit: the review camera rides beside moving vehicles of these models. Null when absent.</summary>
         public static string Watch { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "watch"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9_,]{3,200}$") ? v : null; } }
         /// <summary>"?smoke=drive&hold=1&orbit=35:12:7,145:12:7": the review camera goes round the held vehicle (yaw : height angle : metres; see VehicleReviewCam). Null when absent.</summary>

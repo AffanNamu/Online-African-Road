@@ -114,6 +114,8 @@ namespace ARO.World
         }
 
         float _nextTrafficLog;
+        /// <summary>Metres the player's vehicle is longer than a single vehicle (a long truck with its body on): the drivers behind keep clear of its end.</summary>
+        [System.NonSerialized] public float PlayerTail;
         void FixedUpdate()
         {
             if (!_modelsReady) return;
@@ -130,7 +132,7 @@ namespace ARO.World
                 var tan = route.TangentAt(ps);
                 int dir = Vector3.Dot(player.forward, tan) >= 0f ? 1 : -1;
                 float speed = player.TryGetComponent(out Rigidbody prb) ? prb.linearVelocity.magnitude : 0f;
-                _sim.SetPlayer(ps, speed, dir, 8f);
+                _sim.SetPlayer(ps, speed, dir, 8f + PlayerTail);
             }
             _sim.Step(Time.fixedDeltaTime, ps);
             Sync();
@@ -142,7 +144,7 @@ namespace ARO.World
             if (player != null)
             {
                 var f = player.forward; float speed = player.TryGetComponent(out Rigidbody prb) ? prb.linearVelocity.magnitude : 0f;
-                _net.SetPlayer(player.position.x, player.position.z, f.x, f.z, speed, 8f);
+                _net.SetPlayer(player.position.x - f.x * PlayerTail * 0.5f, player.position.z - f.z * PlayerTail * 0.5f, f.x, f.z, speed, 8f + PlayerTail);
             }
             else { var p0 = route.PositionAt(0f); _net.ClearPlayer(); _net.SetPlayerPosition(p0.x, p0.z); }
             _net.Step(Time.fixedDeltaTime);

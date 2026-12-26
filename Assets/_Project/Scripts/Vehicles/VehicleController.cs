@@ -52,6 +52,8 @@ namespace ARO.Vehicles
         public event Action<CameraRequest> CameraRequested;
         /// <summary>The driver asked to refuel (F, gamepad east). The game decides whether a pump is there and the server whether it is paid; the vehicle only passes the request on.</summary>
         public event Action RefuelRequested;
+        /// <summary>The driver asked to connect or drop a trailer (G, gamepad d-pad right, touch). TrailerHitch answers it.</summary>
+        public event Action HitchRequested;
 
         Rigidbody _rb;
         IVehicleInput _input;
@@ -144,6 +146,7 @@ namespace ARO.Vehicles
             if (_state.CameraPrevious) CameraRequested?.Invoke(CameraRequest.Previous);
             if (_state.CameraSelect != 0) CameraRequested?.Invoke(CameraRequest.Direct(_state.CameraSelect));
             if (_state.RefuelPressed) RefuelRequested?.Invoke();
+            if (_state.HitchPressed) HitchRequested?.Invoke();
             UpdateVisuals();
         }
 

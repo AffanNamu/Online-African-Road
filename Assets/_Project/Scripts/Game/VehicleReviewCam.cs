@@ -34,6 +34,7 @@ namespace ARO.Game
                 cam.transform.position = at + from * w.z; cam.transform.rotation = Quaternion.LookRotation(-from, Vector3.up); cam.fieldOfView = 42f; cam.nearClipPlane = 0.1f; return;
             }
             var s = _shots[_i]; var aim = v.transform.position + Vector3.up * (v.definition != null && v.definition.category == ARO.Vehicles.VehicleCategory.Car ? 0.62f : 1.5f);
+            if (TrailerYard.Current != null && TrailerYard.Current.On != null) aim -= v.transform.forward * 5.5f;      // a long truck with its body on: the middle of the whole
             var dir = Quaternion.Euler(-s.y, v.transform.eulerAngles.y + s.x, 0f) * Vector3.forward; cam.transform.position = aim + dir * s.z; cam.transform.rotation = Quaternion.LookRotation(-dir, Vector3.up); cam.fieldOfView = 38f; cam.nearClipPlane = 0.1f;
         }
     }

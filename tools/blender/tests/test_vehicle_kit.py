@@ -32,9 +32,11 @@ def test_every_spec_is_complete(vid):
         assert s["credit"] in (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/Credits.cs").read_text(), "the game must show the credit"
     if s.get("only_traffic"):
         assert len(s["lods"]) == 3 and s["riders"] and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); fleet = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/TrafficFleet.cs").read_text(); assert f'"{vid}"' in fleet, "nothing in the traffic uses it"; return
+    if "trailer" in s:                                                                                 # the body of a long truck: no engine, no driver, its figures in NetCore/Trailers.cs
+        assert len(s["lods"]) == 4 and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); cat = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/Trailers.cs").read_text(); assert f'Id = "{vid}"' in cat, "give it its figures in TrailerCatalog"; return
     assert s["lods"][0] == 1.0 and len(s["lods"]) == 4 and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); assert s["dial_kmh"] % 20 == 0 and s["dial_rpm"] % 1000 == 0
     assert s.get("cabin_look") == "2050" or 0.2 <= s["tablet"]["w"] <= 0.45 and len(s["tablet"]["at"]) == 3, "every cabin has the screen for the map"
-    if s.get("cabin_look") == "2050": assert (s.get("builder") in ("car", "truck", "van", "bus") or s.get("extras")) and len(s["glow"]) == 3, "a 2050 cabin has its colour of light"
+    if s.get("cabin_look") == "2050": assert (s.get("builder") in ("car", "truck", "van", "bus", "tractor") or s.get("extras")) and len(s["glow"]) == 3, "a 2050 cabin has its colour of light"
     cat = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/VehicleCatalog.cs").read_text(); assert f'Id = "{vid}"' in cat, "give it its figures in VehicleCatalog"
 
 
@@ -127,3 +129,23 @@ def test_a_2050_cabin_has_a_selector_in_reach_and_every_lamp_has_its_place(tmp_p
         if kind in ("brake", "reverse"): assert max(z) < -1.0, f"{kind} lamps stand at the back"
         if kind == "head": assert min(z) > 1.0
     side = lambda k: [p[0] for q, p in pt.items() if q.startswith(f"lamp_{k}_") and p[2] < 0]; assert max(side("left")) < 0 < min(side("right"))
+
+
+HEADS, BODIES = [v for v in SPECS if intake.read_spec(v).get("builder") == "tractor"], [v for v in SPECS if "trailer" in intake.read_spec(v)]
+
+
+@pytest.fixture(scope="module")
+def long_trucks(tmp_path_factory):
+    """One head and one body, built small: enough to see that the two fit."""
+    from vehicle_kit import build as B
+    d = tmp_path_factory.mktemp("long"); out = {}
+    for v in ("aro_titan_440", "trailer_flat_01"): B.build(v, d, ao_samples=1); out[v] = preview.read(str(d / f"{v}.bytes"))
+    return out
+
+
+def test_a_head_and_a_body_fit_together(long_trucks):
+    assert len(HEADS) >= 3 and len(BODIES) >= 4; h, b = long_trucks["aro_titan_440"], long_trucks["trailer_flat_01"]; P, Q = h["points"], b["points"]
+    assert abs(P["king"][0][1] - Q["king"][0][1]) < 0.02, "the plate and the underside of the body are at one height"
+    lo, up = np.array(Q["hit_0_min"][0]), np.array(Q["hit_0_max"][0]); cab, low = np.array(P["hit_0_min"][0]), np.array(P["hit_1_max"][0]); king = P["king"][0][2]
+    assert low[1] < lo[1], "the low frame of the head passes under the body"; swing = np.hypot(up[0], up[2]); assert king + swing < cab[2] - 0.05, "the corners of the body pass behind the cab in the tightest turn"
+    names = {m["node"] for m in b["meshes"]}; assert {"body", "legs", "load_pipes", "load_cement"} <= names and len(b["wheels"]) == 6; assert "hoses" in {m["node"] for m in h["meshes"]}; assert all(f"hose_{i}" in p for p in (P, Q) for i in range(3)); assert Q["legs"][0][1] > 0.3, "the legs are wound clear of the road"

@@ -17,6 +17,7 @@ namespace ARO.NetCore
         public float SuspensionHz = 1.5f, SuspensionTravelM = 0.24f, CentreOfMassY = 0.5f;
         public float SteerWheelDeg = 95f;                        // how far the steering wheel turns at full lock (the hands stay on it)
         public float DialKmh = 200f, DialRpm = 6000f;            // the full scale of the drawn dials (vehicle_kit specs: dial_kmh, dial_rpm)
+        public bool Head;                                        // the front part of a long truck: it drives alone and takes a body of TrailerCatalog behind it
         public bool Existing;                                    // one of the vehicles of the live backend: its definition stays as SceneBuilder made it
         public float PowerHp => PowerKw * 1.35962f;
         public float PowerToWeight => PowerKw / (MassKg / 1000f);   // kW per tonne
@@ -24,6 +25,7 @@ namespace ARO.NetCore
 
     public static class VehicleCatalog
     {
+        static readonly float[] Twelve = { 11.7f, 9.0f, 7.05f, 5.54f, 4.35f, 3.41f, 2.69f, 2.12f, 1.64f, 1.29f, 1.0f, 0.78f };
         static readonly float[] Six = { 3.6f, 2.2f, 1.55f, 1.18f, 0.94f, 0.78f };
         static readonly VehicleSpec[] _all =
         {
@@ -50,6 +52,13 @@ namespace ARO.NetCore
                 IdleRpm = 700, MaxRpm = 4500, UpshiftRpm = 4000, DownshiftRpm = 1800, Grip = 1.5f, SideGrip = 1.6f, SuspensionHz = 1.35f, SuspensionTravelM = 0.30f, CentreOfMassY = 0.66f, DialKmh = 220, DialRpm = 6000 },
             new VehicleSpec { Id = "van_danfo_01", Name = "Lagos Danfo", Class = "van", PowerKw = 75, TorqueNm = 175, MassKg = 2100, TopSpeedKmh = 125, Gears = new[] { 4.3f, 2.5f, 1.6f, 1.15f, 0.88f }, ReverseRatio = 4.1f, FinalDrive = 4.3f, BrakeTorqueNm = 3000, MaxSteerDeg = 38, FuelL = 60, BurnLPerKm = 0.11f, Seats = 14,
                 IdleRpm = 800, MaxRpm = 5400, UpshiftRpm = 4800, DownshiftRpm = 2100, Grip = 1.4f, SideGrip = 1.5f, SuspensionHz = 1.5f, SuspensionTravelM = 0.24f, CentreOfMassY = 0.62f, DialKmh = 160, DialRpm = 6000 },
+            // the heads of the long trucks (tools/blender/vehicle_kit/tractor.py). The 480 has the id and the figures it already has in the live catalogue (480 HP, 2,300 Nm, 6x4, 12 gears, 1,200 litres).
+            new VehicleSpec { Id = "aro_titan_440", Name = "ARO Titan 440", Class = "truck", Head = true, PowerKw = 324, TorqueNm = 2100, MassKg = 7300, TopSpeedKmh = 115, Gears = (float[])Twelve.Clone(), ReverseRatio = 11.0f, FinalDrive = 2.85f, BrakeTorqueNm = 9800, MaxSteerDeg = 42, FuelL = 800, BurnLPerKm = 0.36f, CargoKg = 34000,
+                IdleRpm = 600, MaxRpm = 2300, UpshiftRpm = 1750, DownshiftRpm = 1050, Grip = 1.6f, SideGrip = 1.9f, SuspensionHz = 1.6f, SuspensionTravelM = 0.26f, CentreOfMassY = 0.95f, DialKmh = 160, DialRpm = 3000, SteerWheelDeg = 130f },
+            new VehicleSpec { Id = "aro_titan_460", Name = "ARO Titan 460", Class = "truck", Head = true, PowerKw = 338, TorqueNm = 2200, MassKg = 8900, TopSpeedKmh = 118, Gears = (float[])Twelve.Clone(), ReverseRatio = 11.0f, FinalDrive = 2.9f, BrakeTorqueNm = 8200, MaxSteerDeg = 42, FuelL = 1000, BurnLPerKm = 0.37f, CargoKg = 38000,
+                IdleRpm = 600, MaxRpm = 2300, UpshiftRpm = 1750, DownshiftRpm = 1050, Grip = 1.6f, SideGrip = 1.9f, SuspensionHz = 1.6f, SuspensionTravelM = 0.26f, CentreOfMassY = 1.0f, DialKmh = 160, DialRpm = 3000, SteerWheelDeg = 130f },
+            new VehicleSpec { Id = "aro_titan_480", Name = "ARO Titan 480", Class = "truck", Head = true, PowerKw = 353, TorqueNm = 2300, MassKg = 9200, TopSpeedKmh = 120, Gears = (float[])Twelve.Clone(), ReverseRatio = 11.0f, FinalDrive = 2.9f, BrakeTorqueNm = 8400, MaxSteerDeg = 42, FuelL = 1200, BurnLPerKm = 0.38f, CargoKg = 40000,
+                IdleRpm = 600, MaxRpm = 2300, UpshiftRpm = 1750, DownshiftRpm = 1050, Grip = 1.6f, SideGrip = 1.9f, SuspensionHz = 1.6f, SuspensionTravelM = 0.26f, CentreOfMassY = 1.0f, DialKmh = 160, DialRpm = 3000, SteerWheelDeg = 130f },
         };
         public static IReadOnlyList<VehicleSpec> All => _all;
         public static VehicleSpec Find(string id) { foreach (var s in _all) if (s.Id == id) return s; return null; }
