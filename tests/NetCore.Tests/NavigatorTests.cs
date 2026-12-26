@@ -85,12 +85,13 @@ public class NavigatorTests
             Assert.InRange(Triangles(cut) / outline, 0.999, 1.001); Assert.True(Triangles(map.Land) > outline, "the land goes on beyond the data");
         }
         var specs = Fx.LoadCatalog().props.ToDictionary(p => p.id); PropDef Def(string id) => specs.TryGetValue(id, out var d) ? d : null; var kano = new CityMap(Of("ng-kano-city")); int guard = 0; while (!kano.Step(Def, 8) && guard++ < 100000) { } Assert.True(kano.Done);
-        foreach (var kind in new[] { PlaceKind.Fuel, PlaceKind.Worship, PlaceKind.Market, PlaceKind.Hospital }) { var l = kano.Near(kind, 0f, 0f, 5); Assert.True(l.Count > 0, "Kano has no " + kind); for (int i = 1; i < l.Count; i++) Assert.True(l[i].X * l[i].X + l[i].Z * l[i].Z >= l[i - 1].X * l[i - 1].X + l[i - 1].Z * l[i - 1].Z); }
+        foreach (var kind in new[] { PlaceKind.Fuel, PlaceKind.Worship, PlaceKind.Market, PlaceKind.Hospital, PlaceKind.Warehouse }) { var l = kano.Near(kind, 0f, 0f, 5); Assert.True(l.Count > 0, "Kano has no " + kind); for (int i = 1; i < l.Count; i++) Assert.True(l[i].X * l[i].X + l[i].Z * l[i].Z >= l[i - 1].X * l[i - 1].X + l[i - 1].Z * l[i - 1].Z); }
     }
 
     [Theory]
     [InlineData("fuel_station", true, PlaceKind.Fuel)]
     [InlineData("mosque_grand", true, PlaceKind.Worship)]
+    [InlineData("wholesale", true, PlaceKind.Warehouse)]
     [InlineData("mosque_small", false, PlaceKind.Landmark)]
     [InlineData("house_small", false, PlaceKind.Landmark)]
     public void ABuildingIsWhatItsWordSays(string tag, bool place, PlaceKind kind) { Assert.Equal(place, CityMap.KindOfTag(tag, out var k)); if (place) Assert.Equal(kind, k); }

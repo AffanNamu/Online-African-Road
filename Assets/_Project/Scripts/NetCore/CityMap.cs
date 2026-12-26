@@ -9,7 +9,7 @@ namespace ARO.NetCore
     /// <summary>One road as the map draws it: its centre line with the direction across it and half its paved width. Rank 3 = expressways and arterials, 2 = collectors and ramps, 1 = streets.</summary>
     public sealed class MapStrip { public int Rank; public string Road; public bool Loop; public float[] X, Z, Nx, Nz, Half; public int Count => X.Length; }
 
-    public enum PlaceKind { Fuel, Food, Worship, Market, Hospital, Hotel, Park, School, Service, Landmark }
+    public enum PlaceKind { Fuel, Food, Worship, Market, Hospital, Hotel, Park, School, Service, Landmark, Warehouse }
 
     /// <summary>A building on the map: centre, size along and across its own axes, turn (degrees, 0 = +z) and height.</summary>
     public struct MapBlock { public float X, Z, W, D, Yaw, H; public bool Marked; }
@@ -110,7 +110,7 @@ namespace ARO.NetCore
         {
             kind = PlaceKind.Landmark; if (string.IsNullOrEmpty(tag)) return false; var parts = tag.Split('_'); bool Has(params string[] w) { foreach (var k in w) if (tag == k || Array.IndexOf(parts, k) >= 0) return true; return false; }
             if (Has("fuel")) kind = PlaceKind.Fuel; else if (Has("restaurant", "fast_food")) kind = PlaceKind.Food; else if (Has("cathedral", "church", "chapel") || Has("mosque") && !Has("small")) kind = PlaceKind.Worship; else if (Has("market", "supermarket", "plaza", "mall")) kind = PlaceKind.Market;
-            else if (Has("hospital", "clinic")) kind = PlaceKind.Hospital; else if (Has("hotel")) kind = PlaceKind.Hotel; else if (Has("motor_park", "terminal")) kind = PlaceKind.Park; else if (Has("university")) kind = PlaceKind.School; else if (Has("workshop")) kind = PlaceKind.Service; else return false;
+            else if (Has("hospital", "clinic")) kind = PlaceKind.Hospital; else if (Has("hotel")) kind = PlaceKind.Hotel; else if (Has("motor_park", "terminal")) kind = PlaceKind.Park; else if (Has("university")) kind = PlaceKind.School; else if (Has("workshop")) kind = PlaceKind.Service; else if (Has("warehouse", "wholesale", "depot", "factory")) kind = PlaceKind.Warehouse; else return false;
             return true;
         }
 
@@ -120,6 +120,7 @@ namespace ARO.NetCore
             {
                 case "fuel_station": return "Fuel station"; case "fast_food": return "Fast food"; case "mosque_grand": return "Friday mosque"; case "mosque_medium": case "mosque_traditional": return "Mosque"; case "central_mosque": return "Central mosque"; case "church_parish": return "Parish church"; case "church_hall": return "Church";
                 case "market_shed": case "market_house": return "Market"; case "shopping_plaza": return "Shopping plaza"; case "motor_park": return "Motor park"; case "workshop": return "Car workshop";
+                case "wholesale": return "Wholesale depot";
             }
             string n = tag.Replace('_', ' '); return char.ToUpperInvariant(n[0]) + n.Substring(1);
         }
