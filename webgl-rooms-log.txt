@@ -1,0 +1,3181 @@
+6s Ada  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES_sample_variables OES_sha
+6s Ada GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compress
+7s Musa  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES_sample_variables OES_sh
+7s Musa GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compres
+9s Ada [Route] ng-lagos-ibadan: 13 control points, 47.6 km (real road 128 km), 12 profile runs, 2 bridges, 3 junctions, 1906 polyline nodes
+
+10s Musa [Route] ng-lagos-ibadan: 13 control points, 47.6 km (real road 128 km), 12 profile runs, 2 bridges, 3 junctions, 1906 polyline nodes
+
+20s Musa CLICK Nav_Multiplayer
+21s Musa [Multiplayer] convoy=none phase=- members=0 route=- ready=0 leader=False
+
+21s Musa [Multiplayer] convoys state=empty total=0 shown=0 tag=all search=""
+
+21s Musa [Multiplayer] players state=ready total=1 shown=1
+
+26s Musa CLICK Btn_CreateConvoy2
+30s Musa CLICK Btn_CreateConfirm
+30s Musa [Multiplayer] created convoy="Musa's Convoy" route=none private=False cap=8 mode=relaxed level=1 lang=en password=False tags=0 ok=True
+
+31s Musa [Multiplayer] tab=lobby (convoy joined)
+
+31s Musa [Multiplayer] convoy=Musa's Convoy phase=lobby members=1 route= ready=1 leader=True
+
+32s Musa [Multiplayer] chat lines=1 last=1
+
+32s Musa [Multiplayer] convoys state=ready total=1 shown=1 tag=all search=""
+
+36s Musa CLICK Btn_LobbyRoute
+47s Musa CLICK Btn_Plan_job
+48s Musa [Multiplayer] plan jobs ok=True open=1
+
+59s Musa CLICK Btn_PlanJob_RM1
+60s Musa [Multiplayer] plan=job place=ng-lagos-ibadan race=- job=chosen ok=True
+
+60s Musa [Multiplayer] chat lines=2 last=2
+
+60s Musa [Multiplayer] convoy=Musa's Convoy phase=lobby members=1 route= ready=1 leader=True
+
+65s Ada CLICK Nav_Multiplayer
+66s Ada [Multiplayer] convoy=none phase=- members=0 route=- ready=0 leader=False
+
+66s Ada [Multiplayer] convoys state=ready total=1 shown=1 tag=all search=""
+
+66s Ada [Multiplayer] players state=ready total=1 shown=1
+
+76s Ada CLICK Btn_JoinConvoy_MusasConvoy
+77s Ada [Multiplayer] join convoy="Musa's Convoy" ok=True
+
+78s Ada [Multiplayer] tab=lobby (convoy joined)
+
+78s Ada [Multiplayer] convoy=Musa's Convoy phase=lobby members=2 route= ready=1 leader=False
+
+78s Ada [Multiplayer] chat lines=3 last=3
+
+78s Ada [Multiplayer] convoys state=ready total=1 shown=1 tag=all search=""
+
+79s Musa [Multiplayer] convoy=Musa's Convoy phase=lobby members=2 route= ready=1 leader=True
+
+80s Musa [Multiplayer] chat lines=3 last=3
+
+83s Ada CLICK Btn_LobbyReady
+83s Ada [Multiplayer] ready=True ok=True
+
+84s Ada [Multiplayer] convoy=Musa's Convoy phase=lobby members=2 route= ready=2 leader=False
+
+85s Musa [Multiplayer] convoy=Musa's Convoy phase=lobby members=2 route= ready=2 leader=True
+
+86s Musa [Multiplayer] chat lines=4 last=4
+
+86s Ada [Multiplayer] chat lines=4 last=4
+
+97s Musa CLICK Btn_LobbyStart
+98s Musa [Multiplayer] convoy=Musa's Convoy phase=driving members=2 route= ready=2 leader=True
+
+99s Musa HTTP 200 POST https://player-auth.services.api.unity.com/v1/authentication/anonymous 
+99s Musa HTTP 201 POST https://lobby.services.api.unity.com/v1/create 
+99s Ada [Multiplayer] convoy=Musa's Convoy phase=driving members=2 route= ready=2 leader=False
+
+100s Musa [Multiplayer] chat lines=5 last=5
+
+100s Ada [Multiplayer] chat lines=5 last=5
+
+100s Musa HTTP 200 POST https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75/tokens 
+102s Musa HTTP 304 GET https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75 
+103s Musa HTTP 201 POST https://relay-allocations.services.api.unity.com/v1/allocate 
+103s Musa HTTP 201 POST https://relay-allocations.services.api.unity.com/v1/joincode 
+104s Musa HTTP 200 POST https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75 
+104s Musa [Session] create ok as host, 1 of 8 players
+
+105s Musa [Room] on the road: job place 0 in the row, host
+
+106s Musa [Room] job RM-1 taken=True
+
+106s Musa [Drive] ground ready after 0.0s at y=3.97; vehicle released
+
+106s Ada CLICK Btn_LobbyJoinRoad
+107s Musa [Online] at=1798251457139 self Musa pos=(-0.4,4.9,-1.7) kmh=0.1 session=InSession line=True
+
+107s Musa HTTP 200 GET https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75 
+108s Ada HTTP 200 POST https://player-auth.services.api.unity.com/v1/authentication/anonymous 
+108s Ada HTTP 200 POST https://lobby.services.api.unity.com/v1/joinbycode 
+108s Musa [Online] at=1798251458283 self Musa pos=(-0.4,3.8,-1.7) kmh=0.1 session=InSession line=True
+
+110s Ada HTTP 200 POST https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75/tokens 
+110s Musa [Online] at=1798251460282 self Musa pos=(-0.4,3.8,-1.7) kmh=0.1 session=InSession line=True
+
+110s Musa HTTP 204 POST https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75/heartbeat 
+112s Ada HTTP 304 GET https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75 
+112s Musa [Online] at=1798251461953 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+112s Ada HTTP 200 POST https://relay-allocations.services.api.unity.com/v1/join 
+112s Ada HTTP 200 POST https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75/players/qqRtfVDXYWU20qUcvKjUGbKog5SY 
+112s Ada [Session] join ok as guest, 2 of 8 players
+
+113s Ada [Room] on the road: job place 1 in the row, guest
+
+114s Ada [Room] job RM-1 taken=True
+
+114s Ada [Drive] ground ready after 0.0s at y=4.04; vehicle released
+
+114s Ada [Online] at=1798251464465 self Ada pos=(13.3,5.4,-4.8) kmh=0.0 session=InSession line=False
+
+115s Ada HTTP 200 GET https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75 
+115s Ada [Online] at=1798251465189 self Ada pos=(13.3,3.9,-4.8) kmh=0.0 session=InSession line=False
+
+116s Ada [Online] at=1798251466577 self Ada pos=(13.3,4.1,-4.8) kmh=0.0 session=InSession line=False
+
+117s Musa [Online] at=1798251466913 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+118s Ada [Online] at=1798251467897 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=False
+
+118s Musa [Online] at=1798251468309 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+118s Musa [Online] at=1798251468309 sees  in  pos=(0.0,0.0,0.0) kmh=0.0 drawn=False
+
+119s Ada [Online] Musa is here in truck_light_01, look 11, driver at the wheel
+
+119s Ada [Online] at=1798251469149 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+119s Ada [Online] at=1798251469149 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+120s Musa [Online] at=1798251469915 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+120s Musa [Online] at=1798251469915 sees  in  pos=(0.0,0.0,0.0) kmh=0.0 drawn=False
+
+120s Ada [Online] at=1798251470360 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+120s Ada [Online] at=1798251470360 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+121s Musa [Online] Ada is here in truck_light_01, look 1, driver at the wheel
+
+122s Ada [Online] at=1798251471858 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+122s Ada [Online] at=1798251471858 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+123s Ada [Online] at=1798251473015 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+123s Ada [Online] at=1798251473015 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+124s Musa [Online] at=1798251473809 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+124s Musa [Online] at=1798251473809 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+124s Musa HTTP 204 POST https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75/heartbeat 
+124s Ada [Online] at=1798251474190 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+124s Ada [Online] at=1798251474190 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+125s Musa [Online] at=1798251474815 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+125s Musa [Online] at=1798251474815 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+125s Ada [Online] at=1798251475394 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+125s Ada [Online] at=1798251475394 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+126s Musa [Online] at=1798251475822 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+126s Musa [Online] at=1798251475822 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+126s Ada [Online] at=1798251476559 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+126s Ada [Online] at=1798251476559 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+127s Musa [Online] at=1798251477468 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+127s Musa [Online] at=1798251477468 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+127s Ada [Online] at=1798251477590 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+127s Ada [Online] at=1798251477590 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+129s Ada [Online] at=1798251478680 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+129s Ada [Online] at=1798251478680 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+129s Musa [Online] at=1798251478723 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+129s Musa [Online] at=1798251478723 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+130s Ada [Online] at=1798251479701 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+130s Ada [Online] at=1798251479701 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+130s Musa [Online] at=1798251479936 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+130s Musa [Online] at=1798251479936 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+131s Ada [Online] at=1798251480842 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+131s Ada [Online] at=1798251480842 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+131s Musa [Online] at=1798251481063 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+131s Musa [Online] at=1798251481063 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+132s Ada [Online] at=1798251481893 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+132s Ada [Online] at=1798251481893 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+132s Musa [Online] at=1798251482243 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+132s Musa [Online] at=1798251482243 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+133s Ada [Online] at=1798251483047 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+133s Ada [Online] at=1798251483047 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+133s Musa [Online] at=1798251483398 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+133s Musa [Online] at=1798251483398 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+134s Ada [Online] at=1798251484243 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+134s Ada [Online] at=1798251484243 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+135s Musa [Online] at=1798251484610 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+135s Musa [Online] at=1798251484610 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+135s Musa HTTP 204 POST https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75/heartbeat 
+135s Ada [Online] at=1798251485401 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+135s Ada [Online] at=1798251485401 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+136s Musa [Online] at=1798251486283 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+136s Musa [Online] at=1798251486283 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+137s Ada [Online] at=1798251486923 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+137s Ada [Online] at=1798251486923 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+137s Musa [Online] at=1798251487531 self Musa pos=(-0.4,3.8,-1.7) kmh=0.0 session=InSession line=True
+
+137s Musa [Online] at=1798251487531 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+138s Ada [Online] at=1798251488262 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+138s Ada [Online] at=1798251488262 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+139s Musa [Online] at=1798251488659 self Musa pos=(-0.1,3.8,-1.8) kmh=5.8 session=InSession line=True
+
+139s Musa [Online] at=1798251488659 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+139s Ada [Online] at=1798251489337 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+139s Ada [Online] at=1798251489337 sees Musa in truck_light_01 pos=(-0.4,3.8,-1.7) kmh=0.0 drawn=True
+
+140s Musa [Online] at=1798251489971 self Musa pos=(2.3,4.0,-2.3) kmh=19.1 session=InSession line=True
+
+140s Musa [Online] at=1798251489971 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+140s Ada [Online] at=1798251490381 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+140s Ada [Online] at=1798251490381 sees Musa in truck_light_01 pos=(-0.1,3.8,-1.8) kmh=13.0 drawn=True
+
+141s Musa [Online] at=1798251491179 self Musa pos=(6.4,4.0,-3.3) kmh=26.9 session=InSession line=True
+
+141s Musa [Online] at=1798251491179 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+141s Ada [Online] at=1798251491513 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+141s Ada [Online] at=1798251491513 sees Musa in truck_light_01 pos=(2.3,4.0,-2.3) kmh=23.0 drawn=True
+
+142s Musa [Online] at=1798251492273 self Musa pos=(11.8,4.0,-4.5) kmh=32.7 session=InSession line=True
+
+142s Musa [Online] at=1798251492273 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+143s Ada [Online] at=1798251492632 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+143s Ada [Online] at=1798251492632 sees Musa in truck_light_01 pos=(6.4,4.0,-3.3) kmh=29.1 drawn=True
+
+143s Musa [Online] at=1798251493383 self Musa pos=(18.2,4.1,-6.0) kmh=38.3 session=InSession line=True
+
+143s Musa [Online] at=1798251493383 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+144s Ada [Online] at=1798251493666 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+144s Ada [Online] at=1798251493666 sees Musa in truck_light_01 pos=(11.8,4.0,-4.5) kmh=35.4 drawn=True
+
+145s Musa [Online] at=1798251494610 self Musa pos=(25.6,4.1,-7.8) kmh=43.1 session=InSession line=True
+
+145s Musa [Online] at=1798251494610 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+145s Ada [Online] at=1798251494822 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+145s Ada [Online] at=1798251494822 sees Musa in truck_light_01 pos=(18.2,4.0,-6.0) kmh=41.2 drawn=True
+
+146s Musa [Online] at=1798251495799 self Musa pos=(33.8,4.1,-9.7) kmh=47.3 session=InSession line=True
+
+146s Musa [Online] at=1798251495799 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+146s Ada [Online] at=1798251496048 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+146s Ada [Online] at=1798251496048 sees Musa in truck_light_01 pos=(25.6,4.1,-7.8) kmh=46.0 drawn=True
+
+147s Musa [Online] at=1798251497184 self Musa pos=(42.8,4.2,-11.8) kmh=51.4 session=InSession line=True
+
+147s Musa [Online] at=1798251497184 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+147s Musa HTTP 204 POST https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75/heartbeat 
+148s Ada [Online] at=1798251497691 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+148s Ada [Online] at=1798251497691 sees Musa in truck_light_01 pos=(33.8,4.1,-9.7) kmh=49.8 drawn=True
+
+148s Musa [Online] at=1798251498392 self Musa pos=(52.3,4.2,-14.0) kmh=55.0 session=InSession line=True
+
+148s Musa [Online] at=1798251498392 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+149s Ada [Online] at=1798251499317 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+149s Ada [Online] at=1798251499317 sees Musa in truck_light_01 pos=(47.5,4.2,-12.9) kmh=55.0 drawn=True
+
+150s Musa [Online] at=1798251499784 self Musa pos=(62.5,4.3,-16.4) kmh=57.9 session=InSession line=True
+
+150s Musa [Online] at=1798251499784 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+151s Ada [Online] at=1798251500828 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+151s Ada [Online] at=1798251500828 sees Musa in truck_light_01 pos=(57.4,4.3,-15.2) kmh=57.9 drawn=True
+
+151s Musa [Online] at=1798251501345 self Musa pos=(73.4,4.3,-19.0) kmh=62.7 session=InSession line=True
+
+151s Musa [Online] at=1798251501345 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+152s Ada [Online] at=1798251502048 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+152s Ada [Online] at=1798251502048 sees Musa in truck_light_01 pos=(62.5,4.3,-16.4) kmh=62.7 drawn=True
+
+152s Musa [Online] at=1798251502352 self Musa pos=(85.1,4.4,-21.8) kmh=66.7 session=InSession line=True
+
+152s Musa [Online] at=1798251502352 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+153s Ada [Online] at=1798251503395 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+153s Ada [Online] at=1798251503395 sees Musa in truck_light_01 pos=(79.1,4.4,-20.4) kmh=68.6 drawn=True
+
+153s Musa [Online] at=1798251503557 self Musa pos=(103.9,4.5,-26.2) kmh=72.7 session=InSession line=True
+
+153s Musa [Online] at=1798251503557 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+155s Musa [Online] at=1798251504715 self Musa pos=(124.1,4.6,-31.1) kmh=78.5 session=InSession line=True
+
+155s Musa [Online] at=1798251504715 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+155s Ada [Online] at=1798251504764 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+155s Ada [Online] at=1798251504764 sees Musa in truck_light_01 pos=(103.9,4.5,-26.2) kmh=74.6 drawn=True
+
+156s Ada [Online] at=1798251505965 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+156s Ada [Online] at=1798251505965 sees Musa in truck_light_01 pos=(124.1,4.6,-31.1) kmh=80.5 drawn=True
+
+156s Musa [Online] at=1798251505992 self Musa pos=(146.1,4.7,-36.4) kmh=84.1 session=InSession line=True
+
+156s Musa [Online] at=1798251505992 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+157s Ada [Online] at=1798251507124 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+157s Ada [Online] at=1798251507124 sees Musa in truck_light_01 pos=(146.1,4.7,-36.4) kmh=85.8 drawn=True
+
+157s Musa [Online] at=1798251507254 self Musa pos=(169.6,4.8,-42.0) kmh=89.1 session=InSession line=True
+
+157s Musa [Online] at=1798251507254 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+158s Ada [Online] at=1798251508375 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+158s Ada [Online] at=1798251508375 sees Musa in truck_light_01 pos=(169.6,4.8,-42.0) kmh=90.6 drawn=True
+
+158s Musa [Online] at=1798251508401 self Musa pos=(193.2,4.9,-47.7) kmh=92.4 session=InSession line=True
+
+158s Musa [Online] at=1798251508401 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+158s Musa HTTP 204 POST https://lobby.services.api.unity.com/v1/Y8zVGsEECbeEeAEG4fG75/heartbeat 
+160s Ada [Online] at=1798251509642 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+160s Ada [Online] at=1798251509642 sees Musa in truck_light_01 pos=(193.2,4.9,-47.7) kmh=92.3 drawn=True
+
+160s Musa [Online] at=1798251509666 self Musa pos=(218.1,5.0,-53.8) kmh=92.1 session=InSession line=True
+
+160s Musa [Online] at=1798251509666 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+161s Ada [Online] at=1798251510826 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+161s Ada [Online] at=1798251510826 sees Musa in truck_light_01 pos=(218.1,5.0,-53.8) kmh=92.1 drawn=True
+
+161s Musa [Online] at=1798251510883 self Musa pos=(242.9,5.1,-59.9) kmh=91.9 session=InSession line=True
+
+161s Musa [Online] at=1798251510883 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+162s Musa [Online] at=1798251512104 self Musa pos=(267.6,5.0,-65.9) kmh=91.8 session=InSession line=True
+
+162s Musa [Online] at=1798251512104 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+162s Ada [Online] at=1798251512112 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+162s Ada [Online] at=1798251512112 sees Musa in truck_light_01 pos=(242.9,5.1,-59.9) kmh=91.9 drawn=True
+
+163s Musa [Online] at=1798251513288 self Musa pos=(292.2,4.7,-72.4) kmh=91.7 session=InSession line=True
+
+163s Musa [Online] at=1798251513288 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+164s Ada [Online] at=1798251513718 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+164s Ada [Online] at=1798251513718 sees Musa in truck_light_01 pos=(275.9,4.9,-68.0) kmh=91.7 drawn=True
+
+164s Musa [Online] at=1798251514468 self Musa pos=(314.5,4.1,-80.3) kmh=91.3 session=InSession line=True
+
+164s Musa [Online] at=1798251514468 sees Ada in truck_light_01 pos=(13.3,4.0,-4.8) kmh=0.0 drawn=True
+
+165s Ada [Online] at=1798251514859 self Ada pos=(13.3,4.0,-4.8) kmh=0.0 session=InSession line=True
+
+165s Ada [Online] at=1798251514859 sees Musa in truck_light_01 pos=(298.6,4.4,-74.3) kmh=91.5 drawn=True
+
+174s Bola  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES_sample_variables OES_
+174s Bola GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_compr
+174s Chidi  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES_sample_variables OES
+174s Chidi GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_comp
+177s Bola [Route] ng-lagos-ibadan: 13 control points, 47.6 km (real road 128 km), 12 profile runs, 2 bridges, 3 junctions, 1906 polyline nodes
+
+177s Chidi [Route] ng-lagos-ibadan: 13 control points, 47.6 km (real road 128 km), 12 profile runs, 2 bridges, 3 junctions, 1906 polyline nodes
+
+186s Bola CLICK Nav_Multiplayer
+187s Bola [Multiplayer] convoy=none phase=- members=0 route=- ready=0 leader=False
+
+187s Bola [Multiplayer] convoys state=ready total=1 shown=1 tag=all search=""
+
+187s Bola [Multiplayer] players state=ready total=3 shown=3
+
+191s Bola CLICK Btn_CreateConvoy2
+195s Bola CLICK Btn_CreateConfirm
+196s Bola [Multiplayer] created convoy="Bola's Convoy" route=none private=False cap=8 mode=relaxed level=1 lang=en password=False tags=0 ok=True
+
+196s Bola [Multiplayer] tab=lobby (convoy joined)
+
+196s Bola [Multiplayer] convoy=Bola's Convoy phase=lobby members=1 route= ready=1 leader=True
+
+197s Bola [Multiplayer] chat lines=1 last=6
+
+197s Bola [Multiplayer] convoys state=ready total=2 shown=2 tag=all search=""
+
+201s Bola CLICK Btn_LobbyRoute
+212s Bola CLICK Btn_PlanPick_ngkanocity
+213s Bola [Multiplayer] plan=drive place=ng-kano-city race=- job=- ok=True
+
+213s Bola [Multiplayer] convoy=Bola's Convoy phase=lobby members=1 route= ready=1 leader=True
+
+215s Bola [Multiplayer] chat lines=2 last=7
+
+217s Chidi CLICK Nav_Multiplayer
+217s Chidi [Multiplayer] convoy=none phase=- members=0 route=- ready=0 leader=False
+
+217s Chidi [Multiplayer] convoys state=ready total=2 shown=2 tag=all search=""
+
+217s Chidi [Multiplayer] players state=ready total=3 shown=3
+
+228s Chidi CLICK Btn_JoinConvoy_BolasConvoy
+229s Chidi [Multiplayer] join convoy="Bola's Convoy" ok=True
+
+229s Bola [Multiplayer] convoy=Bola's Convoy phase=lobby members=2 route= ready=1 leader=True
+
+230s Bola [Multiplayer] chat lines=3 last=8
+
+230s Chidi [Multiplayer] tab=lobby (convoy joined)
+
+230s Chidi [Multiplayer] convoy=Bola's Convoy phase=lobby members=2 route= ready=1 leader=False
+
+231s Chidi [Multiplayer] chat lines=3 last=8
+
+231s Chidi [Multiplayer] convoys state=ready total=2 shown=2 tag=all search=""
+
+236s Chidi CLICK Btn_LobbyReady
+236s Chidi [Multiplayer] ready=True ok=True
+
+237s Chidi [Multiplayer] convoy=Bola's Convoy phase=lobby members=2 route= ready=2 leader=False
+
+238s Bola [Multiplayer] chat lines=4 last=9
+
+238s Chidi [Multiplayer] chat lines=4 last=9
+
+239s Bola [Multiplayer] convoy=Bola's Convoy phase=lobby members=2 route= ready=2 leader=True
+
+250s Bola CLICK Btn_LobbyStart
+250s Bola [Route] switching to Kano City (ng-kano-city): reloading the world
+
+251s Bola [Route] the player chose Kano City (ng-kano-city)
+
+256s Bola [Route] ng-kano-city: 11 control points, 3.9 km (real road 210 km), 2 profile runs, 1 bridges, 482 junctions, 157 polyline nodes
+
+261s Bola [Room] world ready, room lobby
+
+263s Bola HTTP 200 POST https://player-auth.services.api.unity.com/v1/authentication/anonymous 
+264s Chidi [Multiplayer] chat lines=5 last=10
+
+264s Bola HTTP 201 POST https://lobby.services.api.unity.com/v1/create 
+265s Chidi [Multiplayer] convoy=Bola's Convoy phase=driving members=2 route= ready=2 leader=False
+
+265s Bola HTTP 200 POST https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV/tokens 
+267s Bola HTTP 304 GET https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV 
+268s Bola HTTP 201 POST https://relay-allocations.services.api.unity.com/v1/allocate 
+268s Bola HTTP 201 POST https://relay-allocations.services.api.unity.com/v1/joincode 
+269s Bola HTTP 200 POST https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV 
+269s Bola [Session] create ok as host, 1 of 8 players
+
+270s Bola [Room] on the road: drive place 0 in the row, host
+
+270s Bola [Drive] ground ready after 0.0s at y=9.95; vehicle released
+
+271s Chidi CLICK Btn_LobbyJoinRoad
+271s Chidi [Route] switching to Kano City (ng-kano-city): reloading the world
+
+272s Chidi [Route] the player chose Kano City (ng-kano-city)
+
+272s Bola [Online] at=1798251622332 self Bola pos=(-4897.1,10.9,-4703.4) kmh=0.0 session=InSession line=True
+
+273s Bola HTTP 200 GET https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV 
+274s Bola [Online] at=1798251623674 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.2 session=InSession line=True
+
+275s Bola [Online] at=1798251624694 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.3 session=InSession line=True
+
+276s Bola HTTP 204 POST https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV/heartbeat 
+276s Bola [Online] at=1798251626269 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.1 session=InSession line=True
+
+277s Chidi [Route] ng-kano-city: 11 control points, 3.9 km (real road 210 km), 2 profile runs, 1 bridges, 482 junctions, 157 polyline nodes
+
+277s Bola [Online] at=1798251627410 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+279s Bola [Online] at=1798251628607 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+280s Bola [Online] at=1798251630218 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+281s Chidi [Room] world ready, room driving
+
+281s Bola [Online] at=1798251631489 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+282s Chidi HTTP 200 POST https://player-auth.services.api.unity.com/v1/authentication/anonymous 
+283s Chidi HTTP 200 POST https://lobby.services.api.unity.com/v1/joinbycode 
+283s Bola [Online] at=1798251633226 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+284s Chidi HTTP 200 POST https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV/tokens 
+285s Bola [Online] at=1798251634681 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+285s Chidi HTTP 304 GET https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV 
+286s Chidi HTTP 200 POST https://relay-allocations.services.api.unity.com/v1/join 
+286s Chidi HTTP 200 POST https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV/players/zsUzzzyPvlHU1ERJhQzcA00BrL3L 
+287s Chidi [Session] join ok as guest, 2 of 8 players
+
+287s Chidi [Room] on the road: drive place 1 in the row, guest
+
+287s Chidi [Drive] ground ready after 0.0s at y=9.95; vehicle released
+
+287s Chidi [Online] at=1798251637059 self Chidi pos=(-4886.4,11.4,-4694.4) kmh=0.0 session=InSession line=False
+
+288s Bola [Online] at=1798251637803 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+288s Bola HTTP 204 POST https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV/heartbeat 
+288s Chidi [Online] at=1798251638567 self Chidi pos=(-4886.4,11.0,-4694.4) kmh=0.0 session=InSession line=False
+
+289s Chidi HTTP 200 GET https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV 
+289s Bola [Online] at=1798251639219 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+290s Chidi [Online] at=1798251640159 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=False
+
+291s Bola [Online] at=1798251640880 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+291s Chidi [Online] at=1798251641527 self Chidi pos=(-4886.4,9.9,-4694.4) kmh=0.0 session=InSession line=False
+
+292s Bola [Online] at=1798251642250 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+292s Bola [Online] at=1798251642250 sees  in  pos=(0.0,0.0,0.0) kmh=0.0 drawn=False
+
+293s Chidi [Online] at=1798251643308 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+293s Chidi [Online] at=1798251643308 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=False
+
+293s Chidi [Online] Bola is here in truck_light_01, look 15, driver at the wheel
+
+294s Bola [Online] at=1798251644218 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+294s Bola [Online] at=1798251644218 sees  in  pos=(0.0,0.0,0.0) kmh=0.0 drawn=False
+
+294s Chidi [Online] at=1798251644353 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+294s Chidi [Online] at=1798251644353 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+295s Bola [Online] Chidi is here in truck_light_01, look 4, driver at the wheel
+
+295s Chidi [Online] at=1798251645492 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+295s Chidi [Online] at=1798251645492 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+296s Chidi [Online] at=1798251646589 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+296s Chidi [Online] at=1798251646589 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+296s Bola [Online] at=1798251646590 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+296s Bola [Online] at=1798251646590 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+298s Bola [Online] at=1798251647658 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+298s Bola [Online] at=1798251647658 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+298s Chidi [Online] at=1798251647973 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+298s Chidi [Online] at=1798251647973 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+299s Bola [Online] at=1798251649047 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+299s Bola [Online] at=1798251649047 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+299s Chidi [Online] at=1798251649109 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+299s Chidi [Online] at=1798251649109 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+300s Bola [Online] at=1798251650233 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+300s Bola [Online] at=1798251650233 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+300s Chidi [Online] at=1798251650246 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+300s Chidi [Online] at=1798251650246 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+300s Bola HTTP 204 POST https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV/heartbeat 
+301s Chidi [Online] at=1798251651268 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+301s Chidi [Online] at=1798251651268 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+302s Bola [Online] at=1798251651647 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+302s Bola [Online] at=1798251651647 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+302s Chidi [Online] at=1798251652564 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+302s Chidi [Online] at=1798251652564 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+303s Bola [Online] at=1798251652713 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+303s Bola [Online] at=1798251652713 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+304s Chidi [Online] at=1798251653827 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+304s Chidi [Online] at=1798251653827 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+304s Bola [Online] at=1798251654034 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+304s Bola [Online] at=1798251654034 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+305s Chidi [Online] at=1798251654944 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+305s Chidi [Online] at=1798251654944 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+305s Bola [Online] at=1798251655225 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+305s Bola [Online] at=1798251655225 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+306s Chidi [Online] at=1798251655983 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+306s Chidi [Online] at=1798251655983 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+306s Bola [Online] at=1798251656517 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+306s Bola [Online] at=1798251656517 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+307s Chidi [Online] at=1798251657168 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+307s Chidi [Online] at=1798251657168 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+308s Bola [Online] at=1798251658054 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+308s Bola [Online] at=1798251658054 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+308s Chidi [Online] at=1798251658171 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+308s Chidi [Online] at=1798251658171 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+309s Chidi [Online] at=1798251659216 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+309s Chidi [Online] at=1798251659216 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+309s Bola [Online] at=1798251659480 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+309s Bola [Online] at=1798251659480 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+310s Chidi [Online] at=1798251660324 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+310s Chidi [Online] at=1798251660324 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+310s Bola [Online] at=1798251660569 self Bola pos=(-4897.1,9.9,-4703.4) kmh=0.0 session=InSession line=True
+
+310s Bola [Online] at=1798251660569 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+311s Bola HTTP 204 POST https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV/heartbeat 
+311s Chidi [Online] at=1798251661553 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+311s Chidi [Online] at=1798251661553 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=0.0 drawn=True
+
+312s Bola [Online] at=1798251662195 self Bola pos=(-4896.5,9.8,-4703.0) kmh=10.1 session=InSession line=True
+
+312s Bola [Online] at=1798251662195 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+313s Chidi [Online] at=1798251662656 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+313s Chidi [Online] at=1798251662656 sees Bola in truck_light_01 pos=(-4897.1,9.9,-4703.4) kmh=2.9 drawn=True
+
+313s Bola [Online] at=1798251663328 self Bola pos=(-4894.1,10.0,-4701.0) kmh=21.4 session=InSession line=True
+
+313s Bola [Online] at=1798251663328 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+314s Chidi [Online] at=1798251663782 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+314s Chidi [Online] at=1798251663782 sees Bola in truck_light_01 pos=(-4896.5,9.9,-4703.0) kmh=21.4 drawn=True
+
+315s Chidi [Online] at=1798251664790 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+315s Chidi [Online] at=1798251664790 sees Bola in truck_light_01 pos=(-4894.1,10.0,-4701.0) kmh=25.1 drawn=True
+
+315s Bola [Online] at=1798251664931 self Bola pos=(-4888.6,9.9,-4696.3) kmh=31.2 session=InSession line=True
+
+315s Bola [Online] at=1798251664931 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+316s Chidi [Online] at=1798251665843 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+316s Chidi [Online] at=1798251665843 sees Bola in truck_light_01 pos=(-4890.7,9.9,-4698.1) kmh=31.2 drawn=True
+
+316s Bola [Online] at=1798251666027 self Bola pos=(-4883.7,9.9,-4692.3) kmh=37.1 session=InSession line=True
+
+316s Bola [Online] at=1798251666027 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+317s Chidi [Online] at=1798251666865 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+317s Chidi [Online] at=1798251666865 sees Bola in truck_light_01 pos=(-4886.3,9.9,-4694.4) kmh=33.6 drawn=True
+
+317s Bola [Online] at=1798251667385 self Bola pos=(-4878.1,9.9,-4687.6) kmh=42.2 session=InSession line=True
+
+317s Bola [Online] at=1798251667385 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+318s Chidi [Online] at=1798251667981 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+318s Chidi [Online] at=1798251667981 sees Bola in truck_light_01 pos=(-4883.7,9.9,-4692.3) kmh=39.6 drawn=True
+
+318s Bola [Online] at=1798251668456 self Bola pos=(-4871.7,9.9,-4682.3) kmh=46.4 session=InSession line=True
+
+318s Bola [Online] at=1798251668456 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+319s Chidi [Online] at=1798251669427 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+319s Chidi [Online] at=1798251669427 sees Bola in truck_light_01 pos=(-4875.0,9.9,-4685.0) kmh=46.4 drawn=True
+
+320s Bola [Online] at=1798251669765 self Bola pos=(-4864.8,9.9,-4676.6) kmh=50.0 session=InSession line=True
+
+320s Bola [Online] at=1798251669765 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+321s Bola [Online] at=1798251671046 self Bola pos=(-4857.4,9.9,-4670.4) kmh=54.2 session=InSession line=True
+
+321s Bola [Online] at=1798251671046 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+321s Chidi [Online] at=1798251671199 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+321s Chidi [Online] at=1798251671199 sees Bola in truck_light_01 pos=(-4868.3,9.9,-4679.5) kmh=51.8 drawn=True
+
+322s Bola [Online] at=1798251672531 self Bola pos=(-4849.4,9.9,-4663.8) kmh=57.1 session=InSession line=True
+
+322s Bola [Online] at=1798251672531 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+323s Chidi [Online] at=1798251672662 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+323s Chidi [Online] at=1798251672662 sees Bola in truck_light_01 pos=(-4857.4,9.9,-4670.4) kmh=55.4 drawn=True
+
+323s Bola HTTP 204 POST https://lobby.services.api.unity.com/v1/mZELygeXJMwHhLXYfQbvMV/heartbeat 
+324s Bola [Online] at=1798251673922 self Bola pos=(-4840.9,9.9,-4656.8) kmh=61.3 session=InSession line=True
+
+324s Bola [Online] at=1798251673922 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+324s Chidi [Online] at=1798251674037 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+324s Chidi [Online] at=1798251674037 sees Bola in truck_light_01 pos=(-4849.4,9.9,-4663.8) kmh=57.1 drawn=True
+
+325s Bola [Online] at=1798251675012 self Bola pos=(-4831.8,9.9,-4649.2) kmh=66.0 session=InSession line=True
+
+325s Bola [Online] at=1798251675012 sees Chidi in truck_light_01 pos=(-4886.4,10.0,-4694.4) kmh=0.0 drawn=True
+
+325s Chidi [Online] at=1798251675457 self Chidi pos=(-4886.4,10.0,-4694.4) kmh=0.0 session=InSession line=True
+
+325s Chidi [Online] at=1798251675457 sees Bola in truck_light_01 pos=(-4840.9,9.9,-4656.8) kmh=63.3 drawn=True
+
+335s Zainab  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES_sample_variables OE
+335s Zainab GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_com
+335s Emeka  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES_sample_variables OES
+335s Emeka GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_texture_etc GL_WEBGL_comp
+338s Zainab [Route] ng-lagos-ibadan: 13 control points, 47.6 km (real road 128 km), 12 profile runs, 2 bridges, 3 junctions, 1906 polyline nodes
+
+338s Emeka [Route] ng-lagos-ibadan: 13 control points, 47.6 km (real road 128 km), 12 profile runs, 2 bridges, 3 junctions, 1906 polyline nodes
+
+347s Emeka CLICK Nav_Multiplayer
+348s Emeka [Multiplayer] convoy=none phase=- members=0 route=- ready=0 leader=False
+
+348s Emeka [Multiplayer] convoys state=ready total=2 shown=2 tag=all search=""
+
+348s Emeka [Multiplayer] players state=ready total=3 shown=3
+
+353s Emeka CLICK Btn_CreateConvoy2
+356s Emeka CLICK Btn_CreateConfirm
+357s Emeka [Multiplayer] created convoy="Emeka's Convoy" route=none private=False cap=8 mode=relaxed level=1 lang=en password=False tags=0 ok=True
+
+358s Emeka [Multiplayer] tab=lobby (convoy joined)
+
+358s Emeka [Multiplayer] convoy=Emeka's Convoy phase=lobby members=1 route= ready=1 leader=True
+
+358s Emeka [Multiplayer] chat lines=1 last=11
+
+358s Emeka [Multiplayer] convoys state=ready total=3 shown=3 tag=all search=""
+
+363s Emeka CLICK Btn_LobbyRoute
+375s Emeka CLICK Btn_Plan_race
+385s Emeka CLICK Btn_PlanPick_street
+386s Emeka [Multiplayer] plan=race place=ng-kano-raceway race=street job=- ok=True
+
+386s Emeka [Multiplayer] convoy=Emeka's Convoy phase=lobby members=1 route= ready=1 leader=True
+
+388s Emeka [Multiplayer] chat lines=2 last=12
+
+391s Zainab CLICK Nav_Multiplayer
+392s Zainab [Multiplayer] convoy=none phase=- members=0 route=- ready=0 leader=False
+
+392s Zainab [Multiplayer] convoys state=ready total=3 shown=3 tag=all search=""
+
+392s Zainab [Multiplayer] players state=ready total=3 shown=3
+
+402s Zainab CLICK Btn_JoinConvoy_EmekasConvoy
+402s Zainab [Multiplayer] join convoy="Emeka's Convoy" ok=True
+
+403s Zainab [Multiplayer] tab=lobby (convoy joined)
+
+403s Zainab [Multiplayer] convoy=Emeka's Convoy phase=lobby members=2 route= ready=1 leader=False
+
+404s Zainab [Multiplayer] chat lines=3 last=13
+
+404s Zainab [Multiplayer] convoys state=ready total=3 shown=3 tag=all search=""
+
+405s Emeka [Multiplayer] convoy=Emeka's Convoy phase=lobby members=2 route= ready=1 leader=True
+
+405s Emeka [Multiplayer] chat lines=3 last=13
+
+408s Zainab CLICK Btn_LobbyReady
+408s Zainab [Multiplayer] ready=True ok=True
+
+409s Zainab [Multiplayer] convoy=Emeka's Convoy phase=lobby members=2 route= ready=2 leader=False
+
+409s Zainab [Multiplayer] chat lines=4 last=14
+
+410s Emeka [Multiplayer] chat lines=4 last=14
+
+412s Emeka [Multiplayer] convoy=Emeka's Convoy phase=lobby members=2 route= ready=2 leader=True
+
+423s Emeka CLICK Btn_LobbyStart
+423s Emeka [Route] switching to Kano Raceway (ng-kano-raceway): reloading the world
+
+424s Emeka [Route] the player chose Kano Raceway (ng-kano-raceway)
+
+424s Emeka [Route] ng-kano-raceway: 8 control points, 3.4 km (real road 3 km), 1 profile runs, 0 bridges, 0 junctions, 136 polyline nodes
+
+425s Emeka [Race] stand_start: 50 spectators, 44798 triangles
+
+425s Emeka [Race] stand_finish_right: 50 spectators, 44798 triangles
+
+426s Emeka [Race] stand_finish_left: 50 spectators, 44805 triangles
+
+426s Emeka [Race] Kano Raceway built in 166 ms
+
+430s Emeka [Room] world ready, room lobby
+
+431s Emeka HTTP 200 POST https://player-auth.services.api.unity.com/v1/authentication/anonymous 
+431s Zainab [Multiplayer] convoy=Emeka's Convoy phase=driving members=2 route= ready=2 leader=False
+
+431s Zainab [Multiplayer] chat lines=5 last=15
+
+432s Emeka HTTP 201 POST https://lobby.services.api.unity.com/v1/create 
+434s Emeka HTTP 200 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/tokens 
+435s Emeka HTTP 304 GET https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH 
+435s Emeka HTTP 201 POST https://relay-allocations.services.api.unity.com/v1/allocate 
+436s Emeka HTTP 201 POST https://relay-allocations.services.api.unity.com/v1/joincode 
+436s Emeka HTTP 200 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH 
+437s Emeka [Session] create ok as host, 1 of 8 players
+
+437s Emeka [Room] on the road: race place 0 in the row, host
+
+437s Emeka [Drive] ground ready after 0.0s at y=-0.69; vehicle released
+
+438s Zainab CLICK Btn_LobbyJoinRoad
+438s Zainab [Route] switching to Kano Raceway (ng-kano-raceway): reloading the world
+
+439s Emeka [Online] at=1798251788917 self Emeka pos=(0.0,1.0,-2.3) kmh=0.0 session=InSession line=True
+
+439s Zainab [Route] the player chose Kano Raceway (ng-kano-raceway)
+
+439s Zainab [Route] ng-kano-raceway: 8 control points, 3.4 km (real road 3 km), 1 profile runs, 0 bridges, 0 junctions, 136 polyline nodes
+
+439s Emeka HTTP 200 GET https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH 
+441s Emeka [Online] at=1798251790734 self Emeka pos=(-0.1,-0.2,-2.2) kmh=1.3 session=InSession line=True
+
+441s Zainab [Race] stand_start: 50 spectators, 44798 triangles
+
+441s Zainab [Race] stand_finish_right: 50 spectators, 44798 triangles
+
+441s Zainab [Race] stand_finish_left: 50 spectators, 44805 triangles
+
+441s Zainab [Race] Kano Raceway built in 126 ms
+
+443s Emeka [Online] at=1798251792727 self Emeka pos=(-0.4,-0.4,-2.2) kmh=1.2 session=InSession line=True
+
+443s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+444s Emeka [Online] at=1798251794042 self Emeka pos=(-0.6,-0.4,-2.2) kmh=1.3 session=InSession line=True
+
+445s Zainab [Room] world ready, room driving
+
+446s Emeka [Online] at=1798251795721 self Emeka pos=(-0.7,-0.4,-2.2) kmh=1.3 session=InSession line=True
+
+446s Emeka [Race] street on kano_raceway: 1:YOU car_sport_01 stage 0 517 hp top 290
+
+446s Emeka [RoomRace] test player goes to the grid ok
+
+446s Emeka [Drive] ground ready after 0.3s at y=-0.02; vehicle released
+
+447s Zainab HTTP 200 POST https://player-auth.services.api.unity.com/v1/authentication/anonymous 
+448s Zainab HTTP 200 POST https://lobby.services.api.unity.com/v1/joinbycode 
+448s Emeka [Online] at=1798251797974 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+449s Zainab HTTP 200 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/tokens 
+450s Emeka [Online] at=1798251799722 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+450s Zainab HTTP 304 GET https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH 
+451s Emeka [Online] at=1798251800795 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+451s Zainab HTTP 200 POST https://relay-allocations.services.api.unity.com/v1/join 
+451s Zainab HTTP 200 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/players/lihenUmUDu7rr549UBnEJ6KbdfeK 
+452s Zainab [Session] join ok as guest, 2 of 8 players
+
+452s Zainab [Room] on the road: race place 1 in the row, guest
+
+452s Zainab [Drive] ground ready after 0.0s at y=-0.02; vehicle released
+
+452s Zainab [Online] at=1798251802098 self Zainab pos=(14.0,1.4,-2.3) kmh=0.0 session=InSession line=False
+
+453s Zainab [Online] at=1798251803409 self Zainab pos=(14.0,0.9,-2.3) kmh=0.0 session=InSession line=False
+
+455s Zainab [Online] at=1798251804657 self Zainab pos=(14.0,-0.1,-2.2) kmh=0.0 session=InSession line=False
+
+455s Zainab HTTP 200 GET https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH 
+456s Zainab [Online] at=1798251805844 self Zainab pos=(14.0,0.0,-2.2) kmh=0.0 session=InSession line=False
+
+456s Emeka [Online] at=1798251806559 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+457s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+458s Zainab [Online] at=1798251807670 self Zainab pos=(14.0,0.0,-2.2) kmh=0.0 session=InSession line=False
+
+458s Emeka [Online] at=1798251807723 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+458s Zainab [Race] street on kano_raceway: 2:YOU car_saloon_01 stage 2 286 hp top 238
+
+458s Zainab [RoomRace] test player goes to the grid ok
+
+458s Zainab [Drive] ground ready after 0.9s at y=-0.02; vehicle released
+
+459s Emeka [Online] at=1798251809264 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+459s Emeka [Online] at=1798251809264 sees  in  pos=(0.0,0.0,0.0) kmh=0.0 drawn=False
+
+460s Zainab [Online] at=1798251810185 self Zainab pos=(296.8,0.9,-2.4) kmh=0.0 session=InSession line=False
+
+461s Emeka [Online] at=1798251810728 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+461s Emeka [Online] at=1798251810728 sees  in  pos=(0.0,0.0,0.0) kmh=0.0 drawn=False
+
+462s Zainab [Online] at=1798251812117 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+462s Zainab [Online] at=1798251812117 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=False
+
+462s Zainab [Online] Emeka is here in car_sport_01, look 5, driver at the wheel
+
+463s Emeka [Online] at=1798251812728 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+463s Emeka [Online] at=1798251812728 sees  in  pos=(0.0,0.0,0.0) kmh=0.0 drawn=False
+
+463s Emeka [RoomRace] on the grid, place 0
+
+463s Zainab [Online] at=1798251813335 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+463s Zainab [Online] at=1798251813335 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+464s Emeka [Online] at=1798251814413 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+464s Emeka [Online] at=1798251814413 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=False
+
+464s Zainab [Online] at=1798251814465 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+464s Zainab [Online] at=1798251814465 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+465s Emeka [Online] Zainab is here in car_saloon_01, look 11, driver at the wheel
+
+466s Zainab [Online] at=1798251816145 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+466s Zainab [Online] at=1798251816145 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+467s Emeka [Online] at=1798251816997 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+467s Emeka [Online] at=1798251816997 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+467s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+468s Zainab [Online] at=1798251817739 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+468s Zainab [Online] at=1798251817739 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+468s Emeka [Online] at=1798251818129 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+468s Emeka [Online] at=1798251818129 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+469s Zainab [Online] at=1798251819479 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+469s Zainab [Online] at=1798251819479 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+469s Emeka [Online] at=1798251819480 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+469s Emeka [Online] at=1798251819480 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+470s Emeka [Online] at=1798251820520 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+470s Emeka [Online] at=1798251820520 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+471s Zainab [Online] at=1798251821247 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+471s Zainab [Online] at=1798251821247 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+472s Zainab [RoomRace] on the grid, place 1
+
+472s Zainab [RoomRace] Emeka is in the race: car_sport_01 stage 0 517 hp
+
+472s Emeka [Online] at=1798251822127 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+472s Emeka [Online] at=1798251822127 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+473s Zainab [Online] at=1798251822784 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+473s Zainab [Online] at=1798251822784 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+474s Zainab [Online] at=1798251823812 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+474s Zainab [Online] at=1798251823812 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+474s Emeka [Online] at=1798251823958 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+474s Emeka [Online] at=1798251823958 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+475s Emeka [Online] at=1798251824974 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+475s Emeka [Online] at=1798251824974 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+475s Emeka [RoomRace] Zainab is in the race: car_saloon_01 stage 2 286 hp
+
+475s Emeka [RoomRace] start for 2 of 2 players
+
+475s Zainab [Online] at=1798251825399 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+475s Zainab [Online] at=1798251825399 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+476s Emeka [RoomRace] the signal comes in 6.2 s
+
+476s Zainab [RoomRace] the signal comes in 5.1 s
+
+477s Emeka [Online] at=1798251826674 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+477s Emeka [Online] at=1798251826674 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+477s Emeka [Race] grid ready, 2 players
+
+477s Zainab [Online] at=1798251827135 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+477s Zainab [Online] at=1798251827135 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+477s Zainab [Race] grid ready, 2 players
+
+478s Zainab [Online] at=1798251828249 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+478s Zainab [Online] at=1798251828249 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+478s Emeka [Online] at=1798251828443 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+478s Emeka [Online] at=1798251828443 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+478s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+480s Zainab [Online] at=1798251830028 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+480s Zainab [Online] at=1798251830028 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+480s Emeka [Online] at=1798251830167 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+480s Emeka [Online] at=1798251830167 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+482s Zainab [Online] at=1798251831766 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+482s Zainab [Online] at=1798251831766 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+482s Emeka [Online] at=1798251832021 self Emeka pos=(296.8,-0.2,2.1) kmh=0.0 session=InSession line=True
+
+482s Emeka [Online] at=1798251832021 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+483s Emeka [Race] go t=68.30
+
+483s Emeka [RoomRace] t=0.0 1:YOU:-3m 2:Zainab:-3m
+
+484s Zainab [Race] go t=75.06
+
+484s Zainab [RoomRace] t=1.0 1:YOU:-3m 2:Emeka:-3m
+
+484s Zainab [Online] at=1798251833663 self Zainab pos=(296.8,0.0,-2.4) kmh=0.0 session=InSession line=True
+
+484s Zainab [Online] at=1798251833663 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=0.0 drawn=True
+
+484s Emeka [Online] at=1798251834388 self Emeka pos=(297.2,-0.2,2.1) kmh=7.4 session=InSession line=True
+
+484s Emeka [Online] at=1798251834388 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+485s Emeka [RoomRace] t=0.9 1:YOU:-3m 2:Zainab:-3m
+
+485s Zainab [RoomRace] t=2.6 1:YOU:-2m 2:Emeka:-3m
+
+485s Zainab [Online] at=1798251835518 self Zainab pos=(298.2,0.0,-2.4) kmh=14.3 session=InSession line=True
+
+485s Zainab [Online] at=1798251835518 sees Emeka in car_sport_01 pos=(296.8,-0.2,2.1) kmh=7.4 drawn=True
+
+486s Emeka [Online] at=1798251836172 self Emeka pos=(299.9,-0.2,2.1) kmh=21.4 session=InSession line=True
+
+486s Emeka [Online] at=1798251836172 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=0.0 drawn=True
+
+486s Zainab [Online] at=1798251836520 self Zainab pos=(299.9,0.0,-2.4) kmh=21.3 session=InSession line=True
+
+486s Zainab [Online] at=1798251836520 sees Emeka in car_sport_01 pos=(297.2,-0.2,2.1) kmh=14.6 drawn=True
+
+487s Emeka [RoomRace] t=4.2 1:YOU:1m 2:Zainab:-3m
+
+488s Zainab [RoomRace] t=5.1 1:YOU:0m 2:Emeka:-2m
+
+488s Zainab [Online] at=1798251837658 self Zainab pos=(302.2,0.0,-2.4) kmh=28.9 session=InSession line=True
+
+488s Zainab [Online] at=1798251837658 sees Emeka in car_sport_01 pos=(298.2,-0.2,2.1) kmh=21.4 drawn=True
+
+488s Emeka [Online] at=1798251838111 self Emeka pos=(305.3,-0.2,2.1) kmh=36.1 session=InSession line=True
+
+488s Emeka [Online] at=1798251838111 sees Zainab in car_saloon_01 pos=(296.8,0.0,-2.4) kmh=21.3 drawn=True
+
+489s Zainab [Online] at=1798251839200 self Zainab pos=(309.0,0.0,-2.4) kmh=42.4 session=InSession line=True
+
+489s Zainab [Online] at=1798251839200 sees Emeka in car_sport_01 pos=(302.3,-0.2,2.1) kmh=36.1 drawn=True
+
+490s Emeka [RoomRace] t=6.1 1:YOU:9m 2:Zainab:0m
+
+490s Emeka [Online] at=1798251839848 self Emeka pos=(313.3,-0.2,2.1) kmh=49.6 session=InSession line=True
+
+490s Emeka [Online] at=1798251839848 sees Zainab in car_saloon_01 pos=(299.9,0.0,-2.4) kmh=21.3 drawn=True
+
+490s Zainab [RoomRace] t=6.6 1:YOU:9m 2:Emeka:5m
+
+491s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+491s Zainab [Online] at=1798251841433 self Zainab pos=(318.1,0.0,-2.4) kmh=53.4 session=InSession line=True
+
+491s Zainab [Online] at=1798251841433 sees Emeka in car_sport_01 pos=(305.3,-0.2,2.1) kmh=49.6 drawn=True
+
+491s Emeka [Online] at=1798251841481 self Emeka pos=(323.2,-0.2,2.2) kmh=54.8 session=InSession line=True
+
+491s Emeka [Online] at=1798251841481 sees Zainab in car_saloon_01 pos=(309.0,0.0,-2.4) kmh=42.4 drawn=True
+
+492s Zainab [RoomRace] t=10.9 1:YOU:20m 2:Emeka:13m
+
+492s Emeka [RoomRace] t=9.5 1:YOU:24m 2:Zainab:9m
+
+493s Zainab [Online] at=1798251842664 self Zainab pos=(328.1,0.0,-2.4) kmh=53.9 session=InSession line=True
+
+493s Zainab [Online] at=1798251842664 sees Emeka in car_sport_01 pos=(318.1,-0.2,2.2) kmh=54.8 drawn=True
+
+493s Emeka [Online] at=1798251842751 self Emeka pos=(333.2,-0.2,2.2) kmh=54.7 session=InSession line=True
+
+493s Emeka [Online] at=1798251842751 sees Zainab in car_saloon_01 pos=(309.0,0.0,-2.4) kmh=53.4 drawn=True
+
+493s Emeka [RoomRace] t=10.8 1:YOU:38m 2:Zainab:18m
+
+494s Zainab [RoomRace] t=11.3 1:YOU:33m 2:Emeka:28m
+
+494s Zainab [Online] at=1798251844416 self Zainab pos=(338.0,0.0,-2.4) kmh=53.9 session=InSession line=True
+
+494s Zainab [Online] at=1798251844416 sees Emeka in car_sport_01 pos=(328.2,-0.2,2.2) kmh=54.7 drawn=True
+
+494s Emeka [Online] at=1798251844422 self Emeka pos=(343.3,-0.2,2.2) kmh=53.9 session=InSession line=True
+
+494s Emeka [Online] at=1798251844422 sees Zainab in car_saloon_01 pos=(318.1,0.0,-2.4) kmh=53.4 drawn=True
+
+496s Emeka [RoomRace] t=13.1 1:YOU:53m 2:Zainab:33m
+
+496s Emeka [Online] at=1798251845598 self Emeka pos=(353.3,-0.2,2.2) kmh=54.7 session=InSession line=True
+
+496s Emeka [Online] at=1798251845598 sees Zainab in car_saloon_01 pos=(333.1,0.0,-2.4) kmh=53.9 drawn=True
+
+496s Zainab [RoomRace] t=13.8 1:YOU:47m 2:Emeka:43m
+
+496s Zainab [Online] at=1798251846188 self Zainab pos=(348.0,0.0,-2.3) kmh=53.9 session=InSession line=True
+
+496s Zainab [Online] at=1798251846188 sees Emeka in car_sport_01 pos=(343.3,-0.2,2.2) kmh=54.5 drawn=True
+
+497s Emeka [Online] at=1798251847174 self Emeka pos=(368.4,-0.2,2.2) kmh=54.6 session=InSession line=True
+
+497s Emeka [Online] at=1798251847174 sees Zainab in car_saloon_01 pos=(343.0,0.0,-2.4) kmh=53.9 drawn=True
+
+498s Emeka [RoomRace] t=15.2 1:YOU:72m 2:Zainab:43m
+
+498s Zainab [Online] at=1798251847864 self Zainab pos=(358.0,0.0,-2.3) kmh=53.9 session=InSession line=True
+
+498s Zainab [Online] at=1798251847864 sees Emeka in car_sport_01 pos=(358.4,-0.2,2.2) kmh=54.6 drawn=True
+
+498s Emeka [Online] at=1798251848180 self Emeka pos=(378.5,-0.2,2.2) kmh=54.5 session=InSession line=True
+
+498s Emeka [Online] at=1798251848180 sees Zainab in car_saloon_01 pos=(343.0,0.0,-2.4) kmh=53.9 drawn=True
+
+498s Zainab [RoomRace] t=15.8 1:Emeka:68m 2:YOU:58m
+
+499s Zainab [Online] at=1798251849473 self Zainab pos=(368.0,0.0,-2.3) kmh=53.9 session=InSession line=True
+
+499s Zainab [Online] at=1798251849473 sees Emeka in car_sport_01 pos=(373.4,-0.2,2.2) kmh=54.7 drawn=True
+
+500s Emeka [RoomRace] t=17.2 1:YOU:93m 2:Zainab:58m
+
+500s Emeka [Online] at=1798251849636 self Emeka pos=(393.5,-0.2,2.3) kmh=54.6 session=InSession line=True
+
+500s Emeka [Online] at=1798251849636 sees Zainab in car_saloon_01 pos=(358.0,0.0,-2.3) kmh=53.9 drawn=True
+
+500s Zainab [RoomRace] t=18.1 1:Emeka:83m 2:YOU:73m
+
+501s Zainab [Online] at=1798251851073 self Zainab pos=(378.0,0.0,-2.3) kmh=53.9 session=InSession line=True
+
+501s Zainab [Online] at=1798251851073 sees Emeka in car_sport_01 pos=(388.5,-0.2,2.2) kmh=54.5 drawn=True
+
+501s Emeka [Online] at=1798251851159 self Emeka pos=(408.6,-0.2,2.3) kmh=54.6 session=InSession line=True
+
+501s Emeka [Online] at=1798251851159 sees Zainab in car_saloon_01 pos=(368.0,0.0,-2.3) kmh=53.9 drawn=True
+
+502s Emeka [RoomRace] t=19.2 1:YOU:113m 2:Zainab:68m
+
+502s Emeka [Online] at=1798251852162 self Emeka pos=(418.7,-0.2,2.3) kmh=53.9 session=InSession line=True
+
+502s Emeka [Online] at=1798251852162 sees Zainab in car_saloon_01 pos=(368.0,0.0,-2.3) kmh=53.9 drawn=True
+
+502s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+502s Zainab [RoomRace] t=19.9 1:Emeka:109m 2:YOU:83m
+
+502s Zainab [Online] at=1798251852558 self Zainab pos=(388.0,0.0,-2.3) kmh=53.9 session=InSession line=True
+
+502s Zainab [Online] at=1798251852558 sees Emeka in car_sport_01 pos=(408.6,-0.2,2.3) kmh=54.7 drawn=True
+
+504s Emeka [RoomRace] t=21.1 1:YOU:134m 2:Zainab:83m
+
+504s Emeka [Online] at=1798251853620 self Emeka pos=(433.7,-0.2,2.3) kmh=54.0 session=InSession line=True
+
+504s Emeka [Online] at=1798251853620 sees Zainab in car_saloon_01 pos=(383.0,0.0,-2.3) kmh=53.9 drawn=True
+
+504s Zainab [Online] at=1798251853893 self Zainab pos=(397.9,0.0,-2.3) kmh=53.9 session=InSession line=True
+
+504s Zainab [Online] at=1798251853893 sees Emeka in car_sport_01 pos=(423.7,-0.2,2.3) kmh=54.5 drawn=True
+
+504s Zainab [RoomRace] t=22.6 1:Emeka:129m 2:YOU:99m
+
+505s Emeka [Online] at=1798251854715 self Emeka pos=(443.8,-0.2,2.3) kmh=54.6 session=InSession line=True
+
+505s Emeka [Online] at=1798251854715 sees Zainab in car_saloon_01 pos=(383.0,0.0,-2.3) kmh=53.9 drawn=True
+
+505s Zainab [Online] at=1798251855042 self Zainab pos=(407.9,0.0,-2.3) kmh=53.9 session=InSession line=True
+
+505s Zainab [Online] at=1798251855042 sees Emeka in car_sport_01 pos=(433.7,-0.2,2.3) kmh=54.5 drawn=True
+
+506s Emeka [RoomRace] t=23.3 1:YOU:152m 2:Zainab:98m
+
+506s Emeka [Online] at=1798251855718 self Emeka pos=(453.8,-0.2,2.3) kmh=54.5 session=InSession line=True
+
+506s Emeka [Online] at=1798251855718 sees Zainab in car_saloon_01 pos=(397.9,0.0,-2.3) kmh=53.9 drawn=True
+
+506s Zainab [RoomRace] t=24.2 1:Emeka:144m 2:YOU:116m
+
+506s Zainab [Online] at=1798251856368 self Zainab pos=(417.9,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+506s Zainab [Online] at=1798251856368 sees Emeka in car_sport_01 pos=(443.8,-0.2,2.3) kmh=53.9 drawn=True
+
+507s Emeka [Online] at=1798251856824 self Emeka pos=(463.9,-0.2,2.3) kmh=54.0 session=InSession line=True
+
+507s Emeka [Online] at=1798251856824 sees Zainab in car_saloon_01 pos=(407.9,0.0,-2.3) kmh=53.9 drawn=True
+
+508s Zainab [Online] at=1798251857701 self Zainab pos=(427.9,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+508s Zainab [Online] at=1798251857701 sees Emeka in car_sport_01 pos=(458.9,-0.2,2.3) kmh=54.0 drawn=True
+
+508s Emeka [RoomRace] t=25.3 1:YOU:171m 2:Zainab:108m
+
+508s Emeka [Online] at=1798251857841 self Emeka pos=(473.9,-0.2,2.3) kmh=54.6 session=InSession line=True
+
+508s Emeka [Online] at=1798251857841 sees Zainab in car_saloon_01 pos=(407.9,0.0,-2.3) kmh=53.9 drawn=True
+
+508s Zainab [RoomRace] t=26.6 1:Emeka:164m 2:YOU:132m
+
+509s Zainab [Online] at=1798251858880 self Zainab pos=(437.9,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+509s Zainab [Online] at=1798251858880 sees Emeka in car_sport_01 pos=(468.9,-0.2,2.3) kmh=54.6 drawn=True
+
+509s Emeka [Online] at=1798251859083 self Emeka pos=(484.0,-0.2,2.3) kmh=54.5 session=InSession line=True
+
+509s Emeka [Online] at=1798251859083 sees Zainab in car_saloon_01 pos=(422.9,0.0,-2.2) kmh=53.9 drawn=True
+
+510s Emeka [RoomRace] t=27.1 1:YOU:189m 2:Zainab:123m
+
+510s Emeka [Online] at=1798251860154 self Emeka pos=(494.1,-0.2,2.3) kmh=54.1 session=InSession line=True
+
+510s Emeka [Online] at=1798251860154 sees Zainab in car_saloon_01 pos=(422.9,0.0,-2.2) kmh=53.9 drawn=True
+
+510s Zainab [RoomRace] t=28.6 1:Emeka:179m 2:YOU:145m
+
+510s Zainab [Online] at=1798251860435 self Zainab pos=(447.8,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+510s Zainab [Online] at=1798251860435 sees Emeka in car_sport_01 pos=(479.0,-0.2,2.3) kmh=54.9 drawn=True
+
+511s Emeka [Online] at=1798251861221 self Emeka pos=(504.1,-0.2,2.3) kmh=54.7 session=InSession line=True
+
+511s Emeka [Online] at=1798251861221 sees Zainab in car_saloon_01 pos=(437.9,0.0,-2.2) kmh=53.9 drawn=True
+
+512s Zainab [Online] at=1798251861984 self Zainab pos=(462.8,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+512s Zainab [Online] at=1798251861984 sees Emeka in car_sport_01 pos=(499.1,-0.2,2.3) kmh=54.7 drawn=True
+
+512s Emeka [RoomRace] t=29.7 1:YOU:210m 2:Zainab:153m
+
+512s Emeka [Online] at=1798251862389 self Emeka pos=(518.5,-0.2,2.3) kmh=54.6 session=InSession line=True
+
+512s Emeka [Online] at=1798251862389 sees Zainab in car_saloon_01 pos=(452.8,0.0,-2.2) kmh=53.9 drawn=True
+
+512s Zainab [RoomRace] t=30.6 1:Emeka:204m 2:YOU:164m
+
+513s Zainab [Online] at=1798251863087 self Zainab pos=(472.8,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+513s Zainab [Online] at=1798251863087 sees Emeka in car_sport_01 pos=(509.2,-0.2,2.3) kmh=54.6 drawn=True
+
+513s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+514s Emeka [RoomRace] t=31.4 1:YOU:233m 2:Zainab:163m
+
+514s Emeka [Online] at=1798251863850 self Emeka pos=(533.6,-0.2,2.3) kmh=54.5 session=InSession line=True
+
+514s Emeka [Online] at=1798251863850 sees Zainab in car_saloon_01 pos=(462.8,0.0,-2.2) kmh=53.9 drawn=True
+
+514s Zainab [RoomRace] t=32.1 1:Emeka:224m 2:YOU:186m
+
+514s Zainab [Online] at=1798251864366 self Zainab pos=(486.9,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+514s Zainab [Online] at=1798251864366 sees Emeka in car_sport_01 pos=(523.6,-0.2,2.3) kmh=53.9 drawn=True
+
+515s Emeka [Online] at=1798251865348 self Emeka pos=(548.7,-0.2,2.3) kmh=54.7 session=InSession line=True
+
+515s Emeka [Online] at=1798251865348 sees Zainab in car_saloon_01 pos=(477.8,0.0,-2.2) kmh=53.9 drawn=True
+
+516s Zainab [Online] at=1798251865827 self Zainab pos=(501.8,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+516s Zainab [Online] at=1798251865827 sees Emeka in car_sport_01 pos=(538.6,-0.2,2.3) kmh=54.2 drawn=True
+
+516s Emeka [RoomRace] t=33.4 1:YOU:254m 2:Zainab:192m
+
+516s Zainab [RoomRace] t=34.1 1:Emeka:244m 2:YOU:205m
+
+517s Emeka [Online] at=1798251866760 self Emeka pos=(563.8,-0.2,2.3) kmh=54.5 session=InSession line=True
+
+517s Emeka [Online] at=1798251866760 sees Zainab in car_saloon_01 pos=(496.8,0.0,-2.2) kmh=53.9 drawn=True
+
+517s Zainab [Online] at=1798251866860 self Zainab pos=(511.8,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+517s Zainab [Online] at=1798251866860 sees Emeka in car_sport_01 pos=(553.8,-0.2,2.3) kmh=53.9 drawn=True
+
+518s Emeka [RoomRace] t=35.7 1:YOU:275m 2:Zainab:212m
+
+518s Emeka [Online] at=1798251868196 self Emeka pos=(578.9,-0.2,2.3) kmh=54.4 session=InSession line=True
+
+518s Emeka [Online] at=1798251868196 sees Zainab in car_saloon_01 pos=(511.8,0.0,-2.2) kmh=53.9 drawn=True
+
+518s Zainab [RoomRace] t=35.9 1:Emeka:264m 2:YOU:226m
+
+518s Zainab [Online] at=1798251868356 self Zainab pos=(526.8,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+518s Zainab [Online] at=1798251868356 sees Emeka in car_sport_01 pos=(563.8,-0.2,2.3) kmh=53.9 drawn=True
+
+519s Zainab [Online] at=1798251869380 self Zainab pos=(536.8,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+519s Zainab [Online] at=1798251869380 sees Emeka in car_sport_01 pos=(578.9,-0.2,2.3) kmh=54.2 drawn=True
+
+520s Emeka [Online] at=1798251869598 self Emeka pos=(594.0,-0.2,2.3) kmh=54.7 session=InSession line=True
+
+520s Emeka [Online] at=1798251869598 sees Zainab in car_saloon_01 pos=(521.8,0.0,-2.2) kmh=53.9 drawn=True
+
+520s Emeka [RoomRace] t=37.6 1:YOU:298m 2:Zainab:232m
+
+520s Zainab [RoomRace] t=38.5 1:Emeka:289m 2:YOU:243m
+
+520s Zainab [Online] at=1798251870583 self Zainab pos=(546.8,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+520s Zainab [Online] at=1798251870583 sees Emeka in car_sport_01 pos=(588.9,-0.2,2.3) kmh=54.7 drawn=True
+
+521s Emeka [Online] at=1798251870874 self Emeka pos=(609.0,-0.2,2.3) kmh=54.5 session=InSession line=True
+
+521s Emeka [Online] at=1798251870874 sees Zainab in car_saloon_01 pos=(536.8,0.0,-2.2) kmh=53.9 drawn=True
+
+522s Zainab [Online] at=1798251871675 self Zainab pos=(556.7,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+522s Zainab [Online] at=1798251871675 sees Emeka in car_sport_01 pos=(604.0,-0.2,2.3) kmh=54.5 drawn=True
+
+522s Emeka [RoomRace] t=39.8 1:YOU:319m 2:Zainab:242m
+
+522s Emeka [Online] at=1798251872257 self Emeka pos=(624.1,-0.2,2.4) kmh=54.6 session=InSession line=True
+
+522s Emeka [Online] at=1798251872257 sees Zainab in car_saloon_01 pos=(541.8,0.0,-2.2) kmh=53.9 drawn=True
+
+523s Zainab [RoomRace] t=40.0 1:Emeka:314m 2:YOU:262m
+
+523s Zainab [Online] at=1798251872756 self Zainab pos=(566.7,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+523s Zainab [Online] at=1798251872756 sees Emeka in car_sport_01 pos=(614.1,-0.2,2.3) kmh=54.1 drawn=True
+
+523s Emeka [Online] at=1798251873559 self Emeka pos=(639.2,-0.2,2.4) kmh=54.6 session=InSession line=True
+
+523s Emeka [Online] at=1798251873559 sees Zainab in car_saloon_01 pos=(561.7,0.0,-2.2) kmh=53.9 drawn=True
+
+524s Zainab [Online] at=1798251873776 self Zainab pos=(576.7,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+524s Zainab [Online] at=1798251873776 sees Emeka in car_sport_01 pos=(624.1,-0.2,2.4) kmh=54.0 drawn=True
+
+524s Emeka [RoomRace] t=41.6 1:YOU:343m 2:Zainab:262m
+
+525s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+525s Zainab [RoomRace] t=42.2 1:Emeka:339m 2:YOU:282m
+
+525s Emeka [Online] at=1798251875023 self Emeka pos=(654.3,-0.2,2.4) kmh=54.4 session=InSession line=True
+
+525s Emeka [Online] at=1798251875023 sees Zainab in car_saloon_01 pos=(571.7,0.0,-2.2) kmh=53.9 drawn=True
+
+525s Zainab [Online] at=1798251875274 self Zainab pos=(591.7,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+525s Zainab [Online] at=1798251875274 sees Emeka in car_sport_01 pos=(644.3,-0.2,2.4) kmh=53.9 drawn=True
+
+526s Emeka [RoomRace] t=43.5 1:YOU:364m 2:Zainab:287m
+
+526s Emeka [Online] at=1798251876337 self Emeka pos=(669.4,-0.2,2.4) kmh=54.6 session=InSession line=True
+
+526s Emeka [Online] at=1798251876337 sees Zainab in car_saloon_01 pos=(586.7,0.0,-2.2) kmh=53.9 drawn=True
+
+526s Zainab [Online] at=1798251876411 self Zainab pos=(601.7,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+526s Zainab [Online] at=1798251876411 sees Emeka in car_sport_01 pos=(654.3,-0.2,2.4) kmh=54.1 drawn=True
+
+527s Zainab [RoomRace] t=44.0 1:Emeka:359m 2:YOU:302m
+
+527s Zainab [Online] at=1798251877488 self Zainab pos=(611.6,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+527s Zainab [Online] at=1798251877488 sees Emeka in car_sport_01 pos=(669.4,-0.2,2.4) kmh=53.9 drawn=True
+
+528s Emeka [Online] at=1798251877698 self Emeka pos=(684.4,-0.2,2.5) kmh=54.5 session=InSession line=True
+
+528s Emeka [Online] at=1798251877698 sees Zainab in car_saloon_01 pos=(596.7,0.0,-2.2) kmh=53.9 drawn=True
+
+528s Emeka [RoomRace] t=45.7 1:YOU:388m 2:Zainab:307m
+
+529s Zainab [Online] at=1798251878628 self Zainab pos=(621.6,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+529s Zainab [Online] at=1798251878628 sees Emeka in car_sport_01 pos=(679.4,-0.2,2.4) kmh=54.5 drawn=True
+
+529s Emeka [Online] at=1798251879043 self Emeka pos=(699.6,-0.2,2.5) kmh=54.7 session=InSession line=True
+
+529s Emeka [Online] at=1798251879043 sees Zainab in car_saloon_01 pos=(611.6,0.0,-2.2) kmh=53.9 drawn=True
+
+529s Zainab [RoomRace] t=46.6 1:Emeka:384m 2:YOU:322m
+
+530s Zainab [Online] at=1798251879679 self Zainab pos=(631.6,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+530s Zainab [Online] at=1798251879679 sees Emeka in car_sport_01 pos=(689.5,-0.2,2.5) kmh=54.7 drawn=True
+
+530s Emeka [RoomRace] t=47.9 1:YOU:411m 2:Zainab:322m
+
+530s Emeka [Online] at=1798251880244 self Emeka pos=(714.6,-0.2,2.6) kmh=54.5 session=InSession line=True
+
+530s Emeka [Online] at=1798251880244 sees Zainab in car_saloon_01 pos=(621.6,0.0,-2.2) kmh=53.9 drawn=True
+
+531s Zainab [RoomRace] t=48.5 1:Emeka:405m 2:YOU:341m
+
+531s Zainab [Online] at=1798251880851 self Zainab pos=(641.6,0.0,-2.2) kmh=53.9 session=InSession line=True
+
+531s Zainab [Online] at=1798251880851 sees Emeka in car_sport_01 pos=(704.6,-0.2,2.5) kmh=54.5 drawn=True
+
+531s Emeka [Online] at=1798251881583 self Emeka pos=(729.7,-0.2,2.6) kmh=54.6 session=InSession line=True
+
+531s Emeka [Online] at=1798251881583 sees Zainab in car_saloon_01 pos=(621.6,0.0,-2.2) kmh=53.9 drawn=True
+
+532s Zainab [Online] at=1798251881904 self Zainab pos=(651.6,0.0,-2.1) kmh=53.9 session=InSession line=True
+
+532s Zainab [Online] at=1798251881904 sees Emeka in car_sport_01 pos=(719.7,-0.2,2.6) kmh=54.0 drawn=True
+
+532s Emeka [RoomRace] t=49.6 1:YOU:435m 2:Zainab:342m
+
+533s Emeka [Online] at=1798251882882 self Emeka pos=(744.8,-0.2,2.7) kmh=54.6 session=InSession line=True
+
+533s Emeka [Online] at=1798251882882 sees Zainab in car_saloon_01 pos=(646.6,0.0,-2.2) kmh=53.9 drawn=True
+
+533s Zainab [RoomRace] t=51.0 1:Emeka:430m 2:YOU:359m
+
+533s Zainab [Online] at=1798251882949 self Zainab pos=(661.5,0.0,-2.1) kmh=53.9 session=InSession line=True
+
+533s Zainab [Online] at=1798251882949 sees Emeka in car_sport_01 pos=(729.7,-0.2,2.6) kmh=54.1 drawn=True
+
+534s Emeka [RoomRace] t=51.8 1:YOU:458m 2:Zainab:357m
+
+534s Emeka [Online] at=1798251884237 self Emeka pos=(759.9,-0.2,2.8) kmh=54.5 session=InSession line=True
+
+534s Emeka [Online] at=1798251884237 sees Zainab in car_saloon_01 pos=(656.5,0.0,-2.1) kmh=53.9 drawn=True
+
+534s Zainab [Online] at=1798251884302 self Zainab pos=(676.5,0.0,-2.1) kmh=53.9 session=InSession line=True
+
+534s Zainab [Online] at=1798251884302 sees Emeka in car_sport_01 pos=(744.8,-0.2,2.7) kmh=54.0 drawn=True
+
+535s Zainab [RoomRace] t=52.5 1:Emeka:450m 2:YOU:381m
+
+535s Zainab [Online] at=1798251885303 self Zainab pos=(686.5,0.0,-2.1) kmh=53.9 session=InSession line=True
+
+535s Zainab [Online] at=1798251885303 sees Emeka in car_sport_01 pos=(759.9,-0.2,2.8) kmh=54.5 drawn=True
+
+536s Emeka [Online] at=1798251885655 self Emeka pos=(775.0,-0.2,2.9) kmh=54.6 session=InSession line=True
+
+536s Emeka [Online] at=1798251885655 sees Zainab in car_saloon_01 pos=(671.5,0.0,-2.1) kmh=53.9 drawn=True
+
+536s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+536s Emeka [RoomRace] t=53.7 1:YOU:480m 2:Zainab:386m
+
+537s Zainab [RoomRace] t=54.4 1:Emeka:475m 2:YOU:400m
+
+537s Zainab [Online] at=1798251886900 self Zainab pos=(701.5,0.0,-2.0) kmh=53.9 session=InSession line=True
+
+537s Zainab [Online] at=1798251886900 sees Emeka in car_sport_01 pos=(775.0,-0.2,2.9) kmh=53.9 drawn=True
+
+537s Emeka [Online] at=1798251886911 self Emeka pos=(790.0,-0.2,3.0) kmh=54.4 session=InSession line=True
+
+537s Emeka [Online] at=1798251886911 sees Zainab in car_saloon_01 pos=(686.5,0.0,-2.1) kmh=53.9 drawn=True
+
+538s Emeka [RoomRace] t=55.9 1:YOU:503m 2:Zainab:401m
+
+538s Emeka [Online] at=1798251888353 self Emeka pos=(805.1,-0.2,3.1) kmh=54.7 session=InSession line=True
+
+538s Emeka [Online] at=1798251888353 sees Zainab in car_saloon_01 pos=(701.5,0.0,-2.0) kmh=53.9 drawn=True
+
+538s Zainab [Online] at=1798251888374 self Zainab pos=(716.4,0.0,-2.0) kmh=53.9 session=InSession line=True
+
+538s Zainab [Online] at=1798251888374 sees Emeka in car_sport_01 pos=(790.0,-0.2,3.0) kmh=54.2 drawn=True
+
+539s Zainab [RoomRace] t=56.6 1:Emeka:495m 2:YOU:421m
+
+540s Zainab [Online] at=1798251889746 self Zainab pos=(731.4,0.0,-1.9) kmh=53.9 session=InSession line=True
+
+540s Zainab [Online] at=1798251889746 sees Emeka in car_sport_01 pos=(805.1,-0.2,3.1) kmh=54.0 drawn=True
+
+540s Emeka [Online] at=1798251889778 self Emeka pos=(820.2,-0.2,3.3) kmh=54.5 session=InSession line=True
+
+540s Emeka [Online] at=1798251889778 sees Zainab in car_saloon_01 pos=(716.4,0.0,-2.0) kmh=53.9 drawn=True
+
+541s Emeka [RoomRace] t=57.8 1:YOU:525m 2:Zainab:426m
+
+541s Zainab [Online] at=1798251890759 self Zainab pos=(741.4,0.0,-1.9) kmh=53.9 session=InSession line=True
+
+541s Zainab [Online] at=1798251890759 sees Emeka in car_sport_01 pos=(815.2,-0.2,3.2) kmh=54.5 drawn=True
+
+541s Zainab [RoomRace] t=58.5 1:Emeka:520m 2:YOU:441m
+
+541s Emeka [Online] at=1798251891237 self Emeka pos=(835.3,-0.2,3.4) kmh=54.5 session=InSession line=True
+
+541s Emeka [Online] at=1798251891237 sees Zainab in car_saloon_01 pos=(731.4,0.0,-1.9) kmh=53.9 drawn=True
+
+542s Zainab [Online] at=1798251892255 self Zainab pos=(756.4,0.0,-1.8) kmh=53.9 session=InSession line=True
+
+542s Zainab [Online] at=1798251892255 sees Emeka in car_sport_01 pos=(830.3,-0.2,3.3) kmh=54.1 drawn=True
+
+542s Emeka [RoomRace] t=60.1 1:YOU:549m 2:Zainab:446m
+
+542s Emeka [Online] at=1798251892545 self Emeka pos=(850.4,-0.2,3.6) kmh=54.6 session=InSession line=True
+
+542s Emeka [Online] at=1798251892545 sees Zainab in car_saloon_01 pos=(746.4,0.0,-1.8) kmh=53.9 drawn=True
+
+543s Zainab [RoomRace] t=60.5 1:Emeka:545m 2:YOU:461m
+
+543s Zainab [Online] at=1798251893296 self Zainab pos=(766.3,0.0,-1.7) kmh=53.9 session=InSession line=True
+
+543s Zainab [Online] at=1798251893296 sees Emeka in car_sport_01 pos=(845.3,-0.2,3.5) kmh=54.6 drawn=True
+
+544s Emeka [Online] at=1798251894030 self Emeka pos=(865.5,-0.2,3.8) kmh=54.6 session=InSession line=True
+
+544s Emeka [Online] at=1798251894030 sees Zainab in car_saloon_01 pos=(761.4,0.0,-1.7) kmh=53.9 drawn=True
+
+544s Emeka [RoomRace] t=62.1 1:YOU:570m 2:Zainab:466m
+
+545s Zainab [Online] at=1798251894757 self Zainab pos=(781.3,0.0,-1.6) kmh=53.9 session=InSession line=True
+
+545s Zainab [Online] at=1798251894757 sees Emeka in car_sport_01 pos=(860.4,-0.2,3.7) kmh=54.6 drawn=True
+
+545s Zainab [RoomRace] t=62.4 1:Emeka:565m 2:YOU:482m
+
+545s Emeka [Online] at=1798251895332 self Emeka pos=(880.5,-0.2,4.0) kmh=54.3 session=InSession line=True
+
+545s Emeka [Online] at=1798251895332 sees Zainab in car_saloon_01 pos=(776.3,0.0,-1.6) kmh=53.9 drawn=True
+
+546s Zainab [Online] at=1798251895819 self Zainab pos=(791.3,0.0,-1.5) kmh=53.9 session=InSession line=True
+
+546s Zainab [Online] at=1798251895819 sees Emeka in car_sport_01 pos=(870.5,-0.2,3.8) kmh=53.9 drawn=True
+
+546s Emeka [RoomRace] t=64.2 1:YOU:593m 2:Zainab:486m
+
+546s Emeka [Online] at=1798251896595 self Emeka pos=(895.5,-0.2,4.2) kmh=54.5 session=InSession line=True
+
+547s Emeka [Online] at=1798251896595 sees Zainab in car_saloon_01 pos=(786.3,0.0,-1.6) kmh=53.9 drawn=True
+
+547s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+547s Zainab [Online] at=1798251896896 self Zainab pos=(801.3,0.0,-1.5) kmh=53.9 session=InSession line=True
+
+547s Zainab [Online] at=1798251896896 sees Emeka in car_sport_01 pos=(885.5,-0.2,4.0) kmh=53.9 drawn=True
+
+547s Zainab [RoomRace] t=64.6 1:Emeka:591m 2:YOU:501m
+
+548s Emeka [Online] at=1798251897880 self Emeka pos=(910.6,-0.2,4.4) kmh=54.5 session=InSession line=True
+
+548s Emeka [Online] at=1798251897880 sees Zainab in car_saloon_01 pos=(791.3,0.0,-1.5) kmh=53.9 drawn=True
+
+548s Zainab [Online] at=1798251897992 self Zainab pos=(811.3,0.0,-1.4) kmh=53.9 session=InSession line=True
+
+548s Zainab [Online] at=1798251897992 sees Emeka in car_sport_01 pos=(895.5,-0.2,4.2) kmh=54.0 drawn=True
+
+549s Emeka [RoomRace] t=65.9 1:YOU:616m 2:Zainab:506m
+
+549s Emeka [Online] at=1798251899231 self Emeka pos=(925.7,-0.2,4.7) kmh=54.6 session=InSession line=True
+
+549s Emeka [Online] at=1798251899231 sees Zainab in car_saloon_01 pos=(806.3,0.0,-1.4) kmh=53.9 drawn=True
+
+549s Zainab [RoomRace] t=66.7 1:Emeka:611m 2:YOU:521m
+
+549s Zainab [Online] at=1798251899485 self Zainab pos=(826.2,0.0,-1.2) kmh=53.9 session=InSession line=True
+
+549s Zainab [Online] at=1798251899485 sees Emeka in car_sport_01 pos=(910.6,-0.2,4.4) kmh=54.0 drawn=True
+
+550s Emeka [Online] at=1798251900234 self Emeka pos=(935.7,-0.2,4.9) kmh=53.9 session=InSession line=True
+
+550s Emeka [Online] at=1798251900234 sees Zainab in car_saloon_01 pos=(816.2,0.0,-1.3) kmh=53.9 drawn=True
+
+550s Zainab [Online] at=1798251900485 self Zainab pos=(836.2,0.0,-1.1) kmh=53.9 session=InSession line=True
+
+550s Zainab [Online] at=1798251900485 sees Emeka in car_sport_01 pos=(925.7,-0.2,4.7) kmh=53.9 drawn=True
+
+551s Emeka [RoomRace] t=68.3 1:YOU:638m 2:Zainab:516m
+
+551s Zainab [RoomRace] t=68.9 1:Emeka:636m 2:YOU:541m
+
+551s Zainab [Online] at=1798251901523 self Zainab pos=(846.2,0.0,-1.0) kmh=53.9 session=InSession line=True
+
+551s Zainab [Online] at=1798251901523 sees Emeka in car_sport_01 pos=(935.7,-0.2,4.9) kmh=54.4 drawn=True
+
+552s Emeka [Online] at=1798251901679 self Emeka pos=(950.8,-0.2,5.1) kmh=54.1 session=InSession line=True
+
+552s Emeka [Online] at=1798251901679 sees Zainab in car_saloon_01 pos=(836.2,0.0,-1.1) kmh=53.9 drawn=True
+
+553s Emeka [RoomRace] t=70.2 1:YOU:659m 2:Zainab:541m
+
+553s Zainab [Online] at=1798251903096 self Zainab pos=(861.2,0.0,-0.8) kmh=53.9 session=InSession line=True
+
+553s Zainab [Online] at=1798251903096 sees Emeka in car_sport_01 pos=(950.8,-0.2,5.1) kmh=54.6 drawn=True
+
+553s Emeka [Online] at=1798251903150 self Emeka pos=(965.9,-0.2,5.4) kmh=54.0 session=InSession line=True
+
+553s Emeka [Online] at=1798251903150 sees Zainab in car_saloon_01 pos=(851.2,0.0,-0.9) kmh=53.9 drawn=True
+
+553s Zainab [RoomRace] t=70.9 1:Emeka:656m 2:YOU:561m
+
+554s Zainab [Online] at=1798251904111 self Zainab pos=(871.1,0.0,-0.7) kmh=53.9 session=InSession line=True
+
+554s Zainab [Online] at=1798251904111 sees Emeka in car_sport_01 pos=(960.9,-0.2,5.3) kmh=54.0 drawn=True
+
+554s Emeka [Online] at=1798251904438 self Emeka pos=(981.0,-0.2,5.7) kmh=53.9 session=InSession line=True
+
+554s Emeka [Online] at=1798251904438 sees Zainab in car_saloon_01 pos=(861.2,0.0,-0.8) kmh=53.9 drawn=True
+
+555s Emeka [RoomRace] t=72.0 1:YOU:681m 2:Zainab:566m
+
+555s Zainab [Online] at=1798251905149 self Zainab pos=(881.1,0.0,-0.6) kmh=53.9 session=InSession line=True
+
+555s Zainab [Online] at=1798251905149 sees Emeka in car_sport_01 pos=(971.0,-0.2,5.5) kmh=53.9 drawn=True
+
+556s Zainab [RoomRace] t=72.4 1:Emeka:681m 2:YOU:581m
+
+556s Emeka [Online] at=1798251905771 self Emeka pos=(996.1,-0.2,5.9) kmh=53.8 session=InSession line=True
+
+556s Emeka [Online] at=1798251905771 sees Zainab in car_saloon_01 pos=(866.2,0.0,-0.8) kmh=53.9 drawn=True
+
+556s Zainab [Online] at=1798251906384 self Zainab pos=(891.1,0.0,-0.4) kmh=53.9 session=InSession line=True
+
+556s Zainab [Online] at=1798251906384 sees Emeka in car_sport_01 pos=(986.0,-0.2,5.7) kmh=53.9 drawn=True
+
+557s Emeka [RoomRace] t=74.3 1:YOU:705m 2:Zainab:581m
+
+557s Emeka [Online] at=1798251907153 self Emeka pos=(1011.1,-0.2,6.2) kmh=53.8 session=InSession line=True
+
+557s Emeka [Online] at=1798251907153 sees Zainab in car_saloon_01 pos=(886.1,0.0,-0.5) kmh=53.9 drawn=True
+
+557s Zainab [RoomRace] t=75.3 1:Emeka:701m 2:YOU:601m
+
+558s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+558s Zainab [Online] at=1798251907829 self Zainab pos=(906.1,0.0,-0.2) kmh=53.9 session=InSession line=True
+
+558s Zainab [Online] at=1798251907829 sees Emeka in car_sport_01 pos=(1006.1,-0.2,6.1) kmh=53.8 drawn=True
+
+558s Emeka [Online] at=1798251908553 self Emeka pos=(1026.1,-0.2,6.5) kmh=53.9 session=InSession line=True
+
+558s Emeka [Online] at=1798251908553 sees Zainab in car_saloon_01 pos=(901.1,0.0,-0.2) kmh=53.9 drawn=True
+
+559s Emeka [RoomRace] t=76.2 1:YOU:726m 2:Zainab:606m
+
+559s Zainab [Online] at=1798251909311 self Zainab pos=(921.0,0.0,0.1) kmh=53.9 session=InSession line=True
+
+559s Zainab [Online] at=1798251909311 sees Emeka in car_sport_01 pos=(1021.1,-0.2,6.4) kmh=53.9 drawn=True
+
+560s Emeka [Online] at=1798251909860 self Emeka pos=(1041.2,-0.2,6.8) kmh=54.2 session=InSession line=True
+
+560s Emeka [Online] at=1798251909860 sees Zainab in car_saloon_01 pos=(911.1,0.0,-0.1) kmh=53.9 drawn=True
+
+560s Zainab [RoomRace] t=77.2 1:Emeka:726m 2:YOU:621m
+
+560s Zainab [Online] at=1798251910448 self Zainab pos=(931.0,0.0,0.2) kmh=53.9 session=InSession line=True
+
+560s Zainab [Online] at=1798251910448 sees Emeka in car_sport_01 pos=(1031.2,-0.2,6.6) kmh=54.2 drawn=True
+
+561s Emeka [RoomRace] t=78.4 1:YOU:749m 2:Zainab:621m
+
+561s Emeka [Online] at=1798251911348 self Emeka pos=(1056.3,-0.2,7.2) kmh=53.9 session=InSession line=True
+
+561s Emeka [Online] at=1798251911348 sees Zainab in car_saloon_01 pos=(926.0,0.0,0.2) kmh=53.9 drawn=True
+
+561s Zainab [Online] at=1798251911450 self Zainab pos=(941.0,0.0,0.4) kmh=53.9 session=InSession line=True
+
+561s Zainab [Online] at=1798251911450 sees Emeka in car_sport_01 pos=(1041.2,-0.2,6.8) kmh=54.7 drawn=True
+
+562s Zainab [RoomRace] t=79.1 1:Emeka:746m 2:YOU:641m
+
+562s Zainab [Online] at=1798251912447 self Zainab pos=(951.0,0.0,0.6) kmh=53.9 session=InSession line=True
+
+562s Zainab [Online] at=1798251912447 sees Emeka in car_sport_01 pos=(1051.3,-0.2,7.0) kmh=54.5 drawn=True
+
+563s Emeka [RoomRace] t=80.3 1:YOU:771m 2:Zainab:641m
+
+563s Emeka [Online] at=1798251912720 self Emeka pos=(1071.4,-0.2,7.5) kmh=54.0 session=InSession line=True
+
+563s Emeka [Online] at=1798251912720 sees Zainab in car_saloon_01 pos=(941.0,0.0,0.4) kmh=53.9 drawn=True
+
+564s Emeka [Online] at=1798251913845 self Emeka pos=(1081.5,-0.2,7.7) kmh=54.1 session=InSession line=True
+
+564s Emeka [Online] at=1798251913845 sees Zainab in car_saloon_01 pos=(941.0,0.0,0.4) kmh=53.9 drawn=True
+
+564s Zainab [RoomRace] t=81.8 1:Emeka:766m 2:YOU:662m
+
+564s Zainab [Online] at=1798251913894 self Zainab pos=(966.0,0.0,0.8) kmh=53.9 session=InSession line=True
+
+564s Zainab [Online] at=1798251913894 sees Emeka in car_sport_01 pos=(1066.4,-0.2,7.4) kmh=54.0 drawn=True
+
+565s Emeka [RoomRace] t=82.4 1:YOU:791m 2:Zainab:661m
+
+565s Zainab [Online] at=1798251914934 self Zainab pos=(975.9,0.0,1.0) kmh=53.9 session=InSession line=True
+
+565s Zainab [Online] at=1798251914934 sees Emeka in car_sport_01 pos=(1076.5,-0.2,7.6) kmh=54.1 drawn=True
+
+565s Emeka [Online] at=1798251915256 self Emeka pos=(1096.6,-0.2,8.1) kmh=53.9 session=InSession line=True
+
+565s Emeka [Online] at=1798251915256 sees Zainab in car_saloon_01 pos=(961.0,0.0,0.8) kmh=53.9 drawn=True
+
+566s Zainab [RoomRace] t=83.6 1:Emeka:787m 2:YOU:682m
+
+566s Zainab [Online] at=1798251916237 self Zainab pos=(990.9,0.0,1.3) kmh=53.9 session=InSession line=True
+
+566s Zainab [Online] at=1798251916237 sees Emeka in car_sport_01 pos=(1096.6,-0.2,8.1) kmh=53.9 drawn=True
+
+566s Emeka [Online] at=1798251916579 self Emeka pos=(1111.6,-0.2,8.4) kmh=54.0 session=InSession line=True
+
+566s Emeka [Online] at=1798251916579 sees Zainab in car_saloon_01 pos=(975.9,0.0,1.0) kmh=53.9 drawn=True
+
+567s Emeka [RoomRace] t=84.2 1:YOU:812m 2:Zainab:686m
+
+567s Zainab [Online] at=1798251917270 self Zainab pos=(1000.9,0.0,1.5) kmh=53.9 session=InSession line=True
+
+567s Zainab [Online] at=1798251917270 sees Emeka in car_sport_01 pos=(1106.6,-0.2,8.3) kmh=54.0 drawn=True
+
+568s Zainab [RoomRace] t=85.8 1:Emeka:812m 2:YOU:703m
+
+568s Emeka [Online] at=1798251917976 self Emeka pos=(1126.7,-0.2,8.8) kmh=54.2 session=InSession line=True
+
+568s Emeka [Online] at=1798251917976 sees Zainab in car_saloon_01 pos=(995.9,0.0,1.4) kmh=53.9 drawn=True
+
+568s Zainab [Online] at=1798251918379 self Zainab pos=(1010.9,0.0,1.7) kmh=53.9 session=InSession line=True
+
+568s Zainab [Online] at=1798251918379 sees Emeka in car_sport_01 pos=(1116.7,-0.2,8.5) kmh=54.5 drawn=True
+
+569s Emeka [RoomRace] t=86.4 1:YOU:834m 2:Zainab:701m
+
+569s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+569s Emeka [Online] at=1798251919356 self Emeka pos=(1141.8,-0.2,9.2) kmh=54.0 session=InSession line=True
+
+569s Emeka [Online] at=1798251919356 sees Zainab in car_saloon_01 pos=(1000.9,0.0,1.5) kmh=53.9 drawn=True
+
+570s Zainab [RoomRace] t=87.6 1:Emeka:832m 2:YOU:724m
+
+570s Zainab [Online] at=1798251919794 self Zainab pos=(1025.8,0.0,2.0) kmh=53.9 session=InSession line=True
+
+570s Zainab [Online] at=1798251919794 sees Emeka in car_sport_01 pos=(1131.8,-0.2,8.9) kmh=54.7 drawn=True
+
+571s Emeka [Online] at=1798251920663 self Emeka pos=(1156.9,-0.2,9.6) kmh=54.1 session=InSession line=True
+
+571s Emeka [Online] at=1798251920663 sees Zainab in car_saloon_01 pos=(1020.8,0.0,1.9) kmh=53.9 drawn=True
+
+571s Zainab [Online] at=1798251920892 self Zainab pos=(1035.8,0.0,2.2) kmh=53.9 session=InSession line=True
+
+571s Zainab [Online] at=1798251920892 sees Emeka in car_sport_01 pos=(1141.8,-0.2,9.2) kmh=54.5 drawn=True
+
+571s Emeka [RoomRace] t=88.3 1:YOU:857m 2:Zainab:726m
+
+572s Zainab [RoomRace] t=90.0 1:Emeka:857m 2:YOU:742m
+
+572s Zainab [Online] at=1798251921929 self Zainab pos=(1045.8,0.0,2.4) kmh=53.9 session=InSession line=True
+
+572s Emeka [Online] at=1798251921926 self Emeka pos=(1172.0,-0.2,10.0) kmh=53.9 session=InSession line=True
+
+572s Emeka [Online] at=1798251921926 sees Zainab in car_saloon_01 pos=(1025.8,0.0,2.0) kmh=53.9 drawn=True
+
+572s Zainab [Online] at=1798251921929 sees Emeka in car_sport_01 pos=(1156.9,-0.2,9.6) kmh=54.2 drawn=True
+
+573s Zainab [Online] at=1798251922938 self Zainab pos=(1055.8,0.0,2.6) kmh=53.9 session=InSession line=True
+
+573s Zainab [Online] at=1798251922938 sees Emeka in car_sport_01 pos=(1167.0,-0.2,9.8) kmh=53.9 drawn=True
+
+573s Emeka [RoomRace] t=90.6 1:YOU:879m 2:Zainab:741m
+
+573s Emeka [Online] at=1798251923066 self Emeka pos=(1182.0,-0.2,10.3) kmh=54.4 session=InSession line=True
+
+573s Emeka [Online] at=1798251923066 sees Zainab in car_saloon_01 pos=(1040.8,0.0,2.3) kmh=53.9 drawn=True
+
+574s Zainab [RoomRace] t=91.6 1:Emeka:877m 2:YOU:762m
+
+574s Zainab [Online] at=1798251923938 self Zainab pos=(1065.7,0.0,2.8) kmh=53.9 session=InSession line=True
+
+574s Zainab [Online] at=1798251923938 sees Emeka in car_sport_01 pos=(1177.0,-0.2,10.1) kmh=54.4 drawn=True
+
+574s Emeka [Online] at=1798251924252 self Emeka pos=(1197.1,-0.2,10.7) kmh=54.7 session=InSession line=True
+
+574s Emeka [Online] at=1798251924252 sees Zainab in car_saloon_01 pos=(1055.8,0.0,2.6) kmh=53.9 drawn=True
+
+575s Zainab [Online] at=1798251925012 self Zainab pos=(1075.7,0.0,3.0) kmh=53.9 session=InSession line=True
+
+575s Zainab [Online] at=1798251925012 sees Emeka in car_sport_01 pos=(1192.1,-0.2,10.6) kmh=54.7 drawn=True
+
+575s Emeka [RoomRace] t=92.3 1:YOU:903m 2:Zainab:761m
+
+576s Emeka [Online] at=1798251925685 self Emeka pos=(1212.2,-0.2,11.2) kmh=54.5 session=InSession line=True
+
+576s Emeka [Online] at=1798251925685 sees Zainab in car_saloon_01 pos=(1060.8,0.0,2.7) kmh=53.9 drawn=True
+
+576s Zainab [RoomRace] t=93.9 1:Emeka:902m 2:YOU:782m
+
+576s Zainab [Online] at=1798251926454 self Zainab pos=(1090.7,0.0,3.4) kmh=53.9 session=InSession line=True
+
+576s Zainab [Online] at=1798251926454 sees Emeka in car_sport_01 pos=(1207.2,-0.2,11.0) kmh=54.5 drawn=True
+
+577s Emeka [Online] at=1798251926695 self Emeka pos=(1222.3,-0.2,11.5) kmh=54.0 session=InSession line=True
+
+577s Emeka [Online] at=1798251926695 sees Zainab in car_saloon_01 pos=(1080.7,0.0,3.2) kmh=53.9 drawn=True
+
+577s Emeka [RoomRace] t=94.7 1:YOU:923m 2:Zainab:786m
+
+578s Zainab [RoomRace] t=95.8 1:Emeka:922m 2:YOU:802m
+
+578s Zainab [Online] at=1798251927924 self Zainab pos=(1105.6,0.0,3.7) kmh=53.9 session=InSession line=True
+
+578s Zainab [Online] at=1798251927924 sees Emeka in car_sport_01 pos=(1222.3,-0.2,11.5) kmh=54.6 drawn=True
+
+578s Emeka [Online] at=1798251928018 self Emeka pos=(1237.3,-0.2,11.9) kmh=53.9 session=InSession line=True
+
+578s Emeka [Online] at=1798251928018 sees Zainab in car_saloon_01 pos=(1095.7,0.0,3.5) kmh=53.9 drawn=True
+
+579s Emeka [RoomRace] t=96.6 1:YOU:946m 2:Zainab:801m
+
+579s Zainab [Online] at=1798251929087 self Zainab pos=(1115.6,0.0,4.0) kmh=53.9 session=InSession line=True
+
+579s Zainab [Online] at=1798251929087 sees Emeka in car_sport_01 pos=(1232.3,-0.2,11.8) kmh=53.9 drawn=True
+
+579s Emeka [Online] at=1798251929366 self Emeka pos=(1252.4,-0.2,12.4) kmh=53.8 session=InSession line=True
+
+579s Emeka [Online] at=1798251929366 sees Zainab in car_saloon_01 pos=(1105.6,0.0,3.7) kmh=53.9 drawn=True
+
+580s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+580s Zainab [RoomRace] t=97.5 1:Emeka:947m 2:YOU:821m
+
+580s Zainab [Online] at=1798251930102 self Zainab pos=(1125.6,0.0,4.2) kmh=53.9 session=InSession line=True
+
+580s Zainab [Online] at=1798251930102 sees Emeka in car_sport_01 pos=(1247.1,-0.2,12.3) kmh=53.8 drawn=True
+
+581s Emeka [Online] at=1798251930792 self Emeka pos=(1267.5,-0.2,13.0) kmh=54.2 session=InSession line=True
+
+581s Emeka [Online] at=1798251930792 sees Zainab in car_saloon_01 pos=(1110.6,0.0,3.9) kmh=53.9 drawn=True
+
+581s Zainab [Online] at=1798251931138 self Zainab pos=(1135.6,0.0,4.5) kmh=53.9 session=InSession line=True
+
+581s Zainab [Online] at=1798251931138 sees Emeka in car_sport_01 pos=(1257.4,-0.2,12.6) kmh=54.2 drawn=True
+
+581s Emeka [RoomRace] t=98.8 1:YOU:968m 2:Zainab:826m
+
+582s Emeka [Online] at=1798251932095 self Emeka pos=(1282.6,-0.2,13.5) kmh=53.9 session=InSession line=True
+
+582s Emeka [Online] at=1798251932095 sees Zainab in car_saloon_01 pos=(1130.6,0.0,4.4) kmh=53.9 drawn=True
+
+582s Zainab [RoomRace] t=99.4 1:Emeka:968m 2:YOU:841m
+
+582s Zainab [Online] at=1798251932145 self Zainab pos=(1145.6,0.0,4.7) kmh=53.9 session=InSession line=True
+
+582s Zainab [Online] at=1798251932145 sees Emeka in car_sport_01 pos=(1267.5,-0.2,13.0) kmh=54.8 drawn=True
+
+583s Zainab [Online] at=1798251933167 self Zainab pos=(1155.5,0.0,5.0) kmh=53.9 session=InSession line=True
+
+583s Zainab [Online] at=1798251933167 sees Emeka in car_sport_01 pos=(1282.6,-0.2,13.5) kmh=54.6 drawn=True
+
+583s Emeka [RoomRace] t=100.5 1:YOU:993m 2:Zainab:836m
+
+583s Emeka [Online] at=1798251933382 self Emeka pos=(1297.6,-0.2,14.0) kmh=53.8 session=InSession line=True
+
+583s Emeka [Online] at=1798251933382 sees Zainab in car_saloon_01 pos=(1135.6,0.0,4.5) kmh=53.9 drawn=True
+
+584s Zainab [RoomRace] t=102.1 1:Emeka:993m 2:YOU:861m
+
+584s Zainab [Online] at=1798251934591 self Zainab pos=(1170.5,0.0,5.4) kmh=53.9 session=InSession line=True
+
+584s Zainab [Online] at=1798251934591 sees Emeka in car_sport_01 pos=(1297.6,-0.2,14.0) kmh=54.4 drawn=True
+
+585s Emeka [Online] at=1798251934797 self Emeka pos=(1312.7,-0.2,14.6) kmh=54.1 session=InSession line=True
+
+585s Emeka [Online] at=1798251934797 sees Zainab in car_saloon_01 pos=(1155.5,0.0,5.0) kmh=53.9 drawn=True
+
+585s Emeka [RoomRace] t=102.8 1:YOU:1015m 2:Zainab:866m
+
+586s Emeka [Online] at=1798251936079 self Emeka pos=(1327.8,-0.2,15.2) kmh=53.9 session=InSession line=True
+
+586s Emeka [Online] at=1798251936079 sees Zainab in car_saloon_01 pos=(1170.5,0.0,5.4) kmh=53.9 drawn=True
+
+586s Zainab [RoomRace] t=103.8 1:Emeka:1013m 2:YOU:882m
+
+586s Zainab [Online] at=1798251936110 self Zainab pos=(1185.5,0.0,5.8) kmh=53.9 session=InSession line=True
+
+586s Zainab [Online] at=1798251936110 sees Emeka in car_sport_01 pos=(1312.7,-0.2,14.6) kmh=54.6 drawn=True
+
+587s Emeka [RoomRace] t=105.1 1:YOU:1039m 2:Zainab:885m
+
+587s Emeka [Online] at=1798251937373 self Emeka pos=(1342.8,-0.2,15.8) kmh=53.8 session=InSession line=True
+
+587s Emeka [Online] at=1798251937373 sees Zainab in car_saloon_01 pos=(1185.5,0.0,5.8) kmh=53.9 drawn=True
+
+588s Zainab [Online] at=1798251937603 self Zainab pos=(1200.4,0.0,6.3) kmh=53.9 session=InSession line=True
+
+588s Zainab [Online] at=1798251937603 sees Emeka in car_sport_01 pos=(1327.8,-0.2,15.2) kmh=54.0 drawn=True
+
+588s Zainab [RoomRace] t=106.1 1:Emeka:1038m 2:YOU:902m
+
+589s Emeka [Online] at=1798251938764 self Emeka pos=(1357.8,-0.2,16.4) kmh=53.9 session=InSession line=True
+
+589s Emeka [Online] at=1798251938764 sees Zainab in car_saloon_01 pos=(1195.4,0.0,6.1) kmh=53.9 drawn=True
+
+589s Zainab [Online] at=1798251939063 self Zainab pos=(1215.4,0.0,6.7) kmh=53.9 session=InSession line=True
+
+589s Zainab [Online] at=1798251939063 sees Emeka in car_sport_01 pos=(1347.8,-0.2,16.0) kmh=53.9 drawn=True
+
+589s Emeka [RoomRace] t=106.8 1:YOU:1060m 2:Zainab:905m
+
+590s Zainab [RoomRace] t=107.8 1:Emeka:1058m 2:YOU:923m
+
+590s Emeka [Online] at=1798251940161 self Emeka pos=(1372.9,-0.2,17.1) kmh=53.9 session=InSession line=True
+
+590s Emeka [Online] at=1798251940161 sees Zainab in car_saloon_01 pos=(1215.4,0.0,6.7) kmh=53.9 drawn=True
+
+591s Zainab [Online] at=1798251940627 self Zainab pos=(1230.4,0.0,7.2) kmh=53.9 session=InSession line=True
+
+591s Zainab [Online] at=1798251940627 sees Emeka in car_sport_01 pos=(1362.9,-0.2,16.6) kmh=54.0 drawn=True
+
+591s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+591s Emeka [RoomRace] t=109.0 1:YOU:1084m 2:Zainab:925m
+
+591s Emeka [Online] at=1798251941406 self Emeka pos=(1388.0,-0.2,17.7) kmh=54.0 session=InSession line=True
+
+591s Emeka [Online] at=1798251941406 sees Zainab in car_saloon_01 pos=(1225.4,0.0,7.0) kmh=53.9 drawn=True
+
+592s Zainab [Online] at=1798251941639 self Zainab pos=(1240.3,0.0,7.5) kmh=53.9 session=InSession line=True
+
+592s Zainab [Online] at=1798251941639 sees Emeka in car_sport_01 pos=(1377.9,-0.2,17.3) kmh=54.1 drawn=True
+
+592s Zainab [RoomRace] t=109.9 1:Emeka:1083m 2:YOU:942m
+
+592s Emeka [Online] at=1798251942410 self Emeka pos=(1398.0,-0.2,18.2) kmh=53.9 session=InSession line=True
+
+592s Emeka [Online] at=1798251942410 sees Zainab in car_saloon_01 pos=(1235.4,0.0,7.4) kmh=53.9 drawn=True
+
+593s Zainab [Online] at=1798251943056 self Zainab pos=(1255.3,0.0,8.0) kmh=53.9 session=InSession line=True
+
+593s Zainab [Online] at=1798251943056 sees Emeka in car_sport_01 pos=(1393.0,-0.2,17.9) kmh=54.6 drawn=True
+
+593s Emeka [RoomRace] t=111.0 1:YOU:1104m 2:Zainab:945m
+
+594s Emeka [Online] at=1798251943883 self Emeka pos=(1413.0,-0.2,18.9) kmh=53.8 session=InSession line=True
+
+594s Emeka [Online] at=1798251943883 sees Zainab in car_saloon_01 pos=(1250.3,0.0,7.8) kmh=53.9 drawn=True
+
+594s Zainab [RoomRace] t=111.4 1:Emeka:1103m 2:YOU:962m
+
+594s Zainab [Online] at=1798251944110 self Zainab pos=(1265.3,0.0,8.3) kmh=53.9 session=InSession line=True
+
+594s Zainab [Online] at=1798251944110 sees Emeka in car_sport_01 pos=(1402.6,-0.2,18.4) kmh=54.3 drawn=True
+
+595s Emeka [Online] at=1798251944938 self Emeka pos=(1423.0,-0.2,19.3) kmh=54.5 session=InSession line=True
+
+595s Emeka [Online] at=1798251944938 sees Zainab in car_saloon_01 pos=(1250.3,0.0,7.8) kmh=53.9 drawn=True
+
+595s Zainab [Online] at=1798251945147 self Zainab pos=(1275.3,0.0,8.7) kmh=53.9 session=InSession line=True
+
+595s Zainab [Online] at=1798251945147 sees Emeka in car_sport_01 pos=(1408.0,-0.2,18.6) kmh=53.7 drawn=True
+
+595s Emeka [RoomRace] t=112.5 1:YOU:1123m 2:Zainab:965m
+
+596s Emeka [Online] at=1798251945998 self Emeka pos=(1433.1,-0.2,19.8) kmh=54.0 session=InSession line=True
+
+596s Emeka [Online] at=1798251945998 sees Zainab in car_saloon_01 pos=(1270.3,0.0,8.5) kmh=53.9 drawn=True
+
+596s Zainab [RoomRace] t=113.9 1:Emeka:1118m 2:YOU:981m
+
+596s Zainab [Online] at=1798251946150 self Zainab pos=(1285.2,0.0,9.0) kmh=53.9 session=InSession line=True
+
+596s Zainab [Online] at=1798251946150 sees Emeka in car_sport_01 pos=(1418.0,-0.2,19.1) kmh=54.5 drawn=True
+
+597s Emeka [Online] at=1798251947130 self Emeka pos=(1443.1,-0.2,20.3) kmh=53.9 session=InSession line=True
+
+597s Emeka [Online] at=1798251947130 sees Zainab in car_saloon_01 pos=(1280.2,0.0,8.9) kmh=53.9 drawn=True
+
+597s Emeka [RoomRace] t=114.6 1:YOU:1144m 2:Zainab:980m
+
+598s Zainab [Online] at=1798251947680 self Zainab pos=(1300.2,0.0,9.6) kmh=53.9 session=InSession line=True
+
+598s Zainab [Online] at=1798251947680 sees Emeka in car_sport_01 pos=(1433.1,-0.2,19.8) kmh=54.6 drawn=True
+
+598s Zainab [RoomRace] t=116.2 1:Emeka:1138m 2:YOU:1001m
+
+598s Emeka [Online] at=1798251948528 self Emeka pos=(1458.1,-0.2,21.1) kmh=53.9 session=InSession line=True
+
+598s Emeka [Online] at=1798251948528 sees Zainab in car_saloon_01 pos=(1295.2,0.0,9.4) kmh=53.9 drawn=True
+
+599s Zainab [Online] at=1798251949203 self Zainab pos=(1315.2,0.0,10.2) kmh=53.9 session=InSession line=True
+
+599s Zainab [Online] at=1798251949203 sees Emeka in car_sport_01 pos=(1448.1,-0.2,20.6) kmh=53.9 drawn=True
+
+599s Emeka [RoomRace] t=117.1 1:YOU:1165m 2:Zainab:1005m
+
+600s Emeka [Online] at=1798251950011 self Emeka pos=(1473.2,-0.2,21.8) kmh=54.1 session=InSession line=True
+
+600s Emeka [Online] at=1798251950011 sees Zainab in car_saloon_01 pos=(1305.2,0.0,9.8) kmh=53.9 drawn=True
+
+600s Zainab [RoomRace] t=117.4 1:Emeka:1164m 2:YOU:1020m
+
+600s Zainab [Online] at=1798251950254 self Zainab pos=(1325.1,0.0,10.5) kmh=53.9 session=InSession line=True
+
+600s Zainab [Online] at=1798251950254 sees Emeka in car_sport_01 pos=(1463.1,-0.2,21.3) kmh=54.5 drawn=True
+
+601s Emeka [RoomRace] t=119.0 1:YOU:1186m 2:Zainab:1025m
+
+601s Emeka [Online] at=1798251951485 self Emeka pos=(1488.2,-0.2,22.6) kmh=54.0 session=InSession line=True
+
+601s Emeka [Online] at=1798251951485 sees Zainab in car_saloon_01 pos=(1325.1,0.0,10.5) kmh=53.9 drawn=True
+
+602s Zainab [Online] at=1798251951739 self Zainab pos=(1340.1,0.0,11.1) kmh=53.9 session=InSession line=True
+
+602s Zainab [Online] at=1798251951739 sees Emeka in car_sport_01 pos=(1478.2,-0.2,22.1) kmh=54.6 drawn=True
+
+602s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+602s Zainab [RoomRace] t=119.9 1:Emeka:1184m 2:YOU:1041m
+
+602s Emeka [Online] at=1798251952488 self Emeka pos=(1498.3,-0.2,23.1) kmh=54.5 session=InSession line=True
+
+602s Emeka [Online] at=1798251952488 sees Zainab in car_saloon_01 pos=(1335.1,0.0,10.9) kmh=53.9 drawn=True
+
+603s Zainab [Online] at=1798251952802 self Zainab pos=(1350.1,0.0,11.6) kmh=53.9 session=InSession line=True
+
+603s Zainab [Online] at=1798251952802 sees Emeka in car_sport_01 pos=(1488.2,-0.2,22.6) kmh=53.9 drawn=True
+
+603s Emeka [RoomRace] t=121.0 1:YOU:1206m 2:Zainab:1040m
+
+604s Zainab [Online] at=1798251953868 self Zainab pos=(1360.0,0.0,12.0) kmh=53.9 session=InSession line=True
+
+604s Zainab [Online] at=1798251953868 sees Emeka in car_sport_01 pos=(1498.3,-0.2,23.1) kmh=53.9 drawn=True
+
+604s Emeka [Online] at=1798251954019 self Emeka pos=(1513.3,-0.2,23.9) kmh=54.5 session=InSession line=True
+
+604s Emeka [Online] at=1798251954019 sees Zainab in car_saloon_01 pos=(1350.1,0.0,11.6) kmh=53.9 drawn=True
+
+604s Zainab [RoomRace] t=121.4 1:Emeka:1204m 2:YOU:1060m
+
+605s Zainab [Online] at=1798251954964 self Zainab pos=(1370.0,0.0,12.4) kmh=53.9 session=InSession line=True
+
+605s Zainab [Online] at=1798251954964 sees Emeka in car_sport_01 pos=(1508.3,-0.2,23.7) kmh=54.5 drawn=True
+
+605s Emeka [RoomRace] t=123.0 1:YOU:1227m 2:Zainab:1060m
+
+605s Emeka [Online] at=1798251955418 self Emeka pos=(1528.3,-0.2,24.8) kmh=54.4 session=InSession line=True
+
+605s Emeka [Online] at=1798251955418 sees Zainab in car_saloon_01 pos=(1360.0,0.0,12.0) kmh=53.9 drawn=True
+
+606s Zainab [RoomRace] t=124.0 1:Emeka:1224m 2:YOU:1082m
+
+606s Zainab [Online] at=1798251956376 self Zainab pos=(1385.0,0.0,13.1) kmh=53.9 session=InSession line=True
+
+606s Zainab [Online] at=1798251956376 sees Emeka in car_sport_01 pos=(1523.3,-0.2,24.5) kmh=54.4 drawn=True
+
+606s Emeka [Online] at=1798251956442 self Emeka pos=(1538.3,-0.2,25.3) kmh=54.0 session=InSession line=True
+
+606s Emeka [Online] at=1798251956442 sees Zainab in car_saloon_01 pos=(1365.0,0.0,12.2) kmh=53.9 drawn=True
+
+607s Emeka [RoomRace] t=124.9 1:YOU:1247m 2:Zainab:1080m
+
+608s Emeka [Online] at=1798251957924 self Emeka pos=(1553.4,-0.2,26.2) kmh=54.0 session=InSession line=True
+
+608s Emeka [Online] at=1798251957924 sees Zainab in car_saloon_01 pos=(1385.0,0.0,13.1) kmh=53.9 drawn=True
+
+608s Zainab [Online] at=1798251958008 self Zainab pos=(1399.9,0.0,13.7) kmh=53.9 session=InSession line=True
+
+608s Zainab [Online] at=1798251958008 sees Emeka in car_sport_01 pos=(1538.3,-0.2,25.3) kmh=54.6 drawn=True
+
+608s Zainab [RoomRace] t=125.5 1:Emeka:1244m 2:YOU:1100m
+
+609s Zainab [Online] at=1798251959061 self Zainab pos=(1409.9,0.0,14.2) kmh=53.9 session=InSession line=True
+
+609s Zainab [Online] at=1798251959061 sees Emeka in car_sport_01 pos=(1552.8,-0.2,26.1) kmh=54.6 drawn=True
+
+609s Emeka [Online] at=1798251959317 self Emeka pos=(1568.4,-0.2,27.0) kmh=53.9 session=InSession line=True
+
+609s Emeka [Online] at=1798251959317 sees Zainab in car_saloon_01 pos=(1394.9,0.0,13.5) kmh=53.9 drawn=True
+
+610s Emeka [RoomRace] t=126.9 1:YOU:1269m 2:Zainab:1095m
+
+610s Zainab [RoomRace] t=127.9 1:Emeka:1264m 2:YOU:1119m
+
+610s Zainab [Online] at=1798251960304 self Zainab pos=(1419.9,0.0,14.7) kmh=53.9 session=InSession line=True
+
+610s Zainab [Online] at=1798251960304 sees Emeka in car_sport_01 pos=(1563.4,-0.2,26.8) kmh=53.9 drawn=True
+
+611s Emeka [Online] at=1798251960744 self Emeka pos=(1583.5,-0.2,27.9) kmh=54.0 session=InSession line=True
+
+611s Emeka [Online] at=1798251960744 sees Zainab in car_saloon_01 pos=(1409.9,0.0,14.2) kmh=53.9 drawn=True
+
+611s Zainab [Online] at=1798251961330 self Zainab pos=(1429.8,0.0,15.1) kmh=53.9 session=InSession line=True
+
+611s Zainab [Online] at=1798251961330 sees Emeka in car_sport_01 pos=(1573.4,-0.2,27.3) kmh=53.9 drawn=True
+
+612s Emeka [RoomRace] t=129.3 1:YOU:1290m 2:Zainab:1120m
+
+612s Emeka [Online] at=1798251962286 self Emeka pos=(1598.5,-0.2,28.8) kmh=54.0 session=InSession line=True
+
+612s Emeka [Online] at=1798251962286 sees Zainab in car_saloon_01 pos=(1419.9,0.0,14.7) kmh=53.9 drawn=True
+
+612s Zainab [RoomRace] t=130.2 1:Emeka:1284m 2:YOU:1137m
+
+612s Zainab [Online] at=1798251962440 self Zainab pos=(1439.8,0.0,15.6) kmh=53.9 session=InSession line=True
+
+612s Zainab [Online] at=1798251962440 sees Emeka in car_sport_01 pos=(1583.5,-0.2,27.9) kmh=54.1 drawn=True
+
+613s Emeka [Online] at=1798251963372 self Emeka pos=(1608.6,-0.2,29.4) kmh=53.9 session=InSession line=True
+
+613s Emeka [Online] at=1798251963372 sees Zainab in car_saloon_01 pos=(1429.8,0.0,15.1) kmh=53.9 drawn=True
+
+613s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+613s Zainab [Online] at=1798251963531 self Zainab pos=(1449.8,0.0,16.1) kmh=53.9 session=InSession line=True
+
+613s Zainab [Online] at=1798251963531 sees Emeka in car_sport_01 pos=(1593.5,-0.2,28.5) kmh=54.6 drawn=True
+
+614s Emeka [RoomRace] t=130.9 1:YOU:1309m 2:Zainab:1140m
+
+614s Emeka [Online] at=1798251964474 self Emeka pos=(1618.6,-0.2,30.0) kmh=54.5 session=InSession line=True
+
+614s Emeka [Online] at=1798251964474 sees Zainab in car_saloon_01 pos=(1444.8,0.0,15.9) kmh=53.9 drawn=True
+
+614s Zainab [RoomRace] t=131.6 1:Emeka:1304m 2:YOU:1155m
+
+614s Zainab [Online] at=1798251964565 self Zainab pos=(1459.7,0.0,16.6) kmh=53.9 session=InSession line=True
+
+614s Zainab [Online] at=1798251964565 sees Emeka in car_sport_01 pos=(1603.6,-0.2,29.1) kmh=53.9 drawn=True
+
+615s Emeka [Online] at=1798251965501 self Emeka pos=(1628.6,-0.2,30.7) kmh=53.9 session=InSession line=True
+
+615s Emeka [Online] at=1798251965501 sees Zainab in car_saloon_01 pos=(1449.8,0.0,16.1) kmh=53.9 drawn=True
+
+616s Zainab [Online] at=1798251965637 self Zainab pos=(1469.7,0.0,17.1) kmh=53.9 session=InSession line=True
+
+616s Zainab [Online] at=1798251965637 sees Emeka in car_sport_01 pos=(1618.6,-0.2,30.0) kmh=54.5 drawn=True
+
+616s Emeka [RoomRace] t=132.9 1:YOU:1329m 2:Zainab:1150m
+
+616s Zainab [RoomRace] t=134.6 1:Emeka:1324m 2:YOU:1176m
+
+617s Emeka [Online] at=1798251966631 self Emeka pos=(1638.6,-0.2,31.3) kmh=54.1 session=InSession line=True
+
+617s Emeka [Online] at=1798251966631 sees Zainab in car_saloon_01 pos=(1464.7,0.0,16.9) kmh=53.9 drawn=True
+
+617s Zainab [Online] at=1798251967028 self Zainab pos=(1484.7,0.0,17.9) kmh=53.9 session=InSession line=True
+
+617s Zainab [Online] at=1798251967028 sees Emeka in car_sport_01 pos=(1628.6,-0.2,30.7) kmh=54.5 drawn=True
+
+618s Emeka [RoomRace] t=135.1 1:YOU:1349m 2:Zainab:1170m
+
+618s Emeka [Online] at=1798251967703 self Emeka pos=(1648.7,-0.2,31.9) kmh=54.6 session=InSession line=True
+
+618s Emeka [Online] at=1798251967703 sees Zainab in car_saloon_01 pos=(1469.7,0.0,17.1) kmh=53.9 drawn=True
+
+618s Zainab [Online] at=1798251968089 self Zainab pos=(1494.6,0.0,18.4) kmh=53.9 session=InSession line=True
+
+618s Zainab [Online] at=1798251968089 sees Emeka in car_sport_01 pos=(1638.6,-0.2,31.3) kmh=54.1 drawn=True
+
+619s Zainab [RoomRace] t=136.1 1:Emeka:1344m 2:YOU:1195m
+
+619s Emeka [Online] at=1798251968963 self Emeka pos=(1663.8,-0.2,32.9) kmh=54.7 session=InSession line=True
+
+619s Emeka [Online] at=1798251968963 sees Zainab in car_saloon_01 pos=(1489.6,0.0,18.1) kmh=53.9 drawn=True
+
+619s Zainab [Online] at=1798251969271 self Zainab pos=(1504.6,0.0,18.9) kmh=53.9 session=InSession line=True
+
+619s Zainab [Online] at=1798251969271 sees Emeka in car_sport_01 pos=(1648.7,-0.2,31.9) kmh=54.1 drawn=True
+
+620s Emeka [RoomRace] t=137.4 1:YOU:1371m 2:Zainab:1195m
+
+620s Emeka [Online] at=1798251969966 self Emeka pos=(1673.8,-0.2,33.6) kmh=53.8 session=InSession line=True
+
+620s Emeka [Online] at=1798251969966 sees Zainab in car_saloon_01 pos=(1494.6,0.0,18.4) kmh=53.9 drawn=True
+
+621s Zainab [RoomRace] t=137.9 1:Emeka:1370m 2:YOU:1215m
+
+621s Zainab [Online] at=1798251970726 self Zainab pos=(1519.5,0.0,19.7) kmh=53.9 session=InSession line=True
+
+621s Zainab [Online] at=1798251970726 sees Emeka in car_sport_01 pos=(1668.8,-0.2,33.2) kmh=53.8 drawn=True
+
+621s Emeka [Online] at=1798251971447 self Emeka pos=(1688.9,-0.2,34.6) kmh=54.1 session=InSession line=True
+
+621s Emeka [Online] at=1798251971447 sees Zainab in car_saloon_01 pos=(1514.6,0.0,19.5) kmh=53.9 drawn=True
+
+622s Zainab [Online] at=1798251971785 self Zainab pos=(1529.5,0.0,20.3) kmh=53.9 session=InSession line=True
+
+622s Zainab [Online] at=1798251971785 sees Emeka in car_sport_01 pos=(1678.8,-0.2,33.9) kmh=54.1 drawn=True
+
+622s Emeka [RoomRace] t=139.5 1:YOU:1391m 2:Zainab:1220m
+
+623s Emeka [Online] at=1798251972891 self Emeka pos=(1703.9,-0.2,35.6) kmh=53.9 session=InSession line=True
+
+623s Emeka [Online] at=1798251972891 sees Zainab in car_saloon_01 pos=(1524.5,0.0,20.0) kmh=53.9 drawn=True
+
+623s Zainab [RoomRace] t=140.0 1:Emeka:1390m 2:YOU:1235m
+
+623s Zainab [Online] at=1798251972906 self Zainab pos=(1539.5,0.0,20.8) kmh=53.9 session=InSession line=True
+
+623s Zainab [Online] at=1798251972906 sees Emeka in car_sport_01 pos=(1688.9,-0.2,34.6) kmh=54.7 drawn=True
+
+624s Emeka [RoomRace] t=141.4 1:YOU:1412m 2:Zainab:1235m
+
+624s Emeka [Online] at=1798251973901 self Emeka pos=(1713.9,-0.2,36.3) kmh=54.0 session=InSession line=True
+
+624s Emeka [Online] at=1798251973901 sees Zainab in car_saloon_01 pos=(1534.5,0.0,20.6) kmh=53.9 drawn=True
+
+624s Zainab [Online] at=1798251973941 self Zainab pos=(1549.4,0.0,21.4) kmh=53.9 session=InSession line=True
+
+624s Zainab [Online] at=1798251973941 sees Emeka in car_sport_01 pos=(1698.9,-0.2,35.2) kmh=53.9 drawn=True
+
+624s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+625s Emeka [Online] at=1798251974941 self Emeka pos=(1724.0,-0.2,37.0) kmh=54.5 session=InSession line=True
+
+625s Emeka [Online] at=1798251974941 sees Zainab in car_saloon_01 pos=(1544.5,0.0,21.1) kmh=53.9 drawn=True
+
+625s Zainab [RoomRace] t=142.2 1:Emeka:1410m 2:YOU:1255m
+
+625s Zainab [Online] at=1798251974996 self Zainab pos=(1559.4,0.0,22.0) kmh=53.9 session=InSession line=True
+
+625s Zainab [Online] at=1798251974996 sees Emeka in car_sport_01 pos=(1708.9,-0.2,35.9) kmh=54.0 drawn=True
+
+626s Emeka [RoomRace] t=143.4 1:YOU:1431m 2:Zainab:1255m
+
+626s Emeka [Online] at=1798251975988 self Emeka pos=(1734.0,-0.2,37.7) kmh=54.1 session=InSession line=True
+
+626s Emeka [Online] at=1798251975988 sees Zainab in car_saloon_01 pos=(1554.4,0.0,21.7) kmh=53.9 drawn=True
+
+626s Zainab [Online] at=1798251976041 self Zainab pos=(1569.4,0.0,22.6) kmh=53.9 session=InSession line=True
+
+626s Zainab [Online] at=1798251976041 sees Emeka in car_sport_01 pos=(1719.0,-0.2,36.6) kmh=54.5 drawn=True
+
+627s Zainab [RoomRace] t=144.3 1:Emeka:1430m 2:YOU:1275m
+
+627s Zainab [Online] at=1798251977105 self Zainab pos=(1579.3,0.0,23.1) kmh=53.9 session=InSession line=True
+
+627s Zainab [Online] at=1798251977105 sees Emeka in car_sport_01 pos=(1729.0,-0.2,37.3) kmh=54.6 drawn=True
+
+627s Emeka [Online] at=1798251977414 self Emeka pos=(1749.1,-0.2,38.7) kmh=54.1 session=InSession line=True
+
+627s Emeka [Online] at=1798251977414 sees Zainab in car_saloon_01 pos=(1564.4,0.0,22.3) kmh=53.9 drawn=True
+
+628s Emeka [RoomRace] t=145.4 1:YOU:1452m 2:Zainab:1265m
+
+628s Zainab [Online] at=1798251978490 self Zainab pos=(1594.3,0.0,24.0) kmh=53.9 session=InSession line=True
+
+628s Zainab [Online] at=1798251978490 sees Emeka in car_sport_01 pos=(1744.0,-0.2,38.4) kmh=54.1 drawn=True
+
+629s Emeka [Online] at=1798251978881 self Emeka pos=(1764.1,-0.2,39.8) kmh=53.8 session=InSession line=True
+
+629s Emeka [Online] at=1798251978881 sees Zainab in car_saloon_01 pos=(1584.3,0.0,23.4) kmh=53.9 drawn=True
+
+629s Zainab [RoomRace] t=146.5 1:Emeka:1450m 2:YOU:1296m
+
+629s Zainab [Online] at=1798251979569 self Zainab pos=(1604.2,0.0,24.6) kmh=53.9 session=InSession line=True
+
+629s Zainab [Online] at=1798251979569 sees Emeka in car_sport_01 pos=(1754.1,-0.2,39.1) kmh=53.8 drawn=True
+
+630s Emeka [RoomRace] t=147.4 1:YOU:1474m 2:Zainab:1295m
+
+630s Emeka [Online] at=1798251980370 self Emeka pos=(1779.2,-0.2,40.9) kmh=53.9 session=InSession line=True
+
+630s Emeka [Online] at=1798251980370 sees Zainab in car_saloon_01 pos=(1594.3,0.0,24.0) kmh=53.9 drawn=True
+
+631s Zainab [Online] at=1798251980650 self Zainab pos=(1614.2,0.0,25.2) kmh=53.9 session=InSession line=True
+
+631s Zainab [Online] at=1798251980650 sees Emeka in car_sport_01 pos=(1769.1,-0.2,40.2) kmh=54.0 drawn=True
+
+631s Zainab [RoomRace] t=148.4 1:Emeka:1475m 2:YOU:1315m
+
+632s Zainab [Online] at=1798251981726 self Zainab pos=(1624.2,0.0,25.9) kmh=53.9 session=InSession line=True
+
+632s Zainab [Online] at=1798251981726 sees Emeka in car_sport_01 pos=(1779.2,-0.2,40.9) kmh=54.5 drawn=True
+
+632s Emeka [Online] at=1798251981742 self Emeka pos=(1794.2,-0.2,42.0) kmh=54.0 session=InSession line=True
+
+632s Emeka [Online] at=1798251981742 sees Zainab in car_saloon_01 pos=(1609.2,0.0,24.9) kmh=53.9 drawn=True
+
+632s Emeka [RoomRace] t=149.3 1:YOU:1495m 2:Zainab:1315m
+
+633s Zainab [Online] at=1798251982732 self Zainab pos=(1634.1,0.0,26.5) kmh=53.9 session=InSession line=True
+
+633s Zainab [Online] at=1798251982732 sees Emeka in car_sport_01 pos=(1789.2,-0.2,41.6) kmh=54.0 drawn=True
+
+633s Emeka [Online] at=1798251982812 self Emeka pos=(1804.2,-0.2,42.7) kmh=53.9 session=InSession line=True
+
+633s Emeka [Online] at=1798251982812 sees Zainab in car_saloon_01 pos=(1619.2,0.0,25.5) kmh=53.9 drawn=True
+
+633s Zainab [RoomRace] t=150.6 1:Emeka:1495m 2:YOU:1335m
+
+634s Emeka [Online] at=1798251983928 self Emeka pos=(1814.2,-0.2,43.5) kmh=54.4 session=InSession line=True
+
+634s Emeka [Online] at=1798251983928 sees Zainab in car_saloon_01 pos=(1634.1,0.0,26.5) kmh=53.9 drawn=True
+
+634s Zainab [Online] at=1798251984252 self Zainab pos=(1649.1,0.0,27.4) kmh=53.9 session=InSession line=True
+
+634s Zainab [Online] at=1798251984252 sees Emeka in car_sport_01 pos=(1804.2,-0.2,42.7) kmh=53.9 drawn=True
+
+634s Emeka [RoomRace] t=151.4 1:YOU:1516m 2:Zainab:1340m
+
+635s Emeka [Online] at=1798251984974 self Emeka pos=(1824.3,-0.2,44.3) kmh=54.0 session=InSession line=True
+
+635s Emeka [Online] at=1798251984974 sees Zainab in car_saloon_01 pos=(1639.1,0.0,26.8) kmh=53.9 drawn=True
+
+635s Zainab [RoomRace] t=152.4 1:Emeka:1515m 2:YOU:1355m
+
+635s Zainab [Online] at=1798251985349 self Zainab pos=(1659.0,0.0,28.1) kmh=53.9 session=InSession line=True
+
+635s Zainab [Online] at=1798251985349 sees Emeka in car_sport_01 pos=(1814.2,-0.2,43.5) kmh=54.1 drawn=True
+
+636s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+636s Emeka [Online] at=1798251986004 self Emeka pos=(1834.3,-0.2,45.0) kmh=54.1 session=InSession line=True
+
+636s Emeka [Online] at=1798251986004 sees Zainab in car_saloon_01 pos=(1654.1,0.0,27.7) kmh=53.9 drawn=True
+
+636s Zainab [Online] at=1798251986374 self Zainab pos=(1669.0,0.0,28.7) kmh=53.9 session=InSession line=True
+
+636s Zainab [Online] at=1798251986374 sees Emeka in car_sport_01 pos=(1824.3,-0.2,44.3) kmh=54.6 drawn=True
+
+636s Emeka [RoomRace] t=153.6 1:YOU:1536m 2:Zainab:1360m
+
+637s Zainab [RoomRace] t=154.5 1:Emeka:1536m 2:YOU:1375m
+
+637s Zainab [Online] at=1798251987370 self Zainab pos=(1679.0,0.0,29.4) kmh=53.9 session=InSession line=True
+
+637s Zainab [Online] at=1798251987370 sees Emeka in car_sport_01 pos=(1834.3,-0.2,45.0) kmh=54.1 drawn=True
+
+637s Emeka [Online] at=1798251987500 self Emeka pos=(1849.3,-0.2,46.2) kmh=53.9 session=InSession line=True
+
+637s Emeka [Online] at=1798251987500 sees Zainab in car_saloon_01 pos=(1664.0,0.0,28.4) kmh=53.9 drawn=True
+
+638s Zainab [Online] at=1798251988384 self Zainab pos=(1688.9,0.0,30.0) kmh=53.9 session=InSession line=True
+
+638s Zainab [Online] at=1798251988384 sees Emeka in car_sport_01 pos=(1844.3,-0.2,45.8) kmh=53.9 drawn=True
+
+638s Emeka [RoomRace] t=156.1 1:YOU:1556m 2:Zainab:1379m
+
+639s Emeka [Online] at=1798251989010 self Emeka pos=(1864.3,-0.2,47.4) kmh=53.8 session=InSession line=True
+
+639s Emeka [Online] at=1798251989010 sees Zainab in car_saloon_01 pos=(1679.0,0.0,29.4) kmh=53.9 drawn=True
+
+639s Zainab [RoomRace] t=156.4 1:Emeka:1556m 2:YOU:1395m
+
+639s Zainab [Online] at=1798251989384 self Zainab pos=(1698.9,0.0,30.7) kmh=53.9 session=InSession line=True
+
+639s Zainab [Online] at=1798251989384 sees Emeka in car_sport_01 pos=(1854.3,-0.2,46.6) kmh=54.3 drawn=True
+
+640s Emeka [RoomRace] t=158.0 1:YOU:1577m 2:Zainab:1394m
+
+640s Emeka [Online] at=1798251990437 self Emeka pos=(1879.3,-0.2,48.6) kmh=54.1 session=InSession line=True
+
+640s Emeka [Online] at=1798251990437 sees Zainab in car_saloon_01 pos=(1693.9,0.0,30.4) kmh=53.9 drawn=True
+
+640s Zainab [Online] at=1798251990504 self Zainab pos=(1708.8,0.0,31.4) kmh=53.9 session=InSession line=True
+
+640s Zainab [Online] at=1798251990504 sees Emeka in car_sport_01 pos=(1864.3,-0.2,47.4) kmh=53.9 drawn=True
+
+641s Zainab [RoomRace] t=158.7 1:Emeka:1581m 2:YOU:1414m
+
+641s Zainab [Online] at=1798251991526 self Zainab pos=(1718.8,0.0,32.1) kmh=53.9 session=InSession line=True
+
+641s Zainab [Online] at=1798251991526 sees Emeka in car_sport_01 pos=(1879.3,-0.2,48.6) kmh=54.1 drawn=True
+
+642s Emeka [Online] at=1798251991893 self Emeka pos=(1894.4,-0.2,49.8) kmh=54.0 session=InSession line=True
+
+642s Emeka [Online] at=1798251991893 sees Zainab in car_saloon_01 pos=(1698.9,0.0,30.7) kmh=53.9 drawn=True
+
+642s Emeka [RoomRace] t=159.9 1:YOU:1598m 2:Zainab:1414m
+
+642s Zainab [Online] at=1798251992554 self Zainab pos=(1728.7,0.0,32.7) kmh=53.9 session=InSession line=True
+
+642s Zainab [Online] at=1798251992554 sees Emeka in car_sport_01 pos=(1884.4,-0.2,49.0) kmh=54.0 drawn=True
+
+643s Emeka [Online] at=1798251993401 self Emeka pos=(1909.4,-0.2,51.0) kmh=54.1 session=InSession line=True
+
+643s Emeka [Online] at=1798251993401 sees Zainab in car_saloon_01 pos=(1718.8,0.0,32.1) kmh=53.9 drawn=True
+
+643s Zainab [RoomRace] t=160.4 1:Emeka:1601m 2:YOU:1435m
+
+643s Zainab [Online] at=1798251993588 self Zainab pos=(1738.7,0.0,33.4) kmh=53.9 session=InSession line=True
+
+643s Zainab [Online] at=1798251993588 sees Emeka in car_sport_01 pos=(1899.4,-0.2,50.2) kmh=54.4 drawn=True
+
+644s Emeka [RoomRace] t=161.9 1:YOU:1619m 2:Zainab:1434m
+
+645s Zainab [Online] at=1798251994643 self Zainab pos=(1748.7,0.0,34.1) kmh=53.9 session=InSession line=True
+
+645s Zainab [Online] at=1798251994643 sees Emeka in car_sport_01 pos=(1909.4,-0.2,51.0) kmh=54.1 drawn=True
+
+645s Emeka [Online] at=1798251994837 self Emeka pos=(1924.5,-0.2,52.3) kmh=53.9 session=InSession line=True
+
+645s Emeka [Online] at=1798251994837 sees Zainab in car_saloon_01 pos=(1738.7,0.0,33.4) kmh=53.9 drawn=True
+
+646s Zainab [RoomRace] t=163.0 1:Emeka:1621m 2:YOU:1455m
+
+646s Zainab [Online] at=1798251995709 self Zainab pos=(1758.6,0.0,34.9) kmh=53.9 session=InSession line=True
+
+646s Zainab [Online] at=1798251995709 sees Emeka in car_sport_01 pos=(1919.4,-0.2,51.9) kmh=53.9 drawn=True
+
+646s Emeka [Online] at=1798251995852 self Emeka pos=(1934.5,-0.2,53.1) kmh=54.5 session=InSession line=True
+
+646s Emeka [Online] at=1798251995852 sees Zainab in car_saloon_01 pos=(1743.7,0.0,33.8) kmh=53.9 drawn=True
+
+646s Emeka [RoomRace] t=163.9 1:YOU:1639m 2:Zainab:1449m
+
+647s Zainab [Online] at=1798251996726 self Zainab pos=(1768.6,0.0,35.6) kmh=53.9 session=InSession line=True
+
+647s Zainab [Online] at=1798251996726 sees Emeka in car_sport_01 pos=(1929.5,-0.2,52.7) kmh=54.5 drawn=True
+
+647s Emeka [Online] at=1798251996855 self Emeka pos=(1944.5,-0.2,54.0) kmh=53.9 session=InSession line=True
+
+647s Emeka [Online] at=1798251996855 sees Zainab in car_saloon_01 pos=(1753.6,0.0,34.5) kmh=53.9 drawn=True
+
+647s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+648s Zainab [RoomRace] t=165.1 1:Emeka:1641m 2:YOU:1474m
+
+648s Zainab [Online] at=1798251997746 self Zainab pos=(1778.5,0.0,36.3) kmh=53.9 session=InSession line=True
+
+648s Zainab [Online] at=1798251997746 sees Emeka in car_sport_01 pos=(1939.5,-0.2,53.6) kmh=53.9 drawn=True
+
+648s Emeka [RoomRace] t=165.9 1:YOU:1660m 2:Zainab:1469m
+
+648s Emeka [Online] at=1798251998341 self Emeka pos=(1959.5,-0.2,55.3) kmh=54.0 session=InSession line=True
+
+648s Emeka [Online] at=1798251998341 sees Zainab in car_saloon_01 pos=(1768.6,0.0,35.6) kmh=53.9 drawn=True
+
+649s Zainab [Online] at=1798251999208 self Zainab pos=(1793.5,0.0,37.4) kmh=53.9 session=InSession line=True
+
+649s Zainab [Online] at=1798251999208 sees Emeka in car_sport_01 pos=(1954.5,-0.2,54.9) kmh=54.0 drawn=True
+
+649s Emeka [Online] at=1798251999386 self Emeka pos=(1969.5,-0.2,56.2) kmh=54.1 session=InSession line=True
+
+649s Emeka [Online] at=1798251999386 sees Zainab in car_saloon_01 pos=(1783.5,0.0,36.7) kmh=53.9 drawn=True
+
+650s Zainab [RoomRace] t=167.1 1:Emeka:1661m 2:YOU:1494m
+
+650s Emeka [RoomRace] t=167.9 1:YOU:1681m 2:Zainab:1484m
+
+650s Zainab [Online] at=1798252000338 self Zainab pos=(1803.4,0.0,38.1) kmh=53.9 session=InSession line=True
+
+650s Zainab [Online] at=1798252000338 sees Emeka in car_sport_01 pos=(1964.5,-0.2,55.8) kmh=54.1 drawn=True
+
+651s Emeka [Online] at=1798252000828 self Emeka pos=(1984.5,-0.2,57.5) kmh=54.1 session=InSession line=True
+
+651s Emeka [Online] at=1798252000828 sees Zainab in car_saloon_01 pos=(1793.5,0.0,37.4) kmh=53.9 drawn=True
+
+651s Zainab [Online] at=1798252001434 self Zainab pos=(1813.4,0.0,38.9) kmh=53.9 session=InSession line=True
+
+651s Zainab [Online] at=1798252001434 sees Emeka in car_sport_01 pos=(1974.5,-0.2,56.6) kmh=54.1 drawn=True
+
+652s Zainab [RoomRace] t=168.9 1:Emeka:1686m 2:YOU:1514m
+
+652s Emeka [RoomRace] t=169.8 1:YOU:1701m 2:Zainab:1509m
+
+652s Emeka [Online] at=1798252002299 self Emeka pos=(1999.6,-0.2,58.9) kmh=53.8 session=InSession line=True
+
+652s Emeka [Online] at=1798252002299 sees Zainab in car_saloon_01 pos=(1808.4,0.0,38.5) kmh=53.9 drawn=True
+
+653s Zainab [Online] at=1798252002824 self Zainab pos=(1828.3,0.0,40.0) kmh=53.9 session=InSession line=True
+
+653s Zainab [Online] at=1798252002824 sees Emeka in car_sport_01 pos=(1989.5,-0.2,58.0) kmh=54.6 drawn=True
+
+653s Emeka [Online] at=1798252003386 self Emeka pos=(2009.5,-0.2,59.8) kmh=54.4 session=InSession line=True
+
+653s Emeka [Online] at=1798252003386 sees Zainab in car_saloon_01 pos=(1818.3,0.0,39.3) kmh=53.9 drawn=True
+
+654s Zainab [RoomRace] t=171.7 1:Emeka:1701m 2:YOU:1535m
+
+654s Zainab [Online] at=1798252003890 self Zainab pos=(1838.2,0.0,40.8) kmh=53.9 session=InSession line=True
+
+654s Zainab [Online] at=1798252003890 sees Emeka in car_sport_01 pos=(1999.6,-0.2,58.9) kmh=53.8 drawn=True
+
+654s Emeka [RoomRace] t=171.9 1:YOU:1718m 2:Zainab:1524m
+
+654s Emeka [Online] at=1798252004511 self Emeka pos=(2019.6,-0.2,60.7) kmh=54.2 session=InSession line=True
+
+654s Emeka [Online] at=1798252004511 sees Zainab in car_saloon_01 pos=(1823.3,0.0,39.7) kmh=53.9 drawn=True
+
+655s Zainab [Online] at=1798252004980 self Zainab pos=(1848.2,0.0,41.6) kmh=53.9 session=InSession line=True
+
+655s Zainab [Online] at=1798252004980 sees Emeka in car_sport_01 pos=(2009.5,-0.2,59.8) kmh=54.2 drawn=True
+
+656s Emeka [Online] at=1798252005616 self Emeka pos=(2029.6,-0.2,61.7) kmh=54.0 session=InSession line=True
+
+656s Emeka [Online] at=1798252005616 sees Zainab in car_saloon_01 pos=(1838.2,0.0,40.8) kmh=53.9 drawn=True
+
+656s Zainab [RoomRace] t=173.3 1:Emeka:1722m 2:YOU:1554m
+
+656s Zainab [Online] at=1798252006154 self Zainab pos=(1858.1,0.0,42.4) kmh=53.9 session=InSession line=True
+
+656s Zainab [Online] at=1798252006154 sees Emeka in car_sport_01 pos=(2019.6,-0.2,60.7) kmh=54.8 drawn=True
+
+656s Emeka [RoomRace] t=174.1 1:YOU:1737m 2:Zainab:1549m
+
+657s Emeka [Online] at=1798252007165 self Emeka pos=(2044.6,-0.2,63.1) kmh=54.0 session=InSession line=True
+
+657s Emeka [Online] at=1798252007165 sees Zainab in car_saloon_01 pos=(1848.2,0.0,41.6) kmh=53.9 drawn=True
+
+657s Zainab [Online] at=1798252007191 self Zainab pos=(1868.1,0.0,43.1) kmh=53.9 session=InSession line=True
+
+657s Zainab [Online] at=1798252007191 sees Emeka in car_sport_01 pos=(2029.6,-0.2,61.7) kmh=53.9 drawn=True
+
+658s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+658s Zainab [RoomRace] t=175.8 1:Emeka:1747m 2:YOU:1574m
+
+658s Zainab [Online] at=1798252008341 self Zainab pos=(1878.0,0.0,43.9) kmh=53.9 session=InSession line=True
+
+658s Zainab [Online] at=1798252008341 sees Emeka in car_sport_01 pos=(2044.6,-0.2,63.1) kmh=54.0 drawn=True
+
+658s Emeka [RoomRace] t=176.1 1:YOU:1757m 2:Zainab:1564m
+
+659s Emeka [Online] at=1798252008598 self Emeka pos=(2059.6,-0.2,64.5) kmh=53.8 session=InSession line=True
+
+659s Emeka [Online] at=1798252008598 sees Zainab in car_saloon_01 pos=(1863.1,0.0,42.8) kmh=53.9 drawn=True
+
+659s Zainab [Online] at=1798252009492 self Zainab pos=(1888.0,0.0,44.7) kmh=53.9 session=InSession line=True
+
+659s Zainab [Online] at=1798252009492 sees Emeka in car_sport_01 pos=(2054.6,-0.2,64.0) kmh=53.8 drawn=True
+
+660s Emeka [Online] at=1798252009616 self Emeka pos=(2069.6,-0.2,65.4) kmh=54.4 session=InSession line=True
+
+660s Emeka [Online] at=1798252009616 sees Zainab in car_saloon_01 pos=(1878.0,0.0,43.9) kmh=53.9 drawn=True
+
+660s Zainab [RoomRace] t=178.2 1:Emeka:1767m 2:YOU:1594m
+
+661s Emeka [RoomRace] t=177.6 1:YOU:1777m 2:Zainab:1584m
+
+661s Emeka [Online] at=1798252010724 self Emeka pos=(2079.6,-0.2,66.4) kmh=54.0 session=InSession line=True
+
+661s Emeka [Online] at=1798252010724 sees Zainab in car_saloon_01 pos=(1883.0,0.0,44.3) kmh=53.9 drawn=True
+
+661s Zainab [Online] at=1798252011039 self Zainab pos=(1902.9,0.0,46.0) kmh=53.9 session=InSession line=True
+
+661s Zainab [Online] at=1798252011039 sees Emeka in car_sport_01 pos=(2069.6,-0.2,65.4) kmh=54.0 drawn=True
+
+662s Emeka [Online] at=1798252011762 self Emeka pos=(2089.6,-0.2,67.4) kmh=54.0 session=InSession line=True
+
+662s Emeka [Online] at=1798252011762 sees Zainab in car_saloon_01 pos=(1893.0,0.0,45.2) kmh=53.9 drawn=True
+
+662s Zainab [Online] at=1798252012068 self Zainab pos=(1912.9,0.0,46.8) kmh=53.9 session=InSession line=True
+
+662s Zainab [Online] at=1798252012068 sees Emeka in car_sport_01 pos=(2079.6,-0.2,66.4) kmh=54.7 drawn=True
+
+663s Zainab [RoomRace] t=180.0 1:Emeka:1787m 2:YOU:1614m
+
+663s Emeka [RoomRace] t=179.8 1:YOU:1797m 2:Zainab:1609m
+
+663s Emeka [Online] at=1798252012881 self Emeka pos=(2099.6,-0.2,68.4) kmh=54.4 session=InSession line=True
+
+663s Emeka [Online] at=1798252012881 sees Zainab in car_saloon_01 pos=(1907.9,0.0,46.4) kmh=53.9 drawn=True
+
+663s Zainab [Online] at=1798252013283 self Zainab pos=(1922.8,0.0,47.6) kmh=53.9 session=InSession line=True
+
+663s Zainab [Online] at=1798252013283 sees Emeka in car_sport_01 pos=(2089.6,-0.2,67.4) kmh=53.9 drawn=True
+
+664s Emeka [Online] at=1798252013994 self Emeka pos=(2109.6,-0.2,69.4) kmh=54.2 session=InSession line=True
+
+664s Emeka [Online] at=1798252013994 sees Zainab in car_saloon_01 pos=(1917.8,0.0,47.2) kmh=53.9 drawn=True
+
+664s Zainab [RoomRace] t=182.3 1:Emeka:1802m 2:YOU:1633m
+
+664s Zainab [Online] at=1798252014401 self Zainab pos=(1932.8,0.0,48.5) kmh=53.9 session=InSession line=True
+
+664s Zainab [Online] at=1798252014401 sees Emeka in car_sport_01 pos=(2099.6,-0.2,68.4) kmh=54.2 drawn=True
+
+665s Emeka [RoomRace] t=182.0 1:YOU:1817m 2:Zainab:1624m
+
+665s Emeka [Online] at=1798252015135 self Emeka pos=(2119.7,-0.2,70.3) kmh=54.0 session=InSession line=True
+
+665s Emeka [Online] at=1798252015135 sees Zainab in car_saloon_01 pos=(1922.8,0.0,47.6) kmh=53.9 drawn=True
+
+665s Zainab [Online] at=1798252015456 self Zainab pos=(1942.7,0.0,49.3) kmh=53.9 session=InSession line=True
+
+665s Zainab [Online] at=1798252015456 sees Emeka in car_sport_01 pos=(2109.6,-0.2,69.4) kmh=54.8 drawn=True
+
+666s Emeka [Online] at=1798252016224 self Emeka pos=(2129.7,-0.2,71.4) kmh=54.6 session=InSession line=True
+
+666s Emeka [Online] at=1798252016224 sees Zainab in car_saloon_01 pos=(1937.7,0.0,48.9) kmh=53.9 drawn=True
+
+666s Zainab [RoomRace] t=184.4 1:Emeka:1822m 2:YOU:1650m
+
+667s Zainab [Online] at=1798252016601 self Zainab pos=(1952.6,0.0,50.2) kmh=53.9 session=InSession line=True
+
+667s Zainab [Online] at=1798252016601 sees Emeka in car_sport_01 pos=(2119.7,-0.2,70.3) kmh=53.9 drawn=True
+
+667s Emeka [RoomRace] t=184.3 1:YOU:1837m 2:Zainab:1649m
+
+667s Emeka [Online] at=1798252017370 self Emeka pos=(2139.7,-0.2,72.4) kmh=54.0 session=InSession line=True
+
+667s Emeka [Online] at=1798252017370 sees Zainab in car_saloon_01 pos=(1947.7,0.0,49.7) kmh=53.9 drawn=True
+
+668s Zainab [Online] at=1798252017612 self Zainab pos=(1962.6,0.0,51.0) kmh=53.9 session=InSession line=True
+
+668s Zainab [Online] at=1798252017612 sees Emeka in car_sport_01 pos=(2129.7,-0.2,71.4) kmh=54.1 drawn=True
+
+668s Emeka [Online] at=1798252018462 self Emeka pos=(2149.7,-0.2,73.4) kmh=54.0 session=InSession line=True
+
+668s Emeka [Online] at=1798252018462 sees Zainab in car_saloon_01 pos=(1957.6,0.0,50.6) kmh=53.9 drawn=True
+
+669s Zainab [RoomRace] t=186.3 1:Emeka:1842m 2:YOU:1670m
+
+669s Zainab [Online] at=1798252018624 self Zainab pos=(1972.5,0.0,51.9) kmh=53.9 session=InSession line=True
+
+669s Zainab [Online] at=1798252018624 sees Emeka in car_sport_01 pos=(2139.7,-0.2,72.4) kmh=54.6 drawn=True
+
+669s Emeka [RoomRace] t=186.5 1:YOU:1857m 2:Zainab:1669m
+
+669s Emeka [Online] at=1798252019482 self Emeka pos=(2159.7,-0.2,74.4) kmh=54.6 session=InSession line=True
+
+669s Emeka [Online] at=1798252019482 sees Zainab in car_saloon_01 pos=(1967.6,0.0,51.5) kmh=53.9 drawn=True
+
+670s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+670s Zainab [Online] at=1798252019725 self Zainab pos=(1982.5,0.0,52.8) kmh=53.9 session=InSession line=True
+
+670s Zainab [Online] at=1798252019725 sees Emeka in car_sport_01 pos=(2149.7,-0.2,73.4) kmh=54.0 drawn=True
+
+671s Zainab [RoomRace] t=188.0 1:Emeka:1862m 2:YOU:1689m
+
+671s Zainab [Online] at=1798252020877 self Zainab pos=(1992.4,0.0,53.7) kmh=53.9 session=InSession line=True
+
+671s Zainab [Online] at=1798252020877 sees Emeka in car_sport_01 pos=(2159.7,-0.2,74.4) kmh=54.1 drawn=True
+
+671s Emeka [Online] at=1798252020895 self Emeka pos=(2174.7,-0.2,75.9) kmh=54.6 session=InSession line=True
+
+671s Emeka [Online] at=1798252020895 sees Zainab in car_saloon_01 pos=(1982.5,0.0,52.8) kmh=53.9 drawn=True
+
+671s Emeka [RoomRace] t=188.9 1:YOU:1878m 2:Zainab:1684m
+
+672s Emeka [Online] at=1798252021893 self Emeka pos=(2184.8,-0.2,77.0) kmh=54.2 session=InSession line=True
+
+672s Emeka [Online] at=1798252021893 sees Zainab in car_saloon_01 pos=(1987.4,0.0,53.2) kmh=53.9 drawn=True
+
+672s Zainab [Online] at=1798252021952 self Zainab pos=(2002.4,0.0,54.6) kmh=53.9 session=InSession line=True
+
+672s Zainab [Online] at=1798252021952 sees Emeka in car_sport_01 pos=(2169.7,-0.2,75.4) kmh=54.6 drawn=True
+
+673s Zainab [RoomRace] t=190.0 1:Emeka:1882m 2:YOU:1709m
+
+673s Zainab [Online] at=1798252023082 self Zainab pos=(2012.3,0.0,55.5) kmh=53.9 session=InSession line=True
+
+673s Zainab [Online] at=1798252023082 sees Emeka in car_sport_01 pos=(2179.7,-0.2,76.4) kmh=54.7 drawn=True
+
+673s Emeka [RoomRace] t=190.4 1:YOU:1898m 2:Zainab:1699m
+
+673s Emeka [Online] at=1798252023479 self Emeka pos=(2199.8,-0.2,78.5) kmh=53.9 session=InSession line=True
+
+673s Emeka [Online] at=1798252023479 sees Zainab in car_saloon_01 pos=(1997.4,0.0,54.1) kmh=53.9 drawn=True
+
+674s Zainab [Online] at=1798252024089 self Zainab pos=(2022.2,0.0,56.4) kmh=53.9 session=InSession line=True
+
+674s Zainab [Online] at=1798252024089 sees Emeka in car_sport_01 pos=(2189.8,-0.2,77.5) kmh=54.0 drawn=True
+
+675s Emeka [Online] at=1798252024616 self Emeka pos=(2209.7,-0.2,79.6) kmh=54.1 session=InSession line=True
+
+675s Emeka [Online] at=1798252024616 sees Zainab in car_saloon_01 pos=(2012.3,0.0,55.5) kmh=53.9 drawn=True
+
+675s Zainab [RoomRace] t=192.8 1:Emeka:1903m 2:YOU:1729m
+
+675s Zainab [Online] at=1798252025147 self Zainab pos=(2032.2,0.0,57.3) kmh=53.9 session=InSession line=True
+
+675s Zainab [Online] at=1798252025147 sees Emeka in car_sport_01 pos=(2199.8,-0.2,78.5) kmh=54.5 drawn=True
+
+676s Emeka [RoomRace] t=192.6 1:YOU:1918m 2:Zainab:1719m
+
+676s Emeka [Online] at=1798252025770 self Emeka pos=(2219.7,-0.2,80.6) kmh=54.6 session=InSession line=True
+
+676s Emeka [Online] at=1798252025770 sees Zainab in car_saloon_01 pos=(2017.3,0.0,56.0) kmh=53.9 drawn=True
+
+676s Zainab [Online] at=1798252026203 self Zainab pos=(2042.1,0.0,58.3) kmh=53.9 session=InSession line=True
+
+676s Zainab [Online] at=1798252026203 sees Emeka in car_sport_01 pos=(2209.7,-0.2,79.6) kmh=54.1 drawn=True
+
+677s Emeka [Online] at=1798252026883 self Emeka pos=(2229.7,-0.2,81.7) kmh=53.9 session=InSession line=True
+
+677s Emeka [Online] at=1798252026883 sees Zainab in car_saloon_01 pos=(2037.1,0.0,57.8) kmh=53.9 drawn=True
+
+677s Zainab [RoomRace] t=194.7 1:Emeka:1918m 2:YOU:1747m
+
+677s Zainab [Online] at=1798252027524 self Zainab pos=(2052.0,0.0,59.2) kmh=53.9 session=InSession line=True
+
+677s Zainab [Online] at=1798252027524 sees Emeka in car_sport_01 pos=(2219.7,-0.2,80.6) kmh=54.0 drawn=True
+
+678s Emeka [RoomRace] t=194.9 1:YOU:1938m 2:Zainab:1744m
+
+678s Emeka [Online] at=1798252028077 self Emeka pos=(2239.7,-0.2,82.7) kmh=54.1 session=InSession line=True
+
+678s Emeka [Online] at=1798252028077 sees Zainab in car_saloon_01 pos=(2042.1,0.0,58.3) kmh=53.9 drawn=True
+
+678s Zainab [Online] at=1798252028538 self Zainab pos=(2062.0,0.0,60.2) kmh=53.9 session=InSession line=True
+
+678s Zainab [Online] at=1798252028538 sees Emeka in car_sport_01 pos=(2229.7,-0.2,81.7) kmh=54.5 drawn=True
+
+679s Zainab [RoomRace] t=196.7 1:Emeka:1938m 2:YOU:1764m
+
+679s Emeka [Online] at=1798252029279 self Emeka pos=(2249.8,-0.2,83.8) kmh=54.7 session=InSession line=True
+
+679s Emeka [Online] at=1798252029279 sees Zainab in car_saloon_01 pos=(2052.0,0.0,59.2) kmh=53.9 drawn=True
+
+680s Zainab [Online] at=1798252029703 self Zainab pos=(2071.9,0.0,61.1) kmh=53.9 session=InSession line=True
+
+680s Zainab [Online] at=1798252029703 sees Emeka in car_sport_01 pos=(2239.7,-0.2,82.7) kmh=54.1 drawn=True
+
+680s Emeka [RoomRace] t=197.3 1:YOU:1955m 2:Zainab:1754m
+
+680s Emeka [Online] at=1798252030590 self Emeka pos=(2259.7,-0.2,84.9) kmh=53.8 session=InSession line=True
+
+680s Emeka [Online] at=1798252030590 sees Zainab in car_saloon_01 pos=(2067.0,0.0,60.6) kmh=53.9 drawn=True
+
+681s Zainab [RoomRace] t=198.5 1:Emeka:1953m 2:YOU:1783m
+
+681s Zainab [Online] at=1798252030859 self Zainab pos=(2081.9,0.0,62.1) kmh=53.9 session=InSession line=True
+
+681s Zainab [Online] at=1798252030859 sees Emeka in car_sport_01 pos=(2249.8,-0.2,83.8) kmh=53.9 drawn=True
+
+681s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+682s Emeka [RoomRace] t=199.2 1:YOU:1973m 2:Zainab:1769m
+
+682s Emeka [Online] at=1798252031772 self Emeka pos=(2269.7,-0.2,85.9) kmh=54.0 session=InSession line=True
+
+682s Emeka [Online] at=1798252031772 sees Zainab in car_saloon_01 pos=(2067.0,0.0,60.6) kmh=53.9 drawn=True
+
+682s Zainab [Online] at=1798252032060 self Zainab pos=(2091.8,0.0,63.0) kmh=53.9 session=InSession line=True
+
+682s Zainab [Online] at=1798252032060 sees Emeka in car_sport_01 pos=(2259.7,-0.2,84.9) kmh=54.4 drawn=True
+
+683s Emeka [Online] at=1798252033040 self Emeka pos=(2279.7,-0.2,87.0) kmh=54.7 session=InSession line=True
+
+683s Emeka [Online] at=1798252033040 sees Zainab in car_saloon_01 pos=(2081.9,0.0,62.1) kmh=53.9 drawn=True
+
+683s Zainab [RoomRace] t=200.5 1:Emeka:1973m 2:YOU:1799m
+
+683s Zainab [Online] at=1798252033245 self Zainab pos=(2101.7,0.0,64.0) kmh=53.9 session=InSession line=True
+
+683s Zainab [Online] at=1798252033245 sees Emeka in car_sport_01 pos=(2269.7,-0.2,85.9) kmh=54.1 drawn=True
+
+684s Emeka [RoomRace] t=201.1 1:YOU:1988m 2:Zainab:1799m
+
+684s Emeka [Online] at=1798252034309 self Emeka pos=(2289.7,-0.2,88.1) kmh=53.9 session=InSession line=True
+
+684s Emeka [Online] at=1798252034309 sees Zainab in car_saloon_01 pos=(2096.8,0.0,63.5) kmh=53.9 drawn=True
+
+684s Zainab [Online] at=1798252034342 self Zainab pos=(2111.7,0.0,65.0) kmh=53.9 session=InSession line=True
+
+684s Zainab [Online] at=1798252034342 sees Emeka in car_sport_01 pos=(2274.7,-0.2,86.5) kmh=54.7 drawn=True
+
+685s Zainab [RoomRace] t=202.8 1:Emeka:1983m 2:YOU:1818m
+
+685s Emeka [RoomRace] home after 202.92
+
+685s Emeka [Race] finish place=1 of 2 1:YOU:517hp:202.92 2:Zainab:286hp:209.47
+
+685s Emeka [Online] at=1798252035539 self Emeka pos=(2299.7,-0.2,89.2) kmh=53.9 session=InSession line=True
+
+685s Emeka [Online] at=1798252035539 sees Zainab in car_saloon_01 pos=(2101.7,0.0,64.0) kmh=53.9 drawn=True
+
+685s Zainab [Online] at=1798252035560 self Zainab pos=(2121.6,0.0,66.0) kmh=53.9 session=InSession line=True
+
+685s Zainab [Online] at=1798252035560 sees Emeka in car_sport_01 pos=(2284.7,-0.2,87.6) kmh=53.9 drawn=True
+
+686s Zainab [RoomRace] Emeka is home after 202.92
+
+686s Emeka [RoomRace] t=203.6 1:YOU:2005m 2:Zainab:1814m
+
+687s Zainab [Online] at=1798252036745 self Zainab pos=(2131.5,0.0,67.0) kmh=53.9 session=InSession line=True
+
+687s Zainab [Online] at=1798252036745 sees Emeka in car_sport_01 pos=(2294.7,-0.2,88.6) kmh=53.9 drawn=True
+
+687s Emeka [Online] at=1798252036838 self Emeka pos=(2307.6,-0.2,90.0) kmh=29.8 session=InSession line=True
+
+687s Emeka [Online] at=1798252036838 sees Zainab in car_saloon_01 pos=(2111.7,0.0,65.0) kmh=53.9 drawn=True
+
+687s Zainab [RoomRace] t=204.4 1:Emeka:2003m 2:YOU:1834m
+
+688s Zainab [Online] at=1798252037957 self Zainab pos=(2141.5,0.0,68.0) kmh=53.9 session=InSession line=True
+
+688s Zainab [Online] at=1798252037957 sees Emeka in car_sport_01 pos=(2304.2,-0.2,89.7) kmh=29.8 drawn=True
+
+688s Emeka [RoomRace] t=205.5 1:YOU:2014m 2:Zainab:1824m
+
+688s Emeka [Online] at=1798252038153 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.6 session=InSession line=True
+
+688s Emeka [Online] at=1798252038153 sees Zainab in car_saloon_01 pos=(2121.6,0.0,66.0) kmh=53.9 drawn=True
+
+689s Zainab [RoomRace] t=206.5 1:Emeka:2013m 2:YOU:1853m
+
+689s Zainab [Online] at=1798252039111 self Zainab pos=(2151.4,0.0,69.0) kmh=53.9 session=InSession line=True
+
+689s Zainab [Online] at=1798252039111 sees Emeka in car_sport_01 pos=(2309.5,-0.2,90.3) kmh=0.6 drawn=True
+
+689s Emeka [Online] at=1798252039474 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+689s Emeka [Online] at=1798252039474 sees Zainab in car_saloon_01 pos=(2136.5,0.0,67.5) kmh=53.9 drawn=True
+
+690s Emeka [RoomRace] t=207.5 1:YOU:2014m 2:Zainab:1839m
+
+690s Zainab [Online] at=1798252040300 self Zainab pos=(2161.3,0.0,70.0) kmh=53.9 session=InSession line=True
+
+690s Zainab [Online] at=1798252040300 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+691s Emeka [Online] at=1798252040721 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+691s Emeka [Online] at=1798252040721 sees Zainab in car_saloon_01 pos=(2151.4,0.0,69.0) kmh=53.9 drawn=True
+
+691s Zainab [RoomRace] t=208.7 1:Emeka:2014m 2:YOU:1869m
+
+691s Zainab [Online] at=1798252041515 self Zainab pos=(2171.2,0.0,71.0) kmh=53.9 session=InSession line=True
+
+691s Zainab [Online] at=1798252041515 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+692s Emeka [Online] at=1798252042019 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+692s Emeka [Online] at=1798252042019 sees Zainab in car_saloon_01 pos=(2156.3,0.0,69.5) kmh=53.9 drawn=True
+
+692s Emeka [RoomRace] t=209.4 1:YOU:2014m 2:Zainab:1868m
+
+693s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+693s Zainab [Online] at=1798252042751 self Zainab pos=(2181.2,0.0,72.0) kmh=53.9 session=InSession line=True
+
+693s Zainab [Online] at=1798252042751 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+693s Emeka [Online] at=1798252043200 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+693s Emeka [Online] at=1798252043200 sees Zainab in car_saloon_01 pos=(2171.2,0.0,71.0) kmh=53.9 drawn=True
+
+693s Zainab [RoomRace] t=211.6 1:Emeka:2014m 2:YOU:1887m
+
+694s Zainab [Online] at=1798252044006 self Zainab pos=(2191.1,0.0,73.1) kmh=53.9 session=InSession line=True
+
+694s Zainab [Online] at=1798252044006 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+694s Emeka [Online] at=1798252044260 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+694s Emeka [Online] at=1798252044260 sees Zainab in car_saloon_01 pos=(2181.2,0.0,72.0) kmh=53.9 drawn=True
+
+695s Emeka [RoomRace] t=211.7 1:YOU:2014m 2:Zainab:1883m
+
+695s Zainab [Online] at=1798252045126 self Zainab pos=(2201.0,0.0,74.1) kmh=53.9 session=InSession line=True
+
+695s Zainab [Online] at=1798252045126 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+695s Emeka [Online] at=1798252045496 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+695s Emeka [Online] at=1798252045496 sees Zainab in car_saloon_01 pos=(2191.1,0.0,73.1) kmh=53.9 drawn=True
+
+696s Zainab [RoomRace] t=213.5 1:Emeka:2014m 2:YOU:1904m
+
+696s Zainab [Online] at=1798252046228 self Zainab pos=(2211.0,0.0,75.1) kmh=53.9 session=InSession line=True
+
+696s Zainab [Online] at=1798252046228 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+697s Emeka [RoomRace] t=214.1 1:YOU:2014m 2:Zainab:1903m
+
+697s Emeka [Online] at=1798252046788 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+697s Emeka [Online] at=1798252046788 sees Zainab in car_saloon_01 pos=(2201.0,0.0,74.1) kmh=53.9 drawn=True
+
+697s Zainab [RoomRace] t=214.4 1:Emeka:2014m 2:YOU:1922m
+
+697s Zainab [Online] at=1798252047471 self Zainab pos=(2220.9,0.0,76.2) kmh=53.9 session=InSession line=True
+
+697s Zainab [Online] at=1798252047471 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+698s Emeka [Online] at=1798252047921 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+698s Emeka [Online] at=1798252047921 sees Zainab in car_saloon_01 pos=(2206.0,0.0,74.6) kmh=53.9 drawn=True
+
+699s Zainab [Online] at=1798252048799 self Zainab pos=(2230.8,0.0,77.2) kmh=53.9 session=InSession line=True
+
+699s Zainab [Online] at=1798252048799 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+699s Emeka [RoomRace] t=216.0 1:YOU:2014m 2:Zainab:1908m
+
+699s Emeka [Online] at=1798252049158 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+699s Emeka [Online] at=1798252049158 sees Zainab in car_saloon_01 pos=(2206.0,0.0,74.6) kmh=53.9 drawn=True
+
+699s Zainab [RoomRace] t=217.6 1:Emeka:2014m 2:YOU:1937m
+
+700s Zainab [Online] at=1798252050137 self Zainab pos=(2240.7,0.0,78.3) kmh=53.9 session=InSession line=True
+
+700s Zainab [Online] at=1798252050137 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+700s Emeka [Online] at=1798252050406 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+700s Emeka [Online] at=1798252050406 sees Zainab in car_saloon_01 pos=(2225.8,0.0,76.7) kmh=53.9 drawn=True
+
+701s Emeka [RoomRace] t=218.4 1:YOU:2014m 2:Zainab:1928m
+
+701s Zainab [RoomRace] t=219.2 1:Emeka:2014m 2:YOU:1952m
+
+701s Zainab [Online] at=1798252051484 self Zainab pos=(2250.7,0.0,79.3) kmh=53.9 session=InSession line=True
+
+701s Zainab [Online] at=1798252051484 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+702s Emeka [Online] at=1798252051624 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+702s Emeka [Online] at=1798252051624 sees Zainab in car_saloon_01 pos=(2240.7,0.0,78.3) kmh=53.9 drawn=True
+
+703s Emeka [Online] at=1798252052845 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+703s Emeka [Online] at=1798252052845 sees Zainab in car_saloon_01 pos=(2240.7,0.0,78.3) kmh=53.9 drawn=True
+
+703s Zainab [Online] at=1798252052904 self Zainab pos=(2260.6,0.0,80.4) kmh=53.9 session=InSession line=True
+
+703s Zainab [Online] at=1798252052904 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+703s Emeka [RoomRace] t=220.4 1:YOU:2014m 2:Zainab:1943m
+
+703s Zainab [RoomRace] t=221.4 1:Emeka:2014m 2:YOU:1965m
+
+704s Emeka [Online] at=1798252054120 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+704s Emeka [Online] at=1798252054120 sees Zainab in car_saloon_01 pos=(2255.6,0.0,79.9) kmh=53.9 drawn=True
+
+704s Zainab [Online] at=1798252054170 self Zainab pos=(2270.5,0.0,81.5) kmh=53.9 session=InSession line=True
+
+704s Zainab [Online] at=1798252054170 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+704s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+705s Emeka [RoomRace] t=222.7 1:YOU:2014m 2:Zainab:1968m
+
+705s Emeka [Online] at=1798252055304 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+705s Emeka [Online] at=1798252055304 sees Zainab in car_saloon_01 pos=(2265.6,0.0,80.9) kmh=53.9 drawn=True
+
+706s Zainab [RoomRace] t=224.0 1:Emeka:2014m 2:YOU:1980m
+
+706s Zainab [Online] at=1798252055651 self Zainab pos=(2280.4,0.0,82.5) kmh=53.9 session=InSession line=True
+
+706s Zainab [Online] at=1798252055651 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+706s Emeka [Online] at=1798252056474 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+706s Emeka [Online] at=1798252056474 sees Zainab in car_saloon_01 pos=(2275.5,0.0,82.0) kmh=53.9 drawn=True
+
+707s Zainab [Online] at=1798252057000 self Zainab pos=(2290.4,0.0,83.6) kmh=53.9 session=InSession line=True
+
+707s Zainab [Online] at=1798252057000 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+708s Emeka [RoomRace] t=224.5 1:YOU:2014m 2:Zainab:1978m
+
+708s Emeka [Online] at=1798252057686 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+708s Emeka [Online] at=1798252057686 sees Zainab in car_saloon_01 pos=(2275.5,0.0,82.0) kmh=53.9 drawn=True
+
+708s Zainab [RoomRace] t=224.7 1:Emeka:2014m 2:YOU:1993m
+
+708s Zainab [RoomRace] home after 225.72
+
+708s Zainab [Race] finish place=2 of 2 1:Emeka:517hp:202.92 2:YOU:286hp:225.72
+
+708s Zainab [Online] at=1798252058440 self Zainab pos=(2300.3,0.0,84.7) kmh=53.9 session=InSession line=True
+
+708s Zainab [Online] at=1798252058440 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+709s Emeka [Online] at=1798252058888 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+709s Emeka [Online] at=1798252058888 sees Zainab in car_saloon_01 pos=(2285.4,0.0,83.1) kmh=53.9 drawn=True
+
+709s Emeka [RoomRace] t=226.9 1:YOU:2014m 2:Zainab:1988m
+
+710s Zainab [RoomRace] t=226.7 1:Emeka:2014m 2:YOU:2008m
+
+710s Zainab [Online] at=1798252059956 self Zainab pos=(2308.4,0.0,85.6) kmh=32.2 session=InSession line=True
+
+710s Zainab [Online] at=1798252059956 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+710s Emeka [RoomRace] Zainab is home after 225.72
+
+710s Emeka [Online] at=1798252060133 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+710s Emeka [Online] at=1798252060133 sees Zainab in car_saloon_01 pos=(2285.4,0.0,83.1) kmh=44.9 drawn=True
+
+711s Zainab [Online] at=1798252061256 self Zainab pos=(2311.4,0.0,85.9) kmh=2.0 session=InSession line=True
+
+711s Zainab [Online] at=1798252061256 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+711s Emeka [RoomRace] t=228.8 1:YOU:2014m 2:Zainab:2008m
+
+711s Emeka [Online] at=1798252061407 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+711s Emeka [Online] at=1798252061407 sees Zainab in car_saloon_01 pos=(2304.9,0.0,85.2) kmh=44.9 drawn=True
+
+712s Zainab [RoomRace] t=229.6 1:Emeka:2014m 2:YOU:2014m
+
+713s Zainab [Online] at=1798252062604 self Zainab pos=(2311.4,0.0,85.9) kmh=0.0 session=InSession line=True
+
+713s Zainab [Online] at=1798252062604 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+713s Emeka [Online] at=1798252062752 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+713s Emeka [Online] at=1798252062752 sees Zainab in car_saloon_01 pos=(2311.4,0.0,85.9) kmh=2.0 drawn=True
+
+714s Emeka [RoomRace] t=230.8 1:YOU:2014m 2:Zainab:2014m
+
+714s Zainab [RoomRace] t=230.6 1:Emeka:2014m 2:YOU:2014m
+
+714s Emeka [Online] at=1798252064028 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+714s Emeka [Online] at=1798252064028 sees Zainab in car_saloon_01 pos=(2311.4,0.0,85.9) kmh=2.0 drawn=True
+
+714s Zainab [Online] at=1798252064036 self Zainab pos=(2311.4,0.0,85.9) kmh=0.0 session=InSession line=True
+
+714s Zainab [Online] at=1798252064036 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+715s Emeka [Online] at=1798252065242 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+715s Emeka [Online] at=1798252065242 sees Zainab in car_saloon_01 pos=(2311.4,0.0,85.9) kmh=0.0 drawn=True
+
+715s Zainab [Online] at=1798252065571 self Zainab pos=(2311.4,0.0,85.9) kmh=0.0 session=InSession line=True
+
+715s Zainab [Online] at=1798252065571 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+716s Emeka [RoomRace] t=233.3 1:YOU:2014m 2:Zainab:2014m
+
+716s Emeka HTTP 204 POST https://lobby.services.api.unity.com/v1/hoPaPxQ2RoPr34xtxroqaH/heartbeat 
+716s Zainab [RoomRace] t=233.7 1:Emeka:2014m 2:YOU:2014m
+
+716s Emeka [Online] at=1798252066524 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+716s Emeka [Online] at=1798252066524 sees Zainab in car_saloon_01 pos=(2311.4,0.0,85.9) kmh=0.0 drawn=True
+
+717s Zainab [Online] at=1798252066999 self Zainab pos=(2311.4,0.0,85.9) kmh=0.0 session=InSession line=True
+
+717s Zainab [Online] at=1798252066999 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+718s Emeka [Online] at=1798252067664 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+718s Emeka [Online] at=1798252067664 sees Zainab in car_saloon_01 pos=(2311.4,0.0,85.9) kmh=0.0 drawn=True
+
+719s Emeka [RoomRace] t=235.2 1:YOU:2014m 2:Zainab:2014m
+
+719s Zainab [RoomRace] t=235.5 1:Emeka:2014m 2:YOU:2014m
+
+719s Zainab [Online] at=1798252068701 self Zainab pos=(2311.4,0.0,85.9) kmh=0.0 session=InSession line=True
+
+719s Zainab [Online] at=1798252068701 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+719s Emeka [Online] at=1798252069479 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+719s Emeka [Online] at=1798252069479 sees Zainab in car_saloon_01 pos=(2311.4,0.0,85.9) kmh=0.0 drawn=True
+
+720s Zainab [Online] at=1798252070366 self Zainab pos=(2311.4,0.0,85.9) kmh=0.0 session=InSession line=True
+
+720s Zainab [Online] at=1798252070366 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+720s Emeka [RoomRace] t=237.5 1:YOU:2014m 2:Zainab:2014m
+
+720s Emeka [Online] at=1798252070493 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+720s Emeka [Online] at=1798252070493 sees Zainab in car_saloon_01 pos=(2311.4,0.0,85.9) kmh=0.0 drawn=True
+
+721s Zainab [RoomRace] t=237.9 1:Emeka:2014m 2:YOU:2014m
+
+721s Zainab [Online] at=1798252071376 self Zainab pos=(2311.4,0.0,85.9) kmh=0.0 session=InSession line=True
+
+721s Zainab [Online] at=1798252071376 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+722s Emeka [RoomRace] t=239.5 1:YOU:2014m 2:Zainab:2014m
+
+722s Emeka [Online] at=1798252072378 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+722s Emeka [Online] at=1798252072378 sees Zainab in car_saloon_01 pos=(2311.4,0.0,85.9) kmh=0.0 drawn=True
+
+723s Zainab [Online] at=1798252072657 self Zainab pos=(2311.4,0.0,85.9) kmh=0.0 session=InSession line=True
+
+723s Zainab [Online] at=1798252072657 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+724s Zainab [RoomRace] t=241.4 1:Emeka:2014m 2:YOU:2014m
+
+724s Zainab [Online] at=1798252073995 self Zainab pos=(2311.4,0.0,85.9) kmh=0.0 session=InSession line=True
+
+724s Zainab [Online] at=1798252073995 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
+
+725s Emeka [RoomRace] t=240.4 1:YOU:2014m 2:Zainab:2014m
+
+725s Emeka [Online] at=1798252074744 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+725s Emeka [Online] at=1798252074744 sees Zainab in car_saloon_01 pos=(2311.4,0.0,85.9) kmh=0.0 drawn=True
+
+726s Emeka [Online] at=1798252075760 self Emeka pos=(2310.1,-0.2,90.3) kmh=0.0 session=InSession line=True
+
+726s Emeka [Online] at=1798252075760 sees Zainab in car_saloon_01 pos=(2311.4,0.0,85.9) kmh=0.0 drawn=True
+
+726s Emeka [RoomRace] t=243.8 1:YOU:2014m 2:Zainab:2014m
+
+727s Zainab [RoomRace] t=242.1 1:Emeka:2014m 2:YOU:2014m
+
+727s Zainab [Online] at=1798252076661 self Zainab pos=(2311.4,0.0,85.9) kmh=0.0 session=InSession line=True
+
+727s Zainab [Online] at=1798252076661 sees Emeka in car_sport_01 pos=(2310.1,-0.2,90.3) kmh=0.0 drawn=True
