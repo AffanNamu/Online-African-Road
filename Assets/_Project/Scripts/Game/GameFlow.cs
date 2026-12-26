@@ -60,7 +60,7 @@ namespace ARO.Game
                 if (SmokeMode.RaceEvent != null && _race != null) { _canvas.gameObject.SetActive(false); _hud.SetVisible(true); _race.BeginSmoke(); return; }
                 _drive.Enter(new OwnedVehicleDto { id = "smoke-truck", definition_id = SmokeMode.VehicleId ?? "truck_light_01", fuel_l = 120, damage_pct = 0 });
                 _canvas.gameObject.SetActive(false); _hud.SetVisible(SmokeMode.Orbit == null); _drive.Pause(false);
-                if (SmokeMode.RaceMenu && _race != null) _race.OpenMenu();
+                if (SmokeMode.RaceMenu && _race != null) _race.OpenMenu(); if (SmokeMode.RaceShop && _race != null) _race.OpenShop(SmokeMode.VehicleId);
                 if (SmokeMode.Orbit != null) VehicleReviewCam.Add(_drive, SmokeMode.Orbit, SmokeMode.Watch);
                 return;
             }

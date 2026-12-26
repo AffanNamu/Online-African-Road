@@ -1,9 +1,9 @@
-// A race in the real WebGL build. Usage: node tools/webgl-races.js <build-dir> weaker|stronger|kings|menu
+// A race in the real WebGL build. Usage: node tools/webgl-races.js <build-dir> weaker|stronger|kings|menu|shop
 // The page drives the race by itself and stands still at the moments worth a picture (RaceReview); this script takes each one, presses N to go on, and then checks what a program can check: that the race ran from the
 // grid to the result, that the order is the order of the engines, and that the real car needed the time the race rules promise. Whether it LOOKS right is for a person to judge from the pictures.
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), which = process.argv[3] || 'weaker';
-const RACES = { weaker: 'race=street&vehicle=car_saloon_01&stage=0&hour=16', stronger: 'race=street&vehicle=car_saloon_01&stage=1&hour=16', kings: 'race=kings&vehicle=car_sport_01&stage=2&hour=19.6', menu: 'race=menu&vehicle=car_saloon_01&hour=16' };
+const RACES = { weaker: 'race=street&vehicle=car_saloon_01&stage=0&hour=16', stronger: 'race=street&vehicle=car_saloon_01&stage=1&hour=16', kings: 'race=kings&vehicle=car_sport_01&stage=2&hour=19.6', menu: 'race=menu&vehicle=car_saloon_01&hour=16', shop: 'race=shop&vehicle=car_hatch_01&hour=16' };
 const PLACE = { weaker: 2, stronger: 1, kings: 1 };       // docs/RACES.md: 204 hp against 231; 245 against 231; 723 against 620
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
 const results = []; const check = (n, ok, d) => { results.push({ n, ok: !!ok, d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
@@ -18,6 +18,20 @@ const server = http.createServer((q, a) => { let p = decodeURIComponent(q.url.sp
   try {
     await page.goto(`http://127.0.0.1:${server.address().port}/index.html?smoke=drive&route=ng-kano-raceway&quality=medium&${RACES[which]}`); check('the game started', await waitFor(/\[Smoke\] drive scenario/, 200), secs());
     if (which === 'menu') { await waitFor(/\[Drive\] ground ready/, 150); await page.waitForTimeout(45000); await shot('menu'); }
+    else if (which === 'shop') {      // the garage and the coin shop, with real clicks and test coins (positions on the 1920x1080 stage)
+      const click = async (x, y, re, what, wait = 25) => { const from = logs.length; for (let k = 0; k < 6; k++) { await page.mouse.move(x / 1.5, y / 1.5); await page.waitForTimeout(400); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up(); const l = await waitFor(re, wait, from); if (l) { if (what) check(what, true, l.slice(0, 140)); return l; } } check(what || String(re), false, 'no answer to the click'); return null; };
+      const coins = l => +(/coins=(\d+)/.exec(l || '') || [])[1];
+      check('the garage opened with the starting coins', /coins=5000$/.test(await waitFor(/\[Shop\] open page=garage/, 120) || '')); check('the car is shown in the round', await waitFor(/\[Showroom\] ready vehicle=car_hatch_01 model=production/, 120)); await waitFor(/\[Drive\] ground ready/, 150); await page.waitForTimeout(20000); await shot('garage');
+      let l = await click(1480, 576 - 162, /\[Shop\] ok: Street engine fitted/, 'the starting coins pay for the first engine'); check('and 1,500 coins are gone', coins(l) === 3500, coins(l)); await page.waitForTimeout(6000); await shot('first-engine');
+      await click(825, 66, /\[Shop\] page coins/, null); await page.waitForTimeout(6000); await shot('coins');
+      l = await click(1190, 550, /\[Shop\] ok: 48,000 test coins/, 'a coin pack adds test coins'); check('and nothing else', coins(l) === 51500, coins(l));
+      await click(604, 66, /\[Shop\] page garage/, null); await click(238, 446, /\[Showroom\] ready vehicle=car_saloon_01/, 'another car comes into the room'); await page.waitForTimeout(15000); await shot('buy-car');
+      l = await click(1614, 956, /\[Shop\] ok: The Zuma Saloon is yours/, 'the car is bought'); check('for its price', coins(l) === 27500, coins(l)); l = await click(1480, 414, /\[Shop\] ok: Street engine fitted/, 'its engine too'); check('for its price', coins(l) === 25100, coins(l)); await page.waitForTimeout(9000); await shot('engine-fitted');
+      await click(1219, 652, /\[Shop\] view inside/, null); await page.waitForTimeout(15000); await shot('inside');
+      await click(238, 980, /\[Showroom\] ready vehicle=car_sport_01/, 'the dearest car'); await page.waitForTimeout(15000); await shot('sport'); await click(1614, 956, /\[Shop\] no: You need 124,900 more coins/, 'it is not sold to an empty purse');
+      await click(238, 446, /\[Showroom\] ready vehicle=car_saloon_01/, null); await page.waitForTimeout(3000); await click(1614, 956, /\[Race\] street on kano_raceway.*YOU car_saloon_01 stage 1 245 hp/, 'the race starts with the car and engine just bought', 60);
+      logs.filter(l => /\[(Shop|Showroom)\]/.test(l)).slice(0, 80).forEach(l => console.log('   ', l.slice(0, 220)));
+    }
     else {
       const grid = await waitFor(/\[Race\] \w+ on kano_raceway/, 60); console.log('   ', grid); check('four cars on the grid', grid && (grid.match(/ hp top /g) || []).length === 4);
       for (const [i, n] of ['grid', 'lights', 'go', 'mid', 'cockpit', 'finish', 'result'].entries()) {
@@ -33,6 +47,6 @@ const server = http.createServer((q, a) => { let p = decodeURIComponent(q.url.sp
     }
   } catch (e) { check('the page held to the end', false, String(e).slice(0, 300)); await shot('broken').catch(() => {}); }
   check('nothing threw', !errors.length && !logs.some(l => /Exception/.test(l)), (logs.find(l => /Exception/.test(l)) || errors[0] || '').slice(0, 400));
-  fs.writeFileSync(`race-${which}-log.txt`, logs.filter(l => /\[(Race|Vehicles|Camera|Crowd|Perf|Drive|Route|Smoke)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 500)).slice(0, 2500).join('\n')); fs.writeFileSync(`race-${which}-report.json`, JSON.stringify(results, null, 1));
+  fs.writeFileSync(`race-${which}-log.txt`, logs.filter(l => /\[(Race|Shop|Showroom|Vehicles|Camera|Crowd|Perf|Drive|Route|Smoke)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 500)).slice(0, 2500).join('\n')); fs.writeFileSync(`race-${which}-report.json`, JSON.stringify(results, null, 1));
   await browser.close(); server.close(); process.exit(results.every(r => r.ok) ? 0 : 1);
 })();

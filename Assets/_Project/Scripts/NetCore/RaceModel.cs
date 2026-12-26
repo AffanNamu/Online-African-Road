@@ -78,6 +78,8 @@ namespace ARO.NetCore
     public sealed class RaceEvent
     {
         public string Id, Name; public RaceRival[] Rivals;
+        /// <summary>Coins for the first place, once a day (a proposal, see RacePrizes).</summary>
+        public int Prize;
         public int StrongestHp => Rivals.Max(r => EngineUpgrades.PowerHp(VehicleCatalog.Find(r.VehicleId), r.Stage));
         public RaceRival Strongest => Rivals.OrderByDescending(r => EngineUpgrades.PowerKw(VehicleCatalog.Find(r.VehicleId), r.Stage)).First();
     }
@@ -87,9 +89,10 @@ namespace ARO.NetCore
         static RaceRival Rv(string name, string id, int stage, float r, float g, float b) => new RaceRival { Name = name, VehicleId = id, Stage = stage, R = r, G = g, B = b };
         static readonly RaceEvent[] _all =
         {
-            new RaceEvent { Id = "street", Name = "Street race", Rivals = new[] { Rv("Tunde", "van_danfo_01", 2, 0.93f, 0.62f, 0.04f), Rv("Musa", "car_hatch_01", 2, 0.05f, 0.16f, 0.42f), Rv("Amina", "suv_sahel_01", 0, 0.72f, 0.72f, 0.70f) } },
-            new RaceEvent { Id = "city", Name = "City cup", Rivals = new[] { Rv("Chidi", "car_saloon_01", 2, 0.75f, 0.76f, 0.78f), Rv("Halima", "suv_family_01", 1, 0.03f, 0.20f, 0.12f), Rv("Emeka", "car_lux_01", 0, 0.02f, 0.02f, 0.025f) } },
-            new RaceEvent { Id = "kings", Name = "Kings of Kano", Rivals = new[] { Rv("Bello", "car_lux_01", 1, 0.02f, 0.02f, 0.025f), Rv("Zainab", "car_coupe_01", 2, 0.82f, 0.82f, 0.80f), Rv("Danladi", "car_sport_01", 1, 0.02f, 0.10f, 0.42f) } },
+            new RaceEvent { Id = "danfo", Name = "Danfo run", Prize = 300, Rivals = new[] { Rv("Sani", "van_danfo_01", 0, 0.93f, 0.62f, 0.04f), Rv("Ngozi", "van_danfo_01", 1, 0.10f, 0.36f, 0.20f), Rv("Ibrahim", "van_danfo_01", 0, 0.70f, 0.70f, 0.68f) } },
+            new RaceEvent { Id = "street", Name = "Street race", Prize = 500, Rivals = new[] { Rv("Tunde", "van_danfo_01", 2, 0.93f, 0.62f, 0.04f), Rv("Musa", "car_hatch_01", 2, 0.05f, 0.16f, 0.42f), Rv("Amina", "suv_sahel_01", 0, 0.72f, 0.72f, 0.70f) } },
+            new RaceEvent { Id = "city", Name = "City cup", Prize = 1500, Rivals = new[] { Rv("Chidi", "car_saloon_01", 2, 0.75f, 0.76f, 0.78f), Rv("Halima", "suv_family_01", 1, 0.03f, 0.20f, 0.12f), Rv("Emeka", "car_lux_01", 0, 0.02f, 0.02f, 0.025f) } },
+            new RaceEvent { Id = "kings", Name = "Kings of Kano", Prize = 4000, Rivals = new[] { Rv("Bello", "car_lux_01", 1, 0.02f, 0.02f, 0.025f), Rv("Zainab", "car_coupe_01", 2, 0.82f, 0.82f, 0.80f), Rv("Danladi", "car_sport_01", 1, 0.02f, 0.10f, 0.42f) } },
         };
         public static IReadOnlyList<RaceEvent> All => _all;
         public static RaceEvent Find(string id) => _all.FirstOrDefault(e => e.Id == id);
