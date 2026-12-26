@@ -24,6 +24,14 @@ namespace ARO.Game
         public byte NetBody => _on == null || _on.Now == Trailer.State.Coupling ? (byte)0 : TrailerNet.Pack(_on.Spec.Kind, TrailerNet.LoadIndex(_on.Spec, _on.Load), _on.LegsUp < 0.5f);
         public sbyte NetBend => _on == null ? (sbyte)0 : TrailerNet.PackAngle(_on.Bend);
 
+        /// <summary>Where the body stands that the player's job needs and the head does not pull yet: the first place the car's map leads to (CarNav).</summary>
+        public bool Wanted(out Vector2 at, out string name)
+        {
+            at = default; name = ""; if (!_head || _need == null || _on != null && _on.Spec == _need) return false; name = _need.Name;
+            foreach (var b in _bodies) if (b != null && b != _on && b.Spec == _need) { at = new Vector2(b.transform.position.x, b.transform.position.z); return true; }
+            if (_spotFor != _need || !_spot.Found) return false; at = new Vector2(_spot.X, _spot.Z); return true;
+        }
+
         public void Init(DrivingSession s, TrafficManager traffic)
         {
             _s = s; _traffic = traffic; Current = this; s.VehicleSpawned += Spawned; s.CargoReady = Ready; BuildPanel();

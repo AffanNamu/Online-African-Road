@@ -9,6 +9,7 @@ const PAGES = {
   phone: 'vehicle=car_saloon_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=11&goto=worship:3', race: 'route=ng-kano-raceway&race=street&vehicle=car_saloon_01&stage=1&hour=16',
   job: 'vehicle=truck_medium_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=9&goto=job', friends: `vehicle=suv_family_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=17&net=${ROOM}&name=Musa`,
   cities: 'vehicle=car_lux_01&route=ng-lokoja-city&start=230&facing=back&area=1&hour=10&goto=city:kano&screen=cities',
+  titan: 'vehicle=aro_titan_460&route=ng-lagos-ibadan&start=1200&hour=12&cargo=Fuel%20(Diesel)',
 };
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
 const results = []; const check = (n, ok, d) => { results.push({ n, ok: !!ok, d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
@@ -30,7 +31,9 @@ function tone(seconds) { const n = 8000 * seconds, b = Buffer.alloc(44 + n * 2);
   const tab = async i => { await press(...at(160 + 85, 70 + 122 + i * 148 + 66)); await wait(2500); };
   try {
     await page.goto(`http://127.0.0.1:${server.address().port}/index.html?smoke=drive&quality=medium&${PAGES[which]}`); check('the game started', await waitFor(/\[Smoke\] drive scenario/, 200));
-    if (which === 'job') {
+    if (which === 'titan') {      // a long truck's job: first to the body it needs
+      const to = await waitFor(/\[CarNav\] way to .*\(Job\)/, 300); check('the way leads to the fuel tank first', /Fuel tank/.test(to || ''), to || ''); await wait(6000); await shot('outside'); await view('1', 'Cockpit'); check('the map lies on the tablet of the long truck', await waitFor(/\[CarScreen\] the map is on the tablet of aro_titan/, 40)); await wait(4000); await shot('inside'); await page.keyboard.press('m', { delay: 900 }); await waitFor(/\[CarScreen\] open map/, 20); await wait(3000); await shot('big-map'); await tab(3); await shot('big-car');
+    } else if (which === 'job') {
       check('a job leads the way', await waitFor(/\[CarNav\] way to .*\(Job\)/, 300)); await wait(5000); await shot('outside'); await view('1', 'Cockpit'); await waitFor(/\[CarScreen\] the map is on the tablet/, 40); await wait(4000); await shot('inside'); await page.keyboard.press('m', { delay: 900 }); await waitFor(/\[CarScreen\] open map/, 20); await wait(3000); await shot('big-map'); await tab(3); await shot('big-car');
     } else if (which === 'friends') {      // a second player on the same street, in a browser of its own
       await waitFor(/\[CarNav\] map complete/, 300); const other = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] }), p2 = await other.newPage({ viewport: { width: 640, height: 360 } }); p2.setDefaultNavigationTimeout(240000);

@@ -67,8 +67,14 @@ jobs:
           echo "ARO_MAKEHUMAN_DATA=$(tools/blender/people_kit/fetch_makehuman.sh "$RUNNER_TEMP/mpfb2" | tail -1)" >> "$GITHUB_ENV"
       - if: steps.content.outputs.cache-hit != 'true'
         run: tools/blender/build_content.sh Assets/ThirdParty/ARO
+      - name: Models from outside, kept between runs (each is checked against its recorded sum when it is used)
+        uses: actions/cache@v4
+        with: { path: ~/.aro/vehicle_cache, key: "vehicle-models-${{ hashFiles('tools/blender/vehicle_kit/specs/*.json') }}", restore-keys: vehicle-models- }
       - name: The vehicle files
-        run: PYTHONPATH=tools/blender python -m vehicle_kit.build --out Assets/ThirdParty/ARO/Resources/Vehicles
+        run: |
+          mkdir -p "$RUNNER_TEMP/veh"; ls tools/blender/vehicle_kit/specs/*.json | xargs -n1 basename | sed 's/.json//' | PYTHONPATH=tools/blender xargs -P 4 -I{} sh -c 'python -m vehicle_kit.build --out "$RUNNER_TEMP/veh/{}" {} > "$RUNNER_TEMP/veh/{}.log" 2>&1 || { tail -30 "$RUNNER_TEMP/veh/{}.log"; exit 255; }'
+          grep -h "\[vehicle\]\|\[traffic\]" "$RUNNER_TEMP"/veh/*.log; mkdir -p vehicle-files; cp "$RUNNER_TEMP"/veh/*/*.bytes vehicle-files/; ls -la vehicle-files; test "$(ls vehicle-files/*.bytes | wc -l)" -ge "$(ls tools/blender/vehicle_kit/specs/*.json | wc -l)"
+      - run: mkdir -p Assets/ThirdParty/ARO/Resources/Vehicles && mv vehicle-files/*.bytes Assets/ThirdParty/ARO/Resources/Vehicles/
       - name: Real scanned road textures
         run: python3 tools/textures/fetch_scanned.py || echo "::warning::scanned road textures not downloaded"
       # Unity 6 does not accept the Hub .ulf by itself in CI (run 26: 'com.unity.editor.headless was not found'; license debug run:
@@ -141,7 +147,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [kano, lagos, phone, race, job, friends, cities]
+        scene: [kano, lagos, phone, race, job, friends, cities, titan]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

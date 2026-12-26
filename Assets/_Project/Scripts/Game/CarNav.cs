@@ -92,7 +92,7 @@ namespace ARO.Game
             NavFor f = NavFor.None; Vector2 at = default; string name = ""; var race = RaceSession.Now;
             if (race != null && race.Map != null) { f = NavFor.Race; at = new Vector2(race.Map.Finish.X, race.Map.Finish.Y); name = "Finish line"; }
             else if (_hud.Bus != null && _hud.Bus.Active) { f = NavFor.Bus; var s = _hud.Bus.NextStopPosition; at = new Vector2(s.x, s.z); name = _hud.Bus.NextStop.location.name; }
-            else if (_drive.Job != null) { f = NavFor.Job; var l = _drive.Phase == JobPhase.ToDestination ? _drive.Job.destination : _drive.Job.origin; at = new Vector2((float)l.world_x, (float)l.world_z); name = l.name; }
+            else if (_drive.Job != null) { f = NavFor.Job; var l = _drive.Phase == JobPhase.ToDestination ? _drive.Job.destination : _drive.Job.origin; at = new Vector2((float)l.world_x, (float)l.world_z); name = l.name; if (TrailerYard.Current != null && TrailerYard.Current.Wanted(out var body, out var called)) { at = body; name = called; } }      // the head of a long truck fetches its body first
             else if (_hasOwn) { if (_after != null) { var q = _after.transform.position; if (new Vector2(q.x - _own.x, q.z - _own.y).sqrMagnitude > 3600f) _own = new Vector2(q.x, q.z); } f = NavFor.Player; at = _own; name = _ownName; }
             if (f == NavFor.None) { if (For != NavFor.None) { For = f; Goal = ""; NoWay = false; Guide.Follow(null); Version++; } return; }
             Goal = name; if (f == For && Mathf.Abs(at.x - _tx) + Mathf.Abs(at.y - _tz) < 1f) return;
