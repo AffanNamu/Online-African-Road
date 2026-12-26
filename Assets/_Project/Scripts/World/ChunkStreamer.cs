@@ -312,26 +312,24 @@ namespace ARO.World
             if (!LodPolicy.SimplifiesDistantRoads(tier)) return;           // only the Low tier keeps the triangle lists (memory) to switch the distant detail
             ch.roadMesh = mesh; ch.roadRenderer = mr; ch.roadSlots = used; ch.roadIndices = new int[used.Length][];
             for (int i = 0; i < used.Length; i++) ch.roadIndices[i] = all.Triangles[used[i]].ToArray();
-            ch.roadDetailSet = true; ch.roadSimple = false; ApplyRoadDetail(ch, LodPolicy.SimpleRoadMaterials(ring, tier));
+            ch.roadDetailSet = false; ch.roadSimple = false; ApplyRoadDetail(ch, LodPolicy.SimpleRoadMaterials(ring, tier));
         }
 
         /// <summary>
         /// The Low tier's distant road detail (owner approval of 2026-11-22): a chunk two or more rings away draws its road with three materials (asphalt, verge, concrete: RoadSub.FarSlot) instead
-        /// of up to twelve; when it comes nearer, its own materials come back from the stored triangle lists. Only the grouping of the triangles changes, never the vertices or the collision.
+        /// of up to twelve; when it comes nearer, its own materials come back from the stored triangle lists (but for the three strips NearSlot joins to their neighbours on this tier). Only the grouping of the triangles changes, never the vertices or the collision.
         /// </summary>
         void ApplyRoadDetail(Chunk ch, bool simple)
         {
             if (ch.roadMesh == null || ch.roadSlots == null || (ch.roadDetailSet && ch.roadSimple == simple)) return;
             ch.roadDetailSet = true; ch.roadSimple = simple;
-            var slots = new List<int>();
-            if (simple) { foreach (int sl in ch.roadSlots) { int f = RoadSub.FarSlot(sl); if (!slots.Contains(f)) slots.Add(f); } slots.Sort(); }
-            else slots.AddRange(ch.roadSlots);
-            ch.roadMesh.subMeshCount = slots.Count;
+            var slots = new List<int>(); int Slot(int s) => simple ? RoadSub.FarSlot(s) : RoadSub.NearSlot(s);
+            foreach (int sl in ch.roadSlots) { int f = Slot(sl); if (!slots.Contains(f)) slots.Add(f); }
+            slots.Sort(); ch.roadMesh.subMeshCount = slots.Count;
             for (int k = 0; k < slots.Count; k++)
             {
-                if (!simple) { ch.roadMesh.SetTriangles(ch.roadIndices[k], k, false); continue; }
                 var tris = new List<int>();
-                for (int i = 0; i < ch.roadSlots.Length; i++) if (RoadSub.FarSlot(ch.roadSlots[i]) == slots[k]) tris.AddRange(ch.roadIndices[i]);
+                for (int i = 0; i < ch.roadSlots.Length; i++) if (Slot(ch.roadSlots[i]) == slots[k]) tris.AddRange(ch.roadIndices[i]);
                 ch.roadMesh.SetTriangles(tris, k, false);
             }
             ch.roadRenderer.sharedMaterials = MeshUtil.Pick(materials.Road, slots.ToArray());

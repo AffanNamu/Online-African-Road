@@ -20,7 +20,7 @@ def main():
     (Path(__file__).parent / "data" / (kit + "_catalog.json")).write_text(json.dumps(dict(schemaVersion=1, props=slim, collision={k: col[k] for k in sorted(col)}), indent=1) + "\n")
     cat = json.loads(CATALOG.read_text()); have = {p["id"]: p for p in cat["props"]}; order = [p["id"] for p in cat["props"]]
     for p in slim:
-        e = dict(id=p["id"], category=p["category"], status="dev", description="DEVELOPMENT PLACEHOLDER (a box of the real size) until the production prefab with this id is staged: the model of tools/blender/" + ("lagos_kit" if kit == "lagos_kit" else "outside_kit") + ", staged by the playable build. Placed by the city plans (tools/cities).",
+        e = dict(id=p["id"], category=p["category"], status="dev", description="DEVELOPMENT PLACEHOLDER until the model of tools/blender/" + ("lagos_kit" if kit == "lagos_kit" else "outside_kit") + " is staged.",
                  source="dev:" + p["id"], collider=p["collider"], heightM=round(p["heightM"], 2), widthM=round(p["widthM"], 2), depthM=round(p["depthM"], 2), cullDistance=cull(p) if p["category"] == "buildings" else 350.0 if p["category"] == "vegetation" else 260.0 if p["heightM"] > 6 else 130.0, lodTriangles=p["lodTriangles"], castShadow=True, tags=sorted(set(p["tags"] + (["lagos_city"] if kit == "lagos_kit" else []))))
         if p["id"] not in have: order.append(p["id"])
         have[p["id"]] = e

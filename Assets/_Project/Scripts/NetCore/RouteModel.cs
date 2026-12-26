@@ -164,6 +164,8 @@ namespace ARO.NetCore
         public IReadOnlyList<SitePlate> Sites { get; private set; } = new SitePlate[0];      // E2 plates (empty for every route that declares none)
         public TerrainModel Terrain { get; private set; }
         public float Length => Main.Length;
+        /// <summary>The pieces of the route's viaducts and stations (none for a route without a railway).</summary>
+        public List<Railway.Placed> RailPieces => _rail ?? (_rail = Railway.Pieces(Spec)); List<Railway.Placed> _rail;
         public IEnumerable<RoadCorridor> AllCorridors { get { yield return Main; foreach (var c in Sides) yield return c; } }
 
         /// <summary>Routes with this many corridors or more answer point queries through the spatial index (E4a). Fewer: the plain loop, as always.</summary>
