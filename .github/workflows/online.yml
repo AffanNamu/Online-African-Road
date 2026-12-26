@@ -114,6 +114,7 @@ jobs:
         with:
           targetPlatform: WebGL
           buildMethod: ARO.Editor.BuildScript.BuildWebGLWithContent      # production prefabs for the route props that have a staged model, then the same build as BuildWebGL
+          customParameters: -functionNames file      # the online test reads them when a page stands still
           versioning: None   # semantic versioning refuses a dirty tree, and Unity just generated untracked .meta files (run 28)
       - uses: actions/upload-artifact@v4
         with: { name: webgl-build, path: Builds/WebGL, if-no-files-found: error }

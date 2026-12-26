@@ -30,6 +30,15 @@ namespace ARO.Game
             return (RoomPlan.Supported(c.activity) ? "CONVOY DRIVE" : "ROUTE", hasRoute ? c.route.from + " to " + c.route.to : "Nothing chosen yet", hasRoute && c.route.distance_km > 0 ? $"{c.route.distance_km:0.#} km" : null, hasRoute && c.route.est_minutes > 0 ? JobMath.FormatDuration(c.route.est_minutes) : null);
         }
 
+        /// <summary>One line for the list of open convoys; null while the leader has not chosen, and from a server that only knows routes.</summary>
+        static string PlanLine(OpenConvoy c)
+        {
+            if (!RoomPlan.Supported(c.activity) || string.IsNullOrEmpty(c.place)) return null;
+            if (c.activity == RoomPlan.Job) return string.IsNullOrEmpty(c.cargo) ? null : "Job: " + c.cargo;
+            var where = RoomPlan.World(c.activity, c.place); if (c.activity == RoomPlan.Race) { var e = RaceEvents.Find(c.race); return e != null ? "Race: " + e.Name : null; }
+            return where != null ? "Drive: " + where.Name : null;
+        }
+
         void OpenPlanDialog()
         {
             if (_mpMine == null || !_mpMine.is_leader) { Toast("Only the leader chooses what the convoy does."); return; }

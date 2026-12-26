@@ -222,8 +222,8 @@ namespace ARO.Game
                 Ui.Label(host, "led by " + (cv.leader ?? "?"), "Regular", 14, Muted, tx, y + 36, 300, 20);
                 Ui.Icon(host, "ic_people", Gold, tx, y + 58, 20); Ui.Label(host, cv.member_count + "/" + cv.capacity, "SemiBold", 16, White, tx + 26, y + 58, 60, 22);
                 var rt = cv.route != null && cv.route.Exists ? cv.route : null;
-                Ui.Icon(host, "ic_road", Gold, tx + 88, y + 58, 20); Ui.Label(host, rt != null ? (rt.distance_km > 0 ? $"{rt.distance_km:0.#} km" : "Route set") : "No route yet", "SemiBold", 16, White, tx + 114, y + 58, 110, 22);
-                if (rt != null && rt.est_minutes > 0) { Ui.Icon(host, "ic_clock", Gold, tx + 232, y + 58, 20); Ui.Label(host, JobMath.FormatDuration(rt.est_minutes), "SemiBold", 16, White, tx + 258, y + 58, 90, 22); }
+                Ui.Icon(host, "ic_road", Gold, tx + 88, y + 58, 20); string plan = PlanLine(cv); Ui.Label(host, plan ?? (rt != null ? (rt.distance_km > 0 ? $"{rt.distance_km:0.#} km" : "Route set") : "No route yet"), "SemiBold", 16, White, tx + 114, y + 58, plan != null ? 260 : 110, 22);
+                if (plan == null && rt != null && rt.est_minutes > 0) { Ui.Icon(host, "ic_clock", Gold, tx + 232, y + 58, 20); Ui.Label(host, JobMath.FormatDuration(rt.est_minutes), "SemiBold", 16, White, tx + 258, y + 58, 90, 22); }
                 float cx = tx;
                 foreach (var tg in (cv.tags ?? new string[0]).Take(2)) { cx += MiniChip(host, cx, y + 84, TagLabel(tg), new Color(0.85f, 0.88f, 0.92f)) + 6; }
                 if (!string.IsNullOrEmpty(cv.language)) MiniChip(host, cx, y + 84, LangLabel(cv.language), new Color(0.85f, 0.88f, 0.92f));

@@ -1,10 +1,11 @@
-"""Mutants for the room plan (20261224000001). That migration replaces accept_job, set_my_ready, start_convoy_drive and _convoy_json, so the older mutants of those four now break the NEW definitions
+"""Mutants for the room plan (20261224000001). That migration replaces accept_job, set_my_ready, start_convoy_drive, _convoy_json and list_open_convoys, so the older mutants of those five now break the NEW definitions
 (breaking the replaced ones would change nothing), and each new rule gets a mutant of its own."""
 
 MOVED = ["ownership check removed in accept_job", "expiry check removed", "category check removed", "accept_job: bus-run exclusivity removed", "accept_job (6): search_path unpinned",
          "lobby: ready toggled after the start", "lobby: ready check outside a convoy", "lobby: ready flag set for every member", "lobby: start with members not ready", "lobby: start on a closed route",
          "lobby: start not stamped", "lobby: members not told of the start", "lobby: the leader is notified of their own start", "lobby: start not tracked", "spec: connection state ignores the heartbeat window",
-         "spec: invited list shows expired invites", "spec: start with members offline"]
+         "spec: invited list shows expired invites", "spec: start with members offline",
+         "lobby: open list shows private convoys", "lobby: open list tag filter ignored", "lobby: open list search ignores the route", "lobby: open list tag not validated", "lobby: open list lobbies not first", "lobby: open list total ignores the filter", "lobby: full convoys reported joinable", "spec: convoy list ignores the viewer's rank"]
 
 
 def make_room(old, sub):
@@ -35,5 +36,7 @@ def make_room(old, sub):
     M["room: everybody may take a full job"] = R("where m.player_id = v_uid and c.disbanded_at is null and c.phase = 'driving'", "where c.disbanded_at is null and c.phase = 'driving'")
     M["room: a member may take any full job"] = R(" and c.job_id = p_job) then", ") then")
     M["room: the shared job before the start"] = R(" and c.phase = 'driving' and c.activity", " and c.activity")
+    M["room: the list does not say what a convoy does"] = R("'activity', c.activity, 'place', c.place, 'race', c.race_code, 'cargo',", "'cargo',")
+    M["room: the list tells the cargo of another job"] = R("where j.id = c.job_id) end,", "where j.id <> c.job_id limit 1) end,")
     M["room: set_room_plan to anon"] = ("room", lambda t: t + "\ngrant execute on function set_room_plan(text, text, uuid, text) to anon;\n")
     return M

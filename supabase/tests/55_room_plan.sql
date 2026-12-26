@@ -107,6 +107,9 @@ select pg_temp.deliver('L', 'aL'); select pg_temp.deliver('M', 'aM2');
 select testkit.assert_eq('both delivered', (select count(*)::text from job_assignments where job_id = pg_temp.job('RP-1') and status = 'completed'), '2');
 select testkit.assert_eq('both were paid', (select count(*)::text from money m join player_wallets w on w.player_id = m.id where w.balance > m.b), '2');
 select pg_temp.refused('M', format('select complete_job(%L, 0)', (select v from fx where k = 'aM2')), '');
+-- a stranger reads in the list what the convoy does, but not more than that
+select testkit.assert_eq('the list says what a convoy does', (select concat_ws('|', x->>'activity', x->>'place', x->>'race', x->>'cargo') from jsonb_array_elements(pg_temp.j(pg_temp.u('S'), 'select list_open_convoys()::text')->'items') x where x->>'id' = pg_temp.cv(pg_temp.u('L'))->>'id'),
+  (select concat_ws('|', 'job', c.place, j.cargo_type) from convoys c join jobs j on j.id = c.job_id where c.leader_id = pg_temp.u('L') and c.disbanded_at is null));
 -- the leader goes back to the lobby; the finished job cannot be started again
 select pg_temp.j(pg_temp.u('L'), 'select end_convoy_drive()::text'); select pg_temp.j(pg_temp.u('M'), 'select set_my_ready(true)::text');
 select pg_temp.refused('L', 'select start_convoy_drive()', 'job_full');

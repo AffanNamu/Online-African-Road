@@ -159,6 +159,40 @@ begin
 exception when unique_violation then raise exception 'already_assigned';
 end $$;
 
+-- ---------------------------------------------------------------- the list of open convoys says what each one does (the 20261011000002 version plus the plan)
+create or replace function list_open_convoys(p_limit integer default 20, p_offset integer default 0, p_search text default null, p_tag text default null)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_uid uuid := auth.uid(); v_q text; v_total integer; v_items jsonb; v_off integer; v_lim integer; v_level integer;
+begin
+  if v_uid is null then raise exception 'not_authenticated'; end if;
+  perform _rate_limit('convoy_read', 120, 60);
+  select level into v_level from profiles where id = v_uid;
+  if p_tag is not null and p_tag not in ('jobs','freight','chill_drive','realistic_driving','training','help_support','friendly','long_haul','events') then raise exception 'invalid_tag'; end if;
+  v_q := nullif(trim(coalesce(p_search, '')), '');
+  if v_q is not null then
+    if char_length(v_q) > 40 then raise exception 'invalid_search'; end if;
+    v_q := '%' || replace(replace(replace(lower(v_q), '\', '\\'), '%', '\%'), '_', '\_') || '%';
+  end if;
+  v_off := greatest(coalesce(p_offset, 0), 0); v_lim := least(greatest(coalesce(p_limit, 20), 1), 50);
+  with f as (
+    select c.id, row_number() over (order by (c.phase = 'lobby') desc, c.created_at desc, c.id) as seq
+      from convoys c join profiles l on l.id = c.leader_id left join world_routes r on r.code = c.route_code
+     where c.disbanded_at is null and not c.is_private
+       and (p_tag is null or p_tag = any (c.tags))
+       and (v_q is null or lower(c.name) like v_q or lower(l.display_name) like v_q or lower(coalesce(r.name, '')) like v_q))
+  select (select count(*)::int from f),
+         coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'leader', l.display_name, 'capacity', c.capacity,
+                     'member_count', (select count(*) from convoy_members where convoy_id = c.id), 'phase', c.phase,
+                     'activity', c.activity, 'place', c.place, 'race', c.race_code, 'cargo', case when c.activity = 'job' then (select j.cargo_type from jobs j where j.id = c.job_id) end,
+                     'session_active', c.session_code is not null, 'created_at', c.created_at, 'route', _route_json(c.route_code),
+                     'tags', to_jsonb(c.tags), 'language', c.language, 'driving_mode', c.driving_mode, 'min_level', c.min_level, 'has_password', c.password_hash is not null,
+                     'joinable', (select count(*) from convoy_members where convoy_id = c.id) < c.capacity and v_level >= c.min_level) order by f.seq)
+                     from f join convoys c on c.id = f.id join profiles l on l.id = c.leader_id where f.seq > v_off and f.seq <= v_off + v_lim), '[]'::jsonb)
+    into v_total, v_items;
+  return jsonb_build_object('total', v_total, 'items', v_items, 'server_time', now());
+end $$;
+
 -- ---------------------------------------------------------------- lock-down (same convention as every migration)
 do $$ declare r record;
 begin

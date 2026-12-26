@@ -16,6 +16,7 @@ namespace ARO.Game
         RaceSession _race; IVehicleInput _base; VehicleController _v; Rigidbody _rb; float _wheelbase = 2.7f, _help, _pad, _steer;
         /// <summary>Test pages: the pedal is down from the signal on and the car goes round slower ones by itself.</summary>
         public bool Auto;
+        const float TestMs = 15f;       // the pages of the convoy test draw two or three frames a second: steering at racing speed needs more
 
         public void Init(RaceSession race, IVehicleInput normal, VehicleController v)
         {
@@ -37,7 +38,7 @@ namespace ARO.Game
             if (!_race.Sim.Started) { s.Throttle = 0f; s.Brake = 0f; s.Steer = 0f; s.Handbrake = true; return s; }       // the handbrake, not the pedal: the pedal at a standstill would engage reverse
             float speed = Vector3.Dot(_rb.linearVelocity, transform.forward);
             if (me.Finished) { s.Throttle = 0f; s.Steer = 0f; s.Brake = speed > 3f ? 0.62f : 0f; s.Handbrake = speed <= 3f; }
-            else if (Auto) { s.Throttle = 1f; s.Brake = 0f; }
+            else if (Auto) { s.Throttle = 1f; s.Brake = 0f; if (SmokeMode.RoomRaceAuto) { s.Throttle = Mathf.Clamp01((TestMs - speed) * 0.5f); s.Brake = Mathf.Clamp01((speed - TestMs - 3f) * 0.2f); } }
 
             bool hands = Mathf.Abs(s.Steer) > 0.04f; _help = Mathf.MoveTowards(_help, hands ? 0f : 1f, Time.deltaTime * (hands ? 10f : 2f));
             if (hands) me.Lane = _race.Sim.NearestLane(me.Lat); else if (Auto && !me.Finished) _race.Sim.ChooseLane(me);

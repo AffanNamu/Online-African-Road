@@ -129,7 +129,7 @@ namespace ARO.Backend
         public bool Driving => phase == "driving";
     }
     [Serializable] public class MyConvoy { public ConvoyInfo convoy; public string server_time; }
-    [Serializable] public class OpenConvoy { public string id, name, leader, created_at, phase, language, driving_mode; public int capacity, member_count, min_level; public bool session_active, joinable, has_password; public ConvoyRoute route; public string[] tags; }
+    [Serializable] public class OpenConvoy { public string id, name, leader, created_at, phase, language, driving_mode, activity, place, race, cargo; public int capacity, member_count, min_level; public bool session_active, joinable, has_password; public ConvoyRoute route; public string[] tags; }
     [Serializable] public class OpenConvoyList { public int total; public OpenConvoy[] items; public string server_time; }
     [Serializable] public class ConvoyInviteItem { public string invite_id, convoy_id, convoy_name, created_at, expires_at; public PersonDto from; }
     [Serializable] public class ConvoyInviteList { public ConvoyInviteItem[] items; }
