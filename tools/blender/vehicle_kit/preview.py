@@ -45,8 +45,8 @@ def material(role, img=None):
         L(mu.outputs[0], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(g.outputs[0], x.inputs[2]); L(x.outputs[0], nt.nodes["Material Output"].inputs[0]); return m
     at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_name = "rgb"; pa = nt.nodes.new("ShaderNodeAttribute"); pa.attribute_name = "par"; se = nt.nodes.new("ShaderNodeSeparateColor"); L(pa.outputs["Color"], se.inputs[0])
     L(at.outputs["Color"], b.inputs["Base Color"]); L(se.outputs[0], b.inputs["Metallic"]); L(se.outputs[1], b.inputs["Roughness"]); L(se.outputs[2], b.inputs["Coat Weight"]); b.inputs["Coat Roughness"].default_value = 0.03
-    if role == "screen" and img:
-        p = Path("/tmp/_dash.png"); p.write_bytes(img); t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(p), check_existing=False); L(t.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 1.2; L(t.outputs[0], b.inputs["Base Color"])
+    if role in ("screen", "display") and img:
+        p = Path(f"/tmp/_{role}_{os.getpid()}.png"); p.write_bytes(img); t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(p), check_existing=False); L(t.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 1.2; L(t.outputs[0], b.inputs["Base Color"])
     glow = {"head": ((1, 0.97, 0.9), 2.0), "brake": ((0.9, 0.02, 0.01), 0.5), "left": ((1, 0.4, 0.02), 0.3), "right": ((1, 0.4, 0.02), 0.3)}.get(role)
     if glow: b.inputs["Emission Color"].default_value = (*glow[0], 1); b.inputs["Emission Strength"].default_value = glow[1]
     return m
@@ -63,8 +63,8 @@ def scene(v, lod=0, hide_head=False):
         mk = np.round(m["par"][:, 2] * 3).astype(int); rgb = m["col"][:, :3] * masks[mk]; ao = 0.35 + 0.65 * m["col"][:, 3:4]; rgb = lin(rgb) * ao
         a = me.color_attributes.new("rgb", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", np.column_stack([rgb, np.ones(len(rgb))]).astype(np.float32).ravel())
         a = me.color_attributes.new("par", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", np.column_stack([m["par"][:, 0], 1 - m["par"][:, 1], m["par"][:, 3] > 0.9, np.ones(len(rgb))]).astype(np.float32).ravel())
-        uv = me.uv_layers.new(name="UVMap"); uv.data.foreach_set("uv", m["uv"][m["idx"].reshape(-1)].astype(np.float32).ravel())
-        if m["role"] not in mats: mats[m["role"]] = material(m["role"], v["images"].get("dash"))
+        uv = me.uv_layers.new(name="UVMap"); uv.data.foreach_set("uv", (m["uv"][m["idx"].reshape(-1)] if m["uv"] is not None else np.zeros((m["idx"].size, 2))).astype(np.float32).ravel())
+        if m["role"] not in mats: mats[m["role"]] = material(m["role"], v["images"].get("display") if m["role"] == "display" else v["images"].get("dash") or v["images"].get("dash50"))
         me.materials.append(mats[m["role"]])
 
 
@@ -89,7 +89,7 @@ def main(argv):
         lod = int(name[-1]) if name[-1].isdigit() else 0; nm = name.rstrip("0123456789"); K.clear(); stage(); scene(v, lod, nm == "cockpit"); W, H, Lz = v["points"]["size"][0]; r = max(Lz, 4.0)
         if nm in ("cockpit", "cabin"): p, (pi, ya) = v["points"][nm]; p = np.array(p); shot(f"{out}_{name}.png", p, p + direction(pi, ya), {"cockpit": 21, "cabin": 22}[nm])
         else:
-            a = {"front": (0.62, 0.30, 0.85), "rear": (-0.70, 0.36, -0.80), "side": (-1.05, 0.22, 0.0), "wheel": (-0.42, 0.12, 0.42)}[nm]; mid = np.array([0, H * 0.42, (v["points"]["box_min"][0][2] + v["points"]["box_max"][0][2]) / 2])
+            a = {"front": (0.62, 0.30, 0.85), "rear": (-0.70, 0.36, -0.80), "side": (-1.05, 0.22, 0.0), "wheel": (-0.42, 0.12, 0.42), "face": (0.42, 0.02, 0.86), "tail": (0.55, 0.10, -0.95)}[nm]; mid = np.array([0, H * 0.42, (v["points"]["box_min"][0][2] + v["points"]["box_max"][0][2]) / 2])
             if nm == "wheel": mid = np.array(v["wheels"][0]["hub"])
             shot(f"{out}_{name}.png", mid + np.array(a) * r * (1.25 if nm != "wheel" else 0.45), mid, 42)
 
