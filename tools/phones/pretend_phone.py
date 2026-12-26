@@ -67,9 +67,9 @@ class Phone:
 
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument("apk"); p.add_argument("part"); p.add_argument("--out", default="pics"); p.add_argument("--gpu", default="swiftshader_indirect", help="how the pretend phone draws"); a = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument("apk"); p.add_argument("part"); p.add_argument("--out", default="pics"); p.add_argument("--gpu", default="lavapipe", help="how the pretend phone draws"); p.add_argument("--with", dest="extra", default=None, help="words for the engine, such as force-vulkan"); a = p.parse_args()
     phone = Phone(a.out, a.gpu); phone.boot(); numbers = {}; phone.install(a.apk)
-    app = adb("shell", "pm", "list", "packages", "africanroads").strip().split(":")[-1] or "com.africanroadsonline.test"; extra = None
+    app = adb("shell", "pm", "list", "packages", "africanroads").strip().split(":")[-1] or "com.africanroadsonline.test"; extra = "-" + a.extra if a.extra else None
     try:
         if a.part == "open":
             t = phone.open(app); m = phone.wait(r"\[Phone\] first pictures after ([\d.]+) s", 240)
@@ -92,7 +92,7 @@ def main():
                     phone.finger("DOWN", "Gas", 20); time.sleep(25); phone.picture(name + "-driving"); speeds = [float(x) for x in re.findall(r"kmh=([\d.]+)", phone.log())]; phone.finger("UP", "Gas", 20)
                     if name != "race": check(f"{name}: the thumb drives it", speeds and max(speeds) > 10, f"{max(speeds or [0]):.0f} km/h")
                 else: check(f"{name}: the buttons are there", False)
-                log = phone.log(); perf = re.findall(r"\[Perf\].*", log); print("\n".join(perf[-1:]), flush=True); check(f"{name}: no error", not re.search(r"Unity .*Exception|FATAL|Fatal signal|GLSL link error", log), "; ".join(re.findall(r".*(?:Unity .*Exception|FATAL|Fatal signal|GLSL link error).*", log)[:3])[:400])
+                log = phone.log(); numbers["drawn_with_" + name] = (re.findall(r"graphicsApi=(\w+)", log) or [None])[-1]; perf = re.findall(r"\[Perf\].*", log); print("\n".join(perf[-1:]), flush=True); check(f"{name}: no error", not re.search(r"Unity .*Exception|FATAL|Fatal signal|GLSL link error", log), "; ".join(re.findall(r".*(?:Unity .*Exception|FATAL|Fatal signal|GLSL link error).*", log)[:3])[:400])
                 mm = re.search(r"TOTAL PSS:\s+(\d+)", adb("shell", "dumpsys", "meminfo", app)); numbers[f"memory_mb_{name}"] = int(mm[1]) // 1024 if mm else None
                 open(os.path.join(a.out, f"android-{name}.log"), "w").write(log)
     finally:
