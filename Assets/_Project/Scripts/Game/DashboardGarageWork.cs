@@ -211,6 +211,7 @@ namespace ARO.Game
             _gBusy = true; _gBusyText = repair ? "Repairing..." : "Refuelling..."; Refill("GarBottom", BuildGarBottom);
             var r = repair ? await _svc.Garage.Repair(v.id) : await _svc.Garage.Refuel(v.id); if (this == null) return;
             Debug.Log($"[Garage] {(repair ? "repair" : "refuel")} ok={r.Ok} error={r.ErrorCode}"); _gBusy = false;
+            if (r.Ok && repair && _drive != null && _drive.Vehicle != null && _drive.VehicleId == v.id) _drive.Vehicle.damagePct = 0f;      // the vehicle that waits on the road is whole again too
             Toast(r.Ok ? (repair ? "Repaired." : "Tank filled.") : (repair ? "Repair failed. " : "Refuel failed. ") + (r.UserMessage ?? "Try again."), 4f);
             await _svc.Garage.LoadGarage(); await LoadQuote(); _ = RefreshSnapshot(); if (this == null) return; RefreshGarage();
         }

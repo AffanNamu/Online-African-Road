@@ -34,6 +34,8 @@ namespace ARO.Game
         };
 
         public void OpenGarage() => ShowPage(Page.Garage);
+        /// <summary>The repair page of one vehicle: where the recovery truck leaves it (RoadsideHelp).</summary>
+        public void ShowRepairs(string vehicleId) { if (!string.IsNullOrEmpty(vehicleId)) _gVeh = vehicleId; SetGarSection(GarageSection.Maintenance); }
 
         // ================================================================================================================ lifecycle
         void GarOpened()

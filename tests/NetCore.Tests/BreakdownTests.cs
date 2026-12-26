@@ -98,3 +98,25 @@ public class BreakdownTests
         HelpCall.After(HelpChoice.Garage, 100f, 10f, 30f, 60f, out d, out f); Assert.Equal(10f, d); HelpCall.After(HelpChoice.Garage, 5f, 10f, 30f, 60f, out d, out f); Assert.Equal(5f, d);
     }
 }
+
+public class HelpPathTests
+{
+    [Fact]
+    public void Without_a_road_the_way_is_straight_and_the_truck_ends_in_front()
+    {
+        var p = HelpPath.Find(null, 10f, 20f, 0f, 2f, 3f); Assert.False(p.OnRoad); p.At(5f, 0f, out var at, out var f); Assert.Equal((10f, 3f, 25f), (at.X, at.Y, at.Z)); Assert.Equal(1f, f.Z); p.At(0f, 2f, out at, out _); Assert.Equal(12f, at.X);      // right of the way north is east
+        const float car = 4.8f, truck = 8.4f, clear = (car + truck) / 2f; float last = -1000f; for (int i = 0; i <= 200; i++) { float a = HelpPath.Ahead(i / 200f, car, truck); Assert.True(a >= last); last = a; }
+        Assert.Equal(HelpPath.StopAhead(car, truck), last, 3); Assert.Equal(-HelpPath.StartBehind, HelpPath.Ahead(0f, car, truck), 3);
+        for (float a = -clear - 2.4f; a < clear + 2.4f; a += 0.2f) Assert.True(p.Lane - p.Right(a, car, truck) > 3.0f, $"it would touch the vehicle at {a} m");      // also with its axles, 2.4 m before and behind its middle
+        Assert.Equal(p.Lane, p.Right(last - 2.4f, car, truck), 1); Assert.Equal(p.Lane, p.Right(-60f, car, truck), 3);
+    }
+
+    [Theory] [InlineData(1f)] [InlineData(-1f)]
+    public void On_a_road_it_follows_the_bend_on_the_drivers_own_side(float way)
+    {
+        var m = RouteModel.Build(Fx.LoadRoute()); var c = m.Main; float s = c.Length * 0.4f; c.Spline.FrameAt(s, out var at, out var f, out var r); float half = c.RunAt(s).Section.CarriagewayHalfWidth;
+        var p = HelpPath.Find(m, at.X + r.X * (half + 3f) * way, at.Z + r.Z * (half + 3f) * way, f.X * way, f.Z * way, at.Y); Assert.True(p.OnRoad); Assert.InRange(p.Lane, 0.4f, half - 0.9f);      // it stood beside the road: help brings it back to its lane
+        p.At(0f, p.Lane, out var back, out var fw); Assert.True(c.Spline.Nearest(back.X, back.Z, 40f, out _, out float lat, out _)); Assert.InRange(lat * way, 0.3f, half - 0.8f); Assert.True(fw.X * f.X * way + fw.Z * f.Z * way > 0.99f);
+        for (float a = -78f; a < 90f; a += 6f) { p.At(a, p.Lane, out var q, out var qf); Assert.True(c.Spline.Nearest(q.X, q.Z, 40f, out _, out float l2, out _)); Assert.InRange(l2 * way, p.Lane - 0.3f, p.Lane + 0.3f); Assert.InRange(qf.X * qf.X + qf.Z * qf.Z, 0.999f, 1.001f); }
+    }
+}
