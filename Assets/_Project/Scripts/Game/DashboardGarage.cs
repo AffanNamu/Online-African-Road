@@ -302,7 +302,7 @@ namespace ARO.Game
                 double maxHp = _vehRows.Where(r => r.Hp.HasValue).Select(r => (double)r.Hp.Value).DefaultIfEmpty(0).Max(), maxTq = _vehRows.Where(r => r.TorqueNm.HasValue).Select(r => (double)r.TorqueNm.Value).DefaultIfEmpty(0).Max();
                 double maxSp = _vehRows.Select(r => r.TopSpeedKmh).DefaultIfEmpty(0).Max(), maxFu = _vehRows.Select(r => r.FuelCapacityL).DefaultIfEmpty(0).Max(); bool pax = VehicleRules.CapacityLabel(row) == "Passengers";
                 double maxCap = _vehRows.Where(r => (VehicleRules.CapacityLabel(r) == "Passengers") == pax).Select(VehicleRules.Capacity).DefaultIfEmpty(0).Max();
-                InfoBar(X, ref y, W, "Power", row.Hp.HasValue ? row.Hp + " HP" : "n/a", row.Hp.HasValue ? VehicleRules.Fraction(row.Hp.Value, maxHp) : 0, Gold);
+                InfoBar(X, ref y, W, "Power", row.PowerText, row.Hp.HasValue ? VehicleRules.Fraction(row.Hp.Value, maxHp) : 0, Gold);
                 InfoBar(X, ref y, W, "Torque", row.TorqueNm.HasValue ? row.TorqueNm.Value.ToString("N0") + " Nm" : "n/a", row.TorqueNm.HasValue ? VehicleRules.Fraction(row.TorqueNm.Value, maxTq) : 0, Gold);
                 InfoBar(X, ref y, W, "Top speed", row.TopSpeedKmh.ToString("0") + " km/h", VehicleRules.Fraction(row.TopSpeedKmh, maxSp), Blue);
                 InfoBar(X, ref y, W, "Fuel capacity", row.FuelCapacityL.ToString("N0") + " L", VehicleRules.Fraction(row.FuelCapacityL, maxFu), Brand.Good);

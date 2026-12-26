@@ -30,6 +30,9 @@ public class EngineClassTests
     public void An_engine_is_named_by_its_class_and_its_horsepower(string kind, float hp, string name) => Assert.Equal(name, EngineClasses.NameOf(kind, hp));
 
     [Fact]
+    public void The_garage_names_the_class_beside_the_power() { Assert.Equal("Sport  408 HP", new VehicleRow { Category = "car", Hp = 408 }.PowerText); Assert.Equal("n/a", new VehicleRow { Category = "car" }.PowerText); }
+
+    [Fact]
     public void An_upgrade_can_lift_an_engine_into_the_next_class() { var s = VehicleCatalog.Find("car_hatch_01"); Assert.Equal("city", EngineClasses.Of(s).Id); Assert.Equal("road", EngineClasses.Of(s.Class, s.PowerHp * 1.65f).Id); }
 
     [Fact]
