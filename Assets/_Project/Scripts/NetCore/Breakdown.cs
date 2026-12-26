@@ -74,7 +74,7 @@ namespace ARO.NetCore
     /// </summary>
     public sealed class HelpCall
     {
-        public const float ComingSeconds = 9f, WorkSeconds = 4.5f, DoneSeconds = 3f;
+        public const float ComingSeconds = 9f, WorkSeconds = 4.5f, LoadSeconds = 7.5f, DoneSeconds = 3f;
         /// <summary>Damage after help on the road: enough to drive to a garage, still felt. Fuel: enough for the next station.</summary>
         public const float PatchedPct = 65f, HelpFuelL = 8f;
         public HelpStage Stage { get; private set; }
@@ -82,12 +82,16 @@ namespace ARO.NetCore
         public HelpChoice Choice { get; private set; }
         /// <summary>Seconds in the present stage, and how much of it is over (0 to 1; 0 where it waits for the driver).</summary>
         public float Time { get; private set; }
-        public float Share => Stage == HelpStage.Coming ? Math.Min(1f, Time / ComingSeconds) : Stage == HelpStage.Working ? Math.Min(1f, Time / WorkSeconds) : 0f;
+        public float Share => Stage == HelpStage.Coming ? Math.Min(1f, Time / ComingSeconds) : Stage == HelpStage.Working ? Math.Min(1f, Time / Work) : 0f;
+        float Work => Choice == HelpChoice.Garage ? LoadSeconds : WorkSeconds;
         public int SecondsLeft => Stage == HelpStage.Coming ? Math.Max(1, (int)Math.Ceiling(ComingSeconds - Time)) : 0;
         /// <summary>The player must not drive off while people work on the vehicle.</summary>
         public bool Holds => Stage == HelpStage.Here || Stage == HelpStage.Working;
 
-        void To(HelpStage s) { Stage = s; Time = 0f; }
+        bool _arrived;
+        /// <summary>The scene says that the vehicle stands in the garage.</summary>
+        public void Arrive() { if (Stage == HelpStage.Done) _arrived = true; }
+        void To(HelpStage s) { Stage = s; Time = 0f; _arrived = false; }
         public void Reset() { Kind = TroubleKind.None; To(HelpStage.None); }
 
         /// <summary>Returns true in the frame the work is finished: the moment to set the vehicle right.</summary>
@@ -99,8 +103,8 @@ namespace ARO.NetCore
                 case HelpStage.None: if (trouble != TroubleKind.None) { Kind = trouble; To(HelpStage.Offered); } return false;
                 case HelpStage.Offered: if (trouble == TroubleKind.None) Reset(); else Kind = trouble; return false;            // the driver got away without help
                 case HelpStage.Coming: if (Time >= ComingSeconds) To(HelpStage.Here); return false;
-                case HelpStage.Working: if (Time >= WorkSeconds) { To(HelpStage.Done); return true; } return false;
-                case HelpStage.Done: if (Time >= DoneSeconds) Reset(); return false;
+                case HelpStage.Working: if (Time >= Work) { To(HelpStage.Done); return true; } return false;
+                case HelpStage.Done: if (Time >= DoneSeconds && (Choice != HelpChoice.Garage || _arrived)) Reset(); return false;      // however slow the pictures come, the ride ends at the garage and not before
                 default: return false;
             }
         }

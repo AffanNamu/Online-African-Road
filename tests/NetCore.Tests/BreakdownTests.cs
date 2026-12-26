@@ -88,6 +88,13 @@ public class BreakdownTests
     }
 
     [Fact]
+    public void The_ride_to_the_garage_ends_when_the_vehicle_is_there()
+    {
+        var c = new HelpCall(); c.Step(0.1f, TroubleKind.Stuck); c.Call(); for (int i = 0; i < 100; i++) c.Step(0.1f, TroubleKind.None); Assert.True(c.Choose(HelpChoice.Garage)); int done = 0; for (int i = 0; i < 300; i++) if (c.Step(0.33f, TroubleKind.None)) done++;
+        Assert.Equal((1, HelpStage.Done), (done, c.Stage)); c.Arrive(); c.Step(0.1f, TroubleKind.None); Assert.Equal(HelpStage.None, c.Stage); c.Arrive(); Assert.Equal(HelpStage.None, c.Stage);
+    }
+
+    [Fact]
     public void An_offer_goes_away_when_the_driver_gets_free() { var c = new HelpCall(); c.Step(0.1f, TroubleKind.Stuck); c.Step(0.1f, TroubleKind.None); Assert.Equal(HelpStage.None, c.Stage); }
 
     [Fact]

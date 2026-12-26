@@ -40,6 +40,8 @@ namespace ARO.NetCore
         public static float Ahead(float share, float vehicleLength, float truckLength) { share = Math.Max(0f, Math.Min(1f, share)); return -StartBehind + (StartBehind + StopAhead(vehicleLength, truckLength)) * (1f - (float)Math.Pow(1f - share, 2.2)); }
         /// <summary>How far right of the middle line the truck's way lies at a place: out to the free side before it reaches the vehicle, back in once it is clear. Its axles follow this line one after the other, so it steers.</summary>
         public float Right(float ahead, float vehicleLength, float truckLength) { float clear = (vehicleLength + truckLength) / 2f; return Lane - PassAside * Smooth(-clear - 17f, -clear - 2.5f, ahead) * (1f - Smooth(clear + 1.5f, clear + 11f, ahead)); }
+        /// <summary>From where it stopped it backs up to the vehicle, its tail this near (metres ahead of the vehicle's middle).</summary>
+        public static float BackedUp(float vehicleLength, float truckLength) => (vehicleLength + truckLength) / 2f + 1.8f;
         public static float StopAhead(float vehicleLength, float truckLength) => (vehicleLength + truckLength) / 2f + Gap;
         static float Smooth(float a, float b, float x) { float t = Math.Max(0f, Math.Min(1f, (x - a) / (b - a))); return t * t * (3f - 2f * t); }
     }

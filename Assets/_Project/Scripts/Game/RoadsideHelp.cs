@@ -14,10 +14,12 @@ namespace ARO.Game
     public class RoadsideHelp : MonoBehaviour
     {
         DrivingSession _s; PumpStop _pump; RouteDefinition _route; readonly TroubleWatch _watch = new TroubleWatch(); readonly HelpCall _call = new HelpCall(); VehicleController _v; Rigidbody _rb; float _serverDamage, _length = 4.6f, _rest = 0.05f;
-        HelpPath _path; TrafficModelFactory.Body _truck; Vector3 _truckAt; float _ahead, _away, _black, _blackTo; Vector3 _from; Quaternion _fromRot; bool _landed, _towed; HelpStage _was;
+        HelpPath _path; TrafficModelFactory.Body _truck; Vector3 _truckAt; float _ahead, _away, _back, _black, _blackTo; Vector3 _from; Quaternion _fromRot; bool _landed, _towed; HelpStage _was;
         GameObject _root, _panel; RectTransform _box; Text _title, _sub; Image _bar, _shade; GameObject _track; Button _one, _two; Text _oneT, _oneS, _twoT, _twoS; Text _shadeT;
         /// <summary>The game's Garage takes over (GameFlow opens it on the repair page). Null, or false as its answer: there is no garage to open here (a test page), and the vehicle comes back to the road by itself.</summary>
         public System.Func<bool> OpenGarage;
+        /// <summary>Where nobody should be towed away (a race on the raceway): no offer and no truck.</summary>
+        public bool Off;
         public HelpStage Stage => _call.Stage; public TroubleKind Trouble => _call.Kind;
 
         public void Init(DrivingSession s, PumpStop pump) { _s = s; _pump = pump; _route = s.Route; s.VehicleSpawned += Hook; Build(); }
@@ -32,7 +34,7 @@ namespace ARO.Game
         public void Call()
         {
             if (_v == null || !_call.Call()) return; var t = _v.transform; _path = HelpPath.Find(_route != null ? _route.Model : null, t.position.x, t.position.z, t.forward.x, t.forward.z, t.position.y);
-            var m = TrafficModelFactory.Load("recovery_01"); _truck = m != null ? TrafficModelFactory.Create(m, null, 2, null) : null; _ahead = -HelpPath.StartBehind; _away = 0f; _landed = false; _towed = m == null || _length > m.DeckLength; if (_truck != null) { var c = _truck.Go.GetComponent<Collider>(); if (c != null) c.enabled = false; }
+            var m = TrafficModelFactory.Load("recovery_01"); _truck = m != null ? TrafficModelFactory.Create(m, null, 2, null) : null; _ahead = -HelpPath.StartBehind; _away = _back = 0f; _landed = false; _towed = m == null || _length > m.DeckLength; if (_truck != null) { var c = _truck.Go.GetComponent<Collider>(); if (c != null) c.enabled = false; }
             Debug.Log($"[Help] called for {_call.Kind} on road '{_path.RoadId}' lane={_path.Lane:F1} truck={(m != null ? "ready" : "MISSING")}"); PlaceTruck(0f);
         }
         public void Choose(HelpChoice c)
@@ -45,7 +47,8 @@ namespace ARO.Game
         void Update()
         {
             if (_s == null || _v == null) { Show(false); return; }
-            if (!_s.Active) { Show(false); return; }
+            if (!_s.Active) { Show(false); if (_black > 0f) { _black = _blackTo = 0f; Shade(); } return; }
+            if (Off) { if (_call.Stage != HelpStage.None) { EndScene(); _call.Reset(); _was = HelpStage.None; } Show(false); return; }
             float dt = Time.deltaTime; var t = _v.transform; bool ready = !_s.Holding; if (SmokeMode.Trouble != null && ready && _hurt >= 0f && (_hurt += dt) > 3f) { _hurt = -1f; Hurt(SmokeMode.Trouble); }
             var trouble = ready && _call.Stage <= HelpStage.Offered ? _watch.Step(dt, t.position.x, t.position.z, _v.SpeedKmh, _v.Pedal, _v.HandbrakeOn, t.up.y, _v.fuelL, _v.damagePct, _pump != null && _pump.AtPump) : TroubleKind.None;
             bool finished = _call.Step(dt, trouble);
@@ -56,8 +59,8 @@ namespace ARO.Game
             }
             if (_auto > 0f && Time.unscaledTime > _auto) { _auto = -1f; if (_call.Stage == HelpStage.Offered) Call(); else if (_call.Stage == HelpStage.Here) Choose(SmokeMode.Help == "garage" ? HelpChoice.Garage : HelpChoice.GetMoving); }
             if (_call.Stage == HelpStage.Offered && UnityEngine.Input.GetKeyDown(KeyCode.G)) Call(); else if (_call.Stage == HelpStage.Here) { if (UnityEngine.Input.GetKeyDown(KeyCode.G)) Choose(HelpChoice.GetMoving); else if (UnityEngine.Input.GetKeyDown(KeyCode.B)) Choose(HelpChoice.Garage); }
-            if (_call.Stage == HelpStage.Coming) PlaceTruck(_call.Share); else if (_call.Stage == HelpStage.Here) PlaceTruck(1f);
-            else if (_call.Stage == HelpStage.Working) { PlaceTruck(1f); Work(_call.Share); }
+            if (_call.Stage == HelpStage.Coming) PlaceTruck(_call.Share); else if (_call.Stage == HelpStage.Here) BackUp(dt);
+            else if (_call.Stage == HelpStage.Working) { BackUp(dt); Work(_call.Share); }
             else if (_call.Stage == HelpStage.Done) Leave(dt);
             if (finished) Finish(); Beacons(); Shade(); Show(_call.Stage != HelpStage.None); if (_call.Stage == HelpStage.Coming || _call.Stage == HelpStage.Working) Progress();
         }
@@ -76,11 +79,13 @@ namespace ARO.Game
         {
             if (_truck == null) return; MoveTruck(HelpPath.Ahead(share, Long, _truck.Model.Size.z));
         }
+        /// <summary>It stopped a little ahead; now it backs up until its tail is near the vehicle.</summary>
+        void BackUp(float dt) { if (_truck == null) return; _back = Mathf.Min(1f, _back + dt / 3.2f); float l = _truck.Model.Size.z; MoveTruck(Mathf.Lerp(HelpPath.StopAhead(Long, l), HelpPath.BackedUp(Long, l), Mathf.SmoothStep(0f, 1f, _back)), true); }
         float Long => _towed ? Mathf.Min(_length, 9f) : _length;
-        void MoveTruck(float ahead)
+        void MoveTruck(float ahead, bool straight = false)
         {
-            const float axle = 2.4f; Vector3 G(float d) { _path.At(ahead + d, _path.Right(ahead + d, Long, _truck.Model.Size.z), out var p, out _); return new Vector3(p.X, Ground(p.X, p.Z, p.Y), p.Z); }
-            var b = G(-axle); var f = G(axle); var mid = (b + f) / 2f; if ((f - b).sqrMagnitude < 0.01f) return; if (_truckAt != Vector3.zero) _truck.Roll(Vector3.Distance(mid, _truckAt)); _truckAt = mid; _ahead = ahead; _truck.Go.transform.SetPositionAndRotation(mid, Quaternion.LookRotation(f - b, Vector3.up));
+            const float axle = 2.4f; Vector3 G(float d) { _path.At(ahead + d, straight ? _path.Lane : _path.Right(ahead + d, Long, _truck.Model.Size.z), out var p, out _); return new Vector3(p.X, Ground(p.X, p.Z, p.Y), p.Z); }
+            var b = G(-axle); var f = G(axle); var mid = (b + f) / 2f; if ((f - b).sqrMagnitude < 0.01f) return; if (_truckAt != Vector3.zero) _truck.Roll(Vector3.Distance(mid, _truckAt) * (ahead < _ahead ? -1f : 1f)); _truckAt = mid; _ahead = ahead; _truck.Go.transform.SetPositionAndRotation(mid, Quaternion.LookRotation(f - b, Vector3.up));
         }
         float Ground(float x, float z, float near) => _route != null && _route.Model != null ? _route.GroundY(x, z, near) : _s.Streamer != null && _s.Streamer.GroundBelow(new Vector3(x, near + 2f, z), _v.transform, out float g, near + 2f) ? g : near;
 
@@ -97,8 +102,9 @@ namespace ARO.Game
             var p = Vector3.Lerp(_from, at, first); p.y += Mathf.Sin(Mathf.PI * first) * (Vector3.Angle(_fromRot * Vector3.up, Vector3.up) > 35f ? 1.1f : 0.12f); var q = Quaternion.Slerp(_fromRot, rot, first);      // set upright and back on the road, as with a crane
             if (_call.Choice == HelpChoice.Garage && share > 0.45f && _truck != null && !_towed)
             {   // the winch pulls it up over the tail onto the deck
-                float up = Mathf.SmoothStep(0f, 1f, (share - 0.45f) / 0.55f); OnDeck(out var deck, out var deckRot); var tail = _truck.Go.transform; var flat = Vector3.Lerp(at, deck, up); float edge = Mathf.InverseLerp(tail.InverseTransformPoint(at).z, _truck.Model.Deck.z, tail.InverseTransformPoint(flat).z);
-                flat.y = Mathf.Lerp(at.y, deck.y, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.72f, edge))); float lean = Mathf.Sin(Mathf.PI * Mathf.InverseLerp(0.12f, 0.72f, edge)) * -9f; p = flat; q = Quaternion.Slerp(rot, deckRot, up) * Quaternion.Euler(lean, 0f, 0f);
+                float up = Mathf.SmoothStep(0f, 1f, (share - 0.45f) / 0.55f); OnDeck(out var deck, out var deckRot); var tail = _truck.Go.transform; var flat = Vector3.Lerp(at, deck, up); 
+                float back = _truck.Model.Centre.z - _truck.Model.Size.z / 2f, climb = Mathf.InverseLerp(back - _length * 0.5f + 0.5f, back + _length * 0.30f, tail.InverseTransformPoint(flat).z);      // from where its front wheels meet the tail to where its rear wheels are up
+                flat.y = Mathf.Lerp(at.y, deck.y, Mathf.SmoothStep(0f, 1f, climb)); float lean = Mathf.Sin(Mathf.PI * climb) * -10f; p = flat; q = Quaternion.Slerp(rot, deckRot, up) * Quaternion.Euler(lean, 0f, 0f);
             }
             t.SetPositionAndRotation(p, q);
         }
@@ -114,12 +120,12 @@ namespace ARO.Game
         /// <summary>The last seconds of the scene: the truck drives off, with the vehicle on it when it goes to the garage; the picture goes dark, and the garage opens.</summary>
         void Leave(float dt)
         {
-            _away = Mathf.Min(_away + dt * 3.2f, 13f); if (_truck != null) { float stop = HelpPath.StopAhead(Long, _truck.Model.Size.z); if (_ahead < stop) _ahead = stop; MoveTruck(_ahead + _away * dt); }
+            _away = Mathf.Min(_away + dt * 3.2f, 13f); if (_truck != null) MoveTruck(_ahead + _away * dt, true);
             if (_call.Choice != HelpChoice.Garage || _landed) return; var t = _v.transform;
             if (_truck != null && !_towed) { OnDeck(out var at, out var rot); t.SetPositionAndRotation(at, rot); }
-            else if (_truck != null) { Standing(_ahead - HelpPath.StopAhead(Long, _truck.Model.Size.z), out var at, out var rot); t.SetPositionAndRotation(at, rot); }      // too long for the deck: it follows on the bar
+            else if (_truck != null) { Standing(_ahead - HelpPath.BackedUp(Long, _truck.Model.Size.z), out var at, out var rot); t.SetPositionAndRotation(at, rot); }      // too long for the deck: it follows on the bar
             if (_black < 0.98f && _call.Time < HelpCall.DoneSeconds - 0.15f) return;
-            _landed = true; HelpCall.After(HelpChoice.Garage, _v.damagePct, _serverDamage, _v.fuelL, _v.fuelL, out float d, out _); float before = _v.damagePct; _v.damagePct = d; Standing(0f, out var p, out var q); t.SetPositionAndRotation(p, q); Release(); _black = 1f; _blackTo = 0f;
+            _landed = true; _call.Arrive(); HelpCall.After(HelpChoice.Garage, _v.damagePct, _serverDamage, _v.fuelL, _v.fuelL, out float d, out _); float before = _v.damagePct; _v.damagePct = d; Standing(0f, out var p, out var q); t.SetPositionAndRotation(p, q); Release(); _black = 1f; _blackTo = 0f;
             Debug.Log($"[Help] garage: damage {before:F0} -> {d:F0} (what the server knows)"); bool opened = OpenGarage != null && OpenGarage(); if (!opened) _s.Say("Your car is repaired and back on the road.", 6f, Severity.Success);
         }
 
