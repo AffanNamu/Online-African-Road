@@ -8,6 +8,7 @@ namespace ARO.Vehicles
     /// <summary>The body of a long truck from its file (Resources/Vehicles/trailer_*.bytes): the same meshes, materials and lamps as a vehicle, with loads that can be shown one at a time and legs that move.</summary>
     public static partial class VehicleModelFactory
     {
+        static PhysicsMaterial Slide;                  // a barrier turns a long truck away along its side; it does not hold on to it
         /// <summary>The boxes a file names itself ("hit_0_min", "hit_0_max", ...), at most `count`; an empty list when it names none.</summary>
         static List<BoxCollider> HitBoxes(GameObject go, VehicleAsset a, int count)
         {
@@ -15,7 +16,7 @@ namespace ARO.Vehicles
             for (int i = 0; i < count; i++)
             {
                 var lo = a.Find("hit_" + i + "_min"); var up = a.Find("hit_" + i + "_max"); if (lo == null || up == null) break;
-                var c = go.AddComponent<BoxCollider>(); c.center = (V(lo) + V(up)) * 0.5f; c.size = new Vector3(Mathf.Abs(up.X - lo.X), Mathf.Abs(up.Y - lo.Y), Mathf.Abs(up.Z - lo.Z)); l.Add(c);
+                var c = go.AddComponent<BoxCollider>(); c.center = (V(lo) + V(up)) * 0.5f; c.size = new Vector3(Mathf.Abs(up.X - lo.X), Mathf.Abs(up.Y - lo.Y), Mathf.Abs(up.Z - lo.Z)); if (Slide == null) Slide = new PhysicsMaterial("steel side") { dynamicFriction = 0.12f, staticFriction = 0.12f, bounciness = 0f, frictionCombine = PhysicsMaterialCombine.Minimum }; c.sharedMaterial = Slide; l.Add(c);
             }
             return l;
         }

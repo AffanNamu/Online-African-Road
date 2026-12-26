@@ -67,3 +67,7 @@ A spec with `"traffic": true` also writes `<id>_traffic.bytes`: three lighter le
 
 ## Checks
 `tests/NetCore.Tests/VehicleFileTests.cs` (format, figures, arms, car cameras), `CabinMotionTests.cs` (instruments, gear hand, traffic lamps, engine sounds), `tools/blender/tests/test_vehicle_kit.py` (build), `tools/webgl-vehicles.js` (the real game, with pictures). Binaries are never committed: CI builds the files from the specs.
+
+## Service vehicles
+
+A spec with `"service": true` (the recovery truck, `recovery_01`) is only ever seen from outside: it gets a `_traffic` file and no file of its own. A `deck` point says where a loaded vehicle stands. Indicator lamps higher than 2.95 m are beacons and shine all round (`LampGlow`). See `docs/BREAKDOWNS.md`.

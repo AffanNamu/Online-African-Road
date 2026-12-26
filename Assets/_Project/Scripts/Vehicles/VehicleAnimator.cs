@@ -14,7 +14,7 @@ namespace ARO.Vehicles
         struct Arm { public Transform Upper, Fore, Hand; public Vector3 Shoulder, Elbow, Wrist, Pole; public float A, B; }
 
         readonly List<Hub> _hubs = new List<Hub>(); readonly List<WheelAxle> _axles = new List<WheelAxle>(); readonly Arm[] _arms = new Arm[2]; bool _hands;
-        Transform _wheel; Vector3 _axis = Vector3.back, _centre; float _turnDeg, _turn, _dialKmh = 200f, _dialRpm = 6000f; Material _dash, _cabin; VehicleController _vc; LODGroup _lod; DriverRig _driver; bool _cabinLit;
+        Transform _wheel; Vector3 _axis = Vector3.back, _centre; float _turnDeg, _turn, _dialKmh = 200f, _dialRpm = 6000f; Material _dash; Material[] _cabin; VehicleController _vc; LODGroup _lod; DriverRig _driver; bool _cabinLit;
         static readonly int Speed = Shader.PropertyToID("_Speed"), Rpm = Shader.PropertyToID("_Rpm"), Kmh = Shader.PropertyToID("_Kmh"), Gear = Shader.PropertyToID("_Gear"), SignsA = Shader.PropertyToID("_SignsA"), SignsB = Shader.PropertyToID("_SignsB"), Fuel = Shader.PropertyToID("_Fuel"), CabinAt = Shader.PropertyToID("_CabinAt"), CabinFwd = Shader.PropertyToID("_CabinFwd"), CabinTint = Shader.PropertyToID("_CabinTint");
         static readonly Vector4 Day = new Vector4(0.115f, 0.108f, 0.100f), Night = new Vector4(0.42f, 0.31f, 0.21f);      // linear light: grey daylight off seats and roof, the warm glow of the dials
 
@@ -48,8 +48,8 @@ namespace ARO.Vehicles
         /// <summary>The colour of the lines of light in a 2050 cabin; it tints what the cabin looks like at night. Black: an ordinary cabin.</summary>
         public Color Glow { get; set; } = Color.black;
 
-        /// <summary>The bodywork material of this vehicle, which carries the light of its own cabin.</summary>
-        public void LightCabin(Material body) => _cabin = body;
+        /// <summary>The materials of this vehicle that are seen from the driver's seat; they carry the light of its own cabin.</summary>
+        public void LightCabin(params Material[] seen) => _cabin = seen;
 
         void LateUpdate()
         {
@@ -80,10 +80,10 @@ namespace ARO.Vehicles
         void Cabin()
         {
             bool on = _driver != null && _driver.seenFromInside && _wheel != null; if (_cabin == null || !on && !_cabinLit) return;
-            _cabinLit = on; if (!on) { _cabin.SetVector(CabinTint, Vector4.zero); return; }
+            _cabinLit = on; if (!on) { foreach (var m in _cabin) m.SetVector(CabinTint, Vector4.zero); return; }
             var at = _wheel.parent.TransformPoint(_centre - _axis * 0.15f + Vector3.up * 0.14f);        // between the wheel and the dials; the axis points at the driver
-            _cabin.SetVector(CabinAt, new Vector4(at.x, at.y, at.z, 1.9f)); _cabin.SetVector(CabinFwd, transform.forward);
-            _cabin.SetVector(CabinTint, Vector4.Lerp(Glow == Color.black ? Night : new Vector4(0.12f + 0.30f * Glow.r, 0.12f + 0.30f * Glow.g, 0.12f + 0.30f * Glow.b), Day, Mathf.InverseLerp(0.15f, 0.45f, VehicleSky.Light)));
+            var tint = Vector4.Lerp(Glow == Color.black ? Night : new Vector4(0.12f + 0.30f * Glow.r, 0.12f + 0.30f * Glow.g, 0.12f + 0.30f * Glow.b), Day, Mathf.InverseLerp(0.15f, 0.45f, VehicleSky.Light));
+            foreach (var m in _cabin) { m.SetVector(CabinAt, new Vector4(at.x, at.y, at.z, 1.9f)); m.SetVector(CabinFwd, transform.forward); m.SetVector(CabinTint, tint); }
         }
 
         /// <summary>For tests and pictures: the hand on its way to the selector (0 to 1).</summary>

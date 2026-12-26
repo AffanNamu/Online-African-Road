@@ -53,6 +53,9 @@ namespace ARO.Game
         public static bool Bodies => Drive && Url.Contains("bodies=1");
         /// <summary>"&cargo=Cement Bags": a job with that cargo, 120 m ahead, on this page alone: shows which body it asks for and where that waits.</summary>
         public static string Cargo { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "cargo"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z &()]{3,40}$") ? v : null; } }
+        /// <summary>"&warehouse=1": a warehouse 160 m up the road with three jobs that exist on this page alone. "&crane=1": a container is set down on the long board behind the head, as a crane does it.</summary>
+        public static bool Warehouse => Drive && Url.Contains("warehouse=1");
+        public static bool Crane => Drive && Url.Contains("crane=1");
         public static bool AutoHitch => Drive && Url.Contains("hitch=1");
         /// <summary>"&watch=van_danfo_01,keke_01" beside orbit: the review camera rides beside moving vehicles of these models. Null when absent.</summary>
         public static string Watch { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "watch"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9_,]{3,200}$") ? v : null; } }
@@ -60,6 +63,9 @@ namespace ARO.Game
         public static string Orbit { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "orbit"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[-0-9.:,]{5,200}$") ? v : null; } }
         /// <summary>"?smoke=drive&hold=1&slow=0.12": time runs at that share once the vehicle is held, so that a hand on its way to the gear or a blinking lamp can be photographed. -1 when absent.</summary>
         public static float Slow => Hold ? LightingHour.QueryNumber(Url, "slow", 0.02f, 1f) : -1f;
+        /// <summary>"?smoke=drive&trouble=dead|stuck|roll|fuel|crash": a few seconds after the start the vehicle is hurt that way (RoadsideHelp), and "&help=moving|garage" answers the panel by itself. Null when absent.</summary>
+        public static string Trouble { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "trouble"); return v == "dead" || v == "stuck" || v == "roll" || v == "fuel" || v == "crash" ? v : null; } }
+        public static string Help { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "help"); return v == "moving" || v == "garage" ? v : null; } }
         /// <summary>"?smoke=drive&adtest=1": advertising fixture. Every board in a loaded chunk shows a generated test image through the real atlas and mesh path, no network (CI proves the rendering path; the data path is the API contract).</summary>
         public static bool AdTest => Drive && Url.Contains("adtest=1");
         /// <summary>"?smoke=drive&weather=clear|cloudy|rain|wet": a named test weather. Null when absent or unknown.</summary>

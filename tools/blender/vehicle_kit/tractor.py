@@ -3,9 +3,10 @@ lines. They drive alone, or with one of the bodies of trailer.py behind them. An
 `build(spec)` reads spec["tractor"]: "roof" (high, mid, low), "sleeper" (how deep the cab is), "rear" (the driven axles), "king" (where the coupling stands), "end" (the end of the frame). Blender axes: metres, front at -Y."""
 from __future__ import annotations
 import math
+import sys
 import numpy as np
-from . import cabin50, core as K, shapes as S
-from .shapes import box, soft, cyl, tube, lathe, prism, ring, round_poly, cut, slices, place, text, smooth_path
+from . import cabin50, core as K, longnose, shapes as S
+from .shapes import box, soft, cyl, tube, lathe, prism, ring, round_poly, cut, slices, place, smooth_path
 from .truck import FONT
 
 BOLD, HEAVY = FONT / "Montserrat-Bold.ttf", FONT / "Montserrat-ExtraBold.ttf"
@@ -14,11 +15,20 @@ PLATE_Z = 1.20                                                                  
 ROOFS = {                                                                                            # height, how far forward the skin reaches there, half the width
     "high": ([1.00, 1.20, 1.50, 1.80, 2.05, 2.30, 2.60, 2.90, 3.06, 3.20, 3.40, 3.58, 3.70, 3.79, 3.84, 3.865], [-3.715, -3.735, -3.745, -3.742, -3.725, -3.675, -3.595, -3.505, -3.450, -3.385, -3.265, -3.130, -3.020, -2.900, -2.780, -2.640], [1.205, 1.225, 1.240, 1.245, 1.245, 1.240, 1.230, 1.218, 1.211, 1.204, 1.193, 1.180, 1.165, 1.130, 1.075, 0.98]),
     "mid": ([1.00, 1.20, 1.50, 1.80, 2.05, 2.30, 2.60, 2.90, 3.06, 3.16, 3.26, 3.34, 3.39], [-3.715, -3.735, -3.745, -3.742, -3.725, -3.675, -3.595, -3.505, -3.450, -3.390, -3.290, -3.140, -2.960], [1.205, 1.225, 1.240, 1.245, 1.245, 1.240, 1.225, 1.205, 1.192, 1.175, 1.140, 1.070, 0.94]),
+    "flat": ([1.00, 1.20, 1.50, 1.80, 2.05, 2.30, 2.60, 2.90, 3.04, 3.12, 3.18, 3.215], [-3.700, -3.705, -3.710, -3.710, -3.705, -3.672, -3.615, -3.550, -3.500, -3.440, -3.330, -3.160], [1.215, 1.230, 1.240, 1.245, 1.245, 1.240, 1.230, 1.215, 1.200, 1.175, 1.115, 0.99]),      # behind a long nose: upright, with a flat screen
     "low": ([1.00, 1.20, 1.50, 1.80, 2.05, 2.30, 2.60, 2.90, 3.04, 3.10, 3.15, 3.18], [-3.715, -3.735, -3.745, -3.742, -3.725, -3.675, -3.595, -3.505, -3.440, -3.380, -3.280, -3.140], [1.205, 1.225, 1.240, 1.245, 1.245, 1.240, 1.225, 1.205, 1.185, 1.155, 1.095, 0.98]),
 }
 
 
-def mirror(o): S.place(o, scale=(-1, 1, 1)); return o
+def text(t, m, size, loc, rot, depth=0.004, font=None, align="CENTER"):
+    """Lettering, marked as lying on what is behind it."""
+    x, z = math.radians(rot[0]), math.radians(rot[2]); return K.laid_on(S.text(t, m, size, loc, rot, depth, font, align), (math.sin(x) * math.sin(z), -math.sin(x) * math.cos(z), math.cos(x)))
+
+
+def mirror(o):
+    S.place(o, scale=(-1, 1, 1)); at = o.data.attributes.get("laid_on")
+    if at is not None: v = np.empty(len(o.data.vertices) * 3, np.float32); at.data.foreach_get("vector", v); v[0::3] *= -1; at.data.foreach_set("vector", v)
+    return o
 def two(make):
     """The part and its mirror image: `make(side)` is drawn on the driver's side (+x); lettering takes the side into account itself."""
     a, b = make(1), make(-1); return (a if isinstance(a, list) else [a]) + [mirror(o) for o in (b if isinstance(b, list) else [b])]
@@ -55,7 +65,7 @@ class Cab:
             for i in range(nx): a = j * n + i; f += [(a, a + 1, a + n + 1, a + n), (m0 + a, m0 + a + n, m0 + a + n + 1, m0 + a + 1)]
         e = list(range(n)) + [j * n + nx for j in range(1, nz + 1)] + [nz * n + i for i in range(nx - 1, -1, -1)] + [j * n for j in range(nz - 1, 0, -1)]
         for a, b in zip(e, e[1:] + e[:1]): f.append((a, m0 + a, m0 + b, b))
-        o = S.obj("patch", v, f, m, 0); S.apply(o, "BEVEL", width=0.006, segments=2, limit_method="ANGLE"); K.shade(o, 40); return o
+        o = S.obj("patch", v, f, m, 0); S.apply(o, "BEVEL", width=0.006, segments=2, limit_method="ANGLE"); K.shade(o, 40); return K.laid_on(o, (0, -1, 0))
 
     def on_front(self, o, off=0.0): [setattr(v.co, "y", self.front(v.co.x, v.co.z) - off + v.co.y) for v in o.data.vertices]; K.shade(o, 30); return o
     def band(self, pts, m, off=0.003):
@@ -66,7 +76,7 @@ class Cab:
             for s in (-1, 1): q = np.array([y, z]) + n * h * s; v.append((self.side(q[1]) + off, q[0], q[1]))
         o = S.obj("band", v, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(len(P) - 1)], m, 60)
         if sum(p.normal.x * p.area for p in o.data.polygons) < 0: o.data.flip_normals()
-        return o
+        return K.laid_on(o, (1, 0, 0))
 
 
 SCREEN = lambda: round_poly([(-1.055, 2.10), (1.055, 2.10), (1.020, 3.00), (-1.020, 3.00)], [0.10, 0.10, 0.13, 0.13], 6)
@@ -79,10 +89,11 @@ def shell(c, H):
     body, glass = [], []; o = H.solid(); inner = H.solid(0.055, 1.49, 3.02 if H.top < 3.3 else min(H.top - 0.12, 3.40), "lining"); arch = cyl((-1.5, AXLE, R + 0.02), (1.5, AXLE, R + 0.02), 0.70, "seal", 48)
     wins = [prism(SCREEN(), "y", -4.2, -3.05, "seal"), prism(WINDOW(), "x", 0.95, 1.6, "seal"), prism([(y, z) for y, z in WINDOW()][::-1], "x", -1.6, -0.95, "seal")]; gaps = [ring(DOOR(), 0.008, "x", 1.185, 1.6), ring(DOOR(), 0.008, "x", -1.6, -1.185)]
     g = H.solid(0.016, 1.9, 3.05, "glass"); cut(g, H.solid(0.022, 1.8, 3.10, "glass")); j = K.join([S.copy(w) for w in wins], "w"); cut(g, j, "INTERSECT"); S.outside_only(g, (0, -2.5, 2.5)); K.shade(g, 70); glass.append(g)
-    cut(o, arch); cut(o, inner); cut(o, wins); cut(o, gaps); K.shade(o, 32); body.append(o)
+    cut(o, arch) if not c.get("nose") else None; cut(o, inner); cut(o, wins); cut(o, gaps); K.shade(o, 32); body.append(o)
     r = ring(SCREEN(), 0.030, "y", 0.0, 0.034, "seal"); body.append(H.on_front(r, 0.004))
     for sg in (1, -1):
         r = ring(WINDOW(), 0.022, "x", -0.10, 0.004, "seal"); [setattr(v.co, "x", v.co.x + H.side(v.co.z)) for v in r.data.vertices]; body.append(r if sg > 0 else mirror(r))
+        if c.get("nose"): continue
         # the edge of the wheel arch, a dark lip
         a = tube([(1.222, AXLE + 0.705 * math.cos(t), R + 0.02 + 0.705 * math.sin(t)) for t in np.linspace(0.70, math.pi - 0.70, 22)], 0.024, "plastic", 8, up=(1, 0, 0)); body.append(a if sg > 0 else mirror(a))
     return body, glass
@@ -91,6 +102,7 @@ def shell(c, H):
 def face(c, H):
     """The mask of black glass, the slats that dip to the middle like the neck of a gown, the name, the line of light."""
     b = []; F = H.front; style = c.get("face", "slats")
+    if c.get("nose"): return wipers(c, H)
     if style == "classic": return b + face_classic(c, H) + wipers(c, H)
     if style == "shield": return b + face_shield(c, H) + wipers(c, H)
     b.append(H.patch(-1.06, 1.06, 1.03, 2.00, 0.010, "gloss_black", 0.03, 22, 14, lambda u, w: (-(2 * u - 1) * 0.10 * (1 - w) ** 1.5, 0.045 * abs(2 * u - 1) ** 2 * w)))
@@ -98,11 +110,14 @@ def face(c, H):
     n = 7
     for i in range(n):                                                                               # slats: each a V, fine gold on every edge but the last
         z = 1.115 + i * 0.076; e = 0.90 + 0.012 * i; dip = lambda x: z - 0.062 * (1 - abs(x) / e); X = np.concatenate([np.linspace(-e, 0, 12), np.linspace(0, e, 12)[1:]])
-        b.append(tube([(x, F(x, dip(x)) - 0.034, dip(x)) for x in X], 0.026, "plastic" if i % 2 else "black", 10, flat=0.42, up=(0, 0, 1)))
-        if i % 2 == 0 or i == n - 1: b.append(tube([(x, F(x, dip(x) + 0.013) - 0.050, dip(x) + 0.013) for x in X], 0.0042, c.get("trim_metal", "gold"), 6, up=(0, 0, 1)))
+        b.append(laid([(x, F(x, dip(x)) - 0.034, dip(x)) for x in X], 0.026, "plastic" if i % 2 else "black", 10, flat=0.42, up=(0, 0, 1)))
+        if i % 2 == 0 or i == n - 1: b.append(laid([(x, F(x, dip(x) + 0.013) - 0.050, dip(x) + 0.013) for x in X], 0.0042, c.get("trim_metal", "gold"), 6, up=(0, 0, 1)))
     b.append(text("ARO", "chrome", 0.215, (0, F(0, 1.83) - 0.026, 1.815), (90, 0, 0), 0.022, HEAVY)); [S.apply(o, "BEVEL", width=0.0025, segments=1, limit_method="ANGLE", angle_limit=0.9) for o in b[-1:]]
     m = c.get("name_metal", "gold"); b.append(text(c.get("line", "TITAN"), m, 0.088, (-0.70, F(0.70, 1.80) - 0.024, 1.795), (90, 0, -4), 0.010, HEAVY)); b.append(text(c["model"], m, 0.098, (0.70, F(0.70, 1.80) - 0.024, 1.795), (90, 0, 4), 0.010, HEAVY))
     return b + blades(H) + wipers(c, H)
+
+
+def laid(*a, **k): return K.laid_on(tube(*a, **k), (0, -1.15, 0))
 
 
 def blades(H, m="gloss_black", z0=1.05, z1=1.97):
@@ -111,13 +126,13 @@ def blades(H, m="gloss_black", z0=1.05, z1=1.97):
         out = []
         for z in np.linspace(z0, z1, 24):
             w, f, r = H.side(z), H.at(z, H.f), H.corner; T = np.radians(np.linspace(18, 60, 9)); out.append([(w - r + (r + q) * math.sin(t), f + r - (r + q) * math.cos(t) - H.crown * (1 - ((w - r + r * math.sin(t)) / w) ** 2) * math.cos(t), z) for q, TT in ((0.022, T), (-0.03, T[::-1])) for t in TT])
-        return slices(out, m, "blade")
+        q = slices(out, m, "blade"); return K.laid_on(q, (0.6, -0.6, 0))
     return two(blade)
 
 
 def on_mask(H, pts, off, r, m, sides=8, closed=False, flat=1.0, up=(0, 1, 0)):
     """A tube laid on the front along points (x, z)."""
-    return tube([(x, H.front(x, z) - off, z) for x, z in pts], r, m, sides, closed, flat=flat, up=up)
+    return laid([(x, H.front(x, z) - off, z) for x, z in pts], r, m, sides, closed, flat=flat, up=up)
 
 
 def face_classic(c, H):
@@ -210,9 +225,10 @@ def rear_wall(c, H, end):
     """What the driver of the car behind sees when the head runs alone: ribs, the name, the air intake, the exhaust, the coiled air lines on their hook."""
     b, hoses = [], []; y = H.back; zt = min(H.top - 0.35, 3.25)
     b += [box((x - 0.018, y - 0.004, 1.30), (x + 0.018, y + 0.014, zt), "paint", 0.006) for x in (-0.66, -0.33, 0.33, 0.66)]; b.append(box((-0.80, y - 0.004, 1.86), (0.80, y + 0.018, 1.90), "paint", 0.006)); b.append(text("ARO", "gloss_black", 0.30, (0, y + 0.012, 2.42), (90, 0, 180), 0.010, HEAVY))
-    # snorkel on the left, exhaust with its heat shield on the right
-    b.append(soft((0.86, y + 0.02, 1.15), (1.13, y + 0.26, zt + 0.10), "plastic", 0.05, levels=1)); b += [box((0.89, y + 0.255, zt - 0.62 + i * 0.075), (1.10, y + 0.272, zt - 0.590 + i * 0.075), "black", 0.004) for i in range(8)]
-    b.append(cyl((-0.98, y + 0.16, 1.10), (-0.98, y + 0.16, zt + 0.12), 0.085, "satin", 28, 0.01)); b.append(tube(smooth_path([(-0.98, y + 0.16, zt + 0.08), (-0.98, y + 0.16, zt + 0.24), (-1.00, y + 0.24, zt + 0.36)], 6), 0.060, "chrome", 20)); b += [cyl((-0.98, y + 0.16, z), (-0.98, y + 0.16, z + 0.018), 0.092, "black", 28) for z in (1.4, 1.9, 2.4, 2.9) if z < zt]
+    # snorkel on the left, exhaust with its heat shield on the right; a long nose has its pipes at the corners instead
+    if c.get("stacks"): b += longnose.stacks(c, H, c["stacks"])
+    else: b.append(soft((0.86, y + 0.02, 1.15), (1.13, y + 0.26, zt + 0.10), "plastic", 0.05, levels=1)); b += [box((0.89, y + 0.255, zt - 0.62 + i * 0.075), (1.10, y + 0.272, zt - 0.590 + i * 0.075), "black", 0.004) for i in range(8)]
+    if not c.get("stacks"): b.append(cyl((-0.98, y + 0.16, 1.10), (-0.98, y + 0.16, zt + 0.12), 0.085, "satin", 28, 0.01)); b.append(tube(smooth_path([(-0.98, y + 0.16, zt + 0.08), (-0.98, y + 0.16, zt + 0.24), (-1.00, y + 0.24, zt + 0.36)], 6), 0.060, "chrome", 20)); b += [cyl((-0.98, y + 0.16, z), (-0.98, y + 0.16, z + 0.018), 0.092, "black", 28) for z in (1.4, 1.9, 2.4, 2.9) if z < zt]
     b.append(box((-0.72, y + 0.03, 1.035), (0.72, y + 0.72, 1.060), "floor_metal", 0.004)); b += [box((-0.72, y + 0.06 + i * 0.095, 1.060), (0.72, y + 0.078 + i * 0.095, 1.067), "aluminium", 0.002) for i in range(7)]      # the walkway over the gearbox
     b.append(box((-0.34, y + 0.004, 1.60), (0.34, y + 0.05, 1.72), "black", 0.010))
     for i, (x, m) in enumerate(((-0.22, "red"), (0.0, "black"), (0.22, "yellow"))):
@@ -255,11 +271,11 @@ def fifth_wheel(y, z):
 
 def frame(c, H):
     """The rails with everything that hangs on them."""
-    b, brake, ind, rev = [], [], [], []; rear, king, end = c["rear"], c["king"], c["end"]; y0 = H.back + 0.14
+    b, brake, ind, rev = [], [], [], []; rear, king, end = c["rear"], c["king"], c["end"]; y0 = H.back + 0.14; ax = c.get("axle", AXLE)
     for sg in (1, -1):
-        b.append(box((sg * 0.42 - 0.04, -3.60, 0.74), (sg * 0.42 + 0.04, end - 0.04, 0.985), "frame", 0.012)); b += S.leaf_spring(sg * 0.56, AXLE, 0.66, 1.25)
+        b.append(box((sg * 0.42 - 0.04, ax - {"classic": 1.22, "aero": 0.66}[c["nose"]] if c.get("nose") else -3.60, 0.74), (sg * 0.42 + 0.04, end - 0.04, 0.985), "frame", 0.012)); b += S.leaf_spring(sg * 0.56, ax, 0.66, 1.25)
         for y in rear: b.append(soft((sg * 0.54 - 0.11, y + 0.22, 0.52), (sg * 0.54 + 0.11, y + 0.46, 0.78), "rubber", 0.06, levels=1)); b.append(box((sg * 0.54 - 0.045, y - 0.42, 0.50), (sg * 0.54 + 0.045, y + 0.46, 0.545), "frame", 0.008))
-    b += [box((-0.42, y, 0.80), (0.42, y + 0.08, 0.93), "frame", 0.01) for y in np.arange(-1.6, end - 0.3, 0.62)]; b.append(cyl((-0.95, AXLE, R), (0.95, AXLE, R), 0.05, "frame", 14)); b.append(soft((-0.36, -3.30, 0.55), (0.36, -1.70, 1.10), "frame", 0.08, levels=1)); b.append(soft((-0.22, -1.72, 0.56), (0.22, -0.95, 0.98), "frame", 0.07, levels=1))
+    b += [box((-0.42, y, 0.80), (0.42, y + 0.08, 0.93), "frame", 0.01) for y in np.arange(-1.6, end - 0.3, 0.62)]; b.append(cyl((-0.95, ax, R), (0.95, ax, R), 0.05, "frame", 14)); b.append(soft((-0.36, -3.30, 0.55), (0.36, -1.70, 1.10), "frame", 0.08, levels=1)); b.append(soft((-0.22, -1.72, 0.56), (0.22, -0.95, 0.98), "frame", 0.07, levels=1))
     b.append(cyl((0, -0.98, 0.70), (0, rear[0], 0.60), 0.05, "frame", 16)); b += [cyl((0, a, 0.60), (0, e, 0.60), 0.045, "frame", 14) for a, e in zip(rear, rear[1:])]
     for y in rear: b.append(cyl((-0.85, y, R), (0.85, y, R), 0.085, "frame", 16)); b.append(soft((-0.22, y - 0.22, 0.34), (0.22, y + 0.22, 0.78), "frame", 0.13))
     # left: the polished tank; right: battery and air; a step in front of both
@@ -306,6 +322,7 @@ def interior(c, H):
         b += cabin50.pattern(look.get("pattern", "diamonds"), -0.95, 0.95, lambda x: bk - 0.034, fl + 1.02, 0.10, c.get("inlay", "gold"), 0.0016)
         for sg in (1, -1):                                                                            # curtains drawn aside
             v = [(sg * (wi - 0.02 - 0.012 * i - 0.018 * math.sin(i * 1.5)), bk - 0.66 + 0.018 * i, z) for z in (roof_z - 0.06, fl + 0.60) for i in range(15)]; b.append(S.obj("curtain", v, [(i, i + 1, 16 + i, 15 + i) for i in range(14)], c.get("curtain", "accent_cloth"), 60))
+    if c.get("nose"): b += longnose.home(c, H, sys.modules[__name__], wi, roof_z, fl, bk)
     b += [box((x - w, -3.34, 1.60), (x + w, -3.32, 1.72), "rubber", 0.004, rot=(-32, 0, 0)) for x, w in ((x0 + 0.17, 0.036), (x0 + 0.02, 0.046))]
     # from home: cloth with a fringe, pennants, beads
     b += cabin50.cloth(-1.06, x0 - 0.86, -3.58, -3.055, dz, c.get("cloth", "wool"), bow); F = H.front
@@ -321,17 +338,18 @@ def game(p): return (-float(p[0]), float(p[2]), -float(p[1]))
 
 def build(spec):
     K.clear(); c = spec["tractor"]; assert cabin50.wanted(spec), "a Titan has the cabin of 2050"; S.SURF.update(grease=S.s((0.16, 0.16, 0.165), 0.75, 0.50), polished=S.s((0.80, 0.81, 0.83), 1.0, 0.80)); H = Cab(c.get("roof", "high"), c.get("back", -1.50)); end, king = c["end"], c["king"]
-    b, glass = shell(c, H); b += face(c, H); br, head = roof(c, H); b += br; b += sides(c, H); bw, hoses = rear_wall(c, H, end); b += bw; bb, h2, ind, lens = bumper(c); b += bb; head += h2; glass += lens; bi, screen, rim, rest = interior(c, H); b += bi; spec["tablet"] = c["tablet"]; bf, brake, i2, rev = frame(c, H); b += bf
+    b, glass = shell(c, H); b += face(c, H); br, head = roof(c, H); b += br; b += sides(c, H); bw, hoses = rear_wall(c, H, end); b += bw; bb, h2, ind, lens = longnose.build(c, H, sys.modules[__name__]) if c.get("nose") else bumper(c); b += bb; head += h2; glass += lens; bi, screen, rim, rest = interior(c, H); b += bi; spec["tablet"] = c["tablet"]; bf, brake, i2, rev = frame(c, H); b += bf
     if c.get("deflector"):
         t = c["deflector"]; rows = [[(x, y, z) for x, y in round_poly([(-w, y0), (w, y0), (w, H.back + 0.02), (-w, H.back + 0.02)], [0.26, 0.26, 0.03, 0.03], 7)] for z, w, y0 in ((H.top - 0.07, 1.04, -2.98), (H.top + 0.10, 1.04, -2.72), (H.top + 0.32, 1.02, -2.36), (t - 0.04, 0.99, -2.06), (t, 0.94, -1.94))]; b.append(slices(rows, "paint", "deflector")); b += [text("ARO", c.get("side_name", "gold"), 0.17, (sg * 1.018, (-2.10 + H.back) / 2, (H.top + t) / 2 + 0.02), (90, 0, 90 * sg), 0.008, HEAVY) for sg in (1, -1)] if t - H.top > 0.3 else []
     P = S.painted; parts = {("body", "body"): P(b), ("body", "hoses"): P(hoses), ("glass", "glass"): P(glass), ("head", "head"): P(head), ("brake", "brake"): P(brake), ("reverse", "reverse"): P(rev), ("indicators", "indicators"): P(ind + i2), ("screen", "screen"): P(screen), ("selector", "selector"): P(c["selector"]["parts"])}; spec["selector"] = c["selector"]["at"]
     rim.name = "rim"; parts[("steering", "steering")] = P([rim] + rest); spec["wheels"] = []
-    for i, (y, fr) in enumerate([(AXLE, True)] + [(y, False) for y in c["rear"]]):
+    for i, (y, fr) in enumerate([(c.get("axle", AXLE), True)] + [(y, False) for y in c["rear"]]):
         for sg, n in ((1, "l"), (-1, "r")):
-            node = f"{'frmt'[i]}{n}"; spec["wheels"].append(dict(node=node, at=[y, sg], steer=fr, drive=not fr)); o = S.truck_wheel(R, 0.30, 1, dual=not fr, front=fr, face=c.get("rims", "alloy"))
+            node = f"{'frmt'[i]}{n}"; spec["wheels"].append(dict(node=node, at=[y, sg], steer=fr, drive=not fr)); o = S.truck_wheel(R, 0.30, 1, dual=not fr, front=fr, face=c.get("rims", "alloy")) + (longnose.wheel_dress(c["caps"], fr, not fr) if c.get("caps") else [])
             for q in o: place(q, scale=(-1, 1, 1)) if sg < 0 else None; place(q, (sg * 1.075, y, R))
             parts[("wheel", node)] = P(o)
     # what the game needs to couple a trailer, and the boxes the head hits things with (a cab and a low frame: a trailer reaches over the frame)
     top = max(H.top, c.get("deflector") or 0); spec["extra_points"] = [("king", game((0, king, PLATE_Z)), (0, 0))] + [(f"hose_{i}", game((x, H.back + 0.085, 1.66)), (0, 0)) for i, x in enumerate((-0.22, 0.0, 0.22))]
-    for i, (lo, hi) in enumerate((((-1.20, -3.86, 0.50), (1.20, H.back + 0.10, top)), ((-1.15, H.back + 0.10, 0.50), (1.15, end, 1.02)))): spec["extra_points"] += [(f"hit_{i}_min", game((hi[0], hi[1], lo[2])), (0, 0)), (f"hit_{i}_max", game((lo[0], lo[1], hi[2])), (0, 0))]
+    nose = [((-1.20, c["axle"] - 1.26, 0.50), (1.20, -3.70, 1.95))] if c.get("nose") else []
+    for i, (lo, hi) in enumerate([((-1.20, -3.70 if nose else -3.86, 0.50), (1.20, H.back + 0.10, top)), ((-1.15, H.back + 0.10, 0.50), (1.15, end, 1.02))] + nose): spec["extra_points"] += [(f"hit_{i}_min", game((hi[0], hi[1], lo[2])), (0, 0)), (f"hit_{i}_max", game((lo[0], lo[1], hi[2])), (0, 0))]
     return parts

@@ -23,7 +23,7 @@ namespace ARO.NetCore
         {
             new TrailerSpec { Id = "trailer_box_01", Name = "Container", Kind = TrailerKind.Container, TareKg = 6200, MaxLoadKg = 30000, Loads = new[] { "box" }, FullKg = new[] { 21000f } },
             new TrailerSpec { Id = "trailer_tank_01", Name = "Fuel tank", Kind = TrailerKind.Tank, TareKg = 7800, MaxLoadKg = 36000, Loads = new[] { "fuel" }, FullKg = new[] { 33000f }, SuspensionHz = 1.65f },
-            new TrailerSpec { Id = "trailer_flat_01", Name = "Long board", Kind = TrailerKind.LongBoard, TareKg = 6800, MaxLoadKg = 32000, Loads = new[] { "cement", "pipes" }, FullKg = new[] { 27000f, 18000f } },
+            new TrailerSpec { Id = "trailer_flat_01", Name = "Long board", Kind = TrailerKind.LongBoard, TareKg = 6800, MaxLoadKg = 32000, Loads = new[] { "cement", "pipes", "container" }, FullKg = new[] { 27000f, 18000f, 24000f } },
             new TrailerSpec { Id = "trailer_open_01", Name = "Open body", Kind = TrailerKind.OpenBody, TareKg = 8200, MaxLoadKg = 30000, Loads = new[] { "sacks" }, FullKg = new[] { 24000f } },
         };
         public static IReadOnlyList<TrailerSpec> All => _all;
@@ -107,6 +107,15 @@ namespace ARO.NetCore
             return none;
         }
         static float Clamp(float v, float a, float b) => v < a ? a : v > b ? b : v;
+    }
+
+    /// <summary>How far a long truck may turn its front wheels: at a walk to the stops, at speed only as far as the load stays upright and the body follows.</summary>
+    public static class LongSteer
+    {
+        /// <summary>Sideways pull the driver allows, m/s2: alone, with an empty body, with a full one.</summary>
+        public const float Alone = 4.2f, Empty = 3.2f, Full = 2.4f;
+        public static float LimitDeg(float kmh, float wheelbase, float pull) { float v = Math.Abs(kmh) / 3.6f; if (!(v > 1.2f)) return 90f; return Math.Max(2.5f, (float)(Math.Atan(wheelbase * pull / (v * v)) * 180.0 / Math.PI)); }
+        public static float Pull(bool body, float loadShare) => !body ? Alone : Empty + (Full - Empty) * Math.Max(0f, Math.Min(1f, loadShare));
     }
 
     public static class Angles
