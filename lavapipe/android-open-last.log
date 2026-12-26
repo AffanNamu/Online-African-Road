@@ -1,0 +1,584 @@
+--------- beginning of system
+         1798328489.760   545  1951 W ActivityTaskManager: callingPackage for (uid=2000, pid=4386) has no WPC
+         1798328489.838   545  1951 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+         1798328489.940   545   566 W ActivityManager: Slow operation: 100ms so far, now at startProcess: done creating new process record
+         1798328489.940   545   566 W ActivityManager: Slow operation: 100ms so far, now at startProcess: stepping in to startProcess
+         1798328489.940   545   566 W ActivityManager: Slow operation: 100ms so far, now at startProcess: done starting proc!
+--------- beginning of main
+         1798328490.399  4394  4394 V Unity   : Context Type: ActivityOrService
+         1798328490.523   545  1961 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w736dp h312dp 320dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(128, 0 - 1600, 672) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.187 fontWeightAdjustment=0}
+         1798328490.592   545  1961 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h712dp 320dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 128 - 720, 1552) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.187 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+         1798328491.030   545   563 I ActivityTaskManager: Displayed com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity for user 0: +1s257ms
+         1798328491.138  4394  4431 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+         1798328491.521  4394  4431 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 4, Memory = 3921mb
+         1798328491.521  4394  4431 I Unity   : ApplicationInfo 'com.africanroadsonline.test', Version '0.1.1', Min API Level '26', Target API Level '36'
+         1798328491.521  4394  4431 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
+         1798328491.521  4394  4431 I Unity   : Device Model 'Google sdk_gphone64_x86_64', OS 'Android OS 14 (API 34)'
+         1798328491.928   545  1949 E ActivityManager: Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1130:com.android.settings/1000 pkg com.android.settings
+         1798328491.928   545  1949 E ActivityManager: java.lang.Throwable
+         1798328491.928   545  1949 E ActivityManager: 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+         1798328491.928   545  1949 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+         1798328491.928   545  1949 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+         1798328491.928   545  1949 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+         1798328491.928   545  1949 E ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+         1798328491.928   545  1949 E ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+         1798328491.928   545  1949 E ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+         1798328491.928   545  1949 E ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+         1798328492.478  4394  4431 I Unity   : Company Name: African Roads Online
+         1798328492.478  4394  4431 I Unity   : Product Name: African Roads Online
+         1798328492.776   545   576 W ActivityManager: Slow operation: 77ms so far, now at startProcess: returned from zygote!
+         1798328492.776   545   576 W ActivityManager: Slow operation: 77ms so far, now at startProcess: done updating battery stats
+         1798328492.776   545   576 W ActivityManager: Slow operation: 77ms so far, now at startProcess: building log message
+         1798328492.776   545   576 W ActivityManager: Slow operation: 77ms so far, now at startProcess: starting to update pids map
+         1798328492.776   545   576 W ActivityManager: Slow operation: 77ms so far, now at startProcess: done updating pids map
+         1798328492.776   545   576 W ActivityManager: Slow operation: 75ms so far, now at startProcess: asking zygote to start proc
+         1798328492.794   545   576 W ActivityManager: Slow operation: 93ms so far, now at startProcess: returned from zygote!
+         1798328492.794   545   576 W ActivityManager: Slow operation: 93ms so far, now at startProcess: done updating battery stats
+         1798328492.794   545   576 W ActivityManager: Slow operation: 93ms so far, now at startProcess: building log message
+         1798328492.794   545   576 W ActivityManager: Slow operation: 93ms so far, now at startProcess: starting to update pids map
+         1798328492.794   545   576 W ActivityManager: Slow operation: 93ms so far, now at startProcess: done updating pids map
+         1798328493.591   545  2034 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+         1798328493.977   545   563 I ActivityTaskManager: Fully drawn com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity: +4s217ms
+         1798328495.772  4394  4431 I Unity   : [Settings] applied master=1.00 engine=1.00 steering=1.00 shake=1.00 hour=-1.0 names=True minimap=True shadows=True post=True speed=km/h quality=auto traffic=medium fps=False startup=True
+         1798328495.772  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328495.772  4394  4431 I Unity   : ARO.Game.SettingsStore:Apply(GameSettings, Boolean)
+         1798328495.772  4394  4431 I Unity   : ARO.Game.SettingsStore:Boot()
+         1798328495.772  4394  4431 I Unity   : 
+         1798328495.773  4394  4431 I Unity   : [Settings] loaded changed=0 stored=no
+         1798328495.773  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328495.773  4394  4431 I Unity   : ARO.Game.SettingsStore:Boot()
+         1798328495.773  4394  4431 I Unity   : 
+         1798328495.828  4394  4431 I Unity   : [Boot] African Roads Online starting, backend configured.
+         1798328495.828  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328495.828  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328495.828  4394  4431 I Unity   : 
+         1798328495.931  4394  4431 I Unity   : [Props] catalog loaded: 132 props (132 development placeholders, 0 production)
+         1798328495.931  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328495.931  4394  4431 I Unity   : ARO.World.PropLibrary:EnsureLoaded()
+         1798328495.931  4394  4431 I Unity   : ARO.World.PropLibrary:KnownIds()
+         1798328495.931  4394  4431 I Unity   : ARO.World.RouteDefinition:Prepare()
+         1798328495.931  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328495.931  4394  4431 I Unity   : 
+         1798328496.075  4394  4431 I Unity   : [Route] ng-lagos-ibadan: 13 control points, 47.6 km (real road 128 km), 12 profile runs, 2 bridges, 3 junctions, 1906 polyline nodes
+         1798328496.075  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.075  4394  4431 I Unity   : ARO.World.RouteDefinition:Prepare()
+         1798328496.075  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.075  4394  4431 I Unity   : 
+         1798328496.090  4394  4431 I Unity   : [Render] tier=low (url='') shadows=60m x1 msaa=1 renderScale=0.8 loadRadius=2 post=on (tonemap=True(neutral) grade=False vignette=False bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=PerPixel maxAdditionalLights=4 lampLights=0 lampGlowRange=250 wetEffects=True graphicsApi=OpenGLES3 rendererPostProcessData=present
+         1798328496.090  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.090  4394  4431 I Unity   : ARO.World.RenderingRig:Init(Camera, Light)
+         1798328496.090  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.090  4394  4431 I Unity   : 
+         1798328496.526  4394  4431 I Unity   : [Instancing] on: real buildings are drawn with GPU instancing
+         1798328496.526  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.526  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.526  4394  4431 I Unity   : 
+         1798328496.529  4394  4431 I Unity   : [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+         1798328496.529  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.529  4394  4431 I Unity   : ARO.Vehicles.FollowCamera:Awake()
+         1798328496.529  4394  4431 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798328496.529  4394  4431 I Unity   : UnityEngine.GameObject:AddComponent()
+         1798328496.529  4394  4431 I Unity   : ARO.Game.DrivingSession:Init(GameServices, RouteDefinition, Dictionary`2, Material, Material, Material, ChunkStreamer)
+         1798328496.529  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.529  4394  4431 I Unity   : 
+         1798328496.534  4394  4431 I Unity   : [Ads] ready (service), route ng-lagos-ibadan, atlas 2048x1024 (8 MB)
+         1798328496.534  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.534  4394  4431 I Unity   : ARO.Game.AdService:Init(GameServices, RouteDefinition, ChunkStreamer, Boolean)
+         1798328496.534  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.534  4394  4431 I Unity   : 
+         1798328496.772  4394  4431 I Unity   : [Light] sky=clouds (ARO/SkyClouds)
+         1798328496.772  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.772  4394  4431 I Unity   : ARO.World.TimeOfDay:Awake()
+         1798328496.772  4394  4431 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798328496.772  4394  4431 I Unity   : UnityEngine.GameObject:AddComponent()
+         1798328496.772  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.772  4394  4431 I Unity   : 
+         1798328496.772  4394  4431 I Unity   : [Light] cloud sky detail=low
+         1798328496.772  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.772  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.772  4394  4431 I Unity   : 
+         1798328496.779  4394  4431 I Unity   : [Lamp] init glow=ok puddles=ok emissive=ok trafficLamps=ok realLights=0 glowRange=250 wetEffects=True mode=Auto additionalLights=PerPixel perObjectLimit=4
+         1798328496.779  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.779  4394  4431 I Unity   : ARO.World.StreetLightSystem:Init(TimeOfDay, WeatherSystem, RouteDefinition, WorldMaterials, QualityTier, Transform)
+         1798328496.779  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.779  4394  4431 I Unity   : 
+         1798328496.784  4394  4431 I Unity   : [Crowd] ready: 10 designs, budget 20 people within 140 m
+         1798328496.784  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.784  4394  4431 I Unity   : ARO.World.CrowdRenderer:Init(Material)
+         1798328496.784  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.784  4394  4431 I Unity   : 
+         1798328496.903  4394  4431 I Unity   : [Crowd] real people: 10 designs, atlas 2048 px, LOD0 3194 / LOD1 896 triangles
+         1798328496.903  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.903  4394  4431 I Unity   : ARO.World.CrowdRenderer:UseReal(PeopleAsset, Texture2D)
+         1798328496.903  4394  4431 I Unity   : ARO.Game.GameBootstrap:LoadRealPeople(CrowdRenderer)
+         1798328496.903  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.903  4394  4431 I Unity   : 
+         1798328496.930  4394  4431 I Unity   : [CarNav] ng-lagos-ibadan: 4 roads, 25 lanes in 8 ms
+         1798328496.930  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.930  4394  4431 I Unity   : ARO.Game.CarNav:Create(DrivingSession, Hud, RouteDefinition)
+         1798328496.930  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.930  4394  4431 I Unity   : 
+         1798328496.968  4394  4431 I Unity   : [Touch] controls off
+         1798328496.968  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.968  4394  4431 I Unity   : ARO.Game.TouchControls:Init(DrivingSession, Hud, CarScreen, Action)
+         1798328496.968  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.968  4394  4431 I Unity   : 
+         1798328496.968  4394  4431 I Unity   : [Touch] ready style=Slide mobile=True touchscreen=True
+         1798328496.968  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.968  4394  4431 I Unity   : ARO.Game.TouchControls:Init(DrivingSession, Hud, CarScreen, Action)
+         1798328496.968  4394  4431 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798328496.968  4394  4431 I Unity   : 
+         1798328496.970  4394  4431 I Unity   : [Phone] com.africanroadsonline.test 0.1.1 on Google sdk_gphone64_x86_64, Android OS 14 / API-34 (UE1A.230829.050/12077443), Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)) (OpenGLES3), memory 3921 MB, screen 1600x720 safe (x:128.00, y:0.00, width:1472.00, height:720.00)
+         1798328496.970  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328496.970  4394  4431 I Unity   : ARO.Game.PhoneApp:Start()
+         1798328496.970  4394  4431 I Unity   : 
+         1798328497.034  4394  4431 I Unity   : [Traffic] model car_saloon_01: triangles 72969/26739/5900, 2340 KB
+         1798328497.034  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.034  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328497.034  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328497.034  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328497.034  4394  4431 I Unity   : 
+         1798328497.048  4394  4431 I Unity   : [Light] hour=0.694 source=clock night=True elev=-0.984 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.908 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328497.048  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.048  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328497.048  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328497.048  4394  4431 I Unity   : 
+         1798328497.048  4394  4431 I Unity   : [Light] lamps auto on=True hour=0.694 lampFactor=1.000
+         1798328497.048  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.048  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328497.048  4394  4431 I Unity   : 
+         1798328497.048  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.69 mode=Auto chunks=0 lamps=0 halos=0 pools=0 streaks=0 glowVerts=0 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=0
+         1798328497.048  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.048  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328497.048  4394  4431 I Unity   : 
+         1798328497.049  4394  4431 I Unity   : [CarNav] map complete: 0 buildings, 10 places
+         1798328497.049  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.049  4394  4431 I Unity   : ARO.Game.CarNav:Update()
+         1798328497.049  4394  4431 I Unity   : 
+         1798328497.050  4394  4431 I Unity   : [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
+         1798328497.050  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.050  4394  4431 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798328497.050  4394  4431 I Unity   : 
+         1798328497.052  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328497.052  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.052  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328497.052  4394  4431 I Unity   : 
+         1798328497.146  4394  4431 I Unity   : RenderGraph is now enabled.
+         1798328497.146  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.146  4394  4431 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipeline:.ctor(UniversalRenderPipelineAsset)
+         1798328497.146  4394  4431 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset:CreatePipeline()
+         1798328497.146  4394  4431 I Unity   : UnityEngine.Rendering.RenderPipelineAsset:InternalCreatePipeline()
+         1798328497.146  4394  4431 I Unity   : UnityEngine.Rendering.RenderPipelineManager:TryPrepareRenderPipeline(RenderPipelineAsset)
+         1798328497.146  4394  4431 I Unity   : UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal(RenderPipelineAsset, IntPtr, Object)
+         1798328497.146  4394  4431 I Unity   : 
+         1798328497.505  4394  4431 I Unity   : [Music] no songs of the game's own in this build
+         1798328497.505  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.505  4394  4431 I Unity   : ARO.Game.<Load>d__49:MoveNext()
+         1798328497.505  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328497.505  4394  4431 I Unity   : 
+         1798328497.506  4394  4431 I Unity   : [Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True
+         1798328497.506  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.506  4394  4431 I Unity   : ARO.World.RenderingRig:Update()
+         1798328497.506  4394  4431 I Unity   : 
+         1798328497.869  4394  4431 I Unity   : [Traffic] model car_hatch_01: triangles 70700/25802/5640, 2262 KB
+         1798328497.869  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328497.869  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328497.869  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328497.869  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328497.869  4394  4431 I Unity   : 
+         1798328498.093  4394  4431 I Unity   : [Phone] first pictures after 4.6 s
+         1798328498.093  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328498.093  4394  4431 I Unity   : ARO.Game.PhoneApp:Update()
+         1798328498.093  4394  4431 I Unity   : 
+         1798328498.352  4394  4431 I Unity   : [Traffic] model van_family_01: triangles 77820/28327/6253, 2508 KB
+         1798328498.352  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328498.352  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328498.352  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328498.352  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328498.352  4394  4431 I Unity   : 
+         1798328498.481  4394  4431 I Unity   : [Traffic] model suv_family_01: triangles 73394/26780/5843, 2358 KB
+         1798328498.481  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328498.481  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328498.481  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328498.481  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328498.481  4394  4431 I Unity   : 
+         1798328499.221  4394  4431 I Unity   : [Traffic] model pickup_01: triangles 72259/26369/5795, 2302 KB
+         1798328499.221  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328499.221  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328499.221  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328499.221  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328499.221  4394  4431 I Unity   : 
+         1798328499.349  4394  4431 I Unity   : [Traffic] model car_lux_01: triangles 72768/26926/5967, 2334 KB
+         1798328499.349  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328499.349  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328499.349  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328499.349  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328499.349  4394  4431 I Unity   : 
+         1798328499.880  4394  4431 I Unity   : [Traffic] model keke_01: triangles 35515/12914/3784, 1182 KB
+         1798328499.880  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328499.880  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328499.880  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328499.880  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328499.880  4394  4431 I Unity   : 
+         1798328500.351  4394  4431 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798328500.351  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328500.351  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328500.351  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328500.351  4394  4431 I Unity   : 
+         1798328500.351  4394  4431 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=2 focused=True
+         1798328500.351  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328500.351  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328500.351  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328500.351  4394  4431 I Unity   : 
+         1798328500.390  4394  4431 I Unity   : [Traffic] model okada_01: triangles 33647/12055/3580, 1071 KB
+         1798328500.390  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328500.390  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328500.390  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328500.390  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328500.390  4394  4431 I Unity   : 
+         1798328501.097  4394  4431 I Unity   : [UIDiag] targets (fraction of screen, origin top-left): screen=1600x720
+         1798328501.097  4394  4431 I Unity   :   TARGET Button 'Tab_CreateAccount' x=0.847 y=0.128
+         1798328501.097  4394  4431 I Unity   :   TARGET Button 'Btn_ShowPassword' x=0.904 y=0.465
+         1798328501.097  4394  4431 I Unity   :   TARGET Button 'Tab_SignIn' x=0.699 y=0.128
+         1798328501.097  4394  4431 I Unity   :   TARGET InputField 'Field' x=0.773 y=0.370
+         1798328501.097  4394  4431 I Unity   :   TARGET InputField 'Field' x=0.773 y=0.465
+         1798328501.097  4394  4431 I Unity   :   TARGET Button 'Btn_Language' x=0.929 y=0.076
+         1798328501.097  4394  4431 I Unity   :   TARGET Button 'Btn_Apple' x=0.849 y=0.801
+         1798328501.097  4394  4431 I Unity   :   TARGET Button 'Btn_Remember' x=0.678 y=0.547
+         1798328501.097  4394  4431 I Unity   :   TARGET Button 'Btn_SIGNIN' x=0.773 y=0.635
+         1798328501.097  4394  4431 I Unity   :   TARGET Button 'Btn_Google' x=0.697 y=0.801
+         1798328501.097  4394  4431 I Unity   :   TARGET Button 'Btn_Forgot' x=0.866 y=0.547
+         1798328501.097  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328501.097  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogTargets()
+         1798328501.097  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328501.097  4394  4431 I Unity   : 
+         1798328501.098  4394  4431 I Unity   : [Light] hour=0.695 source=clock night=True elev=-0.984 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.908 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328501.098  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328501.098  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328501.098  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328501.098  4394  4431 I Unity   : 
+         1798328501.098  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.69 mode=Auto chunks=3 lamps=0 halos=0 pools=0 streaks=0 glowVerts=0 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=3
+         1798328501.098  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328501.098  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328501.098  4394  4431 I Unity   : 
+         1798328501.395  4394  4431 I Unity   : [Traffic] model van_danfo_01: triangles 46879/16711/3576, 1608 KB
+         1798328501.395  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328501.395  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328501.395  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328501.395  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328501.395  4394  4431 I Unity   : 
+         1798328501.413  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328501.413  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328501.413  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328501.413  4394  4431 I Unity   : 
+         1798328501.523  4394  4431 I Unity   : [Traffic] model suv_sahel_01: triangles 78034/28366/6358, 2521 KB
+         1798328501.523  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328501.523  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328501.523  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328501.523  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328501.523  4394  4431 I Unity   : 
+         1798328502.195  4394  4431 I Unity   : [Materials] scanned road textures: 6 of 6 slots draw real photographs (Poly Haven, CC0), 5 pictures at 512 px, 4686 ms
+         1798328502.195  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328502.195  4394  4431 I Unity   : ARO.World.<Load>d__7:MoveNext()
+         1798328502.195  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328502.195  4394  4431 I Unity   : 
+         1798328502.283  4394  4431 I Unity   : [Traffic] model truck_light_01: triangles 73036/25846/6057, 2512 KB
+         1798328502.283  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328502.283  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328502.283  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328502.283  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328502.283  4394  4431 I Unity   : 
+         1798328502.391  4394  4431 I Unity   : [Traffic] model truck_medium_01: triangles 80068/28260/6810, 2648 KB
+         1798328502.391  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328502.391  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328502.391  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328502.391  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328502.391  4394  4431 I Unity   : 
+         1798328503.111  4394  4431 I Unity   : [Traffic] model bus_city_01: triangles 60794/21720/5448, 2173 KB
+         1798328503.111  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328503.111  4394  4431 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798328503.111  4394  4431 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798328503.111  4394  4431 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798328503.111  4394  4431 I Unity   : 
+         1798328505.825  4394  4431 I Unity   : [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
+         1798328505.825  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328505.825  4394  4431 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798328505.825  4394  4431 I Unity   : 
+         1798328506.153  4394  4431 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798328506.153  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328506.153  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328506.153  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328506.153  4394  4431 I Unity   : 
+         1798328506.153  4394  4431 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=3 focused=True
+         1798328506.153  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328506.153  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328506.153  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328506.153  4394  4431 I Unity   : 
+         1798328506.154  4394  4431 I Unity   : [Light] hour=0.696 source=clock night=True elev=-0.983 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.908 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328506.154  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328506.154  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328506.154  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328506.154  4394  4431 I Unity   : 
+         1798328506.154  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.70 mode=Auto chunks=22 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=9
+         1798328506.154  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328506.154  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328506.154  4394  4431 I Unity   : 
+         1798328506.158  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328506.158  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328506.158  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328506.158  4394  4431 I Unity   : 
+         1798328507.119   545  2034 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+         1798328511.320  4394  4431 I Unity   : [Light] hour=0.698 source=clock night=True elev=-0.983 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.908 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328511.320  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328511.320  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328511.320  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328511.320  4394  4431 I Unity   : 
+         1798328511.320  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.70 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=11
+         1798328511.320  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328511.320  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328511.320  4394  4431 I Unity   : 
+         1798328511.320  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328511.320  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328511.320  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328511.320  4394  4431 I Unity   : 
+         1798328512.412  4394  4431 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798328512.412  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328512.412  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328512.412  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328512.412  4394  4431 I Unity   : 
+         1798328512.413  4394  4431 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=2 focused=True
+         1798328512.413  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328512.413  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328512.413  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328512.413  4394  4431 I Unity   : 
+         1798328515.972  4394  4431 I Unity   : [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
+         1798328515.972  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328515.972  4394  4431 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798328515.972  4394  4431 I Unity   : 
+         1798328516.329   545   576 W ActivityManager: Slow operation: 72ms so far, now at startProcess: done updating battery stats
+         1798328516.329   545   576 W ActivityManager: Slow operation: 72ms so far, now at startProcess: building log message
+         1798328516.329   545   576 W ActivityManager: Slow operation: 72ms so far, now at startProcess: starting to update pids map
+         1798328516.329   545   576 W ActivityManager: Slow operation: 72ms so far, now at startProcess: done updating pids map
+         1798328516.462  4394  4431 I Unity   : [Light] hour=0.699 source=clock night=True elev=-0.983 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.908 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328516.462  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328516.462  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328516.462  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328516.462  4394  4431 I Unity   : 
+         1798328516.462  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.70 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=11
+         1798328516.462  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328516.462  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328516.462  4394  4431 I Unity   : 
+         1798328516.462  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328516.462  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328516.462  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328516.462  4394  4431 I Unity   : 
+         1798328516.746   545   615 W ActivityManager: Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+         1798328517.029   545   598 E ActivityManager: Unable to freeze binder for 4238: -11
+         1798328517.032   545   598 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 1000ms for connection
+         1798328517.032   545   598 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 11000ms for connection
+         1798328517.032   545   598 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 21000ms for connection
+         1798328518.737  4394  4431 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798328518.737  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328518.737  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328518.737  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328518.737  4394  4431 I Unity   : 
+         1798328518.737  4394  4431 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=1 focused=True
+         1798328518.737  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328518.737  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328518.737  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328518.737  4394  4431 I Unity   : 
+         1798328521.583  4394  4431 I Unity   : [Light] hour=0.700 source=clock night=True elev=-0.983 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.908 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328521.583  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328521.583  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328521.583  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328521.583  4394  4431 I Unity   : 
+         1798328521.583  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.70 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=11
+         1798328521.583  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328521.583  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328521.583  4394  4431 I Unity   : 
+         1798328521.584  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328521.584  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328521.584  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328521.584  4394  4431 I Unity   : 
+         1798328521.909   545  2034 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+         1798328523.436   545  2394 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{8d6612d u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+         1798328524.272  4394  4431 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798328524.272  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328524.272  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328524.272  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328524.272  4394  4431 I Unity   : 
+         1798328524.272  4394  4431 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=3 focused=True
+         1798328524.272  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328524.272  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328524.272  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328524.272  4394  4431 I Unity   : 
+         1798328526.137   545  2038 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+         1798328526.200  4394  4431 I Unity   : [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
+         1798328526.200  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328526.200  4394  4431 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798328526.200  4394  4431 I Unity   : 
+         1798328527.128  4394  4431 I Unity   : [Light] hour=0.702 source=clock night=True elev=-0.983 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.908 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328527.128  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328527.128  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328527.128  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328527.128  4394  4431 I Unity   : 
+         1798328527.129  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.70 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=11
+         1798328527.129  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328527.129  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328527.129  4394  4431 I Unity   : 
+         1798328527.129  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328527.129  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328527.129  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328527.129  4394  4431 I Unity   : 
+         1798328528.087   545   576 W ActivityManager: Slow operation: 54ms so far, now at startProcess: returned from zygote!
+         1798328528.087   545   576 W ActivityManager: Slow operation: 54ms so far, now at startProcess: done updating battery stats
+         1798328528.087   545   576 W ActivityManager: Slow operation: 54ms so far, now at startProcess: building log message
+         1798328528.087   545   576 W ActivityManager: Slow operation: 54ms so far, now at startProcess: starting to update pids map
+         1798328528.087   545   576 W ActivityManager: Slow operation: 54ms so far, now at startProcess: done updating pids map
+         1798328530.068  4394  4431 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798328530.068  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328530.068  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328530.068  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328530.068  4394  4431 I Unity   : 
+         1798328530.069  4394  4431 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=1 focused=True
+         1798328530.069  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328530.069  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328530.069  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328530.069  4394  4431 I Unity   : 
+         1798328532.276   545  1949 W ActivityManager: Exception when unbinding service com.google.android.gms/.lockbox.service.LockboxBrokerService
+         1798328532.276   545  1949 W ActivityManager: android.os.DeadObjectException
+         1798328532.276   545  1949 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+         1798328532.276   545  1949 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+         1798328532.276   545  1949 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+         1798328532.276   545  1949 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+         1798328532.276   545  1949 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
+         1798328532.276   545  1949 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
+         1798328532.276   545  1949 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
+         1798328532.276   545  1949 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
+         1798328532.276   545  1949 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)
+         1798328532.276   545  1949 W ActivityManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+         1798328532.276   545  1949 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+         1798328532.277   545  1949 W ActivityManager: Exception when unbinding service com.google.android.gms/.chimera.PersistentApiService
+         1798328532.277   545  1949 W ActivityManager: android.os.DeadObjectException
+         1798328532.277   545  1949 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+         1798328532.277   545  1949 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+         1798328532.277   545  1949 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+         1798328532.277   545  1949 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+         1798328532.277   545  1949 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
+         1798328532.277   545  1949 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
+         1798328532.277   545  1949 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
+         1798328532.277   545  1949 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
+         1798328532.277   545  1949 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)
+         1798328532.277   545  1949 W ActivityManager: 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+         1798328532.277   545  1949 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+         1798328532.281   545  1949 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 1000ms for start-requested
+         1798328532.281   545  1949 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 11000ms for connection
+         1798328532.281   545  1949 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.WakeUpService in 21000ms for connection
+         1798328532.281   545  1949 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 31000ms for start-requested
+         1798328532.291   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 40989ms for start-requested
+         1798328532.291   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 50989ms for start-requested
+         1798328532.291   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 60989ms for connection
+         1798328532.291   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 70989ms for start-requested
+         1798328532.291   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 80989ms for start-requested
+         1798328532.291   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 90989ms for start-requested
+         1798328532.291   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 100989ms for start-requested
+         1798328532.291   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 110989ms for connection
+         1798328532.291   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 120989ms for start-requested
+         1798328532.291   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 130989ms for start-requested
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 140989ms for connection
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 150989ms for connection
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 160988ms for start-requested
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 170988ms for start-requested
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 180988ms for start-requested
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 190988ms for start-requested
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 200988ms for start-requested
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 210988ms for start-requested
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 220988ms for connection
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 230988ms for start-requested
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 240988ms for start-requested
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 250988ms for connection
+         1798328532.292   545  2393 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 260988ms for connection
+         1798328532.381   545   575 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 899ms for other
+         1798328532.381   545   575 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 10899ms for other
+         1798328532.381   545   575 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 20899ms for other
+         1798328532.433  4394  4431 I Unity   : [Light] hour=0.703 source=clock night=True elev=-0.983 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.908 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328532.433  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328532.433  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328532.433  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328532.433  4394  4431 I Unity   : 
+         1798328532.433  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.70 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=11
+         1798328532.433  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328532.433  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328532.433  4394  4431 I Unity   : 
+         1798328532.433  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328532.433  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328532.433  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328532.433  4394  4431 I Unity   : 
+         1798328533.227   545  1939 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 30053ms for start-requested
+         1798328533.364   545   575 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 863ms for other
+         1798328534.587   545   992 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+         1798328534.587   545   992 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@d1ddc69
+         1798328536.062  4394  4431 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798328536.062  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328536.062  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328536.062  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328536.062  4394  4431 I Unity   : 
+         1798328536.063  4394  4431 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=2 focused=True
+         1798328536.063  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328536.063  4394  4431 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798328536.063  4394  4431 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798328536.063  4394  4431 I Unity   : 
+         1798328536.923  4394  4431 I Unity   : [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
+         1798328536.923  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328536.923  4394  4431 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798328536.923  4394  4431 I Unity   : 
+         1798328537.420  4394  4431 I Unity   : [Light] hour=0.705 source=clock night=True elev=-0.983 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.908 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328537.420  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328537.420  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328537.420  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328537.420  4394  4431 I Unity   : 
+         1798328537.420  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.70 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=11
+         1798328537.420  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328537.420  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328537.420  4394  4431 I Unity   : 
+         1798328537.421  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328537.421  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328537.421  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328537.421  4394  4431 I Unity   : 
+         1798328542.143   545   564 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+         1798328544.425   545  1949 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h712dp 320dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 128 - 720, 1552) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.250 fontWeightAdjustment=0}
+         1798328544.443   545  1949 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw360dp w736dp h312dp 320dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(128, 0 - 1600, 672) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.250 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+         1798328553.386   545   815 W ActivityTaskManager: callingPackage for (uid=2000, pid=6091) has no WPC
+         1798328553.402   545   815 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=2
+         1798328553.868  4394  4431 I Unity   : [Light] hour=0.709 source=clock night=True elev=-0.983 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.909 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328553.868  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328553.868  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328553.868  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328553.868  4394  4431 I Unity   : 
+         1798328553.868  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.71 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=11
+         1798328553.868  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328553.868  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328553.868  4394  4431 I Unity   : 
+         1798328553.869  4394  4431 I Unity   : [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
+         1798328553.869  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328553.869  4394  4431 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798328553.869  4394  4431 I Unity   : 
+         1798328553.871  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328553.871  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328553.871  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328553.871  4394  4431 I Unity   : 
+         1798328553.885   545   991 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w736dp h312dp 320dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(128, 0 - 1600, 672) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.321 fontWeightAdjustment=0}
+         1798328553.893   545   991 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h712dp 320dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 128 - 720, 1552) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.321 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+         1798328559.022  4394  4431 I Unity   : [Light] hour=0.711 source=clock night=True elev=-0.983 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.909 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798328559.022  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328559.022  4394  4431 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798328559.022  4394  4431 I Unity   : ARO.World.TimeOfDay:Update()
+         1798328559.022  4394  4431 I Unity   : 
+         1798328559.023  4394  4431 I Unity   : [Lamp] level=1.000 clock=1.000 hour=0.71 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=11
+         1798328559.023  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328559.023  4394  4431 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798328559.023  4394  4431 I Unity   : 
+         1798328559.024  4394  4431 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.7 transient=0 people=real
+         1798328559.024  4394  4431 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798328559.024  4394  4431 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798328559.024  4394  4431 I Unity   : 
