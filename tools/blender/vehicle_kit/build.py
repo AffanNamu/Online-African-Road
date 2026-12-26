@@ -165,7 +165,7 @@ def traffic_file(path, veh, first=1):
     for i in range(len(veh["wheels"])):
         for l in range(3): m = at(f"wheel_{i}", l + first); out.append(dict(m, lod=l))
     out = [m for m in out if len(m["data"]["idx"])]; keep = ("size", "box_min", "box_max", "paint1", "paint2", "accent")
-    size = pack.write(path, dict(veh, points=[p for p in veh["points"] if p[0] in keep or p[0].startswith("lamp_")], meshes=out, bones=[], images=[i for i in veh.get("images", []) if i[0] == "skin"])); tri = [0, 0, 0]
+    size = pack.write(path, dict(veh, points=[p for p in veh["points"] if p[0] in keep or p[0].startswith("lamp_") or p[0] == "deck"], meshes=out, bones=[], images=[i for i in veh.get("images", []) if i[0] == "skin"])); tri = [0, 0, 0]
     for m in out:
         for l in range(3):
             if m["lod"] == max(q["lod"] for q in out if q["node"] == m["node"] and q["lod"] <= l): tri[l] += len(m["data"]["idx"]) // 3
@@ -235,7 +235,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
     if "reach" in info:                                                                              # the right hand on the selector: its wrist, and how far the hand turns from the wheel to there (axis times degrees)
         w_, R_ = info.pop("reach"); F_ = np.diag([-1.0, 1.0, 1.0]); R_ = F_ @ R_ @ F_; an = math.acos(max(-1.0, min(1.0, (np.trace(R_) - 1) / 2))); ax_ = np.array([R_[2, 1] - R_[1, 2], R_[0, 2] - R_[2, 0], R_[1, 0] - R_[0, 1]]) / max(2 * math.sin(an), 1e-6)
         P("reach_at", w_ * np.array([-1.0, 1.0, 1.0])); P("reach_turn", ax_ * math.degrees(an))
-    points += lamp_points(ob)
+    points += lamp_points(ob) + [(n, tuple(p), tuple(r)) for n, p, r in spec.get("extra_points", [])]
     for (role, _), o in ob.items():
         if role == "head":
             v = verts([o])
@@ -246,8 +246,8 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
         v = np.array([lfu(p) for p in verts([ob[("screen", "screen")]])]); c = v.mean(0); P("screen_min", game((v[:, 0].max(), v[:, 1].min(), c[2]))); P("screen_max", game((v[:, 0].min(), v[:, 1].max(), c[2])))
     for nm in ("paint1", "paint2", "accent", "glow"): P(nm, spec[nm]) if nm in spec else None
     veh = dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, bones=bones, images=[("dash50", dash50_png(spec)) if spec.get("cabin_look") == "2050" else ("dash", dash_png(spec)), ("display", display_png(spec))])
-    out = Path(out); out.mkdir(parents=True, exist_ok=True); size = pack.write(out / f"{vid}.bytes", veh)
-    if spec.get("traffic"): traffic_file(out / f"{vid}_traffic.bytes", dict(veh, wave=waving(dr, W)))
+    out = Path(out); out.mkdir(parents=True, exist_ok=True); size = pack.write(out / f"{vid}.bytes", veh) if not spec.get("service") else 0      # a service vehicle is only ever seen from outside: no file for a player's own
+    if spec.get("traffic") or spec.get("service"): traffic_file(out / f"{vid}_traffic.bytes", dict(veh, wave=waving(dr, W)))
     info = {k: ({a: round(float(b), 3) for a, b in x.items()} if isinstance(x, dict) else [round(float(b), 3) for b in x]) for k, x in info.items()}
     rep = dict(id=vid, bytes=size, triangles={str(k): v for k, v in sorted(tris.items())}, size=[round(2 * hw, 2), round(float(hi[2]), 2), round(float(hi[1] - lo[1]), 2)], driver=info, seconds=round(time.time() - t0, 1))
     print("[vehicle]", json.dumps(rep, default=float)); return veh, rep

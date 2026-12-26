@@ -282,6 +282,43 @@ def container(c, y0, y1, top):
     return b
 
 
+def recovery(c, y0, y1):
+    """The bed of a recovery truck: a flat alloy deck low enough to drive a car onto, two grip tracks, a winch and a headboard at the front, side boards with the name, tool lockers under it, a tail that slopes
+    to the road, and a bar of amber lamps over the cab. Returns the body, the lamps and the middle of the deck."""
+    b, amber = [], []; z = 1.245; w = 1.20
+    b.append(box((-w, y0, z - 0.10), (w, y1 - 0.55, z), "aluminium", 0.012)); v = [(-w, y1 - 0.55, z), (w, y1 - 0.55, z), (w, y1 + 0.02, z - 0.16), (-w, y1 + 0.02, z - 0.16), (-w, y1 - 0.55, z - 0.10), (w, y1 - 0.55, z - 0.10), (w, y1 + 0.02, z - 0.21), (-w, y1 + 0.02, z - 0.21)]
+    b.append(S.obj("tail", v, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], "aluminium", 20))
+    for sg in (1, -1):
+        for i in range(34): y = y0 + 0.30 + i * (y1 - 0.75 - y0 - 0.30) / 33; b.append(box((sg * 0.70 - 0.24, y - 0.016, z - 0.002), (sg * 0.70 + 0.24, y + 0.016, z + 0.010), "steel", 0.003))      # grip tracks
+        b.append(box((sg * 0.70 - 0.26, y0 + 0.2, z - 0.004), (sg * 0.70 + 0.26, y1 - 0.62, z + 0.004), "frame", 0))
+        b.append(box((sg * w - 0.02, y0, z - 0.24), (sg * w + 0.022, y1 - 0.45, z + 0.045), "paint", 0.012)); b.append(box((sg * w + 0.0215, y0 + 0.02, z - 0.225), (sg * w + 0.0235, y1 - 0.47, z - 0.195), "paint2", 0))
+        b.append(tube([(sg * (w + 0.004), y0 + 0.02, z + 0.052), (sg * (w + 0.004), y1 - 0.46, z + 0.052)], 0.016, "chrome", 10))
+        t = text(c.get("company", "ARO ASSIST"), "paint2", 0.185, (sg * (w + 0.0235), (y0 + y1) / 2 - 0.35, z - 0.095), (90, 0, 90 if sg > 0 else -90), 0.003, FONT / "Montserrat-ExtraBold.ttf"); b.append(t)
+        for y in np.arange(y0 + 0.35, y1 - 0.6, 0.92): b.append(box((sg * w + 0.018, y - 0.05, z - 0.02), (sg * w + 0.028, y + 0.05, z + 0.015), "lamp_amber", 0.004)); b.append(cyl((sg * 1.05, y + 0.4, z + 0.004), (sg * 1.05, y + 0.4, z + 0.022), 0.045, "steel", 16, 0.004))
+        # locker under the deck, behind the cab on the free side and before the rear wheels
+        b.append(box((sg * 1.165 - 0.30 * (sg > 0), 0.10, 0.52), (sg * 1.165 + 0.30 * (sg < 0), 1.45, 0.86), "paint2", 0.02)); b.append(box((sg * 1.170 - 0.004, 0.14, 0.555), (sg * 1.170 + 0.004, 1.41, 0.825), "aluminium", 0.012)); b.append(soft((sg * 1.178 - 0.012, 0.70, 0.68), (sg * 1.178 + 0.012, 0.86, 0.72), "black", 0.008, levels=1))
+        # straps for the wheels, rolled up on the headboard
+        b.append(cyl((sg * 0.86 - 0.05, y0 + 0.12, z + 0.72), (sg * 0.86 + 0.05, y0 + 0.12, z + 0.72), 0.085, "red", 20, 0.012))
+    # the doors: a black band with the name of the service
+    for sg in (1, -1):
+        def on_side(o):
+            for v in o.data.vertices: v.co.x += sg * (at(v.co.z, WIDE) - 1.18)
+            return o
+        band = box((sg * 1.1805 - 0.0015, -3.08, 1.22), (sg * 1.1805 + 0.0015, -1.76, 1.50), "paint2", 0); b.append(on_side(band)); b.append(on_side(text("24H ROAD HELP", "paint", 0.118, (sg * 1.183, -2.42, 1.36), (90, 0, 90 if sg > 0 else -90), 0.002, FONT / "Montserrat-ExtraBold.ttf")))
+    # headboard: posts, a mesh to look through, the winch at its foot
+    for x in (-1.12, 1.12): b.append(box((x - 0.045, y0 - 0.02, z), (x + 0.045, y0 + 0.07, 2.62), "paint2", 0.015))
+    for zz in (z + 0.04, 1.86, 2.58): b.append(box((-1.12, y0 - 0.01, zz - 0.04), (1.12, y0 + 0.055, zz + 0.04), "paint2", 0.012))
+    for x in np.linspace(-1.02, 1.02, 18): b.append(cyl((x, y0 + 0.02, z + 0.06), (x, y0 + 0.02, 1.83), 0.008, "steel", 6))
+    b.append(box((-0.92, y0 + 0.056, 1.98), (0.92, y0 + 0.064, 2.44), "paint", 0.004)); b.append(text(c.get("company", "ARO ASSIST"), "paint2", 0.24, (0, y0 + 0.066, 2.21), (90, 0, 180), 0.003, FONT / "Montserrat-ExtraBold.ttf"))
+    b.append(cyl((-0.26, y0 + 0.24, z + 0.14), (0.26, y0 + 0.24, z + 0.14), 0.085, "steel", 28)); [b.append(cyl((x - 0.012, y0 + 0.24, z + 0.14), (x + 0.012, y0 + 0.24, z + 0.14), 0.135, "frame", 28, 0.004)) for x in (-0.27, 0.27)]; b.append(soft((0.28, y0 + 0.12, z + 0.02), (0.52, y0 + 0.36, z + 0.26), "paint2", 0.04, levels=1)); b.append(tube([(0.0, y0 + 0.32, z + 0.10), (0.0, y0 + 0.9, z + 0.035), (0.05, y0 + 1.1, z + 0.02)], 0.009, "steel", 6)); b.append(ring(round_poly([(0.02, 0), (0.10, 0), (0.10, 0.06), (0.02, 0.06)], 0.02), 0.014, "y", y0 + 1.08, y0 + 1.10, "red"))
+    # black and gold warning stripes across the tail
+    for i in range(12): x0 = -1.17 + i * 0.195; b.append(S.obj("warn", [(x0, y1 + 0.022, z - 0.215), (x0 + 0.10, y1 + 0.022, z - 0.215), (x0 + 0.16, y1 + 0.022, z - 0.155), (x0 + 0.06, y1 + 0.022, z - 0.155)], [(0, 1, 2, 3)], "paint" if i % 2 else "black", 0))
+    # the bar of amber lamps on the cab roof, and work lamps that shine on the deck
+    b.append(soft((-0.78, -2.32, 3.005), (0.78, -2.02, 3.05), "black", 0.02, levels=1)); b.append(soft((-0.20, -2.30, 3.05), (0.20, -2.04, 3.185), "white", 0.03, levels=1))
+    for sg in (1, -1): amber.append(soft((sg * 0.49 - 0.27, -2.31, 3.05), (sg * 0.49 + 0.27, -2.03, 3.20), "lamp_amber", 0.05, levels=2)); b.append(soft((sg * 0.70 - 0.09, y0 + 0.07, 2.62), (sg * 0.70 + 0.09, y0 + 0.15, 2.76), "black", 0.02, levels=1)); b.append(box((sg * 0.70 - 0.075, y0 + 0.148, 2.635), (sg * 0.70 + 0.075, y0 + 0.155, 2.745), "lamp_white", 0.004))
+    return b, amber, (0.0, (y0 + y1) / 2 - 0.05, z + 0.012)
+
+
 def deflector(top):
     rows = []
     for z, w, yf in ((2.90, 1.06, -2.95), (3.02, 1.05, -2.80), (3.20, 1.03, -2.45), (top - 0.03, 1.00, -2.10), (top + 0.01, 0.95, -1.95)):
@@ -292,7 +329,9 @@ def deflector(top):
 def build(spec):
     K.clear(); c = spec["truck"]; c["look50"] = cabin50.wanted(spec); rear = c.get("rear", [2.0]); end = c.get("end", 3.25); top = c.get("top", 3.38)
     b, glass = cab(c); bb, head, ind, lens = bumper(c); b += bb; glass += lens; bi, screen, rim, rest = interior(c); b += bi; spec["tablet"] = c.get("tablet", spec.get("tablet")); bc, brake, ind2, rev = chassis(c, rear, end); b += bc; ind_rear = ind2 + ind                                                  # front and rear blink together
-    b += box_body(c, -1.28, end, top) if c.get("body", "box") == "box" else container(c, -1.24, end + 0.02, top); b.append(deflector(top))
+    kind = c.get("body", "box")
+    if kind == "recovery": bd, amber, deck = recovery(c, -1.24, end); b += bd; ind_rear += amber; spec.setdefault("extra_points", []).append(["deck", list(K.to_game(deck)), [0, 0]])
+    else: b += box_body(c, -1.28, end, top) if kind == "box" else container(c, -1.24, end + 0.02, top); b.append(deflector(top))
     parts = {("body", "body"): S.painted(b), ("glass", "glass"): S.painted(glass), ("head", "head"): S.painted(head), ("brake", "brake"): S.painted(brake), ("reverse", "reverse"): S.painted(rev), ("indicators", "indicators"): S.painted(ind_rear), ("screen", "screen"): S.painted(screen)}
     if c.get("selector"): parts[("selector", "selector")] = S.painted(c["selector"]["parts"]); spec["selector"] = c["selector"]["at"]
     rim.name = "rim"; parts[("steering", "steering")] = S.painted([rim] + rest); R, W = c.get("radius", 0.55), c.get("tyre", 0.29)

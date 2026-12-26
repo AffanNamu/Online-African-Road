@@ -26,8 +26,8 @@ namespace ARO.Vehicles
             for (int k = 0; k < Kinds.Length; k++)
                 for (int i = 0; i < 16; i++)
                 {
-                    var q = a.Find("lamp_" + Kinds[k] + "_" + i); if (q == null) break; int n = p.Count; bool ahead = q.Z > 0f;
-                    for (int c = 0; c < 4; c++) { p.Add(new Vector3(q.X, q.Y, q.Z)); sheet.Add(new Vector4(c == 0 || c == 3 ? -1f : 1f, c < 2 ? -1f : 1f, q.Pitch, q.Yaw)); kind.Add(new Vector4(k, ahead ? 1f : -1f, 0f, 0f)); }
+                    var q = a.Find("lamp_" + Kinds[k] + "_" + i); if (q == null) break; int n = p.Count; bool ahead = q.Z > 0f;                    // higher than any lamp of a car or a truck: a beacon, seen from all sides
+                    for (int c = 0; c < 4; c++) { p.Add(new Vector3(q.X, q.Y, q.Z)); sheet.Add(new Vector4(c == 0 || c == 3 ? -1f : 1f, c < 2 ? -1f : 1f, q.Pitch, q.Yaw)); kind.Add(new Vector4(k, ahead ? 1f : -1f, q.Y > 2.95f ? 1f : 0f, 0f)); }
                     t.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
                 }
             if (p.Count > 0) { m = new Mesh { name = a.Id + "_glow" }; m.SetVertices(p); m.SetUVs(0, sheet); m.SetUVs(1, kind); m.SetTriangles(t, 0, false); m.RecalculateBounds(); var b = m.bounds; b.Expand(1.5f); m.bounds = b; m.UploadMeshData(true); }

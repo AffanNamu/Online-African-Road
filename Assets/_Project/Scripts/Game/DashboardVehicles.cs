@@ -241,7 +241,7 @@ namespace ARO.Game
             bool pax = VehicleRules.CapacityLabel(r) == "Passengers";
             double maxCap = _vehRows.Where(v => (VehicleRules.CapacityLabel(v) == "Passengers") == pax).Select(VehicleRules.Capacity).DefaultIfEmpty(0).Max();
             float y = Y + 166; const float pitch = 31;
-            StatRow(X + 22, y, W - 44, "Power", r.Hp.HasValue ? r.Hp + " HP" : "n/a", r.Hp.HasValue ? VehicleRules.Fraction(r.Hp.Value, maxHp) : 0, Gold); y += pitch;
+            StatRow(X + 22, y, W - 44, "Power", r.PowerText, r.Hp.HasValue ? VehicleRules.Fraction(r.Hp.Value, maxHp) : 0, Gold); y += pitch;
             StatRow(X + 22, y, W - 44, "Top speed", r.TopSpeedKmh.ToString("0") + " km/h", VehicleRules.Fraction(r.TopSpeedKmh, maxSpeed), Blue); y += pitch;
             StatRow(X + 22, y, W - 44, "Fuel tank", r.FuelCapacityL.ToString("N0") + " L", VehicleRules.Fraction(r.FuelCapacityL, maxFuel), Brand.Good); y += pitch;
             StatRow(X + 22, y, W - 44, VehicleRules.CapacityLabel(r), VehicleRules.CapacityText(r), VehicleRules.Fraction(VehicleRules.Capacity(r), maxCap), new Color(0.72f, 0.5f, 0.95f)); y += pitch + 2;

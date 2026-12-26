@@ -51,6 +51,7 @@ namespace ARO.Game
             if (_toast != null && _toast.text.Length > 0 && Time.unscaledTime > _toastUntil) _toast.text = "";
         }
 
+        static string ClassName(EngineClass c) => c.Heavy ? c.Name : c.Name + " class";
         bool Heavy => RaceTune.Heavy(VehicleCatalog.Find(_car));
         void Load()
         {
@@ -79,13 +80,13 @@ namespace ARO.Game
 
         void Garage(RectTransform p)
         {
-            var spec = VehicleCatalog.Find(_car); bool own = Purse.Owns(_car), heavy = Heavy; int now = own ? Purse.Stage(_car) : 0, hp = EngineUpgrades.PowerHp(spec, now); var cls = VehicleClasses.For(hp, heavy);
+            var spec = VehicleCatalog.Find(_car); bool own = Purse.Owns(_car), heavy = Heavy; int now = own ? Purse.Stage(_car) : 0, hp = EngineUpgrades.PowerHp(spec, now); var cls = EngineClasses.Of(spec.Class, hp);
             Vehicles(p, heavy);
 
             // the car itself, in the round
             var raw = Ui.Photo(p, "Showroom", _show != null ? _show.Output : null, new Rect(0, 0, 1, 1), 452, 140, 880, 560, 22); raw.raycastTarget = true; var surf = raw.gameObject.AddComponent<ShowroomSurface>(); surf.Rect = raw.rectTransform;
             surf.Orbit = (x, y) => _show.OrbitBy(x, y); surf.Zoom = z => _show.ZoomBy(z); surf.Pan = (x, y) => { };
-            var name = Ui.Label(p, RaceMenu.CarName(_car), "ExtraBold", heavy ? 34 : 44, White, 484, 160, 700, 56, TextAnchor.MiddleLeft); Ui.Drop(name); var sub = Ui.Label(p, hp + " hp, " + cls.Name + " class", "SemiBold", 22, Brand.Gold, 484, 214, 600, 32, TextAnchor.MiddleLeft); Ui.Drop(sub);
+            var name = Ui.Label(p, RaceMenu.CarName(_car), "ExtraBold", heavy ? 34 : 44, White, 484, 160, 700, 56, TextAnchor.MiddleLeft); Ui.Drop(name); var sub = Ui.Label(p, hp + " hp, " + ClassName(cls), "SemiBold", 22, Brand.Gold, 484, 214, 600, 32, TextAnchor.MiddleLeft); Ui.Drop(sub);
             if (_show != null && _show.State == ShowroomState.Failed) Ui.Label(p, "The picture of this one could not be loaded.", "SemiBold", 22, Brand.Muted, 452, 400, 880, 40, TextAnchor.MiddleCenter);
             bool inside = _show != null && _show.InteriorView; Btn(p, "View", inside ? "See outside" : "Sit inside", 1130, 626, 178, 52, new Color(0.02f, 0.02f, 0.025f, 0.82f), White, 19, () => { if (_show.InteriorView) _show.ResetCamera(); else _show.SetView(ViewPreset.Interior); Draw(); Debug.Log("[Shop] view " + (_show.InteriorView ? "inside" : "outside")); });
             if (!inside) { var drag = Ui.Label(p, "Drag to turn it round", "SemiBold", 17, White, 484, 626, 400, 52, TextAnchor.MiddleLeft); Ui.Drop(drag); }
@@ -101,12 +102,12 @@ namespace ARO.Game
         /// <summary>The list on the left: every class with its vehicles, the weakest first.</summary>
         void Vehicles(RectTransform p, bool heavy)
         {
-            var ids = heavy ? RacePrices.Trucks : RaceEvents.Cars.OrderBy(c => VehicleCatalog.Find(c).PowerKw).ToArray(); var classes = VehicleClasses.Of(heavy).Where(c => ids.Any(i => VehicleClasses.For(VehicleCatalog.Find(i), 0) == c)).ToList();
+            var ids = heavy ? RacePrices.Trucks : RaceEvents.Cars.OrderBy(c => VehicleCatalog.Find(c).PowerKw).ToArray(); var classes = EngineClasses.All.Where(c => c.Heavy == heavy && ids.Any(i => EngineClasses.Of(VehicleCatalog.Find(i)) == c)).ToList();
             float gap = 6f, row = Mathf.Min(72f, (884f - classes.Count * 38f - ids.Length * gap) / ids.Length), y = 140f;
             foreach (var c in classes)
             {
-                var here = ids.Where(i => VehicleClasses.For(VehicleCatalog.Find(i), 0) == c).ToArray(); var next = VehicleClasses.Of(heavy).FirstOrDefault(n => n.FromHp > c.FromHp);
-                Ui.Label(p, c.Name + " class", "Bold", 18, Brand.Gold, 52, y, 200, 32, TextAnchor.MiddleLeft); Ui.Label(p, next == null ? c.FromHp + " hp and more" : c.FromHp == 0 ? "under " + next.FromHp + " hp" : c.FromHp + " to " + (next.FromHp - 1) + " hp", "SemiBold", 15, Dim, 224, y, 200, 32, TextAnchor.MiddleRight); y += 38f;
+                var here = ids.Where(i => EngineClasses.Of(VehicleCatalog.Find(i)) == c).ToArray(); var next = EngineClasses.All.FirstOrDefault(n => n.Heavy == heavy && n.FromHp > c.FromHp);
+                Ui.Label(p, ClassName(c), "Bold", 18, new Color(c.R, c.G, c.B, 1f), 52, y, 200, 32, TextAnchor.MiddleLeft); Ui.Label(p, next == null ? c.FromHp + " hp and more" : c.FromHp == 0 ? "under " + next.FromHp + " hp" : c.FromHp + " to " + (next.FromHp - 1) + " hp", "SemiBold", 15, Dim, 224, y, 200, 32, TextAnchor.MiddleRight); y += 38f;
                 foreach (var id in here)
                 {
                     bool sel = id == _car, mine = Purse.Owns(id); int hp = EngineUpgrades.PowerHp(VehicleCatalog.Find(id), mine ? Purse.Stage(id) : 0); var t = Ui.Outlined(p, "Car_" + id, sel ? Chosen : Tile, sel ? Brand.Gold : Line, 48, y, 380, row, 15, sel ? 2.5f : 1.5f).transform;
@@ -197,9 +198,9 @@ namespace ARO.Game
         /// <summary>One line that says it all: the engine's power, and what every race takes (for trucks: where the classes begin).</summary>
         void Power(RectTransform p, VehicleSpec spec, int now, int hp)
         {
-            bool heavy = RaceTune.Heavy(spec); float scale = heavy ? 1040f : 880f; var marks = heavy ? VehicleClasses.Of(true).Where(c => c.FromHp > 0).Select(c => (name: c.Name + " class", hp: c.FromHp, from: true)).ToList() : RaceEvents.All.Select(r => (name: r.Name, hp: r.StrongestHp, from: false)).ToList();
+            bool heavy = RaceTune.Heavy(spec); float scale = heavy ? 1040f : 880f; var marks = heavy ? EngineClasses.All.Where(c => c.Heavy && c.FromHp > 0).Select(c => (name: c.Name, hp: c.FromHp, from: true)).ToList() : RaceEvents.All.Select(r => (name: r.Name, hp: r.StrongestHp, from: false)).ToList();
             var t = Ui.Outlined(p, "Power", Tile, Line, 452, 724, 880, 300, 22).transform; var beaten = RaceEvents.All.Where(r => r.StrongestHp < hp).ToList(); int ahead = now + 1 < EngineUpgrades.All.Count ? EngineUpgrades.PowerHp(spec, now + 1) : hp;
-            Ui.Label(t, hp + " hp", "ExtraBold", 40, Brand.Gold, 32, 18, 230, 52, TextAnchor.MiddleLeft); Ui.Label(t, heavy ? VehicleClasses.For(hp, true).Name + " class" : beaten.Count == 0 ? "wins no race yet" : beaten.Count == RaceEvents.All.Count ? "wins every race" : "wins up to the " + beaten.Last().Name, "Bold", 24, White, 250, 18, 600, 52, TextAnchor.MiddleLeft);
+            Ui.Label(t, hp + " hp", "ExtraBold", 40, Brand.Gold, 32, 18, 230, 52, TextAnchor.MiddleLeft); Ui.Label(t, heavy ? EngineClasses.Of(spec.Class, hp).Name : beaten.Count == 0 ? "wins no race yet" : beaten.Count == RaceEvents.All.Count ? "wins every race" : "wins up to the " + beaten.Last().Name, "Bold", 24, White, 250, 18, 600, 52, TextAnchor.MiddleLeft);
             const float x0 = 36f, w = 808f, y = 126f, h = 26f; float At(float v) => w * Mathf.Clamp01(v / scale); Ui.Rounded(t, "Track", new Color(1f, 1f, 1f, 0.08f), x0, y, w, h, h / 2f); if (ahead > hp) Ui.Rounded(t, "Next", new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.30f), x0, y, At(ahead), h, h / 2f); Ui.Rounded(t, "Now", Brand.Gold, x0, y, Mathf.Max(h, At(hp)), h, h / 2f);
             foreach (var r in marks)
             {
@@ -224,7 +225,7 @@ namespace ARO.Game
             Ui.Label(earn, "Every finished race also pays " + RacePrizes.TakingPart + " coins, up to " + RacePrizes.PaidRacesADay + " races a day.", "SemiBold", 18, White, 32, 254, 840, 28, TextAnchor.MiddleLeft); Ui.Label(earn, "Driving jobs pays about " + Mathf.RoundToInt(RacePrices.JobCoinsPerMinute) + " coins a minute.", "SemiBold", 18, White, 32, 284, 840, 28, TextAnchor.MiddleLeft);
 
             var free = Ui.Outlined(p, "Free", Tile, Line, 970, 652, 902, 330, 24).transform; Ui.Label(free, "You never have to pay", "ExtraBold", 30, White, 32, 22, 840, 42, TextAnchor.MiddleLeft);
-            Ui.Label(free, "Racing 45 minutes a day, without buying coins", "Regular", 18, Brand.Muted, 32, 62, 840, 30, TextAnchor.MiddleLeft); string[] days = { "Day 1", "Day 9", "Day 32", "Day 60" };         // RaceShopTests.EverythingCanBeEarnedWithoutMoney, races only
+            Ui.Label(free, "Racing 45 minutes a day, without buying coins", "Regular", 18, Brand.Muted, 32, 62, 840, 30, TextAnchor.MiddleLeft); string[] days = { "Day 1", "Day 9", "Day 32", "Day 62" };         // RaceShopTests.EverythingCanBeEarnedWithoutMoney, races only
             Ui.Rounded(free, "Road", new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.45f), 116, 143, 670, 6, 3); for (int i = 0; i < 4; i++) { float x = 116 + 670f * i / 3f; Ui.Disc(free, "Stop", Brand.Gold, x - 17, 129, 34); Ui.Disc(free, "Hole", Tile, x - 9, 137, 18); Ui.Label(free, days[i], "ExtraBold", 24, White, x - 105, 176, 210, 34, TextAnchor.MiddleCenter); Ui.Label(free, "wins the\n" + RaceEvents.All[i].Name, "SemiBold", 17, Brand.Muted, x - 105, 212, 210, 46, TextAnchor.MiddleCenter); }
             Ui.Label(free, "One player can spend at most \u20A6" + N(CoinPacks.DayLimitKobo / 100) + " a day.", "SemiBold", 18, White, 32, 284, 840, 28, TextAnchor.MiddleLeft);
             Ui.Label(p, "Test shop: no money is taken, and these are not real coins. Coins are for the game only and are never paid out as money.", "SemiBold", 19, Brand.Muted, 48, 1002, 1824, 34, TextAnchor.MiddleCenter);

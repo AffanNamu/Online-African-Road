@@ -35,6 +35,9 @@ jobs:
           echo "ARO_MAKEHUMAN_DATA=$(tools/blender/people_kit/fetch_makehuman.sh "$RUNNER_TEMP/mpfb2" | tail -1)" >> "$GITHUB_ENV"
       - if: steps.content.outputs.cache-hit != 'true'
         run: tools/blender/build_content.sh Assets/ThirdParty/ARO
+      - name: Models from outside, kept between runs (each is checked against its recorded sum when it is used)
+        uses: actions/cache@v4
+        with: { path: ~/.aro/vehicle_cache, key: "vehicle-models-${{ hashFiles('tools/blender/vehicle_kit/specs/*.json') }}", restore-keys: vehicle-models- }
       - name: The vehicle files
         run: |
           mkdir -p "$RUNNER_TEMP/veh"; ls tools/blender/vehicle_kit/specs/*.json | xargs -n1 basename | sed 's/.json//' | PYTHONPATH=tools/blender xargs -P 4 -I{} sh -c 'python -m vehicle_kit.build --out "$RUNNER_TEMP/veh/{}" {} > "$RUNNER_TEMP/veh/{}.log" 2>&1 || { tail -30 "$RUNNER_TEMP/veh/{}.log"; exit 255; }'
@@ -156,7 +159,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vehicle: [car_sport_01, truck_light_01, truck_medium_01, bus_city_01, van_danfo_01, suv_sahel_01, car_saloon_01, car_hatch_01, car_lux_01, car_coupe_01, suv_family_01, van_family_01, pickup_01, traffic]
+        vehicle: [car_sport_01, truck_light_01, truck_medium_01, bus_city_01, van_danfo_01, suv_sahel_01, car_saloon_01, car_hatch_01, car_lux_01, car_coupe_01, suv_family_01, van_family_01, pickup_01, traffic, help]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

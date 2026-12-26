@@ -38,6 +38,8 @@ namespace ARO.Vehicles
         public float upshiftRpm = 2700f;
         public float downshiftRpm = 1400f;
         public VehicleStats stats = new VehicleStats();
+        /// <summary>Holds the power back while the driven wheels spin (the newer, stronger vehicles).</summary>
+        [NonSerialized] public bool tractionControl;
 
         [Header("Visuals")]
         [Tooltip("Production model prefab with a VehicleRig. When empty, a primitive placeholder is built and a warning is logged.")]
@@ -57,6 +59,7 @@ namespace ARO.Vehicles
             d.category = s.Class == "car" ? VehicleCategory.Car : s.Class == "bus" ? VehicleCategory.Bus : s.Class == "van" ? VehicleCategory.Van : VehicleCategory.Truck;
             d.maxSpeedKmh = s.TopSpeedKmh; d.fuelCapacityL = s.FuelL; d.cargoCapacityKg = s.CargoKg; d.passengerCapacity = s.Seats;
             d.idleRpm = s.IdleRpm; d.maxRpm = s.MaxRpm; d.upshiftRpm = s.UpshiftRpm; d.downshiftRpm = s.DownshiftRpm;
+            d.tractionControl = !s.Existing;
             d.stats = new VehicleStats { massKg = s.MassKg, torqueNm = s.TorqueNm, gears = (float[])s.Gears.Clone(), reverseRatio = s.ReverseRatio, finalDrive = s.FinalDrive, brakeTorqueNm = s.BrakeTorqueNm, maxSteerDeg = s.MaxSteerDeg, fuelBurnLPerKm = s.BurnLPerKm };
             return d;
         }

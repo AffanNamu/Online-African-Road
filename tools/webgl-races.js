@@ -3,8 +3,8 @@
 // grid to the result, that the order is the order of the engines, and that the real car needed the time the race rules promise. Whether it LOOKS right is for a person to judge from the pictures.
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), which = process.argv[3] || 'weaker';
-const RACES = { weaker: 'race=street&vehicle=car_saloon_01&stage=0&hour=16', stronger: 'race=street&vehicle=car_saloon_01&stage=1&hour=16&look=blue,dark,mesh,gold', kings: 'race=kings&vehicle=car_sport_01&stage=2&hour=19.6', menu: 'race=menu&vehicle=car_saloon_01&hour=16', shop: 'race=shop&vehicle=car_hatch_01&hour=16' };
-const PLACE = { weaker: 2, stronger: 1, kings: 1 };       // docs/RACES.md: 204 hp against 231; 245 against 231; 723 against 620
+const RACES = { weaker: 'race=street&vehicle=car_saloon_01&stage=0&hour=16', stronger: 'race=street&vehicle=car_saloon_01&stage=1&hour=16&look=blue,dark,mesh,gold', kings: 'race=kings&vehicle=car_sport_01&stage=0&hour=19.6', menu: 'race=menu&vehicle=car_saloon_01&hour=16', shop: 'race=shop&vehicle=car_hatch_01&hour=16' };
+const PLACE = { weaker: 2, stronger: 1, kings: 1 };       // docs/RACES.md: 200 hp against 230; 240 against 230; 730 against 670
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
 const results = []; const check = (n, ok, d) => { results.push({ n, ok: !!ok, d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
 const server = http.createServer((q, a) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(dir, p);
@@ -25,13 +25,13 @@ const server = http.createServer((q, a) => { let p = decodeURIComponent(q.url.sp
       check('the garage opened with the starting coins', coins(await waitFor(/\[Shop\] open page=garage/, 120)) === 5000); check('the car is shown in the round', await waitFor(/\[Showroom\] ready vehicle=car_hatch_01 model=production/, 120)); await waitFor(/\[Drive\] ground ready/, 150); await settle('garage', 20000);
       let l = await go(1480, 453, /\[Shop\] ok: Street engine fitted/, 'the starting coins pay for the first engine'); check('and 1,500 coins are gone', coins(l) === 3500, coins(l));
       await go(815, 66, /\[Shop\] page coins/); l = await go(1190, 550, /\[Shop\] ok: 48,000 test coins/, 'a coin pack adds test coins'); check('and nothing else', coins(l) === 51500, coins(l));
-      await go(505, 66, /\[Shop\] page cars/); await go(238, 469, /\[Showroom\] ready vehicle=car_saloon_01/, 'another car comes into the room'); l = await go(1614, 956, /\[Shop\] ok: The Zuma Saloon is yours/, 'the car is bought'); check('for its price', coins(l) === 27500, coins(l));
+      await go(505, 66, /\[Shop\] page cars/); await go(238, 456, /\[Showroom\] ready vehicle=car_saloon_01/, 'another car comes into the room'); l = await go(1614, 956, /\[Shop\] ok: The Zuma Saloon is yours/, 'the car is bought'); check('for its price', coins(l) === 27500, coins(l));
       l = await go(1480, 453, /\[Shop\] ok: Street engine fitted/, 'its engine too'); check('for its price', coins(l) === 25100, coins(l)); await settle('engine-fitted');
       await go(1614, 169, /\[Shop\] part Colour/); await go(1428, 510, /\[Shop\] trying car_saloon_01 blue/, 'a colour is tried on'); await go(1614, 665, /\[Shop\] trying car_saloon_01 blue\/dark/, 'dark windows too'); await settle('colour');
       await go(1782, 169, /\[Shop\] part Wheels/); await go(1733, 389, /\[Shop\] trying car_saloon_01 blue\/dark\/mesh/, 'other wheels'); l = await go(1556, 714, /\[Shop\] trying car_saloon_01 blue\/dark\/mesh\/gold price=2300/, 'and gold ones'); await settle('wheels', 12000);
       l = await go(1614, 956, /\[Shop\] ok: Your new look is on/, 'the look is paid once'); check('for its price', coins(l) === 22800, coins(l)); await go(1446, 169, /\[Shop\] part Engine/); await settle('new-look', 12000);
       await go(1219, 652, /\[Shop\] view inside/); await settle('inside', 12000);
-      await go(238, 984, /\[Showroom\] ready vehicle=car_sport_01/, 'the dearest car'); await settle('sport', 12000); await go(1614, 956, /\[Shop\] no: You need 127,200 more coins/, 'it is not sold to an empty purse');
+      await go(238, 986, /\[Showroom\] ready vehicle=car_sport_01/, 'the dearest car'); await settle('sport', 12000); await go(1614, 956, /\[Shop\] no: You need 127,200 more coins/, 'it is not sold to an empty purse');
       await go(660, 66, /\[Showroom\] ready vehicle=truck_light_01/, 'the free truck'); await settle('truck', 12000); await go(1614, 956, /\[Shop\] test drive truck_light_01/, 'and it can be driven', 60); await settle('truck-drive', 25000);
       logs.filter(l => /\[(Shop|Showroom)\]/.test(l)).slice(0, 80).forEach(l => console.log('   ', l.slice(0, 220)));
     }

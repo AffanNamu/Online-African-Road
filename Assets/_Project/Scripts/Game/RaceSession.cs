@@ -36,6 +36,8 @@ namespace ARO.Game
         /// <summary>The course, the start, the finish and everybody's place, for a map to draw. Null when there is no race. The session that is running now is RaceSession.Now.</summary>
         public RaceMap Map { get; private set; }
         public static RaceSession Now { get; private set; }
+        /// <summary>The recovery truck stays away from the race ground.</summary>
+        public RoadsideHelp Help;
         public bool Active => State != Phase.None;
         /// <summary>The road ahead is still being built: everybody stands still until it is there.</summary>
         public bool Waiting => _waiting;
@@ -106,7 +108,7 @@ namespace ARO.Game
             _carRb = _car.GetComponent<Rigidbody>(); Fit(me, _car);
             var normal = _car.GetComponent<KeyboardVehicleInput>(); var driver = _driver = _car.gameObject.AddComponent<RaceDriver>(); driver.Init(this, normal, _car); driver.Auto = SmokeMode.RaceEvent != null; _car.SetInput(driver);
             var d = _car.definition; d.maxSpeedKmh = me.Tuned.TopSpeedKmh; d.stats.torqueNm = me.Tuned.TorqueNm; d.stats.gears = (float[])me.Tuned.Gears.Clone(); d.stats.finalDrive = me.Tuned.FinalDrive; d.stats.reverseRatio = me.Tuned.ReverseRatio;
-            d.idleRpm = me.Tuned.IdleRpm; d.maxRpm = me.Tuned.MaxRpm; d.upshiftRpm = me.Tuned.UpshiftRpm; d.downshiftRpm = me.Tuned.DownshiftRpm;
+            d.tractionControl = false; d.idleRpm = me.Tuned.IdleRpm; d.maxRpm = me.Tuned.MaxRpm; d.upshiftRpm = me.Tuned.UpshiftRpm; d.downshiftRpm = me.Tuned.DownshiftRpm;
             foreach (var a in _car.axles) foreach (var w in new[] { a.left, a.right }) { var f = w.forwardFriction; f.stiffness = RaceTune.Tyres; w.forwardFriction = f; } _car.Initialize();      // everyone on the same race tyres
             VehicleDresser.Apply(_car.GetComponentInChildren<VehicleRig>(), carId, RaceShop.Purse.Look(carId));
 
@@ -163,7 +165,8 @@ namespace ARO.Game
         void FixedUpdate()
         {
             if (!Active || Sim == null || _car == null || State == Phase.Loading) return;
-            float dt = Time.fixedDeltaTime; Track(); Pace(dt); Sim.Grip = _car.GripMultiplier; bool was = Sim.Started; Sim.Step(dt); Map?.Refresh();
+            float dt = Time.fixedDeltaTime; _car.damagePct = 0f; Track(); Pace(dt);      // knocks cost speed, never engine power: the strongest engine wins
+            Sim.Grip = _car.GripMultiplier; bool was = Sim.Started; Sim.Step(dt); Map?.Refresh();
             if (!was && Sim.Started) { if (_start != null) _start.Lamps(5, true); Debug.Log($"[Race] go t={Time.time:F2}"); }
             foreach (var r in _rivals) Move(r, dt);
             if (_model != null) Compare(dt);
@@ -210,6 +213,7 @@ namespace ARO.Game
 
         void Update()
         {
+            if (Help != null) Help.Off = Active || TrackHere != null;
             if (_ground != null && Time.unscaledTime >= _nextFlood)
             {   // the floodlights follow the street lamps
                 _nextFlood = Time.unscaledTime + 1f; if (_tod == null) _tod = FindFirstObjectByType<TimeOfDay>(); bool on = _tod != null && (_tod.IsNight || _tod.LampsAreOn); if (on != _floodOn) { _floodOn = on; RaceScenery.Floodlights(_ground, on); }

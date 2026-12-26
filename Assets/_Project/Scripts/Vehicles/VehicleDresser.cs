@@ -12,7 +12,7 @@ namespace ARO.Vehicles
     {
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), Tint = Shader.PropertyToID("_Tint");
         /// <summary>What the vehicle looked like from the factory.</summary>
-        sealed class Factory : MonoBehaviour { public Color Paint; public Material PaintMat, Wheels, Glass; public readonly List<Renderer> Windows = new List<Renderer>(); }
+        sealed class Factory : MonoBehaviour { public Color Paint; public Material PaintMat, WheelMat, Wheels, Glass; public readonly List<Renderer> Windows = new List<Renderer>(); }
 
         static Color Hex(IReadOnlyList<StyleChoice> from, string id, Color otherwise) { foreach (var c in from) if (c.Id == id && VehicleStyles.TryHex(c.Hex, out float r, out float g, out float b)) return new Color(r, g, b, 1f); return otherwise; }
 
@@ -32,7 +32,8 @@ namespace ARO.Vehicles
             }
             foreach (var r in f.Windows) if (r != null) r.sharedMaterial = style.Windows != "" ? f.Glass : VehicleModelFactory.GlassMaterial;
 
-            bool own = style.Wheels != "" && VehicleStyles.TakesWheels(VehicleCatalog.Find(id)), coloured = own || style.WheelPaint != ""; if (coloured && f.Wheels == null) f.Wheels = new Material(f.PaintMat) { name = id + "_wheels" };
+            if (f.WheelMat == null && rig.axles != null) foreach (var a in rig.axles) { var r = a.leftVisual != null ? a.leftVisual.GetComponent<MeshRenderer>() : null; if (r != null) { f.WheelMat = r.sharedMaterial; break; } }
+            bool own = style.Wheels != "" && VehicleStyles.TakesWheels(VehicleCatalog.Find(id)), coloured = own || style.WheelPaint != ""; if (coloured && f.Wheels == null) f.Wheels = new Material(f.WheelMat != null ? f.WheelMat : f.PaintMat) { name = id + "_wheels" };
             if (coloured) f.Wheels.SetColor(BaseColor, Hex(VehicleStyles.WheelPaints, style.WheelPaint == "" ? "silver" : style.WheelPaint, Color.white));
             if (rig.axles != null) foreach (var a in rig.axles) foreach (var t in new[] { a.leftVisual, a.rightVisual })
             {
@@ -40,7 +41,7 @@ namespace ARO.Vehicles
                 foreach (var mf in t.GetComponentsInChildren<MeshFilter>(true))
                 {
                     int lod = 0; if (mf.transform != t && !(mf.name.StartsWith("lod") && int.TryParse(mf.name.Substring(3), out lod))) continue; var mesh = VehicleModelFactory.WheelMesh(id, wheel, lod, own ? style.Wheels : "", coloured); if (mesh == null) continue;
-                    mf.sharedMesh = mesh; var r = mf.GetComponent<MeshRenderer>(); if (r != null) r.sharedMaterial = coloured ? f.Wheels : f.PaintMat;
+                    mf.sharedMesh = mesh; var r = mf.GetComponent<MeshRenderer>(); if (r != null) r.sharedMaterial = coloured ? f.Wheels : f.WheelMat;
                 }
             }
         }
