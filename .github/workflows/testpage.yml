@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['work/touch-controls']
-    paths: ['tools/testpage/**', '.github/workflows/testpage.yml']
+    paths: ['tools/testpage/**', '!tools/testpage/live.txt', '.github/workflows/testpage.yml']
 concurrency: { group: testpage, cancel-in-progress: true }
 permissions: { contents: write, actions: read }
 jobs:
