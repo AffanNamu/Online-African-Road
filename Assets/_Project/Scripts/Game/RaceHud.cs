@@ -66,8 +66,16 @@ namespace ARO.Game
             if (_race == null) return; bool offer = _race.CanOffer; if (_offer.activeSelf != offer) _offer.SetActive(offer); if (offer) { var at = new Vector2(-28f - CarScreen.CardWidth - 16f, ARO.Input.TouchVehicleInput.Current != null ? -168f : -112f); var btn = (RectTransform)_offer.transform.GetChild(0); if (btn.anchoredPosition != at) btn.anchoredPosition = at; }      // below the small buttons of the touch controls
             if (!_shown || _race.Sim == null) return;
             if (UnityEngine.Input.touchCount > 0) _touched = true; bool pads = ARO.Input.TouchVehicleInput.Current == null && (_touched || Application.isMobilePlatform) && _race.State == RaceSession.Phase.Racing; if (_pads.activeSelf != pads) _pads.SetActive(pads);
-            Centre(); if (Time.unscaledTime >= _next) { _next = Time.unscaledTime + 0.1f; Refresh(); }
+            Arrange(); Centre(); if (Time.unscaledTime >= _next) { _next = Time.unscaledTime + 0.1f; Refresh(); }
         }
+
+        /// <summary>On a phone the race's own things keep out of the cut-out of the screen, and the leave button is big enough for a thumb, beside the panel where no control is.</summary>
+        void Arrange()
+        {
+            bool touch = ARO.Input.TouchVehicleInput.Current != null; float left = touch ? TouchControls.SafeLeft / Hud.PixelsPerUnit : 0f; if (touch == _forTouch && Mathf.Abs(left - _left) < 1f) return; _forTouch = touch; _left = left;
+            var p = (RectTransform)_panel.transform; p.offsetMin = new Vector2(28f + left, -386f); p.offsetMax = new Vector2(548f + left, -28f); var b = (RectTransform)_leave.transform; b.anchoredPosition = touch ? new Vector2(564f + left, -28f) : new Vector2(28f, -396f); b.sizeDelta = touch ? new Vector2(150f, 100f) : new Vector2(170f, 46f);
+        }
+        bool _forTouch; float _left;
 
         void Centre()
         {

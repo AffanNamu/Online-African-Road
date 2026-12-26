@@ -44,6 +44,10 @@ namespace ARO.NetCore
                     break;
                 case "lagos_kiosks_a": for (int i = -1; i <= 1; i++) { Box(mb, i == 0 ? PropSub.Accent : PropSub.Wall, i * w * 0.33f, 0, -d * 0.1f, w * 0.3f, h - 0.1f, d * 0.65f); if (detail > 0) Box(mb, PropSub.Roof, i * w * 0.33f, h - 0.1f, -d * 0.1f, w * 0.32f, 0.1f, d * 0.8f); if (detail > 1) Box(mb, PropSub.Trunk, i * w * 0.33f, 0.95f, d * 0.27f, w * 0.24f, 0.06f, 0.4f); } break;
                 case "lagos_palm_coconut_a": case "lagos_palm_coconut_b": Palm(mb, h, w, detail); break;
+                case "abuja_hedge_beds_a":      // clipped hedges in kerbed beds: two beds near by, one further off, the hedge alone far away
+                    if (detail == 0) { Box(mb, PropSub.Foliage, 0, 0, 0, w, h, d); break; }
+                    for (int i = detail == 2 ? -1 : 0; i <= (detail == 2 ? 1 : 0); i += 2) { float x = i * w * 0.255f, l = detail == 2 ? w * 0.49f : w; Box(mb, PropSub.Wall, x, 0, 0, l, h * 0.2f, d); Box(mb, PropSub.Foliage, x, h * 0.2f, 0, l - 0.2f, h * 0.8f, d - 0.2f); }
+                    break;
                 case "warehouse": Warehouse(mb, w, d, h, detail); break;
                 case "fuel_station": FuelStation(mb, w, d, h, detail); break;
                 case "bus_stop": BusStop(mb, w, d, h, detail); break;
