@@ -20,9 +20,10 @@ namespace ARO.World
 
         public Material[] WeatherSet => new[] { Road[RoadSub.Asphalt], Road[RoadSub.Shoulder] };
 
-        /// <summary>`coast`: the ground of a big town by the sea (TerrainSpec.materialByZone = "coast"): worn concrete, tarmac and grey sand instead of the savanna's red laterite.</summary>
-        public static WorldMaterials Create(Material template, bool coast = false)
+        /// <summary>`ground` (TerrainSpec.materialByZone): "coast" = a big town by the sea, worn concrete, tarmac and grey sand; "garden" = Abuja, mown grass over red-brown earth; empty = the savanna's grass and red laterite.</summary>
+        public static WorldMaterials Create(Material template, string ground = null)
         {
+            bool coast = ground == "coast", garden = ground == "garden";
             Shader fallback = Shader.Find("Universal Render Pipeline/Lit");
             Material Make(string name, Color col, float smooth, float metal, Texture2D tex)
             {
@@ -51,8 +52,8 @@ namespace ARO.World
             // The ground (owner direction of 2026-11-15, realistic look): savanna, not a 16 m carpet. One 768 px texture covers 64 m (the material tiles it at a quarter of the terrain's 16 m UV
             // tile: 12 px per metre, repeating four times less often than before; 768 rather than 1024 px because WebGL builds it at start-up, about 0.2 s natively), with grass patches over laterite at three scales, tufts with darker hollows and pebbles in the bare soil.
             // Prototyped as pictures first; the mean brightness stays within 10% of the old textures, so the measured lighting checks hold.
-            w.TerrainLush = Make("TerrainLush", Color.white, 0.04f, 0f, coast ? ProcTex.Ground(768, new Color(0.45f, 0.44f, 0.27f), new Color(0.24f, 0.33f, 0.13f), new Color(0.55f, 0.50f, 0.41f), new Color(0.42f, 0.38f, 0.31f), 0.06f, 21) : ProcTex.Ground(768, new Color(0.44f, 0.38f, 0.21f), new Color(0.21f, 0.30f, 0.10f), new Color(0.44f, 0.29f, 0.18f), new Color(0.33f, 0.22f, 0.14f), 0.10f, 21));
-            w.TerrainDry = Make("TerrainDry", Color.white, 0.04f, 0f, coast ? ProcTex.City(768, 24) : ProcTex.Ground(768, new Color(0.62f, 0.53f, 0.33f), new Color(0.36f, 0.40f, 0.18f), new Color(0.60f, 0.42f, 0.27f), new Color(0.44f, 0.31f, 0.20f), -0.12f, 22));
+            w.TerrainLush = Make("TerrainLush", Color.white, 0.04f, 0f, garden ? ProcTex.Ground(768, new Color(0.37f, 0.40f, 0.20f), new Color(0.19f, 0.31f, 0.10f), new Color(0.43f, 0.31f, 0.21f), new Color(0.33f, 0.24f, 0.16f), 0.15f, 21) : coast ? ProcTex.Ground(768, new Color(0.45f, 0.44f, 0.27f), new Color(0.24f, 0.33f, 0.13f), new Color(0.55f, 0.50f, 0.41f), new Color(0.42f, 0.38f, 0.31f), 0.06f, 21) : ProcTex.Ground(768, new Color(0.44f, 0.38f, 0.21f), new Color(0.21f, 0.30f, 0.10f), new Color(0.44f, 0.29f, 0.18f), new Color(0.33f, 0.22f, 0.14f), 0.10f, 21));
+            w.TerrainDry = Make("TerrainDry", Color.white, 0.04f, 0f, garden ? ProcTex.Ground(768, new Color(0.40f, 0.42f, 0.22f), new Color(0.22f, 0.34f, 0.12f), new Color(0.46f, 0.35f, 0.25f), new Color(0.36f, 0.27f, 0.19f), 0.09f, 22) : coast ? ProcTex.City(768, 24) : ProcTex.Ground(768, new Color(0.62f, 0.53f, 0.33f), new Color(0.36f, 0.40f, 0.18f), new Color(0.60f, 0.42f, 0.27f), new Color(0.44f, 0.31f, 0.20f), -0.12f, 22));
             foreach (var t in new[] { w.TerrainLush, w.TerrainDry }) { t.mainTextureScale = new Vector2(GroundTiling, GroundTiling); if (t.HasProperty("_BaseMap")) t.SetTextureScale("_BaseMap", new Vector2(GroundTiling, GroundTiling)); }
             w.Prop[PropSub.Wall] = Make("PropWall", new Color(0.80f, 0.74f, 0.64f), 0.08f, 0f, null);
             w.Prop[PropSub.Roof] = Make("PropRoof", new Color(0.46f, 0.30f, 0.24f), 0.30f, 0.25f, null);
@@ -191,6 +192,29 @@ namespace ARO.World
                     px[y * size + x] = new Color32(Cb(c.r * n), Cb(c.g * n), Cb(c.b * n), 255);
                 }
             return Finish(px, size, "ProcGround" + seed, keepReadable);
+        }
+
+        /// <summary>
+        /// Forest seen from outside, one tile of about 110 m with some 260 crowns: every crown lit on top and dark at its foot, no two the same green, gaps between them nearly black, dry ones here and there. Seamless; the wooded slopes of
+        /// Mount Patti (Lokoja). Prototyped as a picture with the same formulas first.
+        /// </summary>
+        public static Texture2D Canopy(int size, int seed, bool keepReadable = false)
+        {
+            const int N = 16; var px = new Color32[size * size]; Color dark = new Color(0.050f, 0.075f, 0.030f), deep = new Color(0.120f, 0.200f, 0.065f), light = new Color(0.260f, 0.345f, 0.115f), dry = new Color(0.350f, 0.290f, 0.140f);
+            float H(int a, int b, int k) => ARO.NetCore.Mathx.Hash01(seed + k, ((a % N) + N) % N, ((b % N) + N) % N);
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (float)size, v = y / (float)size, fx = u * N, fy = v * N, best = 9f, bx = 0f, by = 0f; int cx = Mathf.FloorToInt(fx), cy = Mathf.FloorToInt(fy), wa = 0, wb = 0;
+                    for (int a = cx - 1; a <= cx + 1; a++) for (int b = cy - 1; b <= cy + 1; b++)
+                        {
+                            float qx = a + 0.15f + 0.7f * H(a, b, 1) - fx, qy = b + 0.15f + 0.7f * H(a, b, 2) - fy, d = Mathf.Sqrt(qx * qx + qy * qy) / (0.62f + 0.42f * H(a, b, 3)); if (d < best) { best = d; wa = a; wb = b; bx = qx; by = qy; }
+                        }
+                    float fine = Fbm(u, v, 40, 3, seed + 20), round = Mathf.Clamp01(1f - best + (fine - 0.5f) * 0.35f), lit = Mathf.Clamp01(0.45f + 0.55f * round - 0.45f * by - 0.12f * bx), kind = H(wa, wb, 4);
+                    var c = Color.Lerp(deep, light, Mathf.Clamp01(0.75f * kind + 0.5f * (fine - 0.35f))); if (kind > 0.90f) c = Color.Lerp(c, dry, 0.45f); c = Color.Lerp(dark, c, Smooth(0.03f, 0.34f, round) * (0.35f + 0.65f * lit)) * (0.80f + 0.45f * fine);
+                    px[y * size + x] = new Color32(Cb(c.r), Cb(c.g), Cb(c.b), 255);
+                }
+            return Finish(px, size, "ProcCanopy" + seed, keepReadable);
         }
 
         /// <summary>Bare granite seen from far: warm grey with paler sheets, dark water streaks running down the V direction, rust and lichen patches, shrubs in the cracks.</summary>

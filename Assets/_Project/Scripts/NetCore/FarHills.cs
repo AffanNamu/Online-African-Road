@@ -6,14 +6,21 @@ namespace ARO.NetCore
     // Great rocks and hills seen from a route (Abuja's Aso Rock, 2026-12-23): they stand kilometres beyond the loaded ground, so they are drawn whole, all the time, as one light mesh. Optional: a route without `hills` is built exactly as before.
 
     /// <summary>One rock or hill: where its middle is, how high it stands above the ground, how wide it is (half widths before turning), and how bald: 1 = a bare granite dome with steep shoulders, 0 = a green hill.</summary>
-    [Serializable] public class HillSpec { public string id; public float x, z, height, radiusX, radiusZ, yawDeg, bald = 1f; public int seed; }
+    [Serializable] public class HillSpec { public string id; public float x, z, height, radiusX, radiusZ, yawDeg, bald = 1f; public int seed;
+        /// <summary>Share of the hill that is a level top with a steep edge (Mount Patti, Lokoja); 0 = a peak.</summary>
+        public float flat;
+        /// <summary>Trees per hectare on its slopes, drawn as round crowns; 0 = none.</summary>
+        public float trees; }
+
+    /// <summary>Woods on land no road reaches (river islands, the far bank): a closed outline x, z, x, z ... filled with round crowns.</summary>
+    [Serializable] public class WoodSpec { public string id; public float[] xz; public float trees = 8f, size = 6f; public int seed; }
 
     public static class HillSub { public const int Rock = 0, Scrub = 1, Count = 2; }
 
     public static class HillGeometry
     {
         public const float Tile = 160f, FarGroundReach = 9000f;
-        public static bool Any(RouteSpec spec) => spec != null && spec.hills != null && spec.hills.Length > 0;
+        public static bool Any(RouteSpec spec) => spec != null && ((spec.hills != null && spec.hills.Length > 0) || (spec.woods != null && spec.woods.Length > 0));
 
         public static void Validate(RouteSpec spec, List<string> e)
         {
@@ -23,10 +30,17 @@ namespace ARO.NetCore
                 if (!(h.height >= 10f && h.height <= 900f)) e.Add("hill '" + h.id + "': height must be 10..900 m");
                 if (!(h.radiusX >= 30f && h.radiusX <= 6000f && h.radiusZ >= 30f && h.radiusZ <= 6000f)) e.Add("hill '" + h.id + "': half widths must be 30..6000 m");
                 if (!(h.bald >= 0f && h.bald <= 1f)) e.Add("hill '" + h.id + "': bald must be 0..1");
-                // a hill is only a picture: nobody can drive on it, so no road may come near its foot
-                float near = float.MaxValue; void See(ControlPoint[] cps) { foreach (var c in cps ?? new ControlPoint[0]) near = Math.Min(near, (float)Math.Sqrt((c.x - h.x) * (c.x - h.x) + (c.z - h.z) * (c.z - h.z))); }
+                if (!(h.flat >= 0f && h.flat <= 0.8f)) e.Add("hill '" + h.id + "': flat must be 0..0.8"); if (!(h.trees >= 0f && h.trees <= 40f)) e.Add("hill '" + h.id + "': trees must be 0..40 per hectare");
+                // a hill is only a picture: nobody can drive on it, so no road may come near its foot (its outline swings out to 1.17 of the half widths)
+                float hc = (float)Math.Cos(h.yawDeg * Math.PI / 180.0), hs = (float)Math.Sin(h.yawDeg * Math.PI / 180.0), room = float.MaxValue, thin = Math.Min(h.radiusX, h.radiusZ);
+                void See(ControlPoint[] cps) { foreach (var c in cps ?? new ControlPoint[0]) { float dx = c.x - h.x, dz = c.z - h.z, lx = (dx * hc - dz * hs) / h.radiusX, lz = (dx * hs + dz * hc) / h.radiusZ; room = Math.Min(room, ((float)Math.Sqrt(lx * lx + lz * lz) - 1.17f) * thin); } }
                 See(spec.controlPoints); foreach (var r in spec.roads ?? new RoadSpec[0]) See(r?.controlPoints);
-                if (near < Math.Max(h.radiusX, h.radiusZ) * 1.12f + 60f) e.Add("hill '" + h.id + "' comes to within " + (int)near + " m of a road: its foot must stay clear");
+                if (room < 50f) e.Add("hill '" + h.id + "' comes to within " + (int)room + " m of a road: its foot must stay clear");
+            }
+            foreach (var w in spec.woods ?? new WoodSpec[0])
+            {
+                if (w == null || string.IsNullOrEmpty(w.id) || w.xz == null || w.xz.Length < 6 || w.xz.Length % 2 != 0) { e.Add("woods: each needs an id and an outline of at least three x, z pairs"); continue; }
+                if (!(w.trees > 0f && w.trees <= 40f) || !(w.size >= 2f && w.size <= 20f)) e.Add("woods '" + w.id + "': trees must be up to 40 per hectare, size 2..20 m");
             }
         }
 
@@ -39,8 +53,9 @@ namespace ARO.NetCore
         }
 
         /// <summary>Height share at a share u of the way from the middle to the foot: a bald rock is a blunt peak on broad shoulders that fall steeply at the foot; a hill falls evenly.</summary>
-        static float Fall(float u, float bald)
+        static float Fall(float u, float bald, float flat)
         {
+            if (flat > 0f) { float t = (Math.Min(1f, u) - flat) / (1f - flat); if (t <= 0f) return 1f - 0.03f * u / flat; u = t; float edge = 0.5f * (1f + (float)Math.Cos(Math.PI * u)); return 0.97f * Mathx.Lerp(edge, (float)Math.Pow(1f - u, 1.35), 0.55f); }
             float dome = u >= 1f ? 0f : 0.55f * (float)Math.Pow(1f - Math.Pow(u, 2.4), 0.7) + 0.45f * (float)Math.Pow(1f - u, 0.85), hill = 0.5f * (1f + (float)Math.Cos(Math.PI * Math.Min(1f, u))); return Mathx.Lerp(hill, dome, bald);
         }
 
@@ -54,7 +69,7 @@ namespace ARO.NetCore
                     float t = i / (float)rings, u = (float)Math.Pow(t, 0.8), a = (k % sides) / (float)sides; double w = a * 2.0 * Math.PI;
                     // the outline is uneven, the shoulders are cut by gullies, the top is uneven too
                     float edge = 1f + 0.24f * (Noise(h.seed, a * 7f, 0f, 7) - 0.5f) + 0.10f * (Noise(h.seed + 5, a * 19f, u * 2f, 19) - 0.5f), r = u * edge; float gully = Noise(h.seed + 9, a * 26f, 0.3f + u * 1.2f, 26), lump = Noise(h.seed + 13, a * 6f, u * 3f, 6);
-                    float y = h.height * Fall(u, h.bald) * (1f - 0.16f * (1f - gully) * u) * (0.80f + 0.40f * Mathx.Lerp(0.5f, lump, Math.Min(1f, u * 3f)));
+                    float y = h.height * Fall(u, h.bald, h.flat) * (1f - (h.flat > 0f ? 0.30f * Mathx.Clamp01((u - h.flat) * 5f) : 0.16f * u) * (1f - gully)) * (h.flat > 0f ? 0.95f + 0.10f * lump : 0.80f + 0.40f * Mathx.Lerp(0.5f, lump, Math.Min(1f, u * 3f)));
                     float q = 0.16f * h.bald; y *= 1f + q * (float)Math.Cos(w - h.seed) * Math.Min(1f, u * 1.6f); if (i == rings) y = -6f;                                     // one shoulder is higher; the foot goes under the ground
                     float lx = (float)Math.Cos(w) * r * h.radiusX, lz = (float)Math.Sin(w) * r * h.radiusZ; p[i, k] = new V3(lx * c + lz * s, y, -lx * s + lz * c);
                 }
@@ -79,12 +94,56 @@ namespace ARO.NetCore
             return mb;
         }
 
+        const int Sides = 5;
+        /// <summary>One round crown of leaves standing on the ground: a dome over a short skirt, 15 triangles.</summary>
+        static void Crown(MeshBuffers mb, V3 foot, float r, float h, int seed)
+        {
+            float turn = Hash(seed, 1, 7) * 6.283f; V2 uv = new V2(foot.X * 0.05f, foot.Z * 0.05f); int top = mb.Add(foot + new V3(0f, h, 0f), uv); int first = top + 1;
+            for (int ring = 0; ring < 2; ring++) for (int k = 0; k < Sides; k++) { float a = turn + k * 6.2832f / Sides, q = r * (ring == 0 ? 0.72f : 1f) * (0.82f + 0.36f * Hash(seed, k, ring)); mb.Add(foot + new V3((float)Math.Cos(a) * q, ring == 0 ? h * 0.74f : h * 0.12f, (float)Math.Sin(a) * q), uv); }
+            for (int k = 0; k < Sides; k++) { int n = (k + 1) % Sides, a = first + k, b = first + n, c = first + Sides + k, d = first + Sides + n; mb.Tri(0, top, b, a); mb.Tri(0, a, b, d); mb.Tri(0, a, d, c); }
+        }
+
+        /// <summary>The trees of a hill as one mesh round the hill's middle, on the same surface as Build makes. `share` thins them for weak devices. At most `most` trees.</summary>
+        public static MeshBuffers Trees(HillSpec h, MeshBuffers hill, float share = 1f, int most = 1150)
+        {
+            var mb = new MeshBuffers(1); if (h.trees <= 0f) return mb; double acc = Hash(h.seed, 3, 3), each = 10000.0 / (h.trees * share), area = 0; var v = hill.Vertices;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) each = Math.Max(each, area / (most * share));
+                for (int s = 0; s < HillSub.Count; s++) for (int i = 0; i + 2 < hill.Triangles[s].Count; i += 3)
+                    {
+                        V3 a = v[hill.Triangles[s][i]], b = v[hill.Triangles[s][i + 1]], c = v[hill.Triangles[s][i + 2]]; var n = MeshBuffers.Cross(b - a, c - a); double flat = Math.Abs(n.Y) * 0.5; float mid = (a.Y + b.Y + c.Y) / 3f / h.height, wild = Hash(h.seed + 31, i, s);
+                        double here = flat * (h.flat > 0f && mid > 0.88f ? 0.25 : 1.0) * (0.35 + 1.3 * wild); if (pass == 0) { area += here; continue; }             // the level top is open grass
+                        acc += here; int k = 0; while (acc >= each && k < 60)
+                        {
+                            acc -= each; k++; float p = Hash(h.seed + 41, i, k), q = Hash(h.seed + 43, i, k); if (p + q > 1f) { p = 1f - p; q = 1f - q; } var at = a + (b - a) * p + (c - a) * q; if (at.Y < 1.5f) continue;
+                            float r = 5.5f + 5.5f * Hash(h.seed + 47, i, k); Crown(mb, at - new V3(0f, 2f, 0f), r, r * (1.15f + 0.4f * Hash(h.seed + 53, i, k)) + 2f, h.seed + i * 7 + k * 131);
+                        }
+                    }
+            }
+            return mb;
+        }
+
+        /// <summary>The trees of a wood, in world metres over ground at y.</summary>
+        public static MeshBuffers Wood(WoodSpec w, float y, float share = 1f, int most = 850)
+        {
+            var mb = new MeshBuffers(1); float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue; for (int i = 0; i < w.xz.Length; i += 2) { x0 = Math.Min(x0, w.xz[i]); x1 = Math.Max(x1, w.xz[i]); z0 = Math.Min(z0, w.xz[i + 1]); z1 = Math.Max(z1, w.xz[i + 1]); }
+            double area = 0; for (int n = w.xz.Length / 2, i = 0; i < n; i++) { int j = (i + 1) % n; area += (double)w.xz[i * 2] * w.xz[j * 2 + 1] - (double)w.xz[j * 2] * w.xz[i * 2 + 1]; }
+            area = Math.Abs(area) * 0.5; float cell = (float)Math.Sqrt(Math.Max(10000.0 / (w.trees * share), area * 0.62 / (most * share))); bool In(float x, float z) { bool inside = false; var p = w.xz; for (int n = p.Length / 2, i = 0, j = n - 1; i < n; j = i++) if ((p[i * 2 + 1] > z) != (p[j * 2 + 1] > z) && x < (p[j * 2] - p[i * 2]) * (z - p[i * 2 + 1]) / (p[j * 2 + 1] - p[i * 2 + 1]) + p[i * 2]) inside = !inside; return inside; }
+            for (int i = 0; i * cell < x1 - x0; i++) for (int j = 0; j * cell < z1 - z0; j++)
+                {
+                    if (Hash(w.seed + 3, i / 3, j / 3) < 0.38f) continue; float x = x0 + (i + Hash(w.seed, i, j)) * cell, z = z0 + (j + Hash(w.seed + 1, i, j)) * cell; if (!In(x, z)) continue;       // clearings between the clumps
+                    float r = w.size * (0.65f + 0.7f * Hash(w.seed + 5, i, j)); Crown(mb, new V3(x, y - 0.5f, z), r, r * (1.2f + 0.5f * Hash(w.seed + 7, i, j)) + 1.5f, w.seed + i * 577 + j);
+                }
+            return mb;
+        }
+
         /// <summary>Flat land round the whole route, a little under the real ground, out to the hills: what is seen beyond the loaded chunks.</summary>
         public static MeshBuffers FarGround(RouteModel m, float maxEdge = 1100f)
         {
             float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue; void See(float x, float z, float r) { x0 = Math.Min(x0, x - r); x1 = Math.Max(x1, x + r); z0 = Math.Min(z0, z - r); z1 = Math.Max(z1, z + r); }
             foreach (var c in m.AllCorridors) for (float s = 0f; s < c.Length; s += 200f) { var p = c.Spline.PositionAt(s); See(p.X, p.Z, FarGroundReach); }
-            foreach (var h in m.Spec.hills) See(h.x, h.z, Math.Max(h.radiusX, h.radiusZ) + 1500f);
+            foreach (var h in m.Spec.hills ?? new HillSpec[0]) See(h.x, h.z, Math.Max(h.radiusX, h.radiusZ) + 1500f);
             var mb = new MeshBuffers(TerrainSub.Count); ShoreGeometry.Flat(mb, new[] { x0, z0, x0, z1, x1, z1, x1, z0 }, m.Spec.terrain.baseElevation - Math.Abs(m.Spec.terrain.hillAmplitude) - ShoreGeometry.FarLandDrop, maxEdge); return mb;
         }
     }

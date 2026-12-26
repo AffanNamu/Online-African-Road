@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "notes": "Which road of which map leads on to which other map (docs/NATIONAL_ROADS.md). `km` is the real road between the two maps, rounded; the empty road itself is not built, the drive goes on in the next map. An end names a road of the map (empty = its main drive) and which end of it.",
+  "links": [
+    { "id": "lagos-island-victoria", "road": "Lagos", "km": 1, "a": { "route": "ng-lagos-island", "corridor": "ikoyi_out_0", "end": "end", "name": "Lagos Island" }, "b": { "route": "ng-lagos-victoria", "corridor": "osborne_0", "end": "start", "name": "Victoria Island" } },
+    { "id": "lagos-ibadan-road", "road": "Third Mainland Bridge", "km": 12, "a": { "route": "ng-lagos-island", "corridor": "", "end": "start", "name": "Lagos Island" }, "b": { "route": "ng-lagos-ibadan", "corridor": "", "end": "start", "name": "Ibadan road" } },
+    { "id": "ibadan-lokoja", "road": "by Akure and Okene", "km": 390, "a": { "route": "ng-lagos-ibadan", "corridor": "", "end": "end", "name": "Ibadan" }, "b": { "route": "ng-lokoja-city", "corridor": "okene_road_0", "end": "end", "name": "Lokoja" } },
+    { "id": "lokoja-abuja", "road": "A2", "km": 195, "a": { "route": "ng-lokoja-city", "corridor": "", "end": "start", "name": "Lokoja" }, "b": { "route": "ng-abuja-central", "corridor": "", "end": "start", "name": "Abuja" } },
+    { "id": "abuja-kaduna", "road": "A2", "km": 185, "a": { "route": "ng-abuja-central", "corridor": "azikiwe_0", "end": "start", "name": "Abuja" }, "b": { "route": "ng-kaduna-city", "corridor": "", "end": "end", "name": "Kaduna" } },
+    { "id": "kaduna-kano", "road": "A2 by Zaria", "km": 230, "a": { "route": "ng-kaduna-city", "corridor": "", "end": "start", "name": "Kaduna" }, "b": { "route": "ng-kano-city", "corridor": "", "end": "start", "name": "Kano" } }
+  ]
+}

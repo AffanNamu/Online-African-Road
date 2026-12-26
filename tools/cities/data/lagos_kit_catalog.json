@@ -2,6 +2,22 @@
  "schemaVersion": 1,
  "props": [
   {
+   "id": "abuja_hedge_beds_a",
+   "category": "props",
+   "collider": "box",
+   "heightM": 0.92,
+   "widthM": 13.0,
+   "depthM": 1.6,
+   "lodTriangles": [
+    842,
+    172,
+    56
+   ],
+   "tags": [
+    "street"
+   ]
+  },
+  {
    "id": "abuja_ministry_a",
    "category": "buildings",
    "collider": "box",
@@ -50,6 +66,22 @@
    ]
   },
   {
+   "id": "abuja_taxi_rank_a",
+   "category": "props",
+   "collider": "box",
+   "heightM": 1.56,
+   "widthM": 15.45,
+   "depthM": 1.96,
+   "lodTriangles": [
+    1252,
+    484,
+    118
+   ],
+   "tags": [
+    "street"
+   ]
+  },
+  {
    "id": "abuja_tower_quad_a",
    "category": "buildings",
    "collider": "box",
@@ -63,6 +95,54 @@
    ],
    "tags": [
     "tower"
+   ]
+  },
+  {
+   "id": "kaduna_grandstand_a",
+   "category": "buildings",
+   "collider": "box",
+   "heightM": 18.0,
+   "widthM": 73.61,
+   "depthM": 16.0,
+   "lodTriangles": [
+    464,
+    178,
+    46
+   ],
+   "tags": [
+    "stadium"
+   ]
+  },
+  {
+   "id": "kaduna_office_dark_a",
+   "category": "buildings",
+   "collider": "box",
+   "heightM": 26.3,
+   "widthM": 39.8,
+   "depthM": 19.06,
+   "lodTriangles": [
+    430,
+    358,
+    10
+   ],
+   "tags": [
+    "office"
+   ]
+  },
+  {
+   "id": "kaduna_rail_span_a",
+   "category": "buildings",
+   "collider": "box",
+   "heightM": 19.24,
+   "widthM": 52.0,
+   "depthM": 9.2,
+   "lodTriangles": [
+    992,
+    492,
+    80
+   ],
+   "tags": [
+    "bridge"
    ]
   },
   {
@@ -594,6 +674,38 @@
    ]
   },
   {
+   "id": "lmk_kaduna_lugard_hall_a",
+   "category": "buildings",
+   "collider": "box",
+   "heightM": 27.49,
+   "widthM": 68.8,
+   "depthM": 30.98,
+   "lodTriangles": [
+    1400,
+    452,
+    122
+   ],
+   "tags": [
+    "monument"
+   ]
+  },
+  {
+   "id": "lmk_kaduna_sultan_bello_mosque_a",
+   "category": "buildings",
+   "collider": "box",
+   "heightM": 48.9,
+   "widthM": 57.13,
+   "depthM": 53.03,
+   "lodTriangles": [
+    3614,
+    916,
+    184
+   ],
+   "tags": [
+    "mosque"
+   ]
+  },
+  {
    "id": "lmk_lagos_cathedral_marina_a",
    "category": "buildings",
    "collider": "box",
@@ -674,6 +786,70 @@
    ]
   },
   {
+   "id": "lmk_lokoja_lugard_house_a",
+   "category": "buildings",
+   "collider": "box",
+   "heightM": 10.5,
+   "widthM": 28.4,
+   "depthM": 19.44,
+   "lodTriangles": [
+    964,
+    418,
+    90
+   ],
+   "tags": [
+    "monument"
+   ]
+  },
+  {
+   "id": "lokoja_bungalow_rust_a",
+   "category": "buildings",
+   "collider": "box",
+   "heightM": 5.52,
+   "widthM": 16.28,
+   "depthM": 13.34,
+   "lodTriangles": [
+    244,
+    88,
+    24
+   ],
+   "tags": [
+    "house"
+   ]
+  },
+  {
+   "id": "lokoja_canoes_a",
+   "category": "props",
+   "collider": "none",
+   "heightM": 4.57,
+   "widthM": 12.4,
+   "depthM": 6.68,
+   "lodTriangles": [
+    580,
+    362,
+    56
+   ],
+   "tags": [
+    "river"
+   ]
+  },
+  {
+   "id": "lokoja_storey_rust_a",
+   "category": "buildings",
+   "collider": "box",
+   "heightM": 9.5,
+   "widthM": 14.48,
+   "depthM": 12.48,
+   "lodTriangles": [
+    384,
+    96,
+    24
+   ],
+   "tags": [
+    "house"
+   ]
+  },
+  {
    "id": "rg_ngs_chapel_a",
    "category": "buildings",
    "collider": "box",
@@ -723,6 +899,16 @@
   }
  ],
  "collision": {
+  "abuja_hedge_beds_a": [
+   [
+    -6.5,
+    0.0,
+    -0.8,
+    6.5,
+    0.95,
+    0.8
+   ]
+  ],
   "abuja_ministry_a": [
    [
     -36.0,
@@ -753,6 +939,32 @@
     -5.0
    ]
   ],
+  "abuja_taxi_rank_a": [
+   [
+    3.1,
+    0.0,
+    -0.88,
+    7.7,
+    1.5,
+    0.88
+   ],
+   [
+    -2.35,
+    0.0,
+    -0.88,
+    2.25,
+    1.5,
+    0.88
+   ],
+   [
+    -7.75,
+    0.0,
+    -0.88,
+    -3.15,
+    1.5,
+    0.88
+   ]
+  ],
   "abuja_tower_quad_a": [
    [
     -31.0,
@@ -761,6 +973,36 @@
     31.0,
     56.0,
     17.0
+   ]
+  ],
+  "kaduna_grandstand_a": [
+   [
+    -36.0,
+    0.0,
+    -7.0,
+    36.0,
+    9.0,
+    7.4
+   ]
+  ],
+  "kaduna_office_dark_a": [
+   [
+    -19.5,
+    0.0,
+    -8.0,
+    19.5,
+    21.0,
+    8.0
+   ]
+  ],
+  "kaduna_rail_span_a": [
+   [
+    -26.0,
+    0.0,
+    -4.6,
+    26.0,
+    15.0,
+    4.6
    ]
   ],
   "lagos_brazilian_house_a": [
@@ -1105,6 +1347,50 @@
     29.0
    ]
   ],
+  "lmk_kaduna_lugard_hall_a": [
+   [
+    -34.0,
+    0.0,
+    -10.0,
+    34.0,
+    6.0,
+    8.0
+   ],
+   [
+    -11.5,
+    0.0,
+    -14.0,
+    11.5,
+    10.6,
+    13.4
+   ]
+  ],
+  "lmk_kaduna_sultan_bello_mosque_a": [
+   [
+    -21.0,
+    0.0,
+    -24.0,
+    21.0,
+    9.0,
+    12.0
+   ],
+   [
+    22.0,
+    0.0,
+    17.0,
+    28.0,
+    40.0,
+    23.0
+   ],
+   [
+    -28.0,
+    0.0,
+    17.0,
+    -22.0,
+    40.0,
+    23.0
+   ]
+  ],
   "lmk_lagos_cathedral_marina_a": [
    [
     -13.5,
@@ -1149,6 +1435,44 @@
     3.2,
     26.0,
     9.0
+   ]
+  ],
+  "lmk_lokoja_lugard_house_a": [
+   [
+    -12.0,
+    0.0,
+    -7.5,
+    12.0,
+    6.0,
+    7.5
+   ]
+  ],
+  "lokoja_bungalow_rust_a": [
+   [
+    -7.5,
+    0.0,
+    -3.4,
+    7.5,
+    3.0,
+    3.6
+   ],
+   [
+    -7.2,
+    0.0,
+    -7.2,
+    -2.4,
+    2.3,
+    -4.6
+   ]
+  ],
+  "lokoja_storey_rust_a": [
+   [
+    -6.6,
+    0.0,
+    -5.6,
+    6.6,
+    6.6,
+    3.8
    ]
   ],
   "rg_ngs_chapel_a": [

@@ -298,7 +298,8 @@ namespace ARO.World
             if (m.Water != null)                 // the sea wall and the quay of this piece of shore; solid, so nobody drives into the lagoon
             {
                 var mb = ShoreGeometry.BuildChunk(m, o.x, o.z, o.x + chunkSize, o.z + chunkSize, org);
-                if (!mb.IsEmpty) { Collision("ShoreCollision", mb, RoadSub.Concrete, RoadSub.Sidewalk); Surface(mb); }
+                if (!mb.IsEmpty) { Collision("ShoreCollision", mb, RoadSub.Concrete, RoadSub.Sidewalk, RoadSub.Verge); Surface(mb); }
+                var fence = ShoreGeometry.Fence(m, o.x, o.z, o.x + chunkSize, o.z + chunkSize, org); if (!fence.IsEmpty) Collision("ShoreFence", fence, RoadSub.Concrete);
             }
             var all = MeshBuffers.Merge(parts, RoadSub.CountE1);         // as many slots as the richest part: plain roads (7), kerbed roads, islands and plates (12) in any order
             if (all == null || all.IsEmpty) return;

@@ -51,6 +51,7 @@ namespace ARO.Game
         {
             if (Vehicle != null) Destroy(Vehicle.gameObject);
             if (!_defs.TryGetValue(owned.definition_id, out var def)) { Say("Unknown vehicle model: " + owned.definition_id, 8f, ARO.NetCore.Severity.Error); return; }
+            if (at == null && GateKeeper.TakeArrival(_route.Model, out var gateAt, out var gateFacing)) { at = gateAt; facing = gateFacing; }      // the car came here by road from another map
             var n0 = _route.nodes[0].position;
             var dir = (_route.nodes[1].position - n0).normalized;
             float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)

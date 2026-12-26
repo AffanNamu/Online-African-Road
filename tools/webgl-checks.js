@@ -14,6 +14,7 @@ function renderAndPerfChecks(logs, failures, label) {
     if (!(num('visibleTris') > 1000)) failures.push('implausible visible triangle count: ' + num('visibleTris'));
     if (!(num('chunks') >= 5)) failures.push('fewer than 5 world chunks loaded: ' + num('chunks'));
   }
+  logs.filter(l => /^\[Perf\] draws by owner/.test(l)).slice(0, 3).forEach(l => console.log("  " + l.slice(0, 500)));
   const over = logs.filter(l => /\[Perf\] BUDGET EXCEEDED/.test(l)); over.slice(0, 5).forEach(l => console.log('  ' + l.slice(0, 300)));
   if (over.length) failures.push(over.length + ' performance budget violation(s), first: ' + over[0].slice(0, 200));
   const bad = logs.filter(l => /\[World\].*failed|\[Route\] (invalid|could not)|\[Props\] invalid/.test(l));

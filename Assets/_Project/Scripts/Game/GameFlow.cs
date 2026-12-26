@@ -160,6 +160,7 @@ namespace ARO.Game
 
         void ShowLogin(string info)
         {
+            GateKeeper.TravelCover.Hide();
             if (_panel != null) Destroy(_panel.gameObject);
             if (_login != null) Destroy(_login.gameObject);
             if (_dash != null) Destroy(_dash.gameObject);
@@ -274,7 +275,7 @@ namespace ARO.Game
         /// <summary>Enter the world. A job needs its own vehicle (the one the server assigned); free drive uses the first truck.</summary>
         void StartDrive(JobDto job, string assignmentId = null, OwnedVehicleDto vehicle = null)
         {
-            var owned = vehicle ?? (_drive.Vehicle == null ? FirstTruckOrAny() : null);
+            var owned = vehicle ?? (_drive.Vehicle == null ? System.Array.Find(_svc.Vehicles, v => v.id == GateKeeper.ComingVehicle) ?? FirstTruckOrAny() : null);
             if (owned != null && owned.id != _drive.VehicleId) _drive.Enter(owned);
             if (_drive.Vehicle == null) { Toast("You do not own a vehicle."); return; }
             if (job != null) _drive.BeginJob(job, assignmentId);
@@ -351,15 +352,30 @@ namespace ARO.Game
         {
             var target = DriveRegions.Get(routeId);
             if (target.RouteId == DriveRegionStore.Current.RouteId) { CloseMap(); if (_drive.Vehicle != null) Resume(); else { HideMenus(); StartDrive(null); } return; }
-            if (_drive.Job != null || _bus.Active) { Toast("Finish or abandon your job or bus route first.", 6f, NoticeLevel.Bad); return; }
-            if (_svc.Convoys.CurrentConvoyId != null) { Toast("Leave your convoy first: convoys drive " + DriveRegions.Get(null).Name + ".", 6f, NoticeLevel.Bad); return; }
-            if (!_svc.Api.RememberSession) { Toast("Turn on \"remember me\" to switch region: the world reloads and signs you back in.", 7f, NoticeLevel.Bad); return; }
-            DriveRegionStore.Choose(target.RouteId);
+            var no = CannotTravel(); if (no != null) { Toast(no, 7f, NoticeLevel.Bad); return; }
+            ReloadIn(target);
+        }
+
+        /// <summary>Why the player cannot change the map now, or null.</summary>
+        public string CannotTravel()
+        {
+            if (SmokeMode.Drive) return null;
+            if (_drive.Job != null || _bus.Active) return "Finish or abandon your job or bus route first.";
+            if (_svc.Convoys.CurrentConvoyId != null) return "Leave your convoy first: convoys drive " + DriveRegions.Get(null).Name + ".";
+            if (!_svc.Api.RememberSession) return "Turn on \"remember me\" to switch region: the world reloads and signs you back in."; return null;
+        }
+
+        /// <summary>By road into the next map (GateKeeper): the same change of the world as on the world map, only the car comes in by the road it left on.</summary>
+        public void TravelTo(ARO.NetCore.Gate gate) { if (SmokeMode.Drive) SmokeMode.Travelled = gate.There.route; ReloadIn(DriveRegions.Get(gate.There.route)); }
+
+        async void ReloadIn(DriveRegion target)
+        {
+            if (!SmokeMode.Drive) DriveRegionStore.Choose(target.RouteId);
             Debug.Log("[Route] switching to " + target.Name + " (" + target.RouteId + "): reloading the world");
             Toast("Loading " + target.Name + "...", 30f);
             if (_busy) return; _busy = true;
             await StreetOnline.StandDown(stay: true);                         // say goodbye to the players of this world before it goes
-            _ = _svc.Presence.EndSession();
+            if (!SmokeMode.Drive) _ = _svc.Presence.EndSession();
             Time.timeScale = 1f;                                              // static too: a paused drive must not leave the reloaded world frozen
             var nm = Unity.Netcode.NetworkManager.Singleton;                  // it keeps itself across scene loads; with no live session the reloaded scene's own one takes over
             if (nm != null && !nm.IsListening) Destroy(nm.gameObject);

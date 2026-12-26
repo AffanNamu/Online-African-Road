@@ -197,7 +197,7 @@ jobs:
         with: { name: webgl-build, path: Builds/WebGL, if-no-files-found: error }   # BuildScript writes Builds/WebGL (run 29: the old path build/WebGL was empty)
 
   city-pictures:
-    name: Lagos in the real game (${{ matrix.part.id }})
+    name: A city in the real game (${{ matrix.part.id }})
     needs: unity
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -210,6 +210,13 @@ jobs:
           - { id: island-marina, pages: "marina,broad" }
           - { id: island-oldtown, pages: "tenements,night" }
           - { id: victoria, pages: "link,victoria,lekki" }
+          - { id: abuja-avenue, pages: "avenue,abujanight" }
+          - { id: abuja-ends, pages: "gate,assembly,independence" }
+          - { id: kaduna-river, pages: "kadbridge,kadmarket" }
+          - { id: kaduna-town, pages: "lugard,kadmosque" }
+          - { id: lokoja-river, pages: "patti,rivers" }
+          - { id: lokoja-town, pages: "loktown,ganaja" }
+          - { id: journey, pages: "" }
           - { id: speed, pages: "" }
     permissions: { contents: read }
     steps:
@@ -225,11 +232,18 @@ jobs:
       - name: The places of this part, by day and night, and the loading map (docs/LAGOS_CITY.md)
         if: matrix.part.pages != ''
         run: node tools/webgl-city.js Builds/WebGL "webgl-city-${{ matrix.part.id }}" medium "${{ matrix.part.pages }}"
+      - name: Drive out of one city and into the next (docs/NATIONAL_ROADS.md)
+        if: matrix.part.id == 'journey'
+        run: node tools/webgl-gates.js Builds/WebGL webgl-city-journey
       - name: "Drive through an area change on the Marina (the loading map must come up, the drive must go on; informational until two runs agree)"
         if: matrix.part.id == 'speed'
         continue-on-error: true
         env: { DRIVE_QUERY: "&route=ng-lagos-island&start=6200&quality=low&hour=11&areametres=260" }
-        run: node tools/webgl-drive.js Builds/WebGL webgl-city-ride
+        run: |
+          node tools/webgl-drive.js Builds/WebGL webgl-city-ride || true
+          DRIVE_QUERY="&route=ng-abuja-central&start=5600&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-abuja || true
+          DRIVE_QUERY="&route=ng-kaduna-city&start=7200&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-kaduna || true
+          DRIVE_QUERY="&route=ng-lokoja-city&start=5200&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-lokoja || true
       - name: "Freezes while driving Kano, with and without the loading map (informational: the slow stage and [Area] lines of the two logs)"
         if: matrix.part.id == 'speed'
         continue-on-error: true

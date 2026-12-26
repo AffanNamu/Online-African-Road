@@ -1,6 +1,6 @@
 // Pictures of a city from set places in the real WebGL build, to be compared with photographs, plus the loading map and its timing.
 // Usage: node tools/webgl-city.js <build-dir> <out-prefix> [quality] [only,ids]        Output: <prefix>-<shot>.png, <prefix>-sheet.png, <prefix>-report.json; the log carries the [Area], [World] and [Instancing] lines.
-// The checks are about the running game (the route loaded, the area was prepared, the vehicle stood on real ground, nothing threw). Whether it looks like Lagos is for a person to judge.
+// The checks are about the running game (the route loaded, the area was prepared, the vehicle stood on real ground, nothing threw). Whether it looks like the city is for a person to judge.
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), prefix = process.argv[3] || 'webgl-city', quality = process.argv[4] || 'medium', only = (process.argv[5] || '').split(',').filter(Boolean);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png' };
@@ -15,6 +15,19 @@ const PAGES = [
   { id: 'link', route: 'ng-lagos-victoria', start: 1620, hour: '9', bumper: true, cams: [['deck', 6920, 20.5, -1008, 266, -14], ['shore', 6420, 30, -1290, 52, -6]] },
   { id: 'victoria', route: 'ng-lagos-victoria', start: 8300, hour: '15', bumper: true, cams: [['aerial', 3330, 95, -2450, 172, 14], ['street', 2300, 12.2, -3184, 95, -5]] },
   { id: 'lekki', route: 'ng-lagos-victoria', corridor: 'lk_ew_b_1', start: 300, hour: '11', bumper: true, cams: [['homes', 7480, 48, -2010, 118, 18]] },
+  { id: 'gate', route: 'ng-abuja-central', start: 900, hour: '9', bumper: true, cams: [['stadium', -3700, 130, -1250, 275, 18]] },
+  { id: 'avenue', route: 'ng-abuja-central', start: 5600, hour: '10', bumper: true, cams: [['aerial', -700, 55, 280, 64, 5], ['mosque', -330, 14, 400, 62, -5], ['tower', -80, 70, 300, 20, 10]] },
+  { id: 'assembly', route: 'ng-abuja-central', start: 9300, hour: '16', bumper: true, cams: [['arms', 1300, 55, 1330, 72, 3], ['rock', 1110, 22, 1437, 60, -4]] },
+  { id: 'independence', route: 'ng-abuja-central', start: 13200, hour: '15', bumper: true, cams: [['centre', 800, 40, 260, 240, 6]] },
+  { id: 'abujanight', route: 'ng-abuja-central', start: 5900, hour: 'night', bumper: true, cams: [['aerial', -700, 60, 280, 64, 5]] },
+  { id: 'kadbridge', route: 'ng-kaduna-city', start: 9900, hour: '16', bumper: true, cams: [['deck', -1615, 18, -3895, 222, 2], ['river', -1560, 16, -4130, 305, 4], ['bank', -1840, 30, -3945, 338, 14]] },
+  { id: 'lugard', route: 'ng-kaduna-city', start: 5400, hour: '10', bumper: true, cams: [['hall', -20, 13, 385, 356, -7], ['square', 300, 60, -650, 345, 9]] },
+  { id: 'kadmosque', route: 'ng-kaduna-city', start: 2700, hour: '9', bumper: true, cams: [['mosque', 762, 14, 2675, 176, -7]] },
+  { id: 'kadmarket', route: 'ng-kaduna-city', corridor: 'mk_a_1', start: 60, hour: '13', bumper: true, cams: [['roofs', -480, 45, -2000, 140, 14]] },
+  { id: 'patti', route: 'ng-lokoja-city', start: 4700, hour: '10', bumper: true, cams: [['river', 1050, 26, 2500, 262, -2], ['above', 1000, 95, 1500, 318, 6]] },
+  { id: 'rivers', route: 'ng-lokoja-city', start: 15600, hour: '16', bumper: true, cams: [['meet', 480, 60, -6600, 42, 8], ['seam', 900, 130, -5200, 85, 14]] },
+  { id: 'loktown', route: 'ng-lokoja-city', corridor: 'old_ns_1', start: 60, hour: '9', bumper: true, cams: [['house', -385, 14, 470, 262, 1], ['roofs', 760, 70, 700, 300, 12]] },
+  { id: 'ganaja', route: 'ng-lokoja-city', start: 10800, hour: '13', bumper: true, cams: [['creek', -1230, 22, -1660, 232, 8]] },
   { id: 'night', start: 6900, hour: 'night', bumper: true, cams: [['aerial', -700, 90, -1420, 62, 10]] },
 ];
 const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, detail: d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
@@ -28,7 +41,7 @@ const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, de
     const shoot = async name => { const f = `${prefix}-${name}.png`; await page.screenshot({ path: f, timeout: 120000 }); shots.push(f); console.log('  wrote ' + f); };
     console.log(`\n=== ${pl.id} (start ${pl.start} m${pl.corridor ? ' on ' + pl.corridor : ''}, hour ${pl.hour}, ${quality}) ===`);
     await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&hold=1&quality=${quality}&route=${pl.route || 'ng-lagos-island'}&start=${pl.start}${pl.corridor ? '&corridor=' + pl.corridor : ''}&hour=${pl.hour}&cams=${pl.cams.map(c => c.slice(1).join(',')).join('~')}`);
-    const up = await wait(/\[Area\] ng-lagos-[a-z]+ is driven in areas/, 150); if (up && pl.id === 'marina') { await page.waitForTimeout(3500); await shoot('loadingmap'); }
+    const up = await wait(/\[Area\] ng-[a-z]+-[a-z]+ is driven in areas/, 150); if (up && pl.id === 'marina') { await page.waitForTimeout(3500); await shoot('loadingmap'); }
     const ready = up && await wait(/\[Area\] loading map \d+ was up/, 240), held = ready && await wait(/\[Drive\] smoke hold: vehicle frozen/, 90);
     check(`${pl.id}: the area was prepared`, ready, (logs.find(l => /\[Area\] prepared/.test(l)) || '').slice(0, 220)); check(`${pl.id}: the vehicle stood on real ground and was held`, held, (logs.filter(l => /\[Drive\] (ground|no ground)/.test(l)).pop() || '').slice(0, 160));
     if (held) {
@@ -36,7 +49,7 @@ const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, de
       for (let k = 0; k < pl.cams.length; k++) { await page.keyboard.press('n', { delay: 2500 }); if (await wait(new RegExp(`\\[CityCam\\] shot ${k + 1} of`), 90)) { await page.waitForTimeout(600); await shoot(`${pl.id}-${pl.cams[k][0]}`); } }
     }
     const bad = logs.filter(l => /exception|NullReference|IndexOutOfRange|invalid route data|could not build|stage of chunk .* failed/i.test(l) && !/GLib|swiftshader/i.test(l)); check(`${pl.id}: nothing threw`, !bad.length && !errors.length, (bad[0] || errors[0] || '').slice(0, 300));
-    for (const l of logs) if (/^\[(Area|World|Skyline|Water|Instancing|Perf|Route|Render)\]/.test(l)) console.log('    ' + l.slice(0, 260));
+    for (const l of logs) if (/^\[(Area|World|Hills|Skyline|Water|Instancing|Perf|Route|Render)\]/.test(l)) console.log('    ' + l.slice(0, 260));
     report.pages.push({ id: pl.id, area: logs.filter(l => /^\[Area\]/.test(l)), slow: logs.filter(l => /slow stage/.test(l)) }); await page.close();
   }
   if (shots.length) {
