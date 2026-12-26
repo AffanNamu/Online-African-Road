@@ -4,7 +4,7 @@
 
 | Area | State |
 |---|---|
-| **Steering, pedals, lever, lamps, horn, camera and own arrangement by touch** | **Level 1 and 2** (26 .NET tests). In the WebGL build: see the pictures of the workflow `touch.yml` on the branch `ci-touch`. Not judged on a real phone. |
+| **Steering, pedals, lever, lamps, horn, camera and own arrangement by touch** | **Level 1 to 4** (28 .NET tests; run 51874392857 of 2026-12-26: all 93 checks pass in the real WebGL build, nine scenes, phone and tablet sizes; pictures on the branch `ci-touch`). Not judged on a real phone: speed, feel, tilt. |
 
 ## 2026-11-15: the realistic look (read this first; `docs/REALISTIC_LOOK.md`)
 
