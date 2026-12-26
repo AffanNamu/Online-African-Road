@@ -115,7 +115,7 @@ def sweep(b, screen, c, span, y0, dy, dz, dx, bow=lambda x: 0.0, drop=0.42):
     if L.get("grab"): b.append(tube(smooth_path([(ga, face(ga) - 0.01, dz - 0.085), (ga - 0.02, face(ga - 0.02) + 0.045, dz - 0.085), (gb + 0.02, face(gb + 0.02) + 0.045, dz - 0.085), (gb, face(gb) - 0.01, dz - 0.085)], 6), 0.0125, UP, 12)); b += [cyl((x, face(x) + 0.045, dz - 0.085), (x + 0.012, face(x) + 0.045, dz - 0.085), 0.0145, MT, 16, 0.001) for x in (ga - 0.05, gb + 0.038)]
     # one sheet of glass: the instruments in front of the driver, the map beside them, bent round the driver's eyes
     g = c.get("glass", 1.0)                                                                              # a lorry's or a bus's driver sits further back: a larger sheet reads the same
-    lean, zb, zt = math.radians(c.get("lean", 11)), dz - 0.022, dz - 0.022 + 0.198 * g; ys = dy - 0.105; gy = lambda x: ys + 0.46 * max(0.0, dx - 0.205 * g - x) ** 2; xa, xb = (dx - 0.222 if pod else dx - 0.615 * g), dx + 0.222 * g; rows = []
+    lean, zb, zt = math.radians(c.get("lean", 11)), dz - 0.004, dz - 0.004 + 0.198 * g; ys = dy - 0.105; gy = lambda x: ys + 0.46 * max(0.0, dx - 0.205 * g - x) ** 2; xa, xb = (dx - 0.222 if pod else dx - 0.615 * g), dx + 0.222 * g; rows = []
     for x in np.linspace(xa, xb, 20 if pod else 30):
         e = min(1.0, min(x - xa, xb - x) / 0.018); q = 0.016 * (1 - math.sqrt(max(0.0, 1 - (1 - e) ** 2))); z0, z1 = zb + q, zt - q; rows.append([(x, gy(x) - (z - zb) * math.tan(lean) + d, z) for d, z in ((0, z0), (0, z1), (-0.009, z1), (-0.009, z0))])
     b.append(S.slices(rows, "glass_black", "glass_bridge")); edge = [(r[1][0], r[1][1] - 0.004, r[1][2]) for r in rows] + [(r[0][0], r[0][1] - 0.004, r[0][2]) for r in rows[::-1]]; b.append(tube(edge, 0.0021, MT, 6, True, up=(0, 1, 0)))
@@ -156,7 +156,7 @@ def IN(c, b, screen, skin, H):
     for p in q: place(p, rot=(-s.get("rrecline", 24), 0, 0)); place(p, (0, ry, rz - 0.03)); b.append(p)
     if c["style"] in ("saloon", "coupe"): b.append(box((-x1, ry + 0.10, belt - 0.05), (x1, y1 + 0.02, belt - 0.02), "lining", 0.005))
     my, mz = c["glass_mirror"]; b += S.mirror_glass((0, my, mz), 0.236, 0.050, 0, 0.023, 1.6); b.append(tube([(0, my - 0.008, mz + 0.015), (0, my - 0.05, mz + 0.075)], 0.007, "black", 6))
-    if c.get("charm") in ("beads", "tree", "flag"): from .car import hang; hang(c["charm"], c, my, mz + 0.008, b)
+    if c.get("charm") in ("beads", "tree", "flag"): from .car import hang; n0 = len(b); hang(c["charm"], c, my, mz + 0.008, b); [place(o, (-0.092, 0, 0)) for o in b[n0:]]      # on the passenger's end of the mirror, clear of the tablet
     for x, w in ((dx + 0.04, 0.034), (dx - 0.12, 0.026)): b.append(box((x - w, y0 + 0.16, fl + 0.10), (x + w, y0 + 0.175, fl + 0.18), "steel", 0.003, rot=(-35, 0, 0)))
 
 

@@ -165,7 +165,7 @@ def traffic_file(path, veh, first=1):
     for i in range(len(veh["wheels"])):
         for l in range(3): m = at(f"wheel_{i}", l + first); out.append(dict(m, lod=l))
     out = [m for m in out if len(m["data"]["idx"])]; keep = ("size", "box_min", "box_max", "paint1", "paint2", "accent")
-    size = pack.write(path, dict(veh, points=[p for p in veh["points"] if p[0] in keep], meshes=out, bones=[], images=[i for i in veh.get("images", []) if i[0] == "skin"])); tri = [0, 0, 0]
+    size = pack.write(path, dict(veh, points=[p for p in veh["points"] if p[0] in keep or p[0].startswith("lamp_")], meshes=out, bones=[], images=[i for i in veh.get("images", []) if i[0] == "skin"])); tri = [0, 0, 0]
     for m in out:
         for l in range(3):
             if m["lod"] == max(q["lod"] for q in out if q["node"] == m["node"] and q["lod"] <= l): tri[l] += len(m["data"]["idx"]) // 3

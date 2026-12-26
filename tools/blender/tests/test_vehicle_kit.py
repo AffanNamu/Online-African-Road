@@ -126,4 +126,5 @@ def test_a_2050_cabin_has_a_selector_in_reach_and_every_lamp_has_its_place(tmp_p
         here = [p for q, p in pt.items() if q.startswith(f"lamp_{kind}_")]; assert len(here) >= n, kind; z = [p[2] for p in here]
         if kind in ("brake", "reverse"): assert max(z) < -1.0, f"{kind} lamps stand at the back"
         if kind == "head": assert min(z) > 1.0
+    assert {k for k in preview.read(str(tmp_path / "car_hatch_01_traffic.bytes"))["points"] if k.startswith("lamp_")} == {k for k in pt if k.startswith("lamp_")}, "the same car in the traffic has the same lamps"
     side = lambda k: [p[0] for q, p in pt.items() if q.startswith(f"lamp_{k}_") and p[2] < 0]; assert max(side("left")) < 0 < min(side("right"))
