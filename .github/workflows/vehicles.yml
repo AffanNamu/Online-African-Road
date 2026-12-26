@@ -35,6 +35,9 @@ jobs:
           echo "ARO_MAKEHUMAN_DATA=$(tools/blender/people_kit/fetch_makehuman.sh "$RUNNER_TEMP/mpfb2" | tail -1)" >> "$GITHUB_ENV"
       - if: steps.content.outputs.cache-hit != 'true'
         run: tools/blender/build_content.sh Assets/ThirdParty/ARO
+      - name: Models from outside, kept between runs (each is checked against its recorded sum when it is used)
+        uses: actions/cache@v4
+        with: { path: ~/.aro/vehicle_cache, key: "vehicle-models-${{ hashFiles('tools/blender/vehicle_kit/specs/*.json') }}", restore-keys: vehicle-models- }
       - name: The vehicle files
         run: |
           mkdir -p "$RUNNER_TEMP/veh"; ls tools/blender/vehicle_kit/specs/*.json | xargs -n1 basename | sed 's/.json//' | PYTHONPATH=tools/blender xargs -P 4 -I{} sh -c 'python -m vehicle_kit.build --out "$RUNNER_TEMP/veh/{}" {} > "$RUNNER_TEMP/veh/{}.log" 2>&1 || { tail -30 "$RUNNER_TEMP/veh/{}.log"; exit 255; }'
