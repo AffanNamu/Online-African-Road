@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ARO.Backend;
 using ARO.Input;
+using ARO.Multiplayer;
 using ARO.NetCore;
 using ARO.Vehicles;
 using ARO.World;
@@ -153,6 +154,10 @@ namespace ARO.Game
         }
 
         /// <summary>How far a direction points right of the road at the player's place, in radians.</summary>
+        float _slowFor;
+        /// <summary>In a race between players: is this car in nobody's way (home, creeping, or going the wrong way round)? Then the others pass through it (BumpPair).</summary>
+        bool IsOffTheRace() => _roomRace && Active && Sim != null && _car != null && Sim.Player != null && Corridor != null && BumpPair.OffTheRace(Sim.Started, Sim.Player.Finished, Sim.Clock, _slowFor, Mathf.Abs(HeadingError(_car.transform.forward)) > 2f);
+
         public float HeadingError(Vector3 forward)
         {
             var me = Sim.Player; Corridor.Spline.TangentAt(me.S, out float tx, out float tz);
@@ -173,7 +178,7 @@ namespace ARO.Game
             if (!was && Sim.Started) { if (_start != null) _start.Lamps(5, true); Debug.Log($"[Race] go t={Time.time:F2}"); }
             foreach (var r in _rivals) Move(r, dt);
             if (_model != null) Compare(dt);
-            var me = Sim.Player;
+            var me = Sim.Player; _slowFor = me.V * 3.6f < 12f ? _slowFor + dt : 0f; if (_roomRace) NetVisualContext.OffTheRace = IsOffTheRace;
             if (State == Phase.Racing && me.Finished)
             {
                 if (_roomRace) Room.Home(me.FinishTime); State = Phase.Over; _overAt = Time.time; Result = Sim.Result(); int place = Result.FindIndex(x => x.IsPlayer) + 1; Pay = default; if (!_roomRace) { Pay = RaceShop.Purse.Finish(Event, place, RaceShop.Today); RaceShop.Keep(); }       // no coins between friends: two of them could win from each other all day

@@ -42,6 +42,7 @@ namespace ARO.Vehicles
         public bool Reversing => CurrentGear == -1;
         /// <summary>What the driver does with the pedals and the handbrake right now, for the instruments, the driver's hand and the engine's sound. Read only: it changes nothing.</summary>
         public bool HandbrakeOn => _state.Handbrake;
+        public float SteerInput => _state.Steer;
         public float Pedal => CurrentGear == -1 ? _state.Brake : _state.Throttle;
         public bool BrakePedal => (CurrentGear == -1 ? _state.Throttle : _state.Brake) > 0.05f;
         /// <summary>1 = dry. WeatherSystem lowers it in rain; applied to tyre friction.</summary>
@@ -71,13 +72,13 @@ namespace ARO.Vehicles
         /// <summary>True for a networked puppet: physics and input are disabled, state comes from the owner.</summary>
         public bool IsRemote { get; private set; }
 
-        /// <summary>Turn this vehicle into a non-colliding visual puppet (other players are ghosts for now).</summary>
-        public void MakeRemote()
+        /// <summary>Turn this vehicle into a puppet that something else moves. `body`: it keeps its boxes and its weight and can be hit (another player's car, RemoteBody); its wheels never touch the ground by themselves.</summary>
+        public void MakeRemote(bool body = false)
         {
             IsRemote = true;
             if (_rb == null) _rb = GetComponent<Rigidbody>();
-            _rb.isKinematic = true;
-            foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+            _rb.isKinematic = !body; _rb.useGravity = !body && _rb.useGravity;
+            foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = body && !(c is WheelCollider);
         }
 
         public void ApplyRemoteState(bool lights, int indicator, bool brake, bool reverse, bool horn, float speedKmh, float damage, bool highBeam = false, bool hazard = false)
@@ -211,12 +212,17 @@ namespace ARO.Vehicles
             fuelL = Mathf.Max(0f, fuelL - stepKm * st.fuelBurnLPerKm * (0.5f + throttle * 0.5f));
         }
 
+        /// <summary>How much of the damage of a hit counts for this vehicle, 0 to 1 (null: all of it). Set while playing online: a hit by another player's car costs only one's own part of the blame (PlayerBumper).</summary>
+        public Func<Collision, float> DamageShare;
+
         void OnCollisionEnter(Collision c)
         {
+            if (IsRemote) return;                           // its own driver's game counts its damage
             float impulse = c.impulse.magnitude;
             float threshold = _rb.mass * 3f;                // ~3 m/s change in velocity is free
             if (impulse <= threshold) return;
             float add = Mathf.Min((impulse - threshold) / (_rb.mass * 20f) * 100f, 100f - damagePct);
+            if (DamageShare != null) add *= Mathf.Clamp01(DamageShare(c));
             if (add <= 0.01f) return;
             damagePct += add;
             Damaged?.Invoke(add);

@@ -239,7 +239,7 @@ namespace ARO.Vehicles
             var d = wanted - pivot; float dist = d.magnitude;
             if (dist < 0.01f) return wanted;
             var dir = d / dist;
-            int n = Physics.SphereCastNonAlloc(pivot, cfg.Radius, dir, _hits, dist, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            int n = Physics.SphereCastNonAlloc(pivot, cfg.Radius, dir, _hits, dist, Physics.DefaultRaycastLayers & VehicleLayers.NotOthers, QueryTriggerInteraction.Ignore);
             float hit = -1f;
             for (int i = 0; i < n; i++)
             {

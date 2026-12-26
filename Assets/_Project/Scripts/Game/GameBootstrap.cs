@@ -66,7 +66,8 @@ namespace ARO.Game
             NetVisualContext.LocalVehicle = () => drive.Vehicle;
             NetVisualContext.LocalName = () => svc.Profile != null ? svc.Profile.display_name : SmokeMode.NetName ?? "Driver";
             NetVisualContext.LocalLook = () => ARO.NetCore.DriverLook.For(svc.Profile != null ? svc.Profile.id : SmokeMode.NetName);
-            NetVisualContext.InConvoy = () => !svc.Session.IsStreet;
+            NetVisualContext.InConvoy = () => !svc.Session.IsStreet; NetVisualContext.Say = m => drive.Say(m, 6f, ARO.NetCore.Severity.Warning);
+            NetVisualContext.LocalTrailer = () => TrailerYard.Current != null ? TrailerYard.Current.On : null; NetVisualContext.LocalTrailerNet = () => TrailerYard.Current != null ? (TrailerYard.Current.NetBody, TrailerYard.Current.NetBend) : ((byte)0, (sbyte)0);
             drive.VehicleSpawned += v => DriverDresser.Dress(v.gameObject, NetVisualContext.LocalLook());      // the player's own arms wear what the others see
             new GameObject("StreetOnline").AddComponent<StreetOnline>().Init(svc, drive);      // real players on the same road (docs/MULTIPLAYER.md)
             if (haveModel) new GameObject("AdService").AddComponent<AdService>().Init(svc, route, streamer, SmokeMode.AdTest);      // advertising is optional: off without a backend, silent when the service is down

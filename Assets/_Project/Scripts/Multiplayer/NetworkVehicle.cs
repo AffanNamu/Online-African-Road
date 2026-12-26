@@ -9,7 +9,7 @@ namespace ARO.Multiplayer
 {
     /// <summary>
     /// Networked avatar of a player's vehicle. The OWNER's avatar follows the local physics vehicle and publishes its state;
-    /// everyone else sees that player's car with that player's driver at the wheel (RemoteCar). Transform is synced by OwnerNetworkTransform (interpolated).
+    /// everyone else sees that player's car with that player's driver at the wheel (RemoteCar). Where the car is comes with <see cref="Motion"/>; hits between players: PlayerBumper.
     /// Until the owner sits in a vehicle nothing is shown. Not a trust boundary: money/rewards never depend on anything replicated here.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
@@ -30,7 +30,12 @@ namespace ARO.Multiplayer
         /// <summary>The player's part in a race of the room (NetRaceState).</summary>
         public readonly NetworkVariable<NetRaceState> Race = new NetworkVariable<NetRaceState>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
-        RemoteCar _car; float _nextSend; OwnerNetworkTransform _sync; VehicleController _followed;
+        /// <summary>Where the car is and how it moves (NetMotion).</summary>
+        public readonly NetworkVariable<NetMotion> Motion = new NetworkVariable<NetMotion>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        /// <summary>The client id + 1 of the player whose car this one may pass through, because it bars the road (StuckWatch); 0 with none.</summary>
+        public readonly NetworkVariable<ulong> Passing = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        RemoteCar _car; float _nextSend, _nextMove; PlayerBumper _bumper; Rigidbody _rb; VehicleController _followed;
 
         public string Key => OwnerClientId.ToString();
         /// <summary>The player's name as a plain string (callers outside this assembly do not reference Unity.Collections).</summary>
@@ -39,15 +44,17 @@ namespace ARO.Multiplayer
         public bool IsMine => IsOwner;
         /// <summary>The other player's car as drawn here; null for one's own and while they sit in none.</summary>
         public VehicleController Shown => _car != null ? _car.Vehicle : null;
+        /// <summary>The other player's car in this player's physics.</summary>
+        public RemoteBody Body => _car != null ? _car.Body : null;
         public float SpeedKmh => VehicleNetCodec.DequantizeSpeed(State.Value.Speed);
 
         public override void OnNetworkSpawn()
         {
-            Active.Add(this); _sync = GetComponent<OwnerNetworkTransform>();
+            Active.Add(this);
             if (IsOwner)
             {
                 PlayerName.Value = new FixedString32Bytes(Truncate(NetVisualContext.LocalName(), 28));
-                Look.Value = NetVisualContext.LocalLook();
+                Look.Value = NetVisualContext.LocalLook(); _bumper = gameObject.AddComponent<PlayerBumper>(); _bumper.Init(this);
             }
             PlayerName.OnValueChanged += OnName;
             RefreshRoster();
@@ -57,7 +64,7 @@ namespace ARO.Multiplayer
         {
             PlayerName.OnValueChanged -= OnName;
             Active.Remove(this);
-            Players.Leave(Key);
+            Players.Leave(Key); if (_bumper != null) Destroy(_bumper);
             Hide();
         }
 
@@ -82,17 +89,28 @@ namespace ARO.Multiplayer
             var v = NetVisualContext.LocalVehicle(); string id = v != null && v.definition != null ? v.definition.id : "";
             if (v != null)
             {
-                // Follow the physics vehicle; OwnerNetworkTransform replicates this transform. The first place in a vehicle is a jump, not a journey from the middle of the map.
-                if (v != _followed && _sync != null && _sync.CanCommitToTransform) _sync.Teleport(v.transform.position, v.transform.rotation, Vector3.one);
-                transform.SetPositionAndRotation(v.transform.position, v.transform.rotation);
+                transform.SetPositionAndRotation(v.transform.position, v.transform.rotation); if (v != _followed) { _rb = v.GetComponent<Rigidbody>(); _nextMove = 0f; }
             }
-            _followed = v;
+            _followed = v; var flags = _bumper.Say(); if (_bumper.Passing != Passing.Value) Passing.Value = _bumper.Passing; if (v != null) Tell(flags);
             if (DefinitionId.Value.ToString() != id) DefinitionId.Value = new FixedString32Bytes(id);
             if (v == null || Time.unscaledTime < _nextSend) return;
             _nextSend = Time.unscaledTime + 1f / StateHz;
             var st = NetVehicleState.From(v.LightsOn, v.Indicator, v.HornActive, v.BrakeLit, v.Reversing, SteerOf(v), v.SpeedKmh, v.damagePct, v.HighBeam, v.Hazard);
             if (!st.Equals(State.Value)) State.Value = st;
         }
+
+        /// <summary>Where the car is now and how it moves, StreetRules.TicksPerSecond times a second while there is something new.</summary>
+        void Tell(BumpFlags flags)
+        {
+            bool urgent = (BumpFlags)Motion.Value.Flags != flags; if (!urgent && Time.unscaledTime < _nextMove || _rb == null) return; _nextMove = Time.unscaledTime + 0.95f / StreetRules.TicksPerSecond;
+            var e = _rb.rotation.eulerAngles; var m = new CarMotion { X = _rb.position.x, Y = _rb.position.y, Z = _rb.position.z, Yaw = e.y, Pitch = e.x, Roll = e.z };
+            if (Time.timeScale > 0f && !_rb.isKinematic) { var s = _rb.linearVelocity; m.Vx = s.x; m.Vy = s.y; m.Vz = s.z; m.YawRate = _rb.angularVelocity.y * Mathf.Rad2Deg; }      // in the menu the world stands still, and so does the car
+            var (body, bend) = NetVisualContext.LocalTrailerNet(); var n = NetMotion.From(m, NetClock.Now, body, bend, flags); if (!n.Known || Motion.Value.Known && n.SameAs(Motion.Value) && !m.Moving) return; Motion.Value = n;
+        }
+
+        /// <summary>Another player's game: its car hit this one, so fast, in this direction, at this place.</summary>
+        [Rpc(SendTo.Owner)]
+        public void TellHitRpc(ulong from, float closing, Vector3 direction, Vector3 point) { if (_bumper != null) _bumper.ToldOf(from, closing, direction, point); }
 
         /// <summary>-1..1: how far the front wheels are turned.</summary>
         static float SteerOf(VehicleController v)
@@ -105,8 +123,8 @@ namespace ARO.Multiplayer
         {
             string id = DefinitionId.Value.ToString();
             if (_car != null && (_car.DefinitionId != id || _car.Vehicle == null)) Hide();
-            if (_car == null) { if (id.Length == 0) return; _car = RemoteCar.Create(this, id, Look.Value, PlayerNameText); if (_car == null) return; }
-            _car.Apply(State.Value);
+            if (_car == null) { if (id.Length == 0 || !Motion.Value.Known) return; _car = RemoteCar.Create(this, id, Look.Value, PlayerNameText); if (_car == null) return; }
+            _car.Apply(State.Value); transform.SetPositionAndRotation(_car.transform.position, _car.transform.rotation);
         }
 
         void Hide() { if (_car != null) Destroy(_car.gameObject); _car = null; }
