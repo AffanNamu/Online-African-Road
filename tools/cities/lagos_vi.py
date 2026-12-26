@@ -100,7 +100,7 @@ def route(c, main):
         [dict(id=i, name=n, startS=round(a, 1), endS=round(b, 1), valleyDepth=0.0, deckThickness=1.6, pierSpacing=36.0, pierGaps=high(a, b), overRoad=True) for i, n, (a, b) in (("link", "Lekki-Ikoyi Link Bridge", link), ("falomo", "Falomo Bridge", fal))],
         [dict(id="wp_lekki", name="Lekki Phase 1", kind="district", s=0.0), way("wp_link", "Lekki-Ikoyi Link Bridge", (6850, -1012)), way("wp_ikoyi", "Ikoyi", (5200, -1310)), way("wp_vi", "Victoria Island", (3383, -3200)), way("wp_abw", "Ahmadu Bello Way", (1700, -3000))], ZONES)
     t = at((6765, -1018)); put = lambda i, prop, s, lat, yaw: dict(id=i, prop=prop, text="", corridor="", s=round(s, 1), lateral=lat, yawDeg=yaw, scale=1.0)          # the Link Bridge's tower: a leg each side, the stays fore and aft (lagos_kit/bridge.py)
-    kano = {p["id"]: p for p in json.loads((G.ROUTES / "ng-kano-city.route.json").read_text())["propRules"]}; r["propRules"] += [dict(kano["trees_local_a"], presence=0.85, side="both"), dict(kano["trees_local_b"], presence=0.6)]      # Ikoyi and Lekki are green
+    kano = {p["id"]: p for p in json.loads((G.MASTER / "ng-kano-city.route.json").read_text())["propRules"]}; r["propRules"] += [dict(kano["trees_local_a"], presence=0.85, side="both"), dict(kano["trees_local_b"], presence=0.6)]      # Ikoyi and Lekki are green
     r["props"] = [put("link_leg_r", "lmk_lagos_link_tower_a", t, 23.0, -90.0), put("link_leg_l", "lmk_lagos_link_tower_a", t, -23.0, 90.0)] + [put("link_%s_%s" % (n, w), "lmk_lagos_link_stays_%s_a" % n, t + k * d, 0.0, y) for n, d in (("near", 28.0), ("far", 84.15)) for w, k, y in (("on", 1, 0.0), ("back", -1, 180.0))]
     return r
 

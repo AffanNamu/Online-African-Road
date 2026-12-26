@@ -140,7 +140,7 @@ def catalog_entries():
     for r in (city_e1(), city_f1()):
         for fr in r["frontage"]:
             for l in fr["mix"] + fr["anchors"]: used[l["prop"]] = l
-    city = ROUTES / "ng-kano-city.route.json"                                     # the city (tools/kano/make_city.py) also places ids of its own: family K (university, market, parked cars)
+    city = ROOT / "tools" / "cities" / "routes" / "ng-kano-city.route.json"                                     # the city (tools/kano/make_city.py) also places ids of its own: family K (university, market, parked cars)
     if city.is_file():
         cj = json.loads(city.read_text()); shared = {m["id"]: m["lots"] for m in cj.get("mixes", [])}     # the city names shared lot lists (mixId, anchorsId)
         for fr in cj["frontage"]:

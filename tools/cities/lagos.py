@@ -41,7 +41,7 @@ STYLES = {
 
 
 def profiles():
-    e1 = json.loads((G.ROUTES / "ng-kano-city.route.json").read_text()); out = [p for p in e1["profiles"] if p["id"] in ("kano_collector", "kano_local", "kano_arterial", "kano_ramp", "ring_landmark", "ring_large")]
+    e1 = json.loads((G.MASTER / "ng-kano-city.route.json").read_text()); out = [p for p in e1["profiles"] if p["id"] in ("kano_collector", "kano_local", "kano_arterial", "kano_ramp", "ring_landmark", "ring_large")]
     base = next(p for p in out if p["id"] == "kano_arterial")
     out.append(dict(base, id="lagos_bridge", roadClass="expressway", lanesPerDirection=3, laneWidth=3.5, medianWidth=1.0, medianStyle="jersey", shoulderWidth=1.0, innerShoulderWidth=0.5, vergeWidth=0.6, kerbHeight=0.0, kerbPaint="none", sidewalkWidth=0.0, drainWidth=0.0, centreLineColor="white"))
     out.append(dict(base, id="lagos_marina", roadClass="arterial", lanesPerDirection=3, laneWidth=3.4, medianWidth=1.0, medianStyle="jersey", shoulderWidth=0.7, innerShoulderWidth=0.5, vergeWidth=0.8, kerbHeight=0.14, kerbPaint="black_white", sidewalkWidth=2.6, drainWidth=0.3, centreLineColor="white"))
@@ -132,7 +132,7 @@ def finish(c, main, name, about, seed, meta, data, skyline, prof, zone, bridges,
     r["controlPoints"] = [dict(id="m_%d" % i, x=x, z=z, elevation=y, zone=zone(s), surface="good", profile=prof(s)) for i, ((x, z), y, s) in enumerate(zip(main.pts, main.ys, mc.knots))]
     r["bridges"] = bridges
     r["roads"] = c.roads(); r["rings"] = c.ring_specs(); r["frontage"] = c.rules
-    kano = json.loads((G.ROUTES / "ng-kano-city.route.json").read_text())["propRules"]; keep = {p["id"]: p for p in kano}; pr = []
+    kano = json.loads((G.MASTER / "ng-kano-city.route.json").read_text())["propRules"]; keep = {p["id"]: p for p in kano}; pr = []
     for k in ("lights_arterial_median", "lights_collector", "lights_local", "trees_arterial", "trees_collector", "cars_parked", "shelters_collector", "lights_ramp"): pr.append(dict(keep[k]))
     pr[4].update(spacingMin=70.0, spacingMax=120.0)
     pr.append(dict(keep["lights_arterial_median"], id="lights_bridge", profiles="lagos_bridge,lagos_marina")); pr.append(dict(keep["lights_collector"], id="lights_bridge2", profiles="lagos_bridge2")); pr.append(dict(keep["trees_arterial"], id="trees_marina", profiles="lagos_marina", spacingMin=16.0, spacingMax=24.0)); pr.append(dict(keep["shelters_arterial"], id="shelters_marina", profiles="lagos_marina"))

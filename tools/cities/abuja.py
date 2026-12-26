@@ -30,7 +30,7 @@ HUB = dict(RBT, radius=42.0, island="paved", props=[("t%d" % i, "rg_ngn_tree_str
 
 
 def profiles():
-    e1 = json.loads((G.ROUTES / "ng-kano-city.route.json").read_text()); out = [p for p in e1["profiles"] if p["id"] in ("kano_collector", "kano_local", "kano_arterial", "ring_landmark")]; base = next(p for p in out if p["id"] == "kano_arterial")
+    e1 = json.loads((G.MASTER / "ng-kano-city.route.json").read_text()); out = [p for p in e1["profiles"] if p["id"] in ("kano_collector", "kano_local", "kano_arterial", "ring_landmark")]; base = next(p for p in out if p["id"] == "kano_arterial")
     out.append(dict(base, id="abuja_avenue", lanesPerDirection=3, laneWidth=3.5, medianWidth=4.0, medianStyle="planter", shoulderWidth=0.6, innerShoulderWidth=0.4, vergeWidth=2.0, sidewalkWidth=2.8, centreLineColor="white"))
     out.append(dict(base, id="abuja_expressway", roadClass="expressway", lanesPerDirection=3, laneWidth=3.6, medianWidth=4.0, medianStyle="planter", shoulderWidth=1.6, innerShoulderWidth=0.5, vergeWidth=2.0, kerbHeight=0.0, kerbPaint="none", sidewalkWidth=0.0, drainWidth=0.0, centreLineColor="white"))
     return out
@@ -147,7 +147,7 @@ def route(c, main):
                       "elevationSource": "design (near-flat ground)", "notes": "docs/ABUJA_CITY.md. " + SOURCE})
     r["profiles"] = list(c.prof.values()); r["controlPoints"] = [dict(id="m_%d" % i, x=x, z=z, elevation=Y, zone="urban", surface="good", profile="abuja_avenue") for i, (x, z) in enumerate(main.pts)]
     r["roads"] = c.roads(); r["rings"] = c.ring_specs(); r["frontage"] = c.rules
-    keep = {p["id"]: p for p in json.loads((G.ROUTES / "ng-kano-city.route.json").read_text())["propRules"]}; tree, shade = "rg_ngn_tree_street_broadleaf_a", "rg_ngn_tree_large_shade_a"
+    keep = {p["id"]: p for p in json.loads((G.MASTER / "ng-kano-city.route.json").read_text())["propRules"]}; tree, shade = "rg_ngn_tree_street_broadleaf_a", "rg_ngn_tree_large_shade_a"
     pr = [dict(keep["lights_arterial_median"], profiles="kano_arterial,abuja_avenue,abuja_expressway"), dict(keep["lights_collector"]), dict(keep["lights_local"]), dict(keep["trees_collector"], hidesView=True, prop=shade, spacingMin=34.0, spacingMax=56.0, side="both", presence=0.7), dict(keep["trees_local_a"], hidesView=True, side="both", presence=0.8),
           dict(keep["trees_arterial"], hidesView=True, prop=tree, profiles="kano_arterial,abuja_avenue", offsetMin=1.0, offsetMax=2.6, spacingMin=17.0, spacingMax=25.0, presence=0.9), dict(keep["trees_arterial"], id="trees_avenue_b", hidesView=True, prop=shade, profiles="abuja_avenue", offsetMin=6.5, offsetMax=8.5, spacingMin=46.0, spacingMax=80.0, presence=0.6),
           dict(keep["trees_expressway"], profiles="abuja_expressway"), dict(keep["cars_parked"], exclusionMargin=0.1, clearOfPoles=True, clearDepth=1.8), dict(keep["shelters_collector"], hidesView=True), dict(keep["shelters_arterial"], profiles="kano_arterial,abuja_avenue"),
