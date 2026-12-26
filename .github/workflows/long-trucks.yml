@@ -44,6 +44,10 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/veh"; ls tools/blender/vehicle_kit/specs/*.json | xargs -n1 basename | sed 's/.json//' | PYTHONPATH=tools/blender xargs -P 4 -I{} sh -c 'python -m vehicle_kit.build --out "$RUNNER_TEMP/veh/{}" {} > "$RUNNER_TEMP/veh/{}.log" 2>&1 || { tail -30 "$RUNNER_TEMP/veh/{}.log"; exit 255; }'
           grep -h "\[vehicle\]\|\[traffic\]" "$RUNNER_TEMP"/veh/*.log; mkdir -p vehicle-files; cp "$RUNNER_TEMP"/veh/*/*.bytes vehicle-files/; ls -la vehicle-files; test "$(ls vehicle-files/*.bytes | wc -l)" -ge "$(ls tools/blender/vehicle_kit/specs/*.json | wc -l)"
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - name: The game's own reader takes every file (before the long build, not after it)
+        run: ARO_VEHICLE_FILES="$PWD/vehicle-files" dotnet test tests/NetCore.Tests --filter "FullyQualifiedName~VehicleFile|FullyQualifiedName~CabinMotion"
       - uses: actions/cache/save@v4
         with: { path: vehicle-files, key: 'vehicle-files-${{ github.run_id }}' }
 

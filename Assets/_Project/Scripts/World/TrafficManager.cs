@@ -222,7 +222,6 @@ namespace ARO.World
             return v;
         }
 
-        static readonly RaycastHit[] Under = new RaycastHit[8];
         void Return(View v) { Gone?.Invoke(v.go.transform); v.go.SetActive(false); if (!_pool.TryGetValue(v.key, out var s)) _pool[v.key] = s = new Stack<View>(); s.Push(v); _pooled++; }
 
         /// <summary>
