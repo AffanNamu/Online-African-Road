@@ -38,6 +38,8 @@ const PAGES = [
   { id: 'benue', route: 'ng-yola-city', start: 3560, hour: '16', bumper: true, cams: [['bridge', 1970, 24, 5025, 325, 4], ['river', 1690, 30, 5480, 150, 7]] },
   { id: 'jimeta', route: 'ng-yola-city', start: 10700, hour: '10', bumper: true, cams: [['town', -1350, 60, 2500, 25, 10]] },
   { id: 'yolamosque', route: 'ng-yola-city', corridor: 'y_ew3_3', start: 520, hour: '9', bumper: true, cams: [['mosque', 4095, 15, -4078, 116, -12], ['palace', 4150, 12.5, -4096, 45, -6], ['roofs', 3900, 55, -4000, 110, 10]] },
+  { id: 'mubimarket', route: 'ng-mubi-city', start: 3990, hour: '10', bumper: true, cams: [['cattle', -776, 11.5, -1722, 292, 6], ['ground', -745, 34, -1880, 318, 12]] },
+  { id: 'mubitown', route: 'ng-mubi-city', start: 5900, hour: '16', bumper: true, cams: [['bridge', 1500, 34, 150, 42, 6], ['town', 1330, 70, -250, 292, 10]] },
   { id: 'night', start: 6900, hour: 'night', bumper: true, cams: [['aerial', -700, 90, -1420, 62, 10]] },
 ];
 const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, detail: d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };

@@ -1,7 +1,7 @@
 """The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They are kept in a table of their own (_R), apart from the transport kit's."""
 from __future__ import annotations
 from transport_kit import registry as _REG
-from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D, abuja_street as AS, lokoja as K2, yola as YO, port as PO, rail as RL, garden as GD        # noqa: F401  (patterns registers the facades and colours)
+from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D, abuja_street as AS, lokoja as K2, yola as YO, port as PO, rail as RL, cattle as CT, garden as GD        # noqa: F401  (patterns registers the facades and colours)
 from aro_blender import materials as AM
 from transport_kit import surface as SB
 AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
@@ -87,6 +87,7 @@ spec("lokoja_canoes_a", "props", K2.canoes_a, [], "three wooden river canoes tie
 spec("kaduna_lawn_a", "props", GD.lawn_a, [], "20 x 14 m of mown lawn with hedges and flowering bushes (generic)", target=[19.9, 14.2, 1.2], surface=(512, 512, 256), version=1)
 spec("kaduna_railing_a", "props", GD.railing_a, [(-6.0, -0.25, 0.0, 6.0, 0.25, 1.9)], "12 m of low white wall with railings and pillars (generic)", target=[12.1, 0.7, 2.0], surface=(512, 256, 128), version=1)
 spec("abuja_flags_a", "props", GD.flags_a, [(-9.6, -0.7, 0.0, 9.6, 0.7, 0.62)], "a row of five national flags on white poles over a flower bed (generic)", target=[20.0, 1.4, 11.2], surface=(512, 256, 128), version=1)
+spec("mubi_cattle_pen_a", "props", CT.cattle_a, [(-8.5, -3.5, 0.0, 8.5, 3.5, 1.4)], "a pen of poles with eight zebu cattle and a trough, as at a northern cattle market (generic)", target=[17.0, 7.0, 2.1], surface=(512, 512, 128), version=1)
 _SH = (1024, 512, 128); _TX = (512, 256, 128)
 _P = [  # the port and the city railway (docs/LAGOS_PORT_AND_RAIL.md); everything afloat and every railway car has no collision box: nothing drives there
     ("port_ship_bow_a", PO.ship_bow_a, [], "the first 50 m of a container ship, dark blue (generic, no name)", None, _SH, "ship"), ("port_ship_mid_box_a", PO.ship_mid_box_a, [], "50 m of a container ship with four bays of boxes on deck (generic)", None, (2048, 512, 256), "ship"),
@@ -122,4 +123,4 @@ for _id, _sp in _R.items():
     if _id.startswith(("yola_", "lmk_yola_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "REGIONAL", YO.REF, tags=(next(a[6] for a in _Y if a[0] == _id),)); continue
     if _id.startswith(("lagos_", "lmk_lagos_", "rg_ngs_")):
         _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC" if _id.startswith("lagos_") else "REGIONAL", ["LAG-01", "LAG-07"], tags=tuple(t for t in (["tower"] if "tower" in _id else ["church"] if "church" in _id or "chapel" in _id or "cathedral" in _id else ["mosque"] if "mosque" in _id else ["shops"] if "tenement" in _id or "market" in _id else ["office"])))
-IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_", "kaduna_", "lmk_kaduna_", "lokoja_", "lmk_lokoja_", "yola_", "lmk_yola_", "port_", "works_"))]
+IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_", "kaduna_", "lmk_kaduna_", "lokoja_", "lmk_lokoja_", "yola_", "lmk_yola_", "mubi_", "port_", "works_"))]
