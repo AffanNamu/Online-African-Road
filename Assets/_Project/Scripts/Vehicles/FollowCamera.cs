@@ -21,6 +21,11 @@ namespace ARO.Vehicles
     public class FollowCamera : MonoBehaviour
     {
         public Transform target;
+        /// <summary>The body behind the head of a long truck, or null: the following views stand further out (TowedView) and never take the body for an obstacle.</summary>
+        [System.NonSerialized] public Transform towed;
+        /// <summary>While the driver reverses up to a waiting body: the king pin, which the two chase views then look at from beside the cab. Null otherwise.</summary>
+        public Vector3? CoupleAt { get => _couple; set { if (value.HasValue != _couple.HasValue && _bound != null && _profile != null && (View == CameraView.RearChase || View == CameraView.FarChase)) StartBlend(); _couple = value; } }
+        Vector3? _couple; float _tow;
 
         /// <summary>Raised when something the player asked for cannot be done (a view that is unavailable), with the reason to show.</summary>
         public event System.Action<string> Notice;
@@ -197,18 +202,20 @@ namespace ARO.Vehicles
 
         void FollowPose(CameraViewConfig cfg, float dt, float speed, out Vector3 pos, out Quaternion rot)
         {
-            float zoom = cfg.Zoomable ? _zoom[(int)cfg.View] : 1f;
+            float zoom = cfg.Zoomable ? _zoom[(int)cfg.View] : 1f; bool couple = _couple.HasValue && (cfg.View == CameraView.RearChase || cfg.View == CameraView.FarChase);
+            _tow = CameraMath.Damp(_tow, towed != null ? 1f : 0f, 1.6f, dt); var ex = TowedView.For(cfg.View);
             var yaw = Quaternion.Euler(0f, target.eulerAngles.y, 0f);
-            var offset = new Vector3(cfg.X, cfg.Y * Mathf.Lerp(0.8f, 1f, zoom), cfg.Z * zoom);
-            var pivot = target.position + yaw * new Vector3(0f, cfg.LookY, cfg.LookZ);   // what the camera looks at, and where the obstruction sweep starts
+            var offset = new Vector3(cfg.X, cfg.Y * Mathf.Lerp(0.8f, 1f, zoom), cfg.Z * zoom) + new Vector3(ex.X, ex.Y, ex.Z * zoom) * _tow;
+            var pivot = target.position + yaw * new Vector3(0f, cfg.LookY + ex.LookY * _tow, cfg.LookZ + ex.LookZ * _tow);   // what the camera looks at, and where the obstruction sweep starts
+            if (couple) { offset = new Vector3(TowedView.CoupleX, TowedView.CoupleY, TowedView.CoupleZ); pivot = _couple.Value + Vector3.up * TowedView.CoupleLookY; }
             var want = target.position + yaw * offset;
             if (!_smValid) { _smPos = want; _smRot = Aim(pivot, want); _smValid = true; _pull = 1f; }
             else _smPos = Vector3.Lerp(_smPos, want, CameraMath.DampFactor(cfg.PositionLag, dt));
 
-            pos = cfg.CollisionAware ? PulledIn(cfg, pivot, _smPos, dt) : _smPos;
+            pos = cfg.CollisionAware && !couple ? PulledIn(cfg, pivot, _smPos, dt, ex.Floor * _tow) : _smPos;
 
             var aim = Aim(pivot, pos);
-            if (cfg.ChaseEffects) aim *= Quaternion.Euler(_pitch, 0f, 0f);
+            if (cfg.ChaseEffects && !couple) aim *= Quaternion.Euler(_pitch, 0f, 0f);
             _smRot = Quaternion.Slerp(_smRot, aim, CameraMath.DampFactor(cfg.RotationLag, dt));
             rot = _smRot;
 
@@ -227,7 +234,7 @@ namespace ARO.Vehicles
         }
 
         /// <summary>Sweep a sphere from the vehicle towards the camera; anything that is not the vehicle itself pulls the camera in (never closer than the view's floor).</summary>
-        Vector3 PulledIn(CameraViewConfig cfg, Vector3 pivot, Vector3 wanted, float dt)
+        Vector3 PulledIn(CameraViewConfig cfg, Vector3 pivot, Vector3 wanted, float dt, float further = 0f)
         {
             var d = wanted - pivot; float dist = d.magnitude;
             if (dist < 0.01f) return wanted;
@@ -237,10 +244,10 @@ namespace ARO.Vehicles
             for (int i = 0; i < n; i++)
             {
                 var col = _hits[i].collider;
-                if (col == null || col.transform.IsChildOf(target)) continue;   // the player's own body, cab and wheels never count
+                if (col == null || col.transform.IsChildOf(target) || towed != null && col.transform.IsChildOf(towed)) continue;   // the player's own body, cab and wheels never count
                 if (hit < 0f || _hits[i].distance < hit) hit = _hits[i].distance;
             }
-            float allowed = CameraMath.PullIn(dist, hit, cfg.Radius, cfg.MinPullIn);
+            float allowed = CameraMath.PullIn(dist, hit, cfg.Radius, cfg.MinPullIn + further);
             _pull = CameraMath.SmoothPull(_pull, allowed / dist, dt);
             return pivot + dir * (dist * _pull);
         }
