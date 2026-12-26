@@ -527,6 +527,7 @@ namespace ARO.NetCore
             }
             foreach (var site in m.Sites) res.AddRange(site.Props(minX, minZ, maxX, maxZ));
             foreach (var isl in m.Islands) res.AddRange(isl.Props(minX, minZ, maxX, maxZ));       // E5: the props of a roundabout island
+            Railway.AddToChunk(m, minX, minZ, maxX, maxZ, res); RoadTroubles.AddToChunk(m, minX, minZ, maxX, maxZ, res);
         }
 
         static HashSet<Zone> ParseZones(string z)

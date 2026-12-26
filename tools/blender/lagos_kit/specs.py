@@ -1,7 +1,7 @@
 """The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They are kept in a table of their own (_R), apart from the transport kit's."""
 from __future__ import annotations
 from transport_kit import registry as _REG
-from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D, abuja_street as AS, lokoja as K2, yola as YO        # noqa: F401  (patterns registers the facades and colours)
+from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D, abuja_street as AS, lokoja as K2, yola as YO, port as PO, rail as RL        # noqa: F401  (patterns registers the facades and colours)
 from aro_blender import materials as AM
 from transport_kit import surface as SB
 AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
@@ -84,14 +84,38 @@ _Y = [  # Yola (docs/YOLA_CITY.md)
     ("yola_palace_gate_a", YO.palace_gate_a, [(-11.0, -6.3, 0.0, 11.0, 9.0, 9.0), (-21.6, -3.4, 0.0, 21.6, 8.0, 4.2)], "gatehouse of a northern palace: earth render, two towers, pinnacles, moulded plaster panels (generic)", [44, 17, 12], SZ, "monument"),
 ]
 spec("lokoja_canoes_a", "props", K2.canoes_a, [], "three wooden river canoes tied to poles; the origin is on the river bed, they float 2.85 m above it (generic)", target=[12.8, 7.0, 4.6], surface=(512, 256, 128), version=1)
+_SH = (1024, 512, 128); _TX = (512, 256, 128)
+_P = [  # the port and the city railway (docs/LAGOS_PORT_AND_RAIL.md); everything afloat and every railway car has no collision box: nothing drives there
+    ("port_ship_bow_a", PO.ship_bow_a, [], "the first 50 m of a container ship, dark blue (generic, no name)", None, _SH, "ship"), ("port_ship_mid_box_a", PO.ship_mid_box_a, [], "50 m of a container ship with four bays of boxes on deck (generic)", None, (2048, 512, 256), "ship"),
+    ("port_ship_stern_a", PO.ship_stern_a, [], "the stern of a container ship with its deckhouse, bridge and funnel (generic)", None, _SH, "ship"), ("port_ship_bow_b", PO.ship_bow_b, [], "the bow of a rust-red bulk carrier (generic, no name)", None, _SH, "ship"),
+    ("port_ship_mid_bulk_b", PO.ship_mid_bulk_b, [], "50 m of a bulk carrier: two hatches and a deck crane (generic)", None, _SH, "ship"), ("port_ship_stern_b", PO.ship_stern_b, [], "the stern of a bulk carrier with its deckhouse (generic)", None, _SH, "ship"),
+    ("port_boat_banana_a", PO.boat_banana_a, [], "open passenger boat of the lagoon with people in orange vests (generic)", None, _TX, "boat"), ("port_boat_ferry_a", PO.boat_ferry_a, [], "small roofed passenger ferry (generic)", None, _TX, "boat"),
+    ("port_boat_canoe_a", PO.boat_canoe_a, [], "fishing canoe with two men and a net (generic)", None, _TX, "boat"), ("port_boat_tug_a", PO.boat_tug_a, [], "harbour tug hung with tyres (generic)", None, _TX, "boat"), ("port_boat_barge_a", PO.boat_barge_a, [], "pusher barge with eighteen containers (generic)", None, SM, "boat"),
+    ("port_crane_harbour_a", PO.crane_harbour_a, [(-4.2, -9.5, 0.0, 4.2, 9.5, 9.0), (-9.5, -8.8, 0.0, 9.5, -6.4, 2.4), (-9.5, 6.4, 0.0, 9.5, 8.8, 2.4)], "mobile harbour crane reaching over the quay with a container on its ropes (generic)", None, SM, "crane"),
+    ("port_crane_rtg_a", PO.crane_rtg_a, [(-6.4, -12.5, 0.0, 6.4, -11.1, 5.0), (-6.4, 11.1, 0.0, 6.4, 13.0, 5.0)], "yard gantry on rubber tyres over six rows of containers (generic)", None, SM, "crane"), ("port_reach_stacker_a", PO.reach_stacker_a, [(-4.2, -1.9, 0.0, 7.0, 1.9, 4.0)], "reach stacker with a container (generic)", None, _TX, "machine"),
+    ("port_stack_a", PO.stack_a, [(-6.1, -7.5, 0.0, 6.1, 7.5, 9.0)], "a block of stacked containers, two to four high (generic, no company)", None, SM, "yard"), ("port_stack_b", PO.stack_b, [(-6.1, -7.5, 0.0, 6.1, 7.5, 11.0)], "a block of stacked containers, three to five high (generic)", None, SM, "yard"),
+    ("port_stack_c", PO.stack_c, [(-6.1, -7.5, 0.0, 6.1, 7.5, 5.2)], "a low block of stacked containers (generic)", None, SM, "yard"), ("port_shed_a", PO.shed_a, [(-32.0, -11.0, 0.0, 32.0, 15.0, 10.0)], "transit shed with ten loading doors under a blue awning (generic)", None, SZ, "warehouse"),
+    ("port_gate_a", PO.gate_a, [(-17.0, -7.0, 0.0, -14.8, 7.0, 6.0), (14.8, -7.0, 0.0, 17.0, 7.0, 6.0)], "port gate over a four-lane road (generic words)", None, SM, "gate"), ("port_light_mast_a", PO.light_mast_a, [(-0.8, -0.8, 0.0, 0.8, 0.8, 8.0)], "30 m floodlight mast of a container yard (generic)", None, (256, 128, 64), "yard"),
+    ("port_tanks_a", PO.tanks_a, [(-24.0, -10.0, 0.0, 24.0, 12.0, 14.0)], "two white fuel tanks inside a bund wall (generic)", None, SM, "depot"), ("port_silos_a", PO.silos_a, [(-18.5, -14.0, 0.0, 18.5, 15.6, 40.0)], "flour mill on the quay: eight silos, a head house, a mill building (generic)", None, SZ, "mill"),
+    ("works_broken_road_a", PO.broken_road_a, [], "11 x 6.4 m of broken road: a rough crust with water in its hollows; wheels climb it", None, _TX, "road_damage"), ("works_broken_road_b", PO.broken_road_b, [], "7.5 x 3.2 m of broken road in one lane", None, _TX, "road_damage"),
+    ("works_barriers_a", PO.works_barriers_a, [(-5.8, -0.7, 0.0, 5.8, 0.8, 1.1)], "striped barrels, a board on trestles and a sign round a closed lane (generic)", None, _TX, "road_works"), ("works_heaps_a", PO.works_heaps_a, [(-6.6, -1.1, 0.0, 2.3, 1.3, 1.0), (3.2, -1.2, 0.0, 5.7, 0.7, 1.7)], "heaps of red earth and stone, concrete pipes (generic)", None, _TX, "road_works"),
+    ("works_excavator_a", PO.excavator_a, [(-2.5, -1.5, 0.0, 2.3, 1.5, 2.9)], "yellow tracked excavator (generic, no make)", None, _TX, "road_works"),
+    ("lagos_rail_span_a", RL.rail_span_a, [(-1.7, -1.7, 0.0, 1.7, 1.7, 10.0)], "20 m of two-track viaduct on a round pier", None, _TX, "rail"), ("lagos_rail_span_b", RL.rail_span_b, [], "20 m of two-track viaduct over a road, without a pier", None, _TX, "rail"),
+    ("lagos_train_cab_a", RL.train_cab_a, [], "end car of the city train: a sky-blue face in a white frame, dark blue sides with coloured bands (no badge)", None, _TX, "train"), ("lagos_train_mid_a", RL.train_mid_a, [], "middle car of the city train", None, _TX, "train"),
+    ("lmk_lagos_marina_station_a", RL.marina_station_a, [(-21.0, -9.0, 0.0, 21.0, 9.0, 8.6)], "the Marina station, interpreted from photographs: two platforms over the street under a long sky-blue vault", None, SZ, "rail_station"),
+    ("lagos_rail_station_a", RL.rail_station_a, [(-16.5, -9.0, 0.0, 16.5, 9.0, 8.6)], "a plain station of the city railway: two platforms over the street under a grey vault (generic)", None, SZ, "rail_station"),
+]
+_PG = {q[0]: q[6] for q in _P}; _AFLOAT = {"ship", "boat", "train", "road_damage", "road_works", "machine"}
+for _i, _f, _b, _n, _t, _s, _g in _P: spec(_i, "buildings" if _g == "ship" or _i == "port_boat_barge_a" or _i == "port_boat_tug_a" else "props" if _g in _AFLOAT else "buildings", _f, _b, _n, target=_t, surface=_s, version=1); _R[_i]["tall"] = False
 for _i, _f, _b, _n, _t, _s, _g in _A + _D + _K + _Y: spec(_i, "buildings", _f, _b, _n, target=_t, surface=_s, version=1); _R[_i]["tall"] = _g == "tower"
 
 from transport_kit import common as _C
 for _id, _sp in _R.items():
+    if _id in _PG: _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC" if _id.startswith("lagos_") else "REGIONAL", RL.REF if "rail" in _PG[_id] or _PG[_id] == "train" else PO.REF, tags=(_PG[_id],)); continue
     if _id.startswith(("abuja_", "lmk_abuja_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC", A.REF, tags=(next((a[6] for a in _A if a[0] == _id), "street"),)); continue
     if _id.startswith(("kaduna_", "lmk_kaduna_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC", D.REF, tags=(next(a[6] for a in _D if a[0] == _id),)); continue
     if _id.startswith(("lokoja_", "lmk_lokoja_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "REGIONAL", K2.REF, tags=(next((a[6] for a in _K if a[0] == _id), "river"),)); continue
     if _id.startswith(("yola_", "lmk_yola_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "REGIONAL", YO.REF, tags=(next(a[6] for a in _Y if a[0] == _id),)); continue
     if _id.startswith(("lagos_", "lmk_lagos_", "rg_ngs_")):
         _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC" if _id.startswith("lagos_") else "REGIONAL", ["LAG-01", "LAG-07"], tags=tuple(t for t in (["tower"] if "tower" in _id else ["church"] if "church" in _id or "chapel" in _id or "cathedral" in _id else ["mosque"] if "mosque" in _id else ["shops"] if "tenement" in _id or "market" in _id else ["office"])))
-IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_", "kaduna_", "lmk_kaduna_", "lokoja_", "lmk_lokoja_", "yola_", "lmk_yola_"))]
+IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_", "kaduna_", "lmk_kaduna_", "lokoja_", "lmk_lokoja_", "yola_", "lmk_yola_", "port_", "works_"))]
