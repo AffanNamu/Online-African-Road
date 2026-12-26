@@ -80,7 +80,13 @@ namespace ARO.Game
             if (_truck == null) return; MoveTruck(HelpPath.Ahead(share, Long, _truck.Model.Size.z));
         }
         /// <summary>It stopped a little ahead; now it backs up until its tail is near the vehicle.</summary>
-        void BackUp(float dt) { if (_truck == null) return; _back = Mathf.Min(1f, _back + dt / 3.2f); float l = _truck.Model.Size.z; MoveTruck(Mathf.Lerp(HelpPath.StopAhead(Long, l), HelpPath.BackedUp(Long, l), Mathf.SmoothStep(0f, 1f, _back)), true); }
+        void BackUp(float dt)
+        {
+            if (_truck == null) return; bool moves = _back < 1f; if (_beep == null) { _beep = _truck.Go.AddComponent<AudioSource>(); var d = EngineTones.Beep(); var c = AudioClip.Create("beep", d.Length, 1, EngineTones.Rate, false); c.SetData(d, 0); _beep.clip = c; _beep.loop = true; _beep.playOnAwake = false; _beep.spatialBlend = 0f; _beep.volume = 0.16f * ARO.Core.RuntimeSettings.EngineVolume; }
+            if (moves != _beep.isPlaying) { if (moves) _beep.Play(); else _beep.Stop(); }
+            _back = Mathf.Min(1f, _back + dt / 3.2f); float l = _truck.Model.Size.z; MoveTruck(Mathf.Lerp(HelpPath.StopAhead(Long, l), HelpPath.BackedUp(Long, l), Mathf.SmoothStep(0f, 1f, _back)), true);
+        }
+        AudioSource _beep;
         float Long => _towed ? Mathf.Min(_length, 9f) : _length;
         void MoveTruck(float ahead, bool straight = false)
         {

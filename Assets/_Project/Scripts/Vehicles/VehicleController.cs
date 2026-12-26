@@ -39,6 +39,8 @@ namespace ARO.Vehicles
         public bool Hazard { get; private set; }            // both indicators flash together
         public bool HornActive { get; private set; }
         public bool OutOfFuel => fuelL <= 0f;
+        /// <summary>The engine does not run: no fuel, or wrecked.</summary>
+        public bool EngineOff => fuelL <= 0f || damagePct >= EngineHealth.Dead;
         public bool BrakeLit { get; private set; }
         public bool Reversing => CurrentGear == -1;
         /// <summary>What the driver does with the pedals and the handbrake right now, for the instruments, the driver's hand and the engine's sound. Read only: it changes nothing.</summary>
@@ -194,7 +196,7 @@ namespace ARO.Vehicles
             // Torque falls off toward redline; hard speed limiter at the model's top speed.
             float rpmFactor = 1f - Mathf.Pow(Mathf.InverseLerp(definition.idleRpm, definition.maxRpm, Rpm), 3f) * 0.8f;
             bool limited = SpeedKmh >= EngineHealth.TopSpeed(damagePct, definition.maxSpeedKmh) && CurrentGear > 0;      // a badly hurt engine will not go fast
-            float motor = (OutOfFuel || limited) ? 0f
+            float motor = (EngineOff || limited) ? 0f
                 : throttle * st.torqueNm * rpmFactor * gearRatio * st.finalDrive / Mathf.Max(driven, 1) * EngineHealth.Power(damagePct, Time.timeAsDouble);
             if (definition.tractionControl) motor *= Traction(throttle);
 
