@@ -57,6 +57,20 @@ public class VehicleFileTests
     {
         var a = VehicleAsset.Parse(File()); Assert.Equal(4 + 4 + 1, a.TrianglesAt(0)); Assert.Equal(4 + 4 + 1, a.TrianglesAt(1)); Assert.Equal(4 + 2 + 1, a.TrianglesAt(2)); Assert.Equal(4 + 2 + 1, a.TrianglesAt(5));
     }
+    [Fact] public void Every_role_of_the_game_is_read_from_a_file()
+    {
+        foreach (VehicleMeshRole role in Enum.GetValues(typeof(VehicleMeshRole)))
+        {
+            var a = VehicleAsset.Parse(File(w => { Mesh(w, "wheel_0", VehicleMeshRole.Wheel, 0); Mesh(w, "wheel_1", VehicleMeshRole.Wheel, 0); Mesh(w, "piece", role, 0, uv: role == VehicleMeshRole.Screen || role == VehicleMeshRole.Display); }, 3, wheels: 2)); Assert.Equal(role, a.Meshes[2].Role);
+        }
+    }
+    /// <summary>The vehicle workflow sets ARO_VEHICLE_FILES to the folder it has just built: the game's own reader must take every file before the long build starts.</summary>
+    [Fact] public void Every_vehicle_file_that_was_built_is_read_by_the_game()
+    {
+        var dir = Environment.GetEnvironmentVariable("ARO_VEHICLE_FILES"); if (string.IsNullOrEmpty(dir)) return;
+        var files = System.IO.Directory.GetFiles(dir, "*.bytes"); Assert.NotEmpty(files);
+        foreach (var f in files) { VehicleAsset a = null; var e = Record.Exception(() => a = VehicleAsset.Parse(System.IO.File.ReadAllBytes(f))); Assert.True(e == null, System.IO.Path.GetFileName(f) + ": " + e?.Message); Assert.True(a.TrianglesAt(0) > 1000, f); }
+    }
     [Fact] public void Every_truncation_is_refused_and_never_crashes()
     {
         var f = File(); for (int n = 0; n < f.Length; n += 3) Assert.Throws<FormatException>(() => VehicleAsset.Parse(f.Take(n).ToArray()));

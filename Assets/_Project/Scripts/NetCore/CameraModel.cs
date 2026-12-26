@@ -94,7 +94,7 @@ namespace ARO.NetCore
             // Seat positions are for the placeholder bodies (TruckFactory); a production model supplies VehicleRig anchors instead.
             p[CameraView.Cockpit] = new CameraViewConfig
             {
-                View = CameraView.Cockpit, Name = "Cockpit", Hint = "Driver's eye view. Limited: no dashboard, wheel or mirrors until a cabin interior exists",
+                View = CameraView.Cockpit, Name = "Cockpit", Hint = "The driver's own eyes",
                 Rigid = true, X = bus ? -0.75f : -0.5f, Y = bus ? 2.55f : 2.5f, Z = bus ? 3.7f : 2.6f, PitchDeg = 0f, Fov = 72f
             };
             p[CameraView.DriverCabin] = new CameraViewConfig

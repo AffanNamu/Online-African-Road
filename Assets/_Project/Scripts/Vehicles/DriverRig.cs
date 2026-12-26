@@ -13,6 +13,8 @@ namespace ARO.Vehicles
         public Transform cabinCameraAnchor;
         /// <summary>The camera sits inside this vehicle right now (FollowCamera says so): the cabin gets its own soft light.</summary>
         [System.NonSerialized] public bool seenFromInside;
+        /// <summary>What the driver's head does right now: a nod in degrees (a gear change, braking, pulling away) and a glance towards the gear selector (0 to 1). The views from inside follow it.</summary>
+        [System.NonSerialized] public float nod, glance;
         [Tooltip("Root of the driver model (mesh and skeleton).")]
         public Transform driverModel;
         [Tooltip("The steering wheel the driver's hands follow.")]

@@ -34,7 +34,7 @@ def test_every_spec_is_complete(vid):
         assert len(s["lods"]) == 3 and s["riders"] and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); fleet = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/TrafficFleet.cs").read_text(); assert f'"{vid}"' in fleet, "nothing in the traffic uses it"; return
     assert s["lods"][0] == 1.0 and len(s["lods"]) == 4 and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); assert s["dial_kmh"] % 20 == 0 and s["dial_rpm"] % 1000 == 0
     assert s.get("cabin_look") == "2050" or 0.2 <= s["tablet"]["w"] <= 0.45 and len(s["tablet"]["at"]) == 3, "every cabin has the screen for the map"
-    if s.get("cabin_look") == "2050": assert s["builder"] in ("car", "truck", "van", "bus") and len(s["glow"]) == 3, "a 2050 cabin has its colour of light"
+    if s.get("cabin_look") == "2050": assert (s.get("builder") in ("car", "truck", "van", "bus") or s.get("extras")) and len(s["glow"]) == 3, "a 2050 cabin has its colour of light"
     cat = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/VehicleCatalog.cs").read_text(); assert f'Id = "{vid}"' in cat, "give it its figures in VehicleCatalog"
 
 
@@ -108,4 +108,23 @@ def test_the_digital_face_has_its_picture_and_its_digits():
     from vehicle_kit import build as B
     im = Image.open(io.BytesIO(B.dash50_png(dict(name="X", dial_kmh=240, glow=[1, 0.7, 0.3])))).convert("L"); assert im.size == (1024, 480); a = np.asarray(im); strip = a[384:]
     for i in range(10): cell = strip[:, i * 60:(i + 1) * 60]; assert cell.max() > 240 and cell[:, 0].max() < 40 and cell[:, -1].max() < 40, f"digit {i} stands inside its cell"
-    assert strip[:, 600:].max() == 0
+    for i in range(6): cell = strip[:, 600 + i * 60:660 + i * 60]; assert cell.max() > 240 and cell[:, 0].max() < 40 and cell[:, -1].max() < 40 and cell[0].max() < 40 and cell[-1].max() < 40, f"warning sign {i} stands inside its cell"
+    assert strip[:, 960:].max() == 0
+
+
+def test_a_2050_cabin_has_a_selector_in_reach_and_every_lamp_has_its_place(tmp_path):
+    """What the game moves: the selector (its own mesh, turning about its own axis), the right hand's pose on it, and a glow for each lamp at the back."""
+    from vehicle_kit import build as B
+    from people_kit import human
+    try: human.data_dir()
+    except FileNotFoundError: pytest.skip("the driver's base data is fetched by the vehicle workflow")
+    B.build("car_hatch_01", tmp_path, ao_samples=2); v = preview.read(str(tmp_path / "car_hatch_01.bytes")); pt = {k: np.array(q[0]) for k, q in v["points"].items()}
+    knob = [m for m in v["meshes"] if m["role"] == "selector"]; assert knob, "no selector mesh"; at = pt["reach_at"]; eye = pt["cockpit"]; assert 0.3 < np.linalg.norm(at - eye) < 0.95, "within an arm's reach of the driver"
+    assert abs(np.linalg.norm(pt["reach_turn"])) < 180
+    assert all(abs(pt["lamp_brake_0"][k] - pt["lamp_brake_1"][k]) < 0.05 for k in (1, 2)), "the same lamp left and right"
+    for kind, n in (("brake", 2), ("left", 1), ("right", 1), ("reverse", 1), ("head", 2)):
+        here = [p for q, p in pt.items() if q.startswith(f"lamp_{kind}_")]; assert len(here) >= n, kind; z = [p[2] for p in here]
+        if kind in ("brake", "reverse"): assert max(z) < -1.0, f"{kind} lamps stand at the back"
+        if kind == "head": assert min(z) > 1.0
+    assert {k for k in preview.read(str(tmp_path / "car_hatch_01_traffic.bytes"))["points"] if k.startswith("lamp_")} == {k for k in pt if k.startswith("lamp_")}, "the same car in the traffic has the same lamps"
+    side = lambda k: [p[0] for q, p in pt.items() if q.startswith(f"lamp_{k}_") and p[2] < 0]; assert max(side("left")) < 0 < min(side("right"))

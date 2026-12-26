@@ -82,7 +82,7 @@ def build(spec):
     b.append(box((0.30, -4.05, FLOOR), (1.17, -4.01, 1.95), "plastic_grey", 0.01)); b.append(box((0.32, -4.035, 1.95), (1.17, -4.025, 2.70), "lining_dark" if False else "plastic_grey", 0.004) if c.get("screenwall") else cyl((0.32, -4.03, 2.05), (1.17, -4.03, 2.05), 0.015, "yellow", 8))
     # ---- the driver's place: raised seat, wide dash, cash tray, fan, sun blind
     x0 = 0.62; new = c["look50"]; o_ = -0.27 if new else 0.0; MT = c.get("metal", "satin")
-    if new: cabin50.big_front(b, screen, c, (-0.62, 1.17), -5.74, -5.29, 1.475, x0, lambda x: -0.10 * max(0.0, (x0 - 0.55 - x) / 0.69) ** 2, 0.47, (0.20, -4.86, 1.33))
+    if new: c.setdefault("glass", 1.28); cabin50.big_front(b, screen, c, (-0.62, 1.17), -5.74, -5.29, 1.475, x0, lambda x: -0.10 * max(0.0, (x0 - 0.55 - x) / 0.69) ** 2, 0.47, (0.20, -4.96, 1.36, 0.50))
     else:
         pz = FLOOR + 0.02; prof = round_poly([(-5.76, 1.40), (-5.50, 1.47), (-5.36, 1.47), (-5.30, 1.40), (-5.33, 1.20), (-5.44, 1.00), (-5.76, 1.00)], [0.01, 0.05, 0.03, 0.03, 0.04, 0.03, 0.01], 4); n = 22; R = []
         for i in range(n + 1): x = -0.62 + 1.80 * i / n; k = 0.22 * max(0, (abs(x - x0) - 0.34) / 0.6) ** 1.5 * (1 if x < x0 else 0.5); R.append([(x, min(y + (-k if x < x0 else k) * (1 if y > -5.6 else 0), -5.0), z) for y, z in prof])
@@ -104,6 +104,7 @@ def build(spec):
     else: rim, rest, col = S.steering((x0, -4.95, 1.63), c.get("tilt", 52), 0.225, "dash", "plastic", None, 0.0165, pad=0.070); b += col
     spec["tablet"] = c.get("tablet", spec.get("tablet"))
     parts = {("body", "body"): S.painted(b), ("glass", "glass"): S.painted(glass), ("head", "head"): S.painted(head), ("brake", "brake"): S.painted(brake), ("reverse", "reverse"): S.painted(rev), ("indicators", "indicators"): S.painted(ind), ("screen", "screen"): S.painted(screen)}
+    if c.get("selector"): parts[("selector", "selector")] = S.painted(c["selector"]["parts"]); spec["selector"] = c["selector"]["at"]
     rim.name = "rim"; parts[("steering", "steering")] = S.painted([rim] + rest)
     for w in spec["wheels"]:
         y, sg = w["at"]; o = S.truck_wheel(0.55, 0.28, 1, dual=not w["steer"], front=w["steer"], face=c.get("rims", "rim_white"))

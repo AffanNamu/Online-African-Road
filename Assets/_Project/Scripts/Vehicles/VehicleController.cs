@@ -40,6 +40,10 @@ namespace ARO.Vehicles
         public bool OutOfFuel => fuelL <= 0f;
         public bool BrakeLit { get; private set; }
         public bool Reversing => CurrentGear == -1;
+        /// <summary>What the driver does with the pedals and the handbrake right now, for the instruments, the driver's hand and the engine's sound. Read only: it changes nothing.</summary>
+        public bool HandbrakeOn => _state.Handbrake;
+        public float Pedal => CurrentGear == -1 ? _state.Brake : _state.Throttle;
+        public bool BrakePedal => (CurrentGear == -1 ? _state.Throttle : _state.Brake) > 0.05f;
         /// <summary>1 = dry. WeatherSystem lowers it in rain; applied to tyre friction.</summary>
         public float GripMultiplier { get; set; } = 1f;
         public float SuspensionJolt { get; private set; }   // 0..1 recent vertical impulse, for camera/audio

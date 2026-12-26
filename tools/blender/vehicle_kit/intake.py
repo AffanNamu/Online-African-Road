@@ -149,7 +149,7 @@ def load(spec, cache):
         bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=r, depth=0.006); d = bpy.context.object; d.matrix_world = Matrix.Translation(Vector(mid)) @ Vector((0, 0, 1)).rotation_difference(Vector(n)).to_matrix().to_4x4(); bpy.context.view_layer.update()
         K.paint_object(d, material_surface(None, look)); K.shade(d, 40); parts.setdefault(owner.get(o, ("body", "body")), []).append(d)
     for o in gone: bpy.data.objects.remove(o, do_unlink=True)
-    if spec.get("extras"): from . import extras; bpy.context.view_layer.update(); getattr(extras, spec["extras"])(parts)
+    if spec.get("extras"): from . import extras; bpy.context.view_layer.update(); getattr(extras, spec["extras"])(parts, spec)
     return parts
 
 

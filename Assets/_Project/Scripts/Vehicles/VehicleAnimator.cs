@@ -6,7 +6,7 @@ namespace ARO.Vehicles
 {
     /// <summary>
     /// The moving parts of a vehicle built from a vehicle file: the steering wheel turns with the road wheels, the driver's hands stay on it while shoulders and elbows follow, the brake calipers steer but do not
-    /// roll, and the needles show speed and engine speed. Presentation only; it reads the VehicleController and changes nothing in it. Without one (the Garage) everything rests.
+    /// roll, the instruments, the gear selector and the hand that turns it follow the driving (CabinMotion). Presentation only; it reads the VehicleController and changes nothing in it. Without one (the Garage) everything rests.
     /// </summary>
     public class VehicleAnimator : MonoBehaviour
     {
@@ -14,9 +14,15 @@ namespace ARO.Vehicles
         struct Arm { public Transform Upper, Fore, Hand; public Vector3 Shoulder, Elbow, Wrist, Pole; public float A, B; }
 
         readonly List<Hub> _hubs = new List<Hub>(); readonly List<WheelAxle> _axles = new List<WheelAxle>(); readonly Arm[] _arms = new Arm[2]; bool _hands;
-        Transform _wheel; Vector3 _axis = Vector3.back, _centre; float _turnDeg, _turn, _dialKmh = 200f, _dialRpm = 6000f, _kmh, _rpm; Material _dash, _cabin; VehicleController _vc; LODGroup _lod; DriverRig _driver; bool _cabinLit;
-        static readonly int Speed = Shader.PropertyToID("_Speed"), Rpm = Shader.PropertyToID("_Rpm"), Kmh = Shader.PropertyToID("_Kmh"), Gear = Shader.PropertyToID("_Gear"), CabinAt = Shader.PropertyToID("_CabinAt"), CabinFwd = Shader.PropertyToID("_CabinFwd"), CabinTint = Shader.PropertyToID("_CabinTint");
+        Transform _wheel; Vector3 _axis = Vector3.back, _centre; float _turnDeg, _turn, _dialKmh = 200f, _dialRpm = 6000f; Material _dash, _cabin; VehicleController _vc; LODGroup _lod; DriverRig _driver; bool _cabinLit;
+        static readonly int Speed = Shader.PropertyToID("_Speed"), Rpm = Shader.PropertyToID("_Rpm"), Kmh = Shader.PropertyToID("_Kmh"), Gear = Shader.PropertyToID("_Gear"), SignsA = Shader.PropertyToID("_SignsA"), SignsB = Shader.PropertyToID("_SignsB"), Fuel = Shader.PropertyToID("_Fuel"), CabinAt = Shader.PropertyToID("_CabinAt"), CabinFwd = Shader.PropertyToID("_CabinFwd"), CabinTint = Shader.PropertyToID("_CabinTint");
         static readonly Vector4 Day = new Vector4(0.115f, 0.108f, 0.100f), Night = new Vector4(0.42f, 0.31f, 0.21f);      // linear light: grey daylight off seats and roof, the warm glow of the dials
+
+        /// <summary>How the cabin moves; the sounds listen to it.</summary>
+        public CabinMotion Motion { get; } = new CabinMotion();
+        Transform _knob; Vector3 _reachAt; Quaternion _reachTurn = Quaternion.identity; bool _reaches; float _hand;
+        /// <summary>The gear selector and where the driver's right hand lies on it: the wrist, and how the hand turns from the wheel to there.</summary>
+        public void BindSelector(Transform knob, Vector3 wrist, Vector3 turn) { _knob = knob; _reachAt = wrist; float a = turn.magnitude; _reachTurn = a > 0.01f ? Quaternion.AngleAxis(a, turn / a) : Quaternion.identity; _reaches = true; }
 
         public void AddAxle(WheelAxle a, Transform leftHub, Transform rightHub)
         {
@@ -51,6 +57,11 @@ namespace ARO.Vehicles
             if (_vc == null) return;
             float dt = Time.deltaTime, steer = 0f, max = _vc.definition != null ? Mathf.Max(1f, _vc.definition.stats.maxSteerDeg) : 30f;
             foreach (var a in _axles) if (a.steer && a.left != null) { steer = a.left.steerAngle / max; break; }
+            var st = _vc.definition; Motion.Weight = st != null && st.stats.massKg > 3500f ? 1.6f : 1f;
+            Motion.Step(dt, new CabinMotion.Input { SpeedKmh = _vc.SpeedKmh, Rpm = _vc.Rpm, IdleRpm = st != null ? st.idleRpm : 800f, MaxRpm = st != null ? st.maxRpm : 6000f, Gear = _vc.CurrentGear, Throttle = _vc.Pedal, Brake = _vc.BrakePedal, Handbrake = _vc.HandbrakeOn, Steer = steer,
+                FuelShare = st != null && st.fuelCapacityL > 0f ? _vc.fuelL / st.fuelCapacityL : 1f, DamagePct = _vc.damagePct, OutOfFuel = _vc.OutOfFuel, Lights = _vc.LightsOn, HighBeam = _vc.HighBeam, Hazard = _vc.Hazard, Indicator = _vc.Indicator, BlinkOn = VehicleLights.Blink });
+            _hand = _reaches ? Motion.Hand : 0f; if (_knob != null) _knob.localRotation = Quaternion.Euler(0f, (Motion.LeverTurn - 1.5f) * 34f, 0f);
+            if (_driver != null) { _driver.nod = Motion.Nod; _driver.glance = _hand; }
             _turn = Mathf.Lerp(_turn, Mathf.Clamp(steer, -1f, 1f), 1f - Mathf.Exp(-9f * dt)); Pose(_turn * _turnDeg);
             foreach (var h in _hubs)
             {
@@ -59,8 +70,10 @@ namespace ARO.Vehicles
             }
             if (_dash != null)
             {
-                _kmh = Mathf.Lerp(_kmh, _vc.SpeedKmh, 1f - Mathf.Exp(-8f * dt)); _rpm = Mathf.Lerp(_rpm, _vc.Rpm, 1f - Mathf.Exp(-10f * dt));
-                _dash.SetFloat(Speed, _kmh / _dialKmh); _dash.SetFloat(Rpm, _rpm / _dialRpm); _dash.SetFloat(Kmh, Mathf.Round(_kmh)); _dash.SetFloat(Gear, _vc.CurrentGear < 0 ? 1f : _vc.CurrentGear == 0 ? 2f : 3f);
+                float run = Motion.Check; bool check = run >= 0f; var g = Motion.Signs; float On(DashSigns x) => (g & x) != 0 ? 1f : 0f;
+                _dash.SetFloat(Speed, Mathf.Max(run, Motion.Speed / _dialKmh)); _dash.SetFloat(Rpm, Mathf.Max(run, Motion.Rpm / _dialRpm)); _dash.SetFloat(Kmh, Motion.Figure); _dash.SetFloat(Gear, (int)Motion.Lever);
+                _dash.SetVector(SignsA, new Vector4(On(DashSigns.Left), On(DashSigns.Right), On(DashSigns.LowBeam), On(DashSigns.HighBeam))); _dash.SetVector(SignsB, new Vector4(On(DashSigns.Handbrake), On(DashSigns.LowFuel), On(DashSigns.Damage), 0f));
+                _dash.SetFloat(Fuel, check ? run : st != null && st.fuelCapacityL > 0f ? Mathf.Clamp01(_vc.fuelL / st.fuelCapacityL) : 1f);
             }
         }
 
@@ -73,18 +86,23 @@ namespace ARO.Vehicles
             _cabin.SetVector(CabinTint, Vector4.Lerp(Glow == Color.black ? Night : new Vector4(0.12f + 0.30f * Glow.r, 0.12f + 0.30f * Glow.g, 0.12f + 0.30f * Glow.b), Day, Mathf.InverseLerp(0.15f, 0.45f, VehicleSky.Light)));
         }
 
+        /// <summary>For tests and pictures: the hand on its way to the selector (0 to 1).</summary>
+        public void PoseHand(float share, float degrees) { _hand = _reaches ? share : 0f; Pose(degrees); }
+
         /// <summary>The steering wheel at an angle (degrees, positive to the right as the driver sees it), with the arms following it. Public so that a test can look at the pose.</summary>
         public void Pose(float degrees)
         {
             if (_wheel == null) return;
             var q = Quaternion.AngleAxis(degrees, _axis); _wheel.localRotation = q;                     // the axis points at the driver; seen from there a turn to the right runs clockwise
             if (!_hands) return;
-            foreach (var m in _arms)
+            for (int s = 0; s < 2; s++)
             {
-                var w = _centre + q * (m.Wrist - _centre); var e3 = ArmSolve.Elbow(N(m.Shoulder), N(w), m.A, m.B, N(m.Pole)); var e = new Vector3(e3.X, e3.Y, e3.Z);
+                var m = _arms[s]; var hq = q; var w = _centre + q * (m.Wrist - _centre);
+                if (s == 1 && _hand > 0f) { w = Vector3.Lerp(w, _reachAt, _hand) + Vector3.up * (0.05f * Mathf.Sin(Mathf.PI * _hand)); hq = Quaternion.Slerp(q, _reachTurn, _hand); }      // over the edge of the tray, not through it
+                var e3 = ArmSolve.Elbow(N(m.Shoulder), N(w), m.A, m.B, N(m.Pole)); var e = new Vector3(e3.X, e3.Y, e3.Z);
                 var up = Quaternion.FromToRotation(m.Elbow - m.Shoulder, e - m.Shoulder); m.Upper.localPosition = m.Shoulder; m.Upper.localRotation = up;
-                var fore = Quaternion.FromToRotation(m.Wrist - m.Elbow, w - e); fore = Twist(fore, q, (w - e).normalized, 0.5f);
-                m.Fore.localPosition = e; m.Fore.localRotation = fore; m.Hand.localPosition = w; m.Hand.localRotation = q;
+                var fore = Quaternion.FromToRotation(m.Wrist - m.Elbow, w - e); fore = Twist(fore, hq, (w - e).normalized, 0.5f);
+                m.Fore.localPosition = e; m.Fore.localRotation = fore; m.Hand.localPosition = w; m.Hand.localRotation = hq;
             }
         }
 
