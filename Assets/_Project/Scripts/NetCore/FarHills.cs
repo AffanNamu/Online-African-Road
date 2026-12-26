@@ -125,17 +125,24 @@ namespace ARO.NetCore
         }
 
         /// <summary>The trees of a wood, in world metres over ground at y.</summary>
-        public static MeshBuffers Wood(WoodSpec w, float y, float share = 1f, int most = 850)
+        public static MeshBuffers Wood(WoodSpec w, float y, float share = 1f, int most = 850, Func<float, float, bool> skip = null)
         {
             var mb = new MeshBuffers(1); float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue; for (int i = 0; i < w.xz.Length; i += 2) { x0 = Math.Min(x0, w.xz[i]); x1 = Math.Max(x1, w.xz[i]); z0 = Math.Min(z0, w.xz[i + 1]); z1 = Math.Max(z1, w.xz[i + 1]); }
             double area = 0; for (int n = w.xz.Length / 2, i = 0; i < n; i++) { int j = (i + 1) % n; area += (double)w.xz[i * 2] * w.xz[j * 2 + 1] - (double)w.xz[j * 2] * w.xz[i * 2 + 1]; }
             area = Math.Abs(area) * 0.5; float cell = (float)Math.Sqrt(Math.Max(10000.0 / (w.trees * share), area * 0.62 / (most * share))); bool In(float x, float z) { bool inside = false; var p = w.xz; for (int n = p.Length / 2, i = 0, j = n - 1; i < n; j = i++) if ((p[i * 2 + 1] > z) != (p[j * 2 + 1] > z) && x < (p[j * 2] - p[i * 2]) * (z - p[i * 2 + 1]) / (p[j * 2 + 1] - p[i * 2 + 1]) + p[i * 2]) inside = !inside; return inside; }
             for (int i = 0; i * cell < x1 - x0; i++) for (int j = 0; j * cell < z1 - z0; j++)
                 {
-                    if (Hash(w.seed + 3, i / 3, j / 3) < 0.38f) continue; float x = x0 + (i + Hash(w.seed, i, j)) * cell, z = z0 + (j + Hash(w.seed + 1, i, j)) * cell; if (!In(x, z)) continue;       // clearings between the clumps
+                    if (Hash(w.seed + 3, i / 3, j / 3) < 0.38f) continue; float x = x0 + (i + Hash(w.seed, i, j)) * cell, z = z0 + (j + Hash(w.seed + 1, i, j)) * cell; if (!In(x, z) || (skip != null && skip(x, z))) continue;       // clearings between the clumps
                     float r = w.size * (0.65f + 0.7f * Hash(w.seed + 5, i, j)); Crown(mb, new V3(x, y - 0.5f, z), r, r * (1.2f + 0.5f * Hash(w.seed + 7, i, j)) + 1.5f, w.seed + i * 577 + j);
                 }
             return mb;
+        }
+
+        /// <summary>True for a point within about 300 m of any road: the crowns of a far wood are simple shapes, so near the roads only real trees stand (seen beside the Benue bridge, 2026-12-26).</summary>
+        public static Func<float, float, bool> NearRoads(RouteModel m)
+        {
+            const float C = 100f; var cells = new HashSet<(int, int)>(); foreach (var c in m.AllCorridors) for (float s = 0f; s <= c.Length; s += 60f) { var p = c.Spline.PositionAt(s); int i = (int)Math.Floor(p.X / C), j = (int)Math.Floor(p.Z / C); for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) if (a * a + b * b <= 10) cells.Add((i + a, j + b)); }
+            return (x, z) => cells.Contains(((int)Math.Floor(x / C), (int)Math.Floor(z / C)));
         }
 
         /// <summary>Flat land round the whole route, a little under the real ground, out to the hills: what is seen beyond the loaded chunks.</summary>
