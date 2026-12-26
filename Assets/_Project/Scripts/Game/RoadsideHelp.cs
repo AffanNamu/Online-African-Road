@@ -22,10 +22,11 @@ namespace ARO.Game
         public bool Off;
         public HelpStage Stage => _call.Stage; public TroubleKind Trouble => _call.Kind;
 
-        public void Init(DrivingSession s, PumpStop pump) { _s = s; _pump = pump; _route = s.Route; s.VehicleSpawned += Hook; Build(); }
+        public void Init(DrivingSession s) { _s = s; _route = s.Route; s.VehicleSpawned += Hook; Build(); }
 
         void Hook(VehicleController v)
         {
+            if (_pump == null) _pump = FindAnyObjectByType<PumpStop>(); if (OpenGarage == null) { var flow = FindAnyObjectByType<GameFlow>(); if (flow != null) OpenGarage = flow.OpenGarageFromRoad; }
             EndScene(); _call.Reset(); _watch.Reset(); _v = v; _rb = v != null ? v.GetComponent<Rigidbody>() : null; _serverDamage = v != null ? v.damagePct : 0f; if (v == null) return;
             float lo = 0f, hi = 0f; foreach (var b in v.GetComponents<BoxCollider>()) { lo = Mathf.Min(lo, b.center.z - b.size.z / 2f); hi = Mathf.Max(hi, b.center.z + b.size.z / 2f); } if (hi - lo > 1f) _length = hi - lo; v.Held = false;
         }

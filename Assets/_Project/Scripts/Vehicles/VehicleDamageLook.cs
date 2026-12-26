@@ -29,7 +29,7 @@ namespace ARO.Vehicles
         static readonly int Crack0 = Shader.PropertyToID("_Crack0"), Crack1 = Shader.PropertyToID("_Crack1"), Cull = Shader.PropertyToID("_Cull");
         List<Renderer> _panes; Material _whole, _cracked; Vector3[] _pane; LampGlow _glow; readonly Vector4[] _cracks = new Vector4[2];
         /// <summary>`panes`: what draws the windows, all with the shared `whole` glass; `points`: points of the windows and the way each faces, by turns.</summary>
-        public void BindGlass(List<Renderer> panes, Material whole, Vector3[] points, LampGlow glow) { _panes = panes; _whole = whole; _pane = points; _glow = glow; }
+        public void BindGlass(List<Renderer> panes, Material whole, Vector3[] points) { _panes = panes; _whole = whole; _pane = points; }
 
         /// <summary>A blow near a window, hard enough, leaves a star of cracks in the pane next to it.</summary>
         void Crack(Vector3 at, float percent)
@@ -48,7 +48,7 @@ namespace ARO.Vehicles
         /// <summary>The two hardest dents put out the lamps in the middle of them.</summary>
         void ShowLamps()
         {
-            if (_glow == null) return; Vector4 a = Vector4.zero, b = Vector4.zero; float wa = 0.07f, wb = 0.07f;
+            if (_glow == null) _glow = GetComponentInChildren<LampGlow>(true); if (_glow == null) return; Vector4 a = Vector4.zero, b = Vector4.zero; float wa = 0.07f, wb = 0.07f;
             foreach (var d in _dents) { if (d.push.w <= wb) continue; var o = d.at; o.w *= 0.45f; if (d.push.w > wa) { b = a; wb = wa; a = o; wa = d.push.w; } else { b = o; wb = d.push.w; } }
             _glow.Broken(a, b);
         }

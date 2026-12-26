@@ -215,11 +215,11 @@ namespace ARO.Vehicles
             if (lo != null && up != null)
             {
                 bool bonnet = def.category == VehicleCategory.Car; var from = new Vector3(lo.X, lo.Y, lo.Z); var to = new Vector3(up.X, up.Y, up.Z);
-                go.AddComponent<VehicleDamageLook>().Bind(new[] { paint, lamp }, from, to, new Vector3(0f, bonnet ? to.y * 0.62f : to.y * 0.40f, bonnet ? to.z - 0.75f : to.z + 0.02f));
+                var marks = go.AddComponent<VehicleDamageLook>(); marks.BindGlass(panes, _glass, PanePoints(a)); marks.Bind(new[] { paint, lamp }, from, to, new Vector3(0f, bonnet ? to.y * 0.62f : to.y * 0.40f, bonnet ? to.z - 0.75f : to.z + 0.02f));
             }
             anim.LightCabin(paint, inner); anim.Bind(steering, steerAxis, spec.SteerWheelDeg, bones, a.Bones, dash, spec.DialKmh, spec.DialRpm);
             var wrist = a.Find("reach_at"); var reach = a.Find("reach_turn"); if (selector != null && wrist != null && reach != null && bones != null) anim.BindSelector(selector, V(wrist), V(reach));
-            rig.glow = LampGlow.Add(root, LampGlow.MeshOf(a)); if (go.TryGetComponent<VehicleDamageLook>(out var marks)) marks.BindGlass(panes, _glass, PanePoints(a), rig.glow);
+            rig.glow = LampGlow.Add(root, LampGlow.MeshOf(a));
             return rig;
         }
 
