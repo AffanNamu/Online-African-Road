@@ -40,7 +40,7 @@ namespace ARO.Vehicles
             var wheels = new List<Renderer>(); var pts = new List<Vector3>();
             if (rig.axles != null) foreach (var a in rig.axles) foreach (var t in new[] { a.leftVisual, a.rightVisual }) if (t != null) { pts.Add(root.transform.InverseTransformPoint(t.position)); wheels.AddRange(t.GetComponentsInChildren<Renderer>()); }
             if (wheels.Count > 0) AddPart(model, "wheels", "Wheels", wheels.ToArray());
-            model.wheelPoints = pts.ToArray(); model.interiorAnchor = rig.cockpitCameraAnchor; model.lodGroups = root.GetComponentsInChildren<LODGroup>();
+            model.wheelPoints = pts.ToArray(); model.interiorAnchor = rig.cockpitCameraAnchor; if (rig.driverRig != null) model.driver = rig.driverRig.driverModel; if (rig.hideInCockpit != null) model.hideInside = rig.hideInCockpit; model.lodGroups = root.GetComponentsInChildren<LODGroup>();
             model.ComputeBounds(); return model;
         }
         static void AddPart(ShowroomModel m, string kind, string label, Renderer[] rs) { var p = m.Part(kind, label); foreach (var r in rs) if (r != null) p.renderers.Add(r); }

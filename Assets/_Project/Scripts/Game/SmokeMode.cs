@@ -40,6 +40,8 @@ namespace ARO.Game
         public static bool RaceMenu => Drive && NightLighting.QueryValue(Url, "race") == "menu";
         /// <summary>"&race=shop": the race garage and coin shop, with test coins.</summary>
         public static bool RaceShop => Drive && NightLighting.QueryValue(Url, "race") == "shop";
+        /// <summary>"&look=blue,dark,mesh,gold": the paint, windows, wheels and wheel colour (VehicleStyles) the player's car races in.</summary>
+        public static string RaceLook => Drive ? (NightLighting.QueryValue(Url, "look") ?? "").Replace("%2C", ",").Replace(',', '/') : "";
         public static int RaceStage => Drive ? Mathf.Clamp(Mathf.RoundToInt(LightingHour.QueryNumber(Url, "stage", 0f, 3f)), 0, 3) : 0;
         /// <summary>"&trailer=trailer_box_01:box" beside a head (vehicle=aro_titan_480): it starts with that body on, loaded; "&gap=9" puts the body that many metres behind the plate instead, standing on its legs; "&bend=25" turns it.</summary>
         public static bool Trailer(out TrailerSpec spec, out string load, out float gap, out float bend)

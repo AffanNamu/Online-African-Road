@@ -57,6 +57,45 @@ public class RaceShopTests
         Assert.Equal("30 minutes", RacePrices.DrivingTime(2400)); Assert.Equal("4.5 hours", RacePrices.DrivingTime(24000)); Assert.Equal("5 minutes", RacePrices.DrivingTime(100)); Assert.Equal("1 hour", RacePrices.DrivingTime(5000));
     }
 
+    [Fact]
+    public void EveryVehicleHasItsClass()
+    {
+        string C(string id, int stage) => VehicleClasses.For(VehicleCatalog.Find(id), stage).Name;
+        Assert.Equal("Town", C("car_hatch_01", 0)); Assert.Equal("Street", C("car_hatch_01", 2)); Assert.Equal("Street", C("car_saloon_01", 0)); Assert.Equal("Sport", C("car_lux_01", 0)); Assert.Equal("Super", C("car_sport_01", 0)); Assert.Equal("Light", C("truck_light_01", 0)); Assert.Equal("Heavy", C("truck_medium_01", 0));
+        foreach (var heavy in new[] { false, true }) { int last = -1; foreach (var c in VehicleClasses.Of(heavy)) { Assert.True(c.FromHp > last, c.Name); last = c.FromHp; } }
+        var e = RaceEvents.All; Assert.Equal(new[] { "Town", "Street", "Sport", "Super" }, e.Select(x => VehicleClasses.For(x.StrongestHp, false).Name).ToArray());          // one race for every class
+        var trucks = RacePrices.Trucks; Assert.True(trucks.Length >= 3 && trucks[0] == RacePrices.StarterTruck); for (int i = 1; i < trucks.Length; i++) Assert.True(RacePrices.Car(trucks[i]) > RacePrices.Car(trucks[i - 1]), "a dearer truck has the stronger engine: " + trucks[i]);
+    }
+
+    [Fact]
+    public void ALookIsTriedOnFreeAndPaidOnce()
+    {
+        var p = new TestPurse(); string car = RacePrices.Starter; Assert.True(p.Look(car).Factory); Assert.Equal(new[] { car }, p.Cars.ToArray()); Assert.True(p.Owns(RacePrices.StarterTruck));
+        var want = new VehicleStyle { Paint = "blue", Windows = "dark", Wheels = "mesh", WheelPaint = "gold" }; int price = VehicleStyles.Price(car, p.Look(car), want); Assert.Equal(300 + 200 + 800 + 200, price); Assert.Null(p.BuyLook(car, want)); Assert.Equal(5000 - price, p.Coins); Assert.NotNull(p.BuyLook(car, want));
+        want.Paint = "red"; Assert.Equal("blue", p.Look(car).Paint); Assert.Equal(300, VehicleStyles.Price(car, p.Look(car), want)); Assert.Equal("blue/dark/mesh/gold", TestPurse.Load(p.Save()).Look(car).Save()); Assert.Equal(p.Save(), TestPurse.Load(p.Save()).Save());
+        Assert.Null(p.BuyLook(car, new VehicleStyle())); Assert.Equal(5000 - price, p.Coins); Assert.True(p.Look(car).Factory); Assert.NotNull(p.BuyLook("car_sport_01", want)); Assert.NotNull(p.BuyLook(RacePrices.StarterTruck, new VehicleStyle { Wheels = "mesh" })); Assert.Null(p.BuyLook(RacePrices.StarterTruck, new VehicleStyle { WheelPaint = "white" }));
+        Assert.True(VehicleStyle.Load("nonsense").Factory); Assert.True(VehicleStyle.Load("a/b/c/d").Factory); Assert.Equal("red///", VehicleStyle.Load("red/x/y/z").Save()); Assert.Equal(5000, TestPurse.Load("1|5000|car_hatch_01:0|1,0,0|").Coins);
+        foreach (var c in VehicleStyles.Paints.Concat(VehicleStyles.Windows).Concat(VehicleStyles.WheelPaints)) Assert.True(VehicleStyles.TryHex(c.Hex, out _, out _, out _), c.Id); Assert.False(VehicleStyles.TryHex("xyz", out _, out _, out _));
+    }
+
+    [Theory]
+    [InlineData(1f)] [InlineData(-1f)]
+    public void TheWheelsOfTheShopAreWholeWheels(float outward)
+    {
+        foreach (var w in VehicleStyles.Wheels) foreach (bool near in new[] { true, false })
+        {
+            var d = WheelBuilder.Build(w.Id, 0.33f, 0.22f, outward, near); int n = d.VertexCount; Assert.Equal(n * 3, d.Nrm.Length); Assert.Equal(n * 4, d.Col.Length); Assert.Equal(n * 4, d.Par.Length); Assert.True(d.Tris.Length % 3 == 0 && d.Tris.All(i => i >= 0 && i < n)); Assert.InRange(d.Tris.Length / 3, 500, near ? 6000 : 2000);
+            float far = 0f, wide = 0f; int wrong = 0, painted = 0; for (int i = 0; i < n; i++) { far = Math.Max(far, (float)Math.Sqrt(d.Pos[i * 3 + 1] * d.Pos[i * 3 + 1] + d.Pos[i * 3 + 2] * d.Pos[i * 3 + 2])); wide = Math.Max(wide, Math.Abs(d.Pos[i * 3])); if (d.Par[i * 4 + 2] == 85) painted++; }
+            Assert.InRange(far, 0.329f, 0.331f); Assert.InRange(wide, 0.109f, 0.111f); Assert.True(painted > n / 10, w.Id + " takes a colour");
+            for (int t = 0; t < d.Tris.Length; t += 3)
+            {   // the vehicle files wind their faces against their normals as this hand of axes counts
+                float P(int k, int a) => d.Pos[d.Tris[t + k] * 3 + a]; float ux = P(1, 0) - P(0, 0), uy = P(1, 1) - P(0, 1), uz = P(1, 2) - P(0, 2), vx = P(2, 0) - P(0, 0), vy = P(2, 1) - P(0, 1), vz = P(2, 2) - P(0, 2); int q = d.Tris[t] * 3;
+                if ((uy * vz - uz * vy) * d.Nrm[q] + (uz * vx - ux * vz) * d.Nrm[q + 1] + (ux * vy - uy * vx) * d.Nrm[q + 2] > 1e-6f) wrong++;
+            }
+            Assert.Equal(0, wrong);
+        }
+    }
+
     /// <summary>A player who never pays: races (and, in the second case, half the time jobs), buys the cheapest thing that wins the next race.</summary>
     [Theory]
     [InlineData(45, 0f, 12, 40, 75)]          // races only: a car that wins the Street race, the City cup, Kings of Kano, in days of 45 minutes
