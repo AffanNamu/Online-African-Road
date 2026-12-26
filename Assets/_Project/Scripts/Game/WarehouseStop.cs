@@ -63,7 +63,7 @@ namespace ARO.Game
         }
 
         /// <summary>G at a warehouse takes the marked job, as long as no body stands behind or is on (then G is the body's).</summary>
-        void Pressed() { if (_at == null || _busy || TrailerYard.Current != null && (TrailerYard.Current.On != null || TrailerYard.Current.Beside)) return; _ = Take(); }
+        void Pressed() { if (_at == null || _busy || TrailerYard.HelpAsks || TrailerYard.Current != null && (TrailerYard.Current.On != null || TrailerYard.Current.Beside)) return; _ = Take(); }
 
         async Task Take()
         {

@@ -22,6 +22,8 @@ namespace ARO.NetCore
         public long Price, NeedMore; public int UnlockLevel = 1, Owned; public int? Hp, TorqueNm, WeightKg;
         public double TopSpeedKmh, FuelCapacityL; public int CargoKg, Passengers;
         public string[] Features = new string[0];
+        /// <summary>The engine's class and power, "Sport  408 HP" (EngineClasses).</summary>
+        public string PowerText => Hp.HasValue ? EngineClasses.Of(Category, Hp.Value).Name + "  " + Hp + " HP" : "n/a";
         public bool IsOwned => Owned > 0;
         public bool Drivable => Availability == "available";
     }

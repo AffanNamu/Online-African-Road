@@ -34,9 +34,9 @@ namespace ARO.Game
         // ---------------------------------------------------------------- the player's vehicle
         void Spawned(VehicleController v)
         {
-            if (_v != null) _v.HitchRequested -= Press; foreach (var b in _bodies) if (b != null) Destroy(b.gameObject); _bodies.Clear(); _waiting.Clear(); _on = _near = _left = null; _jobId = null; _need = null; _spotFor = null; if (_s.Cam != null) { _s.Cam.towed = null; _s.Cam.CoupleAt = null; } if (_traffic != null) _traffic.PlayerTail = 0f;
+            if (_v != null) _v.HitchRequested -= ByKey; foreach (var b in _bodies) if (b != null) Destroy(b.gameObject); _bodies.Clear(); _waiting.Clear(); _on = _near = _left = null; _jobId = null; _need = null; _spotFor = null; if (_s.Cam != null) { _s.Cam.towed = null; _s.Cam.CoupleAt = null; } if (_traffic != null) _traffic.PlayerTail = 0f;
             _v = v; var spec = v != null && v.definition != null ? VehicleCatalog.Find(v.definition.id) : null; _head = spec != null && spec.Head && Trailer.PlateOf(v) != null; if (!_head) { Show(false); return; }
-            _rb = v.GetComponent<Rigidbody>(); v.HitchRequested += Press; _craneAt = 0f; if (_atWarehouse == null) _atWarehouse = FindFirstObjectByType<WarehouseStop>();
+            _rb = v.GetComponent<Rigidbody>(); v.HitchRequested += ByKey; _craneAt = 0f; if (_atWarehouse == null) _atWarehouse = FindFirstObjectByType<WarehouseStop>();
             float front = 0f, rear = 0f; int n = 0; foreach (var a in v.axles) { float z = a.left.transform.localPosition.z; if (z > 0f) front = z; else { rear += z; n++; } } _wheelbase = Mathf.Clamp(front - (n > 0 ? rear / n : -3f), 3f, 8f); _placeAt = -1f; Debug.Log($"[Trailer] {v.definition.id} can pull a body");
         }
 
@@ -139,6 +139,11 @@ namespace ARO.Game
         }
 
         // ---------------------------------------------------------------- G and the gold button
+        /// <summary>G also answers the offer of help on the road (RoadsideHelp): while that is asked, the key is not the body's. The gold button always is.</summary>
+        public static bool HelpAsks { get { if (_help == null) _help = FindFirstObjectByType<RoadsideHelp>(); return _help != null && _help.Stage != HelpStage.None; } }
+        static RoadsideHelp _help;
+        void ByKey() { if (!HelpAsks) Press(); }
+
         public void Press()
         {
             if (!_head || _v == null || !_s.Active) return;
@@ -202,6 +207,6 @@ namespace ARO.Game
             if (on && !_loggedButton) { _loggedButton = true; var k = new Vector3[4]; ((RectTransform)_button.transform).GetWorldCorners(k); Debug.Log(System.FormattableString.Invariant($"[Trailer] button {word} x={(k[0].x + k[2].x) * 0.5f / Screen.width:0.000} y={1f - (k[0].y + k[2].y) * 0.5f / Screen.height:0.000}")); }
         }
 
-        void OnDestroy() { if (Current == this) Current = null; if (_v != null) _v.HitchRequested -= Press; if (_s != null) { _s.VehicleSpawned -= Spawned; if (_s.CargoReady == Ready) _s.CargoReady = null; } }
+        void OnDestroy() { if (Current == this) Current = null; if (_v != null) _v.HitchRequested -= ByKey; if (_s != null) { _s.VehicleSpawned -= Spawned; if (_s.CargoReady == Ready) _s.CargoReady = null; } }
     }
 }

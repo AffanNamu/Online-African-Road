@@ -54,6 +54,9 @@ namespace ARO.Game
         public static string Orbit { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "orbit"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[-0-9.:,]{5,200}$") ? v : null; } }
         /// <summary>"?smoke=drive&hold=1&slow=0.12": time runs at that share once the vehicle is held, so that a hand on its way to the gear or a blinking lamp can be photographed. -1 when absent.</summary>
         public static float Slow => Hold ? LightingHour.QueryNumber(Url, "slow", 0.02f, 1f) : -1f;
+        /// <summary>"?smoke=drive&trouble=dead|stuck|roll|fuel|crash": a few seconds after the start the vehicle is hurt that way (RoadsideHelp), and "&help=moving|garage" answers the panel by itself. Null when absent.</summary>
+        public static string Trouble { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "trouble"); return v == "dead" || v == "stuck" || v == "roll" || v == "fuel" || v == "crash" ? v : null; } }
+        public static string Help { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "help"); return v == "moving" || v == "garage" ? v : null; } }
         /// <summary>"?smoke=drive&adtest=1": advertising fixture. Every board in a loaded chunk shows a generated test image through the real atlas and mesh path, no network (CI proves the rendering path; the data path is the API contract).</summary>
         public static bool AdTest => Drive && Url.Contains("adtest=1");
         /// <summary>"?smoke=drive&weather=clear|cloudy|rain|wet": a named test weather. Null when absent or unknown.</summary>

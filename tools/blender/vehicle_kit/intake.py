@@ -1,7 +1,7 @@
 """An outside 3D model (GLB) becomes a vehicle of the game. A spec file (specs/<id>.json) says where the model comes from, under which licence, and what its parts are; nothing else is needed.
 The model itself is never committed: it is downloaded at build time and must match the recorded SHA-256."""
 from __future__ import annotations
-import hashlib, json, math, os, urllib.request
+import hashlib, json, math, os, time, urllib.error, urllib.request
 from pathlib import Path
 import bpy, numpy as np
 from mathutils import Matrix, Vector
@@ -18,7 +18,14 @@ def fetch(src, cache) -> Path:
     p = cache / (src["sha256"][:16] + ".glb")
     if not p.is_file():
         req = urllib.request.Request(src["url"], headers={"User-Agent": "game-asset-fetch/1.0"})
-        with urllib.request.urlopen(req, timeout=180) as r: p.write_bytes(r.read())
+        for wait in (5, 15, 30, 60, 120, None):                       # a host that is busy (5xx) or drops the line gets a few more chances; a plain "no" (4xx) does not
+            try:
+                with urllib.request.urlopen(req, timeout=180) as r: data = r.read()
+                break
+            except (urllib.error.URLError, OSError) as e:
+                if wait is None or isinstance(e, urllib.error.HTTPError) and e.code < 500: raise
+                print(f"[fetch] {e}; again in {wait} s", flush=True); time.sleep(wait)
+        p.write_bytes(data)
     got = hashlib.sha256(p.read_bytes()).hexdigest()
     if got != src["sha256"]: p.unlink(); raise SystemExit(f"{src['url']}: the file is not the recorded one (sha256 {got})")
     return p
