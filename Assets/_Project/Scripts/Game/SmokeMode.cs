@@ -39,7 +39,22 @@ namespace ARO.Game
         public static string RaceEvent { get { if (!Drive) return null; var e = RaceEvents.Find(NightLighting.QueryValue(Url, "race")); return e != null ? e.Id : null; } }
         /// <summary>"&race=menu": the race menu over the race ground.</summary>
         public static bool RaceMenu => Drive && NightLighting.QueryValue(Url, "race") == "menu";
+        /// <summary>"&race=shop": the race garage and coin shop, with test coins.</summary>
+        public static bool RaceShop => Drive && NightLighting.QueryValue(Url, "race") == "shop";
+        /// <summary>"&look=blue,dark,mesh,gold": the paint, windows, wheels and wheel colour (VehicleStyles) the player's car races in.</summary>
+        public static string RaceLook => Drive ? (NightLighting.QueryValue(Url, "look") ?? "").Replace("%2C", ",").Replace(',', '/') : "";
         public static int RaceStage => Drive ? Mathf.Clamp(Mathf.RoundToInt(LightingHour.QueryNumber(Url, "stage", 0f, 3f)), 0, 3) : 0;
+        /// <summary>"&trailer=trailer_box_01:box" beside a head (vehicle=aro_titan_480): it starts with that body on, loaded; "&gap=9" puts the body that many metres behind the plate instead, standing on its legs; "&bend=25" turns it.</summary>
+        public static bool Trailer(out TrailerSpec spec, out string load, out float gap, out float bend)
+        {
+            spec = null; load = null; gap = -1f; bend = 0f; if (!Drive) return false; var v = NightLighting.QueryValue(Url, "trailer"); if (string.IsNullOrEmpty(v)) return false; var p = v.Replace("%3A", ":").Split(':'); spec = TrailerCatalog.Find(p[0]); if (spec == null) return false;
+            if (p.Length > 1 && spec.FullOf(p[1]) > 0f) load = p[1]; gap = LightingHour.QueryNumber(Url, "gap", 0f, 60f); bend = Mathf.Max(0f, LightingHour.QueryNumber(Url, "bend", 0f, 80f)); return true;
+        }
+        /// <summary>"&bodies=1": the four bodies stand beside the road, as in a drive without a job. "&hitch=1": the head connects by itself once it stands right.</summary>
+        public static bool Bodies => Drive && Url.Contains("bodies=1");
+        /// <summary>"&cargo=Cement Bags": a job with that cargo, 120 m ahead, on this page alone: shows which body it asks for and where that waits.</summary>
+        public static string Cargo { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "cargo"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z &()]{3,40}$") ? v : null; } }
+        public static bool AutoHitch => Drive && Url.Contains("hitch=1");
         /// <summary>"&watch=van_danfo_01,keke_01" beside orbit: the review camera rides beside moving vehicles of these models. Null when absent.</summary>
         public static string Watch { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "watch"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9_,]{3,200}$") ? v : null; } }
         /// <summary>"?smoke=drive&hold=1&orbit=35:12:7,145:12:7": the review camera goes round the held vehicle (yaw : height angle : metres; see VehicleReviewCam). Null when absent.</summary>
@@ -79,6 +94,8 @@ namespace ARO.Game
         public static string ScreenPage { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "screen"); return v == "map" || v == "places" || v == "cities" || v == "music" || v == "car" ? v : null; } }
         /// <summary>"&netcam=1": once another player is there the camera looks at THEIR car, then at their driver (review pictures; see OnlineReviewCam).</summary>
         public static bool NetCam => NetRoom != null && Url.Contains("netcam=1");
+        /// <summary>Test pages with a room (?raceauto=1): the player takes a car and drives the room's race by themselves.</summary>
+        public static bool RoomRaceAuto => E2E && NightLighting.QueryValue(Url, "raceauto") == "1";
         /// <summary>The page is a loopback test page that asked for a scripted sign-in on a throw-away backend.</summary>
         public static bool E2E => BackendOverride.PageIsLoopback(Url) && !string.IsNullOrEmpty(BackendOverride.Query(Url, "autologin"));
         /// <summary>The browser tests need the on-screen click positions of the current screen.</summary>

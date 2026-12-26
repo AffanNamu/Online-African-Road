@@ -78,6 +78,8 @@ namespace ARO.NetCore
     public sealed class RaceEvent
     {
         public string Id, Name; public RaceRival[] Rivals;
+        /// <summary>Coins for the first place, once a day (a proposal, see RacePrizes).</summary>
+        public int Prize;
         public int StrongestHp => Rivals.Max(r => EngineUpgrades.PowerHp(VehicleCatalog.Find(r.VehicleId), r.Stage));
         public RaceRival Strongest => Rivals.OrderByDescending(r => EngineUpgrades.PowerKw(VehicleCatalog.Find(r.VehicleId), r.Stage)).First();
     }
@@ -87,9 +89,10 @@ namespace ARO.NetCore
         static RaceRival Rv(string name, string id, int stage, float r, float g, float b) => new RaceRival { Name = name, VehicleId = id, Stage = stage, R = r, G = g, B = b };
         static readonly RaceEvent[] _all =
         {
-            new RaceEvent { Id = "street", Name = "Street race", Rivals = new[] { Rv("Tunde", "van_danfo_01", 2, 0.93f, 0.62f, 0.04f), Rv("Musa", "car_hatch_01", 2, 0.05f, 0.16f, 0.42f), Rv("Amina", "suv_sahel_01", 0, 0.72f, 0.72f, 0.70f) } },
-            new RaceEvent { Id = "city", Name = "City cup", Rivals = new[] { Rv("Chidi", "car_saloon_01", 2, 0.75f, 0.76f, 0.78f), Rv("Halima", "suv_family_01", 1, 0.03f, 0.20f, 0.12f), Rv("Emeka", "car_lux_01", 0, 0.02f, 0.02f, 0.025f) } },
-            new RaceEvent { Id = "kings", Name = "Kings of Kano", Rivals = new[] { Rv("Bello", "car_lux_01", 1, 0.02f, 0.02f, 0.025f), Rv("Zainab", "car_coupe_01", 2, 0.82f, 0.82f, 0.80f), Rv("Danladi", "car_sport_01", 1, 0.02f, 0.10f, 0.42f) } },
+            new RaceEvent { Id = "danfo", Name = "Danfo run", Prize = 300, Rivals = new[] { Rv("Sani", "van_danfo_01", 0, 0.93f, 0.62f, 0.04f), Rv("Ngozi", "van_danfo_01", 1, 0.10f, 0.36f, 0.20f), Rv("Ibrahim", "van_danfo_01", 0, 0.70f, 0.70f, 0.68f) } },
+            new RaceEvent { Id = "street", Name = "Street race", Prize = 500, Rivals = new[] { Rv("Tunde", "van_danfo_01", 2, 0.93f, 0.62f, 0.04f), Rv("Musa", "car_hatch_01", 2, 0.05f, 0.16f, 0.42f), Rv("Amina", "suv_sahel_01", 0, 0.72f, 0.72f, 0.70f) } },
+            new RaceEvent { Id = "city", Name = "City cup", Prize = 1500, Rivals = new[] { Rv("Chidi", "car_saloon_01", 2, 0.75f, 0.76f, 0.78f), Rv("Halima", "suv_family_01", 1, 0.03f, 0.20f, 0.12f), Rv("Emeka", "car_lux_01", 0, 0.02f, 0.02f, 0.025f) } },
+            new RaceEvent { Id = "kings", Name = "Kings of Kano", Prize = 4000, Rivals = new[] { Rv("Bello", "car_lux_01", 1, 0.02f, 0.02f, 0.025f), Rv("Zainab", "car_coupe_01", 2, 0.82f, 0.82f, 0.80f), Rv("Danladi", "car_sport_01", 1, 0.02f, 0.10f, 0.42f) } },
         };
         public static IReadOnlyList<RaceEvent> All => _all;
         public static RaceEvent Find(string id) => _all.FirstOrDefault(e => e.Id == id);
@@ -108,6 +111,8 @@ namespace ARO.NetCore
         public string Name, VehicleId; public int Stage, Hp, Slot; public RaceDriverKind Driver; public bool IsPlayer => Driver == RaceDriverKind.Here; public VehicleSpec Tuned; public float WheelRadius = 0.34f, Length = 4.6f;
         public float R, G, B;
         public float S, V, Accel, Lat, LatV, Rpm, Reaction; public int Gear, Lane; public bool Braking;
+        /// <summary>This player's own game says when they are home (a race of a room); it is not worked out here.</summary>
+        public bool TimeIsTold;
         public float FinishTime = -1f; public bool Finished => FinishTime >= 0f;
         public Racer Copy() => (Racer)MemberwiseClone();
     }
@@ -141,6 +146,15 @@ namespace ARO.NetCore
             Clock = -CountdownS;
         }
 
+        /// <summary>A race between the players of a room: each has the place on the grid that the room gives them, the same on everybody's device.</summary>
+        public void Join(Racer r, int slot)
+        {
+            if (!Racers.Contains(r)) Racers.Add(r); var middleOut = Enumerable.Range(0, Lanes.Length).OrderBy(l => Math.Abs(l - (Lanes.Length - 1) * 0.5f)).ThenBy(l => l).ToArray();
+            r.Slot = slot; r.Lane = middleOut[slot % Lanes.Length]; r.S = SlotS(slot); r.Lat = Lanes[r.Lane]; r.V = 0f; r.Gear = 0; r.FinishTime = -1f; r.Reaction = 0f;
+        }
+        /// <summary>The clock of a race with others is the shared one, not the sum of this device's steps.</summary>
+        public void SetClock(float t) { Clock = t; }
+
         public float SlotS(int slot) => Track.StartS - 3.2f - slot / Lanes.Length * GridGapM;
         public Racer Player => Racers.FirstOrDefault(r => r.IsPlayer);
 
@@ -155,7 +169,7 @@ namespace ARO.NetCore
             foreach (var r in Racers)
             {
                 if (r.Driver == RaceDriverKind.Computer) Drive(r, dt);
-                if (!r.Finished && r.S >= Track.FinishS && Started) r.FinishTime = Math.Max(0.01f, Clock - (r.V > 0.5f ? (r.S - Track.FinishS) / r.V : 0f));
+                if (!r.TimeIsTold && !r.Finished && r.S >= Track.FinishS && Started) r.FinishTime = Math.Max(0.01f, Clock - (r.V > 0.5f ? (r.S - Track.FinishS) / r.V : 0f));
             }
         }
 
@@ -228,7 +242,7 @@ namespace ARO.NetCore
         /// <summary>The result list for the moment the player is home: whoever is still on the road gets the time they are on their way to, worked out on copies. The race itself goes on unchanged.</summary>
         public List<Racer> Result()
         {
-            var sim = new RaceSim(Track, Lanes, new Racer[0], 0) { Clock = Clock, Grip = Grip }; foreach (var r in Racers) { var c = r.Copy(); if (c.Driver == RaceDriverKind.Online && !c.Finished) { c.Driver = RaceDriverKind.Computer; c.Reaction = 0f; } sim.Racers.Add(c); }
+            var sim = new RaceSim(Track, Lanes, new Racer[0], 0) { Clock = Clock, Grip = Grip }; foreach (var r in Racers) { var c = r.Copy(); if (c.Driver == RaceDriverKind.Online && !c.Finished) { c.Driver = RaceDriverKind.Computer; c.Reaction = 0f; c.TimeIsTold = false; } sim.Racers.Add(c); }
             for (int i = 0; i < 20000 && !sim.AllRivalsFinished; i++) sim.Step(0.02f);
             return sim.Order();
         }
@@ -282,7 +296,7 @@ namespace ARO.NetCore
             var order = _sim.Order(); Racers.Clear();
             for (int i = 0; i < order.Count; i++)
             {
-                var r = order[i]; if (!_of.TryGetValue(r, out var d)) continue; float s = Math.Max(0f, Math.Min(_road.Length, r.S)); var p = At(s, r.Lat); _road.Spline.TangentAt(s, out float tx, out float tz);
+                var r = order[i]; if (!_of.TryGetValue(r, out var d)) _of[r] = d = new Dot { Id = r.Id, Name = r.Name, IsPlayer = r.IsPlayer, R = r.R, G = r.G, B = r.B }; /* a player of the convoy who came to the grid later */ float s = Math.Max(0f, Math.Min(_road.Length, r.S)); var p = At(s, r.Lat); _road.Spline.TangentAt(s, out float tx, out float tz);
                 d.X = p.X; d.Z = p.Y; d.HeadingDeg = (float)(Math.Atan2(tx, tz) * 180.0 / Math.PI); d.Done = Mathx.Clamp01((r.S - _sim.Track.StartS) / LengthM); d.Place = i + 1; d.Finished = r.Finished; d.Driver = r.Driver; Racers.Add(d); if (r.IsPlayer) ToGoM = Math.Max(0f, _sim.Track.FinishS - r.S);
             }
         }

@@ -5,8 +5,8 @@ using UnityEngine;
 namespace ARO.Multiplayer
 {
     /// <summary>
-    /// Another player's car as this player sees it: the same model they drive, their driver at the wheel in their own clothes, wheels that roll and steer, lamps, and their name above it. It hits nothing and
-    /// is hit by nothing for now. It moves with the NetworkVehicle it belongs to.
+    /// Another player's car as this player sees it: the same model they drive, their driver at the wheel in their own clothes, wheels that roll and steer, lamps, and their name above it. RemoteBody
+    /// moves it and gives it its weight: it can be hit.
     /// </summary>
     [DefaultExecutionOrder(500)]                       // after VehicleAnimator, which rests the steering wheel of a car it cannot read
     public sealed class RemoteCar : MonoBehaviour
@@ -14,6 +14,7 @@ namespace ARO.Multiplayer
         const float NameVisibleM = 140f;
         public VehicleController Vehicle { get; private set; }
         public string DefinitionId { get; private set; }
+        public RemoteBody Body { get; private set; }
 
         struct Wheel { public Transform T; public bool Steer; public float Radius; public Quaternion Rest; public RemoteWheels Turn; }
         Wheel[] _wheels; VehicleAnimator _anim; float _wheelDeg, _steer; TextMesh _name; Vector3 _was; bool _hasWas;
@@ -22,13 +23,13 @@ namespace ARO.Multiplayer
         {
             if (!NetVisualContext.Definitions.TryGetValue(id, out var def)) { Debug.LogWarning("[Online] a player drives a model this game does not know: " + id); return null; }
             var v = TruckFactory.Create(def, owner.transform.position, owner.transform.rotation, NetVisualContext.BodyMaterial, NetVisualContext.WheelMaterial, localPlayer: false); if (v == null) return null;
-            v.MakeRemote(); var body = v.GetComponent<Rigidbody>(); body.interpolation = RigidbodyInterpolation.None; body.detectCollisions = false;      // the network moves it: the physics must not move it back
-            v.name = "Player " + playerName; v.transform.SetParent(owner.transform, true); v.transform.localPosition = Vector3.zero; v.transform.localRotation = Quaternion.identity;
+            v.MakeRemote(true); v.name = "Player " + playerName;
             var c = v.gameObject.AddComponent<RemoteCar>(); c.Vehicle = v; c.DefinitionId = id; c._anim = v.GetComponent<VehicleAnimator>();
             var spec = VehicleCatalog.Find(id); c._wheelDeg = spec != null ? spec.SteerWheelDeg : 95f;
             int n = 0; foreach (var a in v.axles) { if (a.leftVisual != null) n++; if (a.rightVisual != null) n++; } c._wheels = new Wheel[n]; n = 0;
             foreach (var a in v.axles) { if (a.leftVisual != null) c._wheels[n++] = Of(a.leftVisual, a.left, a.steer); if (a.rightVisual != null) c._wheels[n++] = Of(a.rightVisual, a.right, a.steer); }
             bool person = DriverDresser.Dress(v.gameObject, look); c.AddName(def, playerName);
+            c.Body = v.gameObject.AddComponent<RemoteBody>(); c.Body.Init(owner, v);
             Debug.Log($"[Online] {playerName} is here in {id}, look {look}, driver {(person ? "at the wheel" : "not modelled")}");
             return c;
         }

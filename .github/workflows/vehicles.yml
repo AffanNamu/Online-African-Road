@@ -17,6 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { lfs: true }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - name: The scripts type-check (seconds here, two hours later in the Unity job)
+        run: bash tools/semcheck/run.sh
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - name: The other content of the playable build (unchanged here, so it is kept between runs)
@@ -31,12 +35,13 @@ jobs:
           echo "ARO_MAKEHUMAN_DATA=$(tools/blender/people_kit/fetch_makehuman.sh "$RUNNER_TEMP/mpfb2" | tail -1)" >> "$GITHUB_ENV"
       - if: steps.content.outputs.cache-hit != 'true'
         run: tools/blender/build_content.sh Assets/ThirdParty/ARO
+      - name: Models from outside, kept between runs (each is checked against its recorded sum when it is used)
+        uses: actions/cache@v4
+        with: { path: ~/.aro/vehicle_cache, key: "vehicle-models-${{ hashFiles('tools/blender/vehicle_kit/specs/*.json') }}", restore-keys: vehicle-models- }
       - name: The vehicle files
         run: |
           mkdir -p "$RUNNER_TEMP/veh"; ls tools/blender/vehicle_kit/specs/*.json | xargs -n1 basename | sed 's/.json//' | PYTHONPATH=tools/blender xargs -P 4 -I{} sh -c 'python -m vehicle_kit.build --out "$RUNNER_TEMP/veh/{}" {} > "$RUNNER_TEMP/veh/{}.log" 2>&1 || { tail -30 "$RUNNER_TEMP/veh/{}.log"; exit 255; }'
           grep -h "\[vehicle\]\|\[traffic\]" "$RUNNER_TEMP"/veh/*.log; mkdir -p vehicle-files; cp "$RUNNER_TEMP"/veh/*/*.bytes vehicle-files/; ls -la vehicle-files; test "$(ls vehicle-files/*.bytes | wc -l)" -ge "$(ls tools/blender/vehicle_kit/specs/*.json | wc -l)"
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: '8.0.x' }
       - name: The game's own reader takes every file (before the long build, not after it)
         run: ARO_VEHICLE_FILES="$PWD/vehicle-files" dotnet test tests/NetCore.Tests --filter "FullyQualifiedName~VehicleFile|FullyQualifiedName~CabinMotion"
       - uses: actions/cache/save@v4

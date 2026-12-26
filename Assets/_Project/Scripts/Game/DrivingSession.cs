@@ -37,6 +37,10 @@ namespace ARO.Game
         const float KillY = -25f, HoldTimeout = 10f;
         public System.Action<CompleteJobResult> JobCompleted;
         public System.Action<VehicleController> VehicleSpawned;
+        /// <summary>Asked before a job's cargo is loaded or handed over: the head of a long truck needs the right body behind it first (TrailerYard answers). Null: every vehicle carries its cargo itself.</summary>
+        public System.Func<JobPhase, bool> CargoReady;
+        /// <summary>The vehicle still waits for the ground under it.</summary>
+        public bool Holding => _holding;
 
         public void Init(GameServices svc, RouteDefinition route, Dictionary<string, VehicleDefinition> defs,
                          Material body, Material wheel, Material marker, ChunkStreamer streamer)
@@ -46,6 +50,8 @@ namespace ARO.Game
             Cam = cam; Cam.Notice += m => Say(m, 4f, ARO.NetCore.Severity.Warning);
         }
 
+        /// <summary>The place in the row at the start of the road (0 = the first), so that players who come in together do not stand in each other.</summary>
+        public int StartSlot;
         /// <summary>Spawn the player's vehicle. Default: start of the corridor; pass a position to start elsewhere (e.g. a bus stop).</summary>
         public void Enter(OwnedVehicleDto owned, Vector3? at = null, Quaternion? facing = null)
         {
@@ -54,7 +60,7 @@ namespace ARO.Game
             if (at == null && GateKeeper.TakeArrival(_route.Model, out var gateAt, out var gateFacing)) { at = gateAt; facing = gateFacing; }      // the car came here by road from another map
             var n0 = _route.nodes[0].position;
             var dir = (_route.nodes[1].position - n0).normalized;
-            float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
+            float sStart = at == null ? SmokeMode.StartMetres : -1f; if (at == null && sStart <= 0f && StartSlot > 0) sStart = StartSlot * ARO.NetCore.RoomPlan.SlotGapM;      // test pages only: start part way along the route (?smoke=drive&start=metres)
             float lateralOffset = -1f;
             if (sStart > 0f && _route.Model != null)
             {
@@ -147,8 +153,8 @@ namespace ARO.Game
 
             bool stopped = Vehicle.SpeedKmh < StopSpeedKmh;
             float d = DistanceToTarget;
-            if (Phase == JobPhase.ToPickup && d < PickupRadius && stopped) _ = LoadCargo();
-            else if (Phase == JobPhase.ToDestination && d < DeliverRadius && stopped) _ = Deliver();
+            if (Phase == JobPhase.ToPickup && d < PickupRadius && stopped && (CargoReady == null || CargoReady(Phase))) _ = LoadCargo();
+            else if (Phase == JobPhase.ToDestination && d < DeliverRadius && stopped && (CargoReady == null || CargoReady(Phase))) _ = Deliver();
             if (_markerGo != null) _markerGo.transform.Rotate(0, 60f * Time.deltaTime, 0);
             if (Phase == JobPhase.ToDestination && !_sampling && Time.time >= _nextSample) _ = SendSample();
         }

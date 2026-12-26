@@ -122,11 +122,14 @@ namespace ARO.Backend
     {
         public string id, name, leader_id, status, phase, language, driving_mode, created_at, started_at; public bool is_leader, is_private, session_active, all_ready, has_password; public int capacity, member_count, min_level; public ConvoyMemberDto[] members; public InvitedDto[] invited;
         public ConvoyRoute route; public string[] tags;
+        /// <summary>What the room does together (ARO.NetCore.RoomPlan); empty from a server that only knows routes.</summary>
+        public string activity, place, race; public BoardJob job;
+        public bool HasJob => job != null && !string.IsNullOrEmpty(job.id);
         public bool Exists => !string.IsNullOrEmpty(id);
         public bool Driving => phase == "driving";
     }
     [Serializable] public class MyConvoy { public ConvoyInfo convoy; public string server_time; }
-    [Serializable] public class OpenConvoy { public string id, name, leader, created_at, phase, language, driving_mode; public int capacity, member_count, min_level; public bool session_active, joinable, has_password; public ConvoyRoute route; public string[] tags; }
+    [Serializable] public class OpenConvoy { public string id, name, leader, created_at, phase, language, driving_mode, activity, place, race, cargo; public int capacity, member_count, min_level; public bool session_active, joinable, has_password; public ConvoyRoute route; public string[] tags; }
     [Serializable] public class OpenConvoyList { public int total; public OpenConvoy[] items; public string server_time; }
     [Serializable] public class ConvoyInviteItem { public string invite_id, convoy_id, convoy_name, created_at, expires_at; public PersonDto from; }
     [Serializable] public class ConvoyInviteList { public ConvoyInviteItem[] items; }

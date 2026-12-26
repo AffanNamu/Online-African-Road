@@ -66,7 +66,8 @@ namespace ARO.Game
             NetVisualContext.LocalVehicle = () => drive.Vehicle;
             NetVisualContext.LocalName = () => svc.Profile != null ? svc.Profile.display_name : SmokeMode.NetName ?? "Driver";
             NetVisualContext.LocalLook = () => ARO.NetCore.DriverLook.For(svc.Profile != null ? svc.Profile.id : SmokeMode.NetName);
-            NetVisualContext.InConvoy = () => !svc.Session.IsStreet;
+            NetVisualContext.InConvoy = () => !svc.Session.IsStreet; NetVisualContext.Say = m => drive.Say(m, 6f, ARO.NetCore.Severity.Warning);
+            NetVisualContext.LocalTrailer = () => TrailerYard.Current != null ? TrailerYard.Current.On : null; NetVisualContext.LocalTrailerNet = () => TrailerYard.Current != null ? (TrailerYard.Current.NetBody, TrailerYard.Current.NetBend) : ((byte)0, (sbyte)0);
             drive.VehicleSpawned += v => DriverDresser.Dress(v.gameObject, NetVisualContext.LocalLook());      // the player's own arms wear what the others see
             new GameObject("StreetOnline").AddComponent<StreetOnline>().Init(svc, drive);      // real players on the same road (docs/MULTIPLAYER.md)
             if (haveModel) new GameObject("AdService").AddComponent<AdService>().Init(svc, route, streamer, SmokeMode.AdTest);      // advertising is optional: off without a backend, silent when the service is down
@@ -89,9 +90,10 @@ namespace ARO.Game
             var traffic = new GameObject("Traffic").AddComponent<TrafficManager>();
             traffic.route = route; traffic.bodyTemplate = truckBody; traffic.tier = tier;
             if (Application.absoluteURL != null && Application.absoluteURL.Contains("smoke=")) { var ms = System.Text.RegularExpressions.Regex.Match(Application.absoluteURL, "[?&]style=([a-z]+)"); if (ms.Success) ARO.Core.RuntimeSettings.TestDrivingStyle = ms.Groups[1].Value; }
+            new GameObject("TrailerYard").AddComponent<TrailerYard>().Init(drive, traffic);      // the bodies of the long trucks: silent unless the player drives a head
             new GameObject("TrafficVoices").AddComponent<TrafficVoices>().Init(traffic);      // horns, hands and words of the computer drivers
             if (streamer.instancer != null) new GameObject("ParkedCars").AddComponent<ParkedCars>().Init(streamer.instancer, traffic);      // the rows of parked cars near the player: the same models, nobody inside
-            drive.VehicleSpawned += v => { traffic.player = v.transform; if (SmokeMode.Drive && (SmokeMode.StartMetres > 0f || SmokeMode.StartSite != null)) traffic.ClearAgents(); };   // a test truck placed part way along the route must not land on a car spawned for a player at s = 0
+            drive.VehicleSpawned += v => { traffic.player = v.transform; if (SmokeMode.Drive && (SmokeMode.StartMetres > 0f || SmokeMode.StartSite != null) || drive.StartSlot > 0) traffic.ClearAgents(); };   // a test truck placed part way along the route must not land on a car spawned for a player at s = 0
 
             // Atmosphere: live West Africa Time sky + weather that wets the roads and reduces grip.
             ARO.Core.RuntimeSettings.TestHour = ARO.NetCore.LightingHour.FromUrl(Application.absoluteURL);   // ?hour=dawn|noon|sunset|night|6.5|18:30 (tests and reviews); otherwise the setting, then the real clock
@@ -117,7 +119,7 @@ namespace ARO.Game
                 if (SmokeMode.PeopleCam) crowd.gameObject.AddComponent<PeopleCam>().crowd = crowd;      // test pages: the camera frames the people for the review pictures
                 bus.StopServed += v => { if (crowd != null && drive.Vehicle != null) { var vp = drive.Vehicle.transform.position; crowd.BusStop(drive.Vehicle.transform, 5.0f, v.boarded, v.alighted, route.GroundY(vp.x, vp.z)); } };
             }
-            var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators
+            var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); race.Room = race.gameObject.AddComponent<RoomRace>(); race.Room.Init(svc); flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators
             CarScreen screen = null;
             if (haveModel) { var nav = CarNav.Create(drive, hud, route); screen = CarScreen.Create(drive, hud, nav, CarMusic.Create(drive), tier.Name); if (screen != null) screen.Hour = () => tod.hour; }      // the screen in the car: the live map, the way, the music (docs/CAR_SCREEN.md)
             new GameObject("TouchControls").AddComponent<TouchControls>().Init(drive, hud, screen, flow.ToggleMenu);      // phones and tablets: shows itself when the screen is touched (docs/TOUCH_CONTROLS.md)

@@ -13,7 +13,7 @@ namespace ARO.Vehicles
     /// and steer, the steering wheel with the driver's hands on it, lamps, the instrument face, the camera places and a <see cref="VehicleRig"/>. The rest of the game sees an ordinary production model.
     /// Meshes are made once per vehicle and shared by every copy of it.
     /// </summary>
-    public static class VehicleModelFactory
+    public static partial class VehicleModelFactory
     {
         [StructLayout(LayoutKind.Sequential)] struct Vertex { public Vector3 pos; public sbyte nx, ny, nz, nw; public Color32 col, par; }
 
@@ -92,6 +92,19 @@ namespace ARO.Vehicles
             m.SetIndices(tris, MeshTopology.Triangles, 0, true); m.RecalculateBounds();
             if (d.Bone == null) m.UploadMeshData(true);
             b.Meshes[d] = m; return m;
+        }
+
+        static readonly Built _own = new Built { Asset = new VehicleAsset { Id = "style" } }; static readonly Dictionary<string, Mesh> _styled = new Dictionary<string, Mesh>();
+        /// <summary>The mesh of one wheel in a player's style (VehicleDresser): a design of the shop, or the factory wheel, plain or ready to take a colour. Null when the vehicle has no such wheel.</summary>
+        internal static Mesh WheelMesh(string id, int wheel, int lod, string design, bool coloured)
+        {
+            var b = Load(id); if (b == null || wheel < 0 || wheel >= b.Asset.Wheels.Count) return null; var w = b.Asset.Wheels[wheel]; float outward = w.X < 0f ? -1f : 1f; Mesh m;
+            if (design != "") { string k = FormattableString.Invariant($"{design} {w.Radius:0.000} {w.Width:0.000} {outward} {lod == 0}"); if (!_styled.TryGetValue(k, out m) || m == null) _styled[k] = m = MeshOf(_own, WheelBuilder.Build(design, w.Radius, w.Width, outward, lod == 0)); return m; }
+            foreach (var d in b.Asset.Meshes) if (d.Lod == lod && d.Node == "wheel_" + wheel)
+            {
+                if (!coloured) return MeshOf(b, d); string k = id + " " + wheel + " " + lod; if (!_styled.TryGetValue(k, out m) || m == null) _styled[k] = m = MeshOf(_own, WheelBuilder.Colourable(d, outward)); return m;
+            }
+            return null;
         }
 
         /// <summary>The picture of a model that brought its looks as pictures (ARO 3D Studio, scanners), or null: most vehicles keep their colours in their corners.</summary>
@@ -188,7 +201,8 @@ namespace ARO.Vehicles
 
             // ---- what the vehicle hits things with: a low box as long as the vehicle and a shorter one for the roof; both clear of the road, which is the wheels' business
             var lo = a.Find("box_min"); var up = a.Find("box_max");
-            if (lo != null && up != null)
+            if (HitBoxes(go, a, a.Points.Count).Count > 0) { }                                          // a head has boxes of its own: a body reaches over its low frame
+            else if (lo != null && up != null)
             {
                 float h = up.Y, floor = Mathf.Max(lo.Y, a.Wheels[0].Radius * 0.85f), waist = Mathf.Lerp(floor, h, 0.55f), len = up.Z - lo.Z, wide = Mathf.Min(up.X - lo.X, 2.6f);
                 Box(go, new Vector3(0f, (floor + waist) / 2f, (lo.Z + up.Z) / 2f), new Vector3(wide * 0.92f, waist - floor, len * 0.97f));
@@ -212,7 +226,7 @@ namespace ARO.Vehicles
             }
             anim.LightCabin(paint); anim.Bind(steering, steerAxis, spec.SteerWheelDeg, bones, a.Bones, dash, spec.DialKmh, spec.DialRpm);
             var wrist = a.Find("reach_at"); var reach = a.Find("reach_turn"); if (selector != null && wrist != null && reach != null && bones != null) anim.BindSelector(selector, V(wrist), V(reach));
-            rig.glow = LampGlow.Add(root, LampGlow.MeshOf(a));
+            rig.glow = LampGlow.Add(root, LampGlow.MeshOf(a)); rig.coupling = Anchor(root, a, "king", "CouplingPlate");
             return rig;
         }
 

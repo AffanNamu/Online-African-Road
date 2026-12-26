@@ -104,7 +104,7 @@ namespace ARO.World
         public bool GroundBelow(Vector3 p, Transform ignore, out float y, float maxY = float.MaxValue)
         {
             y = 0f; bool found = false;
-            foreach (var h in Physics.RaycastAll(p + Vector3.up * 300f, Vector3.down, 600f, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var h in Physics.RaycastAll(p + Vector3.up * 300f, Vector3.down, 600f, ARO.Vehicles.VehicleLayers.NotOthers, QueryTriggerInteraction.Ignore))
             {
                 if (ignore != null && h.collider.transform.IsChildOf(ignore)) continue;
                 if (h.point.y > maxY) continue;           // E5: on a route with decks, only surfaces at or below the vehicle count (the road under a flyover, not the deck above it)

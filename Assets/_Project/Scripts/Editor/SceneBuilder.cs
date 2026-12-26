@@ -97,9 +97,6 @@ namespace ARO.Editor
             Directory.CreateDirectory($"{Root}/Prefabs");
             var go = new GameObject("NetworkPlayer");
             go.AddComponent<NetworkObject>();
-            var nt = go.AddComponent<OwnerNetworkTransform>(); nt.Interpolate = true;
-            nt.SyncScaleX = nt.SyncScaleY = nt.SyncScaleZ = false;
-            nt.UseQuaternionSynchronization = true; nt.UseQuaternionCompression = true; nt.PositionThreshold = 0.02f; nt.RotAngleThreshold = 0.2f;      // a parked car sends nothing, a moving one about 40 bytes a time
             go.AddComponent<NetworkVehicle>();
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Root}/Prefabs/NetworkPlayer.prefab");
             Object.DestroyImmediate(go);

@@ -43,7 +43,7 @@ namespace ARO.Game
             // Contextual prompt (centre-bottom), e.g. "Stop to load cargo".
             _prompt = UIKit.Label(t, "", 30, UIKit.TextCol, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.16f), new Vector2(0.75f, 0.24f), Vector2.zero, Vector2.zero);
             BuildPump(t);
-            _hints = UIKit.Label(t, "W/S drive   A/D steer   Space brake   L lights   Q/E indicators   H horn   F refuel   C / Shift+C / 1-8 camera   M map   Esc menu", 16,
+            _hints = UIKit.Label(t, "W/S drive   A/D steer   Space brake   L lights   Q/E indicators   H horn   F refuel   G trailer   C / Shift+C / 1-8 camera   M map   Esc menu", 16,
                 new Color(1, 1, 1, 0.35f), TextAnchor.LowerCenter, new Vector2(0, 0), new Vector2(1, 0.035f), Vector2.zero, Vector2.zero).gameObject;
             SetVisible(false);
         }
@@ -304,7 +304,7 @@ namespace ARO.Game
             if (!hasInfo)
             {   // a live session without server data (e.g. the convoy call failed): show only what the session itself can say
                 sb.Append($"CONVOY  ({NetworkVehicle.Players.Count})\n"); var ldr = NetworkVehicle.Players.Leader;
-                foreach (var m in NetworkVehicle.Players.Members) sb.Append(m == ldr ? "\u2605 " : "\u25CF ").Append(m.Name).Append('\n');
+                foreach (var m in NetworkVehicle.Players.Members) sb.Append(m.Name).Append(m == ldr ? "  leader\n" : "\n");
                 _convoy.text = sb.ToString(); return;
             }
             var avatars = new System.Collections.Generic.Dictionary<string, (double x, double z)>(System.StringComparer.OrdinalIgnoreCase);
@@ -322,7 +322,7 @@ namespace ARO.Game
                     if (r.DistanceToLeaderM.HasValue) detail += "  " + (r.DistanceToLeaderM.Value >= 1000 ? (r.DistanceToLeaderM.Value / 1000.0).ToString("0.0") + " km" : Mathf.RoundToInt((float)r.DistanceToLeaderM.Value) + " m");
                     if (spline != null && avatars.TryGetValue(r.Name, out var pos) && spline.Nearest((float)pos.x, (float)pos.z, 400f, out float sAlong, out float lat, out float dist) && length > 1f) detail += "  " + Mathf.RoundToInt(sAlong / length * 100f) + "%";
                 }
-                sb.Append(r.Present ? "<color=#5ecb7c>\u25CF</color> " : "<color=#f66>\u25CF</color> ").Append(r.IsLeader ? "\u2605 " : "").Append(r.Name).Append(r.Present ? detail : "  <color=#f66>disconnected</color>").Append('\n');
+                sb.Append(r.Name).Append(r.IsLeader ? "  leader" : "").Append(r.Present ? detail : "  <color=#f66>disconnected</color>").Append('\n');
             }
             _convoy.text = sb.ToString();
         }

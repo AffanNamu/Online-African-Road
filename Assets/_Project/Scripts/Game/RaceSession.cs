@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ARO.Backend;
 using ARO.Input;
+using ARO.Multiplayer;
 using ARO.NetCore;
 using ARO.Vehicles;
 using ARO.World;
@@ -20,7 +21,7 @@ namespace ARO.Game
 
         const string RaceId = "race";
         GameServices _svc; DrivingSession _drive; Hud _hudMain; BusSession _bus; Dictionary<string, VehicleDefinition> _defs; Material _body, _wheel; CrowdRenderer _crowd; bool _light;
-        RaceHud _hud; RaceMenu _menu; GameObject _ground; RaceScenery.Gate _start; readonly List<Rival> _rivals = new List<Rival>();
+        RaceHud _hud; RaceMenu _menu; RaceShop _shop; GameObject _ground; RaceScenery.Gate _start; readonly List<Rival> _rivals = new List<Rival>();
         OwnedVehicleDto _backVehicle; Vector3 _backPos; Quaternion _backRot; bool _entering; float _since, _overAt, _nextLook; bool _waiting, _shownResult, _offered; VehicleController _car; Rigidbody _carRb;
         Racer _model; float _nextLog; RacePace _pace; IList<Racer> _friends; RaceDriver _driver; TimeOfDay _tod; bool _floodOn; float _nextFlood;      // test pages: the same car as pure figures, to compare with the physics
 
@@ -31,12 +32,18 @@ namespace ARO.Game
         public string CarId { get; private set; } = "car_saloon_01";
         public int Stage { get; private set; }
         public List<Racer> Result { get; private set; }
+        /// <summary>What the last race paid into the test purse (RaceShop): test coins on this device, not the player's wallet.</summary>
+        public RacePay Pay { get; private set; }
         /// <summary>The course, the start, the finish and everybody's place, for a map to draw. Null when there is no race. The session that is running now is RaceSession.Now.</summary>
         public RaceMap Map { get; private set; }
         public static RaceSession Now { get; private set; }
         public bool Active => State != Phase.None;
         /// <summary>The road ahead is still being built: everybody stands still until it is there.</summary>
         public bool Waiting => _waiting;
+        /// <summary>Races between the players of a room (null in none).</summary>
+        public RoomRace Room; bool InRoom => Room != null && Room.On; bool _roomRace;
+        /// <summary>The player's car stands on the grid and the others are still coming.</summary>
+        public bool WaitingForPlayers => _roomRace && State == Phase.Loading && _onGrid; bool _onGrid; int _finishedSeen; float _autoAt;
         /// <summary>Set by the game flow: takes the player to another region (the world reloads there).</summary>
         public System.Action<string> GoToRegion;
 
@@ -45,14 +52,14 @@ namespace ARO.Game
         public void Init(GameServices svc, DrivingSession drive, Hud hud, BusSession bus, Dictionary<string, VehicleDefinition> defs, Material body, Material wheel, CrowdRenderer crowd, bool lightQuality)
         {
             _svc = svc; _drive = drive; _hudMain = hud; _bus = bus; _defs = defs; _body = body; _wheel = wheel; _crowd = crowd; _light = lightQuality;
-            _hud = new GameObject("RaceHud").AddComponent<RaceHud>(); _hud.Init(this, drive); _menu = new GameObject("RaceMenu").AddComponent<RaceMenu>(); _menu.Init(this);
+            _hud = new GameObject("RaceHud").AddComponent<RaceHud>(); _hud.Init(this, drive); _menu = new GameObject("RaceMenu").AddComponent<RaceMenu>(); _menu.Init(this); _shop = new GameObject("RaceShop").AddComponent<RaceShop>(); _shop.Init(this);
             drive.VehicleSpawned += v => { if (Active && !_entering && v != _car) Clear(); };       // a job, a bus route or another vehicle ends the race
             var track = TrackHere; if (track != null) { var t0 = Time.realtimeSinceStartup; _ground = RaceScenery.Build(_drive.Route.Model, track, _body, _light, _crowd, out _start); Debug.Log($"[Race] {track.Name} built in {(Time.realtimeSinceStartup - t0) * 1000f:F0} ms"); }
         }
 
         public RaceTrack TrackHere => _drive != null && _drive.Route != null && _drive.Route.Model != null ? RaceTracks.ForRoute(_drive.Route.Model.Spec.routeId) : null;
         /// <summary>The race button shows while driving freely.</summary>
-        public bool CanOffer => _drive != null && _drive.Active && _drive.Vehicle != null && !Active && _drive.Job == null && (_bus == null || !_bus.Active) && !SmokeMode.Drive;
+        public bool CanOffer => _drive != null && _drive.Active && _drive.Vehicle != null && !Active && _drive.Job == null && (_shop == null || !_shop.IsOpen) && (_bus == null || !_bus.Active) && !SmokeMode.Drive;
 
         const string BackKey = "aro.race.back";
         /// <summary>Where the player came from, while they are on the race ground.</summary>
@@ -60,9 +67,24 @@ namespace ARO.Game
         public void GoBack() { var id = PlayerPrefs.GetString(BackKey, ""); _menu.Close(); Clear(); GoToRegion?.Invoke(DriveRegions.Get(DriveRegions.Known(id) ? id : null).RouteId); }
         public void CloseMenu() { _menu.Close(); if (State == Phase.Over) Leave(); }
 
+        // the garage and coin shop (test coins only)
+        public void OpenShop(string car, bool coins = false) { _menu.Close(); _hud.ShowResult(null); _shop.Open(car, coins); }
+        public void CloseShop() { _shop.Close(); if (InRoom && Room.Event != null) _menu.Open(Room.Event, CarId, Stage, true); else _menu.Open(Event ?? RaceEvents.All[0], CarId, Stage); }
+        const string GarageId = "garage";
+        /// <summary>A drive on the race ground in a vehicle of the test garage, with its engine and looks. Its figures are a copy: the vehicle players drive elsewhere stays as it is.</summary>
+        public string TestDrive(string id)
+        {
+            var track = TrackHere; var spec = VehicleCatalog.Find(id); if (track == null || spec == null || !_defs.ContainsKey(id)) return "It cannot be driven here."; _shop.Close(); Clear(); Corridor = _drive.Route.Model.Main; Pose(track.StartS - 60f, 0f, out var at, out var rot);
+            var d = _defs[GarageId] = spec.Existing ? Instantiate(_defs[id]) : VehicleDefinition.FromSpec(spec); d.stats.torqueNm *= EngineUpgrades.Get(RaceShop.Purse.Stage(id)).Power;
+            _drive.Enter(new OwnedVehicleDto { id = GarageId, definition_id = GarageId, fuel_l = spec.FuelL, damage_pct = 0 }, at + Vector3.up * 0.3f, rot); if (!_drive.Active) _drive.Pause(false);
+            if (_drive.Vehicle != null) VehicleDresser.Apply(_drive.Vehicle.GetComponentInChildren<VehicleRig>(), id, RaceShop.Purse.Look(id)); Corridor = null; Debug.Log($"[Shop] test drive {id} stage {RaceShop.Purse.Stage(id)}"); return null;
+        }
+        public void RaceFromShop(RaceEvent e, string car) { _shop.Close(); if (InRoom && Room.Event != null) { _menu.Open(Room.Event, car, 0, true); return; } var err = Begin(e, car, RaceShop.Purse.Stage(car)); if (err != null) { _menu.Open(e, car, 0); _drive.Say(err, 6f, Severity.Error); } }
+
         /// <summary>The race button: on the race ground it opens the race menu, anywhere else it takes the player there first (the world is loaded anew).</summary>
         public void OpenMenu()
         {
+            if (TrackHere != null && InRoom && Room.Event != null) { _menu.Open(Room.Event, CarId, Stage, true); return; }
             if (TrackHere != null) { _menu.Open(Event ?? RaceEvents.All[0], CarId, Stage); return; }
             var t = RaceTracks.All[0]; if (GoToRegion == null) return; PlayerPrefs.SetString(BackKey, _drive.Route.Model.Spec.routeId); PlayerPrefs.Save(); _drive.Say("Going to " + t.Name + "...", 6f); GoToRegion(t.RouteId);
         }
@@ -78,20 +100,22 @@ namespace ARO.Game
             ClearScene(); Event = e; CarId = carId; Stage = stage; Corridor = road; Result = null; _shownResult = false; _waiting = false;
             var lanes = road.SectionAt(track.StartS).LaneCentres;       // all of them: a race ground is one-way
             var field = new List<Racer> { RaceSim.Make(PlayerName(), carId, stage, 0.34f, true) };
-            foreach (var r in e.Rivals) { var x = RaceSim.Make(r.Name, r.VehicleId, r.Stage, 0.34f, false); x.R = r.R; x.G = r.G; x.B = r.B; field.Add(x); }
-            if (friends != null) foreach (var f in friends) { var out_ = field.Where(x => x.Driver == RaceDriverKind.Computer).OrderBy(x => x.Tuned.PowerKw).FirstOrDefault(); if (out_ == null) break; f.Driver = RaceDriverKind.Online; field[field.IndexOf(out_)] = f; }
+            _roomRace = InRoom; _onGrid = false; _finishedSeen = 0; if (_roomRace) Room.Reset();
+            if (!_roomRace) foreach (var r in e.Rivals) { var x = RaceSim.Make(r.Name, r.VehicleId, r.Stage, 0.34f, false); x.R = r.R; x.G = r.G; x.B = r.B; field.Add(x); }
+            if (friends != null && !_roomRace) foreach (var f in friends) { var out_ = field.Where(x => x.Driver == RaceDriverKind.Computer).OrderBy(x => x.Tuned.PowerKw).FirstOrDefault(); if (out_ == null) break; f.Driver = RaceDriverKind.Online; field[field.IndexOf(out_)] = f; }
             _friends = friends;
             Sim = new RaceSim(track, lanes, field, track.Id.Length * 31 + e.Id.Length);
 
-            var me = Sim.Player; Pose(me.S, me.Lat, out var at, out var rot);
+            var me = Sim.Player; if (_roomRace) Sim.Join(me, Room.Slot); Pose(me.S, me.Lat, out var at, out var rot);
             _defs[RaceId] = spec.Existing ? Instantiate(_defs[carId]) : VehicleDefinition.FromSpec(spec);                           // its own copy: the race figures never reach the car the player drives elsewhere
             _entering = true; _drive.Enter(new OwnedVehicleDto { id = RaceId, definition_id = RaceId, fuel_l = spec.FuelL, damage_pct = 0 }, at, rot); _entering = false;
             _car = _drive.Vehicle; if (_car == null || _car.definition == null || _car.definition.id != carId) { Clear(); return "The car did not load."; }
             _carRb = _car.GetComponent<Rigidbody>(); Fit(me, _car);
-            var normal = _car.GetComponent<KeyboardVehicleInput>(); var driver = _driver = _car.gameObject.AddComponent<RaceDriver>(); driver.Init(this, normal, _car); driver.Auto = SmokeMode.RaceEvent != null; _car.SetInput(driver);
+            var normal = _car.GetComponent<KeyboardVehicleInput>(); var driver = _driver = _car.gameObject.AddComponent<RaceDriver>(); driver.Init(this, normal, _car); driver.Auto = SmokeMode.RaceEvent != null || SmokeMode.RoomRaceAuto; _car.SetInput(driver);
             var d = _car.definition; d.maxSpeedKmh = me.Tuned.TopSpeedKmh; d.stats.torqueNm = me.Tuned.TorqueNm; d.stats.gears = (float[])me.Tuned.Gears.Clone(); d.stats.finalDrive = me.Tuned.FinalDrive; d.stats.reverseRatio = me.Tuned.ReverseRatio;
             d.idleRpm = me.Tuned.IdleRpm; d.maxRpm = me.Tuned.MaxRpm; d.upshiftRpm = me.Tuned.UpshiftRpm; d.downshiftRpm = me.Tuned.DownshiftRpm;
             foreach (var a in _car.axles) foreach (var w in new[] { a.left, a.right }) { var f = w.forwardFriction; f.stiffness = RaceTune.Tyres; w.forwardFriction = f; } _car.Initialize();      // everyone on the same race tyres
+            VehicleDresser.Apply(_car.GetComponentInChildren<VehicleRig>(), carId, RaceShop.Purse.Look(carId));
 
             _pace = new RacePace(me); foreach (var r in Sim.Racers) if (!r.IsPlayer) AddRival(r);
             if (_start != null) _start.Lamps(0, false);
@@ -130,6 +154,10 @@ namespace ARO.Game
         }
 
         /// <summary>How far a direction points right of the road at the player's place, in radians.</summary>
+        float _slowFor;
+        /// <summary>In a race between players: is this car in nobody's way (home, creeping, or going the wrong way round)? Then the others pass through it (BumpPair).</summary>
+        bool IsOffTheRace() => _roomRace && Active && Sim != null && _car != null && Sim.Player != null && Corridor != null && BumpPair.OffTheRace(Sim.Started, Sim.Player.Finished, Sim.Clock, _slowFor, Mathf.Abs(HeadingError(_car.transform.forward)) > 2f);
+
         public float HeadingError(Vector3 forward)
         {
             var me = Sim.Player; Corridor.Spline.TangentAt(me.S, out float tx, out float tz);
@@ -146,14 +174,14 @@ namespace ARO.Game
         void FixedUpdate()
         {
             if (!Active || Sim == null || _car == null || State == Phase.Loading) return;
-            float dt = Time.fixedDeltaTime; Track(); Pace(dt); Sim.Grip = _car.GripMultiplier; bool was = Sim.Started; Sim.Step(dt); Map?.Refresh();
+            float dt = Time.fixedDeltaTime; Track(); Pace(dt); Sim.Grip = _car.GripMultiplier; bool was = Sim.Started; if (_roomRace) { Room.Follow(Sim, Corridor, true); var clock = Room.Clock; if (clock.HasValue) Sim.SetClock(clock.Value - dt); } Sim.Step(dt); Map?.Refresh();
             if (!was && Sim.Started) { if (_start != null) _start.Lamps(5, true); Debug.Log($"[Race] go t={Time.time:F2}"); }
             foreach (var r in _rivals) Move(r, dt);
             if (_model != null) Compare(dt);
-            var me = Sim.Player;
+            var me = Sim.Player; _slowFor = me.V * 3.6f < 12f ? _slowFor + dt : 0f; if (_roomRace) NetVisualContext.OffTheRace = IsOffTheRace;
             if (State == Phase.Racing && me.Finished)
             {
-                State = Phase.Over; _overAt = Time.time; Result = Sim.Result(); int place = Result.FindIndex(x => x.IsPlayer) + 1;
+                if (_roomRace) Room.Home(me.FinishTime); State = Phase.Over; _overAt = Time.time; Result = Sim.Result(); int place = Result.FindIndex(x => x.IsPlayer) + 1; Pay = default; if (!_roomRace) { Pay = RaceShop.Purse.Finish(Event, place, RaceShop.Today); RaceShop.Keep(); }       // no coins between friends: two of them could win from each other all day
                 Debug.Log($"[Race] finish place={place} of {Result.Count} " + string.Join(" ", Result.Select((x, i) => $"{i + 1}:{(x.IsPlayer ? "YOU" : x.Name)}:{x.Hp}hp:{x.FinishTime.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}")));
             }
         }
@@ -198,17 +226,28 @@ namespace ARO.Game
                 _nextFlood = Time.unscaledTime + 1f; if (_tod == null) _tod = FindFirstObjectByType<TimeOfDay>(); bool on = _tod != null && (_tod.IsNight || _tod.LampsAreOn); if (on != _floodOn) { _floodOn = on; RaceScenery.Floodlights(_ground, on); }
             }
             if (!Active && !_offered && TrackHere != null && CanOffer && _drive.Vehicle.SpeedKmh < 5f) { _offered = true; OpenMenu(); }      // arriving on the race ground: straight to the race menu
+            if (SmokeMode.RoomRaceAuto && InRoom && !Active && _menu.IsOpen && (_autoAt += Time.unscaledDeltaTime) > 6f) { _autoAt = 0f; var err = Begin(Room.Event, Room.Slot == 0 ? "car_sport_01" : "car_saloon_01", Room.Slot == 0 ? 0 : 2); Debug.Log("[RoomRace] test player goes to the grid " + (err ?? "ok")); }
             if (!Active || _car == null) return;
             if (State == Phase.Loading)
             {   // the car has settled on the ground and the street round it stands (at most 20 seconds)
                 foreach (var k in _rivals) Move(k, 0f);
                 float t = Time.unscaledTime - _since; bool down = true; foreach (var a in _car.axles) down &= a.left.isGrounded && a.right.isGrounded; bool still = _carRb.constraints == RigidbodyConstraints.None && down && _car.SpeedKmh < 2f && _carRb.linearVelocity.sqrMagnitude < 0.05f && t > 3f;
+                if (_roomRace)
+                {   // on the grid: tell the others, and wait for the signal that is the same for all
+                    if ((still || t > 45f) && !_onGrid && (_drive.Streamer.PendingWork == 0 || t > 20f)) { _onGrid = true; Room.Ready(Stage); }
+                    if (!_onGrid) return; Room.Follow(Sim, Corridor, false); var clock = Room.Clock; if (clock.HasValue && clock.Value > -RoomRaceRules.LeadS + 1f) { Sim.SetClock(clock.Value); State = Phase.Racing; Debug.Log($"[Race] grid ready, {Sim.Racers.Count} players"); }
+                    return;
+                }
                 if ((still || t > 45f) && (_drive.Streamer.PendingWork == 0 || t > 20f)) { State = Phase.Racing; Debug.Log($"[Race] grid ready after {t:F1} s"); }
                 return;
             }
             if (!Sim.Started && _start != null) _start.Lamps(Mathf.Clamp(Mathf.FloorToInt((RaceSim.CountdownS + Sim.Clock) / RaceSim.CountdownS * 5f) + 1, 0, 5), false);
-            if (Time.unscaledTime >= _nextLook) { _nextLook = Time.unscaledTime + 0.15f; LookAhead(); }
-            if (State == Phase.Over && !_shownResult && Time.time > _overAt + 3.5f) { _shownResult = true; if (SmokeMode.RaceEvent == null || !RaceReview.Busy) _hud.ShowResult(Result); }
+            if (State == Phase.Over && _roomRace && _shownResult)
+            {   // the others come home one after the other: the list follows
+                int home = Sim.Racers.Count(r => r.Finished); if (home != _finishedSeen) { _finishedSeen = home; Result = Sim.Result(); _hud.ShowResult(Result); }
+            }
+            if (!_roomRace && Time.unscaledTime >= _nextLook) { _nextLook = Time.unscaledTime + 0.15f; LookAhead(); }
+            if (State == Phase.Over && !_shownResult && Time.time > _overAt + 3.5f) { _shownResult = true; if (_roomRace) { _finishedSeen = Sim.Racers.Count(r => r.Finished); Result = Sim.Result(); } if (SmokeMode.RaceEvent == null || !RaceReview.Busy) _hud.ShowResult(Result); }
         }
 
         /// <summary>At race speed a slow phone may not have built the road ahead yet. Then the race stands still for everyone, the clock too, until it is there.</summary>
@@ -229,7 +268,7 @@ namespace ARO.Game
 
         // ------------------------------------------------------------------------------------------------------------------ ending
         public void Again() { var err = Begin(Event, CarId, Stage, _friends); if (err != null) _drive.Say(err, 6f, Severity.Error); }
-        public void ChangeCar() { _hud.ShowResult(null); _menu.Open(Event, CarId, Stage); }
+        public void ChangeCar() { _hud.ShowResult(null); _menu.Open(Event, CarId, Stage, InRoom); }
 
         /// <summary>Back to where the player was, in the vehicle they were driving.</summary>
         public void Leave()
@@ -238,13 +277,13 @@ namespace ARO.Game
             if (back != null) _drive.Enter(back, _backPos + Vector3.up * 0.3f, _backRot);
         }
 
-        void Clear() { ClearScene(); State = Phase.None; Map = null; if (Now == this) Now = null; Sim = null; Result = null; Corridor = null; _car = null; _backVehicle = null; _hud.Show(false); _menu.Close(); if (_waiting) { _waiting = false; Time.timeScale = 1f; } }
+        void Clear() { if (_roomRace) { _roomRace = false; Room.Reset(); } ClearScene(); State = Phase.None; Map = null; if (Now == this) Now = null; Sim = null; Result = null; Corridor = null; _car = null; _backVehicle = null; _hud.Show(false); _menu.Close(); _shop.Close(); if (_waiting) { _waiting = false; Time.timeScale = 1f; } }
         void ClearScene() { foreach (var r in _rivals) if (r.V != null) Destroy(r.V.gameObject); _rivals.Clear(); if (_start != null) _start.Lamps(0, false); }
 
         /// <summary>Test pages (?smoke=drive&amp;race=street&amp;vehicle=car_saloon_01&amp;stage=0): sets the race up at once and drives it by itself.</summary>
         public void BeginSmoke()
         {
-            Time.maximumDeltaTime = 0.06f;      // a page without a graphics card draws a frame a second: short steps keep the steering honest
+            string own = SmokeMode.VehicleId ?? "car_saloon_01"; RaceShop.Purse = TestPurse.Load($"2|5000|{own}:{SmokeMode.RaceStage}|0,0,0||{own}:{SmokeMode.RaceLook}"); Time.maximumDeltaTime = 0.06f;      // a page without a graphics card draws a frame a second: short steps keep the steering honest
             var err = Begin(RaceEvents.Find(SmokeMode.RaceEvent), SmokeMode.VehicleId ?? "car_saloon_01", SmokeMode.RaceStage); if (err != null) { Debug.LogError("[Race] " + err); return; }
             gameObject.AddComponent<RaceReview>().Init(this, _drive, _hud, _hudMain);
         }

@@ -12,7 +12,7 @@ namespace ARO.Input
         public static TouchVehicleInput Current;
 
         float _steer, _throttle, _brake;
-        bool _horn, _handbrake, _lights, _high, _hazard, _left, _right, _camera, _cameraPrev, _refuel; int _cameraSelect;
+        bool _horn, _handbrake, _lights, _high, _hazard, _left, _right, _camera, _cameraPrev, _refuel, _hitch; int _cameraSelect;
 
         public void SetSteer(float v) => _steer = Mathf.Clamp(v, -1f, 1f);
         public void SetThrottle(float v) => _throttle = Mathf.Clamp01(v);
@@ -24,6 +24,7 @@ namespace ARO.Input
         public void PressHazard() => _hazard = true;
         public void PressIndicatorLeft() => _left = true;
         public void PressIndicatorRight() => _right = true;
+        public void PressHitch() => _hitch = true;
         public void PressCamera() => _camera = true;
         public void PressCameraPrevious() => _cameraPrev = true;
         public void PressCameraSelect(int number) => _cameraSelect = number;
@@ -41,9 +42,9 @@ namespace ARO.Input
                 Steer = _steer, Throttle = _throttle, Brake = _brake,
                 Handbrake = _handbrake, HornHeld = _horn,
                 LightsToggled = _lights, HighBeamToggled = _high, HazardToggled = _hazard, IndicatorLeftToggled = _left,
-                IndicatorRightToggled = _right, CameraToggled = _camera, CameraPrevious = _cameraPrev, CameraSelect = _cameraSelect, RefuelPressed = _refuel
+                IndicatorRightToggled = _right, CameraToggled = _camera, CameraPrevious = _cameraPrev, CameraSelect = _cameraSelect, RefuelPressed = _refuel, HitchPressed = _hitch
             };
-            _lights = _high = _hazard = _left = _right = _camera = _cameraPrev = _refuel = false; _cameraSelect = 0; // consume edges
+            _lights = _high = _hazard = _left = _right = _camera = _cameraPrev = _refuel = _hitch = false; _cameraSelect = 0; // consume edges
             return s;
         }
 
@@ -54,7 +55,7 @@ namespace ARO.Input
             if (Mathf.Abs(t.Steer) > Mathf.Abs(s.Steer)) s.Steer = t.Steer;
             s.Throttle = Mathf.Max(s.Throttle, t.Throttle); s.Brake = Mathf.Max(s.Brake, t.Brake); s.Handbrake |= t.Handbrake; s.HornHeld |= t.HornHeld;
             s.LightsToggled |= t.LightsToggled; s.HighBeamToggled |= t.HighBeamToggled; s.HazardToggled |= t.HazardToggled; s.IndicatorLeftToggled |= t.IndicatorLeftToggled; s.IndicatorRightToggled |= t.IndicatorRightToggled;
-            s.CameraToggled |= t.CameraToggled; s.CameraPrevious |= t.CameraPrevious; if (s.CameraSelect == 0) s.CameraSelect = t.CameraSelect; s.RefuelPressed |= t.RefuelPressed;
+            s.CameraToggled |= t.CameraToggled; s.CameraPrevious |= t.CameraPrevious; if (s.CameraSelect == 0) s.CameraSelect = t.CameraSelect; s.RefuelPressed |= t.RefuelPressed; s.HitchPressed |= t.HitchPressed;
         }
     }
 }
