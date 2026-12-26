@@ -19,7 +19,8 @@ namespace ARO.Game
         /// <summary>Where the car's screen puts its card (CarScreen), and whether the HUD is on.</summary>
         public Transform Root => _root.transform; public bool Shown => _root != null && _root.activeSelf;
         /// <summary>The driver looks from inside a cabin of its own: its dials and its tablet say what the big panels say outside, so those go (docs/CAR_SCREEN.md).</summary>
-        public bool Inside { get => _inside; set { if (_inside == value) return; _inside = value; _dialPanel.SetActive(!value); _hints.SetActive(!value); } }
+        public bool Inside { get => _inside; set { if (_inside == value) return; _inside = value; Panels(); } }
+        void Panels() { _dialPanel.SetActive(!_inside && !_touch); _hints.SetActive(!_inside && !_touch); }
         /// <summary>Optional: when a bus run is active the job card shows the route instead.</summary>
         public BusSession Bus;
         /// <summary>Optional: refuel at a pump (P1). The HUD shows its line and a Refuel button (touch and mouse) while the vehicle stands at a pump.</summary>
@@ -194,6 +195,22 @@ namespace ARO.Game
             return new Vector2((corners[0].x + corners[2].x) * 0.5f / Screen.width, 1f - (corners[0].y + corners[2].y) * 0.5f / Screen.height);
         }
 
+        bool _touch; Rect _touchSafe; RectTransform _card; const float CardOnPhone = 0.86f;
+        /// <summary>
+        /// The driving display for a phone: while the touch controls show, their own speed line replaces the big dial (it stands where the left thumb steers), the camera button is one of theirs, the line of keyboard
+        /// keys and the money go, the job card is larger, the map card a little smaller, and both keep clear of the notch. `safe` is the part of the screen without notch and rounded corners, in pixels. Off = everything as it was.
+        /// </summary>
+        public void SetTouch(bool on, Rect safe, RectTransform card)
+        {
+            if (_root == null || on == _touch && (!on || safe == _touchSafe)) return; _touch = on; _touchSafe = safe; _card = card; float k = PixelsPerUnit, left = on ? safe.xMin / k : 0f, right = on ? (Screen.width - safe.xMax) / k : 0f, top = on ? (Screen.height - safe.yMax) / k : 0f;
+            Panels(); _camBtn.gameObject.SetActive(!on); if (on) _refuelBtn.SetActive(false); var job = (RectTransform)_jobCard.transform; job.pivot = new Vector2(0f, 1f); job.anchoredPosition = new Vector2(28f + left, -28f - top); job.localScale = Vector3.one * (on ? 1.22f : 1f);
+            if (card != null) { card.anchoredPosition = new Vector2(-28f - right, -28f - top); card.localScale = Vector3.one * (on ? CardOnPhone : 1f); }
+        }
+        /// <summary>The corner at the top right that the map card takes on a phone, in pixels: from the right edge and from the top.</summary>
+        public static Vector2 CardCorner => new Vector2(28f + CarScreen.CardWidth * CardOnPhone, 28f + CarScreen.CardHeight * CardOnPhone) * PixelsPerUnit;
+        /// <summary>The canvas scaler's own rule (UIKit.CreateCanvas: 1920 x 1080, width and height counting the same), so it is right before the canvas has been shown once.</summary>
+        static float PixelsPerUnit => Mathf.Max(0.05f, Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f)));
+
         public void SetVisible(bool v) { if (_root) _root.SetActive(v); }
 
         // ---------------------------------------------------------------- update
@@ -253,11 +270,11 @@ namespace ARO.Game
                 _prompt.text = d < (deliver ? DrivingSession.DeliverRadius : DrivingSession.PickupRadius) * 2f
                     ? (deliver ? "Come to a stop to deliver" : "Come to a stop to load cargo") : "";
             }
-            bool money = !_inside && !string.IsNullOrEmpty(_wallet.text); Show(_walletBox, money);
+            bool money = !_inside && !_touch && !string.IsNullOrEmpty(_wallet.text); Show(_walletBox, money);
             if (Pump != null)
             {
                 _pumpLine.text = Pump.Line;
-                bool show = Pump.AtPump && !Pump.Filling; if (_refuelBtn.activeSelf != show) _refuelBtn.SetActive(show);
+                bool show = Pump.AtPump && !Pump.Filling && !_touch; if (_refuelBtn.activeSelf != show) _refuelBtn.SetActive(show);
                 if (show && !_refuelLogged)
                 {   // where the button is, for the browser test (fractions of the screen, origin top-left)
                     _refuelLogged = true; var k = new Vector3[4]; ((RectTransform)_refuelBtn.transform).GetWorldCorners(k);   // overlay canvas: world == screen pixels

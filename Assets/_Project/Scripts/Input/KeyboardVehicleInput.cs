@@ -57,6 +57,7 @@ namespace ARO.Input
             s.Steer = _steer;
             s.Throttle = throttle;
             s.Brake = brake;
+            TouchVehicleInput.AddTo(ref s);      // the on-screen controls, while they show
             return s;
         }
     }

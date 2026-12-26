@@ -10,7 +10,9 @@ namespace ARO.Backend
         [DllImport("__Internal")] static extern void ARO_Redirect(string url);
         [DllImport("__Internal")] static extern void ARO_ClearUrlHash();
         [DllImport("__Internal")] static extern string ARO_BrowserLocale();
+        [DllImport("__Internal")] static extern void ARO_Screen(float[] six);
         public const bool IsWeb = true;
+        public static bool ScreenInfo(float[] six) { try { ARO_Screen(six); return six[0] > 0f; } catch (System.Exception) { return false; } }
         public static void Redirect(string url) => ARO_Redirect(url);
         public static void ClearUrlHash() => ARO_ClearUrlHash();
         public static string BrowserLocale() { try { return ARO_BrowserLocale() ?? ""; } catch (System.Exception) { return ""; } }
@@ -19,6 +21,8 @@ namespace ARO.Backend
         public static void Redirect(string url) => Application.OpenURL(url);
         public static void ClearUrlHash() { }
         public static string BrowserLocale() => "";
+        /// <summary>The page in CSS pixels and its safe area (width, height, left, right, top, bottom). False outside a browser.</summary>
+        public static bool ScreenInfo(float[] six) => false;
 #endif
         /// <summary>The page address without query or fragment: where OAuth providers should send the player back to.</summary>
         public static string PageBase

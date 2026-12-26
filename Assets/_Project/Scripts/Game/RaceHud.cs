@@ -63,9 +63,9 @@ namespace ARO.Game
 
         void Update()
         {
-            if (_race == null) return; bool offer = _race.CanOffer; if (_offer.activeSelf != offer) _offer.SetActive(offer);
+            if (_race == null) return; bool offer = _race.CanOffer; if (_offer.activeSelf != offer) _offer.SetActive(offer); if (offer) { var at = new Vector2(-28f - CarScreen.CardWidth - 16f, ARO.Input.TouchVehicleInput.Current != null ? -168f : -112f); var btn = (RectTransform)_offer.transform.GetChild(0); if (btn.anchoredPosition != at) btn.anchoredPosition = at; }      // below the small buttons of the touch controls
             if (!_shown || _race.Sim == null) return;
-            if (UnityEngine.Input.touchCount > 0) _touched = true; bool pads = (_touched || Application.isMobilePlatform) && _race.State == RaceSession.Phase.Racing; if (_pads.activeSelf != pads) _pads.SetActive(pads);
+            if (UnityEngine.Input.touchCount > 0) _touched = true; bool pads = ARO.Input.TouchVehicleInput.Current == null && (_touched || Application.isMobilePlatform) && _race.State == RaceSession.Phase.Racing; if (_pads.activeSelf != pads) _pads.SetActive(pads);
             Centre(); if (Time.unscaledTime >= _next) { _next = Time.unscaledTime + 0.1f; Refresh(); }
         }
 

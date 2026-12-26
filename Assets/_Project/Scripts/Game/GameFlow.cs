@@ -106,9 +106,16 @@ namespace ARO.Game
             }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && _svc.Api.IsSignedIn && _map == null)
             {
-                if (_drive.Active) { _drive.Pause(true); _hud.SetVisible(false); _canvas.gameObject.SetActive(true); Show(Screen.Menu); }
-                else if (_drive.Vehicle != null) Resume();
+                ToggleMenu();
             }
+        }
+
+        /// <summary>Escape, or the pause button of the touch controls: from the road to the menu and back.</summary>
+        public void ToggleMenu()
+        {
+            if (!_svc.Api.IsSignedIn || _map != null) { Debug.Log("[Game] menu asked for without a signed-in player"); return; }
+            if (_drive.Active) { _drive.Pause(true); _hud.SetVisible(false); _canvas.gameObject.SetActive(true); Show(Screen.Menu); }
+            else if (_drive.Vehicle != null) Resume();
         }
 
         /// <summary>What the player is doing right now, as the presence service reports it to the server.</summary>

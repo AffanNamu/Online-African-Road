@@ -38,6 +38,9 @@ namespace ARO.Game
             BuildCard(); Big = new CarScreenBig(this); _want = SmokeMode.ScreenPage; _wantAt = -1f; if (SmokeMode.GoTo != null) StartCoroutine(TestGoal());
         }
 
+        /// <summary>The card itself, for the display on a phone (Hud.SetTouch).</summary>
+        public RectTransform Card => (RectTransform)_cardGo.transform;
+
         /// <summary>The card of the outside views, top right in the HUD.</summary>
         void BuildCard()
         {

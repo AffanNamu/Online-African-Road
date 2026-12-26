@@ -33,6 +33,9 @@ namespace ARO.Vehicles
         /// <summary>The scale of the chase distance in the current view (1 = the configured distance).</summary>
         public float Zoom => _zoom[(int)_sel.Current];
 
+        /// <summary>Where the player placed the camera, on top of the views (finger drag and pinch; Game/TouchControls). Null or untouched = every view exactly as configured.</summary>
+        public CameraOrbit Orbit;
+
         const int HitBuffer = 32;   // a vehicle model has many colliders of its own; they must not use up the slots an obstacle needs
 
         readonly CameraSelector _sel = new CameraSelector();
@@ -177,11 +180,14 @@ namespace ARO.Vehicles
                 {   // the driver's own head: it nods a little with the car and glances at the selector while the hand is there (the Camera Shake setting turns both down)
                     float k = Mathf.Clamp01(ARO.Core.RuntimeSettings.CameraShake); rot *= Quaternion.Euler(d.nod * k + 6f * d.glance * k, 5f * d.glance * k, 0f); pos += anchor.forward * (0.006f * d.nod * k);
                 }
-                return;
+                rot *= Look(cfg.View); return;                                   // where the player looks about comes on top
             }
             pos = target.TransformPoint(new Vector3(cfg.X, cfg.Y, cfg.Z));
-            rot = target.rotation * Quaternion.Euler(cfg.PitchDeg, 0f, 0f);
+            rot = target.rotation * Quaternion.Euler(cfg.PitchDeg, 0f, 0f) * Look(cfg.View);
         }
+
+        /// <summary>The head turned to look about (inside views).</summary>
+        Quaternion Look(CameraView v) { if (Orbit == null || Orbit[v].Default) return Quaternion.identity; var p = Orbit[v]; return Quaternion.Euler(0f, p.Yaw, 0f) * Quaternion.Euler(-p.Pitch, 0f, 0f); }
 
         Transform RigidAnchor(CameraView v)
         {
@@ -200,6 +206,7 @@ namespace ARO.Vehicles
             float zoom = cfg.Zoomable ? _zoom[(int)cfg.View] : 1f;
             var yaw = Quaternion.Euler(0f, target.eulerAngles.y, 0f);
             var offset = new Vector3(cfg.X, cfg.Y * Mathf.Lerp(0.8f, 1f, zoom), cfg.Z * zoom);
+            if (Orbit != null) Orbit.Apply(cfg, ref offset.x, ref offset.y, ref offset.z);
             var pivot = target.position + yaw * new Vector3(0f, cfg.LookY, cfg.LookZ);   // what the camera looks at, and where the obstruction sweep starts
             var want = target.position + yaw * offset;
             if (!_smValid) { _smPos = want; _smRot = Aim(pivot, want); _smValid = true; _pull = 1f; }
