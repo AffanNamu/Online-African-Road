@@ -216,6 +216,15 @@ namespace ARO.NetCore
             foreach (var f in fam) if (Has(f)) _at[(int)f] = _at[(int)f].Moved(dx, dy);
         }
 
+        /// <summary>Wheel, in the inside view: where the car's own steering wheel stands on the screen (width 0: not in view). It can be taken by the rim and turned, like the drawn one.</summary>
+        public TouchRect CabinWheel;
+        /// <summary>The wheel a finger is on, the drawn one first.</summary>
+        public bool WheelAt(float x, float y, out TouchRect wheel)
+        {
+            wheel = this[TouchControl.Steer]; float dx = x - wheel.X, dy = y - wheel.Y, rad = wheel.W * 0.5f + 14f * Scale; if (dx * dx + dy * dy <= rad * rad) return true;
+            wheel = CabinWheel; if (wheel.W < 40f || wheel.H < 20f) return false; dx = (x - wheel.X) / (wheel.W * 0.56f); dy = (y - wheel.Y) / (wheel.H * 0.56f); return dx * dx + dy * dy <= 1f;
+        }
+
         /// <summary>The control under a finger. Buttons catch a few points around themselves; the nearest wins where two reach.</summary>
         public TouchControl Hit(float x, float y, bool refuel)
         {
@@ -227,7 +236,7 @@ namespace ARO.NetCore
             }
             if (best != TouchControl.None) return best;
             if (Style == SteerStyle.Slide) return this[TouchControl.Steer].Contains(x, y, 8f * Scale) || SteerZone.Contains(x, y) ? TouchControl.Steer : TouchControl.None;
-            if (Style == SteerStyle.Wheel) { var w = this[TouchControl.Steer]; float dx = x - w.X, dy = y - w.Y, rad = w.W * 0.5f + 14f * Scale; return dx * dx + dy * dy <= rad * rad ? TouchControl.Steer : TouchControl.None; }
+            if (Style == SteerStyle.Wheel) return WheelAt(x, y, out _) ? TouchControl.Steer : TouchControl.None;
             return TouchControl.None;
         }
     }
@@ -320,8 +329,8 @@ namespace ARO.NetCore
         static float Sens(int percent) => Math.Max(0, Math.Min(100, percent)) / 100f;
         /// <summary>Slide: how far the thumb goes for full lock, in designed points.</summary>
         public static float SlideTravel(int sensitivity) => 92f - 48f * Sens(sensitivity);
-        /// <summary>Wheel: degrees for full lock.</summary>
-        public static float WheelLock(int sensitivity) => 170f - 90f * Sens(sensitivity);
+        /// <summary>Wheel: degrees for full lock. Like a real one it goes round more than once when the player likes it calm: from one turn and a bit each way down to a third of a turn.</summary>
+        public static float WheelLock(int sensitivity) => 380f - 300f * Sens(sensitivity);
         /// <summary>Tilt: degrees for full lock.</summary>
         public static float TiltLock(int sensitivity) => 40f - 24f * Sens(sensitivity);
         /// <summary>Arrows: full lock is reached after 1 / this seconds.</summary>
@@ -375,7 +384,7 @@ namespace ARO.NetCore
                 case SteerStyle.Tilt:
                     _tilt += (tiltDegrees - _tilt) * Math.Min(1f, dt * 12f); float a = Math.Abs(_tilt) < 1.5f ? 0f : _tilt - Math.Sign(_tilt) * 1.5f; _steerWant = Curve(Math.Max(-1f, Math.Min(1f, a / TiltLock(Options.Sensitivity)))); Steer = Toward(Steer, _steerWant, 9f * dt); break;
                 case SteerStyle.Wheel:
-                    if (!steerNow) WheelAngle = Toward(WheelAngle, 0f, 420f * dt); _steerWant = Curve(WheelAngle / WheelLock(Options.Sensitivity)); Steer = Toward(Steer, _steerWant, 9f * dt); break;
+                    if (!steerNow) WheelAngle = Toward(WheelAngle, 0f, WheelLock(Options.Sensitivity) * 3f * dt); { float w = Math.Max(-1f, Math.Min(1f, WheelAngle / WheelLock(Options.Sensitivity))); _steerWant = 0.72f * w + 0.28f * w * w * w; } Steer = Toward(Steer, _steerWant, 9f * dt); break;
                 default:
                     if (!steerNow) { SlideOffset = Toward(SlideOffset, 0f, 340f * k * dt); if (SlideOffset == 0f) Home(); }
                     _steerWant = Curve(SlideOffset / (SlideTravel(Options.Sensitivity) * k)); Steer = Toward(Steer, _steerWant, 9f * dt); break;
@@ -408,7 +417,7 @@ namespace ARO.NetCore
         void Grab(float x, float y)
         {
             var r = Layout[TouchControl.Steer];
-            if (Options.Style == SteerStyle.Wheel) { _angle0 = Angle(x, y); return; }
+            if (Options.Style == SteerStyle.Wheel) { if (!Layout.WheelAt(x, y, out _hub)) _hub = r; _angle0 = Angle(x, y); return; }
             if (r.Contains(x, y, 8f * Layout.Scale)) { SlideX = r.X; SlideY = r.Y; _slideFrom = r.X; }        // on the track: its middle is straight ahead
             else
             {   // anywhere else in the thumb's part of the screen: straight ahead is where the thumb landed, and the track comes to it
@@ -421,6 +430,7 @@ namespace ARO.NetCore
             float k = Layout.Scale;
             if (Options.Style == SteerStyle.Wheel)
             {
+                float ux = (x - _hub.X) / _hub.W, uy = (y - _hub.Y) / _hub.H; if (ux * ux + uy * uy < 0.012f) { _overHub = true; return; } if (_overHub) { _overHub = false; _angle0 = Angle(x, y); return; }      // across the hub a finger has no direction: it takes the rim again on the other side
                 float a = Angle(x, y), da = a - _angle0; while (da > 180f) da -= 360f; while (da < -180f) da += 360f; _angle0 = a; float lockAt = WheelLock(Options.Sensitivity);
                 WheelAngle = Math.Max(-lockAt, Math.Min(lockAt, WheelAngle + da)); return;
             }
@@ -430,6 +440,7 @@ namespace ARO.NetCore
         }
 
         /// <summary>The direction from the wheel's middle to the finger, in degrees, clockwise.</summary>
-        float Angle(float x, float y) { var r = Layout[TouchControl.Steer]; return (float)(Math.Atan2(x - r.X, y - r.Y) * 180.0 / Math.PI); }
+        float Angle(float x, float y) => (float)(Math.Atan2((x - _hub.X) / _hub.W, (y - _hub.Y) / _hub.H) * 180.0 / Math.PI);
+        TouchRect _hub; bool _overHub;
     }
 }
