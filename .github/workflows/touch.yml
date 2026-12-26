@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['work/touch-controls']
-    paths-ignore: ['docs/**', '**/*.md']
+    paths-ignore: ['docs/**', '**/*.md', 'tools/testpage/**', '.github/workflows/testpage.yml', '.github/workflows/testpage-live.yml', '.github/workflows/touch.yml']
 
 concurrency: { group: touch-controls, cancel-in-progress: true }
 
@@ -123,7 +123,7 @@ jobs:
           buildMethod: ARO.Editor.BuildScript.BuildWebGLWithContent      # production prefabs for the route props that have a staged model, then the same build as BuildWebGL
           versioning: None   # semantic versioning refuses a dirty tree, and Unity just generated untracked .meta files (run 28)
           # Bake the backend into the player when configured (repo variable SUPABASE_URL + secret SUPABASE_ANON_KEY, the PUBLIC anon key only).
-          customParameters: ${{ secrets.SUPABASE_ANON_KEY != '' && format('-supabaseUrl {0} -supabaseAnonKey {1}', vars.SUPABASE_URL || secrets.SUPABASE_URL || 'https://echmdzqxlbiszyeawbcd.supabase.co', secrets.SUPABASE_ANON_KEY) || '' }}
+          customParameters: -phoneTextures ${{ secrets.SUPABASE_ANON_KEY != '' && format('-supabaseUrl {0} -supabaseAnonKey {1}', vars.SUPABASE_URL || secrets.SUPABASE_URL || 'https://echmdzqxlbiszyeawbcd.supabase.co', secrets.SUPABASE_ANON_KEY) || '' }}
       - uses: actions/upload-artifact@v4
         with: { name: webgl-build, path: Builds/WebGL, if-no-files-found: error }
 

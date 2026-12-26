@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0c11">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ARO test">
+<title>African Roads Online: phone test</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="play/TemplateData/aro-logo.png"><link rel="apple-touch-icon" href="play/TemplateData/aro-logo.png">
+<style>
+:root { --bg: #0a0c11; --card: #12151c; --line: rgba(255,255,255,.12); --gold: #f9b521; --text: #fff; --soft: rgba(255,255,255,.66); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: radial-gradient(90% 60% at 50% 0, #1b2030 0, var(--bg) 70%) fixed var(--bg); color: var(--text); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 120px max(18px, env(safe-area-inset-left)); }
+main { max-width: 1040px; margin: 0 auto; }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; } header img { width: 46px; height: 46px; object-fit: contain; }
+h1 { font-size: 22px; line-height: 1.2; margin: 0; } header p { margin: 3px 0 0; color: var(--soft); font-size: 14px; }
+h2 { font-size: 15px; font-weight: 600; margin: 26px 0 10px; }
+.cars { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+.car { position: relative; display: block; border-radius: 18px; overflow: hidden; background: var(--card); border: 2px solid transparent; outline: 1px solid var(--line); outline-offset: -2px; cursor: pointer; }
+.car img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; } .car span { display: block; padding: 9px 12px 11px; font-weight: 600; font-size: 15px; }
+input { position: absolute; opacity: 0; pointer-events: none; }
+.car:has(input:checked) { border-color: var(--gold); } .car:has(input:checked) span { color: var(--gold); }
+.car:has(input:focus-visible), .seg label:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(249,181,33,.45); }
+.rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 0 24px; }
+.seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 4px; }
+.seg label { position: relative; flex: 1; text-align: center; padding: 12px 6px; border-radius: 12px; cursor: pointer; font-weight: 500; color: var(--soft); } .seg label:has(input:checked) { background: var(--gold); color: #14161b; font-weight: 700; }
+.note { color: var(--soft); font-size: 14px; margin: 24px 0 0; max-width: 62ch; }
+.go { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); background: linear-gradient(transparent, rgba(10,12,17,.94) 30%); }
+.go button { display: block; width: 100%; max-width: 1040px; margin: 0 auto; border: 0; border-radius: 18px; padding: 17px; font: inherit; font-size: 18px; font-weight: 700; background: var(--gold); color: #14161b; cursor: pointer; } .go button:active { transform: scale(.985); }
+#tilt { margin-top: 14px; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 14px; padding: 11px 16px; font: inherit; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+<header><img src="play/TemplateData/aro-logo.png" alt=""><div><h1>African Roads Online</h1><p>Phone test of the driving controls</p></div></header>
+<form id="f">
+<h2>Choose your vehicle</h2><div class="cars" id="cars"></div>
+<div class="rows">
+<div><h2>Place</h2><div class="seg" id="place"></div></div>
+<div><h2>Time</h2><div class="seg" id="hour"></div></div>
+<div><h2>Picture</h2><div class="seg" id="quality"></div></div>
+</div>
+</form>
+<p class="note">The first start loads about SIZE_MB MB, so use Wi-Fi if you can. Hold the phone sideways. The number at the top left while you drive is the speed of the game in pictures per second: 30 is good, 60 is best.</p>
+<button id="tilt" type="button" hidden>Allow tilt steering</button>
+</main>
+<div class="go"><button type="submit" form="f">Drive</button></div>
+<script>
+const CARS = [['car_lux_01', 'Obudu Regent'], ['car_sport_01', 'Zuma GT'], ['suv_sahel_01', 'Sahel 4x4'], ['van_danfo_01', 'Lagos Danfo'], ['truck_medium_01', 'Truck'], ['bus_city_01', 'City bus']];
+const PICK = {
+  place: [['route=ng-kano-city&corridor=fi02_street_1&start=400', 'Kano'], ['route=ng-lagos-island', 'Lagos Island']],
+  hour: [['11', 'Day'], ['17.2', 'Evening'], ['20.5', 'Night']],
+  quality: [['low', 'Fast'], ['medium', 'Sharp']]
+};
+const kept = JSON.parse(localStorage.getItem('aro.test') || '{}');
+const radio = (name, value, first) => `<input type="radio" name="${name}" value="${value}" ${(kept[name] || first) === value ? 'checked' : ''}>`;
+cars.innerHTML = CARS.map(([id, n]) => `<label class="car">${radio('vehicle', id, CARS[0][0])}<img src="cars/${id}.webp" alt=""><span>${n}</span></label>`).join('');
+for (const [k, list] of Object.entries(PICK)) document.getElementById(k).innerHTML = list.map(([v, n]) => `<label>${radio(k, v, list[0][0])}${n}</label>`).join('');
+f.onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); localStorage.setItem('aro.test', JSON.stringify(d)); location.href = `play/index.html?smoke=drive&remember=1&vehicle=${d.vehicle}&${d.place}&hour=${d.hour}&quality=${d.quality}`; };
+if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) { tilt.hidden = false; tilt.onclick = async () => { try { tilt.textContent = await DeviceMotionEvent.requestPermission() === 'granted' ? 'Tilt steering is allowed' : 'Tilt steering was not allowed'; } catch (x) { tilt.textContent = 'Tilt steering is not possible here'; } }; }
+</script>
+</body>
+</html>

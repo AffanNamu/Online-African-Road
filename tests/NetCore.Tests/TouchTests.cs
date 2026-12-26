@@ -75,7 +75,20 @@ namespace NetCore.Tests
         public void TheWheelTurnsWithTheFingerAndComesBack()
         {
             var d = Deck(new TouchOptions { Style = SteerStyle.Wheel }); var w = d.Layout[TouchControl.Steer]; for (int i = 0; i <= 30; i++) { double a = i * 3.0 * Math.PI / 180.0; var f = new[] { F(1, w.X + 60f * (float)Math.Sin(a), w.Y + 60f * (float)Math.Cos(a), i == 0) }; d.Step(f, 1, 1f / 60f, Still, View()); }
-            Assert.Equal(90f, d.Drive.WheelAngle, 0); Assert.True(d.Drive.Steer > 0.3f); Hold(d, 60, Still); Assert.Equal(0f, d.Drive.WheelAngle); Assert.Equal(0f, d.Drive.Steer);
+            Assert.Equal(90f, d.Drive.WheelAngle, 0); Assert.InRange(d.Drive.Steer, 0.25f, 0.45f); Hold(d, 60, Still); Assert.Equal(0f, d.Drive.WheelAngle); Assert.Equal(0f, d.Drive.Steer);
+        }
+
+        /// <summary>The owner's wish of 2026-12-26: a real wheel, the finger going round on the screen. Round and round for a calm player, on the drawn wheel and on the car's own in the inside view.</summary>
+        [Fact]
+        public void TheWheelGoesRoundLikeARealOne()
+        {
+            var d = Deck(new TouchOptions { Style = SteerStyle.Wheel, Sensitivity = 0 }); var w = d.Layout[TouchControl.Steer]; void turn(TouchRect r, float from, float to, float size) { for (int i = 0; i <= 80; i++) { double a = (from + (to - from) * i / 80.0) * Math.PI / 180.0; d.Step(new[] { F(1, r.X + r.W * size * (float)Math.Sin(a), r.Y + r.H * size * (float)Math.Cos(a), i == 0) }, 1, 1f / 60f, Still, View()); } }
+            turn(w, 0f, 370f, 0.4f); Assert.Equal(370f, d.Drive.WheelAngle, 0); Assert.True(d.Drive.Steer > 0.9f); turn(w, 0f, 90f, 0.4f); Assert.Equal(380f, d.Drive.WheelAngle, 0); Hold(d, 60, Still); Assert.Equal(0f, d.Drive.WheelAngle);
+            Assert.InRange(TouchModel.WheelLock(100), 60f, 120f); Assert.InRange(TouchModel.WheelLock(50), 180f, 270f);
+            // across the hub: no jump
+            d.Step(new[] { F(1, w.X - 50f, w.Y, true) }, 1, 0.02f, Still, View()); for (int i = 1; i <= 50; i++) d.Step(new[] { F(1, w.X - 50f + 2f * i, w.Y + 1f) }, 1, 0.02f, Still, View()); Assert.InRange(d.Drive.WheelAngle, -25f, 25f); Hold(d, 60, Still);
+            // the car's own wheel
+            var cabin = new TouchRect(422f, 20f, 230f, 170f); d.Step(new[] { F(1, 422f, 95f, true) }, 1, 0.02f, Still, View()); Assert.False(d.Drive.Steering); Hold(d, 3, Still); d.Layout.CabinWheel = cabin; turn(cabin, 0f, 120f, 0.45f); Assert.Equal(120f, d.Drive.WheelAngle, 0); Assert.True(d.Drive.Steer > 0.2f);
         }
 
         [Fact]

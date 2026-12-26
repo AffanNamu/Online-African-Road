@@ -77,6 +77,7 @@ namespace ARO.Game
             var veh = _s.Vehicle; var pump = _hud.Pump; if (_bodyOf != veh) { _bodyOf = veh; _body = veh.GetComponent<Rigidbody>(); _deck.Drive.Reverse = false; } var v = new TouchVehicle { ForwardSpeed = _body != null ? Vector3.Dot(_body.linearVelocity, veh.transform.forward) : 0f, Gear = veh.CurrentGear, Indicator = veh.Indicator, Lights = veh.LightsOn, HighBeam = veh.HighBeam, Hazard = veh.Hazard, AtPump = pump != null && pump.AtPump && !pump.Filling };
             if (_size.Portrait) { LetGo(); _brush.Begin(_atlas, 1f); TouchScene.TurnPhone(_size, _brush); Present(); return; }
 
+            _deck.Layout.CabinWheel = _deck.Options.Style == SteerStyle.Wheel && _s.Cam != null && _s.Cam.View == CameraView.Cockpit && !_s.Cam.IsBlending ? CabinWheel() : default;
             if (Time.unscaledTime >= _nextHead || _s.Cam != null && _s.Cam.View != _headView) RestHead();
             var d = _deck.Step(_fingers, n, Time.unscaledDeltaTime, v, _s.Cam != null ? _s.Cam.Config : null, Tilt());
             _input.SetSteer(d.Steer); _input.SetThrottle(d.Throttle); _input.SetBrake(d.Brake); _input.SetHandbrake(d.Handbrake); _input.SetHorn(d.Horn); if (d.LightsPressed) _input.PressLights(); if (d.HighBeamPressed) _input.PressHighBeam(); if (d.LeftPressed) _input.PressIndicatorLeft(); if (d.RightPressed) _input.PressIndicatorRight(); if (d.HazardPressed) _input.PressHazard();
@@ -89,6 +90,17 @@ namespace ARO.Game
             _brush.Begin(_atlas, _deck.Layout.Scale); TouchScene.Paint(_deck, v, look, _brush); Present(); if (SmokeMode.Drive) LogForTests(d);
             if (_deck.MenuPressed) { Debug.Log("[Touch] menu pressed"); _menu?.Invoke(); }
         }
+        /// <summary>The car's own steering wheel as it stands on the screen: the player can take it by the rim.</summary>
+        TouchRect CabinWheel()
+        {
+            var veh = _s.Vehicle; if (_wheelOf != veh) { _wheelOf = veh; var rig = veh.GetComponent<ARO.Vehicles.VehicleRig>(); _wheel = rig != null && rig.driverRig != null ? rig.driverRig.steeringWheel : null; _wheelMesh = null; if (_wheel != null) foreach (var m in _wheel.GetComponentsInChildren<MeshFilter>()) if (m.sharedMesh != null && (_wheelMesh == null || m.sharedMesh.bounds.size.sqrMagnitude > _wheelMesh.sharedMesh.bounds.size.sqrMagnitude)) _wheelMesh = m; }
+            if (_eye == null) _eye = _s.Cam.GetComponent<Camera>(); if (_wheelMesh == null || _wheelMesh.sharedMesh == null || _eye == null) return default;
+            var b = _wheelMesh.sharedMesh.bounds; var e = b.extents; var t = _wheelMesh.transform; Vector3 u, v; if (e.x <= e.y && e.x <= e.z) { u = new Vector3(0f, e.y, 0f); v = new Vector3(0f, 0f, e.z); } else if (e.y <= e.x && e.y <= e.z) { u = new Vector3(e.x, 0f, 0f); v = new Vector3(0f, 0f, e.z); } else { u = new Vector3(e.x, 0f, 0f); v = new Vector3(0f, e.y, 0f); }
+            float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6f; var p = _eye.WorldToScreenPoint(t.TransformPoint(b.center + u * Mathf.Cos(a) + v * Mathf.Sin(a))); if (p.z < 0.05f) return default; x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); y0 = Mathf.Min(y0, p.y); y1 = Mathf.Max(y1, p.y); }
+            return new TouchRect((x0 + x1) * 0.5f / _px, (y0 + y1) * 0.5f / _px, (x1 - x0) / _px, (y1 - y0) / _px);
+        }
+        ARO.Vehicles.VehicleController _wheelOf; Transform _wheel; MeshFilter _wheelMesh; Camera _eye;
+
         float _nextHead; CameraView _headView; readonly float[] _corners = new float[24];
 
         /// <summary>In the inside view the driver's head rests so that the car's screen stands clear of the thumbs (TouchLayout.HeadFor).</summary>
@@ -195,7 +207,7 @@ namespace ARO.Game
             if (Time.unscaledTime < _nextLog) return; _nextLog = Time.unscaledTime + 0.5f; var ic = CultureInfo.InvariantCulture; var v = _s.Vehicle;
             Debug.Log(string.Format(ic, "[Touch] t={0:0.00} steer={1:0.00} gas={2:0.00} brake={3:0.00} hand={4} gear={5} lever={6} kmh={7:0.0} view={8} panel={9} orbit={10:0},{11:0},{12:0.00} horn={13} lights={14}{15} ind={16} hazard={17} wheel={18:0.0}", Time.time, d.Steer, d.Throttle, d.Brake, d.Handbrake, v.CurrentGear, _deck.Drive.Reverse ? "R" : "D", v.SpeedKmh, _s.Cam.View, _deck.Panel, _deck.Orbit[_s.Cam.View].Yaw, _deck.Orbit[_s.Cam.View].Pitch, _deck.Orbit[_s.Cam.View].Distance, v.HornActive, v.LightsOn, v.HighBeam ? "+high" : "", v.Indicator, v.Hazard, v.axles != null && v.axles.Length > 0 && v.axles[0].left != null ? v.axles[0].left.steerAngle : 0f));
             int key = (int)_s.Cam.View * 8 + (int)_deck.Panel + (_logged ? 0 : 1000) + 64 * (int)_deck.Options.Style + (_deck.Options.Swapped ? 512 : 0); if (key == _placesFor || _s.Cam.IsBlending || !_s.Cam.HeadAtRest) return; _placesFor = key; _logged = true; var sb = new System.Text.StringBuilder("[Touch] places"); var l = _deck.Layout;
-            for (int i = 1; i < TouchLayout.Count; i++) { var c = (TouchControl)i; if (l.Has(c)) sb.AppendFormat(ic, " {0}={1:0},{2:0},{3:0},{4:0}", c, l[c].X, l[c].Y, l[c].W, l[c].H); } foreach (var q in _deck.Keys) sb.AppendFormat(ic, " key{0}={1:0},{2:0},{3:0},{4:0}", (int)q.Id, q.R.X, q.R.Y, q.R.W, q.R.H); Debug.Log(sb.ToString());
+            for (int i = 1; i < TouchLayout.Count; i++) { var c = (TouchControl)i; if (l.Has(c)) sb.AppendFormat(ic, " {0}={1:0},{2:0},{3:0},{4:0}", c, l[c].X, l[c].Y, l[c].W, l[c].H); } if (l.CabinWheel.W > 0f) sb.AppendFormat(ic, " CabinWheel={0:0},{1:0},{2:0},{3:0}", l.CabinWheel.X, l.CabinWheel.Y, l.CabinWheel.W, l.CabinWheel.H); foreach (var q in _deck.Keys) sb.AppendFormat(ic, " key{0}={1:0},{2:0},{3:0},{4:0}", (int)q.Id, q.R.X, q.R.Y, q.R.W, q.R.H); Debug.Log(sb.ToString());
             if (_s.Cam.View != CameraView.Cockpit) return; var rig = v.GetComponent<ARO.Vehicles.VehicleRig>(); if (rig == null || rig.screen == null) return; var rend = rig.screen.Surface; if (rend != null) Debug.Log("[Touch] car screen at " + OnScreen(rend));
         }
         int _placesFor = -1;

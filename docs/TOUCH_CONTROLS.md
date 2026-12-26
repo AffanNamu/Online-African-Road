@@ -5,7 +5,7 @@ Owner's yes of 2026-12-24: phone controls in C#, one set for the web page, the i
 ## What the player has
 | Where | What |
 |---|---|
-| Left thumb | steering. **Slide** (first choice: put the thumb down anywhere in the lower left and move it), **Wheel**, **Arrows**, or **Tilt** (turn the phone) |
+| Left thumb | steering. **Slide** (first choice: put the thumb down anywhere in the lower left and move it), **Wheel** (goes round under the finger like a real one, more than a full turn each way when set calm; in the inside view the car's own steering wheel can be taken by the rim too), **Arrows**, or **Tilt** (turn the phone) |
 | Right thumb | gas and brake. They are not switches: further up the pedal is more. A lever for forward (D) and back (R), the handbrake |
 | Above the steering | left and right indicator, hazard lights, lights (off, on, high beam), horn |
 | Top | menu, camera, choices. They stand clear of the map card outside, and of the car's own screen, dials and the driver's hands inside |
@@ -39,3 +39,7 @@ The controls show when the screen is touched, and go when a key, a mouse or a ga
 
 ## For the phone apps (not built today)
 The same code runs there. The iPhone app still needs an Apple developer account, a build on a Mac runner and a text saying why the app reads motion; the Android app a signing key and a Play account; both a Unity build target in the workflow, a safe-area check on devices, and a frame rate set to the screen's (60 or 120).
+
+## The web version on a phone
+A phone's graphics chip reads pictures in ASTC, a computer's in DXT. One web build holds one of the two, and the other device unpacks everything in its memory, which can be too much for a phone. So the build of `touch.yml` makes both (`BuildScript`, `-phoneTextures`): the page asks the browser what it can read and loads that data file only. The host sends the packed files with `Content-Encoding: gzip`, so the browser unpacks them while they arrive.
+The test page for real phones is `tools/testpage` (workflows `testpage.yml`, `testpage-live.yml`).
