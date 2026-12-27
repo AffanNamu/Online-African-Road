@@ -127,7 +127,7 @@ if (process.argv.includes('--selftest')) {
     }
     }
   } catch (e) { check('the test ran to its end', false, String(e).slice(0, 400)); }
-  const keep = all.filter(l => /\[(Online|Session|Vehicles|Smoke|Perf|World|Race|Bump|Eyes|Trailer)\]|STANDS|said nothing|HTTP|WEBSOCKET|REQUESTFAILED|PAGEERROR|rror|xception|arning/.test(l)).map(l => l.slice(0, 500)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 9000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
+  const keep = all.filter(l => /\[(Online|Session|Vehicles|Smoke|Perf|World|Race|Bump|Eyes|Trailer)\]|STANDS|said nothing|left the world|HTTP|WEBSOCKET|REQUESTFAILED|PAGEERROR|rror|xception|arning/.test(l)).map(l => l.slice(0, 500)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 9000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   console.log('--- the online service, line by line'); keep.filter(l => !/ at=\d/.test(l)).slice(0, 220).forEach(l => console.log(l.slice(0, 420)));
   for (const b of open) await b.close().catch(() => { }); server.close(); process.exit(results.length && results.every(r => r.ok) ? 0 : 1);
 })();

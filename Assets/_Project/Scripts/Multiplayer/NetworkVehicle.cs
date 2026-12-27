@@ -103,8 +103,10 @@ namespace ARO.Multiplayer
         void Tell(BumpFlags flags)
         {
             bool urgent = (BumpFlags)Motion.Value.Flags != flags; if (!urgent && Time.unscaledTime < _nextMove || _rb == null) return; _nextMove = Time.unscaledTime + 0.95f / StreetRules.TicksPerSecond;
-            var e = _rb.rotation.eulerAngles; var m = new CarMotion { X = _rb.position.x, Y = _rb.position.y, Z = _rb.position.z, Yaw = e.y, Pitch = e.x, Roll = e.z };
-            if (Time.timeScale > 0f && !_rb.isKinematic) { var s = _rb.linearVelocity; m.Vx = s.x; m.Vy = s.y; m.Vz = s.z; m.YawRate = _rb.angularVelocity.y * Mathf.Rad2Deg; }      // in the menu the world stands still, and so does the car
+            // a car that is held or carried (put back on the road, on the recovery truck) is where it is drawn: the physics may still have it where it left the road
+            var t = _followed.transform; bool carried = _rb.isKinematic || _rb.constraints != RigidbodyConstraints.None || (_rb.position - t.position).sqrMagnitude > 9f; var at = carried ? t.position : _rb.position;
+            var e = (carried ? t.rotation : _rb.rotation).eulerAngles; var m = new CarMotion { X = at.x, Y = at.y, Z = at.z, Yaw = e.y, Pitch = e.x, Roll = e.z };
+            if (Time.timeScale > 0f && !carried) { var s = _rb.linearVelocity; m.Vx = s.x; m.Vy = s.y; m.Vz = s.z; m.YawRate = _rb.angularVelocity.y * Mathf.Rad2Deg; }      // in the menu the world stands still, and so does the car
             var (body, bend) = NetVisualContext.LocalTrailerNet(); var n = NetMotion.From(m, NetClock.Now, body, bend, flags); if (!n.Known || Motion.Value.Known && n.SameAs(Motion.Value) && !m.Moving) return; Motion.Value = n;
         }
 
