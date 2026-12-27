@@ -6,8 +6,8 @@ import json, math, time
 from pathlib import Path
 import bpy, numpy as np
 from . import core as K, pack, shapes as S
-from .shapes import box, soft, cyl, tube, lathe, prism, ring, round_poly, place, text, smooth_path
-from .tractor import BOLD, HEAVY, PLATE_Z, R, game, mirror, two
+from .shapes import box, soft, cyl, tube, lathe, prism, ring, round_poly, place, smooth_path
+from .tractor import BOLD, HEAVY, PLATE_Z, R, game, mirror, text, two
 
 FRONT, END, DECK, W = -1.20, 11.20, 1.47, 1.245
 AXLES, LEGS = (6.90, 8.21, 9.52), 2.45
@@ -71,7 +71,7 @@ def straps(y, x, z, m="belt", low=DECK - 0.06):
 
 
 def flat(c):
-    """The long board: planks, a head board, stakes at the sides. It takes pipes or bags of cement."""
+    """The long board: planks, a head board, stakes at the sides. It takes pipes, bags of cement, or a sea container set down by a crane."""
     b = boards(FRONT + 0.05, END - 0.09) + headboard(c, 1.25)
     for sg in (1, -1): b += [box((sg * W + 0.002, y - 0.05, DECK - 0.125), (sg * W + 0.030, y + 0.05, DECK - 0.012), "frame", 0.006) for y in np.arange(-0.6, END, 0.95)]; b.append(tube([(sg * (W + 0.034), y, DECK - 0.115) for y in np.linspace(FRONT + 0.1, END - 0.15, 14)], 0.009, "satin", 6))
     pipes, r = [], 0.285
@@ -86,16 +86,16 @@ def flat(c):
             x = sg * 0.60; bags += [box((x - 0.56, y + q, DECK + 0.005), (x + 0.56, y + q + 0.10, DECK + 0.10), "plank", 0.004, 1) for q in (0.02, 0.53, 1.04)]; bags.append(box((x - 0.57, y, DECK + 0.10), (x + 0.57, y + 1.18, DECK + 0.125), "plank2", 0.003, 1))
             for lay in range(6):
                 z = DECK + 0.125 + lay * 0.132; cells = [(-0.28, 0.20), (0.28, 0.20), (-0.28, 0.59), (0.28, 0.59), (-0.28, 0.98), (0.28, 0.98)] if lay % 2 == 0 else [(-0.375, 0.30), (0.0, 0.30), (0.375, 0.30), (-0.375, 0.88), (0.0, 0.88), (0.375, 0.88)]; h = (0.275, 0.19) if lay % 2 == 0 else (0.182, 0.285)
-                for cx, cy in cells: d = rng.uniform(-0.012, 0.012, 2); bags.append(box((x + cx - h[0] + d[0], y + cy - h[1] + d[1], z), (x + cx + h[0] + d[0], y + cy + h[1] + d[1], z + 0.128), "cement" if rng.random() < 0.7 else "cement2", 0.045, 2))
+                for cx, cy in cells: d = rng.uniform(-0.012, 0.012, 2); bags.append(box((x + cx - h[0] + d[0], y + cy - h[1] + d[1], z), (x + cx + h[0] + d[0], y + cy + h[1] + d[1], z + 0.128), "cement" if rng.random() < 0.7 else "cement2", 0.040, 1))
     for y in np.arange(-0.36, 9.9, 1.32): bags += straps(y, 1.17, DECK + 0.93, "blue")
-    return b, {"load_pipes": pipes, "load_cement": bags}
+    grey = sea_box(dict(c, company="ARO LINE", motto="LAGOS   PORT HARCOURT   THE WORLD", code="AROU 560620 4"), "box_grey", 0.16, DECK + 0.03)      # what a crane sets down here in a port
+    grey += [box((sg * 1.14 - 0.07, y - 0.075, DECK), (sg * 1.14 + 0.07, y + 0.075, DECK + 0.03), "satin", 0.008) for sg in (1, -1) for y in (FRONT + 0.30, END - 0.30)]
+    return b, {"load_pipes": pipes, "load_cement": bags, "load_container": grey}
 
 
-def container(c):
-    """A bare frame with its locks, and a forty foot sea container on it."""
-    b = []
-    for y in (FRONT + 0.06, 2.6, 5.0, END - 0.28): b.append(box((-1.21, y - 0.09, DECK - 0.155), (1.21, y + 0.09, DECK - 0.01), "paint2", 0.012)); b += [box((sg * 1.14 - 0.07, y - 0.075, DECK - 0.01), (sg * 1.14 + 0.07, y + 0.075, DECK + 0.028), "satin", 0.012) for sg in (1, -1)]
-    q = []; w, y0, y1, z0, top, P = 1.219, FRONT - 0.01, FRONT + 12.182, DECK + 0.01, DECK + 0.01 + 2.70, "paint"; n = 43; L = y1 - y0 - 0.26; T = c.get("letters", "white")
+def sea_box(c, P="paint", shift=0.0, z0=DECK + 0.01):
+    """A forty foot sea container in the colour `P`; its doors are at the back."""
+    q = []; w, y0, y1, top = 1.219, FRONT - 0.01 + shift, FRONT + 12.182 + shift, z0 + 2.70; n = 43; L = y1 - y0 - 0.26; T = c.get("letters", "white")
     for sg in (1, -1):
         v = []; pts = [(y0 + 0.13 + L * (i + t) / n, d) for i in range(n) for t, d in ((0.0, 0.0), (0.20, 0.0), (0.40, 0.036), (0.80, 0.036))] + [(y1 - 0.13, 0.0)]
         for y, d in pts: v += [(sg * (w - 0.046 + d), y, z) for z in (z0 + 0.15, (z0 + top) / 2, top - 0.09)]
@@ -109,7 +109,14 @@ def container(c):
     for sg in (1, -1):
         q.append(box((sg * 0.55 - 0.53, y1 - 0.035, z0 + 0.10), (sg * 0.55 + 0.53, y1, top - 0.10), P, 0.006)); q += [box((sg * 0.55 - 0.47, y1 - 0.002, z), (sg * 0.55 + 0.47, y1 + 0.016, z + 0.16), P, 0.012) for z in np.arange(z0 + 0.26, top - 0.35, 0.36)]
         for x in (0.28, 0.80): q.append(cyl((sg * x, y1 + 0.040, z0 + 0.04), (sg * x, y1 + 0.040, top - 0.03), 0.018, "steel", 10)); q += [box((sg * x - 0.045, y1, z - 0.04), (sg * x + 0.045, y1 + 0.056, z + 0.04), "steel", 0.008) for z in (z0 + 0.10, z0 + 0.75, z0 + 1.65, top - 0.10)]; q.append(tube([(sg * x, y1 + 0.055, z0 + 0.98), (sg * (x - 0.05), y1 + 0.060, z0 + 0.98), (sg * (x - 0.24), y1 + 0.050, z0 + 0.96)], 0.013, "steel", 8, flat=0.6))
-    q.append(text(c.get("code", "AROU 440460 8"), T, 0.125, (-0.55, y1 + 0.019, top - 0.42), (90, 0, 180), 0.004, BOLD)); q.append(text("ARO", T, 0.34, (0.55, y1 + 0.019, top - 0.62), (90, 0, 180), 0.004, HEAVY)); return b, {"load_box": q}
+    q.append(text(c.get("code", "AROU 440460 8"), T, 0.125, (-0.55, y1 + 0.019, top - 0.42), (90, 0, 180), 0.004, BOLD)); q.append(text("ARO", T, 0.34, (0.55, y1 + 0.019, top - 0.62), (90, 0, 180), 0.004, HEAVY)); return q
+
+
+def container(c):
+    """A bare frame with its locks, and a forty foot sea container on it."""
+    b = []
+    for y in (FRONT + 0.06, 2.6, 5.0, END - 0.28): b.append(box((-1.21, y - 0.09, DECK - 0.155), (1.21, y + 0.09, DECK - 0.01), "paint2", 0.012)); b += [box((sg * 1.14 - 0.07, y - 0.075, DECK - 0.01), (sg * 1.14 + 0.07, y + 0.075, DECK + 0.028), "satin", 0.012) for sg in (1, -1)]
+    return b, {"load_box": sea_box(c)}
 
 
 def tank(c):
@@ -193,7 +200,7 @@ KINDS = dict(flat=flat, box=container, tank=tank, open=open_body)
 
 def build(spec):
     K.clear(); c = spec["trailer"]; s = S.s
-    S.SURF.update(grease=s((0.16, 0.16, 0.165), 0.75, 0.50), polished=s((0.80, 0.81, 0.83), 1.0, 0.80), plank=s((0.40, 0.29, 0.19), 0, 0.14), plank2=s((0.34, 0.245, 0.165), 0, 0.14), cement=s((0.66, 0.63, 0.57), 0, 0.12), cement2=s((0.60, 0.565, 0.50), 0, 0.12), steel_pipe=s((0.44, 0.45, 0.47), 0.75, 0.52), steel_pipe2=s((0.38, 0.385, 0.40), 0.70, 0.46), blue=s((0.05, 0.22, 0.52), 0, 0.4),
+    S.SURF.update(box_grey=s((0.50, 0.52, 0.53), 0.1, 0.45), grease=s((0.16, 0.16, 0.165), 0.75, 0.50), polished=s((0.80, 0.81, 0.83), 1.0, 0.80), plank=s((0.40, 0.29, 0.19), 0, 0.14), plank2=s((0.34, 0.245, 0.165), 0, 0.14), cement=s((0.66, 0.63, 0.57), 0, 0.12), cement2=s((0.60, 0.565, 0.50), 0, 0.12), steel_pipe=s((0.44, 0.45, 0.47), 0.75, 0.52), steel_pipe2=s((0.38, 0.385, 0.40), 0.70, 0.46), blue=s((0.05, 0.22, 0.52), 0, 0.4),
                   board=s((0.03, 0.10, 0.30), 0, 0.35), orange=s((0.95, 0.40, 0.03), 0, 0.5), sack=s((0.80, 0.74, 0.60), 0, 0.08, 0, K.CLOTH), sack2=s((0.74, 0.36, 0.22), 0, 0.08, 0, K.CLOTH), sack3=s((0.88, 0.87, 0.83), 0, 0.10, 0, K.CLOTH), tarp=s((0.12, 0.30, 0.42), 0, 0.22, 0, K.CLOTH), tarp_green=s((0.12, 0.27, 0.15), 0, 0.22, 0, K.CLOTH))
     b, legs, brake, left, right, rev = running_gear(c, deck=c["kind"] != "box"); more, loads = KINDS[c["kind"]](c); P = S.painted
     parts = {("body", "body"): P(b + more), ("body", "legs"): P(legs), ("brake", "brake"): P(brake), ("left", "left"): P(left), ("right", "right"): P(right), ("reverse", "reverse"): P(rev)}
@@ -225,7 +232,7 @@ def write(vid, spec, parts, out, ao_samples):
     body = B.verts([ob[("body", "body")]]); lo, hi = body.min(0), body.max(0); full = B.verts([ob[("body", "body")]] + [ob[k] for k in loads]).max(0); Pt = lambda n, p, r=(0.0, 0.0): points.append((n, tuple(float(x) for x in p), r))
     Pt("size", (hi[0] - lo[0], full[2], hi[1] - lo[1])); Pt("box_min", (-hi[0], 0.12, -hi[1])); Pt("box_max", (-lo[0], full[2], -lo[1])); Pt("king", game((0, 0, PLATE_Z))); Pt("legs", (0, LEG_LIFT, -LEGS)); [Pt(f"hose_{i}", game((x, FRONT - 0.055, DECK - 0.065))) for i, x in enumerate((-0.22, 0.0, 0.22))]
     h = spec["trailer"].get("hit_top", full[2])
-    for i, (a, e) in enumerate((((-1.22, lo[1], DECK - 0.02), (1.22, hi[1], h)), ((-0.95, 3.0, 0.62), (0.95, 6.1, DECK - 0.12)), ((-0.95, LEGS - 0.12, 0.02), (0.95, LEGS + 0.12, DECK - 0.12)))): Pt(f"hit_{i}_min", game((e[0], e[1], a[2]))); Pt(f"hit_{i}_max", game((a[0], a[1], e[2])))      # the first stands above the ray of the wheels under it; the last one is the support legs: only there while they stand
+    for i, (a, e) in enumerate((((-1.22, lo[1], DECK - 0.02), (1.22, hi[1], h)), ((-1.22, 3.0, 0.42), (1.22, END, DECK - 0.02)), ((-0.95, LEGS - 0.12, 0.02), (0.95, LEGS + 0.12, DECK - 0.12)))): Pt(f"hit_{i}_min", game((e[0], e[1], a[2]))); Pt(f"hit_{i}_max", game((a[0], a[1], e[2])))      # the first stands above the ray of the wheels under it; the second is the whole side down to the height of a kerb, so that a barrier stops it; the last one is the support legs: only there while they stand
     [Pt(n, spec[n]) for n in ("paint1", "paint2", "accent")]; points += B.lamp_points(ob)
     out = Path(out); out.mkdir(parents=True, exist_ok=True); size = pack.write(out / f"{vid}.bytes", dict(id=vid, name=spec["name"], credit=spec.get("credit", ""), points=points, wheels=wheels, meshes=meshes, bones=[], images=[]))
     rep = dict(id=vid, bytes=size, triangles={str(k): v for k, v in sorted(tris.items())}, size=[round(float(x), 2) for x in points[0][1]], loads=[k[1] for k in loads], seconds=round(time.time() - t0, 1)); print("[vehicle]", json.dumps(rep)); return None, rep

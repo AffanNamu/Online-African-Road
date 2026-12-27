@@ -54,6 +54,9 @@ namespace ARO.Game
         public static bool Bodies => Drive && Url.Contains("bodies=1");
         /// <summary>"&cargo=Cement Bags": a job with that cargo, 120 m ahead, on this page alone: shows which body it asks for and where that waits.</summary>
         public static string Cargo { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "cargo"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z &()]{3,40}$") ? v : null; } }
+        /// <summary>"&warehouse=1": a warehouse 160 m up the road with three jobs that exist on this page alone. "&crane=1": a container is set down on the long board behind the head, as a crane does it.</summary>
+        public static bool Warehouse => Drive && Url.Contains("warehouse=1");
+        public static bool Crane => Drive && Url.Contains("crane=1");
         public static bool AutoHitch => Drive && Url.Contains("hitch=1");
         /// <summary>"&watch=van_danfo_01,keke_01" beside orbit: the review camera rides beside moving vehicles of these models. Null when absent.</summary>
         public static string Watch { get { if (!Hold) return null; var v = NightLighting.QueryValue(Url, "watch"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z0-9_,]{3,200}$") ? v : null; } }

@@ -299,11 +299,14 @@ namespace ARO.Game
         OwnedVehicleDto FirstTruckOrAny() => FindVehicleFor("truck") ?? (_svc.Vehicles.Length > 0 ? _svc.Vehicles[0] : null);
 
         // ---------------------------------------------------------------- jobs
-        async Task<bool> AcceptJob(JobDto job, bool showBoardOnError = true)
+        /// <summary>A job taken on the spot at a warehouse (WarehouseStop): the same request, with the vehicle the player sits in.</summary>
+        public Task<bool> AcceptHere(JobDto job) { foreach (var v in _svc.Vehicles) if (v.id == _drive.VehicleId) return AcceptJob(job, false, v); return AcceptJob(job, false); }
+
+        async Task<bool> AcceptJob(JobDto job, bool showBoardOnError = true, OwnedVehicleDto with = null)
         {
             if (_busy) return false; if (_drive.Job != null) { Toast("Finish or abandon your current job first."); return false; }
             var blocked = DriveRegions.Blocked(DriveRegionStore.Current, "job"); if (blocked != null) { Toast(blocked, 7f, NoticeLevel.Bad); return false; }
-            var owned = FindVehicleFor(job.required_category);
+            var owned = with ?? FindVehicleFor(job.required_category);
             if (owned == null) { Toast("You have no " + job.required_category + " for this job."); return false; }
             _busy = true; var r = await _svc.Jobs.Accept(job.id, owned.id); _busy = false;
             if (!r.Ok) { Toast(r.UserMessage, 6f, NoticeLevel.Bad); if (_dash != null) _dash.ReloadJobsPage(); return false; }
