@@ -60,7 +60,8 @@ namespace ARO.Game
             if (at == null && GateKeeper.TakeArrival(_route.Model, out var gateAt, out var gateFacing)) { at = gateAt; facing = gateFacing; }      // the car came here by road from another map
             var n0 = _route.nodes[0].position;
             var dir = (_route.nodes[1].position - n0).normalized;
-            float sStart = at == null ? SmokeMode.StartMetres : -1f; if (at == null && sStart <= 0f && StartSlot > 0) sStart = StartSlot * ARO.NetCore.RoomPlan.SlotGapM;      // test pages only: start part way along the route (?smoke=drive&start=metres)
+            float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
+            if (at == null && sStart <= 0f && _route.Model != null) { var race = ARO.NetCore.RaceTracks.ForRoute(_route.Model.Spec.routeId); if (race != null) sStart = race.StartS - 60f - StartSlot * ARO.NetCore.RoomPlan.SlotGapM; else if (StartSlot > 0) sStart = StartSlot * ARO.NetCore.RoomPlan.SlotGapM; }      // the race ground: on the strip before the start line, not on the road's bare edge; the cars of a convoy never start inside each other
             float lateralOffset = -1f;
             if (sStart > 0f && _route.Model != null)
             {
