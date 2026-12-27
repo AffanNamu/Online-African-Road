@@ -47,7 +47,7 @@ namespace ARO.Editor
             Console.WriteLine("[ARO] BackendConfig written for " + cfg.supabaseUrl);
         }
 
-        static string Arg(string name)
+        internal static string Arg(string name)
         {
             var a = Environment.GetCommandLineArgs();
             for (int i = 0; i < a.Length - 1; i++) if (a[i] == name) return a[i + 1];
@@ -71,24 +71,35 @@ namespace ARO.Editor
 
         static void Build(BuildTarget target, string output)
         {
-            // Headless CI has no human to click the menu: generate the scene, materials and URP asset first.
-            ProjectLinker.Apply();
-            SceneBuilder.Build();
-            ApplyBackendConfigFromArgs();
-            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
-            if (scenes.Length == 0) { Console.Error.WriteLine("Scene generation produced no scenes."); EditorApplication.Exit(2); return; }
+            if (!Prepare()) return;
             // Static hosts (GitHub Pages, S3, itch.io) rarely send Content-Encoding for .gz files; the fallback loader decompresses in JS instead.
             if (target == BuildTarget.WebGL) PlayerSettings.WebGL.decompressionFallback = true;
             // test builds (-functionNames file): the names of the functions in a file of their own (Build/*.symbols.json), so that a stand-still in a browser can be read
             if (target == BuildTarget.WebGL && Arg("-functionNames") == "file") PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.External;
+            bool ok = Player(target, output, BuildOptions.None);
+            if (target == BuildTarget.WebGL && ok) { WebBrand.Apply(output); if (Environment.GetCommandLineArgs().Contains("-phoneTextures")) ok = PhoneData(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), output); }
+            EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        /// <summary>Headless CI has no human to click the menu: links the cloud project, generates the scene, materials and URP asset, and writes the backend's public address. False when there is nothing to build (the editor is then closing).</summary>
+        internal static bool Prepare()
+        {
+            ProjectLinker.Apply();
+            SceneBuilder.Build();
+            ApplyBackendConfigFromArgs();
+            if (EditorBuildSettings.scenes.Any(s => s.enabled)) return true;
+            Console.Error.WriteLine("Scene generation produced no scenes."); EditorApplication.Exit(2); return false;
+        }
+
+        /// <summary>One player from the prepared project. True when it was built.</summary>
+        internal static bool Player(BuildTarget target, string output, BuildOptions options)
+        {
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = scenes, locationPathName = output, target = target, options = BuildOptions.None
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), locationPathName = output, target = target, options = options
             });
-            Console.WriteLine($"Build {report.summary.result}: {report.summary.totalSize / 1048576} MB in {report.summary.totalTime}");
-            bool ok = report.summary.result == BuildResult.Succeeded;        // kept: a second build throws this report away
-            if (target == BuildTarget.WebGL && ok) { WebBrand.Apply(output); if (Environment.GetCommandLineArgs().Contains("-phoneTextures") && !PhoneData(scenes, output)) { EditorApplication.Exit(1); return; } }
-            EditorApplication.Exit(ok ? 0 : 1);
+            Console.WriteLine($"Build {report.summary.result}: {output} {report.summary.totalSize / 1048576} MB in {report.summary.totalTime}");
+            return report.summary.result == BuildResult.Succeeded;
         }
     }
 }
