@@ -176,6 +176,7 @@ namespace ARO.NetCore
         public float exclusionMargin = -1f;     // metres of clearance kept beyond the road formation; -1 = the engine default (PropScatter.ExclusionMargin, 3 m). Street lights stand close to the road and ask for less
         public bool clearOfPoles;              // opt-in, with clearLength/clearDepth: also kept off the street lights, power poles and shelters placed before it (put this rule after theirs)
         public float clearLength, clearDepth;   // opt-in: a long prop (a row of parked cars) is kept off every road, island and plate at five points along its length (metres along the road), with half its depth added to the margin; 0 = the centre point only, as before
+        public bool hidesView;                  // opt-in: nothing of this rule stands in the circles of RouteSpec.openViews
         public bool allRoads;                   // opt-in (the Kano city): the rule also runs along every road of the network (E5 roads, junction side roads; not roundabout rings), over each road's whole length (sFrom/sTo are main-road stations). False = the main road only, as every route before it
     }
 
@@ -240,6 +241,7 @@ namespace ARO.NetCore
 
         public float areaMetres;                // optional: how far from the middle of a loaded area the next loading map comes up (AreaPlan); 0 = the default for a city network, none for a road
         public WaterSpec water;                 // optional: open water round the route's land (Water.cs); no land outlines = none
+        public float[] openViews = new float[0];   // optional circles x, z, radius before a landmark: a rule with `hidesView` (street trees) places nothing there, so the building can be seen from the road
         public GreenerySpec greenery;           // optional: trees on the open ground between the buildings (Greenery.cs); no kinds = none
         public HillSpec[] hills;                // optional: great rocks and hills that stand beyond the loaded ground (FarHills.cs); null = none
         public WoodSpec[] woods;                // optional: woods on land no road reaches, drawn from afar (FarHills.cs); null = none

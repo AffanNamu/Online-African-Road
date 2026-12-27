@@ -144,7 +144,7 @@ namespace ARO.NetCore
         public static void AddToChunk(RouteModel m, float minX, float minZ, float maxX, float maxZ, float density, List<PropInstance> res)
         {
             var rules = m.Spec.frontage; if (rules == null || rules.Length == 0) return;
-            for (int ri = 0; ri < rules.Length; ri++)
+            foreach (int ri in RulesNear(m, minX, minZ, maxX, maxZ))
             {
                 var r = rules[ri]; var c = CorridorOf(m, r); if (c == null) continue;
                 float reach = ReachOf(m, ri);
@@ -155,11 +155,37 @@ namespace ARO.NetCore
             }
         }
 
+        const float Cell = 200f;
+        /// <summary>The rules that can have a building in the box, in the order of the file. A city has up to a thousand rules and each chunk only sees a handful: which cells a rule's stretch of road comes near is worked out once
+        /// per route (looking through all of them for every chunk was half the time of the loading map).</summary>
+        static List<int> RulesNear(RouteModel m, float minX, float minZ, float maxX, float maxZ)
+        {
+            var grid = m.FrontageCells; if (grid == null) lock (m.FrontageReach) { if (m.FrontageCells == null) m.FrontageCells = CellsOf(m); grid = m.FrontageCells; }
+            var res = new List<int>(); for (int i = (int)Math.Floor(minX / Cell); i <= (int)Math.Floor(maxX / Cell); i++) for (int j = (int)Math.Floor(minZ / Cell); j <= (int)Math.Floor(maxZ / Cell); j++) if (grid.TryGetValue((i, j), out var here)) res.AddRange(here);
+            res.Sort(); int n = 0; for (int k = 0; k < res.Count; k++) if (k == 0 || res[k] != res[k - 1]) res[n++] = res[k]; res.RemoveRange(n, res.Count - n); return res;
+        }
+
+        static Dictionary<(int, int), List<int>> CellsOf(RouteModel m)
+        {
+            var grid = new Dictionary<(int, int), List<int>>(); var rules = m.Spec.frontage;
+            for (int ri = 0; ri < rules.Length; ri++)
+            {
+                var r = rules[ri]; var c = CorridorOf(m, r); if (c == null) continue; float near = ReachOf(m, ri) + 40f, from = Math.Max(0f, r.sFrom) - 60f, to = (r.sTo > r.sFrom ? Math.Min(c.Length, r.sTo) : c.Length) + 60f;
+                for (int k = 0; k < c.RingS.Length; k++)
+                {
+                    if (c.RingS[k] < from || c.RingS[k] > to) continue;
+                    for (int i = (int)Math.Floor((c.RingX[k] - near) / Cell); i <= (int)Math.Floor((c.RingX[k] + near) / Cell); i++) for (int j = (int)Math.Floor((c.RingZ[k] - near) / Cell); j <= (int)Math.Floor((c.RingZ[k] + near) / Cell); j++)
+                        { if (!grid.TryGetValue((i, j), out var here)) grid[(i, j)] = here = new List<int>(); if (here.Count == 0 || here[here.Count - 1] != ri) here.Add(ri); }
+                }
+            }
+            return grid;
+        }
+
         /// <summary>The buildings whose middle lies in the box, with their footprints (the trees keep clear of them: Greenery.cs).</summary>
         public static List<FrontagePlacement> Near(RouteModel m, float minX, float minZ, float maxX, float maxZ)
         {
             var res = new List<FrontagePlacement>(); var rules = m.Spec.frontage; if (rules == null) return res;
-            for (int ri = 0; ri < rules.Length; ri++)
+            foreach (int ri in RulesNear(m, minX, minZ, maxX, maxZ))
             {
                 var r = rules[ri]; var c = CorridorOf(m, r); if (c == null) continue; float reach = ReachOf(m, ri);
                 if (!PropScatter.SRangeOf(c, minX, minZ, maxX, maxZ, reach, out float lo, out float hi)) continue;

@@ -29,7 +29,8 @@ namespace ARO.World
                 var solid = r.gameObject.AddComponent<MeshCollider>(); solid.sharedMesh = mesh;                 // a car that leaves the streets meets the slope instead of driving into the hill
                 var wood = HillGeometry.Trees(h, mb, treeShare); if (!wood.IsEmpty) { leaves += wood.TriangleCount; Add(r.transform, "Trees", MeshUtil.ToMesh(wood, "HillTrees_" + h.id, out _)).sharedMaterial = mats.Prop[PropSub.Foliage]; }
             }
-            foreach (var w in m.Spec.woods ?? new WoodSpec[0]) { var wood = HillGeometry.Wood(w, y0, treeShare); if (wood.IsEmpty) continue; leaves += wood.TriangleCount; Add(go.transform, "Wood_" + w.id, MeshUtil.ToMesh(wood, "Wood_" + w.id, out _)).sharedMaterial = mats.Prop[PropSub.Foliage]; }
+            var near = m.Spec.woods != null && m.Spec.woods.Length > 0 ? HillGeometry.NearRoads(m) : null;
+            foreach (var w in m.Spec.woods ?? new WoodSpec[0]) { var wood = HillGeometry.Wood(w, y0, treeShare, skip: near); if (wood.IsEmpty) continue; leaves += wood.TriangleCount; Add(go.transform, "Wood_" + w.id, MeshUtil.ToMesh(wood, "Wood_" + w.id, out _)).sharedMaterial = mats.Prop[PropSub.Foliage]; }
             if (m.Water != null) { Debug.Log($"[Hills] {hills.Length} hills, {tris} triangles; trees {leaves} triangles"); return f; }       // the far land of a route with water is WaterSheet's, with the river left open
             var land = HillGeometry.FarGround(m); Add(go.transform, "FarGround", MeshUtil.ToMesh(land, "FarGround", out _)).sharedMaterial = mats.TerrainLush;
             Debug.Log($"[Hills] {hills.Length} hills, {tris} triangles; trees {leaves} triangles; far ground {land.TriangleCount} triangles"); return f;

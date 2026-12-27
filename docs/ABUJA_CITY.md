@@ -34,3 +34,8 @@ One map, true to scale and position: a 17.5 km main drive and 117 km of streets.
 | ABJ-03 | English Wikipedia: Abuja, Aso Rock, Millennium Tower (Abuja), Abuja National Mosque, Moshood Abiola National Stadium | sizes and heights |
 
 Photographs were looked at, never copied into the repository. No picture, map tile or outline from OpenStreetMap or Google is used. Landmarks are interpretations. Heights of the hills other than Aso Rock are estimates.
+
+## The Assembly's grounds and Aso Rock (2026-12-27)
+
+- Before the National Assembly: a straight paved walk between mown lawns, two rows of flags (`abuja_flags_a`), and railings along the road with a gate at the walk. `openViews` (circles x, z, radius) keeps rules with `hidesView` (street trees, shelters) out of the view from the road; street lights stay.
+- Aso Rock is `dome` = 1 in `hills`: rounded top, nearly upright face with rain streaks, with a lower rock to its north and scrub at its foot. Shape read from Mark Fischer's photograph from the IBB golf course (Wikimedia Commons, CC BY-SA 2.0), looked at only; nothing of the picture is in the game. Height 400 m is the published figure.

@@ -41,7 +41,7 @@ STYLES = {
 
 
 def profiles():
-    e1 = json.loads((G.ROUTES / "ng-kano-city.route.json").read_text()); out = [p for p in e1["profiles"] if p["id"] in ("kano_collector", "kano_local", "kano_arterial", "kano_ramp", "ring_landmark", "ring_large")]
+    e1 = json.loads((G.MASTER / "ng-kano-city.route.json").read_text()); out = [p for p in e1["profiles"] if p["id"] in ("kano_collector", "kano_local", "kano_arterial", "kano_ramp", "ring_landmark", "ring_large")]
     base = next(p for p in out if p["id"] == "kano_arterial")
     out.append(dict(base, id="lagos_bridge", roadClass="expressway", lanesPerDirection=3, laneWidth=3.5, medianWidth=1.0, medianStyle="jersey", shoulderWidth=1.0, innerShoulderWidth=0.5, vergeWidth=0.6, kerbHeight=0.0, kerbPaint="none", sidewalkWidth=0.0, drainWidth=0.0, centreLineColor="white"))
     out.append(dict(base, id="lagos_marina", roadClass="arterial", lanesPerDirection=3, laneWidth=3.4, medianWidth=1.0, medianStyle="jersey", shoulderWidth=0.7, innerShoulderWidth=0.5, vergeWidth=0.8, kerbHeight=0.14, kerbPaint="black_white", sidewalkWidth=2.6, drainWidth=0.3, centreLineColor="white"))
@@ -91,7 +91,7 @@ def build():
     A("moloney", "Moloney Street", [(1210, -1290), (1200, -1100), (1190, -940)], "kano_local", left=["flats", "tight"], right=["flats", "tight"])
     A("balogun", "Balogun Street", [(-1215, -300), (-1080, -250), (-880, -190), (-620, -110)], "lagos_market", left="tight", right="tight")
     A("ereko", "market street", [(-1110, 20), (-1080, -120), (-1050, -260), (-1010, -455)], "lagos_market", left="tight", right="tight")
-    c.network(); c.water(DATA["rings"]); c.close_roads()
+    c.network(); c.water(DATA["rings"]); c.close_roads(); import blue_line; blue_line.keep_free(c)
     # ---- the landmarks choose their ground first
     c.landmark("lmk_lagos_cathedral_marina_a", *SIZE["lmk_lagos_cathedral_marina_a"], "marina_in", (-215, -1130), -1, 5.0, "cathedral"); c.landmark("lmk_lagos_central_mosque_a", *SIZE["lmk_lagos_central_mosque_a"], "carter", (-600, -150), 1, 4.0, "central_mosque")
     c.landmark("lagos_tower_step_a", *SIZE["lagos_tower_step_a"], "marina_in", (90, -1340), -1, 6.0, "tower_step"); c.landmark("lagos_tower_luxe_a", *SIZE["lagos_tower_luxe_a"], "campbell", (700, -960), 1, 5.0, "tower_luxe")
@@ -105,13 +105,24 @@ def route(c, main):
     """This district's own facts; what every district of Lagos shares is in finish()."""
     s1 = main.split; mc = main.curve; e = s1
     while mc.height(e) < Y + 1.6: e -= 2.0
-    way = lambda i, n, p: dict(id=i, name=n, kind="district", s=round(mc.nearest(p)[0], 1)); return finish(c, main, "Lagos: Third Mainland Bridge, Ring Road, the Marina and Lagos Island",
+    way = lambda i, n, p: dict(id=i, name=n, kind="district", s=round(mc.nearest(p)[0], 1)); return waterside(finish(c, main, "Lagos: Third Mainland Bridge, Ring Road, the Marina and Lagos Island",
         "LAGOS, phase 1. The southern 3.4 km of the Third Mainland Bridge, the elevated Ring Road, the Marina and the main streets of Lagos Island, true to scale and position (shoreline, bridges and main roads from a free Sentinel-2 picture); the lanes between the main streets are left out and the street pattern is simplified. Landmarks are interpretations from photographs. Not a survey.", 7321,
         {"from": "Third Mainland Bridge", "to": "Lagos Island", "status": "planned", "worldMapRouteId": "lagos-ibadan", "realRoadKm": 11.8, "gameLengthKm": round(mc.length / 1000, 2), "networkKm": round(sum(s.curve.length for s in c.streets) / 1000, 1),
                                           "elevationSource": "design (near-flat island, bridge decks estimated)", "notes": "docs/LAGOS_CITY.md. " + DATA["source"]},
         DATA, "lagos_skyline.json", lambda s: "lagos_bridge" if s < s1 - 1 else "lagos_marina", lambda s: "highway" if s < 1800 else "urban",
         [dict(id="tmb", name="Third Mainland Bridge and the elevated Ring Road", startS=0.5, endS=round(e, 1), valleyDepth=0.0, deckThickness=1.6, pierSpacing=36.0, pierGaps=c.gaps, overRoad=True)],
-        [dict(id="wp_tmb", name="Third Mainland Bridge", kind="district", s=0.0), way("wp_ring", "Ring Road, Lagos Island", (-640, 610)), way("wp_marina", "Marina", (-500, -1070)), way("wp_obalende", "Obalende", (1650, -500))], ZONES)
+        [dict(id="wp_tmb", name="Third Mainland Bridge", kind="district", s=0.0), way("wp_ring", "Ring Road, Lagos Island", (-640, 610)), way("wp_marina", "Marina", (-500, -1070)), way("wp_obalende", "Obalende", (1650, -500))], ZONES))
+
+
+def waterside(r):
+    """What moves on the water and on the high track as seen from the island: the city railway with its Marina station, the boats of the lagoon, the ships and cranes of the port across the harbour (docs/LAGOS_PORT_AND_RAIL.md)."""
+    import apapa, blue_line, harbour
+    harbour.vista(r, apapa.PORT, apapa.FLEETS + LAGOON, WATER_Y); blue_line.add(r, WATER_Y, RAIL_CLEAR); return r
+
+
+RAIL_CLEAR = ()
+LAGOON = [dict(id="canoes_l", props=["port_boat_canoe_a"], path=[(330, 2300), (520, 2050), (480, 1700), (300, 1450), (120, 1600), (160, 1950)], speed=0.8, count=4), dict(id="ferries_l", props=["port_boat_ferry_a"], path=[(900, 1000), (1300, 1500), (1500, 2600), (1300, 3800), (1000, 3700), (1150, 2600), (950, 1600)], speed=7.0, count=2),
+          dict(id="bananas_l", props=["port_boat_banana_a"], path=[(700, 900), (900, 1300), (800, 2000), (900, 2900), (700, 2700), (620, 1900), (600, 1200)], speed=8.0, count=2)]
 
 
 def finish(c, main, name, about, seed, meta, data, skyline, prof, zone, bridges, waypoints, zones):
@@ -121,7 +132,7 @@ def finish(c, main, name, about, seed, meta, data, skyline, prof, zone, bridges,
     r["controlPoints"] = [dict(id="m_%d" % i, x=x, z=z, elevation=y, zone=zone(s), surface="good", profile=prof(s)) for i, ((x, z), y, s) in enumerate(zip(main.pts, main.ys, mc.knots))]
     r["bridges"] = bridges
     r["roads"] = c.roads(); r["rings"] = c.ring_specs(); r["frontage"] = c.rules
-    kano = json.loads((G.ROUTES / "ng-kano-city.route.json").read_text())["propRules"]; keep = {p["id"]: p for p in kano}; pr = []
+    kano = json.loads((G.MASTER / "ng-kano-city.route.json").read_text())["propRules"]; keep = {p["id"]: p for p in kano}; pr = []
     for k in ("lights_arterial_median", "lights_collector", "lights_local", "trees_arterial", "trees_collector", "cars_parked", "shelters_collector", "lights_ramp"): pr.append(dict(keep[k]))
     pr[4].update(spacingMin=70.0, spacingMax=120.0)
     pr.append(dict(keep["lights_arterial_median"], id="lights_bridge", profiles="lagos_bridge,lagos_marina")); pr.append(dict(keep["lights_collector"], id="lights_bridge2", profiles="lagos_bridge2")); pr.append(dict(keep["trees_arterial"], id="trees_marina", profiles="lagos_marina", spacingMin=16.0, spacingMax=24.0)); pr.append(dict(keep["shelters_arterial"], id="shelters_marina", profiles="lagos_marina"))

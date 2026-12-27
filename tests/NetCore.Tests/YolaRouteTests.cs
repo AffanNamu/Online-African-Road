@@ -38,4 +38,11 @@ public class YolaRouteTests : CityDistrict<YolaRouteTests>
         var places = gates.Select(g => GatePlace.Of(M, g)).ToList(); Assert.DoesNotContain(null, places); Assert.True((places[0].At - places[1].At).Length > 2000f);
         Assert.Equal("kaduna-yola", n.Way(Id, "ng-kano-city")[0].Link.id); Assert.Equal("abuja-yola", n.Way(Id, "ng-lagos-island")[0].Link.id);         // the owner's example: to Kano by Jos, to Lagos by Jalingo
     }
+
+    [Fact]
+    public void NoCrownOfAFarWoodStandsBesideARoad()
+    {   // their shapes are too simple to be seen from near (2026-12-26): only the game's real trees stand within 150 m of a road
+        var near = HillGeometry.NearRoads(M); int crowns = 0; foreach (var w in M.Spec.woods) { var t = HillGeometry.Wood(w, 9f, skip: near); for (int i = 0; i < t.Vertices.Count; i += 11) { crowns++; foreach (var c in M.AllCorridors) Assert.False(c.Spline.Nearest(t.Vertices[i].X, t.Vertices[i].Z, 150f, out _, out _, out _), w.id + " beside " + c.Id); } }
+        Assert.True(crowns > 40);
+    }
 }

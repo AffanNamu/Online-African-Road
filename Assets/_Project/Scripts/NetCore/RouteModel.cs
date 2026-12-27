@@ -172,6 +172,8 @@ namespace ARO.NetCore
         public const int IndexThreshold = 8;
         internal readonly Dictionary<(int, int, int, float), List<FrontagePlacement>> FrontageBlocks = new Dictionary<(int, int, int, float), List<FrontagePlacement>>();     // the building blocks worked out so far (FrontagePlacer.BlockOf)
         public readonly Dictionary<int, float> FrontageReach = new Dictionary<int, float>();       // the same, for how far each rule reaches from its road
+        internal volatile List<PropInstance> SideProps;                                            // the hand-placed pieces of the side roads, where they stand (PropScatter)
+        internal volatile Dictionary<(int, int), List<int>> FrontageCells;                         // the same, for which rules can have a building in each 200 m cell (FrontagePlacer.RulesNear)
         CorridorIndex _index; bool _indexChecked; bool? _forceIndex; RoadCorridor[] _all;
         /// <summary>For tests: true = always use the index, false = never, null = by the threshold.</summary>
         public bool? ForceIndex { get { return _forceIndex; } set { _forceIndex = value; _indexChecked = false; _index = null; } }

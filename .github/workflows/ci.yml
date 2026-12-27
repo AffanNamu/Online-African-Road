@@ -212,6 +212,8 @@ jobs:
           - { id: island-marina, pages: "marina,broad" }
           - { id: island-oldtown, pages: "tenements,night" }
           - { id: victoria, pages: "link,victoria,lekki" }
+          - { id: port, pages: "port,eko" }
+          - { id: port-road, pages: "theatre,badroad,terminal" }
           - { id: abuja-avenue, pages: "avenue,nmosque,abujanight" }
           - { id: abuja-ends, pages: "gate,assembly,independence" }
           - { id: kaduna-river, pages: "kadbridge,kadmarket" }
@@ -220,6 +222,7 @@ jobs:
           - { id: lokoja-town, pages: "loktown,ganaja" }
           - { id: yola-bridge, pages: "yolagate,benue" }
           - { id: yola-town, pages: "jimeta,yolamosque" }
+          - { id: mubi, pages: "mubimarket,mubitown" }
           - { id: journey, pages: "" }
           - { id: speed, pages: "" }
     permissions: { contents: read }
@@ -249,6 +252,7 @@ jobs:
           DRIVE_QUERY="&route=ng-kaduna-city&start=7200&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-kaduna || true
           DRIVE_QUERY="&route=ng-lokoja-city&start=5200&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-lokoja || true
           DRIVE_QUERY="&route=ng-yola-city&start=9900&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-yola || true
+          DRIVE_QUERY="&route=ng-lagos-apapa&start=6350&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-port || true
       - name: "Freezes while driving Kano, with and without the loading map (informational: the slow stage and [Area] lines of the two logs)"
         if: matrix.part.id == 'speed'
         continue-on-error: true

@@ -375,6 +375,25 @@ def reach_stacker_a(lod):
     return p
 
 
+def trucks_parked_a(lod):
+    """Three container trucks waiting side by side in their bays, 16 m long, noses towards +X: a red, a white and a blue cab, two loaded, one with an empty bed (generic, no make, no plate)."""
+    p = Part("trucks"); x0, x1 = -8.1, 8.1
+    for k, (cab, load) in enumerate((("ship_red", True), (WHITE, True), ("container_blue", False))):
+        y = (k - 1) * 4.2
+        if lod == 2: p.box(5.7, y - 1.2, 0.5, x1, y + 1.2, 3.4, cab, skip=("bottom",)); p.box(x0, y - 1.2, 0.35, 5.2, y + 1.2, 1.35, BLK, skip=("bottom",)); (cargo(p, x0 + 0.3, y - CW / 2, 1.4, 1, 1, 1) if load else None); continue
+        p.box(5.75, y - 1.22, 0.65, x1, y + 1.22, 2.3, cab, skip=("bottom",)); p.box(5.75, y - 1.22, 2.3, x1 - 0.12, y + 1.22, 3.45, cab, skip=("bottom",))                         # the cab, its windscreen, side windows, bumper, lamps
+        p.face([(x1 - 0.10, y - 1.08, 2.32), (x1 - 0.10, y + 1.08, 2.32), (x1 - 0.10, y + 1.08, 3.22), (x1 - 0.10, y - 1.08, 3.22)], GLS); p.box(x1 - 0.05, y - 1.25, 0.45, x1 + 0.12, y + 1.25, 0.95, BLK, skip=("left",))
+        for s in (-1, 1): q = [(6.35, y + s * 1.235, 2.35), (7.55, y + s * 1.235, 2.35), (7.55, y + s * 1.235, 3.15), (6.35, y + s * 1.235, 3.15)]; p.face(q if s < 0 else q[::-1], GLS)
+        p.box(x0, y - 0.5, 0.85, 5.75, y + 0.5, 1.2, BLK, skip=("bottom",)); p.box(x0, y - 1.2, 1.2, 4.7, y + 1.2, 1.38, GAL if load else "tug_wood" if "tug_wood" in AM.LIBRARY else GAL, skip=())
+        if load: cargo(p, x0 + 0.3, y - CW / 2, 1.4, 1, 1, 1)
+        for x in (6.9, 3.6, 2.3, -4.9, -6.2, -7.45)[: 6 if lod == 0 else 6]:
+            for s in (-1, 1): p.tube((x, y + s * 0.78, 0.5), (x, y + s * 1.22, 0.5), 0.5, 0.5, 11 if lod == 0 else 6, "rubber") if lod == 0 or x != 2.3 and x != -6.2 else None
+        if lod == 0:
+            for s in (-1, 1): p.box(x1 - 0.02, y + s * 0.92 - 0.2, 1.05, x1 + 0.06, y + s * 0.92 + 0.2, 1.35, WHITE, skip=("left",)); p.box(7.7, y + s * 1.36 - 0.1, 2.5, 7.85, y + s * 1.36 + 0.1, 3.05, BLK, skip=()); p.box(-3.8, y + s * 1.12 - 0.03, 0.5, 1.4, y + s * 1.12 + 0.03, 0.95, GAL, skip=())
+            p.box(x1 - 0.02, y - 0.7, 1.25, x1 + 0.05, y + 0.7, 2.0, BLK, skip=("left",)); p.box(5.2, y - 1.0, 1.2, 5.7, y + 1.0, 2.9, GAL, skip=())
+    return p
+
+
 # ------------------------------------------------------------------------------------------------------------------------------------------------ buildings of the port
 GATE = SB.sign_key("sign_port_gate", (0.05, 0.16, 0.34), (0.95, 0.95, 0.92), ["SEA PORT  -  GATE 1"]); GATE2 = SB.sign_key("sign_port_note", (0.92, 0.80, 0.15), (0.08, 0.08, 0.09), ["TRUCKS KEEP LEFT", "20 KM/H"]); BAY = SB.sign_key("sign_port_shed", (0.94, 0.94, 0.92), (0.05, 0.20, 0.45), ["TRANSIT SHED"])
 

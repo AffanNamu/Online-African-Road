@@ -3,12 +3,14 @@
   "notes": "Which road of which map leads on to which other map (docs/NATIONAL_ROADS.md). `km` is the real road between the two maps, rounded; the empty road itself is not built, the drive goes on in the next map. An end names a road of the map (empty = its main drive) and which end of it.",
   "links": [
     { "id": "lagos-island-victoria", "road": "Lagos", "km": 1, "a": { "route": "ng-lagos-island", "corridor": "ikoyi_out_0", "end": "end", "name": "Lagos Island" }, "b": { "route": "ng-lagos-victoria", "corridor": "osborne_0", "end": "start", "name": "Victoria Island" } },
+    { "id": "lagos-island-apapa", "road": "Lagos", "km": 1, "a": { "route": "ng-lagos-island", "corridor": "carter_0", "end": "start", "name": "Lagos Island" }, "b": { "route": "ng-lagos-apapa", "corridor": "", "end": "start", "name": "Apapa and the port" } },
     { "id": "lagos-ibadan-road", "road": "Third Mainland Bridge", "km": 12, "a": { "route": "ng-lagos-island", "corridor": "", "end": "start", "name": "Lagos Island" }, "b": { "route": "ng-lagos-ibadan", "corridor": "", "end": "start", "name": "Ibadan road" } },
     { "id": "ibadan-lokoja", "road": "by Akure and Okene", "km": 390, "a": { "route": "ng-lagos-ibadan", "corridor": "", "end": "end", "name": "Ibadan" }, "b": { "route": "ng-lokoja-city", "corridor": "okene_road_0", "end": "end", "name": "Lokoja" } },
     { "id": "lokoja-abuja", "road": "A2", "km": 195, "a": { "route": "ng-lokoja-city", "corridor": "", "end": "start", "name": "Lokoja" }, "b": { "route": "ng-abuja-central", "corridor": "", "end": "start", "name": "Abuja" } },
     { "id": "abuja-kaduna", "road": "A2", "km": 185, "a": { "route": "ng-abuja-central", "corridor": "azikiwe_0", "end": "start", "name": "Abuja" }, "b": { "route": "ng-kaduna-city", "corridor": "", "end": "end", "name": "Kaduna" } },
     { "id": "kaduna-kano", "road": "A2 by Zaria", "km": 230, "a": { "route": "ng-kaduna-city", "corridor": "", "end": "start", "name": "Kaduna" }, "b": { "route": "ng-kano-city", "corridor": "", "end": "start", "name": "Kano" } },
     { "id": "kaduna-yola", "road": "by Jos, Bauchi and Gombe", "km": 755, "a": { "route": "ng-kaduna-city", "corridor": "ring_n_1", "end": "end", "name": "Kaduna" }, "b": { "route": "ng-yola-city", "corridor": "numan_road_0", "end": "end", "name": "Yola" } },
-    { "id": "abuja-yola", "road": "by Lafia, Wukari and Jalingo", "km": 725, "a": { "route": "ng-abuja-central", "corridor": "east_x", "end": "end", "name": "Abuja" }, "b": { "route": "ng-yola-city", "corridor": "jalingo_road_1", "end": "end", "name": "Yola" } }
+    { "id": "abuja-yola", "road": "by Lafia, Wukari and Jalingo", "km": 725, "a": { "route": "ng-abuja-central", "corridor": "east_x", "end": "end", "name": "Abuja" }, "b": { "route": "ng-yola-city", "corridor": "jalingo_road_1", "end": "end", "name": "Yola" } },
+    { "id": "yola-mubi", "road": "by Song, Gombi and Hong", "km": 190, "a": { "route": "ng-yola-city", "corridor": "", "end": "start", "name": "Yola" }, "b": { "route": "ng-mubi-city", "corridor": "", "end": "start", "name": "Mubi" } }
   ]
 }

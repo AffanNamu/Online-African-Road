@@ -80,6 +80,7 @@ def build():
     A("south_link", "road south of the river", [(326985, 1159790), (327400, 1159730), (327900, 1159720), (328350, 1159715), (328800, 1159500), (329300, 1159420)], C, **T)
     # ---- the government quarter round Lugard Hall and Murtala Square
     A("crescent_w", "western crescent", [(328790, 1165895), (328745, 1165700), (328745, 1165480), (328790, 1165260), (328850, 1165070)], D, **V); A("crescent_e", "eastern crescent", [(329030, 1165995), (329110, 1165700), (329125, 1165430), (329120, 1165140)], D, **V)
+    A("lugard_drive", "drive before Lugard Hall", [(328765, 1165342), (328870, 1165342), (328968, 1165342), (329060, 1165342), (329122, 1165342)], D)
     A("square_s", "road south of Murtala Square", [(328146, 1164470), (328400, 1164440), (328654, 1164404), (329077, 1164423), (329385, 1164500), (329640, 1164590), (329920, 1164690)], C, left=["civic", "abw"], right=["abw", "gra"])
     A("rabah", "street north-east of the square", [(329345, 1165800), (329600, 1165930), (330000, 1166141), (330531, 1166406), (331000, 1166438), (331500, 1166375), (331950, 1166300)], C, **H)
     A("ns_e", "street of the government quarter", [(330750, 1166425), (330719, 1165625), (330641, 1165312), (330600, 1164900), (330660, 1164562), (330577, 1164154), (330510, 1163860), (330590, 1163640)], C, **H)
@@ -110,7 +111,7 @@ def build():
     c.network(); shore = banks(); c.water(shore); c.close_roads()
     import numpy as np
     def disc(e, n, r): x, z = P(e, n); t = np.arange(-r, r, 1.5); gx, gz = np.meshgrid(t, t); k = gx ** 2 + gz ** 2 < r * r; c._mark(x + gx[k], z + gz[k], 4)
-    for e0, n0, e1, n1 in ((328900, 1165330, 329040, 1165600), (329110, 1164520, 329830, 1165080)): c.reserve((*P(e0, n0), *P(e1, n1)))       # the lawn of Lugard Hall, Murtala Square
+    for e0, n0, e1, n1 in ((328885, 1165352, 329051, 1165600), (329110, 1164520, 329830, 1165080)): c.reserve((*P(e0, n0), *P(e1, n1)))       # the lawn of Lugard Hall, Murtala Square
     for e, n, r in ((327992, 1161130, 118.0), (329720, 1163950, 190.0), (329900, 1163720, 170.0), (329600, 1164230, 90.0)): disc(e, n, r)         # the stadium, the golf course
     lm = lambda prop, street, e, n, side, back, tag, **k: c.landmark(prop, *[L(prop, 1.0, tag)[q] for q in ("widthM", "depthM")], street, P(e, n), side, back, tag, **k)
     lm("lmk_kaduna_sultan_bello_mosque_a", RID, 329800, 1167560, -1, 9.0, "sultan_bello_mosque"); lm("abuja_ministry_a", RID, 328140, 1164250, -1, 10.0, "ministry_block"); lm("lagos_tower_crate_a", RID, 328190, 1163800, 1, 9.0, "tower_crate"); lm("lagos_tower_old_a", "market_way", 329150, 1164150, -1, 9.0, "tower_old"); lm("kano_hotel_a", "independence", 329435, 1165560, 1, 9.0, "hotel_square")
@@ -119,6 +120,17 @@ def build():
 
 ZONES = [("barnawa", (-600, -8800, 4300, -6500), 74.0, 0.6, ["kano_duplex_a", "aro_villa_2storey_hip_a"] * 3 + ["kano_midrise_apartments_a"]), ("kakuri", (-3600, -8800, -900, -6500), 80.0, 0.5, ["kano_midrise_apartments_a", "kano_duplex_a", "lagos_office_mid_a"]), ("east bank", (4700, -5200, 7000, 300), 78.0, 0.5, ["kano_duplex_a", "aro_villa_2storey_hip_a"] * 2 + ["kano_midrise_apartments_a"]),
          ("rigasa", (-6600, -2600, -3100, 2200), 70.0, 0.62, ["kano_duplex_a", "lagos_tenement_c", "aro_villa_2storey_hip_a"]), ("kawo", (-3200, 5900, 3600, 7200), 74.0, 0.55, ["kano_duplex_a", "kano_midrise_apartments_a", "aro_villa_2storey_hip_a"])]
+
+
+def river_life(c, r):
+    """What a river is for: canoes tied up below the bridge, fishermen drifting on both sides of it, traders on the bank."""
+    line = Curve(U([p for p, _ in RIVER])); w = lambda s: float(__import__("numpy").interp(s, line.knots, [h for _, h in RIVER])); m = line.nearest(P(327269, 1160981))[0]; out = []
+    def spot(s, k): (x, z), (dx, dz) = line.at(s), line.dir(s); return (round(x + dz * k, 1), round(z - dx * k, 1)), math.degrees(math.atan2(dx, dz))
+    for n, (ds, side, inside) in enumerate(((-52.0, -1, 13.0), (-78.0, -1, 14.0), (58.0, 1, 13.0), (92.0, 1, 15.0), (74.0, -1, 14.0))): xz, h = spot(m + ds, side * (w(m + ds) - inside)); out.append(AB.free(c, "canoes_%d" % n, "lokoja_canoes_a", xz, h + 90.0))
+    for n, (ds, side) in enumerate(((-60.0, -1), (-72.0, -1), (66.0, 1), (80.0, -1))): xz, h = spot(m + ds, side * (w(m + ds) + 24.0)); out.append(AB.free(c, "bank_%d" % n, ("lagos_street_traders_a", "lagos_street_traders_b")[n % 2], xz, h + 90.0 * (1 if side < 0 else 3)))
+    loop = lambda a, b: [v for s, k in [(a + (b - a) * t / 6, 22.0) for t in range(7)] + [(b - (b - a) * t / 6, -24.0) for t in range(7)] for v in spot(m + s, k)[0]]
+    r["fleets"] = [dict(id="fishers_%s" % n, kind="boat", props=["port_boat_canoe_a"], at=[0.0], path=loop(a, b), y=WATER_Y - 1.0, yaw=0.0, speed=0.9, loop=True, count=3, phase=0.1, dwell=0.0, cull=700.0) for n, a, b in (("up", 45.0, 420.0), ("down", -420.0, -45.0))]
+    return [q for q in out if q]
 
 
 def route(c, main):
@@ -130,15 +142,18 @@ def route(c, main):
         [dict(id="kaduna_bridge", name="Kaduna Bridge", startS=a, endS=b, valleyDepth=0.0, deckThickness=1.5, pierSpacing=30.0, pierGaps=c.gaps, overRoad=True)],
         [dict(id="wp_kawo", name="Kawo", kind="district", s=0.0), way("wp_mosque", "Sultan Bello Mosque", 329800, 1167560), way("wp_lugard", "Lugard Hall", 328850, 1165915), way("wp_abw", "Ahmadu Bello Way", 328146, 1164500), way("wp_market", "Central Market", 328250, 1162810), way("wp_bridge", "Kaduna Bridge", 327577, 1161340), way("wp_south", "Barnawa", 326965, 1160000)], ZONES)
     r["terrain"].update(materialByZone="garden", hillAmplitude=0.35); r["water"].update(level=WATER_Y, bed=WATER_Y - 3.0, bank=14.0, shore="river")
-    keep = {p["id"]: p for p in json.loads((G.ROUTES / "ng-kano-city.route.json").read_text())["propRules"]}; tree, shade = "rg_ngn_tree_street_broadleaf_a", "rg_ngn_tree_large_shade_a"
+    keep = {p["id"]: p for p in json.loads((G.MASTER / "ng-kano-city.route.json").read_text())["propRules"]}; tree, shade = "rg_ngn_tree_street_broadleaf_a", "rg_ngn_tree_large_shade_a"
     pr = [dict(keep["lights_arterial_median"], profiles="kano_arterial,abuja_avenue,kaduna_bridge"), dict(keep["lights_collector"]), dict(keep["lights_local"]), dict(keep["trees_collector"], prop=shade, spacingMin=34.0, spacingMax=60.0, side="both"),
           dict(keep["trees_arterial"], prop=shade, profiles="kano_arterial,abuja_avenue", offsetMin=1.0, offsetMax=2.6, spacingMin=30.0, spacingMax=52.0, presence=0.8), dict(keep["trees_arterial"], id="trees_avenue_b", prop=tree, profiles="abuja_avenue", offsetMin=1.0, offsetMax=2.6, spacingMin=34.0, spacingMax=60.0, presence=0.7),
           dict(keep["cars_parked"], exclusionMargin=0.1, clearOfPoles=True, clearDepth=1.8), dict(keep["shelters_collector"]), dict(keep["shelters_arterial"], profiles="kano_arterial,abuja_avenue"),
           dict(keep["cars_parked"], id="kiosks", prop="lagos_kiosks_a", side="both", profiles="kano_local,kano_collector", exclusionMargin=0.1, clearOfPoles=True, offsetMin=1.15, offsetMax=1.3, spacingMin=38.0, spacingMax=80.0, presence=0.7, clearLength=9.3, clearDepth=2.2)]
     r["propRules"] = pr; r["traffic"] = dict(densityScale=0.85, speedLimitScale=1.0, vehicleMix=["saloon_car", "minibus", "motorcycle", "tricycle_taxi", "truck"], network=True)
     put = lambda i, prop, e, n, yaw: AB.free(c, i, prop, P(e, n), yaw); m = at(327269, 1160981)
-    r["props"] = [put("lugard_hall", "lmk_kaduna_lugard_hall_a", 328968, 1165470, 180.0), put("stand_w", "kaduna_grandstand_a", 327905, 1161100, 90.0), put("stand_e", "kaduna_grandstand_a", 328085, 1161170, -90.0)] + [dict(id="rail_%d" % k, prop="kaduna_rail_span_a", text="", corridor="", s=round(m + 48.0 * (k - 1.5), 1), lateral=30.0, yawDeg=90.0, scale=1.0) for k in range(4)]
-    r["sites"] = [AB.plate(c, "murtala_square", "Murtala Square", P(329470, 1164800), 0.0, 96.0, 60.0)]
+    hx, hn = 328968, 1165470                                                                           # Lugard Hall stands in its garden: lawns, a paved forecourt, a wall with railings to the drive (docs/KADUNA_CITY.md)
+    garden = [("kaduna_lawn_a", hx + s * x, n, 180.0) for s in (-1, 1) for n in (1165369, 1165387) for x in (17.5, 39.0, 60.5)] + [("kaduna_lawn_a", hx + s * 52.0, n, 90.0) for s in (-1, 1) for n in (1165414, 1165437, 1165462)]
+    garden += [("kaduna_railing_a", hx + s * (14.5 + 12.06 * k), 1165355.5, 180.0) for s in (-1, 1) for k in range(5)] + [("kaduna_railing_a", hx + s * 73.0, 1165361.8 + 12.06 * k, 90.0) for s in (-1, 1) for k in range(12)] + [("abuja_hedge_beds_a", hx + s * 5.9, n, -90.0 * s) for s in (-1, 1) for n in (1165372, 1165387)]
+    r["props"] = [put("garden_%d" % k, *q) for k, q in enumerate(garden)] + river_life(c, r) + [put("lugard_hall", "lmk_kaduna_lugard_hall_a", 328968, 1165470, 180.0), put("stand_w", "kaduna_grandstand_a", 327905, 1161100, 90.0), put("stand_e", "kaduna_grandstand_a", 328085, 1161170, -90.0)] + [dict(id="rail_%d" % k, prop="kaduna_rail_span_a", text="", corridor="", s=round(m + 48.0 * (k - 1.5), 1), lateral=30.0, yawDeg=90.0, scale=1.0) for k in range(4)]
+    r["sites"] = [AB.plate(c, "lugard_court", "Forecourt of Lugard Hall", P(hx, 1165428), 180.0, 66.0, 40.0), AB.plate(c, "lugard_walk", "Garden walk", P(hx, 1165381), 180.0, 8.0, 48.0), AB.plate(c, "murtala_square", "Murtala Square", P(329470, 1164800), 0.0, 96.0, 60.0)]
     r["greenery"] = dict(kinds=[dict(prop=shade, weight=1.2, room=5.0), dict(prop=tree, weight=1.0, room=3.5), dict(prop="rg_ngn_tree_street_broadleaf_b", weight=1.0, room=3.0)], perHectare=16.0, patch=170.0, bare=0.40, margin=3.5, keepOff=[*P(328968, 1165470), 48.0, *P(327995, 1161135), 105.0, *P(329470, 1164800), 150.0])
     return r
 

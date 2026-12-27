@@ -26,7 +26,7 @@ public abstract class CityDistrict<T>
         string Of(RouteModel m, int i, int j) => string.Join(";", PropScatter.PlaceChunk(m, x0 + i * 200f, z0 + j * 200f, x0 + (i + 1) * 200f, z0 + (j + 1) * 200f).Select(q => $"{q.Prop} {q.Pos.X:R} {q.Pos.Y:R} {q.Pos.Z:R} {q.YawDeg:R}"));
         var a = new Dictionary<(int, int), string>(); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a[(i, j)] = Of(one, i, j);
         for (int i = 1; i >= -1; i--) for (int j = 1; j >= -1; j--) Assert.Equal(a[(i, j)], Of(two, i, j));
-        Assert.Contains(a.Values, v => v.Contains("lagos_") || v.Contains("abuja_") || v.Contains("kaduna_") || v.Contains("lokoja_") || v.Contains("yola_"));
+        Assert.Contains(a.Values, v => v.Contains("lagos_") || v.Contains("abuja_") || v.Contains("kaduna_") || v.Contains("lokoja_") || v.Contains("yola_") || v.Contains("port_"));
     }
 
     [Fact]
@@ -129,10 +129,85 @@ public class LagosVictoriaTests : LagosDistrict<LagosVictoriaTests>
     }
 }
 
+/// <summary>Eko Bridge, Apapa and the port (tools/cities/apapa.py).</summary>
+public class LagosApapaTests : LagosDistrict<LagosApapaTests>
+{
+    protected override string Id => "ng-lagos-apapa"; protected override string SkylineFile => "lagos_apapa_skyline.json"; protected override float OnTheBridge => 800f;
+
+    [Fact]
+    public void ThePortHasItsStacksShedsCranesAndShips()
+    {
+        Assert.True(Placed(k => k.StartsWith("port_stack_")) >= 400, "stacks " + Placed(k => k.StartsWith("port_stack_"))); Assert.True(Placed(k => k == "port_shed_a") >= 20, "sheds"); Assert.True(Placed(k => k.Contains("warehouse") || k.Contains("factory")) >= 100, "warehouses");
+        Assert.True(M.Spec.props.Count(p => p.prop == "port_crane_harbour_a") >= 8); Assert.True(M.Spec.fleets.Count(f => f.kind == "ship") >= 4); Assert.True(M.Spec.fleets.Count(f => f.kind == "boat") >= 6); Assert.Contains(M.Spec.sites, s => s.id == "loading_yard");
+    }
+}
+
+/// <summary>What moves beside the roads, and the bad stretches on them (Fleet.cs, docs/LAGOS_PORT_AND_RAIL.md).</summary>
+public class FleetTests
+{
+    static readonly Dictionary<string, RouteModel> Models = new Dictionary<string, RouteModel>();
+    static RouteModel Of(string id) { lock (Models) return Models.TryGetValue(id, out var m) ? m : Models[id] = RouteModel.Build(JsonSerializer.Deserialize<RouteSpec>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, id + ".route.json")), Fx.Opt)); }
+
+    [Theory] [InlineData("ng-lagos-apapa")] [InlineData("ng-lagos-island")]
+    public void NoTrainOrTrackIsEverInAPlayersWay(string id)
+    {   // the owner's rule: "no railway should block user". Every pier and station stands clear of every road, and every road under the line has at least RailSpec.Clearance of headroom
+        var m = Of(id); Assert.NotEmpty(m.Spec.rails); Assert.Empty(Railway.Conflicts(m)); var pieces = new List<Fleet.Piece>();
+        foreach (var f in m.Spec.fleets.Where(f => f.kind == "train"))
+        {
+            var fleet = new Fleet(f); var line = new Course(m.Spec.rails[0].path, false); Assert.True(f.y > m.Spec.rails[0].y + m.Spec.rails[0].under);
+            for (double t = 0; t < fleet.Cycle; t += 7.0) { pieces.Clear(); fleet.At(t, pieces); foreach (var q in pieces) { line.Nearest(q.Pos.X, q.Pos.Z, out float d); Assert.InRange(d, 0f, 3.2f); Assert.Equal(f.y, q.Pos.Y, 3); } }      // always on its track
+        }
+    }
+
+    [Theory] [InlineData("ng-lagos-apapa")] [InlineData("ng-lagos-island")]
+    public void ShipsAndBoatsStayOnTheWater(string id)
+    {
+        var m = Of(id); var pieces = new List<Fleet.Piece>();
+        foreach (var f in m.Spec.fleets.Where(f => f.kind != "train"))
+        {
+            var fleet = new Fleet(f); float room = f.kind == "ship" ? 15.6f : 12f;
+            for (double t = 0; t < Math.Min(3600.0, fleet.Cycle + 1); t += 3.0) { pieces.Clear(); fleet.At(t, pieces); foreach (var q in pieces) Assert.True(m.Water.Shore(q.Pos.X, q.Pos.Z) < -room, f.id + " touches the shore at " + q.Pos.X.ToString("0") + ", " + q.Pos.Z.ToString("0")); }
+        }
+    }
+
+    [Fact]
+    public void ATrainHaltsAtItsStationsAndKeepsItsLength()
+    {
+        var m = Of("ng-lagos-apapa"); var spec = m.Spec.fleets.First(f => f.id == "train_out"); var fleet = new Fleet(spec); var pieces = new List<Fleet.Piece>(); var halts = new HashSet<int>(); float last = fleet.FrontAt(0);
+        for (double t = 0; t < fleet.Cycle; t += 0.5)
+        {
+            float s = fleet.FrontAt(t); Assert.True(Math.Abs(s - last) <= spec.speed * 0.5f + 0.1f, "it jumps at " + t); last = s; if (fleet.Standing(t)) halts.Add((int)Math.Round(s));
+            pieces.Clear(); fleet.At(t, pieces); for (int i = 1; i < pieces.Count; i++) { float dx = pieces[i].Pos.X - pieces[i - 1].Pos.X, dz = pieces[i].Pos.Z - pieces[i - 1].Pos.Z; Assert.InRange((float)Math.Sqrt(dx * dx + dz * dz), 19.0f, 19.8f); }
+        }
+        foreach (var stop in spec.stops) Assert.Contains(halts, h => Math.Abs(h - stop) <= 1); Assert.Equal(fleet.FrontAt(123.4), new Fleet(spec).FrontAt(123.4 + fleet.Cycle), 1);      // the same for every player, and again every round
+    }
+
+    [Fact]
+    public void PassengersWalkAtTheStationAndOffTheRoads()
+    {
+        var m = Of("ng-lagos-apapa"); var defs = Fx.LoadCatalog().props.ToDictionary(p => p.id); var st = Railway.Pieces(m.Spec).First(p => p.Origin == "st_theatre"); float x0 = (float)Math.Floor(st.Pos.X / 200f) * 200f, z0 = (float)Math.Floor(st.Pos.Z / 200f) * 200f;
+        var crowd = CrowdPlanner.PlaceChunk(m, PropScatter.PlaceChunk(m, x0, z0, x0 + 200f, z0 + 200f), id => defs.TryGetValue(id, out var d) ? d : null, x0, z0, x0 + 200f, z0 + 200f).Where(a => a.Source.StartsWith("station:")).ToList();
+        Assert.True(crowd.Count(a => a.Walks) >= 6); Assert.True(crowd.Count(a => !a.Walks) >= 10);
+        foreach (var a in crowd) for (double t = 0; t < 200; t += 5) { a.At(t, out var p, out _, out _); Assert.True(CrowdPlanner.OffRoad(m, p.X, p.Z, 0.5f), "a passenger on the road"); Assert.InRange(p.Y, m.Terrain.HeightAt(p.X, p.Z) - 0.4f, st.Pos.Y + 13.8f); }
+    }
+
+    [Fact]
+    public void TheBadStretchesAreThereForTheVehicleToFeel()
+    {
+        var m = Of("ng-lagos-apapa"); Assert.True(m.Spec.troubles.Length >= 3); Assert.Contains(m.Spec.troubles, t => t.kind == "works"); var t0 = m.Spec.troubles.First(t => t.kind == "broken" && t.severity == 3);
+        Assert.Equal(3, RoadTroubles.At(m.Spec, "", (t0.from + t0.to) / 2)); Assert.Equal(0, RoadTroubles.At(m.Spec, "", t0.from - 30f)); Assert.Equal(0, RoadTroubles.At(m.Spec, "burma_0", (t0.from + t0.to) / 2));
+        int laid = 0; for (float s = t0.from; s < t0.to; s += 60f) { var p = m.Main.Spline.PositionAt(s); foreach (var q in PropScatter.PlaceChunk(m, p.X - 100f, p.Z - 100f, p.X + 100f, p.Z + 100f)) if (q.Prop.StartsWith("works_broken_road")) { laid++; Assert.True(m.Main.Spline.Nearest(q.Pos.X, q.Pos.Z, 40f, out float at, out float lat, out _)); Assert.InRange(at, t0.from - 6f, m.Spec.troubles.Max(t => t.to) + 6f); Assert.True(Math.Abs(lat) < m.Main.SectionAt(at).PavedHalfWidth); } }
+        Assert.True(laid > 40);
+    }
+
+    [Fact]
+    public void ARouteWithoutThemIsUntouched() { var m = Of("ng-abuja-central"); Assert.Empty(m.RailPieces); Assert.Same(m.Spec.skyline, Railway.WithRails(m.Spec)); Assert.Equal(0, RoadTroubles.At(m.Spec, "", 100f)); }
+}
+
 /// <summary>The packed route files the game ships (PackedText.cs) against the readable ones.</summary>
 public class PackedTextTests
 {
-    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")] [InlineData("ng-abuja-central")] [InlineData("ng-kaduna-city")] [InlineData("ng-lokoja-city")]
+    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")] [InlineData("ng-lagos-apapa")] [InlineData("ng-abuja-central")] [InlineData("ng-kaduna-city")] [InlineData("ng-lokoja-city")]
     public void TheShippedFileIsTheReadableOne(string id)
     {
         string F(string ext) => Path.Combine(AppContext.BaseDirectory, id + ".route" + ext); var packed = File.ReadAllBytes(F(".bytes")); Assert.True(PackedText.IsPacked(packed)); Assert.Equal(File.ReadAllText(F(".json")), PackedText.Read(packed));
