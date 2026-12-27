@@ -1,0 +1,34 @@
+{
+ "checks": [
+  {
+   "check": "the app installs",
+   "ok": true,
+   "more": "Performing Streamed Install\nSuccess"
+  },
+  {
+   "check": "the app opens from its icon",
+   "ok": true,
+   "more": "7.0 s on the pretend phone"
+  },
+  {
+   "check": "it knows the game's server",
+   "ok": true,
+   "more": ""
+  },
+  {
+   "check": "no error on the way",
+   "ok": false,
+   "more": "         1798329084.559  4133  4210 I Unity   : [Render] post-processing check rendererPostProcessData=present volumeTonemap=probe-failed:NullReferenceException cameraPost=True settingOn=True"
+  },
+  {
+   "check": "it is still there after leaving and coming back",
+   "ok": true,
+   "more": ""
+  }
+ ],
+ "numbers": {
+  "opened_seconds_pretend_phone": 7.0,
+  "memory_mb_first_screen": 399
+ },
+ "drawing": "-force-vulkan"
+}

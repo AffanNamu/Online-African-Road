@@ -1,0 +1,1152 @@
+--------- beginning of system
+         1798329056.111   549   601 E ActivityManager: Unable to freeze binder for 4108: -11
+         1798329056.147   549   985 W ActivityTaskManager: callingPackage for (uid=2000, pid=4212) has no WPC
+         1798329056.186   549   985 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=aro-test://phone/... flg=0x10000000 pkg=com.africanroadsonline.test cmp=com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+         1798329056.444   549   578 W ActivityManager: ProcessRecord{961a2a9 0:com.google.android.settings.intelligence/u0a118} is attached to a previous process 4108
+         1798329056.497   549   579 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+         1798329056.509   549   579 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating battery stats
+         1798329056.509   549   579 W ActivityManager: Slow operation: 63ms so far, now at startProcess: building log message
+         1798329056.509   549   579 W ActivityManager: Slow operation: 63ms so far, now at startProcess: starting to update pids map
+         1798329056.509   549   579 W ActivityManager: Slow operation: 63ms so far, now at startProcess: done updating pids map
+         1798329056.556   549   579 W ActivityManager: Slow operation: 81ms so far, now at startProcess: returned from zygote!
+         1798329056.556   549   579 W ActivityManager: Slow operation: 81ms so far, now at startProcess: done updating battery stats
+         1798329056.556   549   579 W ActivityManager: Slow operation: 81ms so far, now at startProcess: building log message
+         1798329056.556   549   579 W ActivityManager: Slow operation: 81ms so far, now at startProcess: starting to update pids map
+         1798329056.557   549   579 W ActivityManager: Slow operation: 81ms so far, now at startProcess: done updating pids map
+         1798329056.811   549  2477 W ActivityManager: Slow operation: 120ms so far, now at attachApplicationLocked: immediately before bindApplication
+         1798329056.811   549  2477 W ActivityManager: Slow operation: 121ms so far, now at attachApplicationLocked: immediately after bindApplication
+         1798329056.824   549  2477 W ActivityManager: Slow operation: 134ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+         1798329056.946   549  2474 W ActivityTaskManager: takeTaskSnapshot: taskId=8 not found or not visible
+         1798329057.104   549  1526 W ActivityManager: Slow operation: 55ms so far, now at attachApplicationLocked: immediately before bindApplication
+         1798329057.105   549  1526 W ActivityManager: Slow operation: 56ms so far, now at attachApplicationLocked: immediately after bindApplication
+         1798329057.105   549  1526 W ActivityManager: Slow operation: 56ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+--------- beginning of main
+         1798329057.447  4239  4239 V Unity   : Context Type: ActivityOrService
+         1798329057.548   549  1515 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw360dp w736dp h312dp 320dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1600, 720) mAppBounds=Rect(128, 0 - 1600, 672) mMaxBounds=Rect(0, 0 - 1600, 720) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.183 fontWeightAdjustment=0}
+         1798329057.557   549  1515 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h712dp 320dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 720, 1600) mAppBounds=Rect(0, 128 - 720, 1552) mMaxBounds=Rect(0, 0 - 720, 1600) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.183 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+         1798329058.795   549   566 I ActivityTaskManager: Displayed com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity for user 0: +2s626ms
+         1798329058.920  4239  4303 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+         1798329059.836  4239  4303 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 4, Memory = 3921mb
+         1798329059.836  4239  4303 I Unity   : ApplicationInfo 'com.africanroadsonline.test', Version '0.1.1', Min API Level '26', Target API Level '36'
+         1798329059.836  4239  4303 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
+         1798329059.837  4239  4303 I Unity   : Device Model 'Google sdk_gphone64_x86_64', OS 'Android OS 14 (API 34)'
+         1798329059.897   549  1526 E ActivityManager: Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1139:com.android.settings/1000 pkg com.android.settings
+         1798329059.897   549  1526 E ActivityManager: java.lang.Throwable
+         1798329059.897   549  1526 E ActivityManager: 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+         1798329059.897   549  1526 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+         1798329059.897   549  1526 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+         1798329059.897   549  1526 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+         1798329059.897   549  1526 E ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+         1798329059.897   549  1526 E ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+         1798329059.897   549  1526 E ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+         1798329059.897   549  1526 E ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+         1798329061.026  4239  4303 I Unity   : Company Name: African Roads Online
+         1798329061.026  4239  4303 I Unity   : Product Name: African Roads Online
+         1798329063.914   549   566 I ActivityTaskManager: Fully drawn com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity: +7s763ms
+         1798329065.319   549   579 W ActivityManager: Slow operation: 77ms so far, now at startProcess: done updating battery stats
+         1798329065.319   549   579 W ActivityManager: Slow operation: 77ms so far, now at startProcess: building log message
+         1798329065.319   549   579 W ActivityManager: Slow operation: 77ms so far, now at startProcess: starting to update pids map
+         1798329065.320   549   579 W ActivityManager: Slow operation: 78ms so far, now at startProcess: done updating pids map
+         1798329065.320   549   579 W ActivityManager: Slow operation: 56ms so far, now at startProcess: asking zygote to start proc
+         1798329065.346   549   579 W ActivityManager: Slow operation: 82ms so far, now at startProcess: returned from zygote!
+         1798329065.346   549   579 W ActivityManager: Slow operation: 82ms so far, now at startProcess: done updating battery stats
+         1798329065.346   549   579 W ActivityManager: Slow operation: 82ms so far, now at startProcess: building log message
+         1798329065.347   549   579 W ActivityManager: Slow operation: 83ms so far, now at startProcess: starting to update pids map
+         1798329065.347   549   579 W ActivityManager: Slow operation: 83ms so far, now at startProcess: done updating pids map
+         1798329065.347   549   579 W ActivityManager: Slow operation: 52ms so far, now at startProcess: asking zygote to start proc
+         1798329065.503   549   579 W ActivityManager: Slow operation: 208ms so far, now at startProcess: returned from zygote!
+         1798329065.559   549   579 W ActivityManager: Slow operation: 264ms so far, now at startProcess: done updating battery stats
+         1798329065.559   549   579 W ActivityManager: Slow operation: 264ms so far, now at startProcess: building log message
+         1798329065.559   549   579 W ActivityManager: Slow operation: 264ms so far, now at startProcess: starting to update pids map
+         1798329065.559   549   579 W ActivityManager: Slow operation: 264ms so far, now at startProcess: done updating pids map
+         1798329065.559   549   579 W ActivityManager: Slow operation: 113ms so far, now at startProcess: asking zygote to start proc
+         1798329065.580   549   579 W ActivityManager: Slow operation: 134ms so far, now at startProcess: returned from zygote!
+         1798329065.580   549   579 W ActivityManager: Slow operation: 134ms so far, now at startProcess: done updating battery stats
+         1798329065.580   549   579 W ActivityManager: Slow operation: 134ms so far, now at startProcess: building log message
+         1798329065.580   549   579 W ActivityManager: Slow operation: 134ms so far, now at startProcess: starting to update pids map
+         1798329065.580   549   579 W ActivityManager: Slow operation: 134ms so far, now at startProcess: done updating pids map
+         1798329065.642   549   579 W ActivityManager: Slow operation: 92ms so far, now at startProcess: returned from zygote!
+         1798329065.668  4239  4303 I Unity   : [Settings] applied master=1.00 engine=1.00 steering=1.00 shake=1.00 hour=-1.0 names=True minimap=True shadows=True post=True speed=km/h quality=auto traffic=medium fps=False startup=True
+         1798329065.668  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329065.668  4239  4303 I Unity   : ARO.Game.SettingsStore:Apply(GameSettings, Boolean)
+         1798329065.668  4239  4303 I Unity   : ARO.Game.SettingsStore:Boot()
+         1798329065.668  4239  4303 I Unity   : 
+         1798329065.669  4239  4303 I Unity   : [Settings] loaded changed=0 stored=no
+         1798329065.669  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329065.669  4239  4303 I Unity   : ARO.Game.SettingsStore:Boot()
+         1798329065.669  4239  4303 I Unity   : 
+         1798329065.689   549   579 W ActivityManager: Slow operation: 139ms so far, now at startProcess: done updating battery stats
+         1798329065.690   549   579 W ActivityManager: Slow operation: 139ms so far, now at startProcess: building log message
+         1798329065.690   549   579 W ActivityManager: Slow operation: 139ms so far, now at startProcess: starting to update pids map
+         1798329065.690   549   579 W ActivityManager: Slow operation: 139ms so far, now at startProcess: done updating pids map
+         1798329065.812  4239  4303 I Unity   : [Boot] African Roads Online starting, backend configured.
+         1798329065.812  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329065.812  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329065.812  4239  4303 I Unity   : 
+         1798329065.880  4239  4303 I Unity   : [Smoke] driving the test corridor ng-kano-city
+         1798329065.880  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329065.880  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329065.880  4239  4303 I Unity   : 
+         1798329065.968  4239  4303 I Unity   : [Props] catalog loaded: 132 props (132 development placeholders, 0 production)
+         1798329065.968  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329065.968  4239  4303 I Unity   : ARO.World.PropLibrary:EnsureLoaded()
+         1798329065.968  4239  4303 I Unity   : ARO.World.PropLibrary:KnownIds()
+         1798329065.968  4239  4303 I Unity   : ARO.World.RouteDefinition:Prepare()
+         1798329065.968  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329065.968  4239  4303 I Unity   : 
+         1798329067.033   549  1068 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+         1798329068.984  4239  4303 I Unity   : [Route] ng-kano-city: 11 control points, 3.9 km (real road 210 km), 2 profile runs, 1 bridges, 482 junctions, 157 polyline nodes
+         1798329068.984  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329068.984  4239  4303 I Unity   : ARO.World.RouteDefinition:Prepare()
+         1798329068.984  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329068.984  4239  4303 I Unity   : 
+         1798329068.997  4239  4303 I Unity   : [Render] tier=low (url='aro-test://phone/?smoke=drive&quality=low&vehicle=car_lux_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=11') shadows=60m x1 msaa=1 renderScale=0.8 loadRadius=2 post=on (tonemap=True(neutral) grade=False vignette=False bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=PerPixel maxAdditionalLights=4 lampLights=0 lampGlowRange=250 wetEffects=True graphicsApi=OpenGLES3 rendererPostProcessData=present
+         1798329068.997  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329068.997  4239  4303 I Unity   : ARO.World.RenderingRig:Init(Camera, Light)
+         1798329068.997  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329068.997  4239  4303 I Unity   : 
+         1798329069.652  4239  4303 I Unity   : [Instancing] on: real buildings are drawn with GPU instancing
+         1798329069.652  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329069.652  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329069.652  4239  4303 I Unity   : 
+         1798329069.659  4239  4303 I Unity   : [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+         1798329069.659  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329069.659  4239  4303 I Unity   : ARO.Vehicles.FollowCamera:Awake()
+         1798329069.659  4239  4303 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798329069.659  4239  4303 I Unity   : UnityEngine.GameObject:AddComponent()
+         1798329069.659  4239  4303 I Unity   : ARO.Game.DrivingSession:Init(GameServices, RouteDefinition, Dictionary`2, Material, Material, Material, ChunkStreamer)
+         1798329069.659  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329069.659  4239  4303 I Unity   : 
+         1798329069.712  4239  4303 I Unity   : [Ads] ready (service), route ng-kano-city, atlas 2048x1024 (8 MB)
+         1798329069.712  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329069.712  4239  4303 I Unity   : ARO.Game.AdService:Init(GameServices, RouteDefinition, ChunkStreamer, Boolean)
+         1798329069.712  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329069.712  4239  4303 I Unity   : 
+         1798329069.839  4239  4303 I Unity   : [Light] sky=clouds (ARO/SkyClouds)
+         1798329069.839  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329069.839  4239  4303 I Unity   : ARO.World.TimeOfDay:Awake()
+         1798329069.839  4239  4303 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798329069.839  4239  4303 I Unity   : UnityEngine.GameObject:AddComponent()
+         1798329069.839  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329069.839  4239  4303 I Unity   : 
+         1798329069.839  4239  4303 I Unity   : [Light] cloud sky detail=low
+         1798329069.839  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329069.839  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329069.839  4239  4303 I Unity   : 
+         1798329069.851  4239  4303 I Unity   : [Lamp] init glow=ok puddles=ok emissive=ok trafficLamps=ok realLights=0 glowRange=250 wetEffects=True mode=Auto additionalLights=PerPixel perObjectLimit=4
+         1798329069.851  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329069.851  4239  4303 I Unity   : ARO.World.StreetLightSystem:Init(TimeOfDay, WeatherSystem, RouteDefinition, WorldMaterials, QualityTier, Transform)
+         1798329069.851  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329069.851  4239  4303 I Unity   : 
+         1798329069.858  4239  4303 I Unity   : [Crowd] ready: 10 designs, budget 20 people within 140 m
+         1798329069.858  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329069.858  4239  4303 I Unity   : ARO.World.CrowdRenderer:Init(Material)
+         1798329069.858  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329069.858  4239  4303 I Unity   : 
+         1798329070.172  4239  4303 I Unity   : [Crowd] real people: 10 designs, atlas 2048 px, LOD0 3194 / LOD1 896 triangles
+         1798329070.172  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.172  4239  4303 I Unity   : ARO.World.CrowdRenderer:UseReal(PeopleAsset, Texture2D)
+         1798329070.172  4239  4303 I Unity   : ARO.Game.GameBootstrap:LoadRealPeople(CrowdRenderer)
+         1798329070.172  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329070.172  4239  4303 I Unity   : 
+         1798329070.274  4239  4303 I Unity   : [CarNav] ng-kano-city: 483 roads, 5336 lanes in 83 ms
+         1798329070.274  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.274  4239  4303 I Unity   : ARO.Game.CarNav:Create(DrivingSession, Hud, RouteDefinition)
+         1798329070.274  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329070.274  4239  4303 I Unity   : 
+         1798329070.311  4239  4303 I Unity   : [Touch] controls off
+         1798329070.311  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.311  4239  4303 I Unity   : ARO.Game.TouchControls:Init(DrivingSession, Hud, CarScreen, Action)
+         1798329070.311  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329070.311  4239  4303 I Unity   : 
+         1798329070.311  4239  4303 I Unity   : [Touch] ready style=Slide mobile=True touchscreen=True
+         1798329070.311  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.311  4239  4303 I Unity   : ARO.Game.TouchControls:Init(DrivingSession, Hud, CarScreen, Action)
+         1798329070.311  4239  4303 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798329070.311  4239  4303 I Unity   : 
+         1798329070.313  4239  4303 I Unity   : [Phone] com.africanroadsonline.test 0.1.1 on Google sdk_gphone64_x86_64, Android OS 14 / API-34 (UE1A.230829.050/12077443), Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)) (OpenGLES3), memory 3921 MB, screen 1600x720 safe (x:128.00, y:0.00, width:1472.00, height:720.00)
+         1798329070.313  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.313  4239  4303 I Unity   : ARO.Game.PhoneApp:Start()
+         1798329070.313  4239  4303 I Unity   : 
+         1798329070.388  4239  4303 I Unity   : [Traffic] model car_saloon_01: triangles 72969/26739/5900, 2340 KB
+         1798329070.388  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.388  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329070.388  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329070.388  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329070.388  4239  4303 I Unity   : 
+         1798329070.412  4239  4303 I Unity   : [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035
+         1798329070.412  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.412  4239  4303 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798329070.412  4239  4303 I Unity   : ARO.World.TimeOfDay:Update()
+         1798329070.412  4239  4303 I Unity   : 
+         1798329070.413  4239  4303 I Unity   : [Lamp] level=0.000 clock=0.000 hour=11.00 mode=Auto chunks=0 lamps=0 halos=0 pools=0 streaks=0 glowVerts=0 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=0
+         1798329070.413  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.413  4239  4303 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798329070.413  4239  4303 I Unity   : 
+         1798329070.426  4239  4303 I Unity   : [Smoke] drive scenario: skipping sign-in
+         1798329070.426  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.426  4239  4303 I Unity   : ARO.Game.<StartUp>d__15:MoveNext()
+         1798329070.426  4239  4303 I Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+         1798329070.426  4239  4303 I Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+         1798329070.426  4239  4303 I Unity   : UnityEngine.WorkRequest:Invoke()
+         1798329070.426  4239  4303 I Unity   : UnityEngine.UnitySynchronizationContext:Exec()
+         1798329070.426  4239  4303 I Unity   : 
+         1798329070.650  4239  4303 I Unity   : [Vehicles] car_lux_01 read from its vehicle file: 33 meshes, triangles 186192/86847/44955/28518, 5917 KB
+         1798329070.650  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.650  4239  4303 I Unity   : ARO.Vehicles.VehicleModelFactory:Load(String)
+         1798329070.650  4239  4303 I Unity   : ARO.Vehicles.VehicleModelFactory:Create(VehicleDefinition, Vector3, Quaternion)
+         1798329070.650  4239  4303 I Unity   : ARO.Vehicles.TruckFactory:Create(VehicleDefinition, Vector3, Quaternion, Material, Material, Boolean)
+         1798329070.650  4239  4303 I Unity   : ARO.Game.DrivingSession:Enter(OwnedVehicleDto, Nullable`1, Nullable`1)
+         1798329070.650  4239  4303 I Unity   : ARO.Game.<StartUp>d__15:MoveNext()
+         1798329070.650  4239  4303 I Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+         1798329070.650  4239  4303 I Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+         1798329070.650  4239  4303 I Unity   : UnityEngine.WorkRequest:Invoke()
+         1798329070.650  4239  4303 I Unity   : UnityEngine.UnitySynchronizationContext:Exec()
+         1798329070.650  4239  4303 I Unity   : 
+         1798329070.709  4239  4303 W Unity   : WheelCollider requires an attached Rigidbody to function.
+         1798329070.709  4239  4303 W Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798329070.709  4239  4303 W Unity   : UnityEngine.GameObject:AddComponent()
+         1798329070.709  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Collider(Transform, Wheel, VehicleSpec, Single, Int32)
+         1798329070.709  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Create(VehicleDefinition, Vector3, Quaternion)
+         1798329070.709  4239  4303 W Unity   : ARO.Vehicles.TruckFactory:Create(VehicleDefinition, Vector3, Quaternion, Material, Material, Boolean)
+         1798329070.709  4239  4303 W Unity   : ARO.Game.DrivingSession:Enter(OwnedVehicleDto, Nullable`1, Nullable`1)
+         1798329070.709  4239  4303 W Unity   : ARO.Game.<StartUp>d__15:MoveNext()
+         1798329070.709  4239  4303 W Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+         1798329070.709  4239  4303 W Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+         1798329070.709  4239  4303 W Unity   : UnityEngine.WorkRequest:Invoke()
+         1798329070.709  4239  4303 W Unity   : UnityEngine.UnitySynchronizationContext:Exec()
+         1798329070.709  4239  4303 W Unity   : 
+         1798329070.709  4239  4303 W Unity   : [ line 1707242160]
+         1798329070.709  4239  4303 W Unity   : 
+         1798329070.710  4239  4303 W Unity   : WheelCollider requires an attached Rigidbody to function.
+         1798329070.710  4239  4303 W Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798329070.710  4239  4303 W Unity   : UnityEngine.GameObject:AddComponent()
+         1798329070.710  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Collider(Transform, Wheel, VehicleSpec, Single, Int32)
+         1798329070.710  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Create(VehicleDefinition, Vector3, Quaternion)
+         1798329070.710  4239  4303 W Unity   : ARO.Vehicles.TruckFactory:Create(VehicleDefinition, Vector3, Quaternion, Material, Material, Boolean)
+         1798329070.710  4239  4303 W Unity   : ARO.Game.DrivingSession:Enter(OwnedVehicleDto, Nullable`1, Nullable`1)
+         1798329070.710  4239  4303 W Unity   : ARO.Game.<StartUp>d__15:MoveNext()
+         1798329070.710  4239  4303 W Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+         1798329070.710  4239  4303 W Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+         1798329070.710  4239  4303 W Unity   : UnityEngine.WorkRequest:Invoke()
+         1798329070.710  4239  4303 W Unity   : UnityEngine.UnitySynchronizationContext:Exec()
+         1798329070.710  4239  4303 W Unity   : 
+         1798329070.710  4239  4303 W Unity   : [ line 1707242240]
+         1798329070.710  4239  4303 W Unity   : 
+         1798329070.716  4239  4303 W Unity   : WheelCollider requires an attached Rigidbody to function.
+         1798329070.716  4239  4303 W Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798329070.716  4239  4303 W Unity   : UnityEngine.GameObject:AddComponent()
+         1798329070.716  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Collider(Transform, Wheel, VehicleSpec, Single, Int32)
+         1798329070.716  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Create(VehicleDefinition, Vector3, Quaternion)
+         1798329070.716  4239  4303 W Unity   : ARO.Vehicles.TruckFactory:Create(VehicleDefinition, Vector3, Quaternion, Material, Material, Boolean)
+         1798329070.716  4239  4303 W Unity   : ARO.Game.DrivingSession:Enter(OwnedVehicleDto, Nullable`1, Nullable`1)
+         1798329070.716  4239  4303 W Unity   : ARO.Game.<StartUp>d__15:MoveNext()
+         1798329070.716  4239  4303 W Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+         1798329070.716  4239  4303 W Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+         1798329070.716  4239  4303 W Unity   : UnityEngine.WorkRequest:Invoke()
+         1798329070.716  4239  4303 W Unity   : UnityEngine.UnitySynchronizationContext:Exec()
+         1798329070.716  4239  4303 W Unity   : 
+         1798329070.716  4239  4303 W Unity   : [ line 1707242160]
+         1798329070.716  4239  4303 W Unity   : 
+         1798329070.716  4239  4303 W Unity   : WheelCollider requires an attached Rigidbody to function.
+         1798329070.716  4239  4303 W Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798329070.716  4239  4303 W Unity   : UnityEngine.GameObject:AddComponent()
+         1798329070.716  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Collider(Transform, Wheel, VehicleSpec, Single, Int32)
+         1798329070.716  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Create(VehicleDefinition, Vector3, Quaternion)
+         1798329070.716  4239  4303 W Unity   : ARO.Vehicles.TruckFactory:Create(VehicleDefinition, Vector3, Quaternion, Material, Material, Boolean)
+         1798329070.716  4239  4303 W Unity   : ARO.Game.DrivingSession:Enter(OwnedVehicleDto, Nullable`1, Nullable`1)
+         1798329070.716  4239  4303 W Unity   : ARO.Game.<StartUp>d__15:MoveNext()
+         1798329070.716  4239  4303 W Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+         1798329070.716  4239  4303 W Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+         1798329070.716  4239  4303 W Unity   : UnityEngine.WorkRequest:Invoke()
+         1798329070.716  4239  4303 W Unity   : UnityEngine.UnitySynchronizationContext:Exec()
+         1798329070.716  4239  4303 W Unity   : 
+         1798329070.716  4239  4303 W Unity   : [ line 1707242240]
+         1798329070.716  4239  4303 W Unity   : 
+         1798329070.716  4239  4303 W Unity   : WheelCollider requires an attached Rigidbody to function.
+         1798329070.716  4239  4303 W Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798329070.716  4239  4303 W Unity   : UnityEngine.GameObject:AddComponent()
+         1798329070.716  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Collider(Transform, Wheel, VehicleSpec, Single, Int32)
+         1798329070.716  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Create(VehicleDefinition, Vector3, Quaternion)
+         1798329070.716  4239  4303 W Unity   : ARO.Vehicles.TruckFactory:Create(VehicleDefinition, Vector3, Quaternion, Material, Material, Boolean)
+         1798329070.716  4239  4303 W Unity   : ARO.Game.DrivingSession:Enter(OwnedVehicleDto, Nullable`1, Nullable`1)
+         1798329070.716  4239  4303 W Unity   : ARO.Game.<StartUp>d__15:MoveNext()
+         1798329070.716  4239  4303 W Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+         1798329070.716  4239  4303 W Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+         1798329070.716  4239  4303 W Unity   : UnityEngine.WorkRequest:Invoke()
+         1798329070.716  4239  4303 W Unity   : UnityEngine.UnitySynchronizationContext:Exec()
+         1798329070.716  4239  4303 W Unity   : 
+         1798329070.716  4239  4303 W Unity   : [ line 1707242160]
+         1798329070.716  4239  4303 W Unity   : 
+         1798329070.717  4239  4303 W Unity   : WheelCollider requires an attached Rigidbody to function.
+         1798329070.717  4239  4303 W Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798329070.717  4239  4303 W Unity   : UnityEngine.GameObject:AddComponent()
+         1798329070.717  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Collider(Transform, Wheel, VehicleSpec, Single, Int32)
+         1798329070.717  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Create(VehicleDefinition, Vector3, Quaternion)
+         1798329070.717  4239  4303 W Unity   : ARO.Vehicles.TruckFactory:Create(VehicleDefinition, Vector3, Quaternion, Material, Material, Boolean)
+         1798329070.717  4239  4303 W Unity   : ARO.Game.DrivingSession:Enter(OwnedVehicleDto, Nullable`1, Nullable`1)
+         1798329070.717  4239  4303 W Unity   : ARO.Game.<StartUp>d__15:MoveNext()
+         1798329070.717  4239  4303 W Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+         1798329070.717  4239  4303 W Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+         1798329070.717  4239  4303 W Unity   : UnityEngine.WorkRequest:Invoke()
+         1798329070.717  4239  4303 W Unity   : UnityEngine.UnitySynchronizationContext:Exec()
+         1798329070.717  4239  4303 W Unity   : 
+         1798329070.717  4239  4303 W Unity   : [ line 1707242240]
+         1798329070.717  4239  4303 W Unity   : 
+         1798329070.717  4239  4303 W Unity   : WheelCollider requires an attached Rigidbody to function.
+         1798329070.717  4239  4303 W Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798329070.717  4239  4303 W Unity   : UnityEngine.GameObject:AddComponent()
+         1798329070.717  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Collider(Transform, Wheel, VehicleSpec, Single, Int32)
+         1798329070.717  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Create(VehicleDefinition, Vector3, Quaternion)
+         1798329070.717  4239  4303 W Unity   : ARO.Vehicles.TruckFactory:Create(VehicleDefinition, Vector3, Quaternion, Material, Material, Boolean)
+         1798329070.717  4239  4303 W Unity   : ARO.Game.DrivingSession:Enter(OwnedVehicleDto, Nullable`1, Nullable`1)
+         1798329070.717  4239  4303 W Unity   : ARO.Game.<StartUp>d__15:MoveNext()
+         1798329070.717  4239  4303 W Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+         1798329070.717  4239  4303 W Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+         1798329070.717  4239  4303 W Unity   : UnityEngine.WorkRequest:Invoke()
+         1798329070.717  4239  4303 W Unity   : UnityEngine.UnitySynchronizationContext:Exec()
+         1798329070.717  4239  4303 W Unity   : 
+         1798329070.717  4239  4303 W Unity   : [ line 1707242160]
+         1798329070.717  4239  4303 W Unity   : 
+         1798329070.725  4239  4303 W Unity   : WheelCollider requires an attached Rigidbody to function.
+         1798329070.725  4239  4303 W Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798329070.725  4239  4303 W Unity   : UnityEngine.GameObject:AddComponent()
+         1798329070.725  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Collider(Transform, Wheel, VehicleSpec, Single, Int32)
+         1798329070.725  4239  4303 W Unity   : ARO.Vehicles.VehicleModelFactory:Create(VehicleDefinition, Vector3, Quaternion)
+         1798329070.725  4239  4303 W Unity   : ARO.Vehicles.TruckFactory:Create(VehicleDefinition, Vector3, Quaternion, Material, Material, Boolean)
+         1798329070.725  4239  4303 W Unity   : ARO.Game.DrivingSession:Enter(OwnedVehicleDto, Nullable`1, Nullable`1)
+         1798329070.725  4239  4303 W Unity   : ARO.Game.<StartUp>d__15:MoveNext()
+         1798329070.725  4239  4303 W Unity   : System.Threading.ExecutionContext:RunInternal(ExecutionContext, ContextCallback, Object, Boolean)
+         1798329070.725  4239  4303 W Unity   : System.Runtime.CompilerServices.MoveNextRunner:Run()
+         1798329070.725  4239  4303 W Unity   : UnityEngine.WorkRequest:Invoke()
+         1798329070.725  4239  4303 W Unity   : UnityEngine.UnitySynchronizationContext:Exec()
+         1798329070.725  4239  4303 W Unity   : 
+         1798329070.725  4239  4303 W Unity   : [ line 1707242240]
+         1798329070.725  4239  4303 W Unity   : 
+         1798329070.773  4239  4303 I Unity   : [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
+         1798329070.773  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.773  4239  4303 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798329070.773  4239  4303 I Unity   : 
+         1798329070.774  4239  4303 I Unity   : [Camera] bound vehicle=Obudu Regent category=Car view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+         1798329070.774  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.774  4239  4303 I Unity   : ARO.Vehicles.FollowCamera:Bind()
+         1798329070.774  4239  4303 I Unity   : ARO.Vehicles.FollowCamera:Step(Single)
+         1798329070.774  4239  4303 I Unity   : 
+         1798329070.781  4239  4303 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=1.00 hour=11.0 transient=0 people=real
+         1798329070.781  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.781  4239  4303 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798329070.781  4239  4303 I Unity   : 
+         1798329070.976  4239  4303 I Unity   : RenderGraph is now enabled.
+         1798329070.976  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329070.976  4239  4303 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipeline:.ctor(UniversalRenderPipelineAsset)
+         1798329070.976  4239  4303 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset:CreatePipeline()
+         1798329070.976  4239  4303 I Unity   : UnityEngine.Rendering.RenderPipelineAsset:InternalCreatePipeline()
+         1798329070.976  4239  4303 I Unity   : UnityEngine.Rendering.RenderPipelineManager:TryPrepareRenderPipeline(RenderPipelineAsset)
+         1798329070.976  4239  4303 I Unity   : UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal(RenderPipelineAsset, IntPtr, Object)
+         1798329070.976  4239  4303 I Unity   : 
+         1798329072.395  4239  4303 I Unity   : [Music] no songs of the game's own in this build
+         1798329072.395  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.395  4239  4303 I Unity   : ARO.Game.<Load>d__49:MoveNext()
+         1798329072.395  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329072.395  4239  4303 I Unity   : 
+         1798329072.403  4239  4303 I Unity   : [Touch] controls on
+         1798329072.403  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.403  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329072.403  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329072.403  4239  4303 I Unity   : 
+         1798329072.503  4239  4303 I Unity   : [Touch] screen 1600x720 = 800x360 points, insets 64,0,0,0, shapes 1024x512 drawn in 83 ms
+         1798329072.503  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.503  4239  4303 I Unity   : ARO.Game.TouchControls:ReadScreen(Boolean)
+         1798329072.503  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329072.503  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329072.503  4239  4303 I Unity   : 
+         1798329072.504  4239  4303 I Unity   : [Touch] t=0.02 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329072.504  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.504  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329072.504  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329072.504  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329072.504  4239  4303 I Unity   : 
+         1798329072.508  4239  4303 I Unity   : [Touch] places Steer=102,48,155,55 Gas=753,71,61,113 Brake=685,59,57,89 GearReverse=714,158,46,39 GearDrive=760,158,46,39 Handbrake=760,210,46,46 Horn=93,163,46,46 Lights=148,163,46,46 IndicatorLeft=93,112,46,39 Hazard=144,112,46,39 IndicatorRight=195,112,46,39 Menu=491,329,41,41 Camera=587,329,41,41 Setup=539,329,41,41 Refuel=400,129,138,42
+         1798329072.508  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.508  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329072.508  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329072.508  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329072.508  4239  4303 I Unity   : 
+         1798329072.508  4239  4303 I Unity   : [Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True
+         1798329072.508  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.508  4239  4303 I Unity   : ARO.World.RenderingRig:Update()
+         1798329072.508  4239  4303 I Unity   : 
+         1798329072.526  4239  4303 I Unity   : [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035
+         1798329072.526  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.526  4239  4303 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798329072.526  4239  4303 I Unity   : ARO.World.TimeOfDay:Update()
+         1798329072.526  4239  4303 I Unity   : 
+         1798329072.527  4239  4303 I Unity   : [Lamp] level=0.000 clock=0.000 hour=11.00 mode=Auto chunks=0 lamps=0 halos=0 pools=0 streaks=0 glowVerts=0 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=0
+         1798329072.527  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.527  4239  4303 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798329072.527  4239  4303 I Unity   : 
+         1798329072.549  4239  4303 I Unity   : [Perf] tier=low visibleTris=171281 drawEstimate=14 visibleRenderers=14 chunks=25 textures=114 textureMB=20.3 heapMB=49.2 avgFrameMs=4567.5 engineCounters=unavailable instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=0 propTris=0 props=0 pending=179 buildMs=0 worstStageMs=0
+         1798329072.549  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.549  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329072.549  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329072.549  4239  4303 I Unity   : 
+         1798329072.550  4239  4303 I Unity   : [Light] beam=Off lights=2 highBeamLamps=0
+         1798329072.550  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.550  4239  4303 I Unity   : ARO.Vehicles.VehicleLights:ApplyBeam(Beam)
+         1798329072.550  4239  4303 I Unity   : ARO.Vehicles.VehicleLights:Update()
+         1798329072.550  4239  4303 I Unity   : 
+         1798329072.554  4239  4303 I Unity   : [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.22 on=False
+         1798329072.554  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.554  4239  4303 I Unity   : ARO.Vehicles.VehicleLights:ApplyBeam(Beam)
+         1798329072.554  4239  4303 I Unity   : ARO.Vehicles.VehicleLights:Update()
+         1798329072.554  4239  4303 I Unity   : 
+         1798329072.555  4239  4303 I Unity   : [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.22 on=False
+         1798329072.555  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.555  4239  4303 I Unity   : ARO.Vehicles.VehicleLights:ApplyBeam(Beam)
+         1798329072.555  4239  4303 I Unity   : ARO.Vehicles.VehicleLights:Update()
+         1798329072.555  4239  4303 I Unity   : 
+         1798329072.556  4239  4303 I Unity   : [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=0.02
+         1798329072.556  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.556  4239  4303 I Unity   : ARO.Vehicles.VehicleLights:Update()
+         1798329072.556  4239  4303 I Unity   : 
+         1798329072.752  4239  4303 I Unity   : [Traffic] model car_hatch_01: triangles 70700/25802/5640, 2262 KB
+         1798329072.752  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.752  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329072.752  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329072.752  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329072.752  4239  4303 I Unity   : 
+         1798329072.764  4239  4303 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=1.00 hour=11.0 transient=0 people=real
+         1798329072.764  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329072.764  4239  4303 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798329072.764  4239  4303 I Unity   : 
+         1798329073.148  4239  4303 I Unity   : [Touch] t=0.35 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329073.148  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329073.148  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329073.148  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329073.148  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329073.148  4239  4303 I Unity   : 
+         1798329073.149  4239  4303 I Unity   : [Touch] places Steer=102,48,155,55 Gas=753,71,61,113 Brake=685,59,57,89 GearReverse=714,158,46,39 GearDrive=760,158,46,39 Handbrake=760,210,46,46 Horn=93,163,46,46 Lights=148,163,46,46 IndicatorLeft=93,112,46,39 Hazard=144,112,46,39 IndicatorRight=195,112,46,39 Menu=491,329,41,41 Camera=587,329,41,41 Setup=539,329,41,41 Refuel=400,129,138,42
+         1798329073.149  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329073.149  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329073.149  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329073.149  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329073.149  4239  4303 I Unity   : 
+         1798329073.149  4239  4303 I Unity   : [Phone] first pictures after 10.0 s
+         1798329073.149  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329073.149  4239  4303 I Unity   : ARO.Game.PhoneApp:Update()
+         1798329073.149  4239  4303 I Unity   : 
+         1798329073.152  4239  4303 I Unity   : [Drive] ground ready after 7.2s at y=9.67; vehicle released
+         1798329073.152  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329073.152  4239  4303 I Unity   : ARO.Game.DrivingSession:TryRelease()
+         1798329073.152  4239  4303 I Unity   : 
+         1798329073.310  4239  4303 I Unity   : [Traffic] model van_family_01: triangles 77820/28327/6253, 2508 KB
+         1798329073.310  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329073.310  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329073.310  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329073.310  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329073.310  4239  4303 I Unity   : 
+         1798329076.322  4239  4303 I Unity   : [Touch] t=0.69 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329076.322  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329076.322  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329076.322  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329076.322  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329076.322  4239  4303 I Unity   : 
+         1798329076.324  4239  4303 I Unity   : [Drive] t=0.7 pos=(1418.7,10.94,1674.8) kmh=0.0 dist=0.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329076.324  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329076.324  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329076.324  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329076.324  4239  4303 I Unity   : 
+         1798329076.325  4239  4303 I Unity   : [UIDiag] targets (fraction of screen, origin top-left): screen=1600x720
+         1798329076.325  4239  4303 I Unity   :   TARGET Button 'Btn_CarScreen' x=0.879 y=0.179
+         1798329076.325  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329076.325  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogTargets()
+         1798329076.325  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329076.325  4239  4303 I Unity   : 
+         1798329076.326  4239  4303 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798329076.326  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329076.326  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329076.326  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329076.326  4239  4303 I Unity   : 
+         1798329076.327  4239  4303 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=0 focused=True
+         1798329076.327  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329076.327  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329076.327  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329076.327  4239  4303 I Unity   : 
+         1798329076.414  4239  4303 I Unity   : [Traffic] model suv_family_01: triangles 73394/26780/5843, 2358 KB
+         1798329076.414  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329076.414  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329076.414  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329076.414  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329076.414  4239  4303 I Unity   : 
+         1798329078.636  4239  4303 W Unity   : [World] slow stage: Props of chunk (7, 8) took 2219 ms
+         1798329078.636  4239  4303 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329078.636  4239  4303 W Unity   : ARO.World.<Pump>d__60:MoveNext()
+         1798329078.636  4239  4303 W Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329078.636  4239  4303 W Unity   : 
+         1798329078.643  4239  4303 I Unity   : [Instancing] buildings=2 draws=2 tris=3657 registered=19 beyondLodOrCull=2 far=0 outOfView=15 chunks=1 plans=10 prefabFallback=0 lodBias=0.7 fov=57
+         1798329078.643  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329078.643  4239  4303 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798329078.643  4239  4303 I Unity   : 
+         1798329079.061  4239  4303 I Unity   : [Touch] t=1.02 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329079.061  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329079.061  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329079.061  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329079.061  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329079.061  4239  4303 I Unity   : 
+         1798329079.062  4239  4303 I Unity   : [Drive] t=1.0 pos=(1418.7,9.85,1674.8) kmh=0.0 dist=1.2 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329079.062  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329079.062  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329079.062  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329079.062  4239  4303 I Unity   : 
+         1798329079.063  4239  4303 I Unity   : [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035
+         1798329079.063  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329079.063  4239  4303 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798329079.063  4239  4303 I Unity   : ARO.World.TimeOfDay:Update()
+         1798329079.063  4239  4303 I Unity   : 
+         1798329079.064  4239  4303 I Unity   : [Lamp] level=0.000 clock=0.000 hour=11.00 mode=Auto chunks=1 lamps=7 halos=7 pools=7 streaks=7 glowVerts=175 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=1
+         1798329079.064  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329079.064  4239  4303 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798329079.064  4239  4303 I Unity   : 
+         1798329079.070  4239  4303 I Unity   : [Perf] tier=low visibleTris=200350 drawEstimate=24 visibleRenderers=17 chunks=25 textures=162 textureMB=20.3 heapMB=54.8 avgFrameMs=2233.3 engineDraws=47 engineTris=192286 setPass=17 instancedBuildings=2 instancedDraws=2 terrainTris=960 roadTris=1820 propTris=0 props=19 pending=94 buildMs=2235 worstStageMs=2219
+         1798329079.070  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329079.070  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329079.070  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329079.070  4239  4303 I Unity   : 
+         1798329079.118  4239  4303 I Unity   : [Traffic] model pickup_01: triangles 72259/26369/5795, 2302 KB
+         1798329079.118  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329079.118  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329079.118  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329079.118  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329079.118  4239  4303 I Unity   : 
+         1798329079.128  4239  4303 I Unity   : [Crowd] agents=19 visible=15 tris=22632 density=1.00 hour=11.0 transient=0 people=real
+         1798329079.128  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329079.128  4239  4303 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798329079.128  4239  4303 I Unity   : 
+         1798329079.404  4239  4303 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798329079.404  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329079.404  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329079.404  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329079.404  4239  4303 I Unity   : 
+         1798329079.406  4239  4303 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=3 focused=True
+         1798329079.406  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329079.406  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329079.406  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329079.406  4239  4303 I Unity   : 
+         1798329079.530  4239  4303 I Unity   : [Traffic] model car_lux_01: triangles 72768/26926/5967, 2334 KB
+         1798329079.530  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329079.530  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329079.530  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329079.530  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329079.530  4239  4303 I Unity   : 
+         1798329080.872  4239  4303 I Unity   : [Materials] scanned road textures: 6 of 6 slots draw real photographs (Poly Haven, CC0), 5 pictures at 512 px, 8475 ms
+         1798329080.872  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329080.872  4239  4303 I Unity   : ARO.World.<Load>d__7:MoveNext()
+         1798329080.872  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329080.872  4239  4303 I Unity   : 
+         1798329080.878  4239  4303 I Unity   : [Touch] t=1.67 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329080.878  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329080.878  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329080.878  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329080.878  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329080.878  4239  4303 I Unity   : 
+         1798329080.880  4239  4303 I Unity   : [Drive] t=1.7 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329080.880  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329080.880  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329080.880  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329080.880  4239  4303 I Unity   : 
+         1798329080.907  4239  4303 I Unity   : [Traffic] model keke_01: triangles 35515/12914/3784, 1182 KB
+         1798329080.907  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329080.907  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329080.907  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329080.907  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329080.907  4239  4303 I Unity   : 
+         1798329081.037  4239  4303 W Unity   : [World] slow stage: Props of chunk (8, 8) took 127 ms
+         1798329081.037  4239  4303 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329081.037  4239  4303 W Unity   : ARO.World.<Pump>d__60:MoveNext()
+         1798329081.037  4239  4303 W Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329081.037  4239  4303 W Unity   : 
+         1798329081.564   549   579 W ActivityManager: Slow operation: 52ms so far, now at startProcess: returned from zygote!
+         1798329081.564   549   579 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating battery stats
+         1798329081.564   549   579 W ActivityManager: Slow operation: 52ms so far, now at startProcess: building log message
+         1798329081.564   549   579 W ActivityManager: Slow operation: 52ms so far, now at startProcess: starting to update pids map
+         1798329081.564   549   579 W ActivityManager: Slow operation: 52ms so far, now at startProcess: done updating pids map
+         1798329082.334  4239  4303 I Unity   : [Touch] t=2.00 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329082.334  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329082.334  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329082.334  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329082.334  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329082.334  4239  4303 I Unity   : 
+         1798329082.334  4239  4303 I Unity   : [Drive] t=2.0 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329082.334  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329082.334  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329082.334  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329082.334  4239  4303 I Unity   : 
+         1798329082.370  4239  4303 I Unity   : [Traffic] model okada_01: triangles 33647/12055/3580, 1071 KB
+         1798329082.370  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329082.370  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329082.370  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329082.370  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329082.370  4239  4303 I Unity   : 
+         1798329083.753   549  1526 W ActivityManager: Receiver with filter android.content.IntentFilter@7b55a90 already registered for pid 5065, callerPackage is com.google.android.googlequicksearchbox
+         1798329084.137  4239  4303 I Unity   : [Touch] t=2.34 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329084.137  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329084.137  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329084.137  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329084.137  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329084.137  4239  4303 I Unity   : 
+         1798329084.139  4239  4303 I Unity   : [Drive] t=2.3 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329084.139  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329084.139  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329084.139  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329084.139  4239  4303 I Unity   : 
+         1798329084.139  4239  4303 I Unity   : [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035
+         1798329084.139  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329084.139  4239  4303 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798329084.139  4239  4303 I Unity   : ARO.World.TimeOfDay:Update()
+         1798329084.139  4239  4303 I Unity   : 
+         1798329084.140  4239  4303 I Unity   : [Lamp] level=0.000 clock=0.000 hour=11.00 mode=Auto chunks=2 lamps=15 halos=15 pools=15 streaks=15 glowVerts=375 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=2
+         1798329084.140  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329084.140  4239  4303 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798329084.140  4239  4303 I Unity   : 
+         1798329084.153  4239  4303 I Unity   : [Perf] tier=low visibleTris=200350 drawEstimate=24 visibleRenderers=17 chunks=25 textures=205 textureMB=20.3 heapMB=58.5 avgFrameMs=1275.0 engineDraws=54 engineTris=224152 setPass=20 instancedBuildings=2 instancedDraws=2 terrainTris=1920 roadTris=4688 propTris=0 props=41 pending=89 buildMs=2395 worstStageMs=2219
+         1798329084.153  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329084.153  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329084.153  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329084.153  4239  4303 I Unity   : 
+         1798329084.442  4239  4303 I Unity   : [Traffic] model van_danfo_01: triangles 46879/16711/3576, 1608 KB
+         1798329084.442  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329084.442  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329084.442  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329084.442  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329084.442  4239  4303 I Unity   : 
+         1798329084.476  4239  4303 I Unity   : [Crowd] agents=44 visible=15 tris=22632 density=1.00 hour=11.0 transient=0 people=real
+         1798329084.476  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329084.476  4239  4303 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798329084.476  4239  4303 I Unity   : 
+         1798329084.576   549  1525 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+         1798329084.834   549  2593 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+         1798329085.911  4239  4303 I Unity   : [Touch] t=2.67 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329085.911  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329085.911  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329085.911  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329085.911  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329085.911  4239  4303 I Unity   : 
+         1798329085.913  4239  4303 I Unity   : [Drive] t=2.7 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329085.913  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329085.913  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329085.913  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329085.913  4239  4303 I Unity   : 
+         1798329085.918  4239  4303 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798329085.918  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329085.918  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329085.918  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329085.918  4239  4303 I Unity   : 
+         1798329085.919  4239  4303 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=1 focused=True
+         1798329085.919  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329085.919  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329085.919  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329085.919  4239  4303 I Unity   : 
+         1798329086.101  4239  4303 I Unity   : [Traffic] model suv_sahel_01: triangles 78034/28366/6358, 2521 KB
+         1798329086.101  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329086.101  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329086.101  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329086.101  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329086.101  4239  4303 I Unity   : 
+         1798329087.500  4239  4303 I Unity   : [Touch] t=3.00 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329087.500  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329087.500  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329087.500  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329087.500  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329087.500  4239  4303 I Unity   : 
+         1798329087.501  4239  4303 I Unity   : [Drive] t=3.0 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329087.501  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329087.501  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329087.501  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329087.501  4239  4303 I Unity   : 
+         1798329087.565  4239  4303 I Unity   : [Traffic] model truck_light_01: triangles 73036/25846/6057, 2512 KB
+         1798329087.565  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329087.565  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329087.565  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329087.565  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329087.565  4239  4303 I Unity   : 
+         1798329087.611  4239  4303 I Unity   : [Instancing] buildings=2 draws=2 tris=3657 registered=68 beyondLodOrCull=32 far=0 outOfView=34 chunks=3 plans=18 prefabFallback=0 lodBias=0.7 fov=53
+         1798329087.611  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329087.611  4239  4303 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798329087.611  4239  4303 I Unity   : 
+         1798329089.134  4239  4303 I Unity   : [Touch] t=3.34 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329089.134  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329089.134  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329089.134  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329089.134  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329089.134  4239  4303 I Unity   : 
+         1798329089.135  4239  4303 I Unity   : [Drive] t=3.3 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329089.135  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329089.135  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329089.135  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329089.135  4239  4303 I Unity   : 
+         1798329089.136  4239  4303 I Unity   : [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035
+         1798329089.136  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329089.136  4239  4303 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798329089.136  4239  4303 I Unity   : ARO.World.TimeOfDay:Update()
+         1798329089.136  4239  4303 I Unity   : 
+         1798329089.136  4239  4303 I Unity   : [Lamp] level=0.000 clock=0.000 hour=11.00 mode=Auto chunks=3 lamps=23 halos=23 pools=23 streaks=23 glowVerts=575 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=3
+         1798329089.136  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329089.136  4239  4303 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798329089.136  4239  4303 I Unity   : 
+         1798329089.139  4239  4303 I Unity   : [Perf] tier=low visibleTris=203840 drawEstimate=31 visibleRenderers=19 chunks=25 textures=213 textureMB=20.3 heapMB=63.1 avgFrameMs=1666.7 engineCounters=unavailable instancedBuildings=2 instancedDraws=2 terrainTris=2878 roadTris=7220 propTris=0 props=68 pending=86 buildMs=2476 worstStageMs=2219
+         1798329089.139  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329089.139  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329089.139  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329089.139  4239  4303 I Unity   : 
+         1798329089.229  4239  4303 I Unity   : [Traffic] model truck_medium_01: triangles 80068/28260/6810, 2648 KB
+         1798329089.229  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329089.229  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329089.229  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329089.229  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329089.229  4239  4303 I Unity   : 
+         1798329089.240  4239  4303 I Unity   : [Crowd] agents=56 visible=15 tris=22632 density=1.00 hour=11.0 transient=0 people=real
+         1798329089.240  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329089.240  4239  4303 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798329089.240  4239  4303 I Unity   : 
+         1798329090.682  4239  4303 I Unity   : [Touch] t=3.67 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329090.682  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329090.682  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329090.682  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329090.682  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329090.682  4239  4303 I Unity   : 
+         1798329090.685  4239  4303 I Unity   : [Drive] t=3.7 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329090.685  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329090.685  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329090.685  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329090.685  4239  4303 I Unity   : 
+         1798329090.769  4239  4303 I Unity   : [Traffic] model bus_city_01: triangles 60794/21720/5448, 2173 KB
+         1798329090.769  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329090.769  4239  4303 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798329090.769  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329090.769  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329090.769  4239  4303 I Unity   : 
+         1798329092.096  4239  4303 I Unity   : [Touch] t=4.00 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329092.096  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329092.096  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329092.096  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329092.096  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329092.096  4239  4303 I Unity   : 
+         1798329092.096  4239  4303 I Unity   : [Drive] t=4.0 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329092.096  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329092.096  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329092.096  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329092.096  4239  4303 I Unity   : 
+         1798329092.097  4239  4303 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798329092.097  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329092.097  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329092.097  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329092.097  4239  4303 I Unity   : 
+         1798329092.097  4239  4303 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=1 focused=True
+         1798329092.097  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329092.097  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329092.097  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329092.097  4239  4303 I Unity   : 
+         1798329092.186  4239  4303 I Unity   : [TrafficNet] ng-kano-city: drivers calm; 5336 lanes and junction connectors, built in 85 ms; cap 20 vehicles
+         1798329092.186  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329092.186  4239  4303 I Unity   : ARO.World.TrafficManager:Begin()
+         1798329092.186  4239  4303 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798329092.186  4239  4303 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329092.186  4239  4303 I Unity   : 
+         1798329093.506  4239  4303 I Unity   : [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
+         1798329093.506  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329093.506  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329093.506  4239  4303 I Unity   : 
+         1798329093.506  4239  4303 I Unity   : [TrafficNet] agents=1 main=0 roads=1 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+         1798329093.506  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329093.506  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329093.506  4239  4303 I Unity   : 
+         1798329093.537  4239  4303 I Unity   : [Touch] t=4.34 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329093.537  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329093.537  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329093.537  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329093.537  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329093.537  4239  4303 I Unity   : 
+         1798329093.538  4239  4303 I Unity   : [Drive] t=4.3 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329093.538  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329093.538  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329093.538  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329093.538  4239  4303 I Unity   : 
+         1798329093.545  4239  4303 I Unity   : [Perf] tier=low visibleTris=207946 drawEstimate=38 visibleRenderers=21 chunks=25 textures=213 textureMB=20.3 heapMB=54.4 avgFrameMs=1455.6 engineCounters=unavailable instancedBuildings=2 instancedDraws=2 terrainTris=3836 roadTris=10368 propTris=0 props=68 pending=83 buildMs=2494 worstStageMs=2219
+         1798329093.545  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329093.545  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329093.545  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329093.545  4239  4303 I Unity   : 
+         1798329093.680  4239  4303 W Unity   : [World] slow stage: Props of chunk (6, 8) took 134 ms
+         1798329093.680  4239  4303 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329093.680  4239  4303 W Unity   : ARO.World.<Pump>d__60:MoveNext()
+         1798329093.680  4239  4303 W Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329093.680  4239  4303 W Unity   : 
+         1798329098.286   549  2470 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+         1798329099.200  4239  4303 I Unity   : [Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
+         1798329099.200  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.200  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329099.200  4239  4303 I Unity   : 
+         1798329099.200  4239  4303 I Unity   : [TrafficNet] agents=17 main=0 roads=17 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+         1798329099.200  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.200  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329099.200  4239  4303 I Unity   : 
+         1798329099.217  4239  4303 I Unity   : [Touch] t=4.67 steer=0.00 gas=0.50 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329099.217  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.217  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329099.217  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329099.217  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329099.217  4239  4303 I Unity   : 
+         1798329099.218  4239  4303 I Unity   : [Drive] t=4.7 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329099.218  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.218  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329099.218  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329099.218  4239  4303 I Unity   : 
+         1798329099.219  4239  4303 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798329099.219  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.219  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329099.219  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329099.219  4239  4303 I Unity   : 
+         1798329099.220  4239  4303 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=0 focused=True
+         1798329099.220  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.220  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329099.220  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329099.220  4239  4303 I Unity   : 
+         1798329099.221  4239  4303 I Unity   : [UIDiag] mouse pressed at 1506,182 of 1600x720; ui hits=[Shapes ]
+         1798329099.221  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.221  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogPress(Vector2)
+         1798329099.221  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329099.221  4239  4303 I Unity   : 
+         1798329099.221  4239  4303 I Unity   : [UIDiag] key pressed; selected=none
+         1798329099.221  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.221  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329099.221  4239  4303 I Unity   : 
+         1798329099.222  4239  4303 I Unity   : [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035
+         1798329099.222  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.222  4239  4303 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798329099.222  4239  4303 I Unity   : ARO.World.TimeOfDay:Update()
+         1798329099.222  4239  4303 I Unity   : 
+         1798329099.225  4239  4303 I Unity   : [Lamp] level=0.000 clock=0.000 hour=11.00 mode=Auto chunks=4 lamps=30 halos=30 pools=30 streaks=30 glowVerts=750 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=4
+         1798329099.225  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.225  4239  4303 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798329099.225  4239  4303 I Unity   : 
+         1798329099.231  4239  4303 I Unity   : [Perf] tier=low visibleTris=235294 drawEstimate=84 visibleRenderers=22 chunks=25 textures=227 textureMB=20.3 heapMB=56.2 avgFrameMs=5666.7 engineDraws=148 engineTris=469792 setPass=41 instancedBuildings=22 instancedDraws=45 terrainTris=3836 roadTris=10368 propTris=0 props=91 pending=82 buildMs=2628 worstStageMs=2219
+         1798329099.231  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.231  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329099.231  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329099.231  4239  4303 I Unity   : 
+         1798329099.232  4239  4303 I Unity   : [Drive] throttle on t=4.67
+         1798329099.232  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.232  4239  4303 I Unity   : ARO.Vehicles.VehicleController:Update()
+         1798329099.232  4239  4303 I Unity   : 
+         1798329099.236  4239  4303 I Unity   : [Instancing] buildings=22 draws=45 tris=24195 registered=91 beyondLodOrCull=34 far=0 outOfView=35 chunks=4 plans=20 prefabFallback=0 lodBias=0.7 fov=52
+         1798329099.236  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.236  4239  4303 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798329099.236  4239  4303 I Unity   : 
+         1798329099.238  4239  4303 I Unity   : [Crowd] agents=79 visible=20 tris=27113 density=1.00 hour=11.0 transient=0 people=real
+         1798329099.238  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329099.238  4239  4303 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798329099.238  4239  4303 I Unity   : 
+         1798329101.641   549  2478 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+         1798329101.878  4239  4303 I Unity   : [Touch] t=5.29 steer=0.00 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=12.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329101.878  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329101.878  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329101.878  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329101.878  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329101.878  4239  4303 I Unity   : 
+         1798329101.878  4239  4303 I Unity   : [Drive] t=5.3 pos=(1417.8,9.96,1675.4) kmh=12.4 dist=1.5 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329101.878  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329101.878  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329101.878  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329101.878  4239  4303 I Unity   : 
+         1798329102.017   549  2474 W ActivityManager: Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+         1798329102.074   549   601 E ActivityManager: Unable to freeze binder for 4231: -11
+         1798329102.091   549   601 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.appsearchindexing.impl.AppSearchIndexUpdateJobService in 1000ms for connection
+         1798329102.091   549   601 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 11000ms for connection
+         1798329102.091   549   601 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 21000ms for connection
+         1798329102.242   549  2474 W ActivityManager: ProcessRecord{dcf3516 0:com.google.android.settings.intelligence/u0a118} is attached to a previous process 4231
+         1798329102.640   549   579 W ActivityManager: Slow operation: 397ms so far, now at startProcess: asking zygote to start proc
+         1798329102.682   549   579 W ActivityManager: Slow operation: 440ms so far, now at startProcess: returned from zygote!
+         1798329102.682   549   579 W ActivityManager: Slow operation: 440ms so far, now at startProcess: done updating battery stats
+         1798329102.682   549   579 W ActivityManager: Slow operation: 440ms so far, now at startProcess: building log message
+         1798329102.682   549   579 W ActivityManager: Slow operation: 440ms so far, now at startProcess: starting to update pids map
+         1798329102.683   549   579 W ActivityManager: Slow operation: 440ms so far, now at startProcess: done updating pids map
+         1798329104.009  4239  4303 I Unity   : [Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+         1798329104.009  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329104.009  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329104.009  4239  4303 I Unity   : 
+         1798329104.013  4239  4303 I Unity   : [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+         1798329104.013  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329104.013  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329104.013  4239  4303 I Unity   : 
+         1798329104.014  4239  4303 I Unity   : [Touch] t=5.62 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=19.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329104.014  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329104.014  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329104.014  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329104.014  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329104.014  4239  4303 I Unity   : 
+         1798329104.016  4239  4303 I Unity   : [Drive] t=5.6 pos=(1416.5,9.96,1676.3) kmh=19.5 dist=2.8 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329104.016  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329104.016  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329104.016  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329104.016  4239  4303 I Unity   : 
+         1798329104.020  4239  4303 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798329104.020  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329104.020  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329104.020  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329104.020  4239  4303 I Unity   : 
+         1798329104.024  4239  4303 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=0 focused=True
+         1798329104.024  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329104.024  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329104.024  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329104.024  4239  4303 I Unity   : 
+         1798329104.029  4239  4303 I Unity   : [Perf] tier=low visibleTris=235294 drawEstimate=84 visibleRenderers=22 chunks=25 textures=227 textureMB=20.3 heapMB=58.1 avgFrameMs=1566.7 engineDraws=165 engineTris=302613 setPass=53 instancedBuildings=22 instancedDraws=45 terrainTris=4792 roadTris=13360 propTris=0 props=91 pending=79 buildMs=2646 worstStageMs=2219
+         1798329104.029  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329104.029  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329104.029  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329104.029  4239  4303 I Unity   : 
+         1798329104.183  4239  4303 W Unity   : [World] slow stage: Props of chunk (7, 7) took 137 ms
+         1798329104.183  4239  4303 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329104.183  4239  4303 W Unity   : ARO.World.<Pump>d__60:MoveNext()
+         1798329104.183  4239  4303 W Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329104.183  4239  4303 W Unity   : 
+         1798329105.971  4239  4303 I Unity   : [Touch] t=5.95 steer=0.00 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=26.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329105.971  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329105.971  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329105.971  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329105.971  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329105.971  4239  4303 I Unity   : 
+         1798329105.972  4239  4303 I Unity   : [Drive] t=6.0 pos=(1414.7,9.96,1677.5) kmh=26.4 dist=4.9 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329105.972  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329105.972  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329105.972  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329105.972  4239  4303 I Unity   : 
+         1798329105.973  4239  4303 I Unity   : [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035
+         1798329105.973  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329105.973  4239  4303 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798329105.973  4239  4303 I Unity   : ARO.World.TimeOfDay:Update()
+         1798329105.973  4239  4303 I Unity   : 
+         1798329105.997  4239  4303 I Unity   : [Lamp] level=0.000 clock=0.000 hour=11.00 mode=Auto chunks=5 lamps=42 halos=42 pools=42 streaks=42 glowVerts=1050 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=5
+         1798329105.997  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329105.997  4239  4303 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798329105.997  4239  4303 I Unity   : 
+         1798329106.020  4239  4303 I Unity   : [Crowd] agents=104 visible=20 tris=24816 density=1.00 hour=11.0 transient=0 people=real
+         1798329106.020  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329106.020  4239  4303 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798329106.020  4239  4303 I Unity   : 
+         1798329108.046  4239  4303 I Unity   : [Touch] t=6.29 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=33.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329108.046  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329108.046  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329108.046  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329108.046  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329108.046  4239  4303 I Unity   : 
+         1798329108.046  4239  4303 I Unity   : [Drive] t=6.3 pos=(1412.4,9.96,1679.0) kmh=33.3 dist=7.7 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329108.046  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329108.046  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329108.046  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329108.046  4239  4303 I Unity   : 
+         1798329108.054  4239  4303 I Unity   : [Perf] tier=low visibleTris=235294 drawEstimate=84 visibleRenderers=22 chunks=25 textures=239 textureMB=20.3 heapMB=61.0 avgFrameMs=2083.3 engineCounters=unavailable instancedBuildings=22 instancedDraws=45 terrainTris=4792 roadTris=17004 propTris=0 props=115 pending=76 buildMs=2793 worstStageMs=2219
+         1798329108.054  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329108.054  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329108.054  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329108.054  4239  4303 I Unity   : 
+         1798329110.255  4239  4303 I Unity   : [Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+         1798329110.255  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329110.255  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329110.255  4239  4303 I Unity   : 
+         1798329110.256  4239  4303 I Unity   : [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+         1798329110.256  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329110.256  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329110.256  4239  4303 I Unity   : 
+         1798329110.297  4239  4303 I Unity   : [Touch] t=6.62 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=39.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329110.297  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329110.297  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329110.297  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329110.297  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329110.297  4239  4303 I Unity   : 
+         1798329110.298  4239  4303 I Unity   : [Drive] t=6.6 pos=(1409.5,9.96,1680.9) kmh=39.5 dist=11.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329110.298  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329110.298  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329110.298  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329110.298  4239  4303 I Unity   : 
+         1798329110.298  4239  4303 I Unity   : [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
+         1798329110.298  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329110.298  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329110.298  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329110.298  4239  4303 I Unity   : 
+         1798329110.299  4239  4303 I Unity   : [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=0 focused=True
+         1798329110.299  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329110.299  4239  4303 I Unity   : ARO.Game.UIDiagnostics:LogStatus()
+         1798329110.299  4239  4303 I Unity   : ARO.Game.UIDiagnostics:Update()
+         1798329110.299  4239  4303 I Unity   : 
+         1798329110.396  4239  4303 W Unity   : [World] slow stage: Props of chunk (8, 9) took 90 ms
+         1798329110.396  4239  4303 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329110.396  4239  4303 W Unity   : ARO.World.<Pump>d__60:MoveNext()
+         1798329110.396  4239  4303 W Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798329110.396  4239  4303 W Unity   : 
+         1798329110.397  4239  4303 I Unity   : [Instancing] buildings=21 draws=44 tris=23847 registered=141 beyondLodOrCull=73 far=0 outOfView=47 chunks=6 plans=26 prefabFallback=0 lodBias=0.7 fov=54
+         1798329110.397  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329110.397  4239  4303 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798329110.397  4239  4303 I Unity   : 
+         1798329112.378   549  2477 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{3dce17a u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+         1798329112.415  4239  4303 I Unity   : [Touch] t=6.95 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=46.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329112.415  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329112.415  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329112.415  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329112.415  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329112.415  4239  4303 I Unity   : 
+         1798329112.419  4239  4303 I Unity   : [Drive] t=7.0 pos=(1406.2,9.96,1683.1) kmh=46.2 dist=15.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329112.419  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329112.419  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329112.419  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329112.419  4239  4303 I Unity   : 
+         1798329112.419  4239  4303 I Unity   : [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035
+         1798329112.419  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329112.419  4239  4303 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798329112.419  4239  4303 I Unity   : ARO.World.TimeOfDay:Update()
+         1798329112.419  4239  4303 I Unity   : 
+         1798329112.420  4239  4303 I Unity   : [Lamp] level=0.000 clock=0.000 hour=11.00 mode=Auto chunks=6 lamps=60 halos=60 pools=60 streaks=59 glowVerts=1488 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=6
+         1798329112.420  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329112.420  4239  4303 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798329112.420  4239  4303 I Unity   : 
+         1798329112.475  4239  4303 I Unity   : [Perf] tier=low visibleTris=234946 drawEstimate=83 visibleRenderers=22 chunks=25 textures=243 textureMB=20.3 heapMB=62.9 avgFrameMs=2183.3 engineDraws=165 engineTris=298020 setPass=51 instancedBuildings=21 instancedDraws=44 terrainTris=5744 roadTris=17004 propTris=0 props=141 pending=74 buildMs=2916 worstStageMs=2219
+         1798329112.475  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329112.475  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329112.475  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329112.475  4239  4303 I Unity   : 
+         1798329112.501  4239  4303 I Unity   : [Crowd] agents=126 visible=20 tris=27113 density=1.00 hour=11.0 transient=0 people=real
+         1798329112.501  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329112.501  4239  4303 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798329112.501  4239  4303 I Unity   : 
+         1798329113.786  4239  4303 I Unity   : [Touch] t=7.29 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=53.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329113.786  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329113.786  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329113.786  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329113.786  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329113.786  4239  4303 I Unity   : 
+         1798329113.788  4239  4303 I Unity   : [Drive] t=7.3 pos=(1402.3,9.96,1685.7) kmh=53.9 dist=19.8 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+         1798329113.788  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329113.788  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329113.788  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329113.788  4239  4303 I Unity   : 
+         1798329115.625  4239  4303 I Unity   : [Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+         1798329115.625  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329115.625  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329115.625  4239  4303 I Unity   : 
+         1798329115.640  4239  4303 I Unity   : [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+         1798329115.640  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329115.640  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329115.640  4239  4303 I Unity   : 
+         1798329115.690  4239  4303 I Unity   : [Touch] t=7.62 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=58.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329115.690  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329115.690  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329115.690  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329115.690  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329115.690  4239  4303 I Unity   : 
+         1798329115.697  4239  4303 I Unity   : [Drive] t=7.6 pos=(1397.9,9.96,1688.6) kmh=58.3 dist=25.0 ground=9.96 fuel=120.0 chunks=30 yaw=303 cam=RearChase
+         1798329115.697  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329115.697  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329115.697  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329115.697  4239  4303 I Unity   : 
+         1798329117.418  4239  4303 I Unity   : [Touch] t=7.95 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=62.7 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329117.418  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329117.418  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329117.418  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329117.418  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329117.418  4239  4303 I Unity   : 
+         1798329117.424  4239  4303 I Unity   : [Drive] t=8.0 pos=(1393.2,9.95,1691.7) kmh=62.7 dist=30.7 ground=9.95 fuel=120.0 chunks=30 yaw=303 cam=RearChase
+         1798329117.424  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329117.424  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329117.424  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329117.424  4239  4303 I Unity   : 
+         1798329117.426  4239  4303 I Unity   : [Perf] tier=low visibleTris=231373 drawEstimate=74 visibleRenderers=20 chunks=30 textures=257 textureMB=20.3 heapMB=52.9 avgFrameMs=1644.4 engineDraws=162 engineTris=300534 setPass=53 instancedBuildings=20 instancedDraws=42 terrainTris=6024 roadTris=20076 propTris=276 props=156 pending=92 buildMs=3346 worstStageMs=2219
+         1798329117.426  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329117.426  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329117.426  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329117.426  4239  4303 I Unity   : 
+         1798329119.161  4239  4303 I Unity   : [Touch] t=8.29 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=68.7 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329119.161  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329119.161  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329119.161  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329119.161  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329119.161  4239  4303 I Unity   : 
+         1798329119.173  4239  4303 I Unity   : [Drive] t=8.3 pos=(1388.1,9.95,1695.1) kmh=68.7 dist=36.8 ground=9.95 fuel=120.0 chunks=30 yaw=303 cam=RearChase
+         1798329119.173  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329119.173  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329119.173  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329119.173  4239  4303 I Unity   : 
+         1798329119.173  4239  4303 I Unity   : [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035
+         1798329119.173  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329119.173  4239  4303 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798329119.173  4239  4303 I Unity   : ARO.World.TimeOfDay:Update()
+         1798329119.173  4239  4303 I Unity   : 
+         1798329119.174  4239  4303 I Unity   : [Lamp] level=0.000 clock=0.000 hour=11.00 mode=Auto chunks=7 lamps=70 halos=70 pools=70 streaks=69 glowVerts=1738 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=7
+         1798329119.174  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329119.174  4239  4303 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798329119.174  4239  4303 I Unity   : 
+         1798329119.211  4239  4303 I Unity   : [Crowd] agents=141 visible=20 tris=34006 density=1.00 hour=11.0 transient=0 people=real
+         1798329119.211  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329119.211  4239  4303 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798329119.211  4239  4303 I Unity   : 
+         1798329120.938  4239  4303 I Unity   : [Traffic] active=20 pooled=0 lampBoxes=80 lampMaterials=ok
+         1798329120.938  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329120.938  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329120.938  4239  4303 I Unity   : 
+         1798329120.940  4239  4303 I Unity   : [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+         1798329120.940  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329120.940  4239  4303 I Unity   : ARO.World.TrafficManager:NetStep()
+         1798329120.940  4239  4303 I Unity   : 
+         1798329120.958  4239  4303 I Unity   : [Touch] t=8.62 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=72.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329120.958  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329120.958  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329120.958  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329120.958  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329120.958  4239  4303 I Unity   : 
+         1798329120.958  4239  4303 I Unity   : [Drive] t=8.6 pos=(1382.6,9.93,1698.7) kmh=72.8 dist=43.3 ground=9.95 fuel=120.0 chunks=30 yaw=302 cam=RearChase
+         1798329120.958  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329120.958  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329120.958  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329120.958  4239  4303 I Unity   : 
+         1798329121.001  4239  4303 I Unity   : [Instancing] buildings=20 draws=44 tris=19495 registered=173 beyondLodOrCull=104 far=0 outOfView=49 chunks=8 plans=29 prefabFallback=0 lodBias=0.7 fov=58
+         1798329121.001  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329121.001  4239  4303 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798329121.001  4239  4303 I Unity   : 
+         1798329122.957  4239  4303 I Unity   : [Touch] t=8.95 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=77.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329122.957  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329122.957  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329122.957  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329122.957  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329122.957  4239  4303 I Unity   : 
+         1798329122.960  4239  4303 I Unity   : [Drive] t=9.0 pos=(1376.7,9.92,1702.4) kmh=77.0 dist=50.3 ground=9.95 fuel=120.0 chunks=30 yaw=302 cam=RearChase
+         1798329122.960  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329122.960  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329122.960  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329122.960  4239  4303 I Unity   : 
+         1798329122.964  4239  4303 I Unity   : [Perf] tier=low visibleTris=229482 drawEstimate=83 visibleRenderers=21 chunks=30 textures=257 textureMB=20.3 heapMB=51.8 avgFrameMs=1861.1 engineDraws=160 engineTris=299982 setPass=53 instancedBuildings=20 instancedDraws=44 terrainTris=6984 roadTris=22454 propTris=276 props=176 pending=88 buildMs=3414 worstStageMs=2219
+         1798329122.964  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329122.964  4239  4303 I Unity   : ARO.World.PerfProbe:Sample()
+         1798329122.964  4239  4303 I Unity   : ARO.World.PerfProbe:Update()
+         1798329122.964  4239  4303 I Unity   : 
+         1798329124.783  4239  4303 I Unity   : [Touch] t=9.29 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=82.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0
+         1798329124.783  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329124.783  4239  4303 I Unity   : ARO.Game.TouchControls:LogForTests(TouchDrive)
+         1798329124.783  4239  4303 I Unity   : ARO.Game.TouchControls:Step()
+         1798329124.783  4239  4303 I Unity   : ARO.Game.TouchControls:Update()
+         1798329124.783  4239  4303 I Unity   : 
+         1798329124.783  4239  4303 I Unity   : [Drive] t=9.3 pos=(1370.4,9.95,1706.3) kmh=82.4 dist=57.7 ground=9.95 fuel=120.0 chunks=30 yaw=302 cam=RearChase
+         1798329124.783  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329124.783  4239  4303 I Unity   : ARO.Game.DrivingSession:WatchVehicle()
+         1798329124.783  4239  4303 I Unity   : ARO.Game.DrivingSession:Update()
+         1798329124.783  4239  4303 I Unity   : 
+         1798329124.784  4239  4303 I Unity   : [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035
+         1798329124.784  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329124.784  4239  4303 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798329124.784  4239  4303 I Unity   : ARO.World.TimeOfDay:Update()
+         1798329124.784  4239  4303 I Unity   : 
+         1798329124.785  4239  4303 I Unity   : [Lamp] level=0.000 clock=0.000 hour=11.00 mode=Auto chunks=8 lamps=86 halos=86 pools=86 streaks=84 glowVerts=2126 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=8
+         1798329124.785  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329124.785  4239  4303 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798329124.785  4239  4303 I Unity   : 
+         1798329124.813  4239  4303 I Unity   : [Crowd] agents=175 visible=20 tris=31710 density=1.00 hour=11.0 transient=0 people=real
+         1798329124.813  4239  4303 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798329124.813  4239  4303 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798329124.813  4239  4303 I Unity   : 
