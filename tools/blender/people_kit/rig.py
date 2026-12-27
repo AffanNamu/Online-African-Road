@@ -1,6 +1,6 @@
 """The skeleton of the human base (MakeHuman's game rig: 53 bones, weights for every vertex of the base mesh and its helpers) and linear blend skinning, in numpy.
-A pose names the direction a bone should point in the world; a bone that is not named follows its parent. Standing and walking poses are computed here, so a person can be drawn with the
-arms down, the knees and elbows bending, and the clothes (which carry the weights of the helper vertices they were made from) following the limbs."""
+A pose names the direction a bone should point in the world; a bone that is not named follows its parent. How the people of the street
+stand and walk is in gait.py, how a driver sits in vehicle_kit/driver.py."""
 from __future__ import annotations
 import json
 from functools import lru_cache
@@ -66,30 +66,3 @@ class Rig:
         for j in np.nonzero(W.sum(0) > 1e-6)[0]:
             out += W[:, j:j + 1] * (verts @ R[j].T + T[j])
         return out
-
-
-def _dir(side, lateral, pitch_deg):
-    """A direction that points down, tilted `pitch_deg` forward (+) or back (-) and `lateral` outward on the given side."""
-    a = np.radians(pitch_deg); return np.array([side * lateral, -np.cos(a), np.sin(a)])
-
-
-def standing(sway=0.0):
-    """Arms down with the elbows a little bent, legs under the hips."""
-    d = {}
-    for s, k in ((1.0, "l"), (-1.0, "r")):
-        d[f"upperarm_{k}"] = _dir(s, 0.13, -3 + sway * s * 1.5); d[f"lowerarm_{k}"] = _dir(s, 0.07, 14 + sway * s * 2.0); d[f"hand_{k}"] = _dir(s, 0.03, 20)
-        d[f"thigh_{k}"] = _dir(s, 0.035, 1.5); d[f"calf_{k}"] = _dir(s, 0.02, -2.0)
-    return d, (0.0, 0.0, 0.0)
-
-
-def walking(phase, stride=1.0):
-    """A walk cycle (phase 0..1): legs and arms in opposition, the knee flexing as the leg swings through, the elbow bending on the forward swing, the body rising and falling a little."""
-    d = {}; two_pi = 2 * np.pi
-    for s, k, ph in ((1.0, "l", phase), (-1.0, "r", phase + 0.5)):
-        sw = np.sin(two_pi * ph); thigh = 23.0 * sw * stride
-        knee = (6.0 + 40.0 * max(0.0, np.sin(two_pi * ph + 2.2))) * (0.5 + 0.5 * stride)                 # flexes while the leg comes forward
-        d[f"thigh_{k}"] = _dir(s, 0.03, thigh); d[f"calf_{k}"] = _dir(s, 0.02, thigh - knee)
-        arm = -17.0 * sw * (0.4 + 0.6 * stride)
-        d[f"upperarm_{k}"] = _dir(s, 0.12, arm - 2); d[f"lowerarm_{k}"] = _dir(s, 0.06, arm + 16 + 12 * max(0.0, -sw)); d[f"hand_{k}"] = _dir(s, 0.03, arm + 24 + 12 * max(0.0, -sw))
-    bob = 0.018 * stride * abs(np.sin(two_pi * phase)) - 0.012 * stride
-    return d, (0.0, bob, 0.0)

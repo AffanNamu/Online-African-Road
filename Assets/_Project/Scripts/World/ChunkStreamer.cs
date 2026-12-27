@@ -34,7 +34,7 @@ namespace ARO.World
 
         public int LoadedChunkCount => _chunks.Count;
         public int PooledProps => _pool.Count;
-        public int PendingWork => _work.Count + _loadQueue.Count;
+        public int PendingWork => _ground.Count + _work.Count + _loadQueue.Count;
         public bool UsesRouteModel => route != null && route.Model != null && materials != null;
 
         public struct StreamStats { public int ChunksBuilt, StagesRun, Hitches; public float BuildMsTotal, WorstStageMs; }
@@ -71,6 +71,7 @@ namespace ARO.World
 
         readonly Dictionary<Vector2Int, Chunk> _chunks = new Dictionary<Vector2Int, Chunk>();
         readonly Queue<Work> _work = new Queue<Work>();
+        readonly Queue<Work> _ground = new Queue<Work>();      // what a vehicle stands on, near the player: done before everything else (a fast car once reached a chunk whose road still waited behind trees and houses, and fell)
         readonly HashSet<Work> _pending = new HashSet<Work>();
         // legacy path
         readonly HashSet<Vector2Int> _queued = new HashSet<Vector2Int>();
@@ -121,9 +122,8 @@ namespace ARO.World
         {
             if (target == null || route == null || route.nodes.Length < 2) return;
             var centre = ToChunk(target.position);
-            if (centre == _lastCentre) return;
-            _lastCentre = centre;
-            if (UsesRouteModel) UpdateModel(centre); else UpdateLegacy(centre);
+            if (centre != _lastCentre) { _lastCentre = centre; if (UsesRouteModel) { UpdateModel(centre); RoadsFirst(); } else UpdateLegacy(centre); }
+            if (UsesRouteModel) GroundAhead();
         }
 
         // ============================================================================================= route-model path
@@ -159,7 +159,24 @@ namespace ARO.World
             Stats.ChunksBuilt++;
         }
 
-        void Enqueue(Vector2Int c, Stage s) { var w = new Work { c = c, s = s }; if (_pending.Add(w)) _work.Enqueue(w); }
+        void Enqueue(Vector2Int c, Stage s) { var w = new Work { c = c, s = s }; if (_pending.Add(w)) (Solid(w) ? _ground : _work).Enqueue(w); }
+        bool Solid(Work w) => w.s == Stage.Collision || (w.s == Stage.Road && RingOf(w.c) <= 2);
+
+        /// <summary>The road of a chunk that has come near moves to the front of the queue (its old place there is passed over: the work is no longer pending when its turn comes).</summary>
+        void RoadsFirst() { foreach (var w in new List<Work>(_pending)) if (w.s == Stage.Road && Solid(w)) _ground.Enqueue(w); }
+
+        Vector3 _before; float _beforeAt = -1f;
+        /// <summary>Whatever the frame budget says, the ground a moving vehicle reaches within a second is built now: a short wait is better than a car falling out of the world.</summary>
+        void GroundAhead()
+        {
+            var p = target.position; float dt = Time.time - _beforeAt; if (dt < 0.1f) return; var v = _beforeAt < 0f || dt > 3f ? Vector3.zero : (p - _before) / dt; _before = p; _beforeAt = Time.time; v.y = 0f; if (v.sqrMagnitude < 25f || v.sqrMagnitude > 40000f) return;
+            for (int i = 0; i <= 2; i++)
+            {
+                var c = ToChunk(p + v * (0.5f * i)); if (!_chunks.TryGetValue(c, out var ch)) continue;
+                foreach (var s in new[] { Stage.Collision, Stage.Road })
+                    if (_pending.Remove(new Work { c = c, s = s })) { try { RunStage(ch, s); Stats.StagesRun++; } catch (System.Exception e) { Debug.LogError($"[World] {s} stage of chunk {c} failed: {e}"); } }
+            }
+        }
 
         /// <summary>Does any road (main or side) pass within 20 m of the chunk? Uses the global ring tables, so it is cheap and exact enough.</summary>
         bool ChunkHasRoad(Vector2Int c)
@@ -210,11 +227,11 @@ namespace ARO.World
             while (true)
             {
                 sw.Restart();
-                while ((_work.Count > 0 || _loadQueue.Count > 0) && sw.Elapsed.TotalMilliseconds < frameBudgetMs)
+                while ((_ground.Count > 0 || _work.Count > 0 || _loadQueue.Count > 0) && sw.Elapsed.TotalMilliseconds < frameBudgetMs)
                 {
-                    if (_work.Count > 0)
+                    if (_ground.Count > 0 || _work.Count > 0)
                     {
-                        var w = _work.Dequeue(); _pending.Remove(w);
+                        var w = (_ground.Count > 0 ? _ground : _work).Dequeue(); if (!_pending.Remove(w)) continue;      // done already, or asked for twice
                         if (!_chunks.TryGetValue(w.c, out var ch)) continue;
                         double t0 = sw.Elapsed.TotalMilliseconds;
                         // One bad stage must never kill the pump: the world would silently stop loading (the truck then falls through nothing).

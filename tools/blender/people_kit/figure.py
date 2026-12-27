@@ -1,5 +1,5 @@
-"""A dressed person from the shaped human base: what is seen of the body (head, hands, feet), painted skin, hair, brows, lips and eyes, and clothes fitted from the base mesh's own helpers
-(the full-body "tights" helper for shirts, trousers, sleeves and robe tops; the "skirt" helper for wrappers, dresses and robe skirts), which follow the body's shape through every target.
+"""A dressed person from the shaped human base: what is seen of the body (head, hands, feet), painted skin, hair, brows, lips and eyes, and the clothes that sit close on it, fitted
+from the base mesh's own "tights" helper (trousers, shorts) or sized on this very head and foot (caps, shoes). What hangs (gowns, shirts, sleeves, scarves) is in cloth.py; the ten people are in street.py.
 Pure numpy: a figure is a list of parts (name, vertices in metres, faces, vertex colours in sRGB 0..1). Blender only turns them into meshes."""
 from __future__ import annotations
 import json
@@ -113,6 +113,47 @@ class Figure:
         if pattern is not None and np.ndim(colour) == 1: c = pattern(np.asarray(verts, dtype=np.float64), c)   # previews show the pattern per vertex; the texture bake evaluates it per texel
         self.parts.append(dict(name=name, verts=verts, faces=faces, colours=c, kind=kind, ids=ids, bone=bone, pattern=pattern, colour=(np.array(colour, dtype=np.float64) if np.ndim(colour) == 1 else None)))
 
+    # ------------------------------------------------------------------------------------------ the posed body, for clothes that hang on it (cloth.py)
+    def at(self, joint, bone, tr):
+        """A joint of the rest body where a pose (R, T of every bone) puts it."""
+        i = self._rig().index[bone]; return tr[0][i] @ self.h.joint(joint) + tr[1][i]
+
+    def at_y(self, y, bone, tr):
+        r = self._rig(); i = r.index[bone]; return float((tr[0][i] @ np.array([0.0, y, r.head[i][2]]) + tr[1][i])[1])
+
+    def _rig(self):
+        if getattr(self, "_r", None) is None:
+            from .rig import Rig
+            self._r = Rig(self.h)
+        return self._r
+
+    def body_at(self, tr):
+        """Every vertex of the body in a pose (kept for the last pose asked for)."""
+        if getattr(self, "_bt", None) is not tr: ids = np.arange(13380); self._bv = self._rig().skin(self.h.verts[:13380], ids=ids, pose=tr); self._bt = tr
+        return self._bv
+
+    def neck_points(self, tr):
+        if not hasattr(self, "_np"): v = self.h.verts[:13380]; n = self.h.joint("neck"); self._np = np.nonzero(self.h.mask("body")[:13380] & (np.hypot(v[:, 0] - n[0], v[:, 2] - n[2]) < 0.085 * self.k) & (v[:, 1] > n[1] - 0.05) & (v[:, 1] < n[1] + 0.10))[0]
+        return self.body_at(tr)[self._np]
+
+    def arm_points(self, kk, tr):
+        if not hasattr(self, "_ap"):
+            m = self._arm_param(self.h.verts)[:13380]; on = _region(["upperarm", "lowerarm"])[:13380] & self.h.mask("body")[:13380]; side = np.sign(self.h.verts[:13380, 0]); self._ap = {k: np.nonzero(on & (side == s))[0] for k, s in (("l", 1), ("r", -1))}; self._am = m
+        i = self._ap[kk]; return self._am[i], self.body_at(tr)[i]
+
+    def cloth_support(self, legs=True, arms=0.03, extra=None):
+        """What a hanging garment lies on: a function of the pose that gives points (torso, legs, the arms up to `arms`) and the triangles under its shoulders. `extra(tr)`: clothes already on, as (points, triangles)."""
+        h = self.h; n = 13380; body = h.mask("body")[:n]; am = self._arm_param(h.verts)[:n]; arm = _region(["upperarm", "lowerarm"])[:n]; torso = _region(["spine", "clavicle", "pelvis", "neck"])[:n] | (arm & (am < arms)); leg = _region(["thigh", "calf"])[:n]; keep = body & (torso | (leg if legs else False)) & (h.verts[:n, 1] < self.shoulder_y + 0.09 * self.k)
+        faces = np.array([[f[0], f[i], f[i + 1]] for f in self.body_faces for i in range(1, len(f) - 1) if all(keep[v] and torso[v] for v in f)]); used = np.unique(faces); m = np.full(n, -1); m[used] = np.arange(len(used)); tri = m[faces]
+        def support(tr):
+            v = self.body_at(tr); P, T = [v[keep]], [(v[used], tri)]
+            if extra:
+                for q, t in extra(tr): P.append(q); T.append((q, t))
+            base = 0; V, F = [], []
+            for q, t in T: V.append(q); F.append(np.asarray(t) + base); base += len(q)
+            return np.concatenate(P), (np.concatenate(V), np.concatenate(F))
+        return support
+
     # ------------------------------------------------------------------------------------------ the body that shows
     def skin_colours(self, hair_painted=True, beard=None):
         h = self.h; n = len(h.verts); c = np.tile(self.skin, (n, 1)).astype(np.float64); v = h.verts; k = self.k
@@ -214,17 +255,6 @@ class Figure:
         if smoothing: pv = smooth(pv, pf, smoothing, 0.5, keep=edge[ids])
         self._add(name, pv, pf, colour, kind, ids=ids, pattern=pattern)
 
-    def skirt(self, name, colour, hem, flare=0.22, offset=0.014, smoothing=2, pattern=None):
-        """A wrapper, dress skirt or robe skirt: the skirt helper stretched from the waist down to `hem` metres above the ground, widening to the hem. Its top ring stays on the waist."""
-        h = self.h; m = h.mask("helper-skirt"); faces = [f for f in h.faces if all(m[i] for i in f)]
-        v = h.verts.copy(); nrm = _normals(v, faces); ys = v[m][:, 1]; top, bot = ys.max(), ys.min(); axis = v[m][:, [0, 2]].mean(0)
-        t = np.clip((top - v[:, 1]) / (top - bot), 0, 1)
-        v[:, [0, 2]] = axis + (v[:, [0, 2]] - axis) * (1 + flare * t[:, None]) + nrm[:, [0, 2]] * offset
-        v[:, 1] = top - t * (top - hem)
-        pv, pf, _, ids = _sub(v, faces, m)
-        if smoothing: pv = smooth(pv, pf, smoothing, 0.4, keep=(pv[:, 1] > top - 0.01) | (pv[:, 1] < hem + 0.01))
-        self._add(name, pv, pf, colour, "cloth", ids=ids, pattern=pattern); return top
-
     def shoes(self, colour, height_extra=0.008):
         """Closed shoes: for each foot a smooth shell from heel to toe (flat sole, rounded upper) sized on the foot itself at eight stations along it. One rigid piece per foot."""
         h = self.h; v = h.verts; feet = _region(["foot", "ball"]) & h.mask("body") & (v[:, 1] < self.ankle_y + 0.01)
@@ -248,64 +278,13 @@ class Figure:
 
     # ------------------------------------------------------------------------------------------ headwear
     def kufi(self, colour, pattern=None):
-        k = self.k; y0 = self.eye_y + 0.062 * k; c = self.head_c
-        v, f = lathe([(y0, 0, c[2] - 0.004, self.head_hw + 0.004, self.head_hd + 0.004), (y0 + 0.045 * k, 0, c[2] - 0.006, self.head_hw + 0.002, self.head_hd + 0.0),
-                      (self.top + 0.012 * k, 0, c[2] - 0.008, self.head_hw * 0.93, self.head_hd * 0.93)], sides=24)
+        from .cloth import hull, reach, round_smooth
+        k = self.k; y0 = self.eye_y + 0.062 * k; hv = self.h.verts[self.head]; q = hv[np.abs(hv[:, 1] - y0) < 0.010 * k][:, [0, 2]]; c = (q.min(0) + q.max(0)) / 2; n = 24; a = 2 * np.pi * np.arange(n) / n
+        r = round_smooth(reach(hull(q), c, a), 2) + 0.004; d = np.column_stack([np.sin(a), np.cos(a)]); y1 = self.top + 0.012 * k; rows = [(y0 + 0.004, 0.90), (y0, 1.0), (y0 + 0.5 * (y1 - y0), 0.995), (y1 - 0.010 * k, 0.955), (y1, 0.90), (y1 + 0.003 * k, 0.45)]   # a cap that sits on this very head
+        v = [np.column_stack([c[0] + d[:, 0] * r * w, np.full(n, y), c[1] + d[:, 1] * r * w]) for y, w in rows]; v = np.concatenate(v + [np.array([[c[0], y1 + 0.004 * k, c[1]]])]); f = []
+        for j in range(len(rows) - 1): f += [[j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i] for i in range(n)]
+        f += [[(len(rows) - 1) * n + i, (len(rows) - 1) * n + (i + 1) % n, len(v) - 1] for i in range(n)]
         self._add("kufi", v, f, colour, "cloth", bone="head", pattern=pattern)
-
-    def hijab(self, colour, drape_to):
-        """
-        A hijab that frames the real face. The head piece is the surface of the head and the neck with an oval left open for the face; the cloth hugs the face along that oval and hangs
-        loose further back: no point of it lies inside an ellipse that widens from the widest part of the head to the shoulders, so the ears and the neck do not show through. The cape
-        falls from the base of the neck over the shoulders and the arms to a straight hem at `drape_to` metres. It is fitted round the body as it stands with the arms down (the pose
-        people are seen in), cloth only ever falling straight or outwards, and it is carried by the upper spine, so the arms swing under it.
-        """
-        from .rig import Rig, standing
-        h = self.h; k = self.k; v = h.verts; body = h.mask("body"); sh = self.shoulder_y; neck = h.joint("neck")
-        cy = self.eye_y - 0.030 * k; ex, ey = 0.058 * k, 0.084 * k                                             # the face oval: chin to above the brows, cheek to cheek
-        fo = np.hypot(v[:, 0] / ex, (v[:, 1] - cy) / ey); front = v[:, 2] > self.head_c[2] + self.head_hd * 0.25
-        face = front & (fo < 1.0)
-        cover = (self.head | ((v[:, 1] > sh - 0.01 * k) & ~(self._arm_param(v) > 0.1))) & body & ~face
-        edge = front & (fo >= 1.0) & (fo < 1.25)
-        p = v.copy(); p[edge, 0] = v[edge, 0] / fo[edge]; p[edge, 1] = cy + (v[edge, 1] - cy) / fo[edge]          # a clean oval edge
-        hug = np.clip((fo - 1.0) / 0.55, 0, 1) * front + (~front)                                               # 0 on the edge: the cloth lies on the face there
-        p = p + self.body_n * (0.004 + 0.008 * hug)[:, None]
-        y_top = self.eye_y + 0.035 * k; t = np.clip((y_top - p[:, 1]) / (y_top - sh), 0, 1); tt = t ** 1.5
-        ax = self.head_c[[0, 2]][None, :] * (1 - t[:, None]) + neck[[0, 2]][None, :] * t[:, None]
-        rx = (self.head_hw + 0.014) * (1 - tt) + 0.135 * k * tt; fr = p[:, 2] > ax[:, 1]
-        rz = np.where(fr, self.head_hd * 0.80 * (1 - t ** 1.2) + 0.105 * k * t ** 1.2, (self.head_hd + 0.016) * (1 - tt) + 0.118 * k * tt)
-        d = p[:, [0, 2]] - ax; e = np.hypot(d[:, 0] / rx, d[:, 1] / rz); e[e < 1e-6] = 1e-6
-        w = np.clip((self.eye_y + 0.065 * k - p[:, 1]) / (0.03 * k), 0, 1) * hug                               # fades in below the crown and away from the face
-        p[:, [0, 2]] = ax + d * (1 + (np.maximum(1.0 / e, 1.0) - 1) * w)[:, None]
-        pv, pf, _, ids = _sub(p, self.body_faces, cover)
-        self._add("hijab_head", smooth(pv, pf, 3, 0.5, keep=edge[ids]), pf, colour, "cloth", ids=ids)
-        # the cape, fitted in the standing pose and carried back to the rest pose by its bone
-        rig = Rig(h); tr = rig.transforms(*standing()); bi = rig.index["spine_03"]; R, T = tr[0][bi], tr[1][bi]
-        part = (_region(["spine_02", "spine_03", "clavicle", "upperarm", "neck"]) & body); pts = [rig.skin(v[part], ids=np.nonzero(part)[0], pose=tr)]
-        for q in self.parts:                                                                                   # and the clothes already on: the cape lies over them
-            if q["kind"] == "cloth": pts.append(rig.skin(q["verts"], ids=q["ids"], bone=q["bone"], pose=tr))
-        sv = np.concatenate(pts); sv = sv[sv[:, 1] > drape_to - 0.05]
-        nk = rig.skin(neck[None, :], bone="neck_01", pose=tr)[0] if "neck_01" in rig.index else neck
-        top = float(neck[1]) - 0.012 * k                                                                       # from the base of the neck (the shoulder tops are 5 cm above the shoulder joint)
-        ys = list(np.linspace(top, sh + 0.035 * k, 5)) + [sh + 0.01 * k, sh - 0.03 * k, sh - 0.08 * k, sh - 0.15 * k, (sh - 0.15 * k + drape_to) / 2, drape_to]
-        sides = 36; ang = 2 * np.pi * (np.arange(sides) + 0.5) / sides; cz = float(sv[:, 2].mean()) * 0.5 + float(nk[2]) * 0.5
-        rel = sv[:, [0, 2]] - np.array([0.0, cz]); sa = np.arctan2(rel[:, 0], rel[:, 1]); sr = np.hypot(rel[:, 0], rel[:, 1])
-        rings = []; prev = None
-        for j, y in enumerate(ys):
-            base = np.full(sides, 0.085 * k) if j == 0 else np.full(sides, 0.10 * k)
-            near = np.abs(sv[:, 1] - y) < 0.013 * k; r = base.copy()
-            for i, a0 in enumerate(ang):
-                m = near & (np.abs(np.angle(np.exp(1j * (sa - a0)))) < 0.2)
-                if m.any(): r[i] = max(r[i], float(sr[m].max()) + 0.014 * k)
-            if prev is not None: r = np.maximum(r, prev * (1.0 if y > sh - 0.05 * k else 1.015))              # cloth falls straight, or opens a little below the shoulders
-            r = (np.roll(r, 1) + 2 * r + np.roll(r, -1)) / 4; rings.append(r); prev = r
-        cv = np.array([[np.sin(a0) * r[i], y, cz + np.cos(a0) * r[i]] for y, r in zip(ys, rings) for i, a0 in enumerate(ang)])
-        nr = len(ys); cf = []
-        for jj in range(nr - 1):                                                                               # rows run downwards here: wind each quad so it faces out
-            for i in range(sides):
-                a0_, c0, a1, c1 = jj * sides + i, jj * sides + (i + 1) % sides, (jj + 1) * sides + i, (jj + 1) * sides + (i + 1) % sides; cf.append([a0_, a1, c1, c0])
-        rest = (cv - T) @ R                                                                                    # inverse of the bone's rigid transform (R is orthonormal)
-        self._add("hijab_cape", rest, cf, colour, "cloth", bone="spine_03", pattern=folds(11, 0.10, sh - 0.03 * k, drape_to))
 
     def head_tie(self, colour, pattern=None):
         """A head-tie: a turban of cloth wound round the head above the brow, wider than the head and closed on top."""
@@ -336,14 +315,6 @@ class Figure:
 
 # ---------------------------------------------------------------------------------------------- cloth patterns
 # A pattern gives the colour of points of a part (rest positions in metres, base colour rows) so the texture bake can evaluate it at every texel: prints and thread work are sharper than the mesh.
-def folds(count, depth, top, hem):
-    """Soft vertical folds: the cloth darkens in its valleys, more towards the hem."""
-    def f(p, c):
-        ang = np.arctan2(p[:, 0], p[:, 2]); t = np.clip((top - p[:, 1]) / max(top - hem, 1e-6), 0, 1); s = 0.5 + 0.5 * np.sin(ang * count + 1.7 * np.sin(ang * 3.0))
-        return c * (1 - depth * t * s)[:, None]
-    return f
-
-
 def ankara(c2, c3, cell=0.085, radius=0.17, fold=None):
     """A wax print: staggered rows of rings (c2) with a dot (c3) in each, over the base colour."""
     c2 = np.array(c2); c3 = np.array(c3)
@@ -366,6 +337,15 @@ def embroidery(colour, centre, half_w, depth):
     return f
 
 
+def placket(colour, shoulder_y, long=0.60):
+    """The strip down the front of a shirt with its buttons."""
+    colour = np.array(colour)
+    def f(p, c):
+        front = p[:, 2] > 0.02; on = front & (p[:, 1] > shoulder_y - long); out = c.copy(); x = np.abs(p[:, 0]); out[on & (np.abs(x - 0.017) < 0.0028)] = colour
+        row = ((shoulder_y - p[:, 1]) / 0.085) % 1.0 - 0.5; out[on & (np.hypot(x, row * 0.085) < 0.0065)] = colour * 0.75; return out
+    return f
+
+
 def lattice(colour, y0, y1, period=0.028):
     """A woven band round a cap between two heights: a diamond lattice."""
     colour = np.array(colour)
@@ -377,86 +357,3 @@ def lattice(colour, y0, y1, period=0.028):
 
 
 HANDS = ["hand", "thumb", "index", "middle", "ring", "pinky"]
-
-
-# ---------------------------------------------------------------------------------------------- designs
-# The ten people of the game's crowd (the same ids as ARO.NetCore.PeopleKit.Designs, so the game can swap the figures one for one). Each takes a colourway (garment colours) and a skin tone.
-def man_shirt_trousers(seed=1, skin=1, c=((0.30, 0.48, 0.70), (0.13, 0.15, 0.22), (0.07, 0.055, 0.05))):
-    f = Figure(Human(gender=1.0, age=0.5, weight=0.5, height=0.46, seed=seed), skin)
-    f.add_body(f.head | _region(HANDS + ["lowerarm"]) | (f._arm_param(f.h.verts) > 0.45), f.skin_colours()); f.add_eyes()     # the arm below the sleeve (0.62) only: a deltoid under the shirt pokes through it
-    f.garment("shirt", ["spine", "clavicle", "upperarm", "pelvis", "neck"], c[0], 0.020, hem=f.waist_y + 0.02 * f.k, neck=0.072 * f.k, sleeve=0.62, smoothing=3)      # tucked in 1.5 cm
-    f.garment("trousers", ["pelvis", "thigh", "calf", "spine_01"], c[1], 0.034, top=f.waist_y + 0.035 * f.k, leg_to=f.ankle_y + 0.012, smoothing=3, straight_leg=0.088)   # 14 mm outside the shirt: no poke-through after the reduction
-    f.shoes(c[2]); return f
-
-
-def man_kaftan(seed=2, skin=0, c=((0.90, 0.89, 0.86), (0.55, 0.12, 0.14), (0.22, 0.14, 0.09)), elder=False):
-    f = Figure(Human(gender=1.0, age=0.82 if elder else 0.55, weight=0.56, height=0.45, seed=seed), skin, hair=GREY_HAIR if elder else HAIR)
-    f.add_body(f.head | _region(HANDS), f.skin_colours(hair_painted=True, beard=GREY_HAIR if elder else None)); f.add_eyes()
-    top = f.skirt("kaftan_skirt", c[0], hem=0.10 * f.k, flare=0.34, offset=0.034, pattern=folds(14, 0.07, f.hip_y, 0.1))
-    n0 = f.h.joint("neck")
-    f.garment("kaftan_top", ["spine", "clavicle", "upperarm", "lowerarm", "pelvis", "neck", "thigh"], c[0], 0.026, hem=top - 0.12, neck=0.070 * f.k, sleeve=1.9, loosen=0.006, smoothing=3,
-              pattern=None if elder else embroidery(np.array(c[0]) * 0.72 + np.array(c[2]) * 0.1, (0.0, f.shoulder_y + 0.02 * f.k, n0[2]), 0.07 * f.k, 0.20 * f.k))
-    y0 = f.eye_y + 0.062 * f.k; f.kufi(c[1], pattern=lattice(np.clip(np.array(c[1]) * 1.6 + 0.15, 0, 1), y0 + 0.004, y0 + 0.040 * f.k)); f.shoes(c[2]); return f
-
-
-def man_babban_riga(seed=4, skin=1, c=((0.16, 0.28, 0.62), (0.92, 0.92, 0.90), (0.82, 0.66, 0.30))):
-    """A babban riga: the wide gown over a kaftan and trousers, open sleeves to the wrists, thread work on the chest, an embroidered cap."""
-    f = Figure(Human(gender=1.0, age=0.6, weight=0.62, height=0.47, seed=seed), skin)
-    f.add_body(f.head | _region(HANDS), f.skin_colours(hair_painted=True)); f.add_eyes()
-    f.garment("trousers", ["calf"], c[1], 0.020, leg_to=f.ankle_y + 0.012, smoothing=2, straight_leg=0.075)
-    top = f.skirt("riga_skirt", c[0], hem=f.knee_y - 0.22 * f.k, flare=0.48, offset=0.05, pattern=folds(10, 0.16, f.hip_y, f.knee_y - 0.22 * f.k))
-    n0 = f.h.joint("neck")
-    f.garment("riga_top", ["spine", "clavicle", "upperarm", "lowerarm", "pelvis", "neck", "thigh"], c[0], 0.040, hem=top - 0.14, neck=0.074 * f.k, sleeve=1.85, loosen=0.03, smoothing=4,
-              sleeve_flare=0.9, pattern=embroidery(c[2], (0.0, f.shoulder_y + 0.02 * f.k, n0[2]), 0.11 * f.k, 0.34 * f.k))
-    y0 = f.eye_y + 0.062 * f.k; f.kufi(c[2], pattern=lattice(c[0], y0 + 0.004, f.top)); f.shoes((0.20, 0.13, 0.08)); return f
-
-
-def woman_wrapper(seed=6, skin=2, c=((0.12, 0.45, 0.25), (0.86, 0.66, 0.18), (0.08, 0.08, 0.08)), head_load=False):
-    """A blouse and a wax-print wrapper to the ankles: with a hijab, or (a market woman) a head-tie and an enamel basin on the head."""
-    f = Figure(Human(gender=0.0, age=0.55 if head_load else 0.45, weight=0.62 if head_load else 0.52, height=0.46, seed=seed), skin)
-    f.add_body(f.head | _region(HANDS + (["lowerarm"] if head_load else [])), f.skin_colours(hair_painted=False)); f.add_eyes()
-    print_ = ankara(c[1], c[2], fold=folds(9, 0.10, f.hip_y, 0.07))
-    top = f.skirt("wrapper", c[0], hem=0.07 * f.k, flare=0.12, offset=0.030, pattern=print_)
-    f.garment("blouse", ["spine", "clavicle", "upperarm", "lowerarm", "pelvis", "neck"], c[0], 0.024, hem=top - 0.13, neck=0.066 * f.k, sleeve=1.25 if head_load else 1.9, loosen=0.008, smoothing=3,
-              sleeve_flare=0.25, pattern=ankara(c[1], c[2]))
-    if head_load: y = f.head_tie(c[1], pattern=ankara(c[0], c[2], cell=0.05, radius=0.11)); f.basin(y - 0.01)
-    else: f.hijab(c[1] if sum(c[1]) < 2.4 else np.array(c[1]) * 0.9, drape_to=f.shoulder_y - 0.28 * f.k)
-    f.shoes((0.10, 0.07, 0.06)); return f
-
-
-def woman_long(seed=3, skin=1, c=((0.10, 0.36, 0.38), (0.86, 0.80, 0.68), (0.06, 0.06, 0.06)), abaya=False, age=0.5, height=0.47):
-    """A long dress (or a black abaya) with a long hijab over the shoulders and the chest."""
-    f = Figure(Human(gender=0.0, age=age, weight=0.5, height=height, seed=seed), skin)
-    f.add_body(f.head | _region(HANDS), f.skin_colours(hair_painted=False)); f.add_eyes()
-    top = f.skirt("dress_skirt", c[0], hem=0.05 * f.k, flare=0.36 if abaya else 0.26, offset=0.034, pattern=folds(12, 0.12 if abaya else 0.08, f.hip_y, 0.05))
-    f.garment("dress_top", ["spine", "clavicle", "upperarm", "lowerarm", "pelvis", "thigh"], c[0], 0.024, hem=top - 0.12, neck=0.06 * f.k, sleeve=1.92, smoothing=3, sleeve_flare=0.45 if abaya else 0.1)
-    f.hijab(c[1], drape_to=f.shoulder_y - (0.40 if abaya else 0.32) * f.k); f.shoes(c[2]); return f
-
-
-def boy_school(seed=8, skin=0, c=((0.93, 0.93, 0.91), (0.12, 0.16, 0.34), (0.30, 0.18, 0.10))):
-    f = Figure(Human(gender=1.0, age=0.19, weight=0.45, height=0.5, seed=seed, face_strength=0.3), skin)
-    f.add_body(f.head | _region(HANDS + ["lowerarm", "calf"]) | (f._arm_param(f.h.verts) > 0.43) | (f.h.verts[:, 1] < f.knee_y + 0.03), f.skin_colours()); f.add_eyes()
-    f.garment("shirt", ["spine", "clavicle", "upperarm", "pelvis", "neck"], c[0], 0.016, hem=f.waist_y + 0.016 * f.k, neck=0.066 * f.k, sleeve=0.6, smoothing=3)
-    f.garment("shorts", ["pelvis", "thigh", "spine_01"], c[1], 0.028, top=f.waist_y + 0.03 * f.k, leg_to=f.knee_y + 0.04, smoothing=3, straight_leg=0.07)
-    f.bag(c[2]); f.shoes((0.05, 0.05, 0.05)); return f
-
-
-DESIGNS = {
-    "man_kaftan_cap": man_kaftan,
-    "man_babban_riga": man_babban_riga,
-    "man_shirt_trousers": man_shirt_trousers,
-    "man_kaftan_plain": lambda seed=5, skin=1, c=((0.55, 0.57, 0.58), (0.92, 0.92, 0.90), (0.22, 0.14, 0.09)): man_kaftan(seed, skin, c, elder=True),
-    "woman_hijab_wrapper": woman_wrapper,
-    "woman_hijab_long": woman_long,
-    "woman_abaya": lambda seed=7, skin=0, c=((0.05, 0.05, 0.06), (0.06, 0.06, 0.07), (0.05, 0.05, 0.05)): woman_long(seed, skin, c, abaya=True),
-    "woman_market_headload": lambda seed=9, skin=0, c=((0.80, 0.36, 0.10), (0.86, 0.66, 0.18), (0.10, 0.20, 0.45)): woman_wrapper(seed, skin, c, head_load=True),
-    "boy_school": boy_school,
-    "girl_school_hijab": lambda seed=10, skin=2, c=((0.12, 0.18, 0.36), (0.94, 0.94, 0.93), (0.06, 0.06, 0.06)): woman_long(seed, skin, c, age=0.19, height=0.5),
-}
-
-
-def posed(fig: Figure, pose):
-    """The figure's parts with their vertices moved to a pose (see rig.standing and rig.walking)."""
-    from .rig import Rig
-    rig = Rig(fig.h); tr = rig.transforms(*pose)
-    return [dict(p, verts=rig.skin(p["verts"], ids=p["ids"], bone=p["bone"], pose=tr)) for p in fig.parts]
