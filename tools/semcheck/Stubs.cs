@@ -22,7 +22,7 @@ namespace UnityEngine.EventSystems
 }
 namespace UnityEngine.UI
 {
-    public class Graphic : MonoBehaviour { public Color color; public bool raycastTarget; public Material material; public virtual Texture mainTexture => null; public CanvasRenderer canvasRenderer; public RectTransform rectTransform => (RectTransform)transform; public void SetAllDirty() { } public virtual void SetMaterialDirty() { } public virtual void SetVerticesDirty() { } protected virtual void OnPopulateMesh(VertexHelper vh) { } protected virtual void OnEnable() { } protected virtual void OnDisable() { } protected virtual void OnDestroy() { } public void CrossFadeAlpha(float a, float d, bool i) { } }
+    public class Graphic : MonoBehaviour { protected static Texture2D s_WhiteTexture; public Color color; public bool raycastTarget; public Material material; public virtual Texture mainTexture => null; public CanvasRenderer canvasRenderer; public RectTransform rectTransform => (RectTransform)transform; public void SetAllDirty() { } public virtual void SetMaterialDirty() { } public virtual void SetVerticesDirty() { } protected virtual void OnPopulateMesh(VertexHelper vh) { } protected virtual void OnEnable() { } protected virtual void OnDisable() { } protected virtual void OnDestroy() { } public void CrossFadeAlpha(float a, float d, bool i) { } }
     public class VertexHelper { public int currentVertCount; public void Clear() { } public void AddVert(UIVertex v) { } public void AddVert(Vector3 p, Color32 c, Vector4 uv) { } public void AddTriangle(int a, int b, int c) { } }
     public class MaskableGraphic : Graphic { }
     public class Image : MaskableGraphic { public Sprite sprite; public bool preserveAspect; public enum Type { Simple, Sliced, Tiled, Filled } public Type type; public enum FillMethod { Horizontal } public FillMethod fillMethod; public float fillAmount; public bool fillCenter; public float pixelsPerUnitMultiplier; }
@@ -47,7 +47,7 @@ namespace UnityEngine.UI
     public class VerticalLayoutGroup : HorizontalOrVerticalLayoutGroup { }
     public class HorizontalLayoutGroup : HorizontalOrVerticalLayoutGroup { }
     public class ContentSizeFitter : MonoBehaviour { public enum FitMode { Unconstrained, PreferredSize } public FitMode verticalFit, horizontalFit; }
-    public class CanvasScaler : MonoBehaviour { public enum ScaleMode { ScaleWithScreenSize } public ScaleMode uiScaleMode; public Vector2 referenceResolution; public float matchWidthOrHeight; }
+    public class CanvasScaler : MonoBehaviour { public float dynamicPixelsPerUnit; public enum ScaleMode { ScaleWithScreenSize } public ScaleMode uiScaleMode; public Vector2 referenceResolution; public float matchWidthOrHeight; }
     public class GraphicRaycaster : MonoBehaviour { }
     public class RectMask2D : MonoBehaviour { }
     public class Mask : MonoBehaviour { public bool showMaskGraphic; }
@@ -129,6 +129,6 @@ namespace ARO.World
     public sealed class RenderingRig : UnityEngine.MonoBehaviour
     {
         public static ARO.NetCore.QualityTier Current; public ARO.NetCore.QualityTier Tier; public TimeOfDay timeOfDay; public WeatherSystem weather;
-        public void Init(UnityEngine.Camera c, UnityEngine.Light l) { }
+        public void Init(UnityEngine.Camera c, UnityEngine.Light l) { } public void SeeTo(float m) { }
     }
 }

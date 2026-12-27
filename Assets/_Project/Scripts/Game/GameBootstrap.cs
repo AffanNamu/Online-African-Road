@@ -74,8 +74,8 @@ namespace ARO.Game
             var hud = new GameObject("Hud").AddComponent<Hud>(); hud.Init(drive, svc);
             var bus = new GameObject("BusSession").AddComponent<BusSession>(); bus.Init(svc, drive); hud.Bus = bus;
             var pump = new GameObject("PumpStop").AddComponent<PumpStop>(); pump.Init(drive, svc, truckWheel); hud.Pump = pump;     // P1: refuel at a pump (the hose takes the tyre rubber's material)
-            var help = new GameObject("RoadsideHelp").AddComponent<RoadsideHelp>(); help.Init(drive, pump);      // a broken, stuck or empty vehicle: the call for help, the recovery truck, the garage
-            var flow = new GameObject("GameFlow").AddComponent<GameFlow>(); flow.Init(svc, drive, hud, bus); help.OpenGarage = flow.OpenGarageFromRoad;
+            new GameObject("RoadsideHelp").AddComponent<RoadsideHelp>().Init(drive);      // a broken, stuck or empty vehicle: the call for help, the recovery truck, the garage
+            var flow = new GameObject("GameFlow").AddComponent<GameFlow>(); flow.Init(svc, drive, hud, bus);
 
             if (haveModel)
             {   // open water and the far skyline (a route that has them), and the loading map between the areas of a city. On a test page the loading map is off for Kano (its tests are older than it) unless with ?area=1.
