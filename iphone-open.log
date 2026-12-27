@@ -1,5 +1,5 @@
-2026-12-26 23:56:00.439 AfricanRoadsOnline[16545:47509] Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Development', Scripting Backend 'il2cpp'
-2026-12-26 23:56:00.444 AfricanRoadsOnline[16545:47509] MemoryManager: Using 'Dynamic Heap' Allocator.
+2026-12-27 02:59:41.488 AfricanRoadsOnline[24465:68424] Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Development', Scripting Backend 'il2cpp'
+2026-12-27 02:59:41.492 AfricanRoadsOnline[24465:68424] MemoryManager: Using 'Dynamic Heap' Allocator.
 [UnityMemory] Configuration Parameters - Can be set up in boot.config
     "memorysetup-allocator-temp-initial-block-size-main=262144"
     "memorysetup-allocator-temp-initial-block-size-worker=262144"
@@ -31,17 +31,17 @@
     "memorysetup-temp-allocator-size-cloud-worker=32768"
     "memorysetup-temp-allocator-size-gfx=262144"
 -> applicationDidFinishLaunching()
-Found 1 interfaces on host : 0) 192.168.64.7
-Player connection [4333002240]  Target information:
+Found 1 interfaces on host : 0) 192.168.64.8
+Player connection [4336016896]  Target information:
 
-Player connection [4333002240]  * "[IP] 192.168.64.7 [Port] 55000 [Flags] 2 [Guid] 4258356522 [EditorId] 0 [Version] 1048832 [Id] iPhonePlayer(8,sat12-bq164-377ad4ba-84f1-4a32-8a21-d1e27c2af82a-7AC3746FB9C7.local):56000 [Debug] 0 [PackageName] iPhonePlayer [ProjectName] <no name>" 
+Player connection [4336016896]  * "[IP] 192.168.64.8 [Port] 55000 [Flags] 2 [Guid] 1695044550 [EditorId] 0 [Version] 1048832 [Id] iPhonePlayer(8,sjc20-cw715-edc7b232-81a6-4ccb-91c0-040ce542c597-D2DF325491D8.local):56000 [Debug] 0 [PackageName] iPhonePlayer [ProjectName] <no name>" 
 
-Player connection [4333002240] Started UDP target info broadcast (1) on [225.0.0.222:54997].
+Player connection [4336016896] Started UDP target info broadcast (1) on [225.0.0.222:54997].
 
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Subsystems] Discovering subsystems at path /Users/runner/Library/Developer/CoreSimulator/Devices/6021438A-F2FE-4FAB-8823-F0743BA54C91/data/Containers/Bundle/Application/77DB14C5-E8F0-4412-9951-659001A5BC0D/AfricanRoadsOnline.app/Data/UnitySubsystems
+[Subsystems] Discovering subsystems at path /Users/runner/Library/Developer/CoreSimulator/Devices/6021438A-F2FE-4FAB-8823-F0743BA54C91/data/Containers/Bundle/Application/E67A11A6-27A4-4510-BB2E-8D471E034F7E/AfricanRoadsOnline.app/Data/UnitySubsystems
 GfxDevice: creating device client; kGfxThreadingModeThreaded
 Initializing Metal device caps: Apple iOS simulator GPU
 Initialize engine version: 6000.0.58f2 (92dee566b325)
@@ -52,9 +52,10 @@ Initialize engine version: 6000.0.58f2 (92dee566b325)
 [Physics::Module] Integration Version: 1.0.0
 [Physics::Module] Threading Mode: Multi-Threaded
 WARNING: RGBA Compressed ASTC6X6 UNorm format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 UNorm format is not supported, decompressing texture
 CAMetalDisplayLink created
 -> applicationDidBecomeActive()
-UnloadTime: 1.499167 ms
+UnloadTime: 2.811959 ms
 [Settings] applied master=1.00 engine=1.00 steering=1.00 shake=1.00 hour=-1.0 names=True minimap=True shadows=True post=True speed=km/h quality=auto traffic=medium fps=False startup=True
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.SettingsStore:Apply(GameSettings, Boolean)
@@ -146,7 +147,7 @@ ARO.World.CrowdRenderer:UseReal(PeopleAsset, Texture2D)
 ARO.Game.GameBootstrap:LoadRealPeople(CrowdRenderer)
 ARO.Game.GameBootstrap:Start()
 
-[CarNav] ng-lagos-ibadan: 4 roads, 25 lanes in 16 ms
+[CarNav] ng-lagos-ibadan: 4 roads, 25 lanes in 21 ms
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.CarNav:Create(DrivingSession, Hud, RouteDefinition)
 ARO.Game.GameBootstrap:Start()
@@ -163,7 +164,7 @@ UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.TouchControls:Init(DrivingSession, Hud, CarScreen, Action)
 ARO.Game.GameBootstrap:Start()
 
-[Phone] com.africanroadsonline.test 0.1.1 on iPhone18,4, iOS 26.5, Apple iOS simulator GPU (Metal), memory 7168 MB, screen 2736x1260 safe (x:204.00, y:60.00, width:2328.00, height:1200.00)
+[Phone] com.africanroadsonline.test 0.1.3 on iPhone18,4, iOS 26.5, Apple iOS simulator GPU (Metal), memory 7168 MB, screen 2736x1260 safe (x:204.00, y:60.00, width:2328.00, height:1200.00)
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.PhoneApp:Start()
 
@@ -177,16 +178,16 @@ UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.RenderingRig:Update()
 
-[Light] hour=0.938 source=clock night=True elev=-0.970 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=3.999 source=clock night=True elev=-0.500 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Light] lamps auto on=True hour=0.938 lampFactor=1.000
+[Light] lamps auto on=True hour=3.999 lampFactor=1.000
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.94 mode=Auto chunks=0 lamps=0 halos=0 pools=0 streaks=0 glowVerts=0 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=0
+[Lamp] level=1.000 clock=1.000 hour=4.00 mode=Auto chunks=0 lamps=0 halos=0 pools=0 streaks=0 glowVerts=0 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=0
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
@@ -198,7 +199,7 @@ ARO.Game.CarNav:Update()
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.PropInstancer:LateUpdate()
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.9 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
@@ -232,7 +233,7 @@ ARO.Vehicles.TrafficModelFactory:Load(String)
 ARO.World.<Start>d__35:MoveNext()
 UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
 
-[Phone] first pictures after 14.1 s
+[Phone] first pictures after 17.0 s
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.PhoneApp:Update()
 
@@ -272,11 +273,24 @@ ARO.Vehicles.TrafficModelFactory:Load(String)
 ARO.World.<Start>d__35:MoveNext()
 UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
 
+[Light] hour=4.000 source=clock night=True elev=-0.500 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.TimeOfDay:LogState(Single)
+ARO.World.TimeOfDay:Update()
+
+[Lamp] level=1.000 clock=1.000 hour=4.00 mode=Auto chunks=5 lamps=0 halos=0 pools=0 streaks=0 glowVerts=0 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=1
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.StreetLightSystem:LogState(Single)
+
 [Traffic] model van_danfo_01: triangles 46879/16711/3576, 1608 KB
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Vehicles.TrafficModelFactory:Load(String)
 ARO.World.<Start>d__35:MoveNext()
 UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.CrowdRenderer:LateUpdate()
 
 [Traffic] model suv_sahel_01: triangles 78034/28366/6358, 2521 KB
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
@@ -290,58 +304,40 @@ ARO.Vehicles.TrafficModelFactory:Load(String)
 ARO.World.<Start>d__35:MoveNext()
 UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
 
-[Traffic] model truck_medium_01: triangles 80068/28260/6810, 2648 KB
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.Vehicles.TrafficModelFactory:Load(String)
-ARO.World.<Start>d__35:MoveNext()
-UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-
-[Traffic] model bus_city_01: triangles 60794/21720/5448, 2173 KB
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.Vehicles.TrafficModelFactory:Load(String)
-ARO.World.<Start>d__35:MoveNext()
-UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-
-[Music] no songs of the game's own in this build
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.Game.<Load>d__49:MoveNext()
-UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-
 [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=30 focused=True
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=3 focused=True
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[Light] hour=0.939 source=clock night=True elev=-0.970 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Traffic] model truck_medium_01: triangles 80068/28261/6809, 2648 KB
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.TimeOfDay:LogState(Single)
-ARO.World.TimeOfDay:Update()
+ARO.Vehicles.TrafficModelFactory:Load(String)
+ARO.World.<Start>d__35:MoveNext()
+UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
 
-[Lamp] level=1.000 clock=1.000 hour=0.94 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Traffic] model bus_city_01: triangles 60794/21721/5448, 2173 KB
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.StreetLightSystem:LogState(Single)
-
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.9 transient=0 people=real
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.CrowdRenderer:LateUpdate()
+ARO.Vehicles.TrafficModelFactory:Load(String)
+ARO.World.<Start>d__35:MoveNext()
+UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
 
 [UIDiag] targets (fraction of screen, origin top-left): screen=2736x1260
-  TARGET Button 'Btn_SIGNIN' x=0.770 y=0.634
-  TARGET InputField 'Field' x=0.770 y=0.372
-  TARGET Button 'Btn_Language' x=0.928 y=0.075
-  TARGET Button 'Btn_Remember' x=0.675 y=0.547
-  TARGET Button 'Btn_Apple' x=0.848 y=0.797
+  TARGET Button 'Tab_CreateAccount' x=0.845 y=0.132
   TARGET Button 'Tab_SignIn' x=0.695 y=0.132
   TARGET Button 'Btn_Forgot' x=0.865 y=0.547
+  TARGET Button 'Btn_Remember' x=0.675 y=0.547
+  TARGET Button 'Btn_Apple' x=0.848 y=0.797
+  TARGET InputField 'Field' x=0.770 y=0.372
+  TARGET Button 'Btn_SIGNIN' x=0.770 y=0.634
   TARGET InputField 'Field' x=0.770 y=0.466
-  TARGET Button 'Tab_CreateAccount' x=0.845 y=0.132
-  TARGET Button 'Btn_ShowPassword' x=0.902 y=0.466
   TARGET Button 'Btn_Google' x=0.693 y=0.797
+  TARGET Button 'Btn_Language' x=0.928 y=0.075
+  TARGET Button 'Btn_ShowPassword' x=0.902 y=0.466
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogTargets()
 ARO.Game.UIDiagnostics:Update()
@@ -350,16 +346,16 @@ ARO.Game.UIDiagnostics:Update()
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.PropInstancer:LateUpdate()
 
-[Light] hour=0.940 source=clock night=True elev=-0.970 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.002 source=clock night=True elev=-0.500 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.94 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.00 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.9 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
@@ -368,21 +364,21 @@ UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=26 focused=True
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=31 focused=True
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[Light] hour=0.941 source=clock night=True elev=-0.970 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.003 source=clock night=True elev=-0.499 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.94 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.00 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.9 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
@@ -400,16 +396,16 @@ ARO.Game.UIDiagnostics:Update()
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.PropInstancer:LateUpdate()
 
-[Light] hour=0.943 source=clock night=True elev=-0.970 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.004 source=clock night=True elev=-0.499 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.151 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.94 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.00 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.9 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
@@ -418,21 +414,21 @@ UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=25 focused=True
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=3 focused=True
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[Light] hour=0.944 source=clock night=True elev=-0.970 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.006 source=clock night=True elev=-0.499 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.151 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.94 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.01 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.9 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
@@ -441,7 +437,7 @@ UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=2 focused=True
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=60 focused=True
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
@@ -450,16 +446,29 @@ ARO.Game.UIDiagnostics:Update()
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.PropInstancer:LateUpdate()
 
-[Light] hour=0.946 source=clock night=True elev=-0.970 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.007 source=clock night=True elev=-0.498 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.151 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.95 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.01 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.9 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.CrowdRenderer:LateUpdate()
+
+[Light] hour=4.009 source=clock night=True elev=-0.498 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.151 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.TimeOfDay:LogState(Single)
+ARO.World.TimeOfDay:Update()
+
+[Lamp] level=1.000 clock=1.000 hour=4.01 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.StreetLightSystem:LogState(Single)
+
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
@@ -468,61 +477,48 @@ UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=57 focused=True
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=1 focused=True
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[Light] hour=0.947 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.PropInstancer:LateUpdate()
+
+[Light] hour=4.010 source=clock night=True elev=-0.498 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.151 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.95 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.01 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.9 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.PropInstancer:LateUpdate()
 
 [UIDiag] backends compiled: InputSystem (mouse=False, keyboard=True) LegacyInput
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=10 focused=True
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=False selected=none fps=32 focused=True
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.Game.UIDiagnostics:LogStatus()
 ARO.Game.UIDiagnostics:Update()
 
-[Light] hour=0.949 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.011 source=clock night=True elev=-0.497 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.151 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.95 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.01 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=0.9 transient=0 people=real
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.CrowdRenderer:LateUpdate()
-
-[Light] hour=0.950 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.TimeOfDay:LogState(Single)
-ARO.World.TimeOfDay:Update()
-
-[Lamp] level=1.000 clock=1.000 hour=0.95 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.StreetLightSystem:LogState(Single)
-
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
@@ -530,29 +526,29 @@ ARO.World.CrowdRenderer:LateUpdate()
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.PropInstancer:LateUpdate()
 
-[Light] hour=0.951 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.013 source=clock night=True elev=-0.497 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.151 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.95 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.01 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
-[Light] hour=0.953 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.915 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.014 source=clock night=True elev=-0.497 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.152 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.95 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.01 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
@@ -560,94 +556,99 @@ ARO.World.CrowdRenderer:LateUpdate()
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.PropInstancer:LateUpdate()
 
-[Light] hour=0.954 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.016 source=clock night=True elev=-0.496 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.152 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.95 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.02 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
-[Light] hour=0.956 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.017 source=clock night=True elev=-0.496 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.152 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.96 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.02 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
-
-[Light] hour=0.957 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.TimeOfDay:LogState(Single)
-ARO.World.TimeOfDay:Update()
-
-[Lamp] level=1.000 clock=1.000 hour=0.96 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.StreetLightSystem:LogState(Single)
 
 [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.PropInstancer:LateUpdate()
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.CrowdRenderer:LateUpdate()
-
-[Light] hour=0.958 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.018 source=clock night=True elev=-0.496 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.152 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.96 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.02 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
-[Light] hour=0.960 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.020 source=clock night=True elev=-0.496 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.152 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.96 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.02 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.PropInstancer:LateUpdate()
-
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
-[Materials] scanned road textures: 6 of 6 slots draw real photographs (Poly Haven, CC0), 5 pictures at 512 px, 82026 ms
+[Materials] scanned road textures: 6 of 6 slots draw real photographs (Poly Haven, CC0), 5 pictures at 512 px, 1437 ms
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.<Load>d__7:MoveNext()
 UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
 
-[Light] hour=0.961 source=clock night=True elev=-0.969 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Music] no songs of the game's own in this build
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.Game.<Load>d__49:MoveNext()
+UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+
+[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.PropInstancer:LateUpdate()
+
+[Light] hour=4.021 source=clock night=True elev=-0.495 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.152 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.96 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.02 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.CrowdRenderer:LateUpdate()
+
+[Light] hour=4.023 source=clock night=True elev=-0.495 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.153 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.TimeOfDay:LogState(Single)
+ARO.World.TimeOfDay:Update()
+
+[Lamp] level=1.000 clock=1.000 hour=4.02 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
+UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+ARO.World.StreetLightSystem:LogState(Single)
+
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
@@ -655,59 +656,29 @@ ARO.World.CrowdRenderer:LateUpdate()
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.PropInstancer:LateUpdate()
 
-[Light] hour=0.963 source=clock night=True elev=-0.968 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.024 source=clock night=True elev=-0.495 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.153 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.96 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.02 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
-[Light] hour=0.964 source=clock night=True elev=-0.968 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.025 source=clock night=True elev=-0.494 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.153 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.96 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.03 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.CrowdRenderer:LateUpdate()
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.PropInstancer:LateUpdate()
-
-[Light] hour=0.965 source=clock night=True elev=-0.968 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.TimeOfDay:LogState(Single)
-ARO.World.TimeOfDay:Update()
-
-[Lamp] level=1.000 clock=1.000 hour=0.97 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.StreetLightSystem:LogState(Single)
-
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.CrowdRenderer:LateUpdate()
-
-[Light] hour=0.967 source=clock night=True elev=-0.968 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.TimeOfDay:LogState(Single)
-ARO.World.TimeOfDay:Update()
-
-[Lamp] level=1.000 clock=1.000 hour=0.97 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
-UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-ARO.World.StreetLightSystem:LogState(Single)
-
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
@@ -715,30 +686,30 @@ ARO.World.CrowdRenderer:LateUpdate()
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.PropInstancer:LateUpdate()
 
-[Light] hour=0.968 source=clock night=True elev=-0.968 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.027 source=clock night=True elev=-0.494 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.153 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.97 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.03 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
-[Light] hour=0.969 source=clock night=True elev=-0.968 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.916 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+[Light] hour=4.028 source=clock night=True elev=-0.494 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.153 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.TimeOfDay:LogState(Single)
 ARO.World.TimeOfDay:Update()
 
-[Lamp] level=1.000 clock=1.000 hour=0.97 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=2
+[Lamp] level=1.000 clock=1.000 hour=4.03 mode=Auto chunks=25 lamps=27 halos=27 pools=27 streaks=21 glowVerts=603 puddles=3 wet=0.00 realLights=0/0 beacons=0 glowDraw=on puddleDraw=off rebuilds=4
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.StreetLightSystem:LogState(Single)
 
-[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=1.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.0 transient=0 people=real
 UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
 ARO.World.CrowdRenderer:LateUpdate()
 
-com.africanroadsonline.test: 16545
+com.africanroadsonline.test: 24465
