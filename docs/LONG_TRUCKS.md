@@ -31,7 +31,9 @@ The engine follows the number in the name; a test keeps it so.
 | --- | --- | --- | --- |
 | Titan 40 | town, two axles | 340 HP, 1,700 Nm | red and cream, painted bars, round lamps, words on the visor |
 | Titan 60 | town, three axles | 400 HP, 1,950 Nm | black and gold, tall shield, steel guard |
-| Titan 440, 460, 480 | long roads | 440, 460, 480 HP | black mask with slats |
+| Titan 440 | long roads | 440 HP | orange, one bright wing over a honeycomb mouth, round lamps, covered wheels |
+| Titan 460 | long roads | 460 HP | blue, two framed mouths, upright lines of light, bright caps |
+| Titan 480 | long roads | 480 HP | white and gold, black mask with slats that dip to the middle |
 | Titan 560 | long nose, classic | 560 HP, 2,700 Nm | red, bright drum grille, twin round lamps, two stacks, bright caps; red leather, wood, brass lamps |
 | Titan 620 | long nose, modern | 620 HP, 3,000 Nm | green and gold, one flowing skin, lines of light, closed sides, covered wheels; ivory and green, small lights in the ceiling |
 

@@ -105,6 +105,8 @@ def face(c, H):
     if c.get("nose"): return wipers(c, H)
     if style == "classic": return b + face_classic(c, H) + wipers(c, H)
     if style == "shield": return b + face_shield(c, H) + wipers(c, H)
+    if style == "wing": return b + face_wing(c, H) + wipers(c, H)
+    if style == "twin": return b + face_twin(c, H) + wipers(c, H)
     b.append(H.patch(-1.06, 1.06, 1.03, 2.00, 0.010, "gloss_black", 0.03, 22, 14, lambda u, w: (-(2 * u - 1) * 0.10 * (1 - w) ** 1.5, 0.045 * abs(2 * u - 1) ** 2 * w)))
     b.append(tube([(x, F(x, 2.030 + 0.045 * (x / 1.08) ** 2) - 0.012, 2.030 + 0.045 * (x / 1.08) ** 2) for x in np.linspace(-1.10, 1.10, 29)], 0.0085, "glow", 8, up=(0, 1, 0)))
     n = 7
@@ -166,6 +168,40 @@ def face_shield(c, H):
     for z, e in ((0.60, 0.70), (1.03, 0.62), (1.22, 0.50)): b.append(tube([(x, Y(x), z) for x in np.linspace(-e, e, 17)], 0.030, "chrome", 14))
     for x in (-0.44, 0.44): b.append(tube(smooth_path([(x * 1.35, -3.80, 0.50), (x * 1.30, Y(x) - 0.004, 0.60), (x * 1.18, Y(x), 0.95), (x * 1.0, Y(x), 1.20), (x * 0.92, F(x, 1.27) - 0.05, 1.27)], 6), 0.034, "chrome", 14))
     return b + blades(H)
+
+
+def names(c, H, z, m, x=0.72, zs=0.0):
+    """The family on one side, the number on the other."""
+    F = H.front; return [text(c.get("line", "TITAN"), m, 0.088, (-x, F(x, z) - 0.024, z), (90, 0, -4), 0.010, HEAVY), text(c["model"], m, 0.104, (x, F(x, z) - 0.024, z), (90, 0, 4), 0.010, HEAVY)]
+
+
+def face_wing(c, H):
+    """The Titan 440, the light one of the long roads: a painted front, one bright wing across it that carries the name, and under it a wide mouth of honeycomb."""
+    b = []; F = H.front; tm = c.get("trim_metal", "chrome")
+    b.append(H.patch(-0.93, 0.93, 1.05, 1.60, 0.004, "black", 0.02, 22, 10, lambda u, w: (-(2 * u - 1) * 0.12 * (1 - w) ** 2, 0)))
+    r = 0.047; half = lambda z: float(np.interp(z, [1.05, 1.30, 1.60], [0.80, 0.90, 0.92]))
+    for j in range(7):
+        z = 1.105 + j * r * 1.56
+        for i in range(-12, 13):
+            x = (i + 0.5 * (j % 2)) * r * 1.80
+            if abs(x) < half(z) - 0.05: b.append(on_mask(H, [(x + r * math.sin(t), z + r * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 7)[:-1]], 0.020, 0.0075, "plastic_grey", 4, True))
+    b.append(on_mask(H, round_poly([(-0.83, 1.045), (0.83, 1.045), (0.945, 1.615), (-0.945, 1.615)], [0.10, 0.10, 0.06, 0.06], 6), 0.020, 0.015, "gloss_black", 10, True))
+    X = np.linspace(-1.09, 1.09, 33); b.append(on_mask(H, [(x, 1.735 + 0.085 * (abs(x) / 1.09) ** 1.6) for x in X], 0.032, 0.052, tm, 12, flat=0.50, up=(0, 0, 1)))
+    b.append(H.patch(-0.36, 0.36, 1.655, 1.845, 0.092, "gloss_black", 0.03, 10, 5, lambda u, w: ((2 * u - 1) * 0.035 * w, 0))); b.append(text("ARO", tm, 0.165, (0, F(0, 1.75) - 0.128, 1.750), (90, 0, 0), 0.016, HEAVY)); b.append(on_mask(H, [(x, 1.850) for x in np.linspace(-0.385, 0.385, 9)], 0.112, 0.0065, "glow", 8))
+    return b + names(c, H, 1.925, c.get("name_metal", "gloss_black"), 0.78) + blades(H, "gloss_black", 1.05, 1.66)
+
+
+def face_twin(c, H):
+    """The Titan 460: two mouths one over the other with a painted bar between them, both framed in steel, and upright lines of light beside them."""
+    b = []; F = H.front; tm = c.get("trim_metal", "satin")
+    b.append(H.patch(-1.06, 1.06, 1.03, 2.00, 0.010, "gloss_black", 0.03, 22, 14, lambda u, w: (-(2 * u - 1) * 0.10 * (1 - w) ** 1.5, 0.045 * abs(2 * u - 1) ** 2 * w)))
+    for z0, z1, e0, e1, n in ((1.075, 1.315, 0.60, 0.70, 4), (1.445, 1.690, 0.72, 0.76, 4)):
+        for i in range(n): z = z0 + 0.045 + i * (z1 - z0 - 0.09) / (n - 1); e = e0 + (e1 - e0) * (z - z0) / (z1 - z0) - 0.02; b.append(on_mask(H, [(x, z) for x in np.linspace(-e, e, 17)], 0.032, 0.021, "black" if i % 2 else "plastic_grey", 8, flat=0.45, up=(0, 0, 1)))
+        b.append(on_mask(H, round_poly([(-e0, z0), (e0, z0), (e1, z1), (-e1, z1)], 0.055, 6), 0.036, 0.0165, tm, 12, True))
+    b.append(on_mask(H, [(x, 1.380 - 0.012 * (1 - (x / 0.75) ** 2)) for x in np.linspace(-0.75, 0.75, 23)], 0.040, 0.046, "paint", 12, flat=0.55, up=(0, 0, 1)))
+    for sg in (1, -1):
+        for i, (x, a, e) in enumerate(((0.835, 1.11, 1.70), (0.900, 1.17, 1.66), (0.965, 1.24, 1.60))): b.append(on_mask(H, [(sg * (x + 0.03 * t), a + (e - a) * t) for t in np.linspace(0, 1, 6)], 0.018, 0.0085 - 0.0018 * i, "glow", 8, up=(1, 0, 0)))
+    b.append(text("ARO", "chrome", 0.205, (0, F(0, 1.86) - 0.026, 1.855), (90, 0, 0), 0.022, HEAVY)); return b + names(c, H, 1.855, c.get("name_metal", "satin"), 0.70) + blades(H, "paint", 1.05, 1.97)
 
 
 def wipers(c, H):
