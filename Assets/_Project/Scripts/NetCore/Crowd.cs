@@ -102,7 +102,7 @@ namespace ARO.NetCore
                     var st = ws.Stretch; int k = ws.K;
                     int h = HI(seed ^ st.Key, k, 41);
                     float sub = Math.Min(st.Length, 40f + U(h, 1) * 70f), a0 = U(h, 2) * (st.Length - sub);
-                    var path = st.Slice(a0, a0 + sub, 4f);
+                    var path = st.Slice(a0, a0 + sub, 4f, Aside(m, h));
                     if (path.Length < 2 || path[0].X < minX || path[0].X >= maxX || path[0].Z < minZ || path[0].Z >= maxZ) continue;
                     var w = CrowdAgent.Walker(path, 1.05f + U(h, 3) * 0.45f, U(h, 4) * 2f * sub);
                     Dress(w, h, "walkway:" + st.Corridor + ":" + st.Side); res.Add(w);
@@ -119,11 +119,14 @@ namespace ARO.NetCore
             foreach (var st in Stretches(model))
                 for (int k = 0; k < st.Walkers; k++)
                 {   // the same draw as PlaceChunk's, which slices the whole path for the walkers of its own chunk
-                    int h = HI(seed ^ st.Key, k, 41); float sub = Math.Min(st.Length, 40f + U(h, 1) * 70f), a0 = U(h, 2) * (st.Length - sub); var path = st.Slice(a0, Math.Min(a0 + 4f, a0 + sub), 4f);
+                    int h = HI(seed ^ st.Key, k, 41); float sub = Math.Min(st.Length, 40f + U(h, 1) * 70f), a0 = U(h, 2) * (st.Length - sub); var path = st.Slice(a0, Math.Min(a0 + 4f, a0 + sub), 4f, Aside(model, h));
                     if (path.Length > 0) l.Add(new WalkerStart { Stretch = st, K = k, X = path[0].X, Z = path[0].Z });
                 }
             return l;
         });
+
+        /// <summary>Where a walker keeps on the walkway, -1 at the kerb to 1 at the houses: the middle in a quiet town, anywhere across it in a crowded one, so that a crowd does not walk in single file.</summary>
+        static float Aside(RouteModel m, int h) => m.Spec.walkwayPeople > 2f ? U(h, 6) * 2f - 1f : 0f;
 
         static void FromProp(RouteModel m, PropDef d, PropInstance inst, int h, List<CrowdAgent> res)
         {
@@ -245,13 +248,13 @@ namespace ARO.NetCore
             internal RoadCorridor C; internal float[] Lat;     // lateral of the walkway centre at each 2 m sample from S0
             public float Length => S1 - S0;
             /// <summary>Points every `step` metres along the walkway centre between a0 and a1 (metres from S0), at the walkway's surface.</summary>
-            public V3[] Slice(float a0, float a1, float step)
+            public V3[] Slice(float a0, float a1, float step, float aside = 0f)
             {
                 var pts = new List<V3>();
                 for (float a = a0; ; a += step)
                 {
                     float s = S0 + Math.Min(a, a1); C.Spline.FrameAt(s, out var p, out _, out var right);
-                    float lat = WalkwayLat(C, s, Side);
+                    float lat = WalkwayLat(C, s, Side); if (aside != 0f) lat += Side * aside * Math.Max(0f, C.SectionAt(s).Spec.sidewalkWidth * 0.5f - 0.45f);
                     pts.Add(new V3(p.X + right.X * lat, C.SurfaceY(s, lat), p.Z + right.Z * lat));
                     if (a >= a1) break;
                 }
@@ -277,7 +280,7 @@ namespace ARO.NetCore
                         {
                             int key = 0; unchecked { foreach (char ch in (c.Id ?? "main")) key = key * 31 + ch; key = key * 7 + side; }     // stable across runs (string.GetHashCode is not)
                             var st = new Stretch { Corridor = c.Id ?? "main", Side = side, S0 = start, S1 = s1, C = c, Lat = lats.ToArray(), Key = key };
-                            st.Walkers = Math.Max(1, (int)Math.Round(st.Length / 100f * 1.6f)); res.Add(st);
+                            st.Walkers = Math.Max(1, (int)Math.Round(st.Length / 100f * m.Spec.walkwayPeople)); res.Add(st);
                         }
                         start = -1f; lats = new List<float>();
                     }
@@ -318,16 +321,23 @@ namespace ARO.NetCore
         }
 
         // ------------------------------------------------------------------------------------------------ selection and the bus
-        /// <summary>The people to draw: those out at this density, at most `cap`, nearest to `eye` within `maxDist`, nearest first.</summary>
-        public static List<(CrowdAgent agent, V3 pos, float yaw, int frame, float dist)> Visible(IEnumerable<CrowdAgent> agents, double t, V3 eye, float maxDist, int cap, float density)
+        /// <summary>The people to draw: those out at this density, at most `cap`, nearest to `eye` within `maxDist`, nearest first. Where a crowd is larger than the budget, `lookX`, `lookZ` (which way the eye
+        /// looks; none = all round) keeps it for the people in front: those behind are left out first, but for the ones within 12 m.</summary>
+        public static List<(CrowdAgent agent, V3 pos, float yaw, int frame, float dist)> Visible(IEnumerable<CrowdAgent> agents, double t, V3 eye, float maxDist, int cap, float density, float lookX = 0f, float lookZ = 0f)
         {
             var all = new List<(CrowdAgent, V3, float, int, float)>();
             foreach (var a in agents)
             {
                 if (a.Rank >= density && !a.Once) continue;
+                var an = a.Anchor; float ax = an.X - eye.X, az = an.Z - eye.Z, far = maxDist + a.Length; if (ax * ax + az * az > far * far) continue;      // a whole district's people are asked every frame: most are out of reach
                 if (!a.At(t, out var p, out float yaw, out int frame)) continue;
                 float dx = p.X - eye.X, dz = p.Z - eye.Z, dd = (float)Math.Sqrt(dx * dx + dz * dz); if (dd > maxDist) continue;
                 all.Add((a, p, yaw, frame, dd));
+            }
+            if (all.Count > cap && (lookX != 0f || lookZ != 0f))
+            {
+                float Out((CrowdAgent, V3, float, int, float) v) => v.Item5 > 12f && (v.Item2.X - eye.X) * lookX + (v.Item2.Z - eye.Z) * lookZ < 0f ? v.Item5 + maxDist : v.Item5;
+                all.Sort((x, y) => Out(x).CompareTo(Out(y))); all.RemoveRange(cap, all.Count - cap);
             }
             all.Sort((x, y) => x.Item5.CompareTo(y.Item5));
             if (all.Count > cap) all.RemoveRange(cap, all.Count - cap);

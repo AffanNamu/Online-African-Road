@@ -23,7 +23,7 @@ namespace ARO.NetCore
 
     public static class HillGeometry
     {
-        public const float Tile = 160f, FarGroundReach = 9000f;
+        public const float GreatTile = 420f, FarGroundReach = 9000f;
         public static bool Any(RouteSpec spec) => spec != null && ((spec.hills != null && spec.hills.Length > 0) || (spec.woods != null && spec.woods.Length > 0));
 
         public static void Validate(RouteSpec spec, List<string> e)
@@ -84,16 +84,21 @@ namespace ARO.NetCore
                     if (h.dome > 0f)
                     {   // the rock leans: its middle stands to one side, so one face is steep and the other runs out; shallow flutes where rain runs down
                         float lean = (float)Math.Cos(w - h.seed * 0.7f), v = Math.Min(1f, (float)Math.Pow(u, 1f + 0.55f * lean)), deep = Noise(h.seed + 29, a * 9f, 0.2f + u, 9), flute = Mathx.Lerp(1f, Noise(h.seed + 23, a * 24f + 0.6f * deep, 0.4f + u * 0.5f, 24), Math.Min(1f, deep * 1.6f)), bulge = Noise(h.seed + 37, a * 4f, u * 1.6f, 4);
-                        y = Mathx.Lerp(y, h.height * Monolith(v) * (1f - 0.13f * Math.Min(1f, u * 1.5f) * (1f - flute)) * (1f - 0.20f * Math.Min(1f, u * 2.2f) * (1f - bulge)), h.dome);
+                        y = Mathx.Lerp(y, h.height * Monolith(v) * (1f - 0.10f * Mathx.Clamp01((u - 0.30f) * 2.2f) * (1f - flute)) * (1f - 0.34f * Math.Min(1f, u * 1.6f) * (1f - bulge)) * (1f - 0.10f * Noise(h.seed + 43, a * 13f, u * 4f, 13) * Mathx.Clamp01((u - 0.12f) * 3f)), h.dome);
                     }
                     float q = 0.16f * h.bald * (1f - h.dome); y *= 1f + q * (float)Math.Cos(w - h.seed) * Math.Min(1f, u * 1.6f); if (i == rings) y = -6f;                                     // one shoulder is higher; the foot goes under the ground
                     float lx = (float)Math.Cos(w) * r * h.radiusX, lz = (float)Math.Sin(w) * r * h.radiusZ; p[i, k] = new V3(lx * c + lz * s, y, -lx * s + lz * c);
                 }
-            var seen = new Dictionary<(int, int, int), int>(); float per = (float)(2.0 * Math.PI) * mean * 0.7f / Tile;
+            var seen = new Dictionary<(int, int, int), int>();
             int At(int sub, int i, int k)
             {   // shared corners, so the rock is shaded smooth; a corner used by rock and by scrub exists twice, with its own texture place
                 if (seen.TryGetValue((sub, i, k), out int v)) return v; var q = p[i, k];
-                return seen[(sub, i, k)] = mb.Add(q, sub == HillSub.Scrub ? new V2((q.X + h.x) / TerrainGeometry.TileMetres, (q.Z + h.z) / TerrainGeometry.TileMetres) : new V2(k / (float)sides * per * (1f + 1.5f * h.dome), i / (float)rings * mean / Tile * (1f - 0.72f * h.dome)));     // on a great rock the texture is drawn out down the face: rain streaks
+                if (sub == HillSub.Rock)
+                {   // bare rock: the texture lies on it as seen from above, its streaks running towards the city (the middle of the map). The steep face draws it out downwards, as rain does, and no streak repeats round the rock or meets the others at the top
+                    float far = Math.Max(1f, (float)Math.Sqrt(h.x * h.x + h.z * h.z)), tx = -h.x / far, tz = -h.z / far, tile = h.dome > 0.5f ? GreatTile : GreatTile * 0.6f;
+                    return seen[(sub, i, k)] = mb.Add(q, new V2((q.X * tz - q.Z * tx + 0.12f * q.Y) / tile, (q.X * tx + q.Z * tz - 0.35f * q.Y) / tile));
+                }
+                return seen[(sub, i, k)] = mb.Add(q, new V2((q.X + h.x) / TerrainGeometry.TileMetres, (q.Z + h.z) / TerrainGeometry.TileMetres));
             }
             void Up(int sub, (int i, int k) a, (int i, int k) b, (int i, int k) d)
             {

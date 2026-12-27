@@ -155,8 +155,18 @@ def finish(c, main, name, about, seed, meta, data, skyline, prof, zone, bridges,
     near = [ring for ring in data["rings"] if area(ring) < 0]                                             # clockwise = land; the small inland ponds are left out
     r["water"] = dict(level=WATER_Y, bed=WATER_Y - 5.0, bank=7.0, land=[dict(xz=[v for p in ring for v in p]) for ring in near])
     sky = Path(__file__).parent / "data" / skyline                                         # the tall buildings the game itself places (written by tests' SkylineTool, checked by LagosRouteTests)
-    r["skyline"] = (json.loads(sky.read_text()) if sky.is_file() else []) + backdrop(near, zones)
+    r["skyline"] = (json.loads(sky.read_text()) if sky.is_file() else []) + far_only(c, backdrop(near, zones))
     return r
+
+
+def far_only(c, sets, reach=150.0):
+    """The buildings of the backdrop are drawn all the time in their simplest shape: none may stand near a street of the map itself (2026-12-27: Lagos Island's stood on the roads of the port)."""
+    import numpy as np
+    pts = np.array([(x, z) for st in c.streets for x, z in zip(st.curve.x[::6], st.curve.z[::6])]); out = []
+    for q in sets:
+        at = q["at"]; keep = [v for k in range(0, len(at), 4) if np.hypot(pts[:, 0] - at[k], pts[:, 1] - at[k + 2]).min() > reach for v in at[k:k + 4]]
+        if keep: out.append(dict(q, at=keep))
+    return out
 
 
 def area(r): return 0.5 * sum(r[i][0] * r[(i + 1) % len(r)][1] - r[(i + 1) % len(r)][0] * r[i][1] for i in range(len(r)))
@@ -198,6 +208,9 @@ def backdrop(rings, zones):
     return [dict(prop=k, beyond=True, at=v) for k, v in sorted(out.items())]
 
 
+PEOPLE = {"ng-lagos-island": 6.0, "ng-lagos-apapa": 5.0, "ng-lagos-victoria": 4.0, "ng-kaduna-city": 4.0, "ng-jos-city": 4.0, "ng-mubi-city": 4.0, "ng-yola-city": 3.5, "ng-jalingo-city": 3.5, "ng-lokoja-city": 3.5, "ng-abuja-central": 2.8}         # people on each 100 m of walkway (RouteSpec.walkwayPeople; 1.6 where a route says nothing)
+
+
 def save(c, m, make):
     mc = m.curve
     # no pier of the elevated road may stand on a street below it
@@ -207,7 +220,7 @@ def save(c, m, make):
         for a, b in mc.crossings(st.curve):
             if mc.height(a) - st.curve.height(b) > 4.0: d, e = mc.dir(a), st.curve.dir(b); w = (c.geo[st.profile]["formation"] + 2.5) / max(0.35, abs(d[0] * e[1] - d[1] * e[0])) + 3.0; c.gaps.append({"from": round(a - w, 1), "to": round(a + w, 1)})
     c.gaps.sort(key=lambda g: g["from"])
-    r = make(c, m); p = G.MASTER / (c.id + ".route.json"); old = p.read_text() if p.is_file() else ""; n = G.write(r, p); new = p.read_text()
+    r = make(c, m); r["walkwayPeople"] = PEOPLE[c.id]; p = G.MASTER / (c.id + ".route.json"); old = p.read_text() if p.is_file() else ""; n = G.write(r, p); new = p.read_text()
     if "--check" in sys.argv: p.write_text(old); G.pack(p); print("up to date" if old == new else "OUT OF DATE"); return 0 if old == new else 1
     print("wrote", p.name, n // 1024, "KB:", len(r["roads"]), "roads,", len(r["rings"]), "roundabouts,", r["meta"]["networkKm"], "km,", len(r["frontage"]), "building stretches", round(sum(f["sTo"] - f["sFrom"] for f in r["frontage"]) / 1000, 1), "km of frontage")
     for w in c.warn: print("  note:", w)

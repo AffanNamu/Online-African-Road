@@ -3,6 +3,7 @@ gate, tanks and silos. Generic: no company, no brand, no ship's name. Front (the
 from __future__ import annotations
 import math
 import numpy as np
+from mathutils import Matrix
 from kano_kit.geo import Part
 from transport_kit.city import pane
 from transport_kit import blocks as B
@@ -335,12 +336,12 @@ def _lattice2(p, a, b, w0, w1, key, n, lod):
             for i in (-1, 1): p.tube(q(t0, i, f), q(t1, i, -f), r * 0.55, r * 0.55, 3, key, caps=(False, False), smooth=False)
 
 
-def crane_rtg_a(lod):
+def crane_rtg_a(lod, low=12.6):
     """A yard gantry on rubber tyres straddling six rows of containers and a truck lane: two frames, a trolley with its cab, a container on the ropes. Containers lie along X, the gantry spans Y."""
     p = Part("rtg"); O = "crane_orange"; hw, hx, H = 11.8, 3.4, 21.0
     if lod == 2:
         for s in (-1, 1): p.box(-3.8, s * hw - 0.4, 0.0, 3.8, s * hw + 0.4, H, O, skip=("bottom", "top"))
-        p.box(-3.8, -hw - 1.2, H, 3.8, hw + 1.2, H + 1.5, O, skip=()); p.box(-CL / 2, -4.65, 12.7, CL / 2, -2.15, 15.3, "container_red", skip=()); return p
+        p.box(-3.8, -hw - 1.2, H, 3.8, hw + 1.2, H + 1.5, O, skip=()); p.box(-CL / 2, -4.65, low + 0.1, CL / 2, -2.15, low + 2.7, "container_red", skip=()); return p
     for s in (-1, 1):
         p.box(-6.4, s * hw - 0.55, 1.5, 6.4, s * hw + 0.55, 2.5, O, skip=())
         for t in (-1, 1):
@@ -348,7 +349,7 @@ def crane_rtg_a(lod):
             if lod < 2: [p.tube((t * 4.9 + d, s * hw - 0.42, 0.8), (t * 4.9 + d, s * hw + 0.42, 0.8), 0.8, 0.8, 12 if lod == 0 else 7, "rubber") for d in ((-0.9, 0.9) if lod == 0 else (0.0,))]
         if lod < 2: p.box(-2.9, s * (hw + 0.6) - 0.6, 2.5, 2.9, s * (hw + 0.6) + 0.6, 5.0, WHITE, skip=("bottom",)) if s > 0 else p.box(-hx, s * hw - 0.25, 11.0, hx, s * hw + 0.25, 11.6, O, skip=("left", "right"))
     for t in (-1, 1): p.box(t * hx - 0.5, -hw - 1.2, H, t * hx + 0.5, hw + 1.2, H + 1.5, O, skip=())
-    y = -3.4; p.box(-hx - 0.4, y - 2.2, H + 1.5, hx + 0.4, y + 2.2, H + 2.6, GAL, skip=()); zc = 12.6
+    y = -3.4; p.box(-hx - 0.4, y - 2.2, H + 1.5, hx + 0.4, y + 2.2, H + 2.6, GAL, skip=()); zc = low
     for a in ((-1.2, 1.2) if lod < 2 else (0.0,)): p.tube((a, y, H + 1.5), (a, y, zc + 3.2), 0.05 if lod < 2 else 0.1, 0.05 if lod < 2 else 0.1, 3, BLK, smooth=False)
     p.box(-6.1, y - 1.2, zc + 2.7, 6.1, y + 1.2, zc + 3.1, "crane_yellow", skip=()); cargo(p, -CL / 2, y - CW / 2, zc + 0.1, 1, 1, 1); k = zc + 0.1; p.face_n([(-CL / 2, y - 1.25, k), (CL / 2, y - 1.25, k), (CL / 2, y + 1.25, k), (-CL / 2, y + 1.25, k)], CDK, (0, 0, -1))
     if lod < 2: p.box(1.6, y + 2.2, H - 2.4, 3.2, y + 4.0, H, WHITE, skip=()); pane(p, "+y", 2.4, y + 4.0, H - 2.1, 1.4, 1.5, GLS, 0.05)
@@ -375,23 +376,32 @@ def reach_stacker_a(lod):
     return p
 
 
+def _truck(q, lod, y, cab, load):
+    """One container truck, 16 m long, nose towards +X, its middle line at y (generic, no make, no plate)."""
+    p, x0, x1 = q, -8.1, 8.1
+    if lod == 2: p.box(5.7, y - 1.2, 0.5, x1, y + 1.2, 3.4, cab, skip=("bottom",)); p.box(x0, y - 1.2, 0.35, 5.2, y + 1.2, 1.35, BLK, skip=("bottom",)); (cargo(p, x0 + 0.3, y - CW / 2, 1.4, 1, 1, 1) if load else None); return
+    p.box(5.75, y - 1.22, 0.65, x1, y + 1.22, 2.3, cab, skip=("bottom",)); p.box(5.75, y - 1.22, 2.3, x1 - 0.12, y + 1.22, 3.45, cab, skip=("bottom",))                         # the cab, its windscreen, side windows, bumper, lamps
+    p.face([(x1 - 0.10, y - 1.08, 2.32), (x1 - 0.10, y + 1.08, 2.32), (x1 - 0.10, y + 1.08, 3.22), (x1 - 0.10, y - 1.08, 3.22)], GLS); p.box(x1 - 0.05, y - 1.25, 0.45, x1 + 0.12, y + 1.25, 0.95, BLK, skip=("left",))
+    for s in (-1, 1): q = [(6.35, y + s * 1.235, 2.35), (7.55, y + s * 1.235, 2.35), (7.55, y + s * 1.235, 3.15), (6.35, y + s * 1.235, 3.15)]; p.face(q if s < 0 else q[::-1], GLS)
+    p.box(x0, y - 0.5, 0.85, 5.75, y + 0.5, 1.2, BLK, skip=("bottom",)); p.box(x0, y - 1.2, 1.2, 4.7, y + 1.2, 1.38, GAL if load else "tug_wood" if "tug_wood" in AM.LIBRARY else GAL, skip=())
+    if load: cargo(p, x0 + 0.3, y - CW / 2, 1.4, 1, 1, 1)
+    for x in (6.9, 3.6, 2.3, -4.9, -6.2, -7.45)[: 6 if lod == 0 else 6]:
+        for s in (-1, 1): p.tube((x, y + s * 0.78, 0.5), (x, y + s * 1.22, 0.5), 0.5, 0.5, 11 if lod == 0 else 6, "rubber") if lod == 0 or x != 2.3 and x != -6.2 else None
+    if lod == 0:
+        for s in (-1, 1): p.box(x1 - 0.02, y + s * 0.92 - 0.2, 1.05, x1 + 0.06, y + s * 0.92 + 0.2, 1.35, WHITE, skip=("left",)); p.box(7.7, y + s * 1.36 - 0.1, 2.5, 7.85, y + s * 1.36 + 0.1, 3.05, BLK, skip=()); p.box(-3.8, y + s * 1.12 - 0.03, 0.5, 1.4, y + s * 1.12 + 0.03, 0.95, GAL, skip=())
+        p.box(x1 - 0.02, y - 0.7, 1.25, x1 + 0.05, y + 0.7, 2.0, BLK, skip=("left",)); p.box(5.2, y - 1.0, 1.2, 5.7, y + 1.0, 2.9, GAL, skip=())
+
+
 def trucks_parked_a(lod):
-    """Three container trucks waiting side by side in their bays, 16 m long, noses towards +X: a red, a white and a blue cab, two loaded, one with an empty bed (generic, no make, no plate)."""
-    p = Part("trucks"); x0, x1 = -8.1, 8.1
-    for k, (cab, load) in enumerate((("ship_red", True), (WHITE, True), ("container_blue", False))):
-        y = (k - 1) * 4.2
-        if lod == 2: p.box(5.7, y - 1.2, 0.5, x1, y + 1.2, 3.4, cab, skip=("bottom",)); p.box(x0, y - 1.2, 0.35, 5.2, y + 1.2, 1.35, BLK, skip=("bottom",)); (cargo(p, x0 + 0.3, y - CW / 2, 1.4, 1, 1, 1) if load else None); continue
-        p.box(5.75, y - 1.22, 0.65, x1, y + 1.22, 2.3, cab, skip=("bottom",)); p.box(5.75, y - 1.22, 2.3, x1 - 0.12, y + 1.22, 3.45, cab, skip=("bottom",))                         # the cab, its windscreen, side windows, bumper, lamps
-        p.face([(x1 - 0.10, y - 1.08, 2.32), (x1 - 0.10, y + 1.08, 2.32), (x1 - 0.10, y + 1.08, 3.22), (x1 - 0.10, y - 1.08, 3.22)], GLS); p.box(x1 - 0.05, y - 1.25, 0.45, x1 + 0.12, y + 1.25, 0.95, BLK, skip=("left",))
-        for s in (-1, 1): q = [(6.35, y + s * 1.235, 2.35), (7.55, y + s * 1.235, 2.35), (7.55, y + s * 1.235, 3.15), (6.35, y + s * 1.235, 3.15)]; p.face(q if s < 0 else q[::-1], GLS)
-        p.box(x0, y - 0.5, 0.85, 5.75, y + 0.5, 1.2, BLK, skip=("bottom",)); p.box(x0, y - 1.2, 1.2, 4.7, y + 1.2, 1.38, GAL if load else "tug_wood" if "tug_wood" in AM.LIBRARY else GAL, skip=())
-        if load: cargo(p, x0 + 0.3, y - CW / 2, 1.4, 1, 1, 1)
-        for x in (6.9, 3.6, 2.3, -4.9, -6.2, -7.45)[: 6 if lod == 0 else 6]:
-            for s in (-1, 1): p.tube((x, y + s * 0.78, 0.5), (x, y + s * 1.22, 0.5), 0.5, 0.5, 11 if lod == 0 else 6, "rubber") if lod == 0 or x != 2.3 and x != -6.2 else None
-        if lod == 0:
-            for s in (-1, 1): p.box(x1 - 0.02, y + s * 0.92 - 0.2, 1.05, x1 + 0.06, y + s * 0.92 + 0.2, 1.35, WHITE, skip=("left",)); p.box(7.7, y + s * 1.36 - 0.1, 2.5, 7.85, y + s * 1.36 + 0.1, 3.05, BLK, skip=()); p.box(-3.8, y + s * 1.12 - 0.03, 0.5, 1.4, y + s * 1.12 + 0.03, 0.95, GAL, skip=())
-            p.box(x1 - 0.02, y - 0.7, 1.25, x1 + 0.05, y + 0.7, 2.0, BLK, skip=("left",)); p.box(5.2, y - 1.0, 1.2, 5.7, y + 1.0, 2.9, GAL, skip=())
+    """Three container trucks waiting side by side in their bays, noses towards +X: a red, a white and a blue cab, two loaded, one with an empty bed."""
+    p = Part("trucks")
+    for k, (cab, load) in enumerate((("ship_red", True), (WHITE, True), ("container_blue", False))): _truck(p, lod, (k - 1) * 4.2, cab, load)
     return p
+
+
+def loading_a(lod):
+    """A truck being loaded: the yard gantry stands over it and lowers a container on to its empty bed."""
+    p = crane_rtg_a(lod, 2.35); n = p.mark(); _truck(p, lod, -3.4, WHITE, False); p.xform(n, Matrix.Translation((1.7, 0.0, 0.0))); return p
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------ buildings of the port

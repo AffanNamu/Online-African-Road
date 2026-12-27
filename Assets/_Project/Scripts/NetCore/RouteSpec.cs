@@ -240,6 +240,7 @@ namespace ARO.NetCore
         public FrontageMixSpec[] mixes;         // optional: lot lists that frontage rules share by id (FrontageRule.mixId, anchorsId) instead of each repeating its own (FrontageShared); null = none
 
         public float areaMetres;                // optional: how far from the middle of a loaded area the next loading map comes up (AreaPlan); 0 = the default for a city network, none for a road
+        public float walkwayPeople = 1.6f;      // optional: people walking on each 100 m of a street's walkway by day (Crowd.cs); a crowded city like Lagos has several times the usual number
         public WaterSpec water;                 // optional: open water round the route's land (Water.cs); no land outlines = none
         public float[] openViews = new float[0];   // optional circles x, z, radius before a landmark: a rule with `hidesView` (street trees) places nothing there, so the building can be seen from the road
         public GreenerySpec greenery;           // optional: trees on the open ground between the buildings (Greenery.cs); no kinds = none

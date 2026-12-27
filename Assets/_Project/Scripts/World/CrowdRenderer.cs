@@ -123,7 +123,7 @@ namespace ARO.World
             double t = Clock; if (_transient.Count > 0 && t > _transientUntil) _transient.Clear();
             _agents.Clear(); streamer.CollectCrowd(_agents); _agents.AddRange(_transient);
             float hour = timeOfDay != null ? timeOfDay.hour : 12f, density = DensityOverride >= 0f ? DensityOverride : CrowdPlanner.Density(hour);
-            var p = cam.position; var vis = CrowdPlanner.Visible(_agents, t, new V3(p.x, p.y, p.z), MaxDistance, Cap, density);
+            var p = cam.position; var vis = CrowdPlanner.Visible(_agents, t, new V3(p.x, p.y, p.z), MaxDistance, Cap, density, cam.forward.x, cam.forward.z);
             // The mesh is written relative to the chunk under the eye (the object sits there): the road is over 100 km long and a float is 8 mm coarse out there, which would make people shimmer.
             var org = new Vector3(Mathf.Floor(p.x / 200f) * 200f, 0f, Mathf.Floor(p.z / 200f) * 200f); transform.position = org;
             _v.Clear(); _n.Clear(); _uv.Clear(); _t.Clear(); _c.Clear(); int tris = 0;

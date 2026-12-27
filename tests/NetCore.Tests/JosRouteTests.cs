@@ -41,6 +41,6 @@ public class JosRouteTests : CityDistrict<JosRouteTests>
     {
         var n = new RoadNetwork(System.Text.Json.JsonSerializer.Deserialize<RoadNetworkData>(System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "road_network.json")), Fx.Opt)); var gates = n.GatesOf(Id);
         Assert.Equal(new[] { "abuja-jos", "jos-yola", "kaduna-jos" }, gates.Select(g => g.Link.id).OrderBy(i => i, StringComparer.Ordinal)); Assert.All(gates, g => Assert.NotNull(GatePlace.Of(M, g)));
-        Assert.Equal(new[] { "jos-yola", "kaduna-jos", "kaduna-kano" }, n.Way("ng-yola-city", "ng-kano-city").Select(l => l.Link.id).ToArray()); Assert.Equal("abuja-yola", n.Way("ng-yola-city", "ng-lagos-island")[0].Link.id);          // the owner's example: two roads out of Yola, by Jos or by Jalingo
+        Assert.Equal(new[] { "jos-yola", "kaduna-jos", "kaduna-kano" }, n.Way("ng-yola-city", "ng-kano-city").Select(l => l.Link.id).ToArray()); Assert.Equal("jalingo-yola", n.Way("ng-yola-city", "ng-lagos-island")[0].Link.id);          // the owner's example: two roads out of Yola, by Jos or by Jalingo
     }
 }
