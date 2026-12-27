@@ -101,7 +101,7 @@ select testkit.assert_eq('summary: jobs available is the real board', (select v:
   (select count(*)::text from jobs where status = 'open' and expires_at > now()));
 select testkit.assert_eq('summary: best reward is a real job reward', (select v::jsonb->'jobs'->>'best_reward' from fx where k = 'sum'),
   (select max(reward)::text from jobs where status = 'open' and expires_at > now()));
-select testkit.assert_eq('summary: world counts', (select v::jsonb->'world'->>'cities' from fx where k = 'sum'), '23');
+select testkit.assert_eq('summary: world counts', (select v::jsonb->'world'->>'cities' from fx where k = 'sum'), '28');
 select testkit.assert_eq('summary: one drivable route at level 1', (select v::jsonb->'world'->>'routes_open' from fx where k = 'sum'), '1');
 select testkit.assert_eq('summary: no convoy', (select (v::jsonb->'convoy')::text from fx where k = 'sum'), 'null');
 select testkit.assert_eq('summary: no active job', (select (v::jsonb->'active_job')::text from fx where k = 'sum'), 'null');

@@ -164,7 +164,7 @@ async function signup(name) {
 
   // ======================================================================= world + content + rate limiting
   const world = (await rpc(A.token, 'get_world_state')).body;
-  check('the world state is authoritative: one open route, the rest planned', world.routes.filter(r => r.effective_status === 'OPEN').length === 1 && world.cities.length === 23);
+  check('the world state is authoritative: one open route, the rest planned', world.routes.filter(r => r.effective_status === 'OPEN').length === 1 && world.cities.length === 28);
   check('authored news is labelled authored', (await rpc(A.token, 'get_content', { p_kind: 'news' })).body.items.every(i => i.source === 'authored'));
   let ok = 0, limited = 0;
   // The limiter is a FIXED 60 s window (30 calls). A loop that straddles a window boundary splits its calls between two windows and can legitimately see none limited ({ok:45,limited:0}, observed in run 38706152411).
