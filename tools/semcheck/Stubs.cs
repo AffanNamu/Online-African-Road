@@ -128,7 +128,7 @@ namespace ARO.World
 {
     public sealed class RenderingRig : UnityEngine.MonoBehaviour
     {
-        public static ARO.NetCore.QualityTier Current; public ARO.NetCore.QualityTier Tier; public TimeOfDay timeOfDay; public WeatherSystem weather;
+        public static float Scale; public static ARO.NetCore.QualityTier Current; public ARO.NetCore.QualityTier Tier; public TimeOfDay timeOfDay; public WeatherSystem weather;
         public void Init(UnityEngine.Camera c, UnityEngine.Light l) { } public void SeeTo(float m) { }
     }
 }
