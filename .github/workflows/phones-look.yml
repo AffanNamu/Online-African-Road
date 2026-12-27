@@ -33,15 +33,32 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: 'pictures-android-${{ matrix.part }}', path: pics, if-no-files-found: warn, retention-days: 14 }
 
+  look-iphone:
+    name: Pretend iPhone (Mac)
+    if: ${{ github.ref == 'refs/heads/work/phone-look' }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - id: run
+        run: echo "id=$(cat tools/phones/look-at-run.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: { name: xcode-ios-simulator, path: /tmp/x, run-id: "${{ steps.run.outputs.id }}", github-token: "${{ github.token }}" }
+      - run: tools/phones/build_simulator_app.sh /tmp/x/ios-simulator.tar.zst
+      - run: python3 tools/phones/pretend_iphone.py "$(ls -d dd/Build/Products/*-iphonesimulator/*.app | head -1)" --out pics
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: pictures-iphone, path: pics, if-no-files-found: warn, retention-days: 14 }
+
   publish:
     name: Publish what was seen
-    needs: look
+    needs: [look, look-iphone]
     if: ${{ !cancelled() && github.ref == 'refs/heads/work/phone-look' }}
     runs-on: ubuntu-latest
     permissions: { contents: write }      # only to publish the pictures to the ci-phones-look branch
     steps:
       - uses: actions/download-artifact@v4
-        with: { pattern: 'pictures-android-*', path: /tmp/shots, merge-multiple: true }
+        with: { pattern: 'pictures-*', path: /tmp/shots, merge-multiple: true }
       - run: |
           cd /tmp/shots && git init -q && git config user.name "ci" && git config user.email "ci@users.noreply.github.com" && git checkout -q -b new && echo "run ${{ github.run_id }}" > README.txt && git add -A && git commit -qm "pretend phone pictures"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"; if git fetch -q --depth 1 origin ci-phones-look; then T=$(git rev-parse new^{tree}); C=$(git commit-tree "$T" -p FETCH_HEAD -m "pretend phone pictures, run ${{ github.run_id }}"); git push -q origin "$C:refs/heads/ci-phones-look"; else git push -q origin new:refs/heads/ci-phones-look; fi

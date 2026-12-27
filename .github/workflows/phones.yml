@@ -235,11 +235,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: xcode-ios-simulator, path: /tmp/x }
       - name: Build it for the pretend iPhone
-        run: |
-          set -o pipefail; zstd -dc /tmp/x/ios-simulator.tar.zst | tar -xf -; rm -rf /tmp/x; cd ios-simulator
-          find . -name '*.sh' -exec chmod +x {} +; find . -path '*IL2CPP/build*' -type f ! -name '*.*' -exec chmod +x {} +; chmod +x usymtool* 2>/dev/null || true
-          xcodebuild build -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath ../dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
-            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > ../xcode-sim.log 2>&1 || { grep -E 'error:|fatal|FAILED' ../xcode-sim.log | head -40; tail -40 ../xcode-sim.log; exit 1; }
+        run: tools/phones/build_simulator_app.sh /tmp/x/ios-simulator.tar.zst
       - run: python3 tools/phones/pretend_iphone.py "$(ls -d dd/Build/Products/*-iphonesimulator/*.app | head -1)" --out pics
       - if: always()
         uses: actions/upload-artifact@v4

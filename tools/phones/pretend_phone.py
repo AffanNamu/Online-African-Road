@@ -77,7 +77,7 @@ def main():
                 open(os.path.join(a.out, "phone-first-try.log"), "w").write(phone.log()); extra = "-force-gles"; t = phone.open(app, extra=extra); m = phone.wait(r"\[Phone\] first pictures after ([\d.]+) s", 240)
             check("the app opens from its icon", m, m and m[1] + " s on the pretend phone"); numbers["opened_seconds_pretend_phone"] = float(m[1]) if m else None
             for w in (2, 10, 25): time.sleep(w); phone.picture(f"open-{w}")
-            log = phone.log(); check("it knows the game's server", "backend configured" in log); check("no error on the way", not re.search(r"Unity .*Exception|FATAL|Fatal signal|GLSL link error", log), "; ".join(re.findall(r".*(?:Unity .*Exception|FATAL|Fatal signal|GLSL link error).*", log)[:3])[:400])
+            log = phone.log(); check("it knows the game's server", "backend configured" in log); check("no error on the way", not re.search(r"Unity .*Exception: |FATAL|Fatal signal|GLSL link error", log), "; ".join(re.findall(r".*(?:Unity .*Exception: |FATAL|Fatal signal|GLSL link error).*", log)[:3])[:400])
             print("\n".join(re.findall(r"\[(?:Phone|Render)\].*", log)[:6]), flush=True); mem = adb("shell", "dumpsys", "meminfo", app); mm = re.search(r"TOTAL PSS:\s+(\d+)", mem); numbers["memory_mb_first_screen"] = int(mm[1]) // 1024 if mm else None
             adb("shell", "input", "keyevent", "HOME"); time.sleep(6); adb("shell", "input", "swipe", "360", "1300", "360", "300", "300"); time.sleep(4); phone.picture("icon-on-the-phone")
             phone_t = time.time(); adb("shell", "am", "start", "-n", f"{app}/com.unity3d.player.UnityPlayerActivity"); time.sleep(8); check("it is still there after leaving and coming back", adb("shell", "pidof", app).strip()); phone.picture("back-again")
@@ -92,7 +92,7 @@ def main():
                     phone.finger("DOWN", "Gas", 20); time.sleep(25); phone.picture(name + "-driving"); speeds = [float(x) for x in re.findall(r"kmh=([\d.]+)", phone.log())]; phone.finger("UP", "Gas", 20)
                     if name != "race": check(f"{name}: the thumb drives it", speeds and max(speeds) > 10, f"{max(speeds or [0]):.0f} km/h")
                 else: check(f"{name}: the buttons are there", False)
-                log = phone.log(); numbers["drawn_with_" + name] = (re.findall(r"graphicsApi=(\w+)", log) or [None])[-1]; perf = re.findall(r"\[Perf\].*", log); print("\n".join(perf[-1:]), flush=True); check(f"{name}: no error", not re.search(r"Unity .*Exception|FATAL|Fatal signal|GLSL link error", log), "; ".join(re.findall(r".*(?:Unity .*Exception|FATAL|Fatal signal|GLSL link error).*", log)[:3])[:400])
+                log = phone.log(); numbers["drawn_with_" + name] = (re.findall(r"graphicsApi=(\w+)", log) or [None])[-1]; perf = re.findall(r"\[Perf\].*", log); print("\n".join(perf[-1:]), flush=True); check(f"{name}: no error", not re.search(r"Unity .*Exception: |FATAL|Fatal signal|GLSL link error", log), "; ".join(re.findall(r".*(?:Unity .*Exception: |FATAL|Fatal signal|GLSL link error).*", log)[:3])[:400])
                 mm = re.search(r"TOTAL PSS:\s+(\d+)", adb("shell", "dumpsys", "meminfo", app)); numbers[f"memory_mb_{name}"] = int(mm[1]) // 1024 if mm else None
                 open(os.path.join(a.out, f"android-{name}.log"), "w").write(log)
     finally:

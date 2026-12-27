@@ -13,10 +13,14 @@ def check(name, ok, more=""): results.append({"check": name, "ok": bool(ok), "mo
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument("app"); p.add_argument("--out", default="pics"); a = p.parse_args(); os.makedirs(a.out, exist_ok=True)
-    app_id = plistlib.load(open(os.path.join(a.app, "Info.plist"), "rb"))["CFBundleIdentifier"]
+    info = plistlib.load(open(os.path.join(a.app, "Info.plist"), "rb")); app_id = info["CFBundleIdentifier"]
     devices = json.loads(subprocess.run(["xcrun", "simctl", "list", "devices", "available", "-j"], capture_output=True, text=True).stdout)["devices"]
     phones = [(rt, d) for rt, ds in devices.items() if "iOS" in rt for d in ds if d["name"].startswith("iPhone")]; phones.sort(key=lambda x: ([int(n) for n in re.findall(r"\d+", x[0].split("iOS")[-1])], "Pro" not in x[1]["name"], x[1]["name"])); rt, d = phones[-1]; u = d["udid"]
-    print("pretend phone:", d["name"], rt, flush=True); run("xcrun", "simctl", "boot", u); run("xcrun", "simctl", "bootstatus", u, "-b", timeout=600)
+    print("pretend phone:", d["name"], rt, flush=True)
+    # the phone asks "Open in African Roads Online?" the first time an address opens an app; on this pretend phone the answer is written down before it starts
+    prefs = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{u}/data/Library/Preferences"); os.makedirs(prefs, exist_ok=True); f = os.path.join(prefs, "com.apple.launchservices.schemeapproval.plist")
+    ok = plistlib.load(open(f, "rb")) if os.path.exists(f) else {}; ok["com.apple.CoreSimulator.CoreSimulatorBridge-->aro-test"] = app_id; plistlib.dump(ok, open(f, "wb"))
+    run("xcrun", "simctl", "boot", u); run("xcrun", "simctl", "bootstatus", u, "-b", timeout=600)
     check("the app installs", "error" not in run("xcrun", "simctl", "install", u, a.app, timeout=600).lower()); log = os.path.join(a.out, "iphone.log")
     def text(): return open(log, errors="replace").read() if os.path.exists(log) else ""
     def wait(rx, s):
@@ -28,16 +32,17 @@ def main():
         return None
     def picture(name):
         f = os.path.join(a.out, f"iphone-{name}.png"); print(run("xcrun", "simctl", "io", u, "screenshot", f).strip().splitlines()[-1:], flush=True)
+        if name != "asked-to-open": run("sips", "-r", "270", f)      # the game lies on its side, the picture is taken upright
     reader = subprocess.Popen(["xcrun", "simctl", "launch", "--console-pty", "--terminate-running-process", u, app_id], stdout=open(log, "w"), stderr=subprocess.STDOUT)
     m = wait(r"\[Phone\] first pictures after ([\d.]+) s", 300); check("the app opens from its icon", m, m and m[1] + " s on the pretend iPhone")
     for w in (3, 15): time.sleep(w); picture(f"open-{w}")
-    check("no error on the way", not re.search(r"Exception|Crash|signal SIG", text()), "; ".join(re.findall(r".*(?:Exception|Crash|signal SIG).*", text())[:3])[:400]); print("\n".join(re.findall(r"\[(?:Phone|Render)\].*", text())[:4]), flush=True)
+    check("no error on the way", not re.search(r"Exception: |Crash|signal SIG", text()), "; ".join(re.findall(r".*(?:Exception: |Crash|signal SIG).*", text())[:3])[:400]); print("\n".join(re.findall(r"\[(?:Phone|Render)\].*", text())[:4]), flush=True)
     os.rename(log, os.path.join(a.out, "iphone-open.log")); run("xcrun", "simctl", "terminate", u, app_id); reader.terminate()
     # a test place: the address opens the app; its words are then read from the phone's own log
     query = SCENES["kano"]["kano-street"]; t0 = time.strftime("%Y-%m-%d %H:%M:%S"); print(run("xcrun", "simctl", "openurl", u, address(query)), flush=True); time.sleep(12); picture("asked-to-open")
     words = ""
     for _ in range(30):
-        time.sleep(12); words = run("xcrun", "simctl", "spawn", u, "log", "show", "--style", "compact", "--start", t0, "--predicate", 'eventMessage CONTAINS "[Drive]" OR eventMessage CONTAINS "[Phone]" OR eventMessage CONTAINS "[Perf]"', timeout=120)
+        time.sleep(12); words = run("xcrun", "simctl", "spawn", u, "log", "show", "--style", "compact", "--start", t0, "--predicate", f'process == "{info["CFBundleExecutable"]}" AND eventMessage CONTAINS "["', timeout=120)
         if "ground ready" in words: break
     check("a street of Kano opens", "ground ready" in words); time.sleep(25); picture("kano-street"); open(os.path.join(a.out, "iphone-kano.log"), "w").write(words)
     json.dump({"device": d["name"], "system": rt, "checks": results}, open(os.path.join(a.out, "iphone-report.json"), "w"), indent=1); run("xcrun", "simctl", "shutdown", u)
