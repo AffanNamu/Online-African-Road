@@ -71,7 +71,7 @@ namespace ARO.Vehicles
             if (_dash != null)
             {
                 float run = Motion.Check; bool check = run >= 0f; var g = Motion.Signs; float On(DashSigns x) => (g & x) != 0 ? 1f : 0f;
-                _dash.SetFloat(Speed, Mathf.Max(run, Motion.Speed / _dialKmh)); _dash.SetFloat(Rpm, Mathf.Max(run, Motion.Rpm / _dialRpm)); _dash.SetFloat(Kmh, Motion.Figure); _dash.SetFloat(Gear, (int)Motion.Lever);
+                _dash.SetFloat(Speed, Mathf.Max(run, _vc.MeterKmh / _dialKmh)); _dash.SetFloat(Rpm, Mathf.Max(run, Motion.Rpm / _dialRpm)); _dash.SetFloat(Kmh, Mathf.RoundToInt(_vc.MeterKmh)); _dash.SetFloat(Gear, (int)Motion.Lever);
                 _dash.SetVector(SignsA, new Vector4(On(DashSigns.Left), On(DashSigns.Right), On(DashSigns.LowBeam), On(DashSigns.HighBeam))); _dash.SetVector(SignsB, new Vector4(On(DashSigns.Handbrake), On(DashSigns.LowFuel), On(DashSigns.Damage), 0f));
                 _dash.SetFloat(Fuel, check ? run : st != null && st.fuelCapacityL > 0f ? Mathf.Clamp01(_vc.fuelL / st.fuelCapacityL) : 1f);
             }
