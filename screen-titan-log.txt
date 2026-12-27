@@ -1,7 +1,7 @@
 You can reduce startup time if you configure your web server to add "Content-Encoding: gzip" response header when serving "Build/WebGL.framework.js.unityweb" file.
 You can reduce startup time if you configure your web server to add "Content-Encoding: gzip" response header when serving "Build/WebGL.wasm.unityweb" file.
 You can reduce startup time if you configure your web server to add "Content-Encoding: gzip" response header when serving "Build/WebGL.data.unityweb" file.
-[UnityCache] 'http://127.0.0.1:45449/Build/WebGL.data.unityweb' successfully downloaded and stored in the browser cache
+[UnityCache] 'http://127.0.0.1:43341/Build/WebGL.data.unityweb' successfully downloaded and stored in the browser cache
 [UnityMemory] Configuration Parameters - Can be set up in boot.config
 
     "memorysetup-allocator-temp-initial-block-size-main=262144"
@@ -97,20 +97,20 @@ Input Manager initialize...
 
 Input System initialize...
 
-UnloadTime: 0.500000 ms
+UnloadTime: 0.600000 ms
 
 [Settings] applied master=1.00 engine=1.00 steering=1.00 shake=1.00 hour=-1.0 names=True minimap=True shadows=True post=True speed=km/h quality=auto traffic=medium fps=False startup=True
 
 [Settings] loaded changed=0 stored=no
 
-Audio context resumed after 0.368 seconds.
+Audio context resumed after 0.296 seconds.
 [Boot] African Roads Online starting, backend configured.
 
-[Props] catalog loaded: 184 props (184 development placeholders, 0 production)
+[Props] catalog loaded: 185 props (185 development placeholders, 0 production)
 
 [Route] ng-lagos-ibadan: 13 control points, 47.6 km (real road 128 km), 12 profile runs, 2 bridges, 3 junctions, 1906 polyline nodes
 
-[Render] tier=medium (url='http://127.0.0.1:45449/index.html?smoke=drive&quality=medium&vehicle=aro_titan_460&route=ng-lagos-ibadan&start=1200&hour=12&cargo=Fuel%20(Diesel)') shadows=110m x2 msaa=2 renderScale=1.0 loadRadius=3 post=on (tonemap=True(neutral) grade=True vignette=True bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=PerPixel maxAdditionalLights=
+[Render] tier=medium (url='http://127.0.0.1:43341/index.html?smoke=drive&quality=medium&vehicle=aro_titan_460&route=ng-lagos-ibadan&start=1200&hour=12&cargo=Fuel%20(Diesel)') shadows=110m x2 msaa=2 renderScale=1.0 loadRadius=3 post=on (tonemap=True(neutral) grade=True vignette=True bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=PerPixel maxAdditionalLights=
 [Instancing] on: real buildings are drawn with GPU instancing
 
 [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
@@ -127,15 +127,15 @@ Audio context resumed after 0.368 seconds.
 
 [Crowd] ready: 10 designs, budget 60 people within 140 m
 
-[Crowd] real people: 10 designs, atlas 2048 px, LOD0 3194 / LOD1 896 triangles
+[Crowd] real people: 10 designs, atlas 2048 px, LOD0 3577 / LOD1 1139 / far 365 triangles, own material=True
 
-[CarNav] ng-lagos-ibadan: 4 roads, 25 lanes in 9 ms
+[CarNav] ng-lagos-ibadan: 4 roads, 25 lanes in 8 ms
 
 [Touch] controls off
 
 [Touch] ready style=Slide mobile=False touchscreen=True
 
-[Traffic] model car_saloon_01: triangles 77411/27437/5919, 2429 KB
+[Traffic] model car_saloon_01: triangles 77411/27438/5919, 2429 KB
 
 [Light] grade postExposure=0.000 night=False hour=9.00
 
@@ -146,7 +146,7 @@ Audio context resumed after 0.368 seconds.
 
 [Smoke] drive scenario: skipping sign-in
 
-[Vehicles] aro_titan_460 read from its vehicle file: 46 meshes, triangles 237035/115262/63609/39075, 7860 KB
+[Vehicles] aro_titan_460 read from its vehicle file: 46 meshes, triangles 237121/115348/63696/39160, 7862 KB
 
 WheelCollider requires an attached Rigidbody to function.
 
@@ -200,54 +200,54 @@ RenderGraph is now enabled.
 
 [Music] 5 songs in the car
 
-[Traffic] model van_family_01: triangles 83598/29166/6270, 2622 KB
+[Traffic] model van_family_01: triangles 83682/29177/6270, 2623 KB
 
 [Traffic] model suv_family_01: triangles 77898/27483/5860, 2447 KB
 
 [Traffic] model pickup_01: triangles 76753/27040/5812, 2391 KB
 
-[Traffic] model car_lux_01: triangles 78713/27810/5985, 2450 KB
+[Traffic] model car_lux_01: triangles 78785/27804/5985, 2451 KB
 
 [Ads] faces=2 real=0 cellsInUse=0 atlasMB=8
 
 [Traffic] model keke_01: triangles 39700/13491/3870, 1261 KB
 
-[Traffic] model okada_01: triangles 39328/12829/3734, 1180 KB
+[Traffic] model okada_01: triangles 39398/12816/3730, 1181 KB
 
-[Traffic] model van_danfo_01: triangles 52255/17465/3576, 1706 KB
+[Traffic] model van_danfo_01: triangles 52339/17466/3576, 1709 KB
 
-[Traffic] model suv_sahel_01: triangles 82477/29020/6376, 2609 KB
-
-[UIDiag] targets (fraction of screen, origin top-left): screen=1280x720
-  TARGET Button 'Btn_CarScreen' x=0.866 y=0.159
-  TARGET Button 'Btn_WarehouseJob1' x=0.219 y=0.521
-  TARGET Button 'Btn_Hitch' x=0.618 y=0.809
-  TARGET Button 'Btn_Camera' x=0.698 y=0.061
-  TARGET Button 'Btn_WarehouseTake' x=0.219 y=0.990
-  TARGET Button 'Btn_WarehouseJob3' x=0.219 y=0.843
-  TARGET Button 'Btn_WarehouseGo' x
 [UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
 
 [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
 
-[Perf] tier=medium visibleTris=215004 drawEstimate=18 visibleRenderers=18 chunks=67 textures=113 textureMB=25.3 heapMB=49.9 avgFrameMs=549.9 engineDraws=46 engineTris=239251 setPass=21 instancedBuildings=0 instancedDraws=0 terrainTris=3360 roadTris=3264 propTris=220 props=30 pending=177 buildMs=49 worstStageMs=12
+[Perf] tier=medium visibleTris=215004 drawEstimate=18 visibleRenderers=18 chunks=67 textures=113 textureMB=25.3 heapMB=45.8 avgFrameMs=604.5 engineDraws=46 engineTris=239337 setPass=21 instancedBuildings=0 instancedDraws=0 terrainTris=3360 roadTris=3264 propTris=220 props=30 pending=177 buildMs=61 worstStageMs=14
 
-[Traffic] model truck_light_01: triangles 79488/27935/6003, 2652 KB
+[Traffic] model suv_sahel_01: triangles 82477/29020/6376, 2609 KB
 
+[Traffic] model truck_light_01: triangles 79546/27935/6002, 2653 KB
+
+[Traffic] model truck_medium_01: triangles 85209/30184/6756, 2761 KB
+
+[Materials] scanned road textures: 6 of 6 slots draw real photographs (Poly Haven, CC0), 5 pictures at 1024 px, 3084 ms
+
+[UIDiag] targets (fraction of screen, origin top-left): screen=1280x720
+  TARGET Button 'Btn_Hitch' x=0.618 y=0.809
+  TARGET Button 'Btn_CarScreen' x=0.866 y=0.159
+  TARGET Button 'Btn_WarehouseTake' x=0.219 y=0.990
+  TARGET Button 'Btn_WarehouseJob3' x=0.219 y=0.843
+  TARGET Button 'Btn_WarehouseJob1' x=0.219 y=0.521
+  TARGET Button 'Btn_Camera' x=0.698 y=0.061
+  TARGET Button 'Btn_WarehouseGo' x
 [Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=14 lamps=37 halos=37 pools=33 streaks=21 glowVerts=697 puddles=3 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=3
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=22 lamps=62 halos=62 pools=54 streaks=34 glowVerts=1142 puddles=5 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=3
 
-[Traffic] model truck_medium_01: triangles 85209/30183/6756, 2761 KB
+[Traffic] model bus_city_01: triangles 65162/22310/5462, 2254 KB
 
 [Crowd] agents=0 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
 
-[Traffic] model bus_city_01: triangles 65162/22310/5464, 2254 KB
-
-[Materials] scanned road textures: 6 of 6 slots draw real photographs (Poly Haven, CC0), 5 pictures at 1024 px, 4513 ms
-
 [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
 
-[Drive] ground ready after 7.9s at y=7.85; vehicle released
+[Drive] ground ready after 6.0s at y=7.85; vehicle released
 
 Can't add component because class 'CapsuleCollider' doesn't exist!
 
@@ -255,28 +255,7 @@ Can't add component because class 'CapsuleCollider' doesn't exist!
 
 [CarNav] way to the depot (Job): 120 m, 9 s, 1 steps, worked out in 2.0 ms
 
-[Perf] tier=medium visibleTris=237067 drawEstimate=30 visibleRenderers=22 chunks=67 textures=113 textureMB=25.3 heapMB=51.2 avgFrameMs=571.4 engineDraws=58 engineTris=261314 setPass=22 instancedBuildings=0 instancedDraws=0 terrainTris=10536 roadTris=5018 propTris=828 props=47 pending=111 buildMs=77 worstStageMs=12
-
-[Drive] t=2.0 pos=(1170.8,9.71,-260.4) kmh=0.0 dist=0.5 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
-
-[Drive] t=2.7 pos=(1170.8,8.19,-260.4) kmh=0.0 dist=1.1 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
-
-[Drive] t=3.1 pos=(1170.8,8.21,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
-
-[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
-
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=30 lamps=76 halos=76 pools=68 streaks=42 glowVerts=1420 puddles=8 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=7
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=56
-
-[Crowd] agents=0 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Traffic] active=10 pooled=0 lampBoxes=40 lampMaterials=ok
-
-[Drive] t=3.8 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+[Drive] t=1.9 pos=(1170.8,9.71,-260.4) kmh=0.0 dist=0.5 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
 
 [Vehicles] trailer_tank_01 read from its vehicle file: 34 meshes, triangles 114585/43881/18856/6217, 4287 KB
 
@@ -308,78 +287,59 @@ WheelCollider requires an attached Rigidbody to function.
 
 [CarNav] way to Fuel tank (Job): 120 m, 9 s, 1 steps, worked out in 0.0 ms
 
-[Perf] tier=medium visibleTris=246645 drawEstimate=49 visibleRenderers=28 chunks=67 textures=113 textureMB=25.3 heapMB=73.5 avgFrameMs=507.3 engineDraws=118 engineTris=290142 setPass=27 instancedBuildings=0 instancedDraws=0 terrainTris=24214 roadTris=7730 propTris=1364 props=61 pending=97 buildMs=148 worstStageMs=14
+[Drive] t=3.0 pos=(1170.8,8.21,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
 
-[Drive] t=4.4 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+[Perf] tier=medium visibleTris=267995 drawEstimate=71 visibleRenderers=41 chunks=67 textures=113 textureMB=25.3 heapMB=49.0 avgFrameMs=325.2 engineDraws=156 engineTris=316438 setPass=31 instancedBuildings=0 instancedDraws=0 terrainTris=24214 roadTris=7730 propTris=3858 props=90 pending=96 buildMs=130 worstStageMs=14
 
-[Drive] t=5.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+[Drive] t=4.0 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
 
-[Drive] t=5.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=36 lamps=109 halos=109 pools=93 streaks=53 glowVerts=1909 puddles=11 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=12
-
-[Crowd] agents=0 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+[Drive] t=5.0 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
 
 [UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
 
 [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=2 focused=True
 
-[Perf] tier=medium visibleTris=281791 drawEstimate=76 visibleRenderers=44 chunks=67 textures=113 textureMB=25.3 heapMB=56.5 avgFrameMs=656.4 engineDraws=162 engineTris=337018 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=41674 roadTris=8586 propTris=3858 props=90 pending=81 buildMs=190 worstStageMs=14
-
-[Traffic] active=11 pooled=0 lampBoxes=44 lampMaterials=ok
-
-[Drive] t=6.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
-
-[Drive] t=6.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
-
-[Drive] t=7.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
-
 [Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=39 lamps=145 halos=145 pools=123 streaks=65 glowVerts=2467 puddles=12 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=15
-
-[Perf] tier=medium visibleTris=290218 drawEstimate=94 visibleRenderers=48 chunks=67 textures=113 textureMB=25.3 heapMB=59.7 avgFrameMs=1086.8 engineDraws=180 engineTris=345445 setPass=34 instancedBuildings=0 instancedDraws=0 terrainTris=43592 roadTris=9554 propTris=4656 props=127 pending=73 buildMs=210 worstStageMs=14
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=35 lamps=109 halos=109 pools=93 streaks=53 glowVerts=1909 puddles=11 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=10
 
 [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=55
 
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+[Crowd] agents=0 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
 
-[Drive] t=7.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+[Traffic] active=11 pooled=0 lampBoxes=44 lampMaterials=ok
 
-[Touch] cost 0.015 ms a frame
+[Drive] t=6.0 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+
+[Perf] tier=medium visibleTris=282759 drawEstimate=81 visibleRenderers=45 chunks=67 textures=113 textureMB=25.3 heapMB=55.7 avgFrameMs=448.6 engineDraws=168 engineTris=338170 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=42634 roadTris=9554 propTris=4074 props=96 pending=75 buildMs=166 worstStageMs=14
+
+[Drive] t=7.0 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+
+[Drive] t=7.7 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+
+[Drive] t=8.4 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
 
 [Traffic] active=12 pooled=0 lampBoxes=48 lampMaterials=ok
 
-[Drive] t=7.8 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
-
-[Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
-
-[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
-
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
-
-[Drive] t=8.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
-
-[Perf] tier=medium visibleTris=292462 drawEstimate=109 visibleRenderers=51 chunks=67 textures=113 textureMB=25.3 heapMB=55.0 avgFrameMs=666.7 engineDraws=195 engineTris=347689 setPass=38 instancedBuildings=0 instancedDraws=0 terrainTris=48384 roadTris=10258 propTris=5244 props=150 pending=56 buildMs=237 worstStageMs=14
-
-[Drive] t=9.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
-
 [Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=47 lamps=171 halos=171 pools=137 streaks=71 glowVerts=2769 puddles=14 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=21
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=44 lamps=171 halos=171 pools=137 streaks=71 glowVerts=2769 puddles=14 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=19
 
 [Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
 
-[Traffic] active=13 pooled=0 lampBoxes=52 lampMaterials=ok
+[Touch] cost 0.015 ms a frame
 
-[Drive] t=9.8 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+[Drive] t=9.0 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
 
 [UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
 
 [UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
 
-[Perf] tier=medium visibleTris=299701 drawEstimate=118 visibleRenderers=56 chunks=67 textures=113 textureMB=25.3 heapMB=59.3 avgFrameMs=1000.0 engineDraws=204 engineTris=354928 setPass=38 instancedBuildings=0 instancedDraws=0 terrainTris=54304 roadTris=11994 propTris=5244 props=150 pending=33 buildMs=253 worstStageMs=14
+[Perf] tier=medium visibleTris=294382 drawEstimate=111 visibleRenderers=53 chunks=67 textures=113 textureMB=25.3 heapMB=54.0 avgFrameMs=571.5 engineDraws=197 engineTris=349695 setPass=38 instancedBuildings=0 instancedDraws=0 terrainTris=51264 roadTris=10258 propTris=5244 props=150 pending=49 buildMs=195 worstStageMs=14
 
-[Drive] t=10.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+[Drive] t=9.7 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+
+[Drive] t=10.4 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
+
+[Drive] t=11.0 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=RearChase
 
 [UIDiag] key pressed; selected=none
 
@@ -387,646 +347,295 @@ WheelCollider requires an attached Rigidbody to function.
 
 [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=55
 
+[Traffic] active=13 pooled=0 lampBoxes=52 lampMaterials=ok
+
+[Drive] t=11.7 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
+
+[Perf] tier=medium visibleTris=296106 drawEstimate=130 visibleRenderers=63 chunks=67 textures=113 textureMB=25.3 heapMB=51.4 avgFrameMs=541.6 engineDraws=208 engineTris=351045 setPass=34 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
+
+[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+
 Manual synchronization of Unity Application.persistentDataPath via JS_FileSystem_Sync() is deprecated and will be later removed in a future Unity version. The persistent data directory will be automatically synchronized instead on file modification. Pass config.autoSyncPersistentDataPath = true; to configuration in createUnityInstance() to opt in to the new behavior.
 [Touch] kept camera
 
-[Drive] t=11.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=12.4 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
+[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
 
-[Perf] tier=medium visibleTris=296106 drawEstimate=130 visibleRenderers=63 chunks=67 textures=113 textureMB=25.3 heapMB=54.0 avgFrameMs=1000.0 engineDraws=208 engineTris=350893 setPass=35 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=3 buildMs=267 worstStageMs=14
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=2 focused=True
 
 [CarScreen] tablet at x=0.669 y=0.565
 
 [CarScreen] the map is on the tablet of aro_titan_460, 1024x640, seen at 0.132 x 0.138 of the screen
 
-[Traffic] active=13 pooled=0 lampBoxes=52 lampMaterials=ok
-
-[Drive] t=11.8 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
-
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
-
-[Drive] t=12.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=12.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=244073 drawEstimate=120 visibleRenderers=53 chunks=67 textures=114 textureMB=50.1 heapMB=54.7 avgFrameMs=666.7 engineDraws=179 engineTris=293178 setPass=29 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Drive] t=12.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[CarScreen] tablet at x=0.755 y=0.642
-
-[Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
-
-[Drive] t=13.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
-
-[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
-
-[Drive] t=14.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=244353 drawEstimate=121 visibleRenderers=54 chunks=67 textures=114 textureMB=50.1 heapMB=54.9 avgFrameMs=1000.0 engineDraws=194 engineTris=293548 setPass=30 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[CarScreen] tablet at x=0.752 y=0.640
-
-[Drive] t=14.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
 [Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
 
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
+[Drive] t=13.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+[Drive] t=13.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Perf] tier=medium visibleTris=244353 drawEstimate=121 visibleRenderers=54 chunks=67 textures=114 textureMB=50.1 heapMB=52.0 avgFrameMs=541.8 engineDraws=194 engineTris=293548 setPass=30 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
 
 [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
 
-[Drive] t=15.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=14.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
+
+[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+
+[CarScreen] tablet at x=0.753 y=0.641
+
+[Drive] t=15.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [Drive] t=15.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
-[Perf] tier=medium visibleTris=244353 drawEstimate=121 visibleRenderers=54 chunks=67 textures=114 textureMB=50.1 heapMB=55.1 avgFrameMs=1000.0 engineDraws=194 engineTris=293548 setPass=30 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
+[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
 
-[Drive] t=16.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
+
+[Drive] t=16.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Perf] tier=medium visibleTris=244353 drawEstimate=121 visibleRenderers=54 chunks=67 textures=114 textureMB=50.1 heapMB=52.3 avgFrameMs=820.3 engineDraws=180 engineTris=293458 setPass=29 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
+
+[Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+[Drive] t=16.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
 
 [CarScreen] tablet at x=0.751 y=0.640
 
-[Drive] t=16.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=16.8 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
 
 [Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
 
+[Drive] t=17.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
+
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
+
+[Perf] tier=medium visibleTris=244353 drawEstimate=121 visibleRenderers=54 chunks=67 textures=114 textureMB=50.1 heapMB=52.5 avgFrameMs=914.4 engineDraws=180 engineTris=293458 setPass=29 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
+
+[Drive] t=17.8 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
 [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
 
-[Drive] t=16.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=244353 drawEstimate=121 visibleRenderers=54 chunks=67 textures=114 textureMB=50.1 heapMB=55.3 avgFrameMs=1000.0 engineDraws=194 engineTris=293548 setPass=30 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Drive] t=17.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=17.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
+[Drive] t=18.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [CarScreen] tablet at x=0.751 y=0.639
 
-[Drive] t=18.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=18.4 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=238434 drawEstimate=118 visibleRenderers=53 chunks=67 textures=114 textureMB=50.1 heapMB=55.5 avgFrameMs=1000.0 engineDraws=191 engineTris=287629 setPass=30 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
 
 [Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
 
-[Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+[Perf] tier=medium visibleTris=238434 drawEstimate=118 visibleRenderers=53 chunks=67 textures=114 textureMB=50.1 heapMB=52.7 avgFrameMs=1000.3 engineDraws=191 engineTris=287629 setPass=30 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
 
-[Drive] t=18.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=19.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
-[Drive] t=18.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=19.4 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
-[Drive] t=19.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[UIDiag] backends compiled: InputSystem (mouse=True, keyboard=True) LegacyInput
 
-[Drive] t=19.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=238434 drawEstimate=118 visibleRenderers=53 chunks=67 textures=114 textureMB=50.1 heapMB=55.7 avgFrameMs=1000.0 engineDraws=191 engineTris=287629 setPass=30 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
+[UIDiag] status: eventSystems=1 module=StandaloneInputModule mousePresent=True selected=none fps=1 focused=True
 
 [CarScreen] tablet at x=0.751 y=0.639
 
 [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
 
-[Touch] cost 0.102 ms a frame
-
-[Drive] t=20.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=20.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=20.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=238434 drawEstimate=118 visibleRenderers=53 chunks=67 textures=114 textureMB=50.1 heapMB=55.9 avgFrameMs=1000.0 engineDraws=191 engineTris=287629 setPass=30 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[CarScreen] tablet at x=0.751 y=0.639
-
-[Drive] t=21.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
-
-[Drive] t=21.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=19.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=21.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=238434 drawEstimate=118 visibleRenderers=53 chunks=67 textures=114 textureMB=50.1 heapMB=56.1 avgFrameMs=2010.7 engineDraws=191 engineTris=287629 setPass=30 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[CarScreen] tablet at x=0.751 y=0.639
-
-[Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
-
-[Drive] t=22.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=22.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=231678 drawEstimate=115 visibleRenderers=52 chunks=67 textures=114 textureMB=50.1 heapMB=56.2 avgFrameMs=2336.5 engineDraws=188 engineTris=280873 setPass=29 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[CarScreen] tablet at x=0.751 y=0.639
-
-[Drive] t=22.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=23.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=231678 drawEstimate=115 visibleRenderers=52 chunks=67 textures=114 textureMB=50.1 heapMB=56.3 avgFrameMs=2329.5 engineDraws=188 engineTris=280873 setPass=29 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[CarScreen] tablet at x=0.751 y=0.639
-
-[Drive] t=23.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [UIDiag] key pressed; selected=none
 
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
 
 [CarScreen] open map
 
-[Drive] t=23.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=231678 drawEstimate=115 visibleRenderers=52 chunks=67 textures=127 textureMB=69.9 heapMB=54.0 avgFrameMs=2335.0 engineDraws=213 engineTris=283865 setPass=38 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=24.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
 [Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
+
+[Perf] tier=medium visibleTris=238434 drawEstimate=118 visibleRenderers=53 chunks=67 textures=127 textureMB=69.9 heapMB=49.9 avgFrameMs=921.6 engineDraws=216 engineTris=290621 setPass=39 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
 
 [Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
 
-[Drive] t=24.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=20.7 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Drive] t=21.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Touch] cost 0.108 ms a frame
+
+[Drive] t=21.4 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+[Drive] t=21.7 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Perf] tier=medium visibleTris=238434 drawEstimate=118 visibleRenderers=53 chunks=67 textures=127 textureMB=69.9 heapMB=49.9 avgFrameMs=878.4 engineDraws=209 engineTris=288029 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
+
+[Drive] t=22.4 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
+
+[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+
+[Drive] t=23.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+[Drive] t=23.4 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Perf] tier=medium visibleTris=231678 drawEstimate=115 visibleRenderers=52 chunks=67 textures=127 textureMB=69.9 heapMB=50.1 avgFrameMs=999.8 engineDraws=206 engineTris=281273 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
+
+[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
+
+[Drive] t=23.7 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Drive] t=24.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
+
+[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+
+[Drive] t=24.7 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+[Drive] t=25.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Perf] tier=medium visibleTris=231678 drawEstimate=115 visibleRenderers=52 chunks=67 textures=127 textureMB=69.9 heapMB=50.3 avgFrameMs=1000.2 engineDraws=206 engineTris=281273 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
+
+[Drive] t=25.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Drive] t=26.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
+
+[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+
+[Drive] t=26.4 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+[Drive] t=26.8 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
 
-[Perf] tier=medium visibleTris=231678 drawEstimate=115 visibleRenderers=52 chunks=67 textures=127 textureMB=69.9 heapMB=54.0 avgFrameMs=1574.0 engineDraws=206 engineTris=281273 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=25.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
 [Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
 
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=25.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=231678 drawEstimate=115 visibleRenderers=52 chunks=67 textures=127 textureMB=69.9 heapMB=54.1 avgFrameMs=1568.0 engineDraws=206 engineTris=281273 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=26.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=231678 drawEstimate=115 visibleRenderers=52 chunks=67 textures=127 textureMB=69.9 heapMB=54.1 avgFrameMs=4588.0 engineDraws=206 engineTris=281273 setPass=31 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=26.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=26.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=237597 drawEstimate=118 visibleRenderers=53 chunks=67 textures=127 textureMB=69.9 heapMB=54.2 avgFrameMs=19757.0 engineDraws=210 engineTris=287208 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
+[Perf] tier=medium visibleTris=237613 drawEstimate=119 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=50.5 avgFrameMs=2783.5 engineDraws=210 engineTris=287208 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
 
 [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
 
 [Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
 
-[Drive] t=27.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=27.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=28.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=54.4 avgFrameMs=887.6 engineDraws=212 engineTris=292850 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=28.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=29.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=29.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=54.5 avgFrameMs=1000.0 engineDraws=213 engineTris=292866 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=30.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Drive] t=30.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=30.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=54.7 avgFrameMs=1000.5 engineDraws=212 engineTris=292850 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Drive] t=31.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=31.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=32.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=54.9 avgFrameMs=806.0 engineDraws=212 engineTris=292850 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Drive] t=32.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Touch] cost 0.005 ms a frame
-
-[Drive] t=32.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=33.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=33.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Drive] t=33.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=55.2 avgFrameMs=993.6 engineDraws=212 engineTris=292850 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=34.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=34.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=55.3 avgFrameMs=2221.5 engineDraws=212 engineTris=292850 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Drive] t=34.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=35.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=35.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=55.5 avgFrameMs=1497.0 engineDraws=212 engineTris=292850 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=35.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=36.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=27.1 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [UIDiag] mouse pressed at 163,251 of 1280x720; ui hits=[Btn_CarTab_car Panel Outside ]
 
 [UIDiag] key pressed; selected=Btn_CarTab_car
 
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=56.1 avgFrameMs=2033.0 engineDraws=213 engineTris=292868 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
+[Drive] t=27.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
-[Drive] t=36.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=27.8 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+[Drive] t=28.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
+
+[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=51.3 avgFrameMs=662.3 engineDraws=202 engineTris=293026 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
+
+[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+
+[Drive] t=29.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Drive] t=29.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Drive] t=30.0 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=51.5 avgFrameMs=881.6 engineDraws=202 engineTris=293026 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
+
+[Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+[Drive] t=30.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
+
+[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
+
+[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+
+[Drive] t=31.0 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Drive] t=31.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=51.7 avgFrameMs=1148.3 engineDraws=202 engineTris=293026 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
 
 [Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
 
-[Drive] t=36.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=37.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=31.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=56.3 avgFrameMs=1885.7 engineDraws=202 engineTris=293026 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
 
 [Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
 
-[Drive] t=37.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=32.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+
+[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=52.0 avgFrameMs=990.2 engineDraws=202 engineTris=293026 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
+
+[Touch] cost 0.008 ms a frame
+
+[Drive] t=33.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
 
-[Drive] t=37.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
 
-[Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=38.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=56.5 avgFrameMs=1611.7 engineDraws=202 engineTris=293026 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Drive] t=38.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=33.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=38.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=56.6 avgFrameMs=2372.5 engineDraws=202 engineTris=293026 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Drive] t=39.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=39.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=56.8 avgFrameMs=2345.0 engineDraws=203 engineTris=293050 setPass=34 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=39.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Drive] t=40.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=56.9 avgFrameMs=2360.5 engineDraws=203 engineTris=293042 setPass=34 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=40.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=40.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=57.0 avgFrameMs=2388.0 engineDraws=202 engineTris=293026 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Drive] t=41.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=41.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=243279 drawEstimate=122 visibleRenderers=55 chunks=67 textures=127 textureMB=69.9 heapMB=57.2 avgFrameMs=2391.5 engineDraws=203 engineTris=293050 setPass=34 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
 
 [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
 
 [Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
 
-[Drive] t=41.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Drive] t=33.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
-[Traffic] active=16 pooled=1 lampBoxes=64 lampMaterials=ok
+[Drive] t=34.5 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
-[Drive] t=42.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=52.3 avgFrameMs=1009.6 engineDraws=203 engineTris=293042 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=226 worstStageMs=14
 
-[Perf] tier=medium visibleTris=264773 drawEstimate=127 visibleRenderers=58 chunks=67 textures=127 textureMB=69.9 heapMB=57.3 avgFrameMs=2375.5 engineDraws=209 engineTris=314560 setPass=34 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
+[Drive] t=34.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
-[Drive] t=42.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
+[Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
+
+[Drive] t=35.2 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
 
 [Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
+[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=26
 
 [Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
 
-[Drive] t=42.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=264773 drawEstimate=127 visibleRenderers=58 chunks=67 textures=127 textureMB=69.9 heapMB=57.4 avgFrameMs=2348.0 engineDraws=208 engineTris=314544 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Traffic] active=16 pooled=1 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=43.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Drive] t=43.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=264793 drawEstimate=128 visibleRenderers=59 chunks=67 textures=127 textureMB=69.9 heapMB=57.6 avgFrameMs=2345.0 engineDraws=209 engineTris=314564 setPass=34 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Traffic] active=16 pooled=1 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=43.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=44.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=264773 drawEstimate=127 visibleRenderers=58 chunks=67 textures=127 textureMB=69.9 heapMB=57.7 avgFrameMs=2339.0 engineDraws=208 engineTris=314544 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Drive] t=44.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Traffic] active=15 pooled=2 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=44.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=262235 drawEstimate=123 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=57.9 avgFrameMs=2364.5 engineDraws=204 engineTris=312006 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Drive] t=45.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Traffic] active=15 pooled=2 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=45.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=237336 drawEstimate=118 visibleRenderers=53 chunks=67 textures=127 textureMB=69.9 heapMB=58.0 avgFrameMs=2357.0 engineDraws=199 engineTris=287107 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=45.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Touch] cost 0.005 ms a frame
-
-[Drive] t=46.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=237356 drawEstimate=119 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=58.1 avgFrameMs=2340.0 engineDraws=200 engineTris=287127 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Traffic] active=15 pooled=2 lampBoxes=60 lampMaterials=ok
-
-[Drive] t=46.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=46.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=237336 drawEstimate=118 visibleRenderers=53 chunks=67 textures=127 textureMB=69.9 heapMB=58.3 avgFrameMs=2346.0 engineDraws=199 engineTris=287107 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=47.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=47.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=243255 drawEstimate=121 visibleRenderers=54 chunks=67 textures=127 textureMB=69.9 heapMB=58.4 avgFrameMs=2359.5 engineDraws=202 engineTris=293026 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=47.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=48.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=266682 drawEstimate=129 visibleRenderers=60 chunks=67 textures=127 textureMB=69.9 heapMB=58.5 avgFrameMs=2356.5 engineDraws=210 engineTris=316453 setPass=33 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=48.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=266682 drawEstimate=129 visibleRenderers=60 chunks=67 textures=127 textureMB=69.9 heapMB=58.6 avgFrameMs=4713.0 engineDraws=211 engineTris=316473 setPass=34 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=48.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Drive] t=49.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Ads] faces=5 real=0 cellsInUse=0 atlasMB=8
-
-[Perf] tier=medium visibleTris=260763 drawEstimate=126 visibleRenderers=59 chunks=67 textures=127 textureMB=69.9 heapMB=58.8 avgFrameMs=2389.0 engineDraws=207 engineTris=310534 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=49.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=260763 drawEstimate=126 visibleRenderers=59 chunks=67 textures=127 textureMB=69.9 heapMB=58.8 avgFrameMs=4670.0 engineDraws=207 engineTris=310534 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 moving=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=1 fov=72
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
-
-[Drive] t=49.9 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
-
-[Drive] t=50.3 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Perf] tier=medium visibleTris=260763 drawEstimate=126 visibleRenderers=59 chunks=67 textures=127 textureMB=69.9 heapMB=59.0 avgFrameMs=2375.5 engineDraws=207 engineTris=310534 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Drive] t=50.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
-
-[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.
-[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=67 lamps=239 halos=239 pools=169 streaks=81 glowVerts=3449 puddles=22 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=27
-
-[Perf] tier=medium visibleTris=260763 drawEstimate=126 visibleRenderers=59 chunks=67 textures=127 textureMB=69.9 heapMB=59.1 avgFrameMs=4602.0 engineDraws=207 engineTris=310534 setPass=32 instancedBuildings=0 instancedDraws=0 terrainTris=58224 roadTris=11994 propTris=5888 props=200 pending=0 buildMs=278 worstStageMs=14
-
-[Crowd] agents=1 visible=0 tris=0 density=1.00 hour=12.0 transient=0 people=real
+[Drive] t=35.6 pos=(1170.8,8.20,-260.4) kmh=0.0 dist=1.0 ground=8.20 fuel=120.0 chunks=67 yaw=107 cam=Cockpit
