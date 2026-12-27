@@ -4,7 +4,7 @@ Owner direction, 23 December 2026: after Lagos come Kaduna, Abuja and Kogi, then
 
 ## Built (25 December 2026)
 
-The finished maps are joined. By road from Lagos to Kano: Victoria Island, Lagos Island, the Ibadan road, Lokoja, Abuja, Kaduna, Kano, and back. Yola (26 December 2026) has two ways out: by Numan, Gombe and Jos to Kaduna, and by Jalingo and Lafia to Abuja, so the shortest way to Kano goes by Jos and the shortest to Lagos by Jalingo. Apapa with the port joins Lagos Island. Mubi (27 December 2026) lies at the end of the road north from Yola.
+The finished maps are joined. By road from Lagos to Kano: Victoria Island, Lagos Island, the Ibadan road, Lokoja, Abuja, Kaduna, Kano, and back. Yola (26 December 2026) has two ways out: by Numan, Gombe and Bauchi to Jos (a map of its own since 27 December 2026, with roads on to Kaduna and to Abuja), and by Jalingo and Lafia to Abuja, so the shortest way to Kano goes by Jos and the shortest to Lagos by Jalingo. Apapa with the port joins Lagos Island. Mubi (27 December 2026) lies at the end of the road north from Yola.
 
 - `Resources/WorldMap/road_network.json`: the links. Each names a road end in one map and a road end in another, the road and its real length. `NetCore/RoadNetwork.cs` checks them and finds the shortest way between two maps (for long jobs later).
 - `GateKeeper.cs`: from 320 m before the end of such a road a sign shows where it leads; at the end a cover comes up, the next map loads, and the same vehicle stands on the other side of the same road, 110 m inside. Not while a job, a bus route or a convoy is running: the sign then says why.

@@ -39,6 +39,6 @@ public class MubiRouteTests : CityDistrict<MubiRouteTests>
     public void TheRoadFromYolaLeadsHere()
     {
         var n = new RoadNetwork(System.Text.Json.JsonSerializer.Deserialize<RoadNetworkData>(System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "road_network.json")), Fx.Opt)); var g = Assert.Single(n.GatesOf(Id)); Assert.NotNull(GatePlace.Of(M, g));
-        Assert.Equal("yola-mubi", n.Way("ng-yola-city", Id)[0].Link.id); Assert.Equal(new[] { "yola-mubi", "kaduna-yola", "kaduna-kano" }, n.Way(Id, "ng-kano-city").Select(l => l.Link.id).ToArray());
+        Assert.Equal("yola-mubi", n.Way("ng-yola-city", Id)[0].Link.id); Assert.Equal(new[] { "yola-mubi", "jos-yola", "kaduna-jos", "kaduna-kano" }, n.Way(Id, "ng-kano-city").Select(l => l.Link.id).ToArray());
     }
 }

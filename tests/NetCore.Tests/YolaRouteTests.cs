@@ -36,7 +36,7 @@ public class YolaRouteTests : CityDistrict<YolaRouteTests>
     {
         var n = new RoadNetwork(System.Text.Json.JsonSerializer.Deserialize<RoadNetworkData>(System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "road_network.json")), Fx.Opt)); var gates = n.GatesOf(Id); Assert.True(gates.Count >= 2);
         var places = gates.Select(g => GatePlace.Of(M, g)).ToList(); Assert.DoesNotContain(null, places); Assert.True((places[0].At - places[1].At).Length > 2000f);
-        Assert.Equal("kaduna-yola", n.Way(Id, "ng-kano-city")[0].Link.id); Assert.Equal("abuja-yola", n.Way(Id, "ng-lagos-island")[0].Link.id);         // the owner's example: to Kano by Jos, to Lagos by Jalingo
+        Assert.Equal("jos-yola", n.Way(Id, "ng-kano-city")[0].Link.id); Assert.Equal("abuja-yola", n.Way(Id, "ng-lagos-island")[0].Link.id);         // the owner's example: to Kano by Jos, to Lagos by Jalingo
     }
 
     [Fact]
