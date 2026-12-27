@@ -60,6 +60,7 @@ namespace ARO.Editor
         /// </summary>
         static bool PhoneData(string[] scenes, string output)
         {
+            ContentTextureImporter.Plain();
             string second = output + "Phone", name = Path.GetFileName(output);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = scenes, locationPathName = second, target = BuildTarget.WebGL, options = BuildOptions.None, subtarget = (int)WebGLTextureSubtarget.ASTC });
             Console.WriteLine($"Build for phones {report.summary.result}: {report.summary.totalSize / 1048576} MB in {report.summary.totalTime}"); if (report.summary.result != BuildResult.Succeeded) return false;
