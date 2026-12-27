@@ -16,6 +16,18 @@ namespace ARO.Vehicles
         /// <summary>The boxes under `root` go onto the layer; wheels stay where they are (they look for ground, and must not climb onto another car).</summary>
         public static void Put(GameObject root, int layer) { Set(); foreach (var c in root.GetComponentsInChildren<Collider>(true)) if (!(c is WheelCollider)) c.gameObject.layer = layer; }
 
+        static PhysicsMaterial _metal;
+        /// <summary>
+        /// For being hit, another player's car is one upright box over all of its ground, a little taller and deeper than the car: with its own boxes a low sports car slides under the bumper of a high one, lifts it and climbs it.
+        /// Returns the ground it covers.
+        /// </summary>
+        public static Bounds Wall(GameObject root)
+        {
+            var b = BoxOf(root); foreach (var o in root.GetComponentsInChildren<Collider>(true)) o.enabled = false;
+            if (_metal == null) _metal = new PhysicsMaterial("CarToCar") { dynamicFriction = 0.2f, staticFriction = 0.2f, bounciness = 0f, frictionCombine = PhysicsMaterialCombine.Minimum, bounceCombine = PhysicsMaterialCombine.Minimum };
+            float low = -0.4f, high = Mathf.Max(b.center.y + b.extents.y, 1.5f) + 0.5f; var c = root.AddComponent<BoxCollider>(); c.center = new Vector3(b.center.x, (low + high) * 0.5f, b.center.z); c.size = new Vector3(b.size.x, high - low, b.size.z); c.sharedMaterial = _metal; root.layer = Others; Set(); return b;
+        }
+
         /// <summary>The ground that the boxes of a vehicle cover, in its own space.</summary>
         public static Bounds BoxOf(GameObject root)
         {

@@ -70,6 +70,14 @@ public class BumpTests
         Assert.Equal(1.5f, Footprint.Gap(a, new Footprint(5f, 0f, 90f, 1f, 2.5f)), 3); Assert.True(Footprint.Gap(a, new Footprint(1f, 1f, 30f, 1f, 2.5f)) < 0f); Assert.True(Footprint.Gap(a, new Footprint(3f, 4.6f, 45f, 1f, 2.5f)) > -1f);
     }
 
+    [Fact] public void TouchingForLongDoesNotAddUpToAThrow()
+    {
+        // the browser test of 2026-12-27: a sports car (1,480 kg) drove at 72 km/h into a standing one (2,100 kg); the little too much of every step had added up to 60 km/h upwards and sideways
+        float me = 0f, theirs = 20f; for (int i = 0; i < 100; i++) { me = BumpRules.Along(me, me + 5f, theirs, Math.Max(0f, theirs - me), 2100f, 1480f); theirs = Math.Max(8f, theirs - 4f); Assert.InRange(me, 0f, 13f); }
+        Assert.Equal(-3f, BumpRules.Along(2f, -3f, 0f, 0f, 1000f, 1000f));        // a wall behind me may stop me
+        Assert.Equal(15f, BumpRules.Along(15f, 16f, 2f, 0f, 1000f, 1000f), 3);                              // already faster than the other one: not pushed at all
+    }
+
     [Fact] public void WhoHitsWhom()
     {
         Assert.True(BumpPair.Solid(BumpFlags.None, BumpFlags.None, true, false, false));

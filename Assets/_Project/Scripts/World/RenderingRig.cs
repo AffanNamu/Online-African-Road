@@ -14,6 +14,8 @@ namespace ARO.World
     {
         public static QualityTier Current { get; private set; } = QualityTiers.Medium;
         public QualityTier Tier { get; private set; } = QualityTiers.Medium;
+        /// <summary>The share of the screen's points that is drawn (the quality tier sets it). Test pages lower it while nobody looks (OnlineTestEyes).</summary>
+        public static float Scale { get => UniversalRenderPipeline.asset != null ? UniversalRenderPipeline.asset.renderScale : 1f; set { if (UniversalRenderPipeline.asset != null) UniversalRenderPipeline.asset.renderScale = value; } }
         public TimeOfDay timeOfDay; public WeatherSystem weather;
 
         Volume _volume; VolumeProfile _profile; ColorAdjustments _grade; Vignette _vignette; Bloom _bloom; Tonemapping _tonemap;
