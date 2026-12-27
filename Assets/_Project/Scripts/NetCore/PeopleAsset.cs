@@ -7,7 +7,7 @@ namespace ARO.NetCore
 {
     /// <summary>
     /// The realistic people of the crowd (owner direction of 2026-11-15: "their face have to show like real people"): bodies and faces from the CC0 MakeHuman base, Kano dress made by our code,
-    /// exported by tools/blender/people_kit/export.py as one file (people.bytes) and one texture atlas. Per design: two levels of detail, each with 8 walk and 4 idle frames posed by the rig
+    /// exported by tools/blender/people_kit/export.py as one file (people.bytes) and one texture atlas. Per design: two or three levels of detail, each with 8 walk and 4 idle frames posed by the rig
     /// (positions and normals), UVs inside a tile and the group of every vertex (0 = skin, painted in the skin-tone tile; 1 = cloth, painted in the colourway tile).
     /// The game draws them in place of the code-built figures (PeopleKit) when the file is present; the frame numbering is PeopleKit's (0..7 walk, 8..11 idle).
     /// Layout (little-endian), VERSION 1: "APPL", u16 version, designs, walk frames, idle frames, atlas px, tile px; per design: u8 name length, name, u8 child, f32 height, u8 skins, u8 colourways,
@@ -25,18 +25,22 @@ namespace ARO.NetCore
         public sealed class RealDesign
         {
             public string Id; public bool Child; public float Height; public int[] SkinTiles, ClothTiles; public RealLod[] Lods;
+            /// <summary>A third, very light level for people far away (about 380 triangles); null when the file has two.</summary>
+            public RealLod Far;
+            /// <summary>The level to draw: 0 near, 1 across the street, 2 far away.</summary>
+            public RealLod Level(int lod) => lod >= Lods.Length && Far != null ? Far : Lods[Clamp(lod, 0, Lods.Length - 1)];
             readonly Dictionary<int, V2[]> _uv = new Dictionary<int, V2[]>();
             internal PeopleAsset Owner;
 
             /// <summary>Atlas UVs (v up) of a LOD for one skin tone and colourway. Cached.</summary>
             public V2[] AtlasUv(int lod, int skin, int colourway)
             {
-                lod = Clamp(lod, 0, Lods.Length - 1); skin = Mod(skin, SkinTiles.Length); colourway = Mod(colourway, ClothTiles.Length);
+                lod = Clamp(lod, 0, Far != null ? Lods.Length : Lods.Length - 1); skin = Mod(skin, SkinTiles.Length); colourway = Mod(colourway, ClothTiles.Length);
                 int key = (lod << 16) | (skin << 8) | colourway;
                 lock (_uv)
                 {
                     if (_uv.TryGetValue(key, out var r)) return r;
-                    var L = Lods[lod]; r = new V2[L.Group.Length]; int n = Owner.AtlasSize / Owner.TileSize; float t = Owner.TileSize, a = Owner.AtlasSize;
+                    var L = Level(lod); r = new V2[L.Group.Length]; int n = Owner.AtlasSize / Owner.TileSize; float t = Owner.TileSize, a = Owner.AtlasSize;
                     for (int i = 0; i < r.Length; i++)
                     {
                         int tile = L.Group[i] == 0 ? SkinTiles[skin] : ClothTiles[colourway]; int tx = tile % n * Owner.TileSize, ty = tile / n * Owner.TileSize;
@@ -96,6 +100,7 @@ namespace ARO.NetCore
                         }
                         D.Lods[l] = L;
                     }
+                    if (nl > 2) { D.Far = D.Lods[2]; D.Lods = new[] { D.Lods[0], D.Lods[1] }; }
                     a.Designs.Add(D);
                 }
                 if (r.BaseStream.Position != data.Length) throw new FormatException($"people asset: {data.Length - r.BaseStream.Position} bytes after the last design");

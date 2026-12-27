@@ -229,7 +229,7 @@ namespace ARO.Game
             if (_s.Vehicle == null || !_s.Active) return;
 
             var v = _s.Vehicle; var def = v.definition;
-            _smoothSpeed = Mathf.Lerp(_smoothSpeed, v.SpeedKmh, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+            _smoothSpeed = v.MeterKmh;      // the very reading the meter in the cabin shows
             _speed.horizontalOverflow = HorizontalWrapMode.Overflow;   // 4 digits used to wrap onto a second line
             _speed.text = Mathf.Clamp(Mathf.RoundToInt(SettingsEffect.SpeedFor(_smoothSpeed, ARO.Core.RuntimeSettings.SpeedMph)), 0, 999).ToString();
             _unit.text = SettingsEffect.SpeedUnit(ARO.Core.RuntimeSettings.SpeedMph);

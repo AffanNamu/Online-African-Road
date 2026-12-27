@@ -111,6 +111,31 @@ def decimate(o, ratio, weld=True, keep_edges=False, inward=0.0, normals=True):
     bpy.data.objects.remove(src, do_unlink=True)
 
 
+def face_out(o):
+    """A panel of paint that came out of the cutting inside out (its faces look into the vehicle, with nothing but open air behind their backs) is turned round. Drawn from both sides it looks right near by, but
+    the light on its coarser levels breaks up. Returns how many faces were turned."""
+    from mathutils.bvhtree import BVHTree
+    me = o.data; mw = o.matrix_world; V = [mw @ v.co for v in me.vertices]; F = [tuple(p.vertices) for p in me.polygons]; tree = BVHTree.FromPolygons(V, F); R = mw.to_3x3(); root = list(range(len(F))); seen = {}
+    def find(i):
+        while root[i] != i: root[i] = root[root[i]]; i = root[i]
+        return i
+    for i, f in enumerate(F):                                                                       # faces that share an edge and are wound the same way belong together
+        for a, b in zip(f, f[1:] + f[:1]):
+            j = seen.get((b, a))
+            if j is not None: root[find(i)] = find(j)
+            seen[(a, b)] = i
+    ys = [v.y for v in V]; zs = [v.z for v in V]; mid = Vector((0.0, 0.0, (min(zs) + max(zs)) / 2)); y0, y1 = min(ys) + 1.0, max(ys) - 1.0; area, wrong = {}, {}
+    for p in me.polygons:
+        g = find(p.index); area[g] = area.get(g, 0.0) + p.area; c = mw @ p.center; m = (R @ p.normal).normalized(); mid.y = min(max(c.y, y0), y1) if y0 < y1 else c.y
+        if m.dot((mid - c).normalized()) > 0.0 and tree.ray_cast(c - m * 0.003, -m, 20.0)[0] is None: wrong[g] = wrong.get(g, 0.0) + p.area
+    turn = {g for g, w in wrong.items() if w > 0.6 * area[g] and area[g] > 0.05}; idx = [p.index for p in me.polygons if find(p.index) in turn]
+    if idx:
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.reverse_faces(bm, faces=[bm.faces[i] for i in idx]); bm.to_mesh(me); bm.free()
+        if me.has_custom_normals: me.free_normals_split() if hasattr(me, "free_normals_split") else None
+    return len(idx)
+
+
 def tuck(o, depth, thin=0.09):
     """Before a double skin (body panel and lining, a few centimetres apart) gives up triangles, its inner side moves `depth` further in. Otherwise the coarser lining comes out through the coarser paint in
     patches. A face belongs to the inner side when it looks towards the middle of the vehicle and another skin lies close behind its back; points that also belong to the outside stay. Only shells the size of

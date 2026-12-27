@@ -33,6 +33,9 @@ namespace ARO.Vehicles
         public int CurrentGear { get; private set; } = 1;   // -1 reverse, 0 neutral, 1.. forward
         public float Rpm { get; private set; }
         public float SpeedKmh { get; private set; }
+        /// <summary>What every speed meter of this vehicle shows, in the cabin and on the screen: one reading a frame, the same for all (SpeedReading).</summary>
+        public float MeterKmh { get { if (_meterFrame != Time.frameCount) { _meterFrame = Time.frameCount; _meter.Step(Time.deltaTime, SpeedKmh); } return _meter.Shown; } }
+        readonly SpeedReading _meter = new SpeedReading(); int _meterFrame = -1;
         public bool LightsOn { get; private set; }
         public int Indicator { get; private set; }          // -1 left, 0 off, 1 right
         public bool HighBeam { get; private set; }          // only works with the lights on (switching the lights off dips the beam)

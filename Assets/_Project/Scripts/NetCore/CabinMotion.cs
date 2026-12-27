@@ -17,14 +17,11 @@ namespace ARO.NetCore
     /// </summary>
     public sealed class CabinMotion
     {
-        public const float CheckSeconds = 1.5f, ReachSeconds = 0.30f, TurnSeconds = 0.24f, ReturnSeconds = 0.38f, FigureSeconds = 0.1f, LowFuelShare = 0.12f, DamageShare = 60f;
+        public const float CheckSeconds = 1.5f, ReachSeconds = 0.30f, TurnSeconds = 0.24f, ReturnSeconds = 0.38f, LowFuelShare = 0.12f, DamageShare = 60f;
 
         /// <summary>What the vehicle is doing this frame.</summary>
         public struct Input { public float SpeedKmh, Rpm, IdleRpm, MaxRpm, Throttle, FuelShare, DamagePct, Steer; public int Gear, Indicator; public bool Brake, Handbrake, Lights, HighBeam, Hazard, OutOfFuel, BlinkOn; }
 
-        /// <summary>The speed as the ring shows it, the figure in the middle, the engine speed.</summary>
-        public float Speed { get; private set; }
-        public int Figure { get; private set; }
         public float Rpm { get; private set; }
         /// <summary>0 to 1 while the ring runs up and back after switching on, else -1.</summary>
         public float Check { get; private set; } = 0f;
@@ -42,7 +39,7 @@ namespace ARO.NetCore
         /// <summary>The hardness of a gear change: 1 for a car, more for a lorry.</summary>
         public float Weight = 1f;
 
-        float _time, _figureAt, _phase = -1f, _from, _shift, _spring, _springV, _lastSpeed, _lean; int _gear; LeverPlace _want = LeverPlace.Park; bool _started, _moved; float _rest;
+        float _time, _phase = -1f, _from, _shift, _spring, _springV, _lastSpeed, _lean; int _gear; LeverPlace _want = LeverPlace.Park; bool _started, _moved; float _rest;
 
         public void Step(float dt, Input i)
         {
@@ -50,9 +47,6 @@ namespace ARO.NetCore
             if (!_started) { _started = true; _gear = i.Gear; _lastSpeed = i.SpeedKmh; Rpm = i.IdleRpm; }
             // ---- switched on
             Check = _time < CheckSeconds ? (_time < CheckSeconds * 0.5f ? Ease(_time / (CheckSeconds * 0.5f)) : Ease(2f - _time / (CheckSeconds * 0.5f))) : -1f;
-            // ---- speed
-            Speed += (i.SpeedKmh - Speed) * Gain(9f, dt);
-            if (_time >= _figureAt) { _figureAt = _time + FigureSeconds; if (Math.Abs(Speed - Figure) > 0.65f || i.SpeedKmh < 0.4f) Figure = (int)Math.Round(Math.Max(0f, i.SpeedKmh < 0.4f ? 0f : Speed)); }
             // ---- engine
             bool shifted = _gear > 0 && i.Gear > 0 && i.Gear != _gear; if (shifted) { Shifts++; _shift = 0.22f; _springV += (i.Gear > _gear ? 5.5f : -3.5f) * Weight; }
             _shift = Math.Max(0f, _shift - dt); float span = Math.Max(1f, i.MaxRpm - i.IdleRpm), slip = Math.Max(0f, 1f - i.SpeedKmh / 28f), target = i.OutOfFuel ? 0f : Math.Max(i.Rpm, i.IdleRpm + span * 0.34f * Clamp01(i.Throttle) * slip);
