@@ -518,21 +518,27 @@ namespace ARO.NetCore
             unchecked { uint h = 2166136261u; if (id != null) foreach (char ch in id) { h ^= ch; h *= 16777619u; } return (int)h; }
         }
 
-        /// <summary>Hand-placed pieces measured from a side road (PropPlacementSpec.corridor) and the props of every site plate. Independent of the main road's scatter range, so a yard 250 m down a stub is furnished.</summary>
-        static void AddSideProps(RouteModel m, float minX, float minZ, float maxX, float maxZ, List<PropInstance> res)
+        /// <summary>The hand-placed pieces measured from a side road, where each one stands: worked out once per route, not for every chunk again.</summary>
+        static List<PropInstance> PlacedFromSideRoads(RouteModel m)
         {
+            var kept = m.SideProps; if (kept != null) return kept; kept = new List<PropInstance>();
             foreach (var p in m.Spec.props ?? new PropPlacementSpec[0])
             {
                 if (string.IsNullOrEmpty(p.corridor) || p.corridor == m.Spec.routeId) continue;
                 var c = m.CorridorById(p.corridor); if (c == null) continue;
                 float s = Mathx.Clamp(p.s, 0f, c.Length);
                 c.Spline.FrameAt(s, out var pos, out var fwd, out var right);
-                float x = pos.X + right.X * p.lateral, z = pos.Z + right.Z * p.lateral;
-                if (x < minX || x >= maxX || z < minZ || z >= maxZ) continue;
-                float heading = (float)(Math.Atan2(fwd.X, fwd.Z) * 180.0 / Math.PI);
+                float x = pos.X + right.X * p.lateral, z = pos.Z + right.Z * p.lateral, heading = (float)(Math.Atan2(fwd.X, fwd.Z) * 180.0 / Math.PI);
                 float y = Math.Abs(p.lateral) < c.HalfFormationAt(s) ? c.SurfaceY(s, p.lateral) : m.Terrain.HeightAt(x, z);
-                res.Add(new PropInstance { Prop = p.prop, Origin = p.id, Text = p.text, Pos = new V3(x, y, z), YawDeg = heading + p.yawDeg, Scale = p.scale });
+                kept.Add(new PropInstance { Prop = p.prop, Origin = p.id, Text = p.text, Pos = new V3(x, y, z), YawDeg = heading + p.yawDeg, Scale = p.scale });
             }
+            return m.SideProps = kept;
+        }
+
+        /// <summary>Hand-placed pieces measured from a side road (PropPlacementSpec.corridor) and the props of every site plate. Independent of the main road's scatter range, so a yard 250 m down a stub is furnished.</summary>
+        static void AddSideProps(RouteModel m, float minX, float minZ, float maxX, float maxZ, List<PropInstance> res)
+        {
+            foreach (var q in PlacedFromSideRoads(m)) if (q.Pos.X >= minX && q.Pos.X < maxX && q.Pos.Z >= minZ && q.Pos.Z < maxZ) res.Add(q);
             foreach (var site in m.Sites) res.AddRange(site.Props(minX, minZ, maxX, maxZ));
             foreach (var isl in m.Islands) res.AddRange(isl.Props(minX, minZ, maxX, maxZ));       // E5: the props of a roundabout island
             Railway.AddToChunk(m, minX, minZ, maxX, maxZ, res); RoadTroubles.AddToChunk(m, minX, minZ, maxX, maxZ, res);
