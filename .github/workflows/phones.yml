@@ -127,6 +127,7 @@ jobs:
   android-pictures:
     name: The app on a pretend Android phone
     needs: android
+    permissions: { contents: write, actions: read }      # the called file has a step that publishes when it runs on its own; called from here it does not run
     uses: ./.github/workflows/phones-look.yml
     with: { run: "${{ github.run_id }}" }
 
