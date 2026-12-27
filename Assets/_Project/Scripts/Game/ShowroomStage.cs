@@ -105,7 +105,8 @@ namespace ARO.Game
         public void Studio()
         {
             _emptySeat = true; foreach (var (m, c, s) in new[] { (_floorMat, new Color(0.020f, 0.020f, 0.024f), 0.30f), (_discMat, new Color(0.050f, 0.050f, 0.058f), 0.42f) }) { if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c); if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", s); }
-            _key.intensity = 1.9f; foreach (var l in _lights) { if (l.name == "Bounce") l.intensity = 0f; else if (l.name == "Rim") l.intensity = 90f; else if (l.name == "Fill") l.intensity = 95f; } _dirty = true;
+            foreach (Transform t in _env) if (t.name == "WallLamp" || t.name == "AroLogo") t.gameObject.SetActive(false);      // they hung behind the vehicle's name
+            _key.intensity = 2.3f; foreach (var l in _lights) { if (l.name == "Bounce") l.intensity = 0f; else if (l.name == "Rim") l.intensity = 90f; else if (l.name == "Fill") l.intensity = 125f; } _dirty = true;
         }
 
         Light NewLight(string name, LightType type, Vector3 localPos, Color c, float intensity)
@@ -136,7 +137,7 @@ namespace ARO.Game
         // ------------------------------------------------------------------------------------------------------------------ the vehicle
         public void Unload()
         {
-            if (Model != null) { Destroy(Model.gameObject); Model = null; }
+            if (Model != null) { Model.gameObject.SetActive(false); Destroy(Model.gameObject); Model = null; }      // Destroy waits for the end of the frame, the next picture does not: without this both vehicles stood in it
             _kind.Clear(); Highlighted = null; _interior = false; State = ShowroomState.Idle; _lodForced = -2;
         }
 
@@ -153,7 +154,7 @@ namespace ARO.Game
             foreach (var r in Model.paint) _kind[r] = 1; foreach (var r in Model.accent) _kind[r] = 2;
             var b = Model.localBounds; Orbit = new OrbitCameraModel(ShowroomFraming.LimitsFor(b.size.x, b.size.y, b.size.z), ShowroomFraming.BaseDistance(b.size.x, b.size.y, b.size.z)) { CenterX = b.center.x, CenterY = b.center.y, CenterZ = b.center.z };
             Orbit.Reset(true); ViewName = "default"; _interior = false; _cam.fieldOfView = _outsideFov; ApplyLooks(); State = ShowroomState.Ready; _dirty = true;
-            Debug.Log($"[Showroom] ready vehicle={definitionId} model={(Model.isPlaceholder ? "placeholder" : "production")} lod={Model.LodLevels} size={b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0} parts={Model.parts.Count} interior={Model.HasInterior} rt={Output.width}x{Output.height}");
+            Debug.Log($"[Showroom] ready vehicle={definitionId} model={(Model.isPlaceholder ? "placeholder" : "production")} lod={Model.LodLevels} size={b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0} parts={Model.parts.Count} inRoom={_host.GetComponentsInChildren<ShowroomModel>().Length} interior={Model.HasInterior} rt={Output.width}x{Output.height}");
             Render(); return true;
         }
         static void SetLayer(GameObject g, int l) { foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = l; }

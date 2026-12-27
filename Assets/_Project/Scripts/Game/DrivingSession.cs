@@ -54,6 +54,7 @@ namespace ARO.Game
             var n0 = _route.nodes[0].position;
             var dir = (_route.nodes[1].position - n0).normalized;
             float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
+            if (at == null && sStart <= 0f && _route.Model != null) { var race = ARO.NetCore.RaceTracks.ForRoute(_route.Model.Spec.routeId); if (race != null) sStart = race.StartS - 60f; }      // the race ground: on the strip before the start line, not on the road's bare edge
             float lateralOffset = -1f;
             if (sStart > 0f && _route.Model != null)
             {
