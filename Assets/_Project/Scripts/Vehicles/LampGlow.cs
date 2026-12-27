@@ -13,7 +13,7 @@ namespace ARO.Vehicles
     public sealed class LampGlow : MonoBehaviour
     {
         static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>(); static Material _material; static bool _looked;
-        static readonly int Levels = Shader.PropertyToID("_Levels"), Head = Shader.PropertyToID("_Head"); static readonly string[] Kinds = { "brake", "left", "right", "reverse", "head" };
+        static readonly int Levels = Shader.PropertyToID("_Levels"), Head = Shader.PropertyToID("_Head"), Out0 = Shader.PropertyToID("_Out0"), Out1 = Shader.PropertyToID("_Out1"); static readonly string[] Kinds = { "brake", "left", "right", "reverse", "head" };
         Renderer _r; MaterialPropertyBlock _mpb; Vector4 _was = new Vector4(-1f, 0f, 0f, 0f); float _headWas;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() { Meshes.Clear(); _material = null; _looked = false; }
@@ -43,6 +43,9 @@ namespace ARO.Vehicles
             r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; r.enabled = false;
             var l = g.AddComponent<LampGlow>(); l._r = r; l._mpb = new MaterialPropertyBlock(); return l;
         }
+
+        /// <summary>Lamps within these two balls (middle, reach in w) are broken and give no light. Zero: none.</summary>
+        public void Broken(Vector4 a, Vector4 b) { if (_r == null) return; _mpb.SetVector(Out0, a); _mpb.SetVector(Out1, b); _was.x = -1f; }
 
         /// <summary>How strongly each kind of lamp burns, 0 to 1 (the tail lamps are the brake lamps burning low).</summary>
         public void Set(float brake, float left, float right, float reverse, float head)

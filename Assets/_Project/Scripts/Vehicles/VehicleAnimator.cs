@@ -59,7 +59,7 @@ namespace ARO.Vehicles
             foreach (var a in _axles) if (a.steer && a.left != null) { steer = a.left.steerAngle / max; break; }
             var st = _vc.definition; Motion.Weight = st != null && st.stats.massKg > 3500f ? 1.6f : 1f;
             Motion.Step(dt, new CabinMotion.Input { SpeedKmh = _vc.SpeedKmh, Rpm = _vc.Rpm, IdleRpm = st != null ? st.idleRpm : 800f, MaxRpm = st != null ? st.maxRpm : 6000f, Gear = _vc.CurrentGear, Throttle = _vc.Pedal, Brake = _vc.BrakePedal, Handbrake = _vc.HandbrakeOn, Steer = steer,
-                FuelShare = st != null && st.fuelCapacityL > 0f ? _vc.fuelL / st.fuelCapacityL : 1f, DamagePct = _vc.damagePct, OutOfFuel = _vc.OutOfFuel, Lights = _vc.LightsOn, HighBeam = _vc.HighBeam, Hazard = _vc.Hazard, Indicator = _vc.Indicator, BlinkOn = VehicleLights.Blink });
+                FuelShare = st != null && st.fuelCapacityL > 0f ? _vc.fuelL / st.fuelCapacityL : 1f, DamagePct = _vc.damagePct, OutOfFuel = _vc.EngineOff, Lights = _vc.LightsOn, HighBeam = _vc.HighBeam, Hazard = _vc.Hazard, Indicator = _vc.Indicator, BlinkOn = VehicleLights.Blink });
             _hand = _reaches ? Motion.Hand : 0f; if (_knob != null) _knob.localRotation = Quaternion.Euler(0f, (Motion.LeverTurn - 1.5f) * 34f, 0f);
             if (_driver != null) { _driver.nod = Motion.Nod; _driver.glance = _hand; }
             _turn = Mathf.Lerp(_turn, Mathf.Clamp(steer, -1f, 1f), 1f - Mathf.Exp(-9f * dt)); Pose(_turn * _turnDeg);
@@ -71,7 +71,7 @@ namespace ARO.Vehicles
             if (_dash != null)
             {
                 float run = Motion.Check; bool check = run >= 0f; var g = Motion.Signs; float On(DashSigns x) => (g & x) != 0 ? 1f : 0f;
-                _dash.SetFloat(Speed, Mathf.Max(run, Motion.Speed / _dialKmh)); _dash.SetFloat(Rpm, Mathf.Max(run, Motion.Rpm / _dialRpm)); _dash.SetFloat(Kmh, Motion.Figure); _dash.SetFloat(Gear, (int)Motion.Lever);
+                _dash.SetFloat(Speed, Mathf.Max(run, _vc.MeterKmh / _dialKmh)); _dash.SetFloat(Rpm, Mathf.Max(run, Motion.Rpm / _dialRpm)); _dash.SetFloat(Kmh, Mathf.RoundToInt(_vc.MeterKmh)); _dash.SetFloat(Gear, (int)Motion.Lever);
                 _dash.SetVector(SignsA, new Vector4(On(DashSigns.Left), On(DashSigns.Right), On(DashSigns.LowBeam), On(DashSigns.HighBeam))); _dash.SetVector(SignsB, new Vector4(On(DashSigns.Handbrake), On(DashSigns.LowFuel), On(DashSigns.Damage), 0f));
                 _dash.SetFloat(Fuel, check ? run : st != null && st.fuelCapacityL > 0f ? Mathf.Clamp01(_vc.fuelL / st.fuelCapacityL) : 1f);
             }

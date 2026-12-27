@@ -33,12 +33,17 @@ namespace ARO.Vehicles
         public int CurrentGear { get; private set; } = 1;   // -1 reverse, 0 neutral, 1.. forward
         public float Rpm { get; private set; }
         public float SpeedKmh { get; private set; }
+        /// <summary>What every speed meter of this vehicle shows, in the cabin and on the screen: one reading a frame, the same for all (SpeedReading).</summary>
+        public float MeterKmh { get { if (_meterFrame != Time.frameCount) { _meterFrame = Time.frameCount; _meter.Step(Time.deltaTime, SpeedKmh); } return _meter.Shown; } }
+        readonly SpeedReading _meter = new SpeedReading(); int _meterFrame = -1;
         public bool LightsOn { get; private set; }
         public int Indicator { get; private set; }          // -1 left, 0 off, 1 right
         public bool HighBeam { get; private set; }          // only works with the lights on (switching the lights off dips the beam)
         public bool Hazard { get; private set; }            // both indicators flash together
         public bool HornActive { get; private set; }
         public bool OutOfFuel => fuelL <= 0f;
+        /// <summary>The engine does not run: no fuel, or wrecked.</summary>
+        public bool EngineOff => fuelL <= 0f || damagePct >= EngineHealth.Dead;
         public bool BrakeLit { get; private set; }
         public bool Reversing => CurrentGear == -1;
         /// <summary>What the driver does with the pedals and the handbrake right now, for the instruments, the driver's hand and the engine's sound. Read only: it changes nothing.</summary>
@@ -195,7 +200,7 @@ namespace ARO.Vehicles
             // Torque falls off toward redline; hard speed limiter at the model's top speed.
             float rpmFactor = 1f - Mathf.Pow(Mathf.InverseLerp(definition.idleRpm, definition.maxRpm, Rpm), 3f) * 0.8f;
             bool limited = SpeedKmh >= EngineHealth.TopSpeed(damagePct, definition.maxSpeedKmh) && CurrentGear > 0;      // a badly hurt engine will not go fast
-            float motor = (OutOfFuel || limited) ? 0f
+            float motor = (EngineOff || limited) ? 0f
                 : throttle * st.torqueNm * rpmFactor * gearRatio * st.finalDrive / Mathf.Max(driven, 1) * EngineHealth.Power(damagePct, Time.timeAsDouble);
             if (definition.tractionControl) motor *= Traction(throttle);
 
@@ -223,13 +228,6 @@ namespace ARO.Vehicles
         /// <summary>How much of the damage of a hit counts for this vehicle, 0 to 1 (null: all of it). Set while playing online: a hit by another player's car costs only one's own part of the blame (PlayerBumper).</summary>
         public Func<Collision, float> DamageShare;
 
-        float _traction = 1f;
-        /// <summary>The strong new engines would only spin their tyres: when the driven wheels slip more than a tyre can use, the electronics take power back, as in a real fast car. Never in the vehicles that were there before.</summary>
-        float Traction(float throttle)
-        {
-            float slip = 0f; if (throttle > 0.05f) foreach (var a in axles) if (a.drive) { if (a.left.GetGroundHit(out var l)) slip = Mathf.Max(slip, Mathf.Abs(l.forwardSlip)); if (a.right.GetGroundHit(out var r)) slip = Mathf.Max(slip, Mathf.Abs(r.forwardSlip)); }
-            _traction = Mathf.MoveTowards(_traction, slip > 0.42f ? Mathf.Clamp(0.42f / slip, 0.15f, 1f) : 1f, Time.fixedDeltaTime * (slip > 0.42f ? 12f : 2.5f)); return _traction;
-        }
 
         void OnCollisionEnter(Collision c)
         {
@@ -265,6 +263,14 @@ namespace ARO.Vehicles
         public float ConsumeDistanceKm()
         {
             float d = odometerKm - _lastKm; _lastKm = odometerKm; return d;
+        }
+
+        float _traction = 1f;
+        /// <summary>The strong new engines would only spin their tyres: when the driven wheels slip more than a tyre can use, the electronics take power back, as in a real fast car. Never in the vehicles that were there before.</summary>
+        float Traction(float throttle)
+        {
+            float slip = 0f; if (throttle > 0.05f) foreach (var a in axles) if (a.drive) { if (a.left.GetGroundHit(out var l)) slip = Mathf.Max(slip, Mathf.Abs(l.forwardSlip)); if (a.right.GetGroundHit(out var r)) slip = Mathf.Max(slip, Mathf.Abs(r.forwardSlip)); }
+            _traction = Mathf.MoveTowards(_traction, slip > 0.42f ? Mathf.Clamp(0.42f / slip, 0.15f, 1f) : 1f, Time.fixedDeltaTime * (slip > 0.42f ? 12f : 2.5f)); return _traction;
         }
     }
 }

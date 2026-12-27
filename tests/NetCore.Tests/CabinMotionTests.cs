@@ -19,11 +19,11 @@ public class CabinMotionTests
 
     [Fact] public void TheFigureIsTheTrueSpeedAndDoesNotFlicker()
     {
-        var m = new CabinMotion(); Run(m, 3f, Car(87f, 2500f, 4, 0.3f)); Assert.Equal(87, m.Figure);
-        int changes = 0, last = m.Figure; for (int k = 0; k < 600; k++) { m.Step(1f / 60f, Car(87.5f + 0.1f * (float)Math.Sin(k * 0.7f), 2500f, 4, 0.3f)); if (m.Figure != last) { changes++; last = m.Figure; } } Assert.True(changes <= 1, $"{changes} changes");
-        Run(m, 2f, Car(0f)); Assert.Equal(0, m.Figure);
-        // it never jumps: pulling away hard, neighbouring figures follow each other closely
-        m = new CabinMotion(); last = 0; int jump = 0; for (float t = 0f; t < 8f; t += 1f / 60f) { m.Step(1f / 60f, Car(t * 14f, 3000f, 2, 1f)); jump = Math.Max(jump, m.Figure - last); last = m.Figure; } Assert.InRange(jump, 1, 3);
+        var m = new SpeedReading(); void Hold(float s, float kmh) { for (float t = 0f; t < s; t += 1f / 60f) m.Step(1f / 60f, kmh); } Hold(3f, 87f); Assert.Equal(87, m.Figure);
+        int changes = 0, last = m.Figure; for (int k = 0; k < 600; k++) { m.Step(1f / 60f, 87.5f + 0.1f * (float)Math.Sin(k * 0.7f)); if (m.Figure != last) { changes++; last = m.Figure; } } Assert.True(changes <= 1, $"{changes} changes");
+        Hold(2f, 0f); Assert.Equal(0, m.Figure);
+        // pulling away hard it counts up without great leaps, stays close behind the true speed, and what the needles take always rounds to the figure
+        m = new SpeedReading(); last = 0; int jump = 0; for (float t = 0f; t < 8f; t += 1f / 60f) { m.Step(1f / 60f, t * 14f); jump = Math.Max(jump, m.Figure - last); last = m.Figure; Assert.Equal(m.Figure, (int)Math.Round(m.Shown)); Assert.InRange(t * 14f - m.Figure, -1f, 3f); } Assert.InRange(jump, 1, 3);
     }
 
     [Fact] public void TheEngineMeterDropsAtOnceWhenAHigherGearTakesHold()

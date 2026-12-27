@@ -10,7 +10,7 @@ namespace ARO.Game
     [DefaultExecutionOrder(1000)]
     public sealed class VehicleReviewCam : MonoBehaviour
     {
-        public DrivingSession Drive; Vector3[] _shots; int _i = -1; bool _released; float _next, _from = -1f; string[] _watch; ARO.World.TrafficManager _traffic; Transform _who; float Seconds => 45f;
+        public DrivingSession Drive; Vector3[] _shots; int _i = -1; bool _released; float _next, _from = -1f; string[] _watch; ARO.World.TrafficManager _traffic; Transform _who; float Seconds => _watch != null ? 70f : 45f; bool _asked;
 
         public static void Add(DrivingSession drive, string shots, string watch = null)
         {
@@ -24,12 +24,13 @@ namespace ARO.Game
             var v = Drive != null ? Drive.Vehicle : null; var cam = Camera.main; if (v == null || cam == null) return;
             if (_from < 0f) { bool held = v.GetComponent<Rigidbody>().constraints == RigidbodyConstraints.FreezeAll; if (!held) _released = true; if (!held || !_released) return; _from = Time.unscaledTime + 4f; }      // once the vehicle has settled and is held
             if (Time.unscaledTime < _from) return;
-            if (_i < 0 || Time.unscaledTime > _next) { if (_i == (_watch ?? (System.Array)_shots).Length - 1) return; _i++; _who = null; _next = Time.unscaledTime + Seconds; var q = _shots[_i % _shots.Length]; Debug.Log($"[Review] shot {_i} yaw={q.x} height={q.y} distance={q.z}"); }
+            if (_i < 0 || Time.unscaledTime > _next) { if (_i == (_watch ?? (System.Array)_shots).Length - 1) return; _i++; _who = null; _asked = false; _next = Time.unscaledTime + Seconds; var q = _shots[_i % _shots.Length]; Debug.Log($"[Review] shot {_i} yaw={q.x} height={q.y} distance={q.z}"); }
             if (_watch != null)
             {
                 if (_traffic == null) _traffic = FindFirstObjectByType<ARO.World.TrafficManager>(); if (_traffic == null) return;
                 // only where the ground around the player is built: further out the traffic drives over ground that is not there yet
-                if (_who == null || !_who.gameObject.activeInHierarchy || !ARO.World.TrafficManager.Grounded(_who)) { _who = _traffic.Nearest(v.transform.position, _watch[_i], 260f, out var id); if (_who == null && Time.unscaledTime > _next - Seconds + 12f) _who = _traffic.Nearest(v.transform.position, null, 260f, out id); if (_who == null) return; Debug.Log($"[Review] watching {id} (asked for {_watch[_i]})"); }
+                if (_who == null || !_who.gameObject.activeInHierarchy || !ARO.World.TrafficManager.Grounded(_who)) { _who = _traffic.Nearest(v.transform.position, _watch[_i], 260f, out var id); if (_who == null && !_asked) { _asked = true; _traffic.Prefer = _watch[_i]; _traffic.ClearAgents(); }      // none about: the next ones that drive up are of this model
+                    if (_who == null && Time.unscaledTime > _next - Seconds + 38f) _who = _traffic.Nearest(v.transform.position, null, 260f, out id); if (_who == null) return; Debug.Log($"[Review] watching {id} (asked for {_watch[_i]})"); }
                 var w = _shots[_i % _shots.Length]; var at = _who.position + Vector3.up * 0.9f; var from = Quaternion.Euler(-w.y, _who.eulerAngles.y + w.x, 0f) * Vector3.forward;
                 cam.transform.position = at + from * w.z; cam.transform.rotation = Quaternion.LookRotation(-from, Vector3.up); cam.fieldOfView = 42f; cam.nearClipPlane = 0.1f; return;
             }

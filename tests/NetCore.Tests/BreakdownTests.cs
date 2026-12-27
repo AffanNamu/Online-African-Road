@@ -50,6 +50,13 @@ public class BreakdownTests
     }
 
     [Fact]
+    public void The_sounds_of_a_crash_are_whole_and_a_wreck_is_longer()
+    {
+        foreach (var d in new[] { EngineTones.Crash(0f), EngineTones.Crash(0.5f), EngineTones.Crash(1f), EngineTones.Pop(), EngineTones.Beep() }) { Assert.All(d, x => Assert.True(!float.IsNaN(x) && System.Math.Abs(x) <= 1f)); Assert.InRange(d.Max(x => System.Math.Abs(x)), 0.3f, 1f); Assert.InRange(System.Math.Abs(d[^1]), 0f, 0.02f); }
+        Assert.True(EngineTones.Crash(1f).Length > EngineTones.Crash(0f).Length); Assert.Equal(EngineTones.Crash(0.5f), EngineTones.Crash(0.5f));
+    }
+
+    [Fact]
     public void A_hurt_engine_cuts_out_for_moments_only()
     {
         int n = 0, all = 4000, runs = 0; bool was = false; for (int i = 0; i < all; i++) { bool m = EngineHealth.Misfires(85f, i * 0.02); if (m) n++; if (m && !was) runs++; was = m; }
