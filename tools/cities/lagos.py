@@ -208,6 +208,9 @@ def backdrop(rings, zones):
     return [dict(prop=k, beyond=True, at=v) for k, v in sorted(out.items())]
 
 
+PEOPLE = {"ng-lagos-island": 6.0, "ng-lagos-apapa": 5.0, "ng-lagos-victoria": 4.0, "ng-kaduna-city": 4.0, "ng-jos-city": 4.0, "ng-mubi-city": 4.0, "ng-yola-city": 3.5, "ng-jalingo-city": 3.5, "ng-lokoja-city": 3.5, "ng-abuja-central": 2.8}         # people on each 100 m of walkway (RouteSpec.walkwayPeople; 1.6 where a route says nothing)
+
+
 def save(c, m, make):
     mc = m.curve
     # no pier of the elevated road may stand on a street below it
@@ -217,7 +220,7 @@ def save(c, m, make):
         for a, b in mc.crossings(st.curve):
             if mc.height(a) - st.curve.height(b) > 4.0: d, e = mc.dir(a), st.curve.dir(b); w = (c.geo[st.profile]["formation"] + 2.5) / max(0.35, abs(d[0] * e[1] - d[1] * e[0])) + 3.0; c.gaps.append({"from": round(a - w, 1), "to": round(a + w, 1)})
     c.gaps.sort(key=lambda g: g["from"])
-    r = make(c, m); p = G.MASTER / (c.id + ".route.json"); old = p.read_text() if p.is_file() else ""; n = G.write(r, p); new = p.read_text()
+    r = make(c, m); r["walkwayPeople"] = PEOPLE[c.id]; p = G.MASTER / (c.id + ".route.json"); old = p.read_text() if p.is_file() else ""; n = G.write(r, p); new = p.read_text()
     if "--check" in sys.argv: p.write_text(old); G.pack(p); print("up to date" if old == new else "OUT OF DATE"); return 0 if old == new else 1
     print("wrote", p.name, n // 1024, "KB:", len(r["roads"]), "roads,", len(r["rings"]), "roundabouts,", r["meta"]["networkKm"], "km,", len(r["frontage"]), "building stretches", round(sum(f["sTo"] - f["sFrom"] for f in r["frontage"]) / 1000, 1), "km of frontage")
     for w in c.warn: print("  note:", w)

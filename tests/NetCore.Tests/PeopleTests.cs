@@ -210,6 +210,18 @@ public class PeopleTests
         Assert.All(night, v => Assert.Contains(day.Select(d => d.agent), a => ReferenceEquals(a, v.agent) || day.Count == 60));      // the night's people are among the day's (the same ones, fewer)
     }
 
+    [Theory, InlineData("ng-lagos-island", 6f), InlineData("ng-kaduna-city", 4f)]
+    public void ACrowdedCityHasMoreWalkersSpreadOverTheWalkwayAndTheBudgetGoesToThoseInFront(string route, float per100)
+    {
+        var m = Model(route); Assert.Equal(per100, m.Spec.walkwayPeople); var st = CrowdPlanner.Stretches(m); float km = st.Sum(x => x.Length) / 1000f; Assert.InRange(st.Sum(x => x.Walkers) / (km * 10f), per100 * 0.9f, per100 * 1.15f);
+        var p = m.Main.Spline.PositionAt(m.Main.Spline.Length * 0.8f); float x0 = (float)Math.Floor(p.X / 200f) * 200f, z0 = (float)Math.Floor(p.Z / 200f) * 200f; var crowd = new List<CrowdAgent>();
+        for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) crowd.AddRange(CrowdPlanner.PlaceChunk(m, new List<PropInstance>(), _ => null, x0 + i * 200f, z0 + k * 200f, x0 + i * 200f + 200f, z0 + k * 200f + 200f));
+        Assert.True(crowd.Count > 40, crowd.Count + " walkers"); foreach (var a in crowd) foreach (var q in a.Path) Assert.True(CrowdPlanner.OffRoad(m, q.X, q.Z, 0.05f), "off the walkway");
+        Assert.True(crowd.Select(a => { var c = m.AllCorridors.First(k => (k.Id ?? "main") == a.Source.Split(':')[1]); c.Spline.Nearest(a.Path[0].X, a.Path[0].Z, 60f, out _, out float lat, out _); return (int)(Math.Abs(lat) * 10f); }).Distinct().Count() > 8, "single file");
+        var eye = crowd[crowd.Count / 2].Anchor; var all = CrowdPlanner.Visible(crowd, 50.0, eye, 140f, 1000, 1f); var few = CrowdPlanner.Visible(crowd, 50.0, eye, 140f, 20, 1f, 0f, 1f);
+        int front = all.Count(v => v.dist <= 12f || v.pos.Z >= eye.Z); Assert.Equal(20, few.Count); Assert.Equal(Math.Min(20, front), few.Count(v => v.dist <= 12f || v.pos.Z >= eye.Z)); for (int i = 1; i < few.Count; i++) Assert.True(few[i].dist >= few[i - 1].dist);
+    }
+
     [Fact]
     public void TheBusBoardsAndAlightsTheServersNumbersFirstOffThenOn()
     {
