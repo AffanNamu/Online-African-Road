@@ -10,5 +10,12 @@ const server = http.createServer((q, a) => { let p = decodeURIComponent(q.url.sp
   await page.waitForTimeout(800); check('six vehicles', await page.locator('.car').count() === 6); check('all pictures load', await page.evaluate(() => [...document.images].every(i => i.naturalWidth > 0))); await page.screenshot({ path: (live ? 'testpage-live-' : 'testpage-') + 'start.png' });
   await page.locator('.car', { hasText: 'Zuma GT' }).tap(); await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(500); await page.screenshot({ path: (live ? 'testpage-live-' : 'testpage-') + 'start-sideways.png' }); await page.locator('.go button').tap(); await page.waitForURL(/car_sport_01.*ng-kano-city/); check('the chosen car is taken along', true);
   for (let i = 0; i < 960 && !logs.some(l => l.includes('[Drive] ground ready')); i++) await page.waitForTimeout(250); check('the drive starts', logs.some(l => l.includes('[Drive] ground ready'))); await page.waitForTimeout(9000); await page.screenshot({ path: (live ? 'testpage-live-' : 'testpage-') + 'drive.png' });
-  const text = await page.locator('a[href="../index.html"]').innerText(); console.log('badge:', text); check('the badge counts the pictures per second', /\d/.test(text)); check('nothing threw', !errors.length); errors.forEach(e => console.log(e.slice(0, 300))); await b.close(); server.close(); process.exit(bad ? 1 : 0);
+  const text = await page.locator('a[href="../index.html"]').innerText(); console.log('badge:', text); check('the badge counts the pictures per second', /\d/.test(text));
+  // the other places to start from, with the longest vehicles: the car stands on the road, and drives
+  for (const [name, vehicle, place] of [['lagos-marina-truck', 'truck_medium_01', 'route=ng-lagos-island&start=6700'], ['lagos-bridge-bus', 'bus_city_01', 'route=ng-lagos-island&start=700']]) {
+    logs.length = 0; await page.goto(base + `play/index.html?smoke=drive&remember=1&vehicle=${vehicle}&${place}&hour=9&quality=low`); for (let i = 0; i < 960 && !logs.some(l => l.includes('[Drive] ground ready')); i++) await page.waitForTimeout(250);
+    check(name + ': the ground is under the wheels', logs.some(l => l.includes('[Drive] ground ready'))); await page.waitForTimeout(6000); await page.screenshot({ path: (live ? 'testpage-live-' : 'testpage-') + name + '-1.png' });
+    await page.keyboard.down('w'); await page.waitForTimeout(25000); await page.screenshot({ path: (live ? 'testpage-live-' : 'testpage-') + name + '-2.png' }); await page.keyboard.up('w');
+  }
+  check('nothing threw', !errors.length); errors.forEach(e => console.log(e.slice(0, 300))); await b.close(); server.close(); process.exit(bad ? 1 : 0);
 })();
