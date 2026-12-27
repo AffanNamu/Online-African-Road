@@ -35,7 +35,7 @@ jobs:
 
   look-iphone:
     name: Pretend iPhone (Mac)
-    if: ${{ github.ref == 'refs/heads/work/phone-look' }}
+    if: ${{ github.ref == 'refs/heads/work/phone-look' && !contains(github.event.head_commit.message, '[android only]') }}
     runs-on: macos-26
     timeout-minutes: 90
     steps:
