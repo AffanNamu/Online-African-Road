@@ -14,6 +14,15 @@ public class WorldMapTests
     static WorldMapData Clone(WorldMapData d) => JsonSerializer.Deserialize<WorldMapData>(JsonSerializer.Serialize(d, Opt), Opt);
     static WorldMapModel Model() => new WorldMapModel(Load());
 
+    [Fact]
+    public void TheSampleOfTheServersAnswerKnowsEveryCityAndRouteOfTheMap()
+    {
+        // the sample the Unity test WorldStateDrivesTheMapModel reads: a city or route added to the map without it fails there only after the long build
+        var map = Load(); using var doc = JsonDocument.Parse(File.ReadAllText(Path("get_world_state.json"))); var root = doc.RootElement;
+        Assert.Equal(map.cities.Select(c => c.id).OrderBy(x => x), root.GetProperty("cities").EnumerateArray().Select(c => c.GetProperty("slug").GetString()).OrderBy(x => x));
+        Assert.Equal(map.routes.Select(r => r.id).OrderBy(x => x), root.GetProperty("routes").EnumerateArray().Select(r => r.GetProperty("code").GetString()).OrderBy(x => x));
+    }
+
     [Fact] public void ShippedDataIsValid() { var errors = WorldMapValidator.Validate(Load()); Assert.True(errors.Count == 0, string.Join("\n", errors)); }
 
     [Fact] public void LagosAndIbadanMatchTheBackendSeed()
