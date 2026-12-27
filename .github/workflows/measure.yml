@@ -1,0 +1,21 @@
+name: Size of the vehicle files (measurement only)
+on: { push: { branches: ['scratch/size-measure'] } }
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install --no-input -r tools/blender/requirements.txt && pip install brotli
+      - run: |
+          echo "ARO_MAKEHUMAN_DATA=$(tools/blender/people_kit/fetch_makehuman.sh "$RUNNER_TEMP/mpfb2" | tail -1)" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        id: v
+        with: { path: vehicle-files, key: "vf-${{ hashFiles('tools/blender/vehicle_kit/**') }}" }
+      - if: steps.v.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/veh"; ls tools/blender/vehicle_kit/specs/*.json | xargs -n1 basename | sed 's/.json//' | PYTHONPATH=tools/blender xargs -P 4 -I{} sh -c 'python -m vehicle_kit.build --out "$RUNNER_TEMP/veh/{}" {} > "$RUNNER_TEMP/veh/{}.log" 2>&1 || { tail -30 "$RUNNER_TEMP/veh/{}.log"; exit 1; }'
+          mkdir -p vehicle-files; cp "$RUNNER_TEMP"/veh/*/*.bytes vehicle-files/
+      - run: PYTHONPATH=tools/blender python measure.py vehicle-files
