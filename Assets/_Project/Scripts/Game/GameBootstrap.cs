@@ -74,7 +74,7 @@ namespace ARO.Game
             var hud = new GameObject("Hud").AddComponent<Hud>(); hud.Init(drive, svc);
             var bus = new GameObject("BusSession").AddComponent<BusSession>(); bus.Init(svc, drive); hud.Bus = bus;
             var pump = new GameObject("PumpStop").AddComponent<PumpStop>(); pump.Init(drive, svc, truckWheel); hud.Pump = pump;     // P1: refuel at a pump (the hose takes the tyre rubber's material)
-            new GameObject("RoadsideHelp").AddComponent<RoadsideHelp>().Init(drive);      // a broken, stuck or empty vehicle: the call for help, the recovery truck, the garage
+            var help = new GameObject("RoadsideHelp").AddComponent<RoadsideHelp>(); help.Init(drive);      // a broken, stuck or empty vehicle: the call for help, the recovery truck, the garage
             var flow = new GameObject("GameFlow").AddComponent<GameFlow>(); flow.Init(svc, drive, hud, bus);
 
             if (haveModel)
