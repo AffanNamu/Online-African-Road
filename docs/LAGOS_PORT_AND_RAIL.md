@@ -52,3 +52,10 @@ Photographs were looked at, never copied into the repository. The four example p
 ## Checks
 
 `LagosApapaTests`, `FleetTests`. Pictures from the real game: `tools/webgl-city.js`, pages `port`, `eko`, `theatre`, `badroad`, `terminal`.
+
+## Surroundings (2026-12-27)
+
+- **Loading point**: `port_loading_a` (a yard gantry lowering a container on a flat-bed) stands in the loading yard, 34 m west of the lane's middle. It is a still scene; a crane that loads the player's own truck needs the flat-body trailer of the long trucks work and can use the same spot.
+- **Boat landing** (`boat_landing` in `tools/cities/apapa.py`): canoes and passenger boats tied up bow to the shore between Wharf Road and the quay, others coming and going, traders and kiosks on the bank. Tied boats are a fleet with one path point, `turn` -90 and `speed` 0.
+- **Station quarter**: streets `orile_*` behind the railway, a forecourt with danfos, kekes, kiosks and traders. The forecourt plate must stay clear of the foot of the stairs, because a plate is ground for vehicles (`PassengersWalkAtTheStationAndOffTheRoads`).
+- **Truck parks and sheds**: `park_a`, `park_b`, `park_c` and the `sheds` road round the container yard.

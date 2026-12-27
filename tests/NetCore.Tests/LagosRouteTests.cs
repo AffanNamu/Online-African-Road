@@ -48,6 +48,12 @@ public abstract class CityDistrict<T>
         Assert.True(hits == 0, hits + " pairs of buildings overlap, first: " + first);
     }
 
+    [Fact]
+    public void NoBuildingOfTheBackdropStandsNearARoad()
+    {   // they are drawn all the time in their simplest shape; in the real game of 2026-12-27 Lagos Island's stood in the middle of the port's roads
+        foreach (var q in M.Spec.skyline.Where(q => q.beyond)) for (int i = 0; i + 3 < q.at.Length; i += 4) foreach (var c in M.AllCorridors) for (float s = 0f; s <= c.Length; s += 30f) { var p = c.Spline.PositionAt(s); float dx = p.X - q.at[i], dz = p.Z - q.at[i + 2]; Assert.True(dx * dx + dz * dz > 120f * 120f, q.prop + " beside " + c.Id + " at " + s); }
+    }
+
     /// <summary>The flat sheet of far land covers exactly the land and stays light (a finely drawn river bank once made two million triangles of it).</summary>
     [Fact]
     public void TheFarLandIsWholeAndLight()

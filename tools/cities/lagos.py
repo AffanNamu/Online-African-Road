@@ -155,8 +155,18 @@ def finish(c, main, name, about, seed, meta, data, skyline, prof, zone, bridges,
     near = [ring for ring in data["rings"] if area(ring) < 0]                                             # clockwise = land; the small inland ponds are left out
     r["water"] = dict(level=WATER_Y, bed=WATER_Y - 5.0, bank=7.0, land=[dict(xz=[v for p in ring for v in p]) for ring in near])
     sky = Path(__file__).parent / "data" / skyline                                         # the tall buildings the game itself places (written by tests' SkylineTool, checked by LagosRouteTests)
-    r["skyline"] = (json.loads(sky.read_text()) if sky.is_file() else []) + backdrop(near, zones)
+    r["skyline"] = (json.loads(sky.read_text()) if sky.is_file() else []) + far_only(c, backdrop(near, zones))
     return r
+
+
+def far_only(c, sets, reach=150.0):
+    """The buildings of the backdrop are drawn all the time in their simplest shape: none may stand near a street of the map itself (2026-12-27: Lagos Island's stood on the roads of the port)."""
+    import numpy as np
+    pts = np.array([(x, z) for st in c.streets for x, z in zip(st.curve.x[::6], st.curve.z[::6])]); out = []
+    for q in sets:
+        at = q["at"]; keep = [v for k in range(0, len(at), 4) if np.hypot(pts[:, 0] - at[k], pts[:, 1] - at[k + 2]).min() > reach for v in at[k:k + 4]]
+        if keep: out.append(dict(q, at=keep))
+    return out
 
 
 def area(r): return 0.5 * sum(r[i][0] * r[(i + 1) % len(r)][1] - r[(i + 1) % len(r)][0] * r[i][1] for i in range(len(r)))

@@ -58,3 +58,23 @@ def add(r, water, clear=(), flip=()):
 
 def _off(i, x, z, q):
     (ax, az), (bx, bz) = LINE[max(0, i - 1)], LINE[min(len(LINE) - 1, i + 1)]; l = math.dist((ax, az), (bx, bz)); return x + (bz - az) / l * q, z - (bx - ax) / l * q
+
+
+def grounds(c, station, reach=170.0, wide=78.0):
+    """The ground round a station of the line, seen by everyone who drives past: mown lawns in rows beside the viaduct, shade trees and palms between them, buses at the street. Only where the map is still free."""
+    import numpy as np
+    from lagos import SIZE
+    i, n, prop, s, half = next(q for q in spots() if q[0] == station); k = min(range(len(_S)), key=lambda q: abs(_S[q] - s)); (ax, az), (bx, bz) = LINE[k - 1], LINE[k + 1]; l = math.dist((ax, az), (bx, bz)); dx, dz = (bx - ax) / l, (bz - az) / l; x0, z0 = LINE[k]; yaw = math.degrees(math.atan2(dx, dz)) + 90.0
+    w, d = SIZE["kaduna_lawn_a"]; at = lambda u, v: (x0 + dx * u + dz * v, z0 + dz * u - dx * v); out = []
+
+    def room(u, v, w, d):
+        a, b = np.meshgrid(np.arange(-w / 2 - 1, w / 2 + 1.1, 1.4), np.arange(-d / 2 - 1, d / 2 + 1.1, 1.4)); a, b = a + u, b + v; return bool(c._free(x0 + dx * a + dz * b, z0 + dz * a - dx * b).all())
+    for side in (-1, 1):
+        for row in range(int((wide - 26.0) / (d + 5.0)) + 1):
+            v = side * (26.0 + d / 2 + row * (d + 5.0)); u = -reach
+            while u < reach:
+                if room(u, v, w, d): out.append(("kaduna_lawn_a", *at(u, v), yaw))
+                t = (u + w / 2 + 2.0, v + side * (d / 2 + 2.5))
+                if room(*t, 2.0, 2.0): out.append((("rg_ngn_tree_large_shade_a", "lagos_palm_coconut_a", "rg_ngn_tree_street_broadleaf_a", "lagos_palm_coconut_b")[(len(out) + row) % 4], *at(*t), (len(out) * 67) % 360))
+                u += w + 4.0
+    return out

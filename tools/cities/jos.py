@@ -36,10 +36,8 @@ def build():
     main.right = [("town", 0.0, s0), ("shops", s0 + 60, s1), ("strip", s1 + 60, s2 - 60), ("church", s2 + 60, s3), ("shops", s3 + 60, s4 - 80), ("centre", s4, at(8150, 17400)), ("shops", at(8150, 17400) + 60, s5), ("gra", s5 + 60, s6 - 200), ("town", s6 - 140, s7), ("town", s7 + 100, s8), ("town", s8 + 60, 1e6)]
 
     def grid(pre, name, e, n, turn, us, vs, prof=D, wide=(), **k):
-        """A checkerboard quarter: streets along its own axes; `turn` in degrees clockwise, us and vs the distances of the streets from the corner."""
-        a = math.radians(turn); q = lambda u, v: (round(e + u * math.cos(a) + v * math.sin(a), 1), round(n - u * math.sin(a) + v * math.cos(a), 1))
-        for i, u in enumerate(us): A("%s_ns%d" % (pre, i), name, [q(u, vs[0] - 6)] + [q(u + 0.4 * (-1) ** j, v) for j, v in enumerate(vs[1:-1])] + [q(u, vs[-1] + 6)], C if ("u", i) in wide else prof, **k)
-        for i, v in enumerate(vs): A("%s_ew%d" % (pre, i), name, [q(us[0] - 60 * (0 < i < len(vs) - 1) - 7, v)] + [q(u, v + 0.4 * (-1) ** j) for j, u in enumerate(us[1:-1])] + [q(us[-1] + 60 * (0 < i < len(vs) - 1) + 7, v)], C if ("v", i) in wide else prof, **k)
+        """A checkerboard quarter (citygen.checker); `wide` names its broader streets."""
+        for kind, i, p in G.checker(e, n, turn, us, vs): A("%s_%s%d" % (pre, kind, i), name, p, C if ("uv"[kind == "ew"], i) in wide else prof, **k)
     # ---- the western way: the expressway's old arm, the museum, the roundabout, Farin Gada and the stadium, out to the north-west
     A("west_road", "Farin Gada road", [(6700, 13340), (6890, 13590), (7030, 13780), (7085, 13990), (7080, 14464), (7060, 15000), (7040, 15400), (6933, 15800), (6833, 16133), (6800, 16500), (6783, 16733), (6667, 17033), (6533, 17267), (6410, 17460), (6340, 17560), (6200, 17600), (6000, 17600), (5867, 17633), (5760, 17767), (5700, 18067),
        (5633, 18400), (5533, 18767), (5467, 19067), (5367, 19367), (5240, 19600), (5133, 19933), (5033, 20267), (4867, 20533), (4700, 20680), (4350, 20790), (4000, 20800), (3300, 20880), (2780, 20960), (2540, 21330), (2450, 22000), (2500, 22700), (2600, 23500), (2720, 24300), (3100, 25000)], R, left=["gra", "civic", "shops", "town"], right=["gra", "civic", "shops", "town"])

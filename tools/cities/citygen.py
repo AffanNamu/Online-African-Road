@@ -54,6 +54,14 @@ def offset(curve, s0, s1, d, step=60.0):
     return out
 
 
+def checker(e, n, turn, us, vs):
+    """The streets of a checkerboard quarter along its own axes: (kind, number, points). `turn` in degrees clockwise, us and vs the distances of the streets from the corner; the inner streets run on past the outer ones."""
+    a = math.radians(turn); q = lambda u, v: (round(e + u * math.cos(a) + v * math.sin(a), 1), round(n - u * math.sin(a) + v * math.cos(a), 1)); out = []
+    for i, u in enumerate(us): out.append(("ns", i, [q(u, vs[0] - 6)] + [q(u + 0.4 * (-1) ** j, v) for j, v in enumerate(vs[1:-1])] + [q(u, vs[-1] + 6)]))
+    for i, v in enumerate(vs): k = 60 * (0 < i < len(vs) - 1) + 7; out.append(("ew", i, [q(us[0] - k, v)] + [q(u, v + 0.4 * (-1) ** j) for j, u in enumerate(us[1:-1])] + [q(us[-1] + k, v)]))
+    return out
+
+
 class Street:
     def __init__(self, sid, name, pts, profile, ys=None, decks=(), zone="urban", role="road", left=None, right=None, main=False, surface="good"):
         self.id, self.name, self.pts, self.profile, self.ys, self.decks, self.zone, self.role, self.main, self.surface = sid, name, [tuple(p) for p in pts], profile, ys, list(decks), zone, role, main, surface
