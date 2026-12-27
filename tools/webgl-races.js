@@ -49,6 +49,8 @@ const server = http.createServer((q, a) => { let p = decodeURIComponent(q.url.sp
       logs.filter(l => /\[Race\]/.test(l)).slice(0, 120).forEach(l => console.log('   ', l.slice(0, 220)));
     }
   } catch (e) { check('the page held to the end', false, String(e).slice(0, 300)); await shot('broken').catch(() => {}); }
+  if (which === 'shop') { const rooms = logs.map(l => /inRoom=(\d+)/.exec(l)).filter(Boolean).map(x => +x[1]); check('one vehicle at a time in the room', rooms.length >= 4 && rooms.every(n => n === 1), rooms.join(' ')); }
+  const fell = logs.filter(l => /left the world/.test(l)); check('the vehicle stands on the ground', !fell.length, fell.length ? fell.length + ' times: ' + fell[0].slice(0, 160) : '');
   check('nothing threw', !errors.length && !logs.some(l => /Exception/.test(l)), (logs.find(l => /Exception/.test(l)) || errors[0] || '').slice(0, 400));
   fs.writeFileSync(`race-${which}-log.txt`, logs.filter(l => /\[(Race|Shop|Showroom|Vehicles|Camera|Crowd|Perf|Drive|Route|Smoke)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 500)).slice(0, 2500).join('\n')); fs.writeFileSync(`race-${which}-report.json`, JSON.stringify(results, null, 1));
   await browser.close(); server.close(); process.exit(results.every(r => r.ok) ? 0 : 1);
