@@ -40,6 +40,9 @@ namespace ARO.NetCore
             foreach (var m in members) { if (m.leader) { if (m.id == me) return 0; continue; } if (m.id == me) return n; n++; }
             return n;
         }
-        public const float SlotGapM = 14f;
+        /// <summary>How many places from the back of the row a member starts: the leader in front, so that nobody has to drive through the friends ahead (cars hit each other). Whoever is not in the list yet comes last.</summary>
+        public static int FromBack(int members, int slot) => System.Math.Max(0, members - 1 - slot);
+        /// <summary>Room for a long truck with its trailer.</summary>
+        public const float SlotGapM = 22f;
     }
 }

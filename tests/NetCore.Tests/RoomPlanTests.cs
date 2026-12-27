@@ -59,5 +59,6 @@ public class RoomPlanTests
     {
         var m = new[] { ("b", false), ("a", true), ("c", false) }; var got = m.Select(x => RoomPlan.Slot(m, x.Item1)).ToArray();
         Assert.Equal(new[] { 1, 0, 2 }, got); Assert.Equal(3, RoomPlan.Slot(m, "late")); Assert.Equal(0, RoomPlan.Slot(null, "a"));
+        Assert.Equal(new[] { 2, 1, 0, 0 }, new[] { 0, 1, 2, 3 }.Select(p => RoomPlan.FromBack(3, p)).ToArray());      // the leader in front
     }
 }
