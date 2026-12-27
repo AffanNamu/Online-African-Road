@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scenes import SCENES, address
 
 SDK = os.environ.get("ANDROID_HOME", "/usr/local/lib/android/sdk"); ADB = f"{SDK}/platform-tools/adb"
-results = []
+results = []; READY = r"\[Drive\] ground ready|\[Race\] "
 
 
 def adb(*a, text=True, timeout=120): return subprocess.run([ADB, *a], capture_output=True, text=text, timeout=timeout, **({"errors": "replace"} if text else {})).stdout
@@ -81,12 +81,17 @@ def main():
             print("\n".join(re.findall(r"\[(?:Phone|Render)\].*", log)[:6]), flush=True); mem = adb("shell", "dumpsys", "meminfo", app); mm = re.search(r"TOTAL PSS:\s+(\d+)", mem); numbers["memory_mb_first_screen"] = int(mm[1]) // 1024 if mm else None
             adb("shell", "input", "keyevent", "HOME"); time.sleep(6); adb("shell", "input", "swipe", "360", "1300", "360", "300", "300"); time.sleep(4); phone.picture("icon-on-the-phone")
             phone_t = time.time(); adb("shell", "am", "start", "-n", f"{app}/com.unity3d.player.UnityPlayerActivity"); time.sleep(8); check("it is still there after leaving and coming back", adb("shell", "pidof", app).strip()); phone.picture("back-again")
+            times = []      # a start that hangs once in a while is worse than a slow one: open it again and again from nothing
+            for n in range(10):
+                phone.open(app, extra=extra); m = phone.wait(r"\[Phone\] first pictures after ([\d.]+) s", 60); times.append(float(m[1]) if m else None)
+                if not m: open(os.path.join(a.out, f"start-{n + 1}-hung.log"), "w").write(phone.log() + "\n" + adb("logcat", "-d", "-t", "400"))
+            check("it opens every time", all(times), times); numbers["ten_starts_seconds"] = times
         else:
             for name, query in SCENES[a.part].items():
                 phone.open(app, address(query), extra)
-                ok = phone.wait(r"\[Drive\] ground ready", 420)
+                ok = phone.wait(READY, 420)
                 if not ok and extra is None:
-                    open(os.path.join(a.out, f"{name}-first-try.log"), "w").write(phone.log()); extra = "-force-gles"; phone.open(app, address(query), extra); ok = phone.wait(r"\[Drive\] ground ready", 420)
+                    open(os.path.join(a.out, f"{name}-first-try.log"), "w").write(phone.log()); extra = "-force-gles"; phone.open(app, address(query), extra); ok = phone.wait(READY, 420)
                 check(f"{name}: the road is there", ok); phone.wait(r"\[Touch\] places", 60); time.sleep(20); phone.picture(name); phone.read_places()
                 if "Gas" in phone.places:
                     phone.finger("DOWN", "Gas", 20); time.sleep(25); phone.picture(name + "-driving"); speeds = [float(x) for x in re.findall(r"kmh=([\d.]+)", phone.log())]; phone.finger("UP", "Gas", 20)
