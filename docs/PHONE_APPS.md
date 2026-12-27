@@ -35,6 +35,11 @@ GitHub: repository settings, Secrets and variables, Actions. Never in a message.
 
 And the accounts: an app entry in the Google Play Console, an app ID and an app entry at Apple.
 
+## Measured (build 3, 2026-12-27)
+Android: 149 MB to download. iPhone: 145 MB, 356 MB on the phone. On the pretend Android phone the app opens in 3 to 5 seconds and uses about 480 MB of memory while driving; eight first starts after installing and ten more starts in a row all worked. Three earlier first starts, made while the pretend phone itself was still starting, ended at once; the cause is not proven. The pretend phones say nothing about speed on a real one.
+Pictures are stored as ASTC 6 x 6: 126 MB in memory form instead of 219 MB, though the download grew by 10 MB.
+Known: on a very slow phone the default Lagos start (a bridge) can be released before its deck is built, and the car falls into the lagoon (`no ground after 10s`).
+
 ## Costs
 GitHub's standard machines, Macs included, are free for a public repository. Unity Personal covers Android and iOS (up to 200,000 US dollars of income and funding in twelve months). The stores ask their own fees.
 
