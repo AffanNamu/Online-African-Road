@@ -11,7 +11,7 @@ jobs:
     name: Pretend phone (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { part: [open, kano, lagos] } }
+    strategy: { fail-fast: false, matrix: { part: [first, open, kano, lagos] } }
     steps:
       - uses: actions/checkout@v4
       - id: run

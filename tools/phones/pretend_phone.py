@@ -71,7 +71,16 @@ def main():
     phone = Phone(a.out, a.gpu); phone.boot(); numbers = {}; phone.install(a.apk)
     app = adb("shell", "pm", "list", "packages", "africanroads").strip().split(":")[-1] or "com.africanroadsonline.test"; extra = "-" + a.extra if a.extra else None
     try:
-        if a.part == "open":
+        if a.part == "first":
+            # the very first start after installing is the one every new player sees: install, open, remove, eight times; the phone itself says why an app ended
+            times = []
+            for n in range(8):
+                if n: adb("uninstall", app); phone.install(a.apk)
+                phone.open(app); m = phone.wait(r"\[Phone\] first pictures after ([\d.]+) s", 60); times.append(float(m[1]) if m else None); why = adb("shell", "dumpsys", "activity", "exit-info", app)
+                open(os.path.join(a.out, f"first-{n + 1}.log"), "w").write(why + "\n" + adb("logcat", "-d", "-v", "epoch", timeout=60))
+                if not m: print(why[:1500], flush=True)
+            check("the first start after installing works every time", all(times), times); numbers["first_starts_seconds"] = times
+        elif a.part == "open":
             t = phone.open(app); m = phone.wait(r"\[Phone\] first pictures after ([\d.]+) s", 240)
             if not m:      # the software Vulkan of a pretend phone is not a real phone's: try the older way of drawing before calling it broken
                 open(os.path.join(a.out, "phone-first-try.log"), "w").write(phone.log()); extra = "-force-gles"; t = phone.open(app, extra=extra); m = phone.wait(r"\[Phone\] first pictures after ([\d.]+) s", 240)
