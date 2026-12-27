@@ -202,6 +202,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
     hidden = [o for (r, _), o in ob.items() if r in ("glass", "head", "brake", "left", "right")]
     solid = [o for (r, _), o in ob.items() if r in ("body", "wheel", "hub", "steering", "screen", "display", "selector")]
     if ("display", "display") not in ob: raise SystemExit(f"{vid}: the cabin has no screen for the map (give the spec a \"tablet\")")
+    if ("body", "body") in ob and "source" not in spec: report["turned"] = K.face_out(ob[("body", "body")])
     K.bake_ao(solid, hidden, ao_samples, spec.get("ao_distance", 0.6))
     lods = spec["lods"]; tris = {}
     def add(node, role, o, pivot=(0, 0, 0), axis=(0, 0, 1), levels=(0,), ratios=(1.0,)):

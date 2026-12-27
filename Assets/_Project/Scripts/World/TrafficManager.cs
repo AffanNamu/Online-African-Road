@@ -35,7 +35,8 @@ namespace ARO.World
         readonly Dictionary<int, View> _views = new Dictionary<int, View>();
         readonly Dictionary<string, Stack<View>> _pool = new Dictionary<string, Stack<View>>(); int _pooled;   // by model, so a returned saloon is a saloon again
         public bool ModelsReady => _modelsReady;
-        /// <summary>The nearest moving vehicle of a model (any when null), for the review pictures.</summary>
+        /// <summary>Review pictures only: new vehicles of the fitting kind take this model. Null in the game.</summary>
+        public string Prefer { get; set; }
         /// <summary>Whether the ground under a moving vehicle is built yet (further out the traffic drives over ground that is still to come).</summary>
         public static bool Grounded(Transform t)
         {
@@ -43,6 +44,7 @@ namespace ARO.World
             for (int i = 0; i < n; i++) if (!Under[i].collider.transform.IsChildOf(t)) return true; return false;
         }
         static readonly RaycastHit[] Under = new RaycastHit[8];
+        /// <summary>The nearest moving vehicle of a model (any when null), for the review pictures.</summary>
         public Transform Nearest(Vector3 to, string model, float within, out string found)
         {
             Transform best = null; float d = within * within; found = null;
@@ -209,7 +211,7 @@ namespace ARO.World
 
         View Rent(TrafficKind kind, int id, Vector3 pos, Quaternion rot)
         {
-            var look = TrafficFleet.For(kind, id, _net != null); var model = TrafficModelFactory.Load(look.Model); string key = model != null ? look.Model : "box_" + kind; View v = null;
+            var look = TrafficFleet.For(kind, id, _net != null); if (Prefer != null && kind == (Prefer.StartsWith("truck") ? TrafficKind.Truck : Prefer.StartsWith("bus") || Prefer.StartsWith("van_danfo") ? TrafficKind.Minibus : Prefer.StartsWith("okada") ? TrafficKind.Motorcycle : TrafficKind.Car)) look = new TrafficFleet.Look(Prefer); var model = TrafficModelFactory.Load(look.Model); string key = model != null ? look.Model : "box_" + kind; View v = null;
             if (_pool.TryGetValue(key, out var free)) while (free.Count > 0 && v == null) { _pooled--; var c = free.Pop(); if (c.go != null) v = c; }
             Color? paint = look.OwnPaint ? (Color?)null : new Color(look.R, look.G, look.B);
             if (v == null) v = model != null ? Build(model, paint) : Build(kind); else if (model != null) TrafficModelFactory.Repaint(v.body, paint);

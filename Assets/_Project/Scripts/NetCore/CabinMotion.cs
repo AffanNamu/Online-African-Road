@@ -51,7 +51,7 @@ namespace ARO.NetCore
             // ---- switched on
             Check = _time < CheckSeconds ? (_time < CheckSeconds * 0.5f ? Ease(_time / (CheckSeconds * 0.5f)) : Ease(2f - _time / (CheckSeconds * 0.5f))) : -1f;
             // ---- speed
-            Speed += (i.SpeedKmh - Speed) * Gain(9f, dt);
+            Speed += (i.SpeedKmh - Speed) * Gain(18f, dt);
             if (_time >= _figureAt) { _figureAt = _time + FigureSeconds; if (Math.Abs(Speed - Figure) > 0.65f || i.SpeedKmh < 0.4f) Figure = (int)Math.Round(Math.Max(0f, i.SpeedKmh < 0.4f ? 0f : Speed)); }
             // ---- engine
             bool shifted = _gear > 0 && i.Gear > 0 && i.Gear != _gear; if (shifted) { Shifts++; _shift = 0.22f; _springV += (i.Gear > _gear ? 5.5f : -3.5f) * Weight; }
