@@ -37,7 +37,10 @@ def test_every_spec_is_complete(vid):
     assert s["lods"][0] == 1.0 and len(s["lods"]) == 4 and all(len(s[k]) == 3 for k in ("paint1", "paint2", "accent")); assert s["dial_kmh"] % 20 == 0 and s["dial_rpm"] % 1000 == 0
     assert s.get("cabin_look") == "2050" or 0.2 <= s["tablet"]["w"] <= 0.45 and len(s["tablet"]["at"]) == 3, "every cabin has the screen for the map"
     if s.get("cabin_look") == "2050": assert (s.get("builder") in ("car", "truck", "van", "bus", "tractor") or s.get("extras")) and len(s["glow"]) == 3, "a 2050 cabin has its colour of light"
-    cat = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/VehicleCatalog.cs").read_text(); assert f'Id = "{vid}"' in cat, "give it its figures in VehicleCatalog"
+    cat = (Path(__file__).parents[3] / "Assets/_Project/Scripts/NetCore/VehicleCatalog.cs").read_text()
+    if s.get("service"):                                                                          # nobody drives it: the game itself must send it, and no player can own it
+        assert f'"{vid}"' in (Path(__file__).parents[3] / "Assets/_Project/Scripts/Game/RoadsideHelp.cs").read_text(), "nothing in the game uses this service vehicle"; assert f'Id = "{vid}"' not in cat; return
+    assert f'Id = "{vid}"' in cat, "give it its figures in VehicleCatalog"
 
 
 def test_a_changed_model_is_refused(tmp_path, monkeypatch):

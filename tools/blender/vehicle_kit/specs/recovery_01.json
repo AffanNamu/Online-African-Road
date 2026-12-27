@@ -1,0 +1,145 @@
+{
+ "id": "recovery_01",
+ "name": "ARO Assist Recovery Truck",
+ "credit": "Modelled for African Roads Online.",
+ "builder": "truck",
+ "truck": {
+  "badge": "ARO ASSIST",
+  "face": "bars",
+  "company": "ARO ASSIST",
+  "dash": "dash",
+  "dash2": "accent",
+  "seat": "seat",
+  "seat_mid": "accent",
+  "trim": "gloss_black",
+  "metal": "satin",
+  "inlay": "gold",
+  "wheel_inlay": "gloss_black",
+  "look": {
+   "pattern": "zigzag",
+   "grab": true,
+   "knob": "crystal",
+   "piping": "gold"
+  },
+  "body": "recovery",
+  "rear": [
+   2.75
+  ],
+  "end": 4.85,
+  "flap": "ARO",
+  "plate": "ARO-247 HP",
+  "two_tone": true
+ },
+ "wheels": [
+  {
+   "node": "fl",
+   "at": [
+    -2.2,
+    1
+   ],
+   "steer": true,
+   "drive": false
+  },
+  {
+   "node": "fr",
+   "at": [
+    -2.2,
+    -1
+   ],
+   "steer": true,
+   "drive": false
+  },
+  {
+   "node": "rl",
+   "at": [
+    2.75,
+    1
+   ],
+   "steer": false,
+   "drive": true
+  },
+  {
+   "node": "rr",
+   "at": [
+    2.75,
+    -1
+   ],
+   "steer": false,
+   "drive": true
+  }
+ ],
+ "steering": {
+  "rim": "rim"
+ },
+ "ao_distance": 0.9,
+ "lods": [
+  1.0,
+  0.4,
+  0.14,
+  0.035
+ ],
+ "wheel_lods": [
+  1.0,
+  0.35,
+  0.12,
+  0.04
+ ],
+ "paint1": [
+  0.93,
+  0.6,
+  0.06
+ ],
+ "paint2": [
+  0.055,
+  0.055,
+  0.06
+ ],
+ "accent": [
+  0.93,
+  0.6,
+  0.06
+ ],
+ "driver": {
+  "outfit": "shirt",
+  "hip": [
+   0.52,
+   1.735,
+   2.13
+  ],
+  "recline_deg": 12,
+  "seed": 77,
+  "skin": 1,
+  "pose": {
+   "thigh_up": 4,
+   "calf_down": 58
+  }
+ },
+ "dial_kmh": 160,
+ "dial_rpm": 4000,
+ "dash_colour": [
+  0.35,
+  0.85,
+  0.55
+ ],
+ "cameras": {
+  "eye_pitch": 15,
+  "eye_offset": [
+   0,
+   0.03,
+   -0.17
+  ],
+  "cabin": [
+   -0.6,
+   0.12,
+   0.66
+  ],
+  "cabin_drop": 0.25
+ },
+ "cabin_look": "2050",
+ "glow": [
+  1.0,
+  0.62,
+  0.18
+ ],
+ "service": true
+}

@@ -1,5 +1,6 @@
 using System;
 using ARO.Input;
+using ARO.NetCore;
 using UnityEngine;
 
 namespace ARO.Vehicles
@@ -38,6 +39,8 @@ namespace ARO.Vehicles
         public bool Hazard { get; private set; }            // both indicators flash together
         public bool HornActive { get; private set; }
         public bool OutOfFuel => fuelL <= 0f;
+        /// <summary>The engine does not run: no fuel, or wrecked.</summary>
+        public bool EngineOff => fuelL <= 0f || damagePct >= EngineHealth.Dead;
         public bool BrakeLit { get; private set; }
         public bool Reversing => CurrentGear == -1;
         /// <summary>What the driver does with the pedals and the handbrake right now, for the instruments, the driver's hand and the engine's sound. Read only: it changes nothing.</summary>
@@ -49,6 +52,10 @@ namespace ARO.Vehicles
         public float GripMultiplier { get; set; } = 1f;
         public float SuspensionJolt { get; private set; }   // 0..1 recent vertical impulse, for camera/audio
         public event Action<float> Damaged;                  // impact damage percent added
+        /// <summary>Where the vehicle was hit (its own space), which way the blow went, and how hard (damage percent). For dents, smoke and sound; it changes nothing.</summary>
+        public event Action<Vector3, Vector3, float> Hit;
+        /// <summary>True while people work on the vehicle: the brakes hold and the pedals do nothing (RoadsideHelp).</summary>
+        public bool Held { get; set; }
         /// <summary>The driver asked for another camera view (key, gamepad or touch). Local presentation only: nothing here is networked or part of the vehicle state.</summary>
         public event Action<CameraRequest> CameraRequested;
         /// <summary>The driver asked to refuel (F, gamepad east). The game decides whether a pump is there and the server whether it is paid; the vehicle only passes the request on.</summary>
@@ -161,13 +168,13 @@ namespace ARO.Vehicles
             SpeedKmh = Mathf.Abs(forwardSpeed) * 3.6f;
 
             // Brake at standstill engages reverse; throttle at standstill returns to drive.
-            float throttle = _state.Throttle, brake = _state.Brake;
-            if (CurrentGear == -1)
+            float throttle = _state.Throttle, brake = _state.Brake; if (Held) { throttle = 0f; brake = 1f; }
+            if (CurrentGear == -1 && !Held)
             {
                 if (_state.Throttle > 0.1f && forwardSpeed > -0.5f && _state.Brake < 0.1f) CurrentGear = 1;
                 else { throttle = _state.Brake; brake = _state.Throttle; }
             }
-            else if (_state.Brake > 0.1f && _state.Throttle < 0.1f && forwardSpeed < 0.5f) CurrentGear = -1;
+            else if (!Held && _state.Brake > 0.1f && _state.Throttle < 0.1f && forwardSpeed < 0.5f) CurrentGear = -1;
             if (CurrentGear == 0) CurrentGear = 1;
 
             float gearRatio = CurrentGear == -1 ? -st.reverseRatio
@@ -187,9 +194,10 @@ namespace ARO.Vehicles
 
             // Torque falls off toward redline; hard speed limiter at the model's top speed.
             float rpmFactor = 1f - Mathf.Pow(Mathf.InverseLerp(definition.idleRpm, definition.maxRpm, Rpm), 3f) * 0.8f;
-            bool limited = SpeedKmh >= definition.maxSpeedKmh && CurrentGear > 0;
-            float motor = (OutOfFuel || limited) ? 0f
-                : throttle * st.torqueNm * rpmFactor * gearRatio * st.finalDrive / Mathf.Max(driven, 1);
+            bool limited = SpeedKmh >= EngineHealth.TopSpeed(damagePct, definition.maxSpeedKmh) && CurrentGear > 0;      // a badly hurt engine will not go fast
+            float motor = (EngineOff || limited) ? 0f
+                : throttle * st.torqueNm * rpmFactor * gearRatio * st.finalDrive / Mathf.Max(driven, 1) * EngineHealth.Power(damagePct, Time.timeAsDouble);
+            if (definition.tractionControl) motor *= Traction(throttle);
 
             // Steering reduces with speed so a truck does not flip at 100 km/h.
             BrakeLit = brake > 0.05f || _state.Handbrake;
@@ -226,6 +234,7 @@ namespace ARO.Vehicles
             if (add <= 0.01f) return;
             damagePct += add;
             Damaged?.Invoke(add);
+            if (Hit != null && c.contactCount > 0) { var p = c.GetContact(0); Hit(transform.InverseTransformPoint(p.point), transform.InverseTransformDirection(p.normal), add); }
         }
 
         void UpdateVisuals()
@@ -248,6 +257,14 @@ namespace ARO.Vehicles
         public float ConsumeDistanceKm()
         {
             float d = odometerKm - _lastKm; _lastKm = odometerKm; return d;
+        }
+
+        float _traction = 1f;
+        /// <summary>The strong new engines would only spin their tyres: when the driven wheels slip more than a tyre can use, the electronics take power back, as in a real fast car. Never in the vehicles that were there before.</summary>
+        float Traction(float throttle)
+        {
+            float slip = 0f; if (throttle > 0.05f) foreach (var a in axles) if (a.drive) { if (a.left.GetGroundHit(out var l)) slip = Mathf.Max(slip, Mathf.Abs(l.forwardSlip)); if (a.right.GetGroundHit(out var r)) slip = Mathf.Max(slip, Mathf.Abs(r.forwardSlip)); }
+            _traction = Mathf.MoveTowards(_traction, slip > 0.42f ? Mathf.Clamp(0.42f / slip, 0.15f, 1f) : 1f, Time.fixedDeltaTime * (slip > 0.42f ? 12f : 2.5f)); return _traction;
         }
     }
 }

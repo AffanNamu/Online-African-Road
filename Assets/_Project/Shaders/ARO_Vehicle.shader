@@ -17,6 +17,19 @@ Shader "ARO/Vehicle"
         _CabinAt ("Cabin light: where the dials are (world), w reach in metres", Vector) = (0, 0, 0, 1)
         _CabinFwd ("Cabin light: which way the vehicle points", Vector) = (0, 0, 1, 0)
         _CabinTint ("Cabin light: colour, linear light; black outside the inside views", Vector) = (0, 0, 0, 0)
+        _DentCount ("Dents of a crash (ARO_VehicleDents.hlsl)", Float) = 0
+        _DentAt0 ("Dent 0: middle, reach", Vector) = (0, 0, 0, 1)
+        _DentPush0 ("Dent 0: direction, depth", Vector) = (0, 0, 1, 0)
+        _DentAt1 ("Dent 1: middle, reach", Vector) = (0, 0, 0, 1)
+        _DentPush1 ("Dent 1: direction, depth", Vector) = (0, 0, 1, 0)
+        _DentAt2 ("Dent 2: middle, reach", Vector) = (0, 0, 0, 1)
+        _DentPush2 ("Dent 2: direction, depth", Vector) = (0, 0, 1, 0)
+        _DentAt3 ("Dent 3: middle, reach", Vector) = (0, 0, 0, 1)
+        _DentPush3 ("Dent 3: direction, depth", Vector) = (0, 0, 1, 0)
+        _DentAt4 ("Dent 4: middle, reach", Vector) = (0, 0, 0, 1)
+        _DentPush4 ("Dent 4: direction, depth", Vector) = (0, 0, 1, 0)
+        _DentAt5 ("Dent 5: middle, reach", Vector) = (0, 0, 0, 1)
+        _DentPush5 ("Dent 5: direction, depth", Vector) = (0, 0, 1, 0)
     }
     SubShader
     {
@@ -28,8 +41,10 @@ Shader "ARO/Vehicle"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseColor, _Paint2, _Accent, _EmissionColor;
             float4 _CabinAt, _CabinFwd, _CabinTint;
-            float _Metallic, _Smoothness, _Lamp, _SkinOn;
+            float4 _DentAt0, _DentAt1, _DentAt2, _DentAt3, _DentAt4, _DentAt5, _DentPush0, _DentPush1, _DentPush2, _DentPush3, _DentPush4, _DentPush5;
+            float _Metallic, _Smoothness, _Lamp, _SkinOn, _DentCount;
         CBUFFER_END
+        #include "ARO_VehicleDents.hlsl"
         ENDHLSL
 
         Pass
@@ -51,12 +66,13 @@ Shader "ARO/Vehicle"
             struct Attributes { float4 pos : POSITION; float3 nrm : NORMAL; float4 col : COLOR; float4 par : TEXCOORD0; float2 skin : TEXCOORD1; };
             struct Varyings
             {
-                float4 pos : SV_POSITION; float4 col : COLOR; float4 par : TEXCOORD0; float3 world : TEXCOORD1; float3 nrm : TEXCOORD2; float3 local : TEXCOORD3; float4 lightFog : TEXCOORD4; float2 skin : TEXCOORD5;
+                float4 pos : SV_POSITION; float4 col : COLOR; float4 par : TEXCOORD0; float3 world : TEXCOORD1; float3 nrm : TEXCOORD2; float3 local : TEXCOORD3; float4 lightFog : TEXCOORD4; float2 skin : TEXCOORD5; float scar : TEXCOORD6;
             };
 
             Varyings vert(Attributes v)
             {
-                Varyings o; o.world = TransformObjectToWorld(v.pos.xyz); o.pos = TransformWorldToHClip(o.world); o.nrm = TransformObjectToWorldNormal(v.nrm);
+                Varyings o; float3 at = v.pos.xyz, nrm = v.nrm; float scar = 0.0; ARO_DENTS(at, nrm, scar)
+                o.scar = scar; o.world = TransformObjectToWorld(at); o.pos = TransformWorldToHClip(o.world); o.nrm = TransformObjectToWorldNormal(nrm);
                 o.col = v.col; o.par = v.par; o.skin = v.skin; o.local = v.pos.xyz; o.lightFog = float4(0, 0, 0, ComputeFogFactor(o.pos.z));
                 #if defined(_ADDITIONAL_LIGHTS_VERTEX)
                     o.lightFog.rgb = VertexLighting(o.world, normalize(o.nrm));
@@ -81,6 +97,11 @@ Shader "ARO/Vehicle"
                 float3 col = i.col.rgb; float3 pic = SAMPLE_TEXTURE2D(_Skin, sampler_Skin, i.skin).rgb; if (_SkinOn > 0.5 && i.skin.x > -0.5) col = pic;
                 col *= lerp(lerp(lerp(float3(1, 1, 1), _BaseColor.rgb, saturate(mask)), _Paint2.rgb, saturate(mask - 1.0)), _Accent.rgb, saturate(mask - 2.0));
                 float isCoat = saturate(kind - 3.0) * step(3.5, kind), isRubber = step(2.5, kind) * step(kind, 3.5), isCloth = step(1.5, kind) * step(kind, 2.5), isLeather = step(0.5, kind) * step(kind, 1.5);
+                if (i.scar > 0.01 && mask > 0.5 && mask < 2.5)
+                {   // where the sheet was hit the paint is rubbed off in streaks, down to the grey primer and here and there the bare metal
+                    float streak = Noise(float2(i.local.x * 9.0 + i.local.z * 7.0, i.local.y * 70.0)) * 0.6 + Noise(i.local.zy * float2(26.0, 31.0) + i.local.x * 13.0) * 0.4; float off = smoothstep(0.62, 0.50, streak + (1.0 - i.scar) * 0.42);
+                    float bare = smoothstep(0.40, 0.30, streak + (1.0 - i.scar) * 0.45); col = lerp(col, lerp(float3(0.30, 0.30, 0.31), float3(0.56, 0.56, 0.58), bare), off * 0.92); metal = lerp(metal, bare * 0.8, off); smooth = lerp(smooth, 0.28 + 0.3 * bare, off); isCoat *= 1.0 - off; col *= 1.0 - 0.22 * i.scar;
+                }
                 float close = saturate(1.0 - dist / 4.0);
                 if (close > 0.0 && isLeather + isCloth > 0.5) n = Relief(n, TransformWorldToObjectDir(n), i.local, isCloth > 0.5 ? 1100.0 : 520.0, (isCloth > 0.5 ? 0.5 : 0.42) * close);
                 if (isRubber > 0.5) { float w = Noise(i.local.yz * 60.0); smooth *= 0.7 + 0.5 * w; col *= 0.92 + 0.16 * w; }
@@ -91,6 +112,10 @@ Shader "ARO/Vehicle"
                     float near1 = saturate(1.4 - dist / 9.0); col *= lerp(0.86, 1.12 - 1.7 * r2, near1); n = normalize(n + TransformObjectToWorldDir(on.x > on.z ? float3(0, in1.y, in1.x) : float3(in1, 0), false) * 0.55 * near1);
                 }
 
+                float whole = 1.0; if (_Lamp > 0.5 && i.scar > 0.3)
+                {   // a lamp in the middle of the blow is broken: the glass is gone in jagged pieces, dark behind it, and it does not burn
+                    float2 h = i.local.xy * 21.0 + i.local.z * 15.0; float shard = Noise(h) * 0.6 + Noise(h * 2.7) * 0.4; whole = step(i.scar, 0.42 + (shard - 0.5) * 0.45); col = lerp(col * 0.10 + 0.012, col, whole); smooth = lerp(0.25, smooth, whole);
+                }
                 float ndv = saturate(dot(n, v)); if (ndv < 0.02) ndv = 0.02;
                 float3 lin = Lin(col), f0 = lerp(float3(0.04, 0.04, 0.04), lin, metal), diffuse = lin * (1.0 - metal * 0.92);
                 float rough = 1.0 - smooth;
@@ -133,8 +158,8 @@ Shader "ARO/Vehicle"
                     c0 += isCoat * 0.045 * sunLight * ndl * Highlight(n, v, sun.direction, 0.09) * 2.0;
                 }
                 float lightLine = step(0.98, i.par.x) * step(i.par.y, 0.02); c0 = lerp(c0, lin * 1.7, lightLine);                          // metal without any smoothness does not exist: it marks a line of light in a cabin
-                c0 += lin * _Lamp * lerp(0.03, 0.45, smoothstep(0.10, 0.40, dot(_AroSkyMid.rgb, 0.3333)));      // a lamp glass catches light from all sides, so it reads as a lamp by day too; after dark an unlit one is dark
-                c0 += Lin(_EmissionColor.rgb) * (0.35 + 0.65 * lin) * _Lamp;
+                c0 += whole * lin * _Lamp * lerp(0.03, 0.45, smoothstep(0.10, 0.40, dot(_AroSkyMid.rgb, 0.3333)));      // a lamp glass catches light from all sides, so it reads as a lamp by day too; after dark an unlit one is dark
+                c0 += Lin(_EmissionColor.rgb) * (0.35 + 0.65 * lin) * _Lamp * whole;
                 float3 shown = Shown(c0);
                 return float4(MixFog(shown, i.lightFog.w), 1.0);
             }
@@ -155,7 +180,8 @@ Shader "ARO/Vehicle"
             struct Attributes { float4 pos : POSITION; float3 nrm : NORMAL; };
             float4 vert(Attributes v) : SV_POSITION
             {
-                float4 c = TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(v.pos.xyz), TransformObjectToWorldNormal(v.nrm), _LightDirection));
+                float3 at = v.pos.xyz, nrm = v.nrm; float scar = 0.0; ARO_DENTS(at, nrm, scar)
+                float4 c = TransformWorldToHClip(ApplyShadowBias(TransformObjectToWorld(at), TransformObjectToWorldNormal(nrm), _LightDirection));
                 #if UNITY_REVERSED_Z
                     c.z = min(c.z, UNITY_NEAR_CLIP_VALUE);
                 #else
@@ -176,7 +202,7 @@ Shader "ARO/Vehicle"
             #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
-            float4 vert(float4 pos : POSITION) : SV_POSITION { return TransformObjectToHClip(pos.xyz); }
+            float4 vert(float4 pos : POSITION, float3 nrm : NORMAL) : SV_POSITION { float3 at = pos.xyz; float scar = 0.0; ARO_DENTS(at, nrm, scar) return TransformObjectToHClip(at); }
             float4 frag() : SV_Target { return 0; }
             ENDHLSL
         }

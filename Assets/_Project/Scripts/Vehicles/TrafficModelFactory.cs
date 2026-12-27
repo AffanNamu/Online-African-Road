@@ -19,7 +19,10 @@ namespace ARO.Vehicles
 
         public sealed class Model
         {
-            public string Id; public Vector3 Size, Centre; internal Mesh HandBody, Glow; internal Texture2D Skin; public Color Paint1, Paint2, Accent;
+            public string Id; public Vector3 Size, Centre;
+            /// <summary>The middle of a recovery truck's deck, and how long a vehicle fits on it (0: no deck).</summary>
+            public Vector3 Deck; public float DeckLength;
+            internal Mesh HandBody, Glow; internal Texture2D Skin; public Color Paint1, Paint2, Accent;
             public readonly Mesh[] Levels = new Mesh[3]; public readonly int[][] Parts = new int[3][];        // which materials the parts of a level use, in order: 0 bodywork, 1 head, 2 tail, 3 glass, 4 the driver (always last)
             public Mesh NearBody; public int[] NearParts;                                                        // the nearest level without wheels
             public Mesh MidBody; public int[] MidParts;                                                          // the second one without wheels: the nearest level of the lighter quality settings
@@ -39,6 +42,8 @@ namespace ARO.Vehicles
                 if (brake == _stops) return; _stops = brake; var from = brake ? _tail : _stop; var to = brake ? LampOf(ref _stop, "ARO_TrafficBrakeLamps") : _tail; if (from == null || to == null) return; if (brake) to.SetColor(Emission, new Color(4f, 0f, 0f));
                 foreach (var r in Tails) { if (r == null) continue; var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i] == from) ms[i] = to; r.sharedMaterials = ms; } if (Seated != null) for (int i = 0; i < Seated.Length; i++) if (Seated[i] == from) Seated[i] = to;
             }
+            /// <summary>The beacons on the roof of a service vehicle flash with its indicators, left and right by themselves; `brake` its brake lights, `head` its head lamps.</summary>
+            public void Beacon(bool left, bool right, bool brake, float head) { Lights(brake, 0, false, head, head); if (Glow != null) Glow.Set(brake ? 1f : head * 0.30f, left ? 1f : 0f, right ? 1f : 0f, 0f, head * 0.7f); }
             internal readonly List<Renderer> Tails = new List<Renderer>();
             /// <summary>The driver takes a hand off the wheel and holds it out of the window, or puts it back.</summary>
             public void Wave(bool on)
@@ -82,6 +87,7 @@ namespace ARO.Vehicles
             Color P(string n) { var p = a.Find(n); return p == null ? Color.grey : new Color(p.X, p.Y, p.Z, 1f); }
             var lo = a.Find("box_min"); var hi = a.Find("box_max"); if (lo == null || hi == null) throw new FormatException("no size");
             var m = new Model { Id = a.Id, Size = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z), Centre = new Vector3((lo.X + hi.X) / 2f, (lo.Y + hi.Y) / 2f, (lo.Z + hi.Z) / 2f), Paint1 = P("paint1"), Paint2 = P("paint2"), Accent = P("accent"), Skin = VehicleModelFactory.SkinOf(a), Glow = LampGlow.MeshOf(a) };
+            var deck = a.Find("deck"); if (deck != null) { m.Deck = new Vector3(deck.X, deck.Y, deck.Z); m.DeckLength = 6.3f; }
             var nodes = new Dictionary<string, List<VehicleAsset.MeshData>>(); foreach (var d in a.Meshes) { if (!nodes.TryGetValue(d.Node, out var l)) nodes[d.Node] = l = new List<VehicleAsset.MeshData>(); l.Add(d); }
             VehicleAsset.MeshData At(string node, int lod) { VehicleAsset.MeshData best = null; if (nodes.TryGetValue(node, out var l)) foreach (var d in l) if (d.Lod <= lod && (best == null || d.Lod > best.Lod)) best = d; return best; }
             for (int l = 0; l < 3; l++)

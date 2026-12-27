@@ -277,6 +277,13 @@ namespace ARO.Game
             await AcceptJob(best);
         }
 
+        /// <summary>The recovery truck has brought the vehicle in: the drive pauses and the Garage opens on the repair page. False when nobody is signed in (a test page), so that the vehicle goes straight back to the road.</summary>
+        public bool OpenGarageFromRoad()
+        {
+            if (_svc.Api == null || !_svc.Api.IsSignedIn || _svc.Profile == null) return false;
+            _drive.Pause(true); _hud.SetVisible(false); Show(Screen.Garage); if (_dash != null) _dash.ShowRepairs(_drive.VehicleId); return true;
+        }
+
         void Resume() { HideMenus(); _hud.SetVisible(true); _drive.Pause(false); }
 
         /// <summary>Enter the world. A job needs its own vehicle (the one the server assigned); free drive uses the first truck.</summary>

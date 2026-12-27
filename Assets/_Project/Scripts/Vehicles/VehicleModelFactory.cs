@@ -138,12 +138,13 @@ namespace ARO.Vehicles
             var go = new GameObject(def.displayName); go.transform.SetPositionAndRotation(pos, rot); var root = go.transform; var rig = go.AddComponent<VehicleRig>();
             var paint = new Material(_body) { name = a.Id + "_paint" }; paint.SetColor(BaseColor, Paint(a, "paint1", Color.white)); paint.SetColor(Paint2, Paint(a, "paint2", Color.black)); paint.SetColor(Accent, Paint(a, "accent", Color.grey)); Dress(paint, b.Skin);
             var lamp = new Material(paint) { name = a.Id + "_lamp" }; lamp.SetFloat(Lamp, 1f);
+            var inner = new Material(paint) { name = a.Id + "_inner" };                              // the driver, the steering wheel and the road wheels: the dents of a crash belong to the bodywork and its lamps alone (VehicleDamageLook)
             var anim = go.AddComponent<VehicleAnimator>();
 
             // ---- the pieces, by node; a node has one mesh per level of detail
             var nodes = new Dictionary<string, List<VehicleAsset.MeshData>>(); foreach (var m in a.Meshes) { if (!nodes.TryGetValue(m.Node, out var l)) nodes[m.Node] = l = new List<VehicleAsset.MeshData>(); l.Add(m); }
             var lods = new List<Renderer>[LodHeights.Length]; for (int i = 0; i < lods.Length; i++) lods[i] = new List<Renderer>();
-            var head = new List<Renderer>(); var brake = new List<Renderer>(); var rev = new List<Renderer>(); var left = new List<Renderer>(); var right = new List<Renderer>(); var bodies = new List<Renderer>(); var heads = new List<Renderer>();
+            var head = new List<Renderer>(); var brake = new List<Renderer>(); var rev = new List<Renderer>(); var left = new List<Renderer>(); var right = new List<Renderer>(); var bodies = new List<Renderer>(); var heads = new List<Renderer>(); var panes = new List<Renderer>();
             var wheelHolder = new Transform[a.Wheels.Count]; var hubs = new Transform[a.Wheels.Count]; Transform steering = null, selector = null; Vector3 steerAxis = Vector3.back; Material dash = null; Transform[] bones = null; Transform driverRoot = null;
             foreach (var kv in nodes)
             {
@@ -169,11 +170,12 @@ namespace ARO.Vehicles
                     bool glass = d.Role == VehicleMeshRole.Glass, screen = d.Role == VehicleMeshRole.Screen, display = d.Role == VehicleMeshRole.Display, isLamp = d.Role == VehicleMeshRole.Head || d.Role == VehicleMeshRole.Brake || d.Role == VehicleMeshRole.Reverse || d.Role == VehicleMeshRole.Left || d.Role == VehicleMeshRole.Right;
                     if (screen) { dash = new Material(_dash) { name = a.Id + "_dash" }; if (b.Dash != null) dash.SetTexture(BaseMap, b.Dash); if (b.Digital) { dash.SetFloat("_Style", 1f); var glow = Paint(a, "glow", new Color(0.25f, 0.78f, 0.95f)); dash.SetColor("_Needle", glow); anim.Glow = glow; } }
                     if (display) { r.sharedMaterial = new Material(_screen) { name = a.Id + "_display" }; rig.screen = go.AddComponent<VehicleScreen>(); rig.screen.Bind(r, b.Display); }
-                    else r.sharedMaterial = glass ? _glass : screen ? dash : isLamp ? lamp : paint;
+                    else r.sharedMaterial = glass ? _glass : screen ? dash : isLamp ? lamp : d.Role == VehicleMeshRole.Body ? paint : inner;
                     r.shadowCastingMode = d.Role == VehicleMeshRole.Body || d.Role == VehicleMeshRole.Wheel ? ShadowCastingMode.On : ShadowCastingMode.Off; r.receiveShadows = !glass && !screen && !display;
                     r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; made[i] = r;
                     switch (d.Role)
                     {
+                        case VehicleMeshRole.Glass: panes.Add(r); break;
                         case VehicleMeshRole.Body: bodies.Add(r); break;
                         case VehicleMeshRole.Head: head.Add(r); break;
                         case VehicleMeshRole.Brake: brake.Add(r); break;
@@ -224,10 +226,22 @@ namespace ARO.Vehicles
             {
                 var dr = go.AddComponent<DriverRig>(); dr.cabinCameraAnchor = Anchor(root, a, "cabin", "CabinCamera"); dr.driverModel = driverRoot; dr.steeringWheel = steering; dr.proceduralHands = true; rig.driverRig = dr;
             }
-            anim.LightCabin(paint); anim.Bind(steering, steerAxis, spec.SteerWheelDeg, bones, a.Bones, dash, spec.DialKmh, spec.DialRpm);
+            if (lo != null && up != null)
+            {
+                bool bonnet = def.category == VehicleCategory.Car; var from = new Vector3(lo.X, lo.Y, lo.Z); var to = new Vector3(up.X, up.Y, up.Z);
+                var marks = go.AddComponent<VehicleDamageLook>(); marks.BindGlass(panes, _glass, PanePoints(a)); marks.Bind(new[] { paint, lamp }, from, to, new Vector3(0f, bonnet ? to.y * 0.62f : to.y * 0.40f, bonnet ? to.z - 0.75f : to.z + 0.02f));
+            }
+            anim.LightCabin(paint, inner); anim.Bind(steering, steerAxis, spec.SteerWheelDeg, bones, a.Bones, dash, spec.DialKmh, spec.DialRpm);
             var wrist = a.Find("reach_at"); var reach = a.Find("reach_turn"); if (selector != null && wrist != null && reach != null && bones != null) anim.BindSelector(selector, V(wrist), V(reach));
             rig.glow = LampGlow.Add(root, LampGlow.MeshOf(a)); rig.coupling = Anchor(root, a, "king", "CouplingPlate");
             return rig;
+        }
+
+        /// <summary>The points of the windows with the way each faces, by turns: where glass can crack.</summary>
+        static Vector3[] PanePoints(VehicleAsset a)
+        {
+            var l = new List<Vector3>(); foreach (var d in a.Meshes) if (d.Role == VehicleMeshRole.Glass && d.Lod == 0) for (int i = 0; i < d.VertexCount; i++) { l.Add(new Vector3(d.Px + d.Pos[i * 3], d.Py + d.Pos[i * 3 + 1], d.Pz + d.Pos[i * 3 + 2])); l.Add(new Vector3(d.Nrm[i * 3], d.Nrm[i * 3 + 1], d.Nrm[i * 3 + 2]) / 127f); }
+            return l.ToArray();
         }
 
         static void Box(GameObject go, Vector3 centre, Vector3 size) { var c = go.AddComponent<BoxCollider>(); c.center = centre; c.size = size; }

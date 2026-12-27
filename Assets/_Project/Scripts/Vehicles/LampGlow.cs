@@ -13,7 +13,7 @@ namespace ARO.Vehicles
     public sealed class LampGlow : MonoBehaviour
     {
         static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>(); static Material _material; static bool _looked;
-        static readonly int Levels = Shader.PropertyToID("_Levels"), Head = Shader.PropertyToID("_Head"); static readonly string[] Kinds = { "brake", "left", "right", "reverse", "head" };
+        static readonly int Levels = Shader.PropertyToID("_Levels"), Head = Shader.PropertyToID("_Head"), Out0 = Shader.PropertyToID("_Out0"), Out1 = Shader.PropertyToID("_Out1"); static readonly string[] Kinds = { "brake", "left", "right", "reverse", "head" };
         Renderer _r; MaterialPropertyBlock _mpb; Vector4 _was = new Vector4(-1f, 0f, 0f, 0f); float _headWas;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() { Meshes.Clear(); _material = null; _looked = false; }
@@ -26,8 +26,8 @@ namespace ARO.Vehicles
             for (int k = 0; k < Kinds.Length; k++)
                 for (int i = 0; i < 16; i++)
                 {
-                    var q = a.Find("lamp_" + Kinds[k] + "_" + i); if (q == null) break; int n = p.Count; bool ahead = q.Z > 0f;
-                    for (int c = 0; c < 4; c++) { p.Add(new Vector3(q.X, q.Y, q.Z)); sheet.Add(new Vector4(c == 0 || c == 3 ? -1f : 1f, c < 2 ? -1f : 1f, q.Pitch, q.Yaw)); kind.Add(new Vector4(k, ahead ? 1f : -1f, 0f, 0f)); }
+                    var q = a.Find("lamp_" + Kinds[k] + "_" + i); if (q == null) break; int n = p.Count; bool ahead = q.Z > 0f;                    // higher than any lamp of a car or a truck: a beacon, seen from all sides
+                    for (int c = 0; c < 4; c++) { p.Add(new Vector3(q.X, q.Y, q.Z)); sheet.Add(new Vector4(c == 0 || c == 3 ? -1f : 1f, c < 2 ? -1f : 1f, q.Pitch, q.Yaw)); kind.Add(new Vector4(k, ahead ? 1f : -1f, q.Y > 2.95f ? 1f : 0f, 0f)); }
                     t.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
                 }
             if (p.Count > 0) { m = new Mesh { name = a.Id + "_glow" }; m.SetVertices(p); m.SetUVs(0, sheet); m.SetUVs(1, kind); m.SetTriangles(t, 0, false); m.RecalculateBounds(); var b = m.bounds; b.Expand(1.5f); m.bounds = b; m.UploadMeshData(true); }
@@ -43,6 +43,9 @@ namespace ARO.Vehicles
             r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; r.enabled = false;
             var l = g.AddComponent<LampGlow>(); l._r = r; l._mpb = new MaterialPropertyBlock(); return l;
         }
+
+        /// <summary>Lamps within these two balls (middle, reach in w) are broken and give no light. Zero: none.</summary>
+        public void Broken(Vector4 a, Vector4 b) { if (_r == null) return; _mpb.SetVector(Out0, a); _mpb.SetVector(Out1, b); _was.x = -1f; }
 
         /// <summary>How strongly each kind of lamp burns, 0 to 1 (the tail lamps are the brake lamps burning low).</summary>
         public void Set(float brake, float left, float right, float reverse, float head)

@@ -118,6 +118,8 @@ namespace ARO.Game
 
         public void Pause(bool paused) { Active = !paused; Time.timeScale = paused ? 0f : 1f; }
         public string VehicleId => _vehicleId;
+        /// <summary>The vehicle waits for the ground to be built under it.</summary>
+        public bool Holding => _holding;
 
         /// <summary>Called after the server accepted the job.</summary>
         public void BeginJob(JobDto job, string assignmentId)
