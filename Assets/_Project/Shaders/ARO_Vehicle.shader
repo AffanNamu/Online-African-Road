@@ -112,6 +112,10 @@ Shader "ARO/Vehicle"
                     float near1 = saturate(1.4 - dist / 9.0); col *= lerp(0.86, 1.12 - 1.7 * r2, near1); n = normalize(n + TransformObjectToWorldDir(on.x > on.z ? float3(0, in1.y, in1.x) : float3(in1, 0), false) * 0.55 * near1);
                 }
 
+                float whole = 1.0; if (_Lamp > 0.5 && i.scar > 0.3)
+                {   // a lamp in the middle of the blow is broken: the glass is gone in jagged pieces, dark behind it, and it does not burn
+                    float2 h = i.local.xy * 21.0 + i.local.z * 15.0; float shard = Noise(h) * 0.6 + Noise(h * 2.7) * 0.4; whole = step(i.scar, 0.42 + (shard - 0.5) * 0.45); col = lerp(col * 0.10 + 0.012, col, whole); smooth = lerp(0.25, smooth, whole);
+                }
                 float ndv = saturate(dot(n, v)); if (ndv < 0.02) ndv = 0.02;
                 float3 lin = Lin(col), f0 = lerp(float3(0.04, 0.04, 0.04), lin, metal), diffuse = lin * (1.0 - metal * 0.92);
                 float rough = 1.0 - smooth;
@@ -154,8 +158,8 @@ Shader "ARO/Vehicle"
                     c0 += isCoat * 0.045 * sunLight * ndl * Highlight(n, v, sun.direction, 0.09) * 2.0;
                 }
                 float lightLine = step(0.98, i.par.x) * step(i.par.y, 0.02); c0 = lerp(c0, lin * 1.7, lightLine);                          // metal without any smoothness does not exist: it marks a line of light in a cabin
-                c0 += lin * _Lamp * lerp(0.03, 0.45, smoothstep(0.10, 0.40, dot(_AroSkyMid.rgb, 0.3333)));      // a lamp glass catches light from all sides, so it reads as a lamp by day too; after dark an unlit one is dark
-                c0 += Lin(_EmissionColor.rgb) * (0.35 + 0.65 * lin) * _Lamp;
+                c0 += whole * lin * _Lamp * lerp(0.03, 0.45, smoothstep(0.10, 0.40, dot(_AroSkyMid.rgb, 0.3333)));      // a lamp glass catches light from all sides, so it reads as a lamp by day too; after dark an unlit one is dark
+                c0 += Lin(_EmissionColor.rgb) * (0.35 + 0.65 * lin) * _Lamp * whole;
                 float3 shown = Shown(c0);
                 return float4(MixFog(shown, i.lightFog.w), 1.0);
             }

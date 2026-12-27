@@ -221,13 +221,6 @@ namespace ARO.Vehicles
             fuelL = Mathf.Max(0f, fuelL - stepKm * st.fuelBurnLPerKm * (0.5f + throttle * 0.5f));
         }
 
-        float _traction = 1f;
-        /// <summary>The strong new engines would only spin their tyres: when the driven wheels slip more than a tyre can use, the electronics take power back, as in a real fast car. Never in the vehicles that were there before.</summary>
-        float Traction(float throttle)
-        {
-            float slip = 0f; if (throttle > 0.05f) foreach (var a in axles) if (a.drive) { if (a.left.GetGroundHit(out var l)) slip = Mathf.Max(slip, Mathf.Abs(l.forwardSlip)); if (a.right.GetGroundHit(out var r)) slip = Mathf.Max(slip, Mathf.Abs(r.forwardSlip)); }
-            _traction = Mathf.MoveTowards(_traction, slip > 0.42f ? Mathf.Clamp(0.42f / slip, 0.15f, 1f) : 1f, Time.fixedDeltaTime * (slip > 0.42f ? 12f : 2.5f)); return _traction;
-        }
 
         void OnCollisionEnter(Collision c)
         {
@@ -261,6 +254,14 @@ namespace ARO.Vehicles
         public float ConsumeDistanceKm()
         {
             float d = odometerKm - _lastKm; _lastKm = odometerKm; return d;
+        }
+
+        float _traction = 1f;
+        /// <summary>The strong new engines would only spin their tyres: when the driven wheels slip more than a tyre can use, the electronics take power back, as in a real fast car. Never in the vehicles that were there before.</summary>
+        float Traction(float throttle)
+        {
+            float slip = 0f; if (throttle > 0.05f) foreach (var a in axles) if (a.drive) { if (a.left.GetGroundHit(out var l)) slip = Mathf.Max(slip, Mathf.Abs(l.forwardSlip)); if (a.right.GetGroundHit(out var r)) slip = Mathf.Max(slip, Mathf.Abs(r.forwardSlip)); }
+            _traction = Mathf.MoveTowards(_traction, slip > 0.42f ? Mathf.Clamp(0.42f / slip, 0.15f, 1f) : 1f, Time.fixedDeltaTime * (slip > 0.42f ? 12f : 2.5f)); return _traction;
         }
     }
 }
