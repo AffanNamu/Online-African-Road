@@ -4,21 +4,6 @@ using System.Linq;
 
 namespace ARO.NetCore
 {
-    /// <summary>The classes of vehicles, by the power of the engine they have now. A stronger engine can lift a vehicle into the next class.</summary>
-    public sealed class VehicleClassInfo { public string Name; public int FromHp; public bool Heavy; }
-
-    public static class VehicleClasses
-    {
-        static readonly VehicleClassInfo[] _all =
-        {
-            new VehicleClassInfo { Name = "Town", FromHp = 0 }, new VehicleClassInfo { Name = "Street", FromHp = 150 }, new VehicleClassInfo { Name = "Sport", FromHp = 250 }, new VehicleClassInfo { Name = "Super", FromHp = 450 },
-            new VehicleClassInfo { Name = "Light", FromHp = 0, Heavy = true }, new VehicleClassInfo { Name = "Heavy", FromHp = 250, Heavy = true }, new VehicleClassInfo { Name = "Giant", FromHp = 450, Heavy = true },
-        };
-        public static IEnumerable<VehicleClassInfo> Of(bool heavy) => _all.Where(c => c.Heavy == heavy);
-        public static VehicleClassInfo For(int hp, bool heavy) => Of(heavy).Last(c => hp >= c.FromHp);
-        public static VehicleClassInfo For(VehicleSpec s, int stage) => For(EngineUpgrades.PowerHp(s, stage), RaceTune.Heavy(s));
-    }
-
     public sealed class StyleChoice { public string Id, Name, Hex; public float Times = 1f; }
 
     /// <summary>How a player's vehicle looks. An empty part is as it left the factory.</summary>

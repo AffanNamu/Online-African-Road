@@ -92,6 +92,7 @@ public class NavigatorTests
     [InlineData("fuel_station", true, PlaceKind.Fuel)]
     [InlineData("mosque_grand", true, PlaceKind.Worship)]
     [InlineData("wholesale", true, PlaceKind.Warehouse)]
+    [InlineData("port_shed", true, PlaceKind.Warehouse)]
     [InlineData("lamido_palace", true, PlaceKind.Landmark)]
     [InlineData("christian_centre", true, PlaceKind.Worship)]
     [InlineData("mosque_small", false, PlaceKind.Landmark)]

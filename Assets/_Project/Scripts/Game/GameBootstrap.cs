@@ -73,9 +73,9 @@ namespace ARO.Game
             if (haveModel) new GameObject("AdService").AddComponent<AdService>().Init(svc, route, streamer, SmokeMode.AdTest);      // advertising is optional: off without a backend, silent when the service is down
             var hud = new GameObject("Hud").AddComponent<Hud>(); hud.Init(drive, svc);
             var bus = new GameObject("BusSession").AddComponent<BusSession>(); bus.Init(svc, drive); hud.Bus = bus;
-            new GameObject("RoadsideHelp").AddComponent<RoadsideHelp>().Init(drive);      // a broken, stuck or empty vehicle: the call for help, the recovery truck, the garage
             var pump = new GameObject("PumpStop").AddComponent<PumpStop>(); pump.Init(drive, svc, truckWheel); hud.Pump = pump;     // P1: refuel at a pump (the hose takes the tyre rubber's material)
-            var flow = new GameObject("GameFlow").AddComponent<GameFlow>(); flow.Init(svc, drive, hud, bus);
+            var help = new GameObject("RoadsideHelp").AddComponent<RoadsideHelp>(); help.Init(drive, pump);      // a broken, stuck or empty vehicle: the call for help, the recovery truck, the garage
+            var flow = new GameObject("GameFlow").AddComponent<GameFlow>(); flow.Init(svc, drive, hud, bus); help.OpenGarage = flow.OpenGarageFromRoad;
 
             if (haveModel)
             {   // open water and the far skyline (a route that has them), and the loading map between the areas of a city. On a test page the loading map is off for Kano (its tests are older than it) unless with ?area=1.
@@ -122,7 +122,7 @@ namespace ARO.Game
                 if (SmokeMode.PeopleCam) crowd.gameObject.AddComponent<PeopleCam>().crowd = crowd;      // test pages: the camera frames the people for the review pictures
                 bus.StopServed += v => { if (crowd != null && drive.Vehicle != null) { var vp = drive.Vehicle.transform.position; crowd.BusStop(drive.Vehicle.transform, 5.0f, v.boarded, v.alighted, route.GroundY(vp.x, vp.z)); } };
             }
-            var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); race.Room = race.gameObject.AddComponent<RoomRace>(); race.Room.Init(svc); flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators
+            var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); race.Room = race.gameObject.AddComponent<RoomRace>(); race.Room.Init(svc); race.Help = help; flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators
             CarScreen screen = null;
             if (haveModel) { var nav = CarNav.Create(drive, hud, route); screen = CarScreen.Create(drive, hud, nav, CarMusic.Create(drive), tier.Name); if (screen != null) screen.Hour = () => tod.hour; }      // the screen in the car: the live map, the way, the music (docs/CAR_SCREEN.md)
             new GameObject("TouchControls").AddComponent<TouchControls>().Init(drive, hud, screen, flow.ToggleMenu);      // phones and tablets: shows itself when the screen is touched (docs/TOUCH_CONTROLS.md)

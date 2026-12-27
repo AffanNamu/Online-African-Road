@@ -113,7 +113,13 @@ namespace ARO.Multiplayer
             var b = BodyOf(c); if (b == null || _rb == null || b.Owner == null || trailer && _trailerRb == null) return; Line(c, b, trailer, out var n, out float mine, out float theirs); float closing = BumpRules.Closing(mine, theirs), now = Time.fixedTime; var p = Of(b.Owner.OwnerClientId);
             Keep(trailer ? _trailerRb : _rb, trailer ? _tvWas : _vWas, trailer ? _twWas : _wWas, trailer ? _trailerRb.mass : MyKg, b.MassKg, closing); p.Touch = now; bool hit = enter && closing > 0.4f; b.Touched(hit);
             if (closing > 0.4f && Trace) _traceUntil = Time.time + 4f; if (!enter || closing < 1f || now - p.Felt < 0.3f) return; p.Felt = now; p.ToldAt = -1f; var at = c.contactCount > 0 ? c.GetContact(0).point : _rb.position; float blame = BumpRules.Blame(mine, theirs);
-            b.Owner.TellHitRpc(_me.OwnerClientId, closing, n, at); Count(b.Owner, p, closing, blame, at, true);
+            b.Owner.TellHitRpc(_me.OwnerClientId, closing, n, at); if (!trailer && blame < 0.3f) Dent(_v, at, -n, closing, MyKg, b.MassKg); if (c.rigidbody != null && c.rigidbody.gameObject == b.gameObject) Dent(b.GetComponent<VehicleController>(), at, n, closing, b.MassKg, MyKg); Count(b.Owner, p, closing, blame, at, true);
+        }
+
+        /// <summary>The metal gives way on both cars, whoever pays for it (the car of whoever drove into the other gets its mark with its damage, VehicleController.Hit).</summary>
+        static void Dent(VehicleController v, Vector3 at, Vector3 way, float closing, float kg, float otherKg)
+        {
+            if (v == null || !v.TryGetComponent(out VehicleDamageLook look)) return; float percent = (closing * otherKg / Mathf.Max(1f, kg + otherKg) - 1.5f) * 5f; if (percent > 0f) look.Dent(v.transform.InverseTransformPoint(at), v.transform.InverseTransformDirection(way), percent);
         }
 
         /// <summary>No hit does more than two bodies of these weights can do to each other: no car is thrown into the air or spun like a top, whatever the physics made of two late pictures.</summary>
@@ -142,7 +148,7 @@ namespace ARO.Multiplayer
         void Feel(NetworkVehicle a, RemoteBody b, Pair p)
         {
             p.ToldAt = -1f; if (Time.fixedTime - p.Felt < 0.6f || !p.Solid) return; float mine = -Vector3.Dot(_vWas, p.ToldDir), theirs = Vector3.Dot(b.Velocity, p.ToldDir); float dv = BumpRules.Told(p.Told, BumpRules.Closing(mine, theirs), Mathf.Max(0f, p.Gap), 0f, MyKg, b.MassKg); if (dv <= 0.05f) return;
-            var at = _rb.worldCenterOfMass + Vector3.ClampMagnitude(p.ToldPoint - _rb.worldCenterOfMass, _box.extents.z); at.y = _rb.worldCenterOfMass.y; _rb.AddForceAtPosition(p.ToldDir * (dv * _rb.mass), at, ForceMode.Impulse); p.Felt = Time.fixedTime; b.Touched(true); Count(a, p, p.Told, BumpRules.Blame(mine, theirs), at, false);
+            var at = _rb.worldCenterOfMass + Vector3.ClampMagnitude(p.ToldPoint - _rb.worldCenterOfMass, _box.extents.z); at.y = _rb.worldCenterOfMass.y; Dent(_v, at, p.ToldDir, p.Told, MyKg, b.MassKg); _rb.AddForceAtPosition(p.ToldDir * (dv * _rb.mass), at, ForceMode.Impulse); p.Felt = Time.fixedTime; b.Touched(true); Count(a, p, p.Told, BumpRules.Blame(mine, theirs), at, false);
         }
     }
 

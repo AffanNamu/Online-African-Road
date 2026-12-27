@@ -60,10 +60,9 @@ public class RaceShopTests
     [Fact]
     public void EveryVehicleHasItsClass()
     {
-        string C(string id, int stage) => VehicleClasses.For(VehicleCatalog.Find(id), stage).Name;
-        Assert.Equal("Town", C("car_hatch_01", 0)); Assert.Equal("Street", C("car_hatch_01", 2)); Assert.Equal("Street", C("car_saloon_01", 0)); Assert.Equal("Sport", C("car_lux_01", 0)); Assert.Equal("Super", C("car_sport_01", 0)); Assert.Equal("Light", C("truck_light_01", 0)); Assert.Equal("Heavy", C("truck_medium_01", 0));
-        foreach (var heavy in new[] { false, true }) { int last = -1; foreach (var c in VehicleClasses.Of(heavy)) { Assert.True(c.FromHp > last, c.Name); last = c.FromHp; } }
-        var e = RaceEvents.All; Assert.Equal(new[] { "Town", "Street", "Sport", "Super" }, e.Select(x => VehicleClasses.For(x.StrongestHp, false).Name).ToArray());          // one race for every class
+        string C(string id, int stage) => EngineClasses.Of(VehicleCatalog.Find(id).Class, Hp(id, stage)).Name;
+        Assert.Equal("City", C("car_hatch_01", 0)); Assert.Equal("Road", C("car_hatch_01", 2)); Assert.Equal("Super", C("car_sport_01", 0)); Assert.Equal(EngineClasses.NameOf(VehicleCatalog.Find("car_sport_01")), C("car_sport_01", 0) + " " + Hp("car_sport_01", 0));       // the shop, the garage and the races say the same number
+        Assert.Equal(new[] { "City", "Road", "Sport", "Super" }, RaceEvents.All.Select(x => EngineClasses.Of("car", x.StrongestHp).Name).ToArray());
         var trucks = RacePrices.Trucks; Assert.True(trucks.Length >= 3 && trucks[0] == RacePrices.StarterTruck); for (int i = 1; i < trucks.Length; i++) Assert.True(RacePrices.Car(trucks[i]) > RacePrices.Car(trucks[i - 1]), "a dearer truck has the stronger engine: " + trucks[i]);
     }
 

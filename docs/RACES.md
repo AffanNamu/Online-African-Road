@@ -7,7 +7,7 @@ State: **prototype on the branch `work/races`**. Nothing here is merged, nothing
 ## What a race is
 
 - A place of its own, **Kano Raceway** (`Resources/Routes/ng-kano-raceway.route.json`, written by `tools/races/raceway.py`; CI checks the file against the script): four lanes one way, start line at 300 m, finish at 2,300 m, about 1,000 m to stop. It is not a real place and copies no real track. The ground, light poles, trees, workshops, car park and food stalls come from the route file; the kerbs, walls, fences, stands with people, gates, start lights, flags and boards are built by `RaceScenery`.
-- Four cars, one to a lane, all on the same line. Five red lights, then green. `RaceEvents` holds four races: Danfo run (strongest rival 122 hp), Street race (231 hp), City cup (435 hp), Kings of Kano (620 hp).
+- Four cars, one to a lane, all on the same line. Five red lights, then green. `RaceEvents` holds four races: Danfo run (strongest rival 120 hp), Street race (230 hp), Kano cup (440 hp), Kings of Kano (670 hp).
 - The RACE button shows while driving freely. From a city it takes the player to the raceway with the same world reload as choosing a region, and the menu offers the way back.
 - Steering help holds the lane while the player does not steer; left and right change lanes. The race, not the wheel, is about the engine.
 - On a phone the race shows its own pedals and arrows. (The rest of the game has no touch pedals: `TouchVehicleInput` is not used anywhere.)
@@ -18,7 +18,7 @@ State: **prototype on the branch `work/races`**. Nothing here is merged, nothing
 
 Real wheels lose power differently in every model: in the first race pictures (2026-12-23) the front-driven saloon with 245 hp lost to 231 hp. `RacePace` therefore holds the player's car, in a race and only with the pedal down, to the speed its engine is worth, up or down. Lifting, braking and knocks count as before.
 
-`RaceModelTests` runs all ten cars with all four engines against all three fields (120 races): the finishing order is the order of the engines in every one. Example, Zuma Saloon in the Street race: 204 hp, 42.5 s, loses to 231 hp (41.0 s); with the first upgrade 245 hp, 40.3 s, wins.
+`RaceModelTests` runs all ten cars with all four engines against all three fields (120 races): the finishing order is the order of the engines in every one. Example, Zuma Saloon in the Street race: 200 hp loses to 230 hp; with the first upgrade, 240 hp, it wins. The power a race uses is the engine's number (`EngineClasses.Number`, rounded to ten), so what the shop, the garage and the grid show is what decides.
 
 | Engine | Power | |
 | --- | --- | --- |
@@ -71,28 +71,28 @@ The owner chose coin packs as the first way to earn (2026-12-25). `RaceShop` is 
 
 | Car | Coins | Street / Sport / Race engine |
 |---|---|---|
-| Lagos Danfo 102 hp | 14,000 | 1,400 / 2,800 / 4,900 |
-| Tarmac Hatch 111 hp (every racer's first car) | 15,000 | 1,500 / 3,000 / 5,300 |
+| Lagos Danfo 100 hp | 14,000 | 1,400 / 2,800 / 4,900 |
+| Tarmac Hatch 110 hp (every racer's first car) | 15,000 | 1,500 / 3,000 / 5,300 |
 | Sahel Hauler 170 hp | 20,000 | 2,000 / 4,000 / 7,000 |
-| Zuma Saloon 204 hp | 24,000 | 2,400 / 4,800 / 8,400 |
-| Zuma Family 218 hp | 28,000 | 2,800 / 5,600 / 9,800 |
-| Sahel 4x4 231 hp | 36,000 | 3,600 / 7,200 / 12,600 |
-| Obudu Highland 279 hp | 48,000 | 4,800 / 9,600 / 16,800 |
-| Zuma RS 408 hp | 85,000 | 8,500 / 17,000 / 29,800 |
-| Obudu Regent 435 hp | 100,000 | 10,000 / 20,000 / 35,000 |
-| Zuma GT 517 hp | 150,000 | 15,000 / 30,000 / 52,500 |
+| Zuma Saloon 200 hp | 24,000 | 2,400 / 4,800 / 8,400 |
+| Zuma Family 220 hp | 28,000 | 2,800 / 5,600 / 9,800 |
+| Sahel 4x4 230 hp | 36,000 | 3,600 / 7,200 / 12,600 |
+| Obudu Highland 280 hp | 48,000 | 4,800 / 9,600 / 16,800 |
+| Zuma RS 410 hp | 85,000 | 8,500 / 17,000 / 29,800 |
+| Obudu Regent 440 hp | 100,000 | 10,000 / 20,000 / 35,000 |
+| Zuma GT 730 hp | 150,000 | 15,000 / 30,000 / 52,500 |
 
-**Classes** (`VehicleClasses`, owner 2026-12-26: "categorize"), by the power of the engine a vehicle has now. Cars: Town under 150 hp, Street from 150, Sport from 250, Super from 450; each has its race (Danfo run, Street race, City cup, Kings of Kano). Trucks and buses: Light under 250 hp, Heavy from 250, Giant from 450. A stronger engine can lift a vehicle into the next class.
+**Classes** (`EngineClasses` of the vehicle work, docs/BREAKDOWNS.md: one set for shop, garage and races; owner 2026-12-26: "categorize"), by the power of the engine a vehicle has now. Cars: City under 150 hp, Road from 150, Power from 250, Sport from 400, Super from 600. The races climb with them: Danfo run (City), Street race (Road), Kano cup (Sport), Kings of Kano (Super). Trucks and buses: Light duty under 260 hp, Medium duty from 260, Heavy duty from 400. A stronger engine can lift a vehicle into the next class.
 
-**Trucks.** The first car and a basic truck (Savanna 4x2, worth 40,000) are free. City bus 65,000, Harmattan 6x2 70,000. The long Aro Titans have their prices in `RacePrices` already (80,000 to 130,000) and show up by themselves once `work/long-trucks` is merged. "Take it for a drive" puts the truck on the race ground with its engine and colours; its figures are a copy, so ordinary driving stays as it is.
+**Trucks.** The first car and a basic truck (Savanna 4x2, worth 40,000) are free. City bus 65,000, Harmattan 6x2 70,000. The long Aro Titans have their prices in `RacePrices` already (80,000 for the Titan 40 to 120,000 for the Titan 620) and show up by themselves once `work/long-trucks` is merged. "Take it for a drive" puts the truck on the race ground with its engine and colours; its figures are a copy, so ordinary driving stays as it is.
 
 **Looks** (`VehicleStyles`, `VehicleDresser`): 12 body colours (2% of the vehicle's price, gold twice that), dark windows (1%), five wheel designs built from figures (`WheelBuilder`, 4 to 6%), seven wheel colours (1%), and back to the factory look for nothing. A look is tried on in the room before it is paid, stays on the car in a race, and never changes how it drives. Trucks and buses keep their own wheels. Another player does not see it yet: that needs the style in the network state (`work/online-play`) and in the database.
 
-Prizes for the first place, once a day: Danfo run 300, Street race 500, City cup 1,500, Kings of Kano 4,000; second place half, third a quarter. Every finished race also pays 150, at most 20 times a day.
+Prizes for the first place, once a day: Danfo run 300, Street race 500, Kano cup 1,500, Kings of Kano 4,000; second place half, third a quarter. Every finished race also pays 150, at most 20 times a day.
 
 Packs: 5,000 coins for 500 naira (0.99 dollars), 16,500 for 1,500 (2.99), 48,000 for 4,000 (6.99), 130,000 for 10,000 (17.99). At most 20,000 naira a player a day.
 
-**Nobody has to pay** (owner's requirements, section 2.2). `RaceShopTests` plays a racer who never buys coins, 45 minutes a day: the Danfo run on day 1, the Street race by day 9, the City cup by day 32, Kings of Kano by day 60; with half the time in jobs 1, 7, 27 and 52. These are the model's figures, not measured players. Money saves time; it buys nothing that cannot be earned.
+**Nobody has to pay** (owner's requirements, section 2.2). `RaceShopTests` plays a racer who never buys coins, 45 minutes a day: the Danfo run on day 1, the Street race by day 9, the Kano cup by day 32, Kings of Kano by day 62; with half the time in jobs 1, 7, 27 and 54. These are the model's figures, not measured players. Money saves time; it buys nothing that cannot be earned.
 
 ## Taking payment (compared 2026-12-25 on the companies' own pages; the choice and any sign-up are the owner's)
 

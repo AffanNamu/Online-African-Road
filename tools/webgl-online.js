@@ -77,18 +77,18 @@ if (process.argv.includes('--selftest')) {
   async function ready(label, a, b) { for (const p of [a, b]) { await p.page.mouse.click(240, 135); await eyes(p, false); } const n = [a.logs.length, b.logs.length], ok = [await a.waitFor(/sees Ada .* solid=True/, 60, n[0]), await b.waitFor(/sees Musa .* solid=True/, 60, n[1])]; return check(`${label}: the two cars are solid for each other`, ok[0] && ok[1], ok.join(' | ')); }
 
   async function crashes() {
-    console.log('--- a car drives into another one'); const m = await meet('cars', '&quality=low', { width: 480, height: 270 }, { Musa: { vehicle: 'car_sport_01', start: 400, extra: '' }, Ada: { vehicle: 'suv_sahel_01', start: 432, extra: '' } });
+    console.log('--- a car drives into another one'); const m = await meet('cars', '&quality=low', { width: 480, height: 270 }, { Musa: { vehicle: 'car_sport_01', start: 400, extra: '' }, Ada: { vehicle: 'suv_sahel_01', start: 424, extra: '' } });
     if (m.ok) {
       const { a, b } = m, stop = awake(b); if (await ready('cars', a, b)) {
         const r = await ram('first hit', a, b, 15); if (r) { check('first hit: it was a real one', r.closing >= 15 && r.after < r.before, `${r.closing} km/h, Musa from ${r.before} to ${r.after} km/h, Ada ends ${r.moved.toFixed(1)} m further`); check('first hit: Musa is to blame, Ada is not', r.blame > 0.7 && r.other && r.other.blame < 0.3, `${r.blame} and ${r.other && r.other.blame}`); check('first hit: Ada is pushed away', r.moved > 0.3 && r.moved < 40, `${r.moved.toFixed(1)} m`); }
         agree('first hit', a, b); await picture('1-crash', [a, b]);
-        for (const n of ['second', 'third', 'fourth']) { if (a.logs.some(l => /\[Bump\] out for ramming/.test(l))) break; await key(a, 's', 4500); await sleep(500); await ram(`${n} hit`, a, b, 12, 2500); }
+        for (const n of ['second', 'third', 'fourth']) { if (a.logs.some(l => /\[Bump\] out for ramming/.test(l))) break; await key(a, 's', 2600); await sleep(500); await ram(`${n} hit`, a, b, 12, 2500); }
         const out = await a.waitFor(/\[Bump\] out for ramming/, 5); check('whoever rams again and again is taken out', out, out); const n = b.logs.length; const thru = await b.waitFor(/sees Musa .* solid=False/, 10, n); check("Ada's game lets them pass through", thru, thru);
       }
       for (const p of [a, b]) await eyes(p, true); check('the games ran fast enough for this to mean something', a.fps > 12 && b.fps > 12, `${a.fps} and ${b.fps} pictures a second`); await stop(); check('cars: no exception', !a.errors.length && !b.errors.length && ![...a.logs, ...b.logs].some(l => /Exception/.test(l) && !/\[Session\]/.test(l)), [...a.logs, ...b.logs].find(l => /Exception/.test(l)) || a.errors[0] || b.errors[0]);
     }
     for (const p of [m.a, m.b]) if (p) await p.browser.close();
-    console.log('--- a long truck with its body'); const t = await meet('truck', '&quality=low', { width: 480, height: 270 }, { Musa: { vehicle: 'car_sport_01', start: 400, extra: '' }, Ada: { vehicle: 'aro_titan_480', start: 445, extra: '&trailer=trailer_box_01:box' } });
+    console.log('--- a long truck with its body'); const t = await meet('truck', '&quality=low', { width: 480, height: 270 }, { Musa: { vehicle: 'car_sport_01', start: 400, extra: '' }, Ada: { vehicle: 'aro_titan_480', start: 430, extra: '&trailer=trailer_box_01:box' } });
     if (t.ok) {
       const { a, b } = t, stop = awake(b), pulls = await a.waitFor(/\[Online\] Ada pulls a /, 40); check('Musa sees the body behind the truck', pulls, pulls); if (await ready('truck', a, b)) {
         const start = self(a), ada = self(b), len = off(start, ada), along = p => ((p.x - start.x) * (ada.x - start.x) + (p.z - start.z) * (ada.z - start.z)) / len;

@@ -29,7 +29,7 @@ The owner said yes to it that day. Rules in `ARO.NetCore` (`CarMotion`, `BumpRul
 - **Long trucks.** The body behind another player's truck is there too (`RemoteTrailer`), hangs on the truck's plate, and counts in its weight.
 - **Who can not be hit** (the cars pass through each other, and the car blinks when one drives close to it): the first 5 s after arriving or being put back on the road; a player away for 30 s or in the menu; news older than 0.9 s; two cars that still stand in each other; in a race whoever is home, creeps or goes the wrong way round.
 - **Blocking**: whoever pushes against a player's car for 3 s and gets nowhere may drive through it. **Ramming**: three hard hits (25 km/h or more) of one's own making within a minute, and one's car hits nobody for 45 s. The other games count too.
-- **Damage**: only one's own part of the blame counts, nothing for the one who was rammed (`VehicleController.DamageShare`).
+- **Damage**: only one's own part of the blame counts, nothing for the one who was rammed (`VehicleController.DamageShare`). Both cars get their dents (`VehicleDamageLook`). `PlayerBumper.Hit` tells the rest of the game about a hit.
 
 ## Test
 `tools/webgl-online.js` (workflow `online.yml`, results on the branch `ci-online`): two separate browsers join a street of their own through the real service, look at each other, one drives past the other, the positions are compared, the traffic on the wire is measured, the host leaves and the other finds a street again. Test pages: `?smoke=drive&net=<word>&name=<name>[&netcam=1]`, on loopback pages only. Every other loopback page stays off the streets, so the browser tests of the rest of the game never meet a real player.
@@ -38,7 +38,7 @@ The owner said yes to it that day. Rules in `ARO.NetCore` (`CarMotion`, `BumpRul
 Pure rules: `tests/NetCore.Tests/BumpTests.cs`, `StreetTests.cs`, `RoomPlanTests.cs`. Database: `supabase/tests/55_room_plan.sql`, `mutants_room.py`.
 
 ## Known gaps
-- A crash bends no metal yet: it costs damage in percent, by one's own part of the blame. Dents, sound, rescue and repair can listen to `PlayerBumper.Hit`.
+- A dent in another player's car is seen by the two who crashed, not by a third player.
 - Whoever changes their own game can still drive through others or claim hits. A claimed hit moves a car no more than its own game thinks possible (`BumpRules.Told`).
 - The host is a player's browser: when that player closes the game or hides the tab, the street ends for everybody and they look for another (a few seconds alone).
 - At most 8 players on a street (`StreetRules.PlayersPerStreet`): the host uploads every car to every guest, which grows with the square of the players.

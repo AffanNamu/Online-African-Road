@@ -18,8 +18,9 @@ namespace ARO.NetCore
         };
         public static IReadOnlyList<EngineStage> All => _all;
         public static EngineStage Get(int stage) => _all[Math.Max(0, Math.Min(_all.Length - 1, stage))];
-        public static float PowerKw(VehicleSpec s, int stage) => s.PowerKw * Get(stage).Power;
-        public static int PowerHp(VehicleSpec s, int stage) => (int)Math.Round(PowerKw(s, stage) * 1.35962f);
+        /// <summary>An engine's number is its horsepower (EngineClasses): the whole game shows, compares and races with that one figure.</summary>
+        public static int PowerHp(VehicleSpec s, int stage) => EngineClasses.Number(s.PowerHp * Get(stage).Power);
+        public static float PowerKw(VehicleSpec s, int stage) => PowerHp(s, stage) / 1.35962f;
     }
 
     /// <summary>
@@ -91,8 +92,8 @@ namespace ARO.NetCore
         {
             new RaceEvent { Id = "danfo", Name = "Danfo run", Prize = 300, Rivals = new[] { Rv("Sani", "van_danfo_01", 0, 0.93f, 0.62f, 0.04f), Rv("Ngozi", "van_danfo_01", 1, 0.10f, 0.36f, 0.20f), Rv("Ibrahim", "van_danfo_01", 0, 0.70f, 0.70f, 0.68f) } },
             new RaceEvent { Id = "street", Name = "Street race", Prize = 500, Rivals = new[] { Rv("Tunde", "van_danfo_01", 2, 0.93f, 0.62f, 0.04f), Rv("Musa", "car_hatch_01", 2, 0.05f, 0.16f, 0.42f), Rv("Amina", "suv_sahel_01", 0, 0.72f, 0.72f, 0.70f) } },
-            new RaceEvent { Id = "city", Name = "City cup", Prize = 1500, Rivals = new[] { Rv("Chidi", "car_saloon_01", 2, 0.75f, 0.76f, 0.78f), Rv("Halima", "suv_family_01", 1, 0.03f, 0.20f, 0.12f), Rv("Emeka", "car_lux_01", 0, 0.02f, 0.02f, 0.025f) } },
-            new RaceEvent { Id = "kings", Name = "Kings of Kano", Prize = 4000, Rivals = new[] { Rv("Bello", "car_lux_01", 1, 0.02f, 0.02f, 0.025f), Rv("Zainab", "car_coupe_01", 2, 0.82f, 0.82f, 0.80f), Rv("Danladi", "car_sport_01", 1, 0.02f, 0.10f, 0.42f) } },
+            new RaceEvent { Id = "city", Name = "Kano cup", Prize = 1500, Rivals = new[] { Rv("Chidi", "car_saloon_01", 2, 0.75f, 0.76f, 0.78f), Rv("Halima", "suv_family_01", 1, 0.03f, 0.20f, 0.12f), Rv("Emeka", "car_lux_01", 0, 0.02f, 0.02f, 0.025f) } },
+new RaceEvent { Id = "kings", Name = "Kings of Kano", Prize = 4000, Rivals = new[] { Rv("Bello", "car_lux_01", 1, 0.02f, 0.02f, 0.025f), Rv("Zainab", "car_coupe_01", 3, 0.82f, 0.82f, 0.80f), Rv("Danladi", "car_lux_01", 2, 0.02f, 0.10f, 0.42f) } },
         };
         public static IReadOnlyList<RaceEvent> All => _all;
         public static RaceEvent Find(string id) => _all.FirstOrDefault(e => e.Id == id);
@@ -123,7 +124,7 @@ namespace ARO.NetCore
     /// </summary>
     public sealed class RaceSim
     {
-        public const float GridGapM = 8f, CountdownS = 4f, StopDecel = 6.2f, LaneSpeed = 2.8f;
+        public const float GridGapM = 8f, CountdownS = 4f, StopDecel = 7.0f, LaneSpeed = 2.8f;
         public readonly RaceTrack Track; public readonly float[] Lanes; public readonly List<Racer> Racers = new List<Racer>();
         /// <summary>Seconds since the start signal; negative during the countdown.</summary>
         public float Clock { get; private set; }
