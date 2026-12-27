@@ -6,7 +6,7 @@ namespace ARO.Multiplayer
 {
     /// <summary>
     /// The body of another player's car in this player's physics. It is led to where the car must be NOW (its driver's last news carried on, CarMotion), softly, so that a late word is a small correction and not a jump. It
-    /// has the car's boxes and its weight: when the two cars touch, the physics pushes both, and the other car is let go for a moment (BumpPair.Follow) until its own driver's game has said what the hit did to it.
+    /// is one upright box as large as the car and has its weight: when the two cars touch, the physics pushes both, and the other car is let go for a moment (BumpPair.Follow) until its own driver's game has said what the hit did to it.
     /// </summary>
     [DefaultExecutionOrder(40)]
     public sealed class RemoteBody : MonoBehaviour
@@ -23,7 +23,7 @@ namespace ARO.Multiplayer
 
         public void Init(NetworkVehicle owner, VehicleController v)
         {
-            _owner = owner; _rb = GetComponent<Rigidbody>(); _kg = _rb.mass; _box = VehicleLayers.BoxOf(gameObject); VehicleLayers.Put(gameObject, VehicleLayers.Others); _rb.interpolation = RigidbodyInterpolation.Interpolate; _rb.constraints = RigidbodyConstraints.None;
+            _owner = owner; _rb = GetComponent<Rigidbody>(); _kg = _rb.mass; _box = VehicleLayers.Wall(gameObject); _rb.interpolation = RigidbodyInterpolation.Interpolate; _rb.constraints = RigidbodyConstraints.None;
             _rb.maxDepenetrationVelocity = 2.5f;            // two cars that already overlap slide apart; they are not shot apart
             _rb.linearDamping = 0f; _rb.angularDamping = 0.5f; _rb.maxAngularVelocity = 7f; _rb.detectCollisions = false; _shown = GetComponentsInChildren<Renderer>(true); Place(Now());
         }
@@ -75,7 +75,7 @@ namespace ARO.Multiplayer
             if (_trailer != null) _rb.mass = _kg + _trailer.MassKg;                   // the truck pushes with all it pulls
             if (_trailer != null || TrailerNet.KindOf(body) == TrailerKind.None || _noTrailer == body) return;
             _trailer = RemoteTrailer.Create(GetComponent<VehicleController>(), body, bend); if (_trailer == null) { _noTrailer = body; return; }
-            _trailerBox = VehicleLayers.BoxOf(_trailer.gameObject); _trailer.gameObject.AddComponent<RemotePart>().Body = this; SetSolid(false); _shown = null; Debug.Log($"[Online] {_owner.PlayerNameText} pulls a {_trailer.Spec.Id}, {_trailer.MassKg:F0} kg");
+            _trailerBox = _trailer.Ground; _trailer.gameObject.AddComponent<RemotePart>().Body = this; SetSolid(false); _shown = null; Debug.Log($"[Online] {_owner.PlayerNameText} pulls a {_trailer.Spec.Id}, {_trailer.MassKg:F0} kg");
         }
         byte _noTrailer;
 

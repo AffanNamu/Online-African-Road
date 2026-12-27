@@ -296,7 +296,7 @@ namespace ARO.Game
             {
                 var rb = Vehicle.GetComponent<Rigidbody>();
                 rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
-                t.SetPositionAndRotation(_lastSafe + Vector3.up * 1.2f, _lastSafeRot);
+                t.SetPositionAndRotation(_lastSafe + Vector3.up * 1.2f, _lastSafeRot); rb.position = t.position; rb.rotation = t.rotation;      // the body too: an interpolated body puts its old place back over the transform, and the vehicle went on falling (browser test of 2026-12-27)
                 Debug.LogError($"[Drive] vehicle left the world at y={pos.y:F1}; recovered to {_lastSafe}");
                 Say("Vehicle recovered to the road.", 4f, ARO.NetCore.Severity.Error);
                 return;

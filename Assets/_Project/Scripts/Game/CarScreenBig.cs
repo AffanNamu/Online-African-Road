@@ -171,7 +171,7 @@ namespace ARO.Game
         // ------------------------------------------------------------------ the words, a few times a second
         public void Tell(float hour, float fuel)
         {
-            var nav = _s.Nav; var v = _s.Drive.Vehicle; var m = _s.Music; if (v == null) return; int kmh = Mathf.Max(0, Mathf.RoundToInt(SettingsEffect.SpeedFor(Mathf.Abs(v.SpeedKmh), RuntimeSettings.SpeedMph))); Say(_speed, kmh.ToString()); Say(_unit, SettingsEffect.SpeedUnit(RuntimeSettings.SpeedMph));
+            var nav = _s.Nav; var v = _s.Drive.Vehicle; var m = _s.Music; if (v == null) return; int kmh = Mathf.Max(0, Mathf.RoundToInt(SettingsEffect.SpeedFor(Mathf.Abs(v.MeterKmh), RuntimeSettings.SpeedMph))); Say(_speed, kmh.ToString()); Say(_unit, SettingsEffect.SpeedUnit(RuntimeSettings.SpeedMph));
             On(_musicKeys, m != null); if (m != null) { CarGlance.Fit(_song, m.Now != null ? m.Title : "Music", 480f); CarGlance.Fit(_artist, m.Now != null ? m.Artist : m.Songs.Count > 0 ? m.Songs.Count + " songs in your car" : "Play your own songs", 480f); _playSign.sprite = CarIcons.Get(m.Playing ? "pause" : "play"); }
             if (_tab == "map") TellMap(nav, hour);
             else if (_tab == "music" && m != null)

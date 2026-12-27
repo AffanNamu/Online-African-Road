@@ -26,7 +26,7 @@ namespace ARO.Multiplayer
     {
         sealed class Pair
         {
-            public readonly StuckWatch Stuck = new StuckWatch(); public readonly RamWatch Rams = new RamWatch(); public float Felt = -99f, Touch = -99f, Gap = 99f; public bool Solid;
+            public readonly StuckWatch Stuck = new StuckWatch(); public readonly RamWatch Rams = new RamWatch(); public float Felt = -99f, Touch = -99f, Gap = 99f, Deep; public bool Solid;
             public float ToldAt = -1f, Told; public Vector3 ToldDir, ToldPoint; bool _open;
             /// <summary>True on the first step of an opening only.</summary>
             public bool Opens() { bool o = Stuck.Open && !_open; _open = Stuck.Open; return o; }
@@ -92,7 +92,7 @@ namespace ARO.Multiplayer
             {
                 var b = a.Body; if (a.IsMine || b == null) continue; var p = Of(a.OwnerClientId); p.Gap = b.Gap(mine); if (_trailerRb != null) p.Gap = Mathf.Min(p.Gap, b.Gap(RemoteBody.Of(_trailerRb.position, _trailerRb.rotation, _trailerBox)));
                 bool open = p.Stuck.Step(dt, now - p.Touch < 0.15f, _v.SpeedKmh, _v.Pedal > 0.2f, p.Gap); if (open) passing = a.OwnerClientId + 1; bool theyPass = a.Passing.Value == _me.OwnerClientId + 1;
-                bool solid = BumpPair.Solid(Flags, b.Flags, b.Fresh, open || theyPass, p.Rams.Out(Time.timeAsDouble)); b.Want(solid, p.Gap); p.Solid = b.Solid;
+                p.Deep = p.Solid && p.Gap < -BumpRules.DeepM ? p.Deep + dt : 0f; bool solid = BumpPair.Solid(Flags, b.Flags, b.Fresh, open || theyPass || p.Deep > BumpRules.DeepS, p.Rams.Out(Time.timeAsDouble)); b.Want(solid, p.Gap); p.Solid = b.Solid;
                 if (p.Opens()) { Debug.Log($"[Bump] {a.PlayerNameText} bars the road: passing through"); NetVisualContext.Say(a.PlayerNameText + "'s car is in the way: you can drive through it now."); } if (p.ToldAt >= 0f && now >= p.ToldAt) Feel(a, b, p);
             }
             Passing = passing;
@@ -111,7 +111,7 @@ namespace ARO.Multiplayer
         internal void Touch(Collision c, bool enter, bool trailer)
         {
             var b = BodyOf(c); if (b == null || _rb == null || b.Owner == null || trailer && _trailerRb == null) return; Line(c, b, trailer, out var n, out float mine, out float theirs); float closing = BumpRules.Closing(mine, theirs), now = Time.fixedTime; var p = Of(b.Owner.OwnerClientId);
-            Keep(trailer ? _trailerRb : _rb, trailer ? _tvWas : _vWas, trailer ? _twWas : _wWas, trailer ? _trailerRb.mass : MyKg, b.MassKg, closing); p.Touch = now; bool hit = enter && closing > 0.4f; b.Touched(hit);
+            Keep(trailer ? _trailerRb : _rb, trailer ? _tvWas : _vWas, trailer ? _twWas : _wWas, n, theirs, MyKg, b.MassKg, closing); p.Touch = now; bool hit = enter && closing > 0.4f; b.Touched(hit);
             if (closing > 0.4f && Trace) _traceUntil = Time.time + 4f; if (!enter || closing < 1f || now - p.Felt < 0.3f) return; p.Felt = now; p.ToldAt = -1f; var at = c.contactCount > 0 ? c.GetContact(0).point : _rb.position; float blame = BumpRules.Blame(mine, theirs);
             b.Owner.TellHitRpc(_me.OwnerClientId, closing, n, at); if (!trailer && blame < 0.3f) Dent(_v, at, -n, closing, MyKg, b.MassKg); if (c.rigidbody != null && c.rigidbody.gameObject == b.gameObject) Dent(b.GetComponent<VehicleController>(), at, n, closing, b.MassKg, MyKg); Count(b.Owner, p, closing, blame, at, true);
         }
@@ -123,11 +123,14 @@ namespace ARO.Multiplayer
         }
 
         /// <summary>No hit does more than two bodies of these weights can do to each other: no car is thrown into the air or spun like a top, whatever the physics made of two late pictures.</summary>
-        static void Keep(Rigidbody rb, Vector3 was, Vector3 spinWas, float myKg, float theirKg, float closing)
+        static void Keep(Rigidbody rb, Vector3 was, Vector3 spinWas, Vector3 n, float theirs, float myKg, float theirKg, float closing)
         {
-            var dv = rb.linearVelocity - was; float up = Mathf.Clamp(dv.y, -BumpRules.MaxLiftMs, BumpRules.MaxLiftMs); dv.y = 0f; var now = was + dv; now.y = 0f; var flat = was; flat.y = 0f;
-            if (now.sqrMagnitude > flat.sqrMagnitude) dv = Vector3.ClampMagnitude(dv, BumpRules.MaxPush(myKg, theirKg, closing)); dv.y = up;       // what only stops the car (a wall behind the other one) is never too much rb.linearVelocity = was + dv;
-            rb.angularVelocity = spinWas + Vector3.ClampMagnitude(rb.angularVelocity - spinWas, BumpRules.MaxSpin(closing) * Mathf.Deg2Rad);
+            var v = rb.linearVelocity; var push = -n; float a = Vector3.Dot(was, push), b = Vector3.Dot(v, push), along = BumpRules.Along(a, b, theirs, closing, myKg, theirKg);
+            var side = v - push * b; side.y = 0f; var sideWas = was - push * a; sideWas.y = 0f; if (side.sqrMagnitude > sideWas.sqrMagnitude) side = sideWas + Vector3.ClampMagnitude(side - sideWas, 0.3f + 0.25f * closing);      // what only stops the car (a wall) is never too much
+            var to = push * along + side; to.y = Mathf.Clamp(v.y, was.y - BumpRules.MaxLiftMs, Mathf.Max(was.y, BumpRules.MaxLiftMs)); rb.linearVelocity = to;
+            // it may turn on the road, and only nod and lean a little
+            const float R = Mathf.Deg2Rad; var w = rb.angularVelocity; float most = Mathf.Max(Mathf.Abs(spinWas.y), BumpRules.MaxSpin(closing) * R), yaw = Mathf.Clamp(w.y, -most, most); var lean = new Vector3(w.x, 0f, w.z); var leanWas = new Vector3(spinWas.x, 0f, spinWas.z);
+            lean = Vector3.ClampMagnitude(leanWas + Vector3.ClampMagnitude(lean - leanWas, (6f + closing) * R), Mathf.Max(leanWas.magnitude, (20f + 1.5f * closing) * R)); rb.angularVelocity = new Vector3(lean.x, yaw, lean.z);
         }
 
         void Count(NetworkVehicle other, Pair p, float closing, float blame, Vector3 at, bool seen)

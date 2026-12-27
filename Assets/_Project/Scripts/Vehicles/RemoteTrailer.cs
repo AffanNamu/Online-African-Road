@@ -13,6 +13,7 @@ namespace ARO.Vehicles
         VehicleModelFactory.TrailerParts _p; Rigidbody _rb; VehicleController _head; Transform _plate; byte _body; float _bend, _wantBend, _pitch; bool _placed; Vector3 _was; float _roll; MaterialPropertyBlock _mpb;
         static readonly int Emission = Shader.PropertyToID("_EmissionColor");
         public TrailerSpec Spec { get; private set; }
+        public Bounds Ground { get; private set; }
         public float MassKg { get; private set; }
         public Vector3 Velocity { get; private set; }
 
@@ -22,7 +23,7 @@ namespace ARO.Vehicles
             var spec = TrailerCatalog.Of(TrailerNet.KindOf(body)); var plate = Trailer.PlateOf(head); if (spec == null || plate == null) return null;
             var p = VehicleModelFactory.BuildTrailer(spec, plate.position, head.transform.rotation, true); if (p == null) return null;
             foreach (var w in p.Wheels) w.enabled = false; if (p.LegBox != null) p.LegBox.enabled = false; var t = p.Root.AddComponent<RemoteTrailer>(); t._p = p; t._head = head; t._plate = plate; t.Spec = spec; t._mpb = new MaterialPropertyBlock();
-            t._rb = p.Root.AddComponent<Rigidbody>(); t._rb.isKinematic = true; t._rb.useGravity = false; t._rb.interpolation = RigidbodyInterpolation.Interpolate; VehicleLayers.Put(p.Root, VehicleLayers.Others); t.Show(body, bend); return t;
+            t._rb = p.Root.AddComponent<Rigidbody>(); t._rb.isKinematic = true; t._rb.useGravity = false; t._rb.interpolation = RigidbodyInterpolation.Interpolate; t.Ground = VehicleLayers.Wall(p.Root); t.Show(body, bend); return t;
         }
 
         /// <summary>The newest news. False when it is another body now (or none): the caller makes it anew.</summary>
