@@ -3,24 +3,27 @@ using UnityEngine.Events;
 namespace UnityEngine.EventSystems
 {
     public class BaseEventData { }
-    public class PointerEventData : BaseEventData { public Vector2 position, delta; public int pointerId; public GameObject pointerPress, pointerEnter; public float scrollDelta_y; public Vector2 scrollDelta; public int clickCount; public Camera pressEventCamera; public int button_; public InputButton button; public enum InputButton { Left, Right, Middle } }
-    public interface IPointerClickHandler { void OnPointerClick(PointerEventData e); }
-    public interface IPointerEnterHandler { void OnPointerEnter(PointerEventData e); }
-    public interface IPointerExitHandler { void OnPointerExit(PointerEventData e); }
-    public interface IPointerDownHandler { void OnPointerDown(PointerEventData e); }
-    public interface IPointerUpHandler { void OnPointerUp(PointerEventData e); }
-    public interface IDragHandler { void OnDrag(PointerEventData e); }
-    public interface IBeginDragHandler { void OnBeginDrag(PointerEventData e); }
-    public interface IEndDragHandler { void OnEndDrag(PointerEventData e); }
-    public interface IScrollHandler { void OnScroll(PointerEventData e); }
+    public interface IEventSystemHandler { }
+    public class PointerEventData : BaseEventData { public PointerEventData(EventSystem es) { } public bool dragging; public RaycastResult pointerCurrentRaycast, pointerPressRaycast; public Vector2 position, delta; public int pointerId; public GameObject pointerPress, pointerEnter; public float scrollDelta_y; public Vector2 scrollDelta; public int clickCount; public Camera pressEventCamera; public int button_; public InputButton button; public enum InputButton { Left, Right, Middle } }
+    public interface IPointerClickHandler : IEventSystemHandler { void OnPointerClick(PointerEventData e); }
+    public interface IPointerEnterHandler : IEventSystemHandler { void OnPointerEnter(PointerEventData e); }
+    public interface IPointerExitHandler : IEventSystemHandler { void OnPointerExit(PointerEventData e); }
+    public interface IPointerDownHandler : IEventSystemHandler { void OnPointerDown(PointerEventData e); }
+    public interface IPointerUpHandler : IEventSystemHandler { void OnPointerUp(PointerEventData e); }
+    public interface IDragHandler : IEventSystemHandler { void OnDrag(PointerEventData e); }
+    public interface IBeginDragHandler : IEventSystemHandler { void OnBeginDrag(PointerEventData e); }
+    public interface IEndDragHandler : IEventSystemHandler { void OnEndDrag(PointerEventData e); }
+    public interface IScrollHandler : IEventSystemHandler { void OnScroll(PointerEventData e); }
     public struct RaycastResult { public GameObject gameObject; }
     public class EventSystem : MonoBehaviour { public static EventSystem current; public void RaycastAll(PointerEventData d, System.Collections.Generic.List<RaycastResult> r) { } public GameObject currentSelectedGameObject; public void SetSelectedGameObject(GameObject g) { } }
+    public static class ExecuteEvents { public static GameObject GetEventHandler<T>(GameObject g) where T : IEventSystemHandler => null; }
     public class StandaloneInputModule : MonoBehaviour { }
     public class BaseInputModule : MonoBehaviour { }
 }
 namespace UnityEngine.UI
 {
-    public class Graphic : MonoBehaviour { public Color color; public bool raycastTarget; public Material material; public virtual Texture mainTexture => null; public CanvasRenderer canvasRenderer; public RectTransform rectTransform => (RectTransform)transform; public void SetAllDirty() { } public void CrossFadeAlpha(float a, float d, bool i) { } }
+    public class Graphic : MonoBehaviour { public Color color; public bool raycastTarget; public Material material; public virtual Texture mainTexture => null; public CanvasRenderer canvasRenderer; public RectTransform rectTransform => (RectTransform)transform; public void SetAllDirty() { } public virtual void SetMaterialDirty() { } public virtual void SetVerticesDirty() { } protected virtual void OnPopulateMesh(VertexHelper vh) { } protected virtual void OnEnable() { } protected virtual void OnDisable() { } protected virtual void OnDestroy() { } public void CrossFadeAlpha(float a, float d, bool i) { } }
+    public class VertexHelper { public int currentVertCount; public void Clear() { } public void AddVert(UIVertex v) { } public void AddVert(Vector3 p, Color32 c, Vector4 uv) { } public void AddTriangle(int a, int b, int c) { } }
     public class MaskableGraphic : Graphic { }
     public class Image : MaskableGraphic { public Sprite sprite; public bool preserveAspect; public enum Type { Simple, Sliced, Tiled, Filled } public Type type; public enum FillMethod { Horizontal } public FillMethod fillMethod; public float fillAmount; public bool fillCenter; public float pixelsPerUnitMultiplier; }
     public class RawImage : MaskableGraphic { public Texture texture; public Rect uvRect; }
@@ -53,21 +56,72 @@ namespace UnityEngine.UI
 }
 namespace UnityEngine.InputSystem
 {
-    public class ButtonControl { public bool wasPressedThisFrame, wasReleasedThisFrame, isPressed; }
-    public class Keyboard { public static Keyboard current; public ButtonControl escapeKey, spaceKey, enterKey, numpadEnterKey, tabKey; public ButtonControl this[Key k] => null; }
+    public class InputDevice { }
+    public class AxisControl { public float ReadValue() => 0f; }
+    public class ButtonControl : AxisControl { public bool wasPressedThisFrame, wasReleasedThisFrame, isPressed; }
+    public class Keyboard : InputDevice
+    {
+        public static Keyboard current; public ButtonControl this[Key k] => null;
+        public ButtonControl escapeKey, spaceKey, enterKey, numpadEnterKey, tabKey, upArrowKey, downArrowKey, leftArrowKey, rightArrowKey, aKey, bKey, cKey, dKey, eKey, fKey, gKey, hKey, iKey, jKey, kKey, lKey, mKey, nKey, oKey, pKey, qKey, rKey, sKey, tKey, uKey, vKey, wKey, xKey, yKey, zKey, f1Key, f2Key, f3Key, f4Key, f5Key, f6Key, f7Key, f8Key, f9Key, f10Key, f11Key, f12Key;
+    }
     public enum Key { A, W, S, D }
-    public class Mouse { public static Mouse current; public ButtonControl leftButton; public Vector2Control position; public Vector2Control scroll; }
-    public class Vector2Control { public Vector2 ReadValue() => default; }
+    public class Vector2Control { public AxisControl x, y; public Vector2 ReadValue() => default; }
+    public class Vector3Control { public AxisControl x, y, z; public Vector3 ReadValue() => default; }
+    public class Mouse : InputDevice { public static Mouse current; public ButtonControl leftButton, rightButton, middleButton; public Vector2Control position, delta, scroll; }
+    public class Touchscreen : InputDevice { public static Touchscreen current; public Controls.TouchControl primaryTouch; public Utilities.ReadOnlyArray<Controls.TouchControl> touches; }
+    public class Gamepad : InputDevice { public static Gamepad current; public ButtonControl leftTrigger, rightTrigger; public Vector2Control leftStick, rightStick; }
+    public class Accelerometer : InputDevice { public static Accelerometer current; public Vector3Control acceleration; }
+    public static class InputSystem { public static void EnableDevice(InputDevice d) { } public static void DisableDevice(InputDevice d) { } }
+}
+namespace UnityEngine.InputSystem.Controls { public class TouchControl { public ButtonControl press; public Vector2Control position; } }
+namespace UnityEngine.InputSystem.Utilities
+{
+    public struct ReadOnlyArray<T> : System.Collections.Generic.IEnumerable<T>
+    {
+        public int Count => 0; public T this[int i] => default; public System.Collections.Generic.IEnumerator<T> GetEnumerator() => null; System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => null;
+    }
+}
+namespace UnityEngine.InputSystem.EnhancedTouch
+{
+    public static class EnhancedTouchSupport { public static void Enable() { } public static void Disable() { } }
+    public struct Touch { public static Utilities.ReadOnlyArray<Touch> activeTouches => default; public bool valid => false; public int touchId => 0; public bool ended => false; public bool began => false; public Vector2 screenPosition => default; }
+}
+namespace UnityEngine
+{
+    // Unity 6 names of what the 2021 module package still calls PhysicMaterial
+    public class PhysicsMaterial : PhysicMaterial { public PhysicsMaterial() { } public PhysicsMaterial(string n) : base(n) { } public new PhysicsMaterialCombine frictionCombine, bounceCombine; }
+    public enum PhysicsMaterialCombine { Average, Multiply, Minimum, Maximum }
+}
+namespace Unity.Collections
+{
+    public struct FixedString32Bytes : System.IEquatable<FixedString32Bytes> { public FixedString32Bytes(string s) { } public bool Equals(FixedString32Bytes o) => true; }
+}
+namespace Unity.Netcode
+{
+    // the part of Netcode for GameObjects that the game uses
+    public interface IReaderWriter { }
+    public struct BufferSerializer<T> where T : IReaderWriter { public void SerializeValue<V>(ref V v) where V : unmanaged { } }
+    public interface INetworkSerializable { void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter; }
+    public struct NetworkTime { public double Time => 0; }
+    public class NetworkManager : UnityEngine.MonoBehaviour { public static NetworkManager Singleton => null; public NetworkTime ServerTime => default; public NetworkTime LocalTime => default; public bool IsServer, IsHost, IsListening, IsConnectedClient, ShutdownInProgress; public ulong LocalClientId; public void Shutdown(bool discard = false) { } }
+    public class NetworkObject : UnityEngine.MonoBehaviour { }
+    public class NetworkBehaviour : UnityEngine.MonoBehaviour { public bool IsOwner, IsServer, IsHost, IsClient, IsSpawned; public ulong OwnerClientId; public virtual void OnNetworkSpawn() { } public virtual void OnNetworkDespawn() { } public virtual void OnDestroy() { } }
+    public enum NetworkVariableReadPermission { Everyone, Owner } public enum NetworkVariableWritePermission { Server, Owner }
+    public class NetworkVariable<T>
+    {
+        public NetworkVariable(T v = default, NetworkVariableReadPermission r = default, NetworkVariableWritePermission w = default) { }
+        public T Value; public delegate void Changed(T was, T now); public event Changed OnValueChanged;
+    }
+    public enum SendTo { Owner, Server, Everyone, NotOwner } public class RpcAttribute : System.Attribute { public RpcAttribute(SendTo t) { } }
 }
 namespace ARO.Multiplayer
 {
-    // stand-ins for the files that need Netcode / Unity Gaming Services (not available outside the Unity install)
-    public sealed class NetworkVehicle : UnityEngine.MonoBehaviour { public static readonly ARO.NetCore.Roster Players = new ARO.NetCore.Roster(8); }
+    // stand-ins for the files that need Unity Gaming Services (not available outside the Unity install)
     public class SessionService
     {
-        public const int MaxPlayers = 8; public ARO.NetCore.SessionState State; public string Message, Code; public bool IsHost;
+        public const int MaxPlayers = 8; public ARO.NetCore.SessionState State; public string Message, Code; public bool IsHost, IsStreet, NetworkAlive;
         public event System.Action<ARO.NetCore.SessionState, string> StateChanged;
-        public System.Threading.Tasks.Task<string> CreateAsync(string n) => null; public System.Threading.Tasks.Task<bool> JoinByCodeAsync(string c) => null; public System.Threading.Tasks.Task LeaveAsync() => null;
+        public System.Threading.Tasks.Task<string> CreateAsync(string n) => null; public System.Threading.Tasks.Task<bool> JoinByCodeAsync(string c) => null; public System.Threading.Tasks.Task<bool> JoinStreetAsync(string s) => null; public System.Threading.Tasks.Task LeaveAsync() => null; public void Trace() { }
     }
 }
 namespace ARO.World

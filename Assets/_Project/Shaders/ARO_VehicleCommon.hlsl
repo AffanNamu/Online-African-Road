@@ -6,6 +6,14 @@
 
 float4 _AroSkyZenith, _AroSkyMid, _AroSkyHorizon, _AroGround;     // display-referred, as TimeOfDay sets the sky (w of _AroGround: how much of a street stands around, 0 in the Garage)
 
+// Where a point of a vehicle lies on the screen, reckoned from the eye. A map is up to 20 km wide, and there a place in the world is only known to a millimetre: two pieces that lie closer than that came through each other in slivers
+// (the leather of a steering wheel, the picture on the tablet). So only the way from the eye to the point is turned, and the eye's own place is added once, the same for every point. `nearer`: metres towards the eye.
+float4 ClipFromEye(float3 at, float nearer)
+{
+    float4x4 m = GetObjectToWorldMatrix(); float3 eye = GetCameraPositionWS(), way = mul((float3x3)m, at) + (m._m03_m13_m23 - eye); way *= 1.0 - nearer / max(0.05, length(way));
+    return mul(GetWorldToHClipMatrix(), float4(eye, 1.0)) + mul(GetWorldToHClipMatrix(), float4(way, 0.0));
+}
+
 float3 Lin(float3 c) { return c * c; }
 float3 Shown(float3 c) { c = c / (1.0 + max(0.0, max(c.r, max(c.g, c.b)) - 0.9) * 0.55); return sqrt(max(c, 0.0)); }      // a soft shoulder: a hot highlight does not burn to a flat patch
 

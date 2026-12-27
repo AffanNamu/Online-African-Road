@@ -72,7 +72,7 @@ Shader "ARO/Vehicle"
             Varyings vert(Attributes v)
             {
                 Varyings o; float3 at = v.pos.xyz, nrm = v.nrm; float scar = 0.0; ARO_DENTS(at, nrm, scar)
-                o.scar = scar; o.world = TransformObjectToWorld(at); o.pos = TransformWorldToHClip(o.world); o.nrm = TransformObjectToWorldNormal(nrm);
+                o.scar = scar; o.world = TransformObjectToWorld(at); o.pos = ClipFromEye(at, 0.0); o.nrm = TransformObjectToWorldNormal(nrm);
                 o.col = v.col; o.par = v.par; o.skin = v.skin; o.local = v.pos.xyz; o.lightFog = float4(0, 0, 0, ComputeFogFactor(o.pos.z));
                 #if defined(_ADDITIONAL_LIGHTS_VERTEX)
                     o.lightFog.rgb = VertexLighting(o.world, normalize(o.nrm));
