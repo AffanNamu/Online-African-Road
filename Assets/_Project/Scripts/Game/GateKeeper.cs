@@ -51,7 +51,7 @@ namespace ARO.Game
             if (_leaving) return; float left = -1f; GatePlace near = null;
             if (_drive.Active && _drive.Vehicle != null) { var t = _drive.Vehicle.transform; var p = t.position; var f = t.forward; foreach (var g in _places) { float m = g.MetresLeft(new V3(p.x, p.y, p.z), f.x, f.z); if (m >= 0f && (near == null || m < left)) { near = g; left = m; } } }
             if (near != null) { if (_card == null) Build(); if (near != _near) { _near = near; _to.text = near.Gate.There.name; _by.text = By(near.Gate); } string no = Blocked?.Invoke(); _hint.text = no ?? "Keep driving to go on to " + near.Gate.There.name; _hint.color = no != null ? Brand.Bad : Brand.Muted; if (no != null) left = float.MaxValue; }
-            if (_card != null) { _card.alpha = Mathf.MoveTowards(_card.alpha, near != null ? 1f : 0f, Time.unscaledDeltaTime * 4f); if (_card.gameObject.activeSelf != _card.alpha > 0f) _card.gameObject.SetActive(_card.alpha > 0f); }
+            if (_card != null) { _card.alpha = CarScreen.Covers ? 0f : Mathf.MoveTowards(_card.alpha, near != null ? 1f : 0f, Time.unscaledDeltaTime * 4f); if (_card.gameObject.activeSelf != _card.alpha > 0f) _card.gameObject.SetActive(_card.alpha > 0f); }
             if (near == null || left > GatePlace.LeaveMetres || Go == null) return;
             _leaving = true; Debug.Log("[Gate] leaving by " + near.Gate.Link.id + " for " + near.Gate.There.route); TravelCover.Show(near.Gate); ComeThrough(near.Gate, _drive.VehicleId); StartCoroutine(Leave(near.Gate));
         }

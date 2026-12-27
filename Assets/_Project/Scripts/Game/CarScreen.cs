@@ -35,7 +35,7 @@ namespace ARO.Game
         void Build(string tier)
         {
             Paint = new MapPainter(); if (Paint.Ready) Paint.SetRoads(Nav.Map); _smooth = tier == "low" ? 2 : 4; _slow = tier == "low" ? 1f / 12f : tier == "medium" ? 1f / 20f : 1f / 30f; if (Camera.main != null) Camera.main.cullingMask &= ~(1 << Hidden);
-            BuildCard(); Big = new CarScreenBig(this); _want = SmokeMode.ScreenPage; _wantAt = -1f; if (SmokeMode.GoTo != null) StartCoroutine(TestGoal());
+            BuildCard(); Big = new CarScreenBig(this); _want = SmokeMode.Travelled == null ? SmokeMode.ScreenPage : null; _wantAt = -1f; if (SmokeMode.GoTo != null) StartCoroutine(TestGoal());
         }
 
         /// <summary>The card itself, for the display on a phone (Hud.SetTouch).</summary>
@@ -78,8 +78,8 @@ namespace ARO.Game
         {
             if (!Paint.Ready) return; if (Nav.MapDone && !_blocks) { _blocks = true; Paint.SetBlocks(Nav.Map); } if (_blocks && Paint.Step()) _dirty = true; if (_way != Nav.Version) { _way = Nav.Version; Paint.SetWay(Nav.Plan); _dirty = true; }
             var v = Drive.Vehicle; if (v != _of) { _of = v; _rig = v != null ? v.GetComponent<VehicleRig>() : null; if (v != null) _head = v.transform.eulerAngles.y; _dirty = true; } bool on = v != null && Drive.Active && Hud.Shown;
-            if (!on) { if (Big.IsOpen) Big.Close(); if (_cardGo.activeSelf) _cardGo.SetActive(false); return; }
-            bool inside = _rig != null && _rig.screen != null && _rig.screen.InView, tablet = inside && Tablet(out _tabletAt); Hud.Inside = inside; Hud.Covered = Big.IsOpen; bool card = !tablet && !Big.IsOpen && RuntimeSettings.ShowMinimap; if (_cardGo.activeSelf != card) { _cardGo.SetActive(card); _dirty = true; }
+            if (!on) { Covers = false; if (Big.IsOpen) Big.Close(); if (_cardGo.activeSelf) _cardGo.SetActive(false); return; }
+            bool inside = _rig != null && _rig.screen != null && _rig.screen.InView, tablet = inside && Tablet(out _tabletAt); Hud.Inside = inside; Hud.Covered = Big.IsOpen; Covers = Big.IsOpen; bool card = !tablet && !Big.IsOpen && RuntimeSettings.ShowMinimap; if (_cardGo.activeSelf != card) { _cardGo.SetActive(card); _dirty = true; }
             if (tablet && _tablet == null) BuildTablet(); Keys(tablet); Test();
             var face = Big.IsOpen ? Big.Map : tablet ? _tablet.Map : card ? _card.Map : null; if (face != _on) { _on = face; _dirty = true; _nextWords = 0f; }
             var p = v.transform.position; float dt = Mathf.Min(Time.unscaledDeltaTime, 0.2f); _head = Mathf.LerpAngle(_head, v.transform.eulerAngles.y, 1f - Mathf.Exp(-dt * 7f)); _kmh = Mathf.Lerp(_kmh, v.SpeedKmh, 1f - Mathf.Exp(-dt * 1.2f));
@@ -129,6 +129,8 @@ namespace ARO.Game
             if (UnityEngine.Input.GetMouseButtonDown(0)) _pressed = Hit(m) && !Covered(m) ? Time.unscaledTime : -1f;
             if (UnityEngine.Input.GetMouseButtonUp(0)) { if (_pressed >= 0f && Time.unscaledTime - _pressed < 1.5f + Time.unscaledDeltaTime * 2f && Hit(m)) Touched(); _pressed = -1f; }
         }
+        /// <summary>The big screen lies over the drive: signs of the road keep behind it (GateKeeper).</summary>
+        public static bool Covers { get; private set; }
         void Touched() { Debug.Log("[CarScreen] the tablet was touched"); _pressed = -1f; Big.Open("map"); }
         /// <summary>A button or a panel lies over that place.</summary>
         static bool Covered(Vector2 at) { var e = EventSystem.current; if (e == null) return false; _over.Clear(); e.RaycastAll(new PointerEventData(e) { position = at }, _over); return _over.Count > 0; }
@@ -145,6 +147,6 @@ namespace ARO.Game
             if (!Enum.TryParse(parts[0], true, out PlaceKind kind)) yield break; var l = Nav.Map.Near(kind, p.x, p.z, n); if (l.Count == 0) { Debug.LogWarning("[CarScreen] no such place here: " + parts[0]); yield break; } var g = l[l.Count - 1]; Nav.GoTo(g.X, g.Z, g.Name);
         }
 
-        void OnDestroy() { Paint?.Release(); if (_tabletRt != null) { _tabletRt.Release(); Destroy(_tabletRt); } }
+        void OnDestroy() { Covers = false; Paint?.Release(); if (_tabletRt != null) { _tabletRt.Release(); Destroy(_tabletRt); } }
     }
 }

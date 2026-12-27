@@ -23,7 +23,7 @@ namespace ARO.Game
         readonly CarScreen _s; GameObject _go; RectTransform _panel, _page, _mapPage; string _tab = ""; public MapFace Map { get; private set; } public bool IsOpen => _go != null && _go.activeSelf;
         /// <summary>The player is moving the map with a finger.</summary>
         public bool Moving => _touch != null && _touch.Busy && _tab == "map"; public Vector2? Pick { get; private set; } string _pickName;
-        MapTouch _touch; readonly Dictionary<string, (Image back, Image icon, Text text)> _rail = new Dictionary<string, (Image, Image, Text)>(); int _kind, _songs = -1, _way = -1, _known = -1, _first;
+        MapTouch _touch; readonly Dictionary<string, (Image back, Image icon, Text text)> _rail = new Dictionary<string, (Image, Image, Text)>(); int _kind, _cityPage, _songs = -1, _way = -1, _known = -1, _first;
         // map page
         GameObject _turn, _then, _trip, _ask, _pickCard, _again; Image _turnSign, _thenSign, _wholeSign; Text _far, _what, _into, _time, _left, _goal, _pickText, _pickMore, _clock; RectTransform _intoBox; Button _stop;
         // dock and car page
@@ -108,7 +108,13 @@ namespace ARO.Game
                 float y = 146 + row * pitch; var r = Ui.Rounded(_page, "Place", Row, lx, y, lw, tall, 26); CarGlance.Fit(Ui.Label(r.transform, "", "Bold", 32, Color.white, 28, tall * 0.5f - 41f, lw - 270, 44, TextAnchor.MiddleLeft), name, lw - 270); CarGlance.Fit(Ui.Label(r.transform, "", "Regular", 26, Mild, 28, tall * 0.5f + 3f, lw - 270, 36, TextAnchor.MiddleLeft), more, lw - 270); if (free) GoKey(r.transform, "Btn_CarPlace_" + row, lw - 192, tall * 0.5f - 45f, 180, go); row++;
             }
             if (_kind == n) { foreach (var a in NetworkVehicle.Active) if (row < 5 && !a.IsMine && a.Shown != null) { var who = a; var p = a.transform.position; Line(a.PlayerNameText.Replace('<', ' '), NavWords.Metres(Straight(new Vector2(p.x, p.z))) + " away  \u00b7  " + _s.Nav.RoadAt(p.x, p.z, "on the road"), () => { _s.Nav.Meet(who); Turn("map"); _s.Mode = CarScreen.Look.Whole; }); } return; }
-            if (_kind == city) { foreach (var c in cities) if (row < 6) { var q = c; Line(c.Name, Mathf.RoundToInt(c.Km) + " km  \u00b7  " + c.By, () => { if (!_s.Nav.GoToCity(q.Route)) return; Turn("map"); _s.Mode = CarScreen.Look.Whole; }); } return; }
+            if (_kind == city)
+            {   // six fit; more of them come in fives, with a key to the next ones
+                int five = cities.Count > 6 ? 5 : 6, pages = Mathf.Max(1, (cities.Count + five - 1) / five); if (_cityPage >= pages) _cityPage = 0;
+                for (int i = _cityPage * five; i < cities.Count && row < five; i++) { var q = cities[i]; var c = q; Line(c.Name, Mathf.RoundToInt(c.Km) + " km  \u00b7  " + c.By, () => { if (!_s.Nav.GoToCity(q.Route)) return; Turn("map"); _s.Mode = CarScreen.Look.Whole; }); }
+                if (pages > 1) { var m = Ui.Rounded(_page, "More", Row, lx, 146 + 5 * pitch, lw, tall, 26); Ui.Label(m.transform, _cityPage + 1 < pages ? "More cities" : "The nearest again", "Bold", 32, Brand.Gold, 28, 0, lw - 200, tall, TextAnchor.MiddleLeft); Ui.Label(m.transform, (_cityPage + 1) + " of " + pages, "Regular", 26, Mild, lw - 172, 0, 144, tall, TextAnchor.MiddleRight); Ui.Click(m.transform, "Btn_CarCities", 0, 0, lw, tall, () => { _cityPage++; Turn("places"); }); }
+                return;
+            }
             var v = _s.Drive.Vehicle; if (v == null) return; var here = v.transform.position; foreach (var p in _s.Nav.Map.Near(Kinds[_kind].kind, here.x, here.z, 5)) { var q = p; string road = _s.Nav.RoadAt(p.X, p.Z); Line(p.Name, NavWords.Metres(Straight(new Vector2(p.X, p.Z))) + " away" + (road.Length > 0 ? "  \u00b7  " + road : ""), () => { _s.Nav.GoTo(q.X, q.Z, q.Name); Turn("map"); _s.Mode = CarScreen.Look.Whole; }); }
             if (row == 0) Ui.Paragraph(_page, _s.Nav.MapDone ? "There is none on this map." : "The map is still being drawn. It takes a few seconds.", "Regular", 30, Mild, lx, 160, lw, 90);
         }
