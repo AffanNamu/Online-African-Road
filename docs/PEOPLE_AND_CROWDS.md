@@ -71,3 +71,7 @@ In the browser, `tools/webgl-pump.js` (public build, and review build with the r
 * Crowds at mosques by prayer time, attendants at every pump, market bustle (P4).
 * People stepping aside for vehicles.
 * The kit's bus terminal and shelters in the game's routes, with their boarding points.
+
+## How crowded a city is (2026-12-27)
+
+`RouteSpec.walkwayPeople` is the number of people walking on each 100 m of a street's walkway by day: 1.6 where a route says nothing (Kano, the roads between cities), 6 on Lagos Island, 5 in Apapa, 2.8 to 4 in the other new cities (`PEOPLE` in `tools/cities/lagos.py`). Above 2, walkers keep to all of the walkway's width instead of its middle. The drawing budget (60 people, 20 on the low tier) is unchanged: when more are near, those behind the eye are left out first.

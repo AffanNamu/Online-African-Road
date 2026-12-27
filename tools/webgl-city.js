@@ -17,7 +17,7 @@ const PAGES = [
   { id: 'lekki', route: 'ng-lagos-victoria', corridor: 'lk_ew_b_1', start: 300, hour: '11', bumper: true, cams: [['homes', 7480, 48, -2010, 118, 18]] },
   { id: 'port', route: 'ng-lagos-apapa', corridor: 'quay_n_0', start: 330, hour: '9', bumper: true, cams: [['quay', -1330, 12.4, -1690, 117, -4], ['above', -300, 58, -2690, 310, 12], ['yard', -1545, 15, -2215, 32, -2], ['loading', -1462, 12.5, -2182, 317, -4]] },
   { id: 'boats', route: 'ng-lagos-apapa', start: 10700, hour: '10', bumper: true, cams: [['landing', -1952, 14.5, -1300, 128, -8], ['shore', -1959, 12.9, -1356, 106, -5]] },
-  { id: 'eko', route: 'ng-lagos-apapa', start: 930, hour: '10', bumper: true, cams: [['rail', -1500, 19.9, 592, -48, -3], ['water', -1230, 34, 120, 218, 4]] },
+  { id: 'eko', route: 'ng-lagos-apapa', start: 930, hour: '10', bumper: true, cams: [['rail', -1500, 19.9, 592, -48, -3], ['water', -1440, 24, 300, 232, 3]] },
   { id: 'theatre', route: 'ng-lagos-apapa', corridor: 'theatre_0', start: 560, hour: '10', bumper: true, cams: [['station', -2652, 12.6, 1624, 321, -10], ['platform', -2745, 23.5, 1722, 105, 2]] },
   { id: 'badroad', route: 'ng-lagos-apapa', start: 11090, hour: '16', bumper: true, cams: [['holes', -2492, 13, -2594, 252, 10], ['works', -1868, 13.5, -2378, 254, 7]] },
   { id: 'terminal', start: 7340, hour: '9', bumper: true, cams: [['station', -20, 13, -1384, 138, -7], ['harbour', 20, 16, -1562, 215, 2]] },
