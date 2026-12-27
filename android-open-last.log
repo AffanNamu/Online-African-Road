@@ -1,197 +1,191 @@
 --------- beginning of system
-         1798341410.415   548   948 W ActivityTaskManager: callingPackage for (uid=2000, pid=7505) has no WPC
-         1798341410.427   548   948 I ActivityTaskManager: Add Task{6dca3f #18 type=standard A=10192:com.africanroadsonline.test} to hidden list because adding Task{e2c1a42 #19 type=standard A=10192:com.africanroadsonline.test}
-         1798341410.433   548   948 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
-         1798341410.669   548   568 W ActivityManager: setHasOverlayUi called on unknown pid: 7403
+         1798341853.051   547  1510 W ActivityTaskManager: callingPackage for (uid=2000, pid=7498) has no WPC
+         1798341853.059   547  1510 I ActivityTaskManager: Add Task{f71ae66 #17 type=standard A=10192:com.africanroadsonline.test} to hidden list because adding Task{73285f2 #18 type=standard A=10192:com.africanroadsonline.test}
+         1798341853.060   547  1510 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+         1798341853.313   547   569 W ActivityManager: setHasOverlayUi called on unknown pid: 7349
 --------- beginning of main
-         1798341410.692  7508  7508 V Unity   : Context Type: ActivityOrService
-         1798341410.887   548   565 I ActivityTaskManager: Displayed com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity for user 0: +458ms
-         1798341410.963  7508  7532 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
-         1798341410.977  7508  7532 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 4, Memory = 3921mb
-         1798341410.977  7508  7532 I Unity   : ApplicationInfo 'com.africanroadsonline.test', Version '0.1.3', Min API Level '26', Target API Level '36'
-         1798341410.977  7508  7532 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
-         1798341410.977  7508  7532 I Unity   : Device Model 'Google sdk_gphone64_x86_64', OS 'Android OS 14 (API 34)'
-         1798341411.145  7508  7532 I Unity   : Company Name: African Roads Online
-         1798341411.145  7508  7532 I Unity   : Product Name: African Roads Online
-         1798341412.488   548   565 I ActivityTaskManager: Fully drawn com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity: +2s74ms
-         1798341414.164  7508  7532 I Unity   : [Settings] applied master=1.00 engine=1.00 steering=1.00 shake=1.00 hour=-1.0 names=True minimap=True shadows=True post=True speed=km/h quality=auto traffic=medium fps=False startup=True
-         1798341414.164  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.164  7508  7532 I Unity   : ARO.Game.SettingsStore:Apply(GameSettings, Boolean)
-         1798341414.164  7508  7532 I Unity   : ARO.Game.SettingsStore:Boot()
-         1798341414.164  7508  7532 I Unity   : 
-         1798341414.164  7508  7532 I Unity   : [Settings] loaded changed=0 stored=no
-         1798341414.164  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.164  7508  7532 I Unity   : ARO.Game.SettingsStore:Boot()
-         1798341414.164  7508  7532 I Unity   : 
-         1798341414.207  7508  7532 I Unity   : [Boot] African Roads Online starting, backend configured.
-         1798341414.207  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.207  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.207  7508  7532 I Unity   : 
-         1798341414.220  7508  7532 I Unity   : [Props] catalog loaded: 132 props (132 development placeholders, 0 production)
-         1798341414.220  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.220  7508  7532 I Unity   : ARO.World.PropLibrary:EnsureLoaded()
-         1798341414.220  7508  7532 I Unity   : ARO.World.PropLibrary:KnownIds()
-         1798341414.220  7508  7532 I Unity   : ARO.World.RouteDefinition:Prepare()
-         1798341414.220  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.220  7508  7532 I Unity   : 
-         1798341414.266  7508  7532 I Unity   : [Route] ng-lagos-ibadan: 13 control points, 47.6 km (real road 128 km), 12 profile runs, 2 bridges, 3 junctions, 1906 polyline nodes
-         1798341414.266  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.266  7508  7532 I Unity   : ARO.World.RouteDefinition:Prepare()
-         1798341414.266  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.266  7508  7532 I Unity   : 
-         1798341414.275  7508  7532 I Unity   : [Render] tier=low (url='') shadows=60m x1 msaa=1 renderScale=0.8 loadRadius=2 post=on (tonemap=True(neutral) grade=False vignette=False bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=PerPixel maxAdditionalLights=4 lampLights=0 lampGlowRange=250 wetEffects=True graphicsApi=OpenGLES3 rendererPostProcessData=present
-         1798341414.275  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.275  7508  7532 I Unity   : ARO.World.RenderingRig:Init(Camera, Light)
-         1798341414.275  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.275  7508  7532 I Unity   : 
-         1798341414.503  7508  7532 I Unity   : [Instancing] on: real buildings are drawn with GPU instancing
-         1798341414.503  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.503  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.503  7508  7532 I Unity   : 
-         1798341414.504  7508  7532 I Unity   : [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
-         1798341414.504  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.504  7508  7532 I Unity   : ARO.Vehicles.FollowCamera:Awake()
-         1798341414.504  7508  7532 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
-         1798341414.504  7508  7532 I Unity   : UnityEngine.GameObject:AddComponent()
-         1798341414.504  7508  7532 I Unity   : ARO.Game.DrivingSession:Init(GameServices, RouteDefinition, Dictionary`2, Material, Material, Material, ChunkStreamer)
-         1798341414.504  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.504  7508  7532 I Unity   : 
-         1798341414.506  7508  7532 I Unity   : [Ads] ready (service), route ng-lagos-ibadan, atlas 2048x1024 (8 MB)
-         1798341414.506  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.506  7508  7532 I Unity   : ARO.Game.AdService:Init(GameServices, RouteDefinition, ChunkStreamer, Boolean)
-         1798341414.506  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.506  7508  7532 I Unity   : 
-         1798341414.575  7508  7532 I Unity   : [Light] sky=clouds (ARO/SkyClouds)
-         1798341414.575  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.575  7508  7532 I Unity   : ARO.World.TimeOfDay:Awake()
-         1798341414.575  7508  7532 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
-         1798341414.575  7508  7532 I Unity   : UnityEngine.GameObject:AddComponent()
-         1798341414.575  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.575  7508  7532 I Unity   : 
-         1798341414.575  7508  7532 I Unity   : [Light] cloud sky detail=low
-         1798341414.575  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.575  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.575  7508  7532 I Unity   : 
-         1798341414.578  7508  7532 I Unity   : [Lamp] init glow=ok puddles=ok emissive=ok trafficLamps=ok realLights=0 glowRange=250 wetEffects=True mode=Auto additionalLights=PerPixel perObjectLimit=4
-         1798341414.578  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.578  7508  7532 I Unity   : ARO.World.StreetLightSystem:Init(TimeOfDay, WeatherSystem, RouteDefinition, WorldMaterials, QualityTier, Transform)
-         1798341414.578  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.578  7508  7532 I Unity   : 
-         1798341414.582  7508  7532 I Unity   : [Crowd] ready: 10 designs, budget 20 people within 140 m
-         1798341414.582  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.582  7508  7532 I Unity   : ARO.World.CrowdRenderer:Init(Material)
-         1798341414.582  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.582  7508  7532 I Unity   : 
-         1798341414.644  7508  7532 I Unity   : [Crowd] real people: 10 designs, atlas 2048 px, LOD0 3194 / LOD1 896 triangles
-         1798341414.644  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.644  7508  7532 I Unity   : ARO.World.CrowdRenderer:UseReal(PeopleAsset, Texture2D)
-         1798341414.644  7508  7532 I Unity   : ARO.Game.GameBootstrap:LoadRealPeople(CrowdRenderer)
-         1798341414.644  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.644  7508  7532 I Unity   : 
-         1798341414.654  7508  7532 I Unity   : [CarNav] ng-lagos-ibadan: 4 roads, 25 lanes in 5 ms
-         1798341414.654  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.654  7508  7532 I Unity   : ARO.Game.CarNav:Create(DrivingSession, Hud, RouteDefinition)
-         1798341414.654  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.654  7508  7532 I Unity   : 
-         1798341414.674  7508  7532 I Unity   : [Touch] controls off
-         1798341414.674  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.674  7508  7532 I Unity   : ARO.Game.TouchControls:Init(DrivingSession, Hud, CarScreen, Action)
-         1798341414.674  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.674  7508  7532 I Unity   : 
-         1798341414.674  7508  7532 I Unity   : [Touch] ready style=Slide mobile=True touchscreen=True
-         1798341414.674  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.674  7508  7532 I Unity   : ARO.Game.TouchControls:Init(DrivingSession, Hud, CarScreen, Action)
-         1798341414.674  7508  7532 I Unity   : ARO.Game.GameBootstrap:Start()
-         1798341414.674  7508  7532 I Unity   : 
-         1798341414.675  7508  7532 I Unity   : [Phone] com.africanroadsonline.test 0.1.3 on Google sdk_gphone64_x86_64, Android OS 14 / API-34 (UE1A.230829.050/12077443), Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)) (OpenGLES3), memory 3921 MB, screen 1600x720 safe (x:128.00, y:0.00, width:1472.00, height:720.00)
-         1798341414.675  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.675  7508  7532 I Unity   : ARO.Game.PhoneApp:Start()
-         1798341414.675  7508  7532 I Unity   : 
-         1798341414.702  7508  7532 I Unity   : [Traffic] model car_saloon_01: triangles 72969/26739/5900, 2340 KB
-         1798341414.702  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.702  7508  7532 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
-         1798341414.702  7508  7532 I Unity   : ARO.World.<Start>d__35:MoveNext()
-         1798341414.702  7508  7532 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-         1798341414.702  7508  7532 I Unity   : 
-         1798341414.708  7508  7532 I Unity   : [Light] hour=4.282 source=clock night=True elev=-0.435 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.183 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
-         1798341414.708  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.708  7508  7532 I Unity   : ARO.World.TimeOfDay:LogState(Single)
-         1798341414.708  7508  7532 I Unity   : ARO.World.TimeOfDay:Update()
-         1798341414.708  7508  7532 I Unity   : 
-         1798341414.708  7508  7532 I Unity   : [Light] lamps auto on=True hour=4.282 lampFactor=1.000
-         1798341414.708  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.708  7508  7532 I Unity   : ARO.World.TimeOfDay:Update()
-         1798341414.708  7508  7532 I Unity   : 
-         1798341414.708  7508  7532 I Unity   : [Lamp] level=1.000 clock=1.000 hour=4.28 mode=Auto chunks=0 lamps=0 halos=0 pools=0 streaks=0 glowVerts=0 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=0
-         1798341414.708  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.708  7508  7532 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
-         1798341414.708  7508  7532 I Unity   : 
-         1798341414.708  7508  7532 I Unity   : [CarNav] map complete: 0 buildings, 10 places
-         1798341414.708  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.708  7508  7532 I Unity   : ARO.Game.CarNav:Update()
-         1798341414.708  7508  7532 I Unity   : 
-         1798341414.709  7508  7532 I Unity   : [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
-         1798341414.709  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.709  7508  7532 I Unity   : ARO.World.PropInstancer:LateUpdate()
-         1798341414.709  7508  7532 I Unity   : 
-         1798341414.710  7508  7532 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.3 transient=0 people=real
-         1798341414.710  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.710  7508  7532 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
-         1798341414.710  7508  7532 I Unity   : 
-         1798341414.749  7508  7532 I Unity   : RenderGraph is now enabled.
-         1798341414.749  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.749  7508  7532 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipeline:.ctor(UniversalRenderPipelineAsset)
-         1798341414.749  7508  7532 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset:CreatePipeline()
-         1798341414.749  7508  7532 I Unity   : UnityEngine.Rendering.RenderPipelineAsset:InternalCreatePipeline()
-         1798341414.749  7508  7532 I Unity   : UnityEngine.Rendering.RenderPipelineManager:TryPrepareRenderPipeline(RenderPipelineAsset)
-         1798341414.749  7508  7532 I Unity   : UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal(RenderPipelineAsset, IntPtr, Object)
-         1798341414.749  7508  7532 I Unity   : 
-         1798341414.838  7508  7532 I Unity   : [Music] no songs of the game's own in this build
-         1798341414.838  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.838  7508  7532 I Unity   : ARO.Game.<Load>d__49:MoveNext()
-         1798341414.838  7508  7532 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-         1798341414.838  7508  7532 I Unity   : 
-         1798341414.914  7508  7532 I Unity   : [Traffic] model car_hatch_01: triangles 70700/25802/5640, 2262 KB
-         1798341414.914  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.914  7508  7532 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
-         1798341414.914  7508  7532 I Unity   : ARO.World.<Start>d__35:MoveNext()
-         1798341414.914  7508  7532 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-         1798341414.914  7508  7532 I Unity   : 
-         1798341414.950  7508  7532 I Unity   : [Phone] first pictures after 2.9 s
-         1798341414.950  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341414.950  7508  7532 I Unity   : ARO.Game.PhoneApp:Update()
-         1798341414.950  7508  7532 I Unity   : 
-         1798341415.033  7508  7532 I Unity   : [Traffic] model van_family_01: triangles 77820/28327/6253, 2508 KB
-         1798341415.033  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341415.033  7508  7532 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
-         1798341415.033  7508  7532 I Unity   : ARO.World.<Start>d__35:MoveNext()
-         1798341415.033  7508  7532 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-         1798341415.033  7508  7532 I Unity   : 
-         1798341415.517  7508  7532 I Unity   : [Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True
-         1798341415.517  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341415.517  7508  7532 I Unity   : ARO.World.RenderingRig:Update()
-         1798341415.517  7508  7532 I Unity   : 
-         1798341415.617  7508  7532 I Unity   : [Traffic] model suv_family_01: triangles 73394/26780/5843, 2358 KB
-         1798341415.617  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341415.617  7508  7532 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
-         1798341415.617  7508  7532 I Unity   : ARO.World.<Start>d__35:MoveNext()
-         1798341415.617  7508  7532 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-         1798341415.617  7508  7532 I Unity   : 
-         1798341415.717  7508  7532 I Unity   : [Traffic] model pickup_01: triangles 72259/26369/5795, 2302 KB
-         1798341415.717  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341415.717  7508  7532 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
-         1798341415.717  7508  7532 I Unity   : ARO.World.<Start>d__35:MoveNext()
-         1798341415.717  7508  7532 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-         1798341415.717  7508  7532 I Unity   : 
-         1798341415.972  7508  7532 I Unity   : [Traffic] model car_lux_01: triangles 72768/26926/5967, 2334 KB
-         1798341415.972  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341415.972  7508  7532 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
-         1798341415.972  7508  7532 I Unity   : ARO.World.<Start>d__35:MoveNext()
-         1798341415.972  7508  7532 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-         1798341415.972  7508  7532 I Unity   : 
-         1798341416.243  7508  7532 I Unity   : [Traffic] model keke_01: triangles 35515/12914/3784, 1182 KB
-         1798341416.243  7508  7532 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
-         1798341416.243  7508  7532 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
-         1798341416.243  7508  7532 I Unity   : ARO.World.<Start>d__35:MoveNext()
-         1798341416.243  7508  7532 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
-         1798341416.243  7508  7532 I Unity   : 
+         1798341853.431  7501  7501 V Unity   : Context Type: ActivityOrService
+         1798341853.711   547   566 I ActivityTaskManager: Displayed com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity for user 0: +661ms
+         1798341854.018  7501  7526 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+         1798341854.153  7501  7526 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 4, Memory = 3921mb
+         1798341854.156  7501  7526 I Unity   : ApplicationInfo 'com.africanroadsonline.test', Version '0.1.3', Min API Level '26', Target API Level '36'
+         1798341854.156  7501  7526 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
+         1798341854.156  7501  7526 I Unity   : Device Model 'Google sdk_gphone64_x86_64', OS 'Android OS 14 (API 34)'
+         1798341854.596  7501  7526 I Unity   : Company Name: African Roads Online
+         1798341854.596  7501  7526 I Unity   : Product Name: African Roads Online
+         1798341856.360   547   566 I ActivityTaskManager: Fully drawn com.africanroadsonline.test/com.unity3d.player.UnityPlayerActivity: +3s317ms
+         1798341858.320  7501  7526 I Unity   : [Settings] applied master=1.00 engine=1.00 steering=1.00 shake=1.00 hour=-1.0 names=True minimap=True shadows=True post=True speed=km/h quality=auto traffic=medium fps=False startup=True
+         1798341858.320  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341858.320  7501  7526 I Unity   : ARO.Game.SettingsStore:Apply(GameSettings, Boolean)
+         1798341858.320  7501  7526 I Unity   : ARO.Game.SettingsStore:Boot()
+         1798341858.320  7501  7526 I Unity   : 
+         1798341858.322  7501  7526 I Unity   : [Settings] loaded changed=0 stored=no
+         1798341858.322  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341858.322  7501  7526 I Unity   : ARO.Game.SettingsStore:Boot()
+         1798341858.322  7501  7526 I Unity   : 
+         1798341858.365  7501  7526 I Unity   : [Boot] African Roads Online starting, backend configured.
+         1798341858.365  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341858.365  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341858.365  7501  7526 I Unity   : 
+         1798341858.405  7501  7526 I Unity   : [Props] catalog loaded: 132 props (132 development placeholders, 0 production)
+         1798341858.405  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341858.405  7501  7526 I Unity   : ARO.World.PropLibrary:EnsureLoaded()
+         1798341858.405  7501  7526 I Unity   : ARO.World.PropLibrary:KnownIds()
+         1798341858.405  7501  7526 I Unity   : ARO.World.RouteDefinition:Prepare()
+         1798341858.405  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341858.405  7501  7526 I Unity   : 
+         1798341858.514  7501  7526 I Unity   : [Route] ng-lagos-ibadan: 13 control points, 47.6 km (real road 128 km), 12 profile runs, 2 bridges, 3 junctions, 1906 polyline nodes
+         1798341858.514  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341858.514  7501  7526 I Unity   : ARO.World.RouteDefinition:Prepare()
+         1798341858.514  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341858.514  7501  7526 I Unity   : 
+         1798341858.523  7501  7526 I Unity   : [Render] tier=low (url='') shadows=60m x1 msaa=1 renderScale=0.8 loadRadius=2 post=on (tonemap=True(neutral) grade=False vignette=False bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=PerPixel maxAdditionalLights=4 lampLights=0 lampGlowRange=250 wetEffects=True graphicsApi=OpenGLES3 rendererPostProcessData=present
+         1798341858.523  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341858.523  7501  7526 I Unity   : ARO.World.RenderingRig:Init(Camera, Light)
+         1798341858.523  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341858.523  7501  7526 I Unity   : 
+         1798341858.931  7501  7526 I Unity   : [Instancing] on: real buildings are drawn with GPU instancing
+         1798341858.931  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341858.931  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341858.931  7501  7526 I Unity   : 
+         1798341858.933  7501  7526 I Unity   : [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+         1798341858.933  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341858.933  7501  7526 I Unity   : ARO.Vehicles.FollowCamera:Awake()
+         1798341858.933  7501  7526 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798341858.933  7501  7526 I Unity   : UnityEngine.GameObject:AddComponent()
+         1798341858.933  7501  7526 I Unity   : ARO.Game.DrivingSession:Init(GameServices, RouteDefinition, Dictionary`2, Material, Material, Material, ChunkStreamer)
+         1798341858.933  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341858.933  7501  7526 I Unity   : 
+         1798341858.937  7501  7526 I Unity   : [Ads] ready (service), route ng-lagos-ibadan, atlas 2048x1024 (8 MB)
+         1798341858.937  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341858.937  7501  7526 I Unity   : ARO.Game.AdService:Init(GameServices, RouteDefinition, ChunkStreamer, Boolean)
+         1798341858.937  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341858.937  7501  7526 I Unity   : 
+         1798341859.067  7501  7526 I Unity   : [Light] sky=clouds (ARO/SkyClouds)
+         1798341859.067  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.067  7501  7526 I Unity   : ARO.World.TimeOfDay:Awake()
+         1798341859.067  7501  7526 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+         1798341859.067  7501  7526 I Unity   : UnityEngine.GameObject:AddComponent()
+         1798341859.067  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341859.067  7501  7526 I Unity   : 
+         1798341859.067  7501  7526 I Unity   : [Light] cloud sky detail=low
+         1798341859.067  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.067  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341859.067  7501  7526 I Unity   : 
+         1798341859.070  7501  7526 I Unity   : [Lamp] init glow=ok puddles=ok emissive=ok trafficLamps=ok realLights=0 glowRange=250 wetEffects=True mode=Auto additionalLights=PerPixel perObjectLimit=4
+         1798341859.070  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.070  7501  7526 I Unity   : ARO.World.StreetLightSystem:Init(TimeOfDay, WeatherSystem, RouteDefinition, WorldMaterials, QualityTier, Transform)
+         1798341859.070  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341859.070  7501  7526 I Unity   : 
+         1798341859.074  7501  7526 I Unity   : [Crowd] ready: 10 designs, budget 20 people within 140 m
+         1798341859.074  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.074  7501  7526 I Unity   : ARO.World.CrowdRenderer:Init(Material)
+         1798341859.074  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341859.074  7501  7526 I Unity   : 
+         1798341859.191  7501  7526 I Unity   : [Crowd] real people: 10 designs, atlas 2048 px, LOD0 3194 / LOD1 896 triangles
+         1798341859.191  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.191  7501  7526 I Unity   : ARO.World.CrowdRenderer:UseReal(PeopleAsset, Texture2D)
+         1798341859.191  7501  7526 I Unity   : ARO.Game.GameBootstrap:LoadRealPeople(CrowdRenderer)
+         1798341859.191  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341859.191  7501  7526 I Unity   : 
+         1798341859.207  7501  7526 I Unity   : [CarNav] ng-lagos-ibadan: 4 roads, 25 lanes in 6 ms
+         1798341859.207  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.207  7501  7526 I Unity   : ARO.Game.CarNav:Create(DrivingSession, Hud, RouteDefinition)
+         1798341859.207  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341859.207  7501  7526 I Unity   : 
+         1798341859.250  7501  7526 I Unity   : [Touch] controls off
+         1798341859.250  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.250  7501  7526 I Unity   : ARO.Game.TouchControls:Init(DrivingSession, Hud, CarScreen, Action)
+         1798341859.250  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341859.250  7501  7526 I Unity   : 
+         1798341859.250  7501  7526 I Unity   : [Touch] ready style=Slide mobile=True touchscreen=True
+         1798341859.250  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.250  7501  7526 I Unity   : ARO.Game.TouchControls:Init(DrivingSession, Hud, CarScreen, Action)
+         1798341859.250  7501  7526 I Unity   : ARO.Game.GameBootstrap:Start()
+         1798341859.250  7501  7526 I Unity   : 
+         1798341859.251  7501  7526 I Unity   : [Phone] com.africanroadsonline.test 0.1.3 on Google sdk_gphone64_x86_64, Android OS 14 / API-34 (UE1A.230829.050/12077443), Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)) (OpenGLES3), memory 3921 MB, screen 1600x720 safe (x:128.00, y:0.00, width:1472.00, height:720.00)
+         1798341859.251  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.251  7501  7526 I Unity   : ARO.Game.PhoneApp:Start()
+         1798341859.251  7501  7526 I Unity   : 
+         1798341859.304  7501  7526 I Unity   : [Traffic] model car_saloon_01: triangles 72969/26739/5900, 2340 KB
+         1798341859.304  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.304  7501  7526 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798341859.304  7501  7526 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798341859.304  7501  7526 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798341859.304  7501  7526 I Unity   : 
+         1798341859.313  7501  7526 I Unity   : [Light] hour=4.405 source=clock night=True elev=-0.405 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.197 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035
+         1798341859.313  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.313  7501  7526 I Unity   : ARO.World.TimeOfDay:LogState(Single)
+         1798341859.313  7501  7526 I Unity   : ARO.World.TimeOfDay:Update()
+         1798341859.313  7501  7526 I Unity   : 
+         1798341859.313  7501  7526 I Unity   : [Light] lamps auto on=True hour=4.405 lampFactor=1.000
+         1798341859.313  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.313  7501  7526 I Unity   : ARO.World.TimeOfDay:Update()
+         1798341859.313  7501  7526 I Unity   : 
+         1798341859.313  7501  7526 I Unity   : [Lamp] level=1.000 clock=1.000 hour=4.41 mode=Auto chunks=0 lamps=0 halos=0 pools=0 streaks=0 glowVerts=0 puddles=0 wet=0.00 realLights=0/0 beacons=0 glowDraw=off puddleDraw=off rebuilds=0
+         1798341859.313  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.313  7501  7526 I Unity   : ARO.World.StreetLightSystem:LogState(Single)
+         1798341859.313  7501  7526 I Unity   : 
+         1798341859.314  7501  7526 I Unity   : [CarNav] map complete: 0 buildings, 10 places
+         1798341859.314  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.314  7501  7526 I Unity   : ARO.Game.CarNav:Update()
+         1798341859.314  7501  7526 I Unity   : 
+         1798341859.314  7501  7526 I Unity   : [Instancing] buildings=0 draws=0 tris=0 registered=0 beyondLodOrCull=0 far=0 outOfView=0 chunks=0 plans=0 prefabFallback=0 lodBias=0.7 fov=60
+         1798341859.314  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.314  7501  7526 I Unity   : ARO.World.PropInstancer:LateUpdate()
+         1798341859.314  7501  7526 I Unity   : 
+         1798341859.316  7501  7526 I Unity   : [Crowd] agents=0 visible=0 tris=0 density=0.12 hour=4.4 transient=0 people=real
+         1798341859.316  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.316  7501  7526 I Unity   : ARO.World.CrowdRenderer:LateUpdate()
+         1798341859.316  7501  7526 I Unity   : 
+         1798341859.377  7501  7526 I Unity   : RenderGraph is now enabled.
+         1798341859.377  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.377  7501  7526 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipeline:.ctor(UniversalRenderPipelineAsset)
+         1798341859.377  7501  7526 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset:CreatePipeline()
+         1798341859.377  7501  7526 I Unity   : UnityEngine.Rendering.RenderPipelineAsset:InternalCreatePipeline()
+         1798341859.377  7501  7526 I Unity   : UnityEngine.Rendering.RenderPipelineManager:TryPrepareRenderPipeline(RenderPipelineAsset)
+         1798341859.377  7501  7526 I Unity   : UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal(RenderPipelineAsset, IntPtr, Object)
+         1798341859.377  7501  7526 I Unity   : 
+         1798341859.552  7501  7526 I Unity   : [Music] no songs of the game's own in this build
+         1798341859.552  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.552  7501  7526 I Unity   : ARO.Game.<Load>d__49:MoveNext()
+         1798341859.552  7501  7526 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798341859.552  7501  7526 I Unity   : 
+         1798341859.559  7501  7526 I Unity   : [Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True
+         1798341859.559  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.559  7501  7526 I Unity   : ARO.World.RenderingRig:Update()
+         1798341859.559  7501  7526 I Unity   : 
+         1798341859.721  7501  7526 I Unity   : [Traffic] model car_hatch_01: triangles 70700/25802/5640, 2262 KB
+         1798341859.721  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341859.721  7501  7526 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798341859.721  7501  7526 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798341859.721  7501  7526 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798341859.721  7501  7526 I Unity   : 
+         1798341860.034  7501  7526 I Unity   : [Phone] first pictures after 4.0 s
+         1798341860.034  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341860.034  7501  7526 I Unity   : ARO.Game.PhoneApp:Update()
+         1798341860.034  7501  7526 I Unity   : 
+         1798341860.158  7501  7526 I Unity   : [Traffic] model van_family_01: triangles 77820/28327/6253, 2508 KB
+         1798341860.158  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341860.158  7501  7526 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798341860.158  7501  7526 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798341860.158  7501  7526 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798341860.158  7501  7526 I Unity   : 
+         1798341860.317  7501  7526 I Unity   : [Traffic] model suv_family_01: triangles 73394/26780/5843, 2358 KB
+         1798341860.317  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341860.317  7501  7526 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798341860.317  7501  7526 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798341860.317  7501  7526 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798341860.317  7501  7526 I Unity   : 
+         1798341861.193  7501  7526 I Unity   : [Traffic] model pickup_01: triangles 72259/26369/5795, 2302 KB
+         1798341861.193  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341861.193  7501  7526 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798341861.193  7501  7526 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798341861.193  7501  7526 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798341861.193  7501  7526 I Unity   : 
+         1798341861.342  7501  7526 I Unity   : [Traffic] model car_lux_01: triangles 72768/26926/5967, 2334 KB
+         1798341861.342  7501  7526 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+         1798341861.342  7501  7526 I Unity   : ARO.Vehicles.TrafficModelFactory:Load(String)
+         1798341861.342  7501  7526 I Unity   : ARO.World.<Start>d__35:MoveNext()
+         1798341861.342  7501  7526 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+         1798341861.342  7501  7526 I Unity   : 
