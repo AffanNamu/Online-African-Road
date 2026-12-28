@@ -39,6 +39,7 @@ input { position: absolute; opacity: 0; pointer-events: none; }
 <h2>Choose your vehicle</h2><div class="cars" id="cars"></div>
 <div class="rows">
 <div><h2>Place</h2><div class="seg" id="place"></div></div>
+<div><h2>Steering</h2><div class="seg" id="steer"></div></div>
 <div><h2>Time</h2><div class="seg" id="hour"></div></div>
 <div><h2>Picture</h2><div class="seg" id="quality"></div></div>
 </div>
@@ -52,6 +53,7 @@ input { position: absolute; opacity: 0; pointer-events: none; }
 const CARS = [['car_lux_01', 'Obudu Regent'], ['car_sport_01', 'Zuma GT'], ['suv_sahel_01', 'Sahel 4x4'], ['van_danfo_01', 'Lagos Danfo'], ['truck_medium_01', 'Truck'], ['bus_city_01', 'City bus']];
 const PICK = {
   place: [['route=ng-kano-city&corridor=fi02_street_1&start=400', 'Kano'], ['route=ng-lagos-island&start=6700', 'Lagos Marina'], ['route=ng-lagos-island&start=700', 'Lagos bridge']],
+  steer: [['wheel', 'Wheel'], ['slide', 'Slider'], ['arrows', 'Arrows']],
   hour: [['11', 'Day'], ['17.2', 'Evening'], ['20.5', 'Night']],
   quality: [['low', 'Fast'], ['medium', 'Sharp']]
 };
@@ -69,7 +71,7 @@ f.onsubmit = async e => {
   e.preventDefault(); if (busy) return; busy = true; const d = chosen(); localStorage.setItem('aro.test', JSON.stringify(d));
   try { await aroStore.download(d.vehicle, (done, all) => { if (!all) return; text.textContent = 'Downloading ' + mb(done) + ' of ' + mb(all) + ' MB'; bar.style.transform = 'scaleX(' + done / all + ')'; line.textContent = 'Keep this page open. If it stops, it goes on from the same place.'; }); }
   catch (x) { busy = false; bar.style.transform = ''; await look(); line.textContent = 'The network stopped. What has arrived is kept: press again to go on.'; return; }
-  location.href = `play/index.html?smoke=drive&remember=1&vehicle=${d.vehicle}&${d.place}&hour=${d.hour}&quality=${d.quality}${/[?&]textures=phone/.test(location.search) ? '&textures=phone' : ''}`;
+  location.href = `play/index.html?smoke=drive&remember=1&vehicle=${d.vehicle}&${d.place}&steer=${d.steer}&hour=${d.hour}&quality=${d.quality}${/[?&]textures=phone/.test(location.search) ? '&textures=phone' : ''}`;
 };
 if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) { tilt.hidden = false; tilt.onclick = async () => { try { tilt.textContent = await DeviceMotionEvent.requestPermission() === 'granted' ? 'Tilt steering is allowed' : 'Tilt steering was not allowed'; } catch (x) { tilt.textContent = 'Tilt steering is not possible here'; } }; }
 </script>
