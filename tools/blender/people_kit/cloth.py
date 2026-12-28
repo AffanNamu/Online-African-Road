@@ -68,7 +68,7 @@ class Hang:
                 v = Vector((d[0] * ce, se, d[1] * ce)); hit = bvh.ray_cast(C + v * 0.7, -v, 0.7); r[i] = 0.7 - hit[3] if hit[0] is not None else np.nan
             bad = np.isnan(r); r[bad] = np.interp(np.nonzero(bad)[0], np.nonzero(~bad)[0], r[~bad], period=FINE) if (~bad).any() else 0.12 * k
             r = np.maximum(round_smooth(r, 6), r - 0.004) + self.off; r = round_smooth(r, 3); r = np.minimum(r, side / np.maximum(1e-3, ce * np.abs(dirs[:, 0]))); shoulder.append(r); P.append(np.column_stack([C.x + dirs[:, 0] * ce * r, np.full(FINE, y0 + se * 0.0) + se * r, C.z + dirs[:, 1] * ce * r]))
-        pts = pts[(np.abs(pts[:, 0] - C.x) < side) | (pts[:, 1] < y0 - 0.25 * k)]; self.under = pts; hy = fig.at_y(fig.hip_y, "pelvis", tr); hem = self.hem + (sh - fig.shoulder_y if self.over_arms else (hy - fig.hip_y) * min(1.0, max(0.0, self.hem / fig.hip_y)))      # a cape goes down with the shoulders, a shirt with the hips, a skirt to the ankles hardly
+        pts = pts[(np.abs(pts[:, 0] - C.x) < side) | (pts[:, 1] < y0 - 0.25 * k)]; self.under = pts; hy = fig.at_y(fig.hip_y, "pelvis", tr); hem = self.hem + (sh - fig.shoulder_y if self.over_arms else (hy - fig.hip_y) * min(1.0, max(0.0, self.hem / fig.hip_y * 1.35 - 0.35)))      # a cape goes down with the shoulders, a shirt with the hips, a skirt to the ankles hardly
         ys = np.linspace(y0 - 0.012 * k, min(hem, y0 - 0.15 * k), dense); H, per, cen = [], [], []; hip = None
         for y in ys:
             q = pts[np.abs(pts[:, 1] - y) < 0.020 * k][:, [0, 2]]

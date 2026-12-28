@@ -43,7 +43,7 @@ namespace ARO.Game
             var look = _at; if (_who.Count > 0) { var p = crowd.Motion.Of(_who[0]); if (p != null) look = new Vector3(p.X, p.Y, p.Z); } look = Vector3.Lerp(_at, look, 0.75f);
             cam.transform.position = _at + _fwd * (_push ? 5.2f : 8.5f) - _right * (_push ? 4.4f : 4.6f) + Vector3.up * 1.9f; cam.transform.LookAt(look + Vector3.up * 0.85f);
             if (_hold > 0f || _shot >= times.Length || _t < times[_shot]) return; _shot++; string doing = ""; foreach (var a in _who) { var p = crowd.Motion.Of(a); doing += (p != null ? p.Doing.ToString() : "calm") + " "; }
-            Debug.Log($"[ReactCam] shot {_shot} at {_t:0.00}: {doing}ran={crowd.Motion.Ran} pushed={crowd.Motion.Pushes} speed={drive.Vehicle.SpeedKmh:0}"); Time.captureDeltaTime = 0f; Time.timeScale = 0f; _hold = Time.unscaledTime + 5f;
+            Debug.Log($"[ReactCam] shot {_shot} at {_t:0.00}: {doing}ran={crowd.Motion.Ran} pushed={crowd.Motion.Pushes} speed={drive.Vehicle.SpeedKmh:0}"); Time.captureDeltaTime = 0f; Time.timeScale = 0f; _hold = Time.unscaledTime + 9f;
         }
     }
 }

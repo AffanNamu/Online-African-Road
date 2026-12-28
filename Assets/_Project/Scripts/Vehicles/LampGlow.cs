@@ -18,6 +18,19 @@ namespace ARO.Vehicles
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Clear() { Meshes.Clear(); _material = null; _looked = false; }
 
+        /// <summary>One lamp of a vehicle: its place, half size, which kind it is, and whether it shines ahead, behind or (a beacon) all round.</summary>
+        internal struct Lamp { public Vector3 At; public Vector2 Half; public int Kind; public float Way, Round; }
+        internal static Lamp[] LampsOf(VehicleAsset a)
+        {
+            var l = new List<Lamp>(); for (int k = 0; k < Kinds.Length; k++) for (int i = 0; i < 16; i++) { var q = a.Find("lamp_" + Kinds[k] + "_" + i); if (q == null) break; l.Add(new Lamp { At = new Vector3(q.X, q.Y, q.Z), Half = new Vector2(q.Pitch, q.Yaw), Kind = k, Way = q.Z > 0f ? 1f : -1f, Round = q.Y > 2.95f ? 1f : 0f }); }
+            return l.ToArray();
+        }
+        internal static Material Look { get { Find(); return _material; } }
+        static void Find()
+        {
+            if (_looked) return; _looked = true; _material = Resources.Load<Material>("VehicleLook/ARO_VehicleGlow"); if (_material == null || _material.shader == null || !_material.shader.isSupported) { Debug.LogWarning("[Vehicles] the light around the lamps cannot be drawn here"); _material = null; }
+        }
+
         /// <summary>The mesh of a vehicle's lamps, or null when its file names none.</summary>
         internal static Mesh MeshOf(VehicleAsset a)
         {
@@ -37,7 +50,7 @@ namespace ARO.Vehicles
         /// <summary>Adds the glow to a vehicle in the scene; null when there is nothing to draw it with.</summary>
         internal static LampGlow Add(Transform root, Mesh mesh)
         {
-            if (!_looked) { _looked = true; _material = Resources.Load<Material>("VehicleLook/ARO_VehicleGlow"); if (_material == null || _material.shader == null || !_material.shader.isSupported) { Debug.LogWarning("[Vehicles] the light around the lamps cannot be drawn here"); _material = null; } }
+            Find();
             if (mesh == null || _material == null) return null;
             var g = new GameObject("LampGlow"); g.transform.SetParent(root, false); g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = _material;
             r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; r.enabled = false;

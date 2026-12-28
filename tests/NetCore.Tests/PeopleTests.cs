@@ -160,11 +160,13 @@ public class PeopleTests
         foreach (var (x0, z0) in Chunks(m)) { var inst = PropScatter.PlaceChunk(m, x0, z0, x0 + 200f, z0 + 200f).Where(i => CrowdPlanner.OnPlate(m, i)).ToList(); foreach (var a in CrowdPlanner.PlaceChunk(m, inst, Def, x0, z0, x0 + 200f, z0 + 200f)) if (!a.Source.StartsWith("walkway")) plateAnchored.Add(a); }
         var onPlate = agents.Where(a => plateAnchored.Any(b => b.Source == a.Source && b.Anchor.X == a.Anchor.X && b.Anchor.Z == a.Anchor.Z)).ToHashSet();
         if (route == "ng-kano-city-e1") Assert.True(onPlate.Count(a => a.Source.StartsWith("stop")) >= 8, $"the bus terminal's four shelters have people waiting ({onPlate.Count(a => a.Source.StartsWith("stop"))})");
+        var near = new Dictionary<(int, int), List<BoxCollider3>>();      // the boxes by 20 m squares, so that a person is held against those around them and not against the whole city's (it took a quarter of an hour)
+        foreach (var b in boxes) { float reach = (float)Math.Sqrt(b.Size.X * b.Size.X + b.Size.Z * b.Size.Z) * 0.5f; for (int i = (int)Math.Floor((b.Centre.X - reach) / 20f); i <= (int)Math.Floor((b.Centre.X + reach) / 20f); i++) for (int j = (int)Math.Floor((b.Centre.Z - reach) / 20f); j <= (int)Math.Floor((b.Centre.Z + reach) / 20f); j++) { if (!near.TryGetValue((i, j), out var l)) near[(i, j)] = l = new List<BoxCollider3>(); l.Add(b); } }
         foreach (var a in agents)
             foreach (var p in a.Walks ? a.Path.Concat(Mid(a.Path)) : new[] { a.Spot })
             {
                 Assert.True(CrowdPlanner.OffRoad(m, p.X, p.Z, 0.25f, plates: !onPlate.Contains(a)), $"{route}: {a.Source} at ({p.X:0.0}, {p.Z:0.0}) is on a road, a plate or an island");
-                foreach (var b in boxes)
+                if (near.TryGetValue(((int)Math.Floor(p.X / 20f), (int)Math.Floor(p.Z / 20f)), out var around)) foreach (var b in around)
                 {
                     float r = -b.YawDeg * (float)Math.PI / 180f, dx = p.X - b.Centre.X, dz = p.Z - b.Centre.Z, lx = dx * (float)Math.Cos(r) + dz * (float)Math.Sin(r), lz = -dx * (float)Math.Sin(r) + dz * (float)Math.Cos(r);
                     Assert.False(Math.Abs(lx) < b.Size.X * 0.5f - 0.05f && Math.Abs(lz) < b.Size.Z * 0.5f - 0.05f, $"{route}: {a.Source} at ({p.X:0.0}, {p.Z:0.0}) is inside the {b.Prop} box");

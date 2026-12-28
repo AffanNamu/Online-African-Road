@@ -22,28 +22,29 @@ namespace ARO.Vehicles
             public string Id; public Vector3 Size, Centre;
             /// <summary>The middle of a recovery truck's deck, and how long a vehicle fits on it (0: no deck).</summary>
             public Vector3 Deck; public float DeckLength;
-            internal Mesh HandBody, Glow; internal Texture2D Skin; public Color Paint1, Paint2, Accent;
+            internal Mesh HandBody; internal LampGlow.Lamp[] Lamps; internal Texture2D Skin; public Color Paint1, Paint2, Accent;
             public readonly Mesh[] Levels = new Mesh[3]; public readonly int[][] Parts = new int[3][];        // which materials the parts of a level use, in order: 0 bodywork, 1 head, 2 tail, 3 glass, 4 the driver (always last)
             public Mesh NearBody; public int[] NearParts;                                                        // the nearest level without wheels
             public Mesh MidBody; public int[] MidParts;                                                          // the second one without wheels: the nearest level of the lighter quality settings
             public readonly List<(Mesh near, Mesh mid, Vector3 at, float radius)> Wheels = new List<(Mesh, Mesh, Vector3, float)>();
-            public int Triangles(int l) { long n = 0; for (int i = 0; i < Levels[l].subMeshCount; i++) n += Levels[l].GetIndexCount(i); return (int)(n / 3); }
+            public int Triangles(int l) { var q = l == 0 ? NearBody : l == 1 ? MidBody : Levels[2]; long n = 0; if (q != null) for (int i = 0; i < q.subMeshCount; i++) n += q.GetIndexCount(i); return (int)(n / 3); }
         }
 
         /// <summary>A vehicle of the traffic in the scene. Its root stands on the road.</summary>
         public sealed class Body
         {
             public GameObject Go; public Model Model; public Transform[] Wheels; public Renderer[] Bodies; public int Lamps; float _turn;
-            internal Renderer Hand; internal Material[] Seated; internal LampGlow Glow; bool _stops;
+            internal Renderer Hand; internal Material[] Seated; bool _stops; /// <summary>How the lamps burn: brake and tail, left, right; and the head lamps. TrafficGlow draws the light around them.</summary>
+            internal Vector4 Burn;
             /// <summary>What the lamps show: the brake lights of this one vehicle, its indicators (`turn` -1 left, 1 right) and the shared head and tail lights.</summary>
             public void Lights(bool brake, int turn, bool blink, float head, float tail)
             {
-                if (Glow != null) Glow.Set(brake ? 1f : tail * 0.30f, turn < 0 && blink ? 0.95f : 0f, turn > 0 && blink ? 0.95f : 0f, 0f, head * 0.7f);
+                Burn = new Vector4(brake ? 1f : tail * 0.30f, turn < 0 && blink ? 0.95f : 0f, turn > 0 && blink ? 0.95f : 0f, head * 0.7f);
                 if (brake == _stops) return; _stops = brake; var from = brake ? _tail : _stop; var to = brake ? LampOf(ref _stop, "ARO_TrafficBrakeLamps") : _tail; if (from == null || to == null) return; if (brake) to.SetColor(Emission, new Color(4f, 0f, 0f));
                 foreach (var r in Tails) { if (r == null) continue; var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i] == from) ms[i] = to; r.sharedMaterials = ms; } if (Seated != null) for (int i = 0; i < Seated.Length; i++) if (Seated[i] == from) Seated[i] = to;
             }
             /// <summary>The beacons on the roof of a service vehicle flash with its indicators, left and right by themselves; `brake` its brake lights, `head` its head lamps.</summary>
-            public void Beacon(bool left, bool right, bool brake, float head) { Lights(brake, 0, false, head, head); if (Glow != null) Glow.Set(brake ? 1f : head * 0.30f, left ? 1f : 0f, right ? 1f : 0f, 0f, head * 0.7f); }
+            public void Beacon(bool left, bool right, bool brake, float head) { Lights(brake, 0, false, head, head); Burn = new Vector4(brake ? 1f : head * 0.30f, left ? 1f : 0f, right ? 1f : 0f, head * 0.7f); }
             internal readonly List<Renderer> Tails = new List<Renderer>();
             /// <summary>The driver takes a hand off the wheel and holds it out of the window, or puts it back.</summary>
             public void Wave(bool on)
@@ -82,11 +83,15 @@ namespace ARO.Vehicles
             _models[id] = m; return m;
         }
 
+        /// <summary>A weak phone (set before the models are read): only the lighter levels are made and kept in its memory. The recovery truck, seen from close by, is always whole.</summary>
+        public static bool Light;
+
         static Model Make(VehicleAsset a)
         {
+            bool light = Light && a.Id != "recovery_01";
             Color P(string n) { var p = a.Find(n); return p == null ? Color.grey : new Color(p.X, p.Y, p.Z, 1f); }
             var lo = a.Find("box_min"); var hi = a.Find("box_max"); if (lo == null || hi == null) throw new FormatException("no size");
-            var m = new Model { Id = a.Id, Size = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z), Centre = new Vector3((lo.X + hi.X) / 2f, (lo.Y + hi.Y) / 2f, (lo.Z + hi.Z) / 2f), Paint1 = P("paint1"), Paint2 = P("paint2"), Accent = P("accent"), Skin = VehicleModelFactory.SkinOf(a), Glow = LampGlow.MeshOf(a) };
+            var m = new Model { Id = a.Id, Size = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z), Centre = new Vector3((lo.X + hi.X) / 2f, (lo.Y + hi.Y) / 2f, (lo.Z + hi.Z) / 2f), Paint1 = P("paint1"), Paint2 = P("paint2"), Accent = P("accent"), Skin = VehicleModelFactory.SkinOf(a), Lamps = LampGlow.LampsOf(a) };
             var deck = a.Find("deck"); if (deck != null) { m.Deck = new Vector3(deck.X, deck.Y, deck.Z); m.DeckLength = 6.3f; }
             var nodes = new Dictionary<string, List<VehicleAsset.MeshData>>(); foreach (var d in a.Meshes) { if (!nodes.TryGetValue(d.Node, out var l)) nodes[d.Node] = l = new List<VehicleAsset.MeshData>(); l.Add(d); }
             VehicleAsset.MeshData At(string node, int lod) { VehicleAsset.MeshData best = null; if (nodes.TryGetValue(node, out var l)) foreach (var d in l) if (d.Lod <= lod && (best == null || d.Lod > best.Lod)) best = d; return best; }
@@ -95,15 +100,16 @@ namespace ARO.Vehicles
                 var parts = new List<VehicleAsset.MeshData>[] { new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>(), new List<VehicleAsset.MeshData>() };
                 void Add(int k, string node) { var d = At(node, l); if (d != null) parts[k].Add(d); }
                 Add(0, "body"); Add(1, "head"); Add(2, "brake"); if (l < 2) Add(3, "glass"); if (l < 2 || At("driver", 2)?.Lod == 2) Add(4, "driver");      // behind glass and far away nobody sees the driver
-                if (l == 0) m.NearBody = Join(a.Id + "_near", parts, Vector3.zero, out m.NearParts); else if (l == 1) m.MidBody = Join(a.Id + "_mid", parts, Vector3.zero, out m.MidParts);
+                if (l == 0) { if (!light) m.NearBody = Join(a.Id + "_near", parts, Vector3.zero, out m.NearParts); continue; } if (l == 1) m.MidBody = Join(a.Id + "_mid", parts, Vector3.zero, out m.MidParts);
                 for (int i = 0; i < a.Wheels.Count; i++) Add(0, "wheel_" + i);
+                if (l == 1 && light) continue; if (l == 2) for (int k = 1; k < 3; k++) { parts[0].AddRange(parts[k]); parts[k].Clear(); }      // far away everything is one piece and costs one drawing (a rider or keke driver one more, since a parked one has nobody); its light comes from TrafficGlow
                 m.Levels[l] = Join(a.Id + "_" + l, parts, Vector3.zero, out m.Parts[l]);
             }
-            if (nodes.TryGetValue("driver_hand", out var dh)) m.HandBody = Join(a.Id + "_hand", new[] { dh }, Vector3.zero, out _);
+            if (!light && nodes.TryGetValue("driver_hand", out var dh)) m.HandBody = Join(a.Id + "_hand", new[] { dh }, Vector3.zero, out _);
             for (int i = 0; i < a.Wheels.Count; i++)
             {
                 Mesh W(int lod) { var d = At("wheel_" + i, lod); return Join($"{a.Id}_wheel_{i}_{lod}", new[] { new List<VehicleAsset.MeshData> { d } }, new Vector3(d.Px, d.Py, d.Pz), out _); }
-                var w0 = At("wheel_" + i, 0); m.Wheels.Add((W(0), W(1), new Vector3(w0.Px, w0.Py, w0.Pz), Mathf.Max(0.1f, a.Wheels[i].Radius)));
+                var w0 = At("wheel_" + i, 0); m.Wheels.Add((light ? null : W(0), W(1), new Vector3(w0.Px, w0.Py, w0.Pz), Mathf.Max(0.1f, a.Wheels[i].Radius)));
             }
             return m;
         }
@@ -158,7 +164,7 @@ namespace ARO.Vehicles
         /// <summary>`quality` 0 low, 1 medium, 2 high: the lighter settings start at the second level of detail and change to the last one sooner. `empty` leaves the driver out: a parked car.</summary>
         public static Body Create(Model m, Color? paint, int quality, Transform parent, bool empty = false)
         {
-            var go = new GameObject("Traffic_" + m.Id); go.transform.SetParent(parent, false); var mat = PaintOf(m, paint ?? m.Paint1); bool fine = quality >= 2; var wheels = new Transform[m.Wheels.Count]; bool hand = m.HandBody != null && !empty; var near = new Renderer[1 + wheels.Length + (hand ? 1 : 0)];
+            var go = new GameObject("Traffic_" + m.Id); go.transform.SetParent(parent, false); var mat = PaintOf(m, paint ?? m.Paint1); bool fine = quality >= 2 && m.NearBody != null; var wheels = new Transform[m.Wheels.Count]; bool hand = m.HandBody != null && !empty; var near = new Renderer[1 + wheels.Length + (hand ? 1 : 0)];
             near[0] = Draw(go.transform, "near", Vector3.zero, fine ? m.NearBody : m.MidBody, fine ? m.NearParts : m.MidParts, mat, true, empty); var one = new[] { 0 };
             for (int i = 0; i < wheels.Length; i++) { near[i + 1] = Draw(go.transform, "wheel", m.Wheels[i].at, fine ? m.Wheels[i].near : m.Wheels[i].mid, one, mat, false); wheels[i] = near[i + 1].transform; }
             if (hand) { near[near.Length - 1] = Draw(go.transform, "hand", Vector3.zero, m.HandBody, one, mat, false); near[near.Length - 1].enabled = false; }
@@ -167,8 +173,8 @@ namespace ARO.Vehicles
             else levels = new[] { new LOD(quality == 0 ? 0.12f : 0.08f, near), new LOD(0.006f, new[] { far }) };
             var g = go.AddComponent<LODGroup>(); g.SetLODs(levels); g.fadeMode = LODFadeMode.None; g.RecalculateBounds();
             var b = new Body { Go = go, Model = m, Wheels = wheels, Bodies = near, Lamps = 4, Hand = hand ? near[near.Length - 1] : null };
-            b.Glow = LampGlow.Add(go.transform, m.Glow); foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (Array.IndexOf(r.sharedMaterials, _tail) >= 0) b.Tails.Add(r);
-            var c = go.AddComponent<BoxCollider>(); c.center = m.Centre; c.size = new Vector3(Mathf.Min(m.Size.x, 2.6f), m.Size.y, m.Size.z); return b;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (Array.IndexOf(r.sharedMaterials, _tail) >= 0) b.Tails.Add(r);
+            TrafficGlow.Join(b); var c = go.AddComponent<BoxCollider>(); c.center = m.Centre; c.size = new Vector3(Mathf.Min(m.Size.x, 2.6f), m.Size.y, m.Size.z); return b;
         }
 
         public static void Repaint(Body b, Color? paint)

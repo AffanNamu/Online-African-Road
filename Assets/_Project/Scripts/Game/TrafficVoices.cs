@@ -83,7 +83,7 @@ namespace ARO.Game
 
         static AudioClip Clip(string model, int turn)
         {
-            string kind = model == "okada_01" ? "bike" : model == "keke_01" ? "keke" : model == "van_danfo_01" ? "danfo" : model.StartsWith("truck") || model.StartsWith("bus") ? "truck" : "car", key = kind + turn;
+            string kind = model == "okada_01" || model == "ebike_01" ? "bike" : model == "keke_01" ? "keke" : model == "van_danfo_01" ? "danfo" : model.StartsWith("truck") || model.StartsWith("bus") ? "truck" : "car", key = kind + turn;
             if (Clips.TryGetValue(key, out var c) && c != null) return c;
             HornTones.Horn(kind, turn, out var data); c = AudioClip.Create("horn_" + key, data.Length, 1, HornTones.Rate, false); c.SetData(data, 0); Clips[key] = c; return c;
         }

@@ -102,7 +102,7 @@ namespace ARO.NetCore
         /// <summary>Every person anchored in the chunk [minX, maxX) x [minZ, maxZ), from the chunk's placed props and the route's walkways.</summary>
         public static List<CrowdAgent> PlaceChunk(RouteModel m, IList<PropInstance> instances, Func<string, PropDef> lookup, float minX, float minZ, float maxX, float maxZ)
         {
-            var res = new List<CrowdAgent>(); int seed = m.Spec.seed; List<Lot> lots = null; bool Strolls(V3 p, V3 to, PropInstance own) { if (to.X < minX + 10f || to.X > maxX - 10f || to.Z < minZ + 10f || to.Z > maxZ - 10f) return false; if (lots == null) lots = Lots(instances, lookup); foreach (var l in lots) if ((l.X != own.Pos.X || l.Z != own.Pos.Z) && l.Holds(to.X, to.Z) && !l.Holds(p.X, p.Z)) return false; return true; }
+            var res = new List<CrowdAgent>(); int seed = m.Spec.seed; List<Lot> lots = null; bool Strolls(V3 p, V3 to, PropInstance own) { if (to.X < minX + 16f || to.X > maxX - 16f || to.Z < minZ + 16f || to.Z > maxZ - 16f) return false; if (lots == null) lots = Lots(instances, lookup); foreach (var l in lots) if ((l.X != own.Pos.X || l.Z != own.Pos.Z) && (l.Holds(to.X, to.Z, 0f) || l.Holds(to.X, to.Z, 0.35f) && !l.Holds(p.X, p.Z, 0.35f))) return false; return true; }
             foreach (var inst in instances)
             {
                 var d = lookup(inst.Prop); if (d == null) continue;
@@ -123,10 +123,10 @@ namespace ARO.NetCore
         }
 
         /// <summary>The ground a building or a stall takes up.</summary>
-        sealed class Lot { public float X, Z, S, C, W, D; public bool Holds(float x, float z) { float dx = x - X, dz = z - Z; return Math.Abs(dx * C - dz * S) < W && Math.Abs(dx * S + dz * C) < D; } }
+        sealed class Lot { public float X, Z, S, C, W, D; public bool Holds(float x, float z, float room) { float dx = x - X, dz = z - Z; return Math.Abs(dx * C - dz * S) < W + room && Math.Abs(dx * S + dz * C) < D + room; } }
         static List<Lot> Lots(IList<PropInstance> instances, Func<string, PropDef> lookup)
         {
-            var l = new List<Lot>(); foreach (var i in instances) { var d = lookup(i.Prop); if (d == null || d.widthM < 0.8f || d.depthM < 0.8f) continue; double r = i.YawDeg * Math.PI / 180.0; l.Add(new Lot { X = i.Pos.X, Z = i.Pos.Z, S = (float)Math.Sin(r), C = (float)Math.Cos(r), W = d.widthM * i.Scale * 0.5f + 0.35f, D = d.depthM * i.Scale * 0.5f + 0.35f }); }
+            var l = new List<Lot>(); foreach (var i in instances) { var d = lookup(i.Prop); if (d == null || d.widthM < 0.8f || d.depthM < 0.8f) continue; double r = i.YawDeg * Math.PI / 180.0; l.Add(new Lot { X = i.Pos.X, Z = i.Pos.Z, S = (float)Math.Sin(r), C = (float)Math.Cos(r), W = d.widthM * i.Scale * 0.5f, D = d.depthM * i.Scale * 0.5f }); }
             return l;
         }
 
@@ -182,7 +182,7 @@ namespace ARO.NetCore
             {   // in front of the lot, between its edge and the road: chatting in pairs, facing each other or the street
                 float x = (U(h, 60 + k) - 0.5f) * Math.Max(1f, w - 2f), z = dep * 0.5f + 1.0f + U(h, 70 + k) * 1.2f;
                 float yaw = k % 2 == 0 ? 90f + U(h, 80 + k) * 40f : -90f - U(h, 80 + k) * 40f;
-                string src = mosque ? "mosque" : busy ? "front" : "gate"; if (U(h, 90 + k) < 0.8f && Stroll(x, z, k, src)) continue; Idle(L(x, z), yaw, k, src);
+                string src = mosque ? "mosque" : busy ? "front" : "gate"; if (U(h, 90 + k) < 0.93f && Stroll(x, z, k, src)) continue; Idle(L(x, z), yaw, k, src);
             }
             if (busy && w >= 10f && U(h, 5) < 0.6f)
             {   // someone walking along the frontage

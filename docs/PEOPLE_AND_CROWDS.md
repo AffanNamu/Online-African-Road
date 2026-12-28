@@ -73,3 +73,12 @@ In the browser, `tools/webgl-pump.js` (public build, and review build with the r
 * Crowds at mosques by prayer time, attendants at every pump, market bustle (P4).
 * People stepping aside for vehicles.
 * The kit's bus terminal and shelters in the game's routes, with their boarding points.
+
+## 5. Getting out of the way of a car (2026-12-28, branch work/vehicles)
+
+The owner (2026-12-27): people stood in one place, a car drove through them, "the man will run to give the car its way to pass". Mild on purpose: no injury and no blood.
+
+- `NetCore/CrowdMotion.cs` decides, `World/CrowdRenderer.cs` draws. Somebody who sees a car coming at them looks up, runs to the free side, watches it pass and walks back. A car that still touches them pushes them aside like a solid body; a harder push puts them on hands and knees, and they get up. The car loses a little speed. Traffic and the player's vehicle count alike.
+- Four in five of the people who stood before shops, mosques and gates now stroll a few steps, wait and come back. They keep out of every house's ground, 16 m inside the square they belong to, because a house of the next square may reach over the edge.
+- People file version 2: running (6 frames) and going down (2 frames) in the two nearer levels; whole numbers of half a millimetre, so ten figures weigh about 4 MB in the download.
+- Test page: `?smoke=drive&people=1&react=run` (or `push`), log `[ReactCam] shot N`. `[Crowd] ... ms=` is what the people cost the processor for each picture.

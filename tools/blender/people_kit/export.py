@@ -428,7 +428,7 @@ def read(path):
             lods.append(dict(group=grp, uv=uv, tris=tris, frames=frames))
         out.append(dict(id=name, child=bool(child), height=height, skin_tiles=skin, cloth_tiles=cloth, lods=lods))
     assert o == len(b), "trailing bytes"
-    return dict(version=ver, atlas=atlas, tile=tile, walk=wf, idle=idf, designs=out)
+    return dict(version=ver, atlas=atlas, tile=tile, walk=wf, idle=idf, run=rf, fall=ff, designs=out)
 
 
 def atlas_uv(asset, uv, group, skin_tile, cloth_tile):
