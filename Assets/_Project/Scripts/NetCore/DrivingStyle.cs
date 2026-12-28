@@ -30,12 +30,17 @@ namespace ARO.NetCore
         public float BeepWhenPassing;                                               // how often a driver taps the horn when squeezing past or pulling into the next lane
         public bool HornsInQueues;                                                  // also when the one in front is stuck too
         public int Cars = 45, Taxis = 15, Minibuses = 15, Trucks = 15, Motorcycles = 10;           // of every hundred
+        /// <summary>On the streets of a town there are more okadas (owner, 2026-12-27): of every hundred; the others share the rest as above.</summary>
+        public int TownMotorcycles = 20;
         public string[] Blocked = { "Easy, my friend.", "You fit go now.", "Road dey free o.", "No wahala, take your time.", "After you!" };
         public string[] Calls = { "Enter, enter!", "One more person!" };
 
         public IdmParams Tune(IdmParams p) => new IdmParams { DesiredSpeed = p.DesiredSpeed, MaxAccel = p.MaxAccel * Accel, ComfortDecel = p.ComfortDecel * Brake, TimeHeadway = p.TimeHeadway * Headway, MinGap = Math.Max(0.8f, p.MinGap * StandGap), Length = p.Length };
 
         public TrafficKind Pick(int r) => r < Cars ? TrafficKind.Car : r < Cars + Taxis ? TrafficKind.Taxi : r < Cars + Taxis + Minibuses ? TrafficKind.Minibus : r < Cars + Taxis + Minibuses + Trucks ? TrafficKind.Truck : TrafficKind.Motorcycle;
+
+        /// <summary>The same for a street network; `r` 0 to 99.</summary>
+        public TrafficKind PickTown(int r) => r < TownMotorcycles ? TrafficKind.Motorcycle : Pick((r - TownMotorcycles) * (Cars + Taxis + Minibuses + Trucks) / (100 - TownMotorcycles));
 
         public static readonly DrivingStyle Calm = new DrivingStyle();
 
@@ -50,7 +55,7 @@ namespace ARO.NetCore
         {
             Name = "hurried", Headway = 0.55f, StandGap = 0.6f, Accel = 1.45f, Brake = 1.35f, FactorLow = 1.0f, FactorHigh = 1.28f, OverLimit = 1.18f, GapSeconds = 2.6f, MinGapSeconds = 1.2f, ReleaseRate = 0.2f,
             Weaves = true, CutInGap = 3f, PassengerStopsPerMinute = 1.6f, StopShort = 3f, StopLong = 7f, StopBrake = 4.5f, Patience = 1.4f, HornEvery = 3.5f, HandChance = 0.35f, ShoutChance = 0.4f, HornsInQueues = true, BeepWhenPassing = 0.6f,
-            Cars = 36, Taxis = 18, Minibuses = 24, Trucks = 8, Motorcycles = 14,
+            Cars = 36, Taxis = 18, Minibuses = 24, Trucks = 8, Motorcycles = 14, TownMotorcycles = 23,
             Blocked = new[] { "Oga, abeg move!", "Shift small na!", "My guy, go now!", "Wetin dey happen for front?", "I dey late o!", "Oga driver, sleep don catch you?", "Abeg, abeg, abeg!", "Road no be parking space o!", "Small small, we go reach.", "Chairman, carry go!" },
             Calls = new[] { "Enter with your change o!", "One more person, one more!", "Hold your change!", "Two chance dey back!", "O wa o! Somebody dey drop!", "Go, driver, go!" }
         };

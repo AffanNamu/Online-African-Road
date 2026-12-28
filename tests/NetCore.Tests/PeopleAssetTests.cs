@@ -13,6 +13,7 @@ using Xunit;
 /// </summary>
 public class PeopleAssetTests
 {
+    const int Run = 6, Fall = 2;
     sealed class Lod { public byte[] Group; public ushort[] Uv; public int[] Tris; public short[][] Pos; public sbyte[][] Nrm; }
 
     static Lod Quad(int frames, float lift = 0f)
@@ -29,23 +30,32 @@ public class PeopleAssetTests
         return L;
     }
 
-    static byte[] Write(Action<BinaryWriter> tamper = null, string magic = "APPL", ushort version = 1, int walk = 8, int idle = 4, int atlas = 2048, int tile = 256, int[] skinTiles = null, Lod[] lods = null, byte extra = 0)
+    static byte[] Write(Action<BinaryWriter> tamper = null, string magic = "APPL", ushort version = 2, int walk = 8, int idle = 4, int atlas = 2048, int tile = 256, int[] skinTiles = null, Lod[] lods = null, byte extra = 0)
     {
         var ms = new MemoryStream(); var w = new BinaryWriter(ms);
-        w.Write(Encoding.ASCII.GetBytes(magic)); w.Write(version); w.Write((ushort)2); w.Write((ushort)walk); w.Write((ushort)idle); w.Write((ushort)atlas); w.Write((ushort)tile);
+        w.Write(Encoding.ASCII.GetBytes(magic)); w.Write(version); w.Write((ushort)2); w.Write((ushort)walk); w.Write((ushort)idle); w.Write((ushort)atlas); w.Write((ushort)tile); w.Write((ushort)Run); w.Write((ushort)Fall);
         foreach (var (id, child) in new[] { ("man_kaftan_cap", false), ("boy_school", true) })
         {
             var b = Encoding.UTF8.GetBytes(id); w.Write((byte)b.Length); w.Write(b); w.Write((byte)(child ? 1 : 0)); w.Write(child ? 1.40f : 1.78f);
             var st = skinTiles ?? (child ? new[] { 6, 7, 8 } : new[] { 0, 1, 2 }); w.Write((byte)st.Length); w.Write((byte)3);
             foreach (var t in st) w.Write((ushort)t);
             foreach (var t in child ? new[] { 9, 10, 11 } : new[] { 3, 4, 5 }) w.Write((ushort)t);
-            var ls = lods ?? new[] { Quad(walk + idle), Quad(walk + idle, 0.5f) }; w.Write((byte)ls.Length);
+            var ls = lods ?? new[] { Quad(walk + idle + Run + Fall), Quad(walk + idle, 0.5f) }; w.Write((byte)ls.Length);
             foreach (var L in ls)
             {
                 w.Write((uint)L.Group.Length); w.Write((uint)L.Tris.Length); w.Write(L.Group);
                 foreach (var u in L.Uv) w.Write(u);
                 foreach (var t in L.Tris) w.Write((ushort)t);
-                for (int f = 0; f < L.Pos.Length; f++) { foreach (var p in L.Pos[f]) w.Write(p); foreach (var n in L.Nrm[f]) w.Write(n); }
+                w.Write((byte)L.Pos.Length);
+                for (int f = 0; f < L.Pos.Length; f++)
+                {
+                    int n3 = L.Pos[f].Length, nv = n3 / 3; var lo = new byte[n3]; var hi = new byte[n3]; var nb = new byte[n3];
+                    for (int c = 0; c < 3; c++) for (int i = 0; i < nv; i++)
+                    {   // the change since the frame before, or since the vertex before
+                        int o = i * 3 + c, d = L.Pos[f][o] - (f > 0 ? L.Pos[f - 1][o] : i > 0 ? L.Pos[f][o - 3] : 0), e = L.Nrm[f][o] - (f > 0 ? L.Nrm[f - 1][o] : i > 0 ? L.Nrm[f][o - 3] : 0); int u = (d << 1) ^ (d >> 31); lo[c * nv + i] = (byte)u; hi[c * nv + i] = (byte)(u >> 8); nb[c * nv + i] = unchecked((byte)e);
+                    }
+                    w.Write(lo); w.Write(hi); w.Write(nb);
+                }
             }
         }
         tamper?.Invoke(w);
@@ -62,9 +72,9 @@ public class PeopleAssetTests
         Assert.NotNull(m); Assert.NotNull(b); Assert.False(m.Child); Assert.True(b.Child); Assert.Equal(1.78f, m.Height, 3); Assert.Null(a.Find("nobody"));
         Assert.Equal(2, m.Lods.Length); var L = m.Lods[0];
         Assert.Equal(4, L.VertexCount); Assert.Equal(2, L.TriangleCount); Assert.Equal(new[] { 0, 2, 1, 0, 3, 2 }, L.Tris);
-        Assert.Equal(12, L.Pos.Length);
-        for (int f = 0; f < 12; f++) { Assert.Equal(0.01f * f, L.Pos[f][0].Y, 3); Assert.Equal(1f, L.Pos[f][2].X, 3); Assert.Equal(1f, L.Nrm[f][1].Z, 3); }
-        Assert.Equal(0.5f, m.Lods[1].Pos[0][0].Y, 3);
+        Assert.Equal(20, L.Frames); Assert.Equal(20, a.AllFrames); Assert.Equal(12, a.RunFrom); Assert.Equal(18, a.FallFrom); Assert.Equal(12, m.Lods[1].Frames);
+        for (int f = 0; f < 20; f++) { Assert.Equal(0.01f * f, L.Point(f, 0).Y, 3); Assert.Equal(1f, L.Point(f, 2).X, 3); Assert.Equal(1f, L.Normal(f, 1).Z, 3); }
+        Assert.Equal(0.5f, m.Lods[1].Point(0, 0).Y, 3);
     }
 
     [Fact]
@@ -86,8 +96,8 @@ public class PeopleAssetTests
     public static IEnumerable<object[]> Damaged => new[]
     {
         new object[] { "magic", Write(magic: "NOPE") },
-        new object[] { "version", Write(version: 2) },
-        new object[] { "frames", Write(walk: 6, lods: new[] { Quad(10) }) },
+        new object[] { "version", Write(version: 1) },
+        new object[] { "frames", Write(walk: 6, lods: new[] { Quad(10) }) }, new object[] { "frames of a level", Write(lods: new[] { Quad(13) }) },
         new object[] { "tile size", Write(atlas: 2000) },
         new object[] { "tile beyond the atlas", Write(skinTiles: new[] { 0, 1, 64 }) },
         new object[] { "trailing bytes", Write(extra: 3) },
@@ -117,6 +127,6 @@ public class PeopleAssetTests
     public void TheFileCarriesTheCrowdsFrameNumbering()
     {
         Assert.Equal(8, PeopleKit.WalkFrames); Assert.Equal(4, PeopleKit.IdleFrames);      // tools/blender/people_kit/export.py WALK_FRAMES, IDLE_FRAMES
-        Assert.Equal(4f / 32767f, PeopleAsset.PosScale);                                     // export.py POS_SCALE
+        Assert.Equal(0.0005f, PeopleAsset.PosScale);                                     // export.py POS_SCALE
     }
 }

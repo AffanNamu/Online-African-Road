@@ -7,6 +7,7 @@ import numpy as np
 import bpy  # noqa: F401  (mathutils comes with it)
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from .rig import _rot_between
 
 
 def creases(q, seed):
@@ -67,7 +68,8 @@ class Hang:
                 v = Vector((d[0] * ce, se, d[1] * ce)); hit = bvh.ray_cast(C + v * 0.7, -v, 0.7); r[i] = 0.7 - hit[3] if hit[0] is not None else np.nan
             bad = np.isnan(r); r[bad] = np.interp(np.nonzero(bad)[0], np.nonzero(~bad)[0], r[~bad], period=FINE) if (~bad).any() else 0.12 * k
             r = np.maximum(round_smooth(r, 6), r - 0.004) + self.off; r = round_smooth(r, 3); r = np.minimum(r, side / np.maximum(1e-3, ce * np.abs(dirs[:, 0]))); shoulder.append(r); P.append(np.column_stack([C.x + dirs[:, 0] * ce * r, np.full(FINE, y0 + se * 0.0) + se * r, C.z + dirs[:, 1] * ce * r]))
-        pts = pts[(np.abs(pts[:, 0] - C.x) < side) | (pts[:, 1] < y0 - 0.25 * k)]; self.under = pts; ys = np.linspace(y0 - 0.012 * k, self.hem, dense); H, per, cen = [], [], []; hip = None; hy = fig.at_y(fig.hip_y, "pelvis", tr)
+        pts = pts[(np.abs(pts[:, 0] - C.x) < side) | (pts[:, 1] < y0 - 0.25 * k)]; self.under = pts; hy = fig.at_y(fig.hip_y, "pelvis", tr); hem = self.hem + (sh - fig.shoulder_y if self.over_arms else (hy - fig.hip_y) * min(1.0, max(0.0, self.hem / fig.hip_y)))      # a cape goes down with the shoulders, a shirt with the hips, a skirt to the ankles hardly
+        ys = np.linspace(y0 - 0.012 * k, min(hem, y0 - 0.15 * k), dense); H, per, cen = [], [], []; hip = None
         for y in ys:
             q = pts[np.abs(pts[:, 1] - y) < 0.020 * k][:, [0, 2]]
             if hip is not None and y < hy: q = np.vstack([q, hip]) if len(q) else hip
@@ -129,7 +131,7 @@ class Sleeve:
         s, kk = (1, "l") if self.side > 0 else (-1, "r"); k = fig.k; S, E, W = fig.at(f"{kk}-shoulder", f"upperarm_{kk}", tr), fig.at(f"{kk}-elbow", f"lowerarm_{kk}", tr), fig.at(f"{kk}-hand", f"lowerarm_{kk}", tr); ts = self.ts(rows); u1, u2 = E - S, W - E; out = []
         A = fig.arm_points(kk, tr); arm_t, arm_p = A; ang = 2 * np.pi * np.arange(sides + 1) / sides; d1, d2 = u1 / np.linalg.norm(u1), u2 / np.linalg.norm(u2); down = np.array([0, -1.0, 0])
         for t in ts:
-            c = S + u1 * t if t <= 1 else E + u2 * (t - 1); b = np.clip((t - 0.80) / 0.40, 0, 1); b = b * b * (3 - 2 * b); d = d1 * (1 - b) + d2 * b; d /= np.linalg.norm(d); a = np.cross(d, [0, 0, 1.0]); a /= np.linalg.norm(a); e = np.cross(a, d); e *= np.sign(e[2]) or 1.0; a = np.cross(e, d) * (1 if s > 0 else 1); a = a if a[0] > 0 else -a
+            c = S + u1 * t if t <= 1 else E + u2 * (t - 1); b = np.clip((t - 0.80) / 0.40, 0, 1); b = b * b * (3 - 2 * b); d = d1 * (1 - b) + d2 * b; d /= np.linalg.norm(d); tu = _rot_between(down, d); a, e = tu[:, 0], tu[:, 2]            # the ring turns with the arm, however far it is raised: never inside out
             m = np.abs(arm_t - np.clip(t, 0.12, 1.86)) < 0.09; q = arm_p[m] - (S + u1 * np.clip(t, 0.12, 1.86) if t <= 1 else E + u2 * (np.clip(t, 0.12, 1.86) - 1)); q = q - np.outer(q @ d, d); mx, mz = (q @ a), (q @ e); ca, ce = (mx.max() + mx.min()) / 2, (mz.max() + mz.min()) / 2; ra, re = (mx.max() - mx.min()) / 2, (mz.max() - mz.min()) / 2
             air = float(np.interp(t, [x for x, _ in self.wide], [y for _, y in self.wide])) * k; g = down - d * (down @ d); mid = c + a * ca + e * ce + g * max(0.0, air - 0.016 * k) * 0.9
             q0 = np.clip((t + 0.385) / 0.50, 0, 1); q0 = math.sqrt(1 - (1 - q0) ** 2); ring = (np.sin(ang)[:, None] * a * (ra + air) + np.cos(ang)[:, None] * e * (re + air)) * q0;  f = creases(np.column_stack([np.full(sides + 1, t * 9.0 * 0.45 + 3 * s), np.sin(ang) * 1.1, np.cos(ang) * 1.1]), self.seed + 5) - 0.35; bend = math.exp(-((t - 1.0) / 0.35) ** 2)

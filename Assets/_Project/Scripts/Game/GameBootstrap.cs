@@ -103,6 +103,7 @@ namespace ARO.Game
                 crowd.Init(worldMats.Prop[ARO.NetCore.PropSub.Wall]); if (SmokeMode.People) crowd.DensityOverride = 1f;
                 LoadRealPeople(crowd);
                 if (SmokeMode.PeopleCam) crowd.gameObject.AddComponent<PeopleCam>().crowd = crowd;      // test pages: the camera frames the people for the review pictures
+                if (SmokeMode.React != null) { var rc = crowd.gameObject.AddComponent<ReactCam>(); rc.crowd = crowd; rc.drive = drive; }
                 bus.StopServed += v => { if (crowd != null && drive.Vehicle != null) { var vp = drive.Vehicle.transform.position; crowd.BusStop(drive.Vehicle.transform, 5.0f, v.boarded, v.alighted, route.GroundY(vp.x, vp.z)); } };
             }
             var probe = new GameObject("PerfProbe").AddComponent<PerfProbe>(); probe.streamer = streamer; probe.tier = tier;
@@ -120,7 +121,7 @@ namespace ARO.Game
         {
             var bytes = Resources.Load<TextAsset>("People/people"); var atlas = Resources.Load<Texture2D>("People/people_atlas");
             if (bytes == null || atlas == null) { Debug.Log("[Crowd] no real people staged: the code-built figures are drawn"); return; }
-            try { crowd.UseReal(ARO.NetCore.PeopleAsset.Parse(bytes.bytes), atlas); }
+            try { crowd.UseReal(ARO.NetCore.PeopleAsset.Parse(bytes.bytes), atlas); Resources.UnloadAsset(bytes); }
             catch (System.FormatException e) { Debug.LogWarning($"[Crowd] the real people file was refused ({e.Message}): the code-built figures are drawn"); }
         }
     }

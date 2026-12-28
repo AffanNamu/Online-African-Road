@@ -72,6 +72,16 @@ namespace ARO.NetCore
         public float MinSpawnGap = 35f;
         public int MaxAgents = 80;
         public int Seed = 7;
+        /// <summary>Network traffic: how near a vehicle may appear in front of the player, where it would be seen (0: SpawnMin everywhere), and how near while the streets are filled at the very start.</summary>
+        public float SpawnFront = 0f, SpawnFirst = 0f;
+        public MotorcycleRule Motorcycles;                  // where only small electric ones run (null: nowhere)
+
+        /// <summary>
+        /// The traffic of a town, kept near the player (owner, 2026-12-27: "the computer cars is not that many on the road, it is just few"): the same number of vehicles that was spread over 800 m all round now
+        /// runs within about 420 m, where it is seen: more than three times as many on every street, at the same cost.
+        /// </summary>
+        public TrafficConfig Town() { SpawnMin = 150f; SpawnFront = 260f; SpawnFirst = 45f; SpawnAhead = 420f; DespawnRadius = 520f; MinSpawnGap = 16f; return this; }
+
         public DrivingStyle Style = DrivingStyle.Calm;      // how the drivers of this place drive (network traffic: all of it; one corridor: distances and speeds)
     }
 

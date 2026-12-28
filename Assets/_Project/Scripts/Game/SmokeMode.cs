@@ -61,6 +61,8 @@ namespace ARO.Game
         public static bool People => Drive && Url.Contains("people=1");
         /// <summary>Test pages: the camera is parked in front of the people (a close shot, then a group shot) so the review pictures show their faces and dress (PeopleCam).</summary>
         public static bool PeopleCam => People && Url.Contains("peoplecam=1");
+        /// <summary>"?smoke=drive&people=1&react=run|push": people are put on the road before the moving car, and the picture stops at every moment of what follows (ReactCam). Null when absent.</summary>
+        public static string React { get { if (!People) return null; var v = NightLighting.QueryValue(Url, "react"); return v == "run" || v == "push" ? v : null; } }
         /// <summary>The page is a loopback test page that asked for a scripted sign-in on a throw-away backend.</summary>
         public static bool E2E => BackendOverride.PageIsLoopback(Url) && !string.IsNullOrEmpty(BackendOverride.Query(Url, "autologin"));
         /// <summary>The browser tests need the on-screen click positions of the current screen.</summary>
