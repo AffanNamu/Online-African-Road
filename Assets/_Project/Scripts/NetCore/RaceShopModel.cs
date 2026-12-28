@@ -20,7 +20,7 @@ namespace ARO.NetCore
         {
             ["van_danfo_01"] = 14000, ["car_hatch_01"] = 15000, ["pickup_01"] = 20000, ["car_saloon_01"] = 24000, ["van_family_01"] = 28000, ["suv_sahel_01"] = 36000, ["suv_family_01"] = 48000,
             ["car_coupe_01"] = 85000, ["car_lux_01"] = 100000, ["car_sport_01"] = 150000,
-            ["truck_light_01"] = 40000, ["bus_city_01"] = 65000, ["truck_medium_01"] = 70000, ["aro_titan_40"] = 80000, ["aro_titan_60"] = 84000, ["aro_titan_440"] = 88000, ["aro_titan_460"] = 92000, ["aro_titan_480"] = 95000, ["aro_titan_560"] = 110000, ["aro_titan_620"] = 120000,
+            ["truck_light_01"] = 40000, ["bus_city_01"] = 45000, ["truck_medium_01"] = 60000, ["aro_titan_40"] = 80000, ["aro_titan_60"] = 84000, ["aro_titan_440"] = 88000, ["aro_titan_460"] = 92000, ["aro_titan_480"] = 95000, ["aro_titan_560"] = 110000, ["aro_titan_620"] = 120000,
         };
         /// <summary>The lorries and buses of the shop: those of the price list that this build of the game has (the long Aro Titans come with their own branch).</summary>
         public static string[] Trucks => _cars.Keys.Where(k => { var v = VehicleCatalog.Find(k); return v != null && RaceTune.Heavy(v); }).OrderBy(k => VehicleCatalog.Find(k).PowerKw).ToArray();

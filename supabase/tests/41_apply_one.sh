@@ -11,7 +11,7 @@ mkdir -p "$TMP/old/migrations"; cp seed*.sql api_surface.txt apply.sh "$TMP/old/
 sed '/bans and suspensions must be enforced/,/^  end if;$/d' verify_live.sql > "$TMP/old/verify_live.sql"; DATABASE_URL="$URL" bash "$TMP/old/apply.sh" >/dev/null 2>&1
 [ "$(q -c 'select count(*) from _aro_migrations')" = 23 ] || fail "expected the 23 migrations of October"
 q -f tests/01_testkit.sql >/dev/null; q -c "select testkit.make_user('Lead')" >/dev/null
-waits=$(DATABASE_URL="$URL" bash apply_one.sh --list | grep -c '^waits'); [ "$waits" = 6 ] || fail "$waits wait"
+waits=$(DATABASE_URL="$URL" bash apply_one.sh --list | grep -c '^waits'); [ "$waits" = 8 ] || fail "$waits wait"
 DATABASE_URL="$URL" bash apply_one.sh 'nothing.sql' >/dev/null 2>&1 && fail "took an unknown name"
 # a change that breaks a rule leaves no trace
 cp -r "$SRC" "$TMP/bad"; echo "grant insert on convoys to authenticated;" >> "$TMP/bad/migrations/$M"; DATABASE_URL="$URL" bash "$TMP/bad/apply_one.sh" "$M" >/dev/null 2>&1 && fail "a client could write a table"
