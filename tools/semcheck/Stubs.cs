@@ -78,3 +78,8 @@ namespace ARO.World
         public void Init(UnityEngine.Camera c, UnityEngine.Light l) { }
     }
 }
+namespace UnityEngine      // Unity 6 names: the stub package has the older spelling. A missing TYPE in a declaration stops the compiler before it reads one method body, so it must exist here
+{
+    public enum PhysicsMaterialCombine { Average, Multiply, Minimum, Maximum }
+    public class PhysicsMaterial : Object { public PhysicsMaterial(string name) { } public float dynamicFriction, staticFriction, bounciness; public PhysicsMaterialCombine frictionCombine, bounceCombine; public static implicit operator PhysicMaterial(PhysicsMaterial m) => null; }
+}
