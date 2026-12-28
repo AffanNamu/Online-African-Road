@@ -13,12 +13,13 @@
   };
   // a computer reads one form of pictures, a phone's graphics chip another: the page that Unity makes asks the same question
   const phone = (() => { if (/[?&]textures=phone/.test(location.search)) return true; try { const g = document.createElement('canvas').getContext('webgl2'), has = n => !!g.getExtension(n), yes = has('WEBGL_compressed_texture_astc') && !has('WEBGL_compressed_texture_s3tc'), l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return yes; } catch (e) { return false; } })();
-  S.need = async vehicle => { const f = await manifest(), names = Object.keys(f), two = names.some(n => /_Phone\.data/.test(n)); return names.filter(n => /\.data\.unityweb$/.test(n) ? !two || /_Phone\.data/.test(n) === phone : /Vehicles\//.test(n) ? /_traffic\.bytes/.test(n) || n.endsWith('/' + vehicle + '.bytes.gz') : true); };
+  /** The files a start needs: `vehicles` is one id, or a head and the bodies it can pull. */
+  S.need = async vehicles => { const mine = [].concat(vehicles).map(v => '/' + v + '.bytes.gz'); const f = await manifest(), names = Object.keys(f), two = names.some(n => /_Phone\.data/.test(n)); return names.filter(n => /\.data\.unityweb$/.test(n) ? !two || /_Phone\.data/.test(n) === phone : /Vehicles\//.test(n) ? /_traffic\.bytes/.test(n) || mine.some(m => n.endsWith(m)) : true); };
   const missing = async names => { const f = await manifest(), c = await open(), have = new Set(c ? (await c.keys()).map(r => r.url) : []), out = new Map(); for (const n of names) for (const p of f[n].parts) if (!have.has(address(p[0]))) out.set(p[0], p); return [...out.values()]; };
-  /** What a start with this vehicle still has to download, in bytes. */
-  S.toDownload = async vehicle => (await missing(await S.need(vehicle))).reduce((a, p) => a + p[2], 0);
+  /** What a start with these vehicles still has to download, in bytes. */
+  S.toDownload = async vehicles => (await missing(await S.need(vehicles))).reduce((a, p) => a + p[2], 0);
   /** Downloads it, three pieces at a time; tell(bytes done, bytes in all). What has arrived stays, so a broken download goes on where it stopped. */
-  S.download = async (vehicle, tell) => { const todo = await missing(await S.need(vehicle)), all = todo.reduce((a, p) => a + p[2], 0); let done = 0; tell(0, all); await Promise.all([0, 1, 2].map(async () => { for (let p; (p = todo.shift());) { await piece(p, true); done += p[2]; tell(done, all); } })); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); S.tidy(); };
+  S.download = async (vehicles, tell) => { const todo = await missing(await S.need(vehicles)), all = todo.reduce((a, p) => a + p[2], 0); let done = 0; tell(0, all); await Promise.all([0, 1, 2].map(async () => { for (let p; (p = todo.shift());) { await piece(p, true); done += p[2]; tell(done, all); } })); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); S.tidy(); };
   /** Pieces of older builds leave the phone. */
   S.tidy = async () => { try { const f = await manifest(), c = await open(), now = new Set([base + 'files.json']); for (const x of Object.values(f)) for (const p of x.parts) now.add(address(p[0])); for (const r of await c.keys()) if (r.url.startsWith(base) && !now.has(r.url)) await c.delete(r); } catch (e) { } };
   S.kept = async () => { const c = await open(); return !!(c && S.full === undefined); };

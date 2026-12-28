@@ -33,6 +33,9 @@ namespace ARO.Game
         public bool Shown => _shown;
         /// <summary>Pixels at the left that the cut-out of the screen takes.</summary>
         public static float SafeLeft { get; private set; }
+        /// <summary>Pixels in one point of this screen, and where the controls stand, for what other parts of the game put between them; null while there are none.</summary>
+        public static float PixelsPerPoint { get; private set; } = 1f;
+        public static TouchLayout Around { get; private set; }
 
         public void Init(DrivingSession s, Hud hud, CarScreen car, Action menu)
         {
@@ -49,7 +52,7 @@ namespace ARO.Game
             var go = new GameObject("Shapes", typeof(RectTransform), typeof(CanvasRenderer), typeof(TouchMesh)); go.transform.SetParent(_root.transform, false); var rt = (RectTransform)go.transform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero; _mesh = go.GetComponent<TouchMesh>(); _mesh.Over = OverControl;
         }
 
-        void OnDestroy() { ET.EnhancedTouchSupport.Disable(); if (_root != null) Destroy(_root); }
+        void OnDestroy() { ET.EnhancedTouchSupport.Disable(); if (_root != null) Destroy(_root); Around = null; }
         void OnApplicationFocus(bool on) { if (!on) LetGo(); }
         void OnApplicationPause(bool paused) { if (paused) { LetGo(); Save(true); } }
         void LetGo() { _deck.Release(); if (_input != null) _input.ReleaseAll(); }
@@ -73,8 +76,8 @@ namespace ARO.Game
             if (_s == null) return; int n = ReadFingers(); if (n > 0) _touchMode = true; else if (_touchMode && OtherDevice()) _touchMode = false;
             if (_s.Cam != null) RememberCamera(); bool want = _touchMode && _s.Active && _s.Vehicle != null && !(_car != null && _car.Big.IsOpen);      // the car's big screen covers the picture: hands off until it is closed
             if (want != _shown) Show(want); Save(false);
-            if (!_shown) return;
-            if (Time.unscaledTime >= _nextScreen || Screen.width != _w || Screen.height != _h) ReadScreen();
+            if (!_shown) { Around = null; return; }
+            if (Time.unscaledTime >= _nextScreen || Screen.width != _w || Screen.height != _h) ReadScreen(); Around = _deck.Layout;
             var veh = _s.Vehicle; var pump = _hud.Pump; if (_bodyOf != veh) { _bodyOf = veh; _body = veh.GetComponent<Rigidbody>(); _deck.Drive.Reverse = false; } var v = new TouchVehicle { ForwardSpeed = _body != null ? Vector3.Dot(_body.linearVelocity, veh.transform.forward) : 0f, Gear = veh.CurrentGear, Indicator = veh.Indicator, Lights = veh.LightsOn, HighBeam = veh.HighBeam, Hazard = veh.Hazard, AtPump = pump != null && pump.AtPump && !pump.Filling };
             if (_size.Portrait) { LetGo(); _brush.Begin(_atlas, 1f); TouchScene.TurnPhone(_size, _brush); Present(); return; }
 
@@ -159,7 +162,7 @@ namespace ARO.Game
             if (WebBridge.ScreenInfo(_web)) { _px = _w / _web[0]; l = _web[2]; r = _web[3]; t = _web[4]; b = _web[5]; }
             else { float dpi = Screen.dpi; _px = dpi > 50f ? dpi / 160f : Mathf.Min(_w, _h) / 390f; if (Mathf.Min(_w, _h) / _px < 280f || Mathf.Min(_w, _h) / _px > 1400f) _px = Mathf.Min(_w, _h) / 390f; var s = Screen.safeArea; l = s.xMin / _px; r = (_w - s.xMax) / _px; t = (_h - s.yMax) / _px; b = s.yMin / _px; }
             if (TestInsets(out var i)) { l = i.x; r = i.y; t = i.z; b = i.w; }
-            _size = new TouchScreenSize(_w / _px, _h / _px, l, r, t, b); _safe = Rect.MinMaxRect(l * _px, b * _px, _w - r * _px, _h - t * _px); SafeLeft = _safe.xMin; _hud.SetTouch(true, _safe, Card); var corner = Hud.CardCorner / _px; bool changed = _deck.SetScreen(_size, corner.x + r, corner.y + t) || _atlas == null || redraw; float k = _deck.Layout.Scale * _px;
+            _size = new TouchScreenSize(_w / _px, _h / _px, l, r, t, b); _safe = Rect.MinMaxRect(l * _px, b * _px, _w - r * _px, _h - t * _px); SafeLeft = _safe.xMin; PixelsPerPoint = _px; _hud.SetTouch(true, _safe, Card); var corner = Hud.CardCorner / _px; bool changed = _deck.SetScreen(_size, corner.x + r, corner.y + t) || _atlas == null || redraw; float k = _deck.Layout.Scale * _px;
             if (changed && k != _drawnFor) { _drawnFor = k; var clock = System.Diagnostics.Stopwatch.StartNew(); _atlas = TouchAtlas.Build(k); _mesh.SetAtlas(_atlas); Debug.Log($"[Touch] screen {_w}x{_h} = {_size.W:0}x{_size.H:0} points, insets {l:0},{r:0},{t:0},{b:0}, shapes {_atlas.Width}x{_atlas.Height} drawn in {clock.ElapsedMilliseconds} ms"); }
         }
         /// <summary>Test pages only: ?insets=47,47,0,21 stands for an iPhone's notch and home bar, which no test browser has.</summary>

@@ -179,12 +179,12 @@ namespace ARO.Game
         }
 
         // ---------------------------------------------------------------- the small panel: what stands behind, how far, how straight
-        Canvas _canvas; CanvasGroup _group, _info; float _stoodAt; Text _title, _hint, _metres, _key; RectTransform _dot; Image _dotImage, _button; float _shown; bool _loggedButton;
+        Canvas _canvas; CanvasGroup _group, _info; float _stoodAt; Text _title, _hint, _metres, _key; RectTransform _dot; Image _dotImage, _button; float _shown; bool _loggedButton; RectTransform _body; TouchLayout _around;
         void BuildPanel()
         {
             _canvas = UIKit.CreateCanvas("TrailerHud", 11); _canvas.transform.SetParent(transform, false); _group = _canvas.gameObject.AddComponent<CanvasGroup>(); _group.alpha = 0f; _group.blocksRaycasts = false; var c = _canvas.transform;
             var p = UIGfx.Panel(c, "Body", new Color(0.035f, 0.035f, 0.04f, 0.90f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-330f, 150f), new Vector2(330f, 262f)).transform;
-            _info = p.gameObject.AddComponent<CanvasGroup>(); _info.blocksRaycasts = false; UIGfx.Panel(p, "Edge", Brand.Gold, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(14f, 18f), new Vector2(18f, -18f), true);
+            _body = (RectTransform)p; _info = p.gameObject.AddComponent<CanvasGroup>(); _info.blocksRaycasts = false; UIGfx.Panel(p, "Edge", Brand.Gold, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(14f, 18f), new Vector2(18f, -18f), true);
             _title = UIKit.Label(p, "", 17, Brand.Gold, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(34f, -40f), new Vector2(-210f, -14f)); _hint = UIKit.Label(p, "", 24, Color.white, TextAnchor.UpperLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(34f, -74f), new Vector2(-205f, -38f)); _hint.horizontalOverflow = HorizontalWrapMode.Overflow;
             var track = UIGfx.Panel(p, "Track", new Color(1f, 1f, 1f, 0.16f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(34f, 20f), new Vector2(434f, 26f), true).transform; UIGfx.Panel(track, "Middle", new Color(1f, 1f, 1f, 0.55f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-28f, -5f), new Vector2(28f, 5f), true);
             _dotImage = UIGfx.Shape(track, "Dot", UIGfx.Disc, Brand.Gold, Vector2.zero, 24f, new Vector2(0.5f, 0.5f)); _dot = _dotImage.rectTransform;
@@ -195,9 +195,23 @@ namespace ARO.Game
 
         void Show(bool on) { if (_group == null) return; _shown = Mathf.MoveTowards(_shown, on ? 1f : 0f, Time.unscaledDeltaTime * 5f); _group.alpha = _shown; _group.blocksRaycasts = _group.interactable = on; if (_canvas.enabled != _shown > 0f) _canvas.enabled = _shown > 0f; }
 
+        /// <summary>With the controls of a phone on the screen the words and the button stand between them, as large as a finger needs (NetCore/HitchPanel.cs); with keys they stand at the bottom.</summary>
+        void Fit()
+        {
+            var l = TouchControls.Around; if (l == _around) return; _around = l; var b = (RectTransform)_button.transform; float right;
+            if (l == null) { At(_body, 0.5f, -330f, 150f, 660f, 112f, 1f); At(b, 0.5f, 138f, 166f, 176f, 80f, 1f); right = -210f; }
+            else
+            {
+                float u = TouchControls.PixelsPerPoint / Hud.PixelsPerUnit; var (w, k) = HitchPanel.Place(l); float s = w.H * u / 112f, z = k.H * u / 80f; At(_body, 0f, w.Left * u, w.Bottom * u, w.W * u / s, 112f, s); At(b, 0f, k.Left * u, k.Bottom * u, k.W * u / z, 80f, z); right = -16f;
+                Debug.Log(System.FormattableString.Invariant($"[Touch] hitch words={w.X:0},{w.Y:0},{w.W:0},{w.H:0} button={k.X:0},{k.Y:0},{k.W:0},{k.H:0}"));
+            }
+            _title.rectTransform.offsetMax = new Vector2(right, -14f); _hint.rectTransform.offsetMax = new Vector2(right, -38f); _metres.rectTransform.anchorMin = new Vector2(0f, l == null ? 0.28f : 0f);
+        }
+        static void At(RectTransform t, float anchor, float x, float y, float w, float h, float scale) { t.anchorMin = t.anchorMax = new Vector2(anchor, 0f); t.pivot = Vector2.zero; t.anchoredPosition = new Vector2(x, y); t.sizeDelta = new Vector2(w, h); t.localScale = new Vector3(scale, scale, 1f); }
+
         void Panel()
         {
-            if (SmokeMode.Orbit != null) { Show(false); return; }
+            Fit(); if (SmokeMode.Orbit != null) { Show(false); return; }
             if (_on != null)
             {   // connected: a word while the legs move, and the way to drop it once the truck stands
                 bool busy = _on.Now != Trailer.State.Coupled || _on.LegsUp < 1f, still = _v.SpeedKmh < 1.5f && _s.Phase != JobPhase.ToDestination; if (busy || !still) _stoodAt = Time.unscaledTime; Show(busy || still); if (!busy && !still) return;
@@ -211,7 +225,7 @@ namespace ARO.Game
 
         void Key(bool on, string word)
         {
-            _button.color = on ? Brand.Gold : new Color(1f, 1f, 1f, 0.08f); _metres.color = _key.color = on ? Brand.Ink : new Color(1f, 1f, 1f, 0.35f); _metres.text = word; _key.text = Application.isMobilePlatform ? "" : "G";
+            _button.color = on ? Brand.Gold : new Color(1f, 1f, 1f, 0.08f); _metres.color = _key.color = on ? Brand.Ink : new Color(1f, 1f, 1f, 0.35f); _metres.text = word; _key.text = _around != null || Application.isMobilePlatform ? "" : "G";
             if (on && !_loggedButton) { _loggedButton = true; var k = new Vector3[4]; ((RectTransform)_button.transform).GetWorldCorners(k); Debug.Log(System.FormattableString.Invariant($"[Trailer] button {word} x={(k[0].x + k[2].x) * 0.5f / Screen.width:0.000} y={1f - (k[0].y + k[2].y) * 0.5f / Screen.height:0.000}")); }
         }
 

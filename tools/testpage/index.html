@@ -37,6 +37,12 @@ input { position: absolute; opacity: 0; pointer-events: none; }
 <header><img src="play/TemplateData/aro-logo.png" alt=""><div><h1>African Roads Online</h1><p>Phone test of the driving controls</p></div></header>
 <form id="f">
 <h2>Choose your vehicle</h2><div class="cars" id="cars"></div>
+<h2>Aro Titan long trucks</h2><div class="cars" id="titans"></div>
+<div class="rows" id="pull" hidden>
+<div><h2>What it pulls</h2><div class="seg" id="body"></div></div>
+<div><h2>How it starts</h2><div class="seg" id="begin"></div></div>
+<p class="note" id="how"></p>
+</div>
 <div class="rows">
 <div><h2>Place</h2><div class="seg" id="place"></div></div>
 <div><h2>Steering</h2><div class="seg" id="steer"></div></div>
@@ -51,7 +57,12 @@ input { position: absolute; opacity: 0; pointer-events: none; }
 <script src="store.js"></script>
 <script>
 const CARS = [['car_lux_01', 'Obudu Regent'], ['car_sport_01', 'Zuma GT'], ['suv_sahel_01', 'Sahel 4x4'], ['van_danfo_01', 'Lagos Danfo'], ['truck_medium_01', 'Truck'], ['bus_city_01', 'City bus']];
+// a head and what it pulls (docs/LONG_TRUCKS.md): the game reads one file for the head and one for each body
+const TITANS = [['aro_titan_40', 'Titan 40'], ['aro_titan_60', 'Titan 60'], ['aro_titan_440', 'Titan 440'], ['aro_titan_460', 'Titan 460'], ['aro_titan_480', 'Titan 480'], ['aro_titan_560', 'Titan 560'], ['aro_titan_620', 'Titan 620']];
+const BODIES = ['trailer_box_01', 'trailer_tank_01', 'trailer_flat_01', 'trailer_open_01'], HOW = { connect: 'The body stands behind the head. Put the lever to R, hold Go until the head stops at the body, then press the gold CONNECT button.', on: 'The body is on. Stop and press the gold DROP button to leave it.', yard: 'The head stands in its warehouse and all four bodies wait in the yard. Drive out, turn, and reverse to the one you want.' };
 const PICK = {
+  body: [['trailer_box_01:box', 'Container'], ['trailer_tank_01:fuel', 'Tank'], ['trailer_open_01:sacks', 'Open'], ['trailer_flat_01:container', 'Flat']],
+  begin: [['connect', 'Connect it'], ['on', 'Ready to go'], ['yard', 'Warehouse']],
   place: [['route=ng-kano-city&corridor=fi02_street_1&start=400', 'Kano'], ['route=ng-lagos-island&start=6700', 'Lagos Marina'], ['route=ng-lagos-island&start=700', 'Lagos bridge']],
   steer: [['wheel', 'Wheel'], ['slide', 'Slider'], ['arrows', 'Arrows']],
   hour: [['11', 'Day'], ['17.2', 'Evening'], ['20.5', 'Night']],
@@ -59,19 +70,21 @@ const PICK = {
 };
 const kept = JSON.parse(localStorage.getItem('aro.test') || '{}');
 const radio = (name, value, first) => `<input type="radio" name="${name}" value="${value}" ${(kept[name] || first) === value ? 'checked' : ''}>`;
-cars.innerHTML = CARS.map(([id, n]) => `<label class="car">${radio('vehicle', id, CARS[0][0])}<img src="cars/${id}.webp" alt=""><span>${n}</span></label>`).join('');
+const card = ([id, n]) => `<label class="car">${radio('vehicle', id, CARS[0][0])}<img src="cars/${id}.webp" alt=""><span>${n}</span></label>`; if (![...CARS, ...TITANS].some(([id]) => id === kept.vehicle)) delete kept.vehicle; cars.innerHTML = CARS.map(card).join(''); titans.innerHTML = TITANS.map(card).join('');
 for (const [k, list] of Object.entries(PICK)) if (!list.some(([v]) => v === kept[k])) delete kept[k];      // a choice that this page no longer has
 for (const [k, list] of Object.entries(PICK)) document.getElementById(k).innerHTML = list.map(([v, n]) => `<label>${radio(k, v, list[0][0])}${n}</label>`).join('');
 const line = document.getElementById('size'), text = document.querySelector('#drive b'), bar = document.querySelector('#drive i'), mb = n => n >= 10485760 ? Math.ceil(n / 1048576) : Math.max(0.1, Math.ceil(n / 104857.6) / 10); let busy = false;
-const chosen = () => Object.fromEntries(new FormData(f));
+const chosen = () => Object.fromEntries(new FormData(f)), heads = d => TITANS.some(([id]) => id === d.vehicle), files = d => !heads(d) ? [d.vehicle] : [d.vehicle, ...(d.begin === 'yard' ? BODIES : [d.body.split(':')[0]])];
+const show = () => { const d = chosen(); pull.hidden = !heads(d); how.textContent = HOW[d.begin]; };
 // before anything is downloaded the player sees how much it is
-const look = async () => { if (busy) return; const v = chosen().vehicle; try { const n = await aroStore.toDownload(v); if (busy || v !== chosen().vehicle) return; line.textContent = n > 0 ? 'Uses ' + mb(n) + ' MB of your data, once. Then it stays on this phone.' : 'Already on this phone. A start uses less than 1 MB.'; text.textContent = n > 0 ? 'Download ' + mb(n) + ' MB and drive' : 'Drive'; } catch (e) { line.textContent = 'No network just now.'; text.textContent = 'Try again'; } };
+const look = async () => { show(); if (busy) return; const v = files(chosen()).join(); try { const n = await aroStore.toDownload(v.split(',')); if (busy || v !== files(chosen()).join()) return; line.textContent = n > 0 ? 'Uses ' + mb(n) + ' MB of your data, once. Then it stays on this phone.' : 'Already on this phone. A start uses less than 1 MB.'; text.textContent = n > 0 ? 'Download ' + mb(n) + ' MB and drive' : 'Drive'; } catch (e) { line.textContent = 'No network just now.'; text.textContent = 'Try again'; } };
 f.onchange = look; look(); addEventListener('pageshow', e => { if (e.persisted) { busy = false; bar.style.transform = ''; look(); } });
 f.onsubmit = async e => {
   e.preventDefault(); if (busy) return; busy = true; const d = chosen(); localStorage.setItem('aro.test', JSON.stringify(d));
-  try { await aroStore.download(d.vehicle, (done, all) => { if (!all) return; text.textContent = 'Downloading ' + mb(done) + ' of ' + mb(all) + ' MB'; bar.style.transform = 'scaleX(' + done / all + ')'; line.textContent = 'Keep this page open. If it stops, it goes on from the same place.'; }); }
+  try { await aroStore.download(files(d), (done, all) => { if (!all) return; text.textContent = 'Downloading ' + mb(done) + ' of ' + mb(all) + ' MB'; bar.style.transform = 'scaleX(' + done / all + ')'; line.textContent = 'Keep this page open. If it stops, it goes on from the same place.'; }); }
   catch (x) { busy = false; bar.style.transform = ''; await look(); line.textContent = 'The network stopped. What has arrived is kept: press again to go on.'; return; }
-  location.href = `play/index.html?smoke=drive&remember=1&vehicle=${d.vehicle}&${d.place}&steer=${d.steer}&hour=${d.hour}&quality=${d.quality}${/[?&]textures=phone/.test(location.search) ? '&textures=phone' : ''}`;
+  const place = heads(d) && d.begin === 'yard' ? d.place.replace(/&.*/, '') + '&place=depot&bodies=1' : d.place + (!heads(d) ? '' : '&trailer=' + d.body + (d.begin === 'connect' ? '&gap=8' : ''));
+  location.href = `play/index.html?smoke=drive&remember=1&vehicle=${d.vehicle}&${place}&steer=${d.steer}&hour=${d.hour}&quality=${d.quality}${/[?&]textures=phone/.test(location.search) ? '&textures=phone' : ''}`;
 };
 if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) { tilt.hidden = false; tilt.onclick = async () => { try { tilt.textContent = await DeviceMotionEvent.requestPermission() === 'granted' ? 'Tilt steering is allowed' : 'Tilt steering was not allowed'; } catch (x) { tilt.textContent = 'Tilt steering is not possible here'; } }; }
 </script>
