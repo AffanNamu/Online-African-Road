@@ -1,6 +1,7 @@
 """Family S: the places a drive STARTS from (owner directive of 2026-12-27: "If it is a truck, the truck should appear in a warehouse. If it is a normal car, maybe it should park in close to one house, one home").
   aro_depot_hall_a   a drive-in truck hall: steel portal frames, three open bays, racks with goods, lamps, skylights. A truck stands INSIDE and drives out of the open front.
-  aro_depot_yard_a   what stands round it on a 60 x 60 m yard: the wall, an open gate with a guard hut and a barrier arm that is up, stacked containers, a diesel tank, mast lights.
+  aro_depot_yard_a   what stands round it on a 60 x 60 m yard: the wall, an open gate with a guard hut and a barrier arm that is up, stacked containers, a diesel tank.
+  aro_depot_mast_a   the yard's mast with four floodlights.
   aro_home_a         a walled two-storey family home: a paved drive with room for two cars, a car porch, an open gate, a water tank on its stand, a generator house, flower beds.
 Only the game's own name (ARO) is written on them: no brand, no real address. Metres, the road at -Y, origin on the ground at the centre, three LODs. Everything a wheel can touch is left to the plate the pieces stand
 on (NetCore/StartPlaces.cs): nothing here has a floor with a height, so no wheel sinks or jumps. The floor markings are painted 5 mm thick."""
@@ -8,8 +9,8 @@ from __future__ import annotations
 from kano_kit.geo import Part
 from .common import prism_y, extra
 from .blocks import windows, band, roof_flat, columns, compound, steps, sign, W1, W3, CON, CDK, GAL, BLK, GLOW, WIN, WHITE_C, NAVY_C, S
-from .city import aircon, downpipe, dish
-from .fuel import wall_run, planter
+from .city import dish
+from .fuel import wall_run
 from .logistics import _container
 
 INK = "kerb_black"
@@ -100,7 +101,6 @@ def depot_hall(lod):
         for cx in (-14.2, 14.2): p.tube((cx, -10.4, 0.55), (cx, -10.4, 1.15), 0.1, 0.1, 8, "paint_red", caps=(True, True))                       # fire extinguishers
         for k in range(4):                                                                                                                     # a stack of truck tyres
             p.tube((-13.6, -12.2, 0.27 * k), (-13.6, -12.2, 0.27 * k + 0.25), 0.5, 0.5, 14, "rubber", caps=(True, True), smooth=False)
-        for s in (-1, 1): downpipe(p, s * (HW + 0.08), y0 + 0.6, 0.0, HE - 0.3) if False else None
     return p
 
 
@@ -112,7 +112,7 @@ YW = 29.6; GATE = (-11.0, 1.0)                  # half the walled square; the ga
 
 
 def depot_yard(lod):
-    """The wall, the open gate, the guard hut, the containers and the masts of the 60 x 60 m depot."""
+    """The wall, the open gate, the guard hut and the containers of the 60 x 60 m depot."""
     p = Part("depot_yard"); h = 2.6; g0, g1 = GATE
     wall_run(p, -YW, -YW, g0 - 0.3, -YW, h, lod, key=W1, pier=6.0); wall_run(p, g1 + 0.3, -YW, YW, -YW, h, lod, key=W1, pier=6.0)
     wall_run(p, -YW, -YW, -YW, YW, h, lod, key=W1, pier=6.0); wall_run(p, YW, -YW, YW, YW, h, lod, key=W1, pier=6.0); wall_run(p, -YW, YW, YW, YW, h, lod, key=W1, pier=6.0)
@@ -139,13 +139,20 @@ def depot_yard(lod):
     p.tube((11.5, -26.9, 1.7), (17.0, -26.9, 1.7), 1.15, 1.15, 14 if lod == 0 else 8, W1, caps=(True, True))
     for x in (12.6, 15.9): p.box(x - 0.2, -27.8, 0.0, x + 0.2, -26.0, 0.75, CON, skip=("bottom",))
     p.box(18.0, -27.3, 0.0, 18.7, -26.5, 1.7, "paint_red", skip=("bottom",)); p.box(18.1, -27.33, 1.0, 18.6, -27.3, 1.5, "board_dark", skip=("back",))
-    for (x, y) in MASTS:
-        p.box(x - 0.45, y - 0.45, 0.0, x + 0.45, y + 0.45, 0.7, CON, skip=("bottom",)); p.tube((x, y, 0.7), (x, y, 11.6), 0.14, 0.08, 8, GAL, caps=(False, True))
-        for dx, dy in ((-0.9, 0.0), (0.9, 0.0), (0.0, -0.9), (0.0, 0.9)): p.box(x + min(0, dx) - 0.18, y + min(0, dy) - 0.18, 11.3, x + max(0, dx) + 0.18, y + max(0, dy) + 0.18, 11.42, GAL, skip=()); p.box(x + dx - 0.24, y + dy - 0.24, 11.22, x + dx + 0.24, y + dy + 0.24, 11.3, GLOW, skip=("top",))
     return p
 
 
-MASTS = ((-23.0, -27.0), (26.5, -27.0), (-23.0, 16.0))
+def depot_mast(lod):
+    """An 11.6 m yard mast with four floodlights on a concrete foot."""
+    p = Part("depot_mast"); seg = 12 if lod == 0 else 6
+    if lod >= 2: p.box(-0.1, -0.1, 0.0, 0.1, 0.1, 11.4, GAL, skip=("bottom", "top")); p.box(-1.1, -0.2, 11.25, 1.1, 0.2, 11.4, GLOW, skip=("bottom", "back")); return p
+    p.box(-0.45, -0.45, 0.0, 0.45, 0.45, 0.7, CON, skip=("bottom",)); p.tube((0, 0, 0.7), (0, 0, 11.6), 0.14, 0.08, seg, GAL, caps=(False, True))
+    for dx, dy in ((-0.9, 0.0), (0.9, 0.0), (0.0, -0.9), (0.0, 0.9)):
+        p.box(min(0, dx) - 0.06, min(0, dy) - 0.06, 11.34, max(0, dx) + 0.06, max(0, dy) + 0.06, 11.44, GAL, skip=())
+        p.box(dx - 0.24, dy - 0.24, 11.22, dx + 0.24, dy + 0.24, 11.34, GLOW, skip=())
+        if lod == 0: p.box(dx - 0.28, dy - 0.28, 11.3, dx + 0.28, dy + 0.28, 11.42, GAL, skip=())
+    if lod == 0: p.box(-0.18, -0.2, 0.9, 0.18, -0.12, 1.6, BLK)
+    return p
 
 
 def _box_container(p: Part, cx, cy, z0, key):
@@ -164,11 +171,23 @@ def _gate_walls(x0, y0, x1, y1, h, g0, g1, t=0.4):
     return [(x0, y1 - t / 2, 0.0, x1, y1 + t / 2, h), (x0 - t / 2, y0, 0.0, x0 + t / 2, y1, h), (x1 - t / 2, y0, 0.0, x1 + t / 2, y1, h), (x0, y0 - t / 2, 0.0, g0, y0 + t / 2, h), (g1, y0 - t / 2, 0.0, x1, y0 + t / 2, h)]
 
 
-YARD_COLS = _gate_walls(-YW, -YW, YW, YW, 2.6, GATE[0] - 0.1, GATE[1] + 0.1) + [(-28.4, -24.6, 0.0, -25.96, 13.0, 5.2), (GATE[1] + 1.0, -YW + 2.0, 0.0, GATE[1] + 3.6, -YW + 4.6, 2.7), (11.4, -28.1, 0.0, 18.8, -25.7, 2.9)] + \
-            [(x - 0.45, y - 0.45, 0.0, x + 0.45, y + 0.45, 5.0) for x, y in MASTS]
+YARD_COLS = _gate_walls(-YW, -YW, YW, YW, 2.6, GATE[0] - 0.1, GATE[1] + 0.1) + [(-28.4, -24.6, 0.0, -25.96, 13.0, 5.2), (GATE[1] + 1.0, -YW + 2.0, 0.0, GATE[1] + 3.6, -YW + 4.6, 2.7), (11.4, -28.1, 0.0, 18.8, -25.7, 2.9)]
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------ the home (28 x 26 m)
 CX, CY = 13.8, 12.8; DRIVE = (3.6, 11.2)        # half the walled lot; the drive's strip along x
+
+
+def _bed(p: Part, x0, y0, x1, y1, lod, seed=0):
+    """A narrow garden bed: a low clipped hedge at the back of a concrete border, tufts of flowers in front of it."""
+    p.box(x0, y0, 0.0, x1, y1, 0.16, CON, skip=("bottom",)); p.box(x0 + 0.1, y0 + 0.1, 0.16, x1 - 0.1, y1 - 0.1, 0.19, "dry_earth", skip=("bottom",))
+    along = (x1 - x0) >= (y1 - y0); L = (x1 - x0) if along else (y1 - y0); W = (y1 - y0) if along else (x1 - x0)
+    if along: p.box(x0 + 0.2, y0 + 0.15, 0.19, x1 - 0.2, y0 + 0.15 + W * 0.42, 0.72, "hedge_green", skip=("bottom",))
+    else: p.box(x1 - 0.15 - W * 0.42, y0 + 0.2, 0.19, x1 - 0.15, y1 - 0.2, 0.72, "hedge_green", skip=("bottom",))
+    if lod: return
+    n = int(L / 0.62)
+    for k in range(n):
+        t = 0.35 + (L - 0.7) * (k + 0.5) / n; r = 0.17 + 0.05 * ((k * 7 + seed) % 3); o = W * (0.74 + 0.05 * ((k * 5 + seed) % 3 - 1)); key = ("flower_red", "flower_bougainvillea", "leaf_green", "flower_red", "leaf_green")[(k * 3 + seed) % 5]
+        x, y = (x0 + t, y0 + o) if along else (x1 - o, y0 + t); p.blob((x, y, 0.19 + r * 0.7), (r, r, r * 0.95), key, subdiv=0, jitter=0.25, seed=seed * 31 + k)
 
 
 def home(lod):
@@ -192,7 +211,7 @@ def home(lod):
     sign(p, "-y", -0.55, yf, 1.6, 0.5, 0.34, S_HOME, proud=0.04)
     p.box(x1, 3.0, 0.32, x1 + 0.04, 4.0, 2.5, "wood_door", skip=("left",))                                                                       # the side door under the porch
     # paving: painted on the plate, so only borders and beds here
-    for (bx0, by0, bx1, by1, sd) in ((-13.2, -12.2, 2.6, -10.9, 21), (-10.8, -0.9, -5.0, 0.6, 22), (11.9, -12.0, 13.2, 6.0, 23)): planter(p, bx0, by0, bx1, by1, lod, seed=sd)
+    for (bx0, by0, bx1, by1, sd) in ((-13.2, -12.2, 2.6, -10.9, 21), (-10.8, -0.9, -5.0, 0.6, 22), (11.9, -12.0, 13.2, 6.0, 23)): _bed(p, bx0, by0, bx1, by1, lod, seed=sd)
     for gx in (g0 - 0.3, g1 + 0.3):
         p.box(gx - 0.32, -CY - 0.32, 0.0, gx + 0.32, -CY + 0.32, 2.9, W3, skip=("bottom",)); p.box(gx - 0.38, -CY - 0.38, 2.9, gx + 0.38, -CY + 0.38, 3.02, INK, skip=())
         if lod == 0: p.box(gx - 0.16, -CY - 0.16, 3.02, gx + 0.16, -CY + 0.16, 3.34, GLOW, skip=("bottom",))
@@ -206,19 +225,15 @@ def home(lod):
     p.box(6.4, 9.8, 4.2, 8.8, 12.0, 4.32, GAL, skip=()); p.tube((7.6, 10.9, 4.32), (7.6, 10.9, 6.3), 0.95, 0.95, 14 if lod == 0 else 8, INK, caps=(False, True))
     p.box(10.2, 10.0, 0.0, 12.9, 12.0, 1.9, W3, skip=("bottom",)); p.box(10.0, 9.8, 1.9, 13.0, 12.2, 2.0, "roof_zinc", skip=()); p.box(10.7, 9.97, 0.3, 12.3, 10.0, 1.5, "shutter_steel", skip=("back",))
     if lod == 0:
-        band(p, x0, y0, x1, y1, 0.0, h=0.45, key=W3, out=0.03); dish(p, x0 + 1.6, y1 - 1.6, sh * 2 + 0.83) if _takes(dish, 4) else None
+        band(p, x0, y0, x1, y1, 0.0, h=0.45, key=W3, out=0.03); dish(p, x0 + 1.6, y1 - 1.6, sh * 2 + 0.83)
         for (x, y, z) in ((5.4, 4.5, 3.11), (9.2, 4.5, 3.11)): p.box(x - 0.18, y - 0.18, z, x + 0.18, y + 0.18, z + 0.04, GLOW, skip=("top",))
     return p
-
-
-def _takes(fn, n):
-    import inspect
-    return sum(1 for q in inspect.signature(fn).parameters.values() if q.default is q.empty) <= n
 
 
 HOME_COLS = [(-11.0, 1.0, 0.0, 3.0, 11.0, 7.4), (-4.4, -0.6, 0.0, 0.2, 1.0, 7.4)] + _gate_walls(-CX, -CY, CX, CY, 2.3, DRIVE[0] - 0.1, DRIVE[1] + 0.1, 0.36) + \
             [(11.0, 0.6, 0.0, 11.4, 1.0, 3.1), (11.0, 8.4, 0.0, 11.4, 8.8, 3.1), (6.4, 9.8, 0.0, 13.0, 12.2, 2.4)]
 
 extra("aro_depot_hall_a", "S", "GLOBAL", ["R-013", "R-014"], heads=[(cx, yl, _z_roof(cx) - 1.2) for cx in BAYS for yl in (-9.5, 3.0)], preset="glow_door", tags=["industrial", "logistics", "warehouse", "start_place"], intensity=1.0, range=14, poolRadius=5.0)
-extra("aro_depot_yard_a", "S", "GLOBAL", ["R-013", "R-014"], heads=[(x, y, 11.2) for x, y in MASTS] + [(GATE[0] - 0.3, -YW - 0.5, 3.1), (GATE[1] + 0.3, -YW - 0.5, 3.1)], preset="lamp", tags=["industrial", "logistics", "start_place"], intensity=1.1, range=26, poolRadius=9.0, realLight=False)
+extra("aro_depot_yard_a", "S", "GLOBAL", ["R-013", "R-014"], tags=["industrial", "logistics", "start_place"])
+extra("aro_depot_mast_a", "S", "GLOBAL", ["R-013"], heads=[(-0.9, 0.0, 11.2), (0.9, 0.0, 11.2), (0.0, -0.9, 11.2), (0.0, 0.9, 11.2)], preset="mast", tags=["street_lighting", "industrial"], intensity=1.2, range=28, poolRadius=9.0, realLight=False)
 extra("aro_home_a", "S", "GLOBAL", ["R-006", "R-009"], heads=[(5.4, 4.5, 3.0), (9.2, 4.5, 3.0), (-2.1, -1.4, 2.8), (DRIVE[0] - 0.3, -CY, 3.2), (DRIVE[1] + 0.3, -CY, 3.2)], preset="glow_door", tags=["residential", "duplex", "start_place"], intensity=1.0, range=10, poolRadius=3.5)

@@ -131,7 +131,8 @@ namespace ARO.Game
             tod.LampsChanged += on => { if (drive.Vehicle != null) drive.Vehicle.SetLights(on); };      // headlights follow the same lamp factor as the street lights (on from the middle of dusk, off in the morning); L still toggles by hand
 
             // Menu backdrop camera position: above the start of the route.
-            var n0 = route.nodes[0].position; streamer.target = new GameObject("MenuFocus").transform; streamer.target.position = n0;
+            var n0 = route.nodes[0].position; if (route.Model != null) { var first = ARO.NetCore.StartPlaces.Spots(route.Model, ARO.NetCore.StartPlaces.Depot); if (first.Count > 0) n0 = new Vector3(first[0].X, first[0].Y, first[0].Z); }      // the ground where most drives begin is built first
+            streamer.target = new GameObject("MenuFocus").transform; streamer.target.position = n0;
             Camera.main.transform.position = n0 + new Vector3(-20, 12, -30); Camera.main.transform.LookAt(n0 + Vector3.up * 3);
         }
 

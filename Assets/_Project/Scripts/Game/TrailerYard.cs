@@ -61,7 +61,7 @@ namespace ARO.Game
                 var at = _v.transform.position + _v.transform.forward * 120f; var far = at + _v.transform.forward * 3000f; _s.BeginJob(new ARO.Backend.JobDto { id = "test-job", code = "TEST", cargo_type = SmokeMode.Cargo, cargo_weight_kg = 2000, reward = 900, difficulty = 2, origin = new ARO.Backend.LocationDto { name = "the depot", world_x = at.x, world_z = at.z }, destination = new ARO.Backend.LocationDto { name = "the market", world_x = far.x, world_z = far.z } }, "test-job"); return;
             }
             if (_s.Job != null || SmokeMode.Drive && !SmokeMode.Bodies || _s.Route == null || _s.Route.Model == null) return;
-            for (int i = 0; i < TrailerCatalog.All.Count; i++) { var spot = TrailerSpots.Beside(_s.Route.Model, t.position.x, t.position.z, t.eulerAngles.y, 55f + i * 34f); if (spot.Found && !Taken(spot)) _waiting.Enqueue((TrailerCatalog.All[i], spot)); }
+            for (int i = 0; i < TrailerCatalog.All.Count; i++) { var spot = _s.StartedAt == StartPlaces.Depot ? StartPlaces.Bay(_s.Route.Model, i) : default(TrailerSpots.Spot); if (!spot.Found) spot = TrailerSpots.Beside(_s.Route.Model, t.position.x, t.position.z, t.eulerAngles.y, 55f + i * 34f); if (spot.Found && (_s.StartedAt == StartPlaces.Depot && i < StartPlaces.Bays || !Taken(spot))) _waiting.Enqueue((TrailerCatalog.All[i], spot)); }
         }
 
         bool Taken(TrailerSpots.Spot s) { foreach (var b in _bodies) if (b != null && Flat(b.transform.position, s) < 22f) return true; foreach (var w in _waiting) if (Mathf.Sqrt((w.spot.X - s.X) * (w.spot.X - s.X) + (w.spot.Z - s.Z) * (w.spot.Z - s.Z)) < 22f) return true; return false; }

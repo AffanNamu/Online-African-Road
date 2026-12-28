@@ -28,13 +28,13 @@ namespace ARO.NetCore
         public const float DepotGateU = 5f, DepotGateHalf = 6f, HomeGateU = -7.4f, HomeGateHalf = 3.8f;
 
         // where the vehicles stand on the plate, nose to the road: u across, v towards the road, the point is the middle of the vehicle
-        static readonly float[][] DepotSpots = { new[] { 5f, -5.5f }, new[] { 14f, -5.5f }, new[] { -4f, -5.5f }, new[] { 18.5f, 14f }, new[] { -10f, 14f }, new[] { -16f, 14f } };
+        static readonly float[][] DepotSpots = { new[] { 5f, -5.5f }, new[] { 14f, -5.5f }, new[] { -4f, -5.5f }, new[] { 18.5f, 14f }, new[] { -10f, 14f }, new[] { 22.7f, 14f }, new[] { -16f, 14f }, new[] { -22f, 14f } };
         static readonly float[][] HomeSpots = { new[] { -7.4f, 2.6f }, new[] { -7.4f, -4.4f } };
         /// <summary>The bays where the bodies of the long trucks wait: the place of the pin, a head backs up to it from the yard.</summary>
         public const int Bays = 4; const float BayU0 = -26.4f, BayPitch = 4.3f, BayPinV = -14.4f;
 
         /// <summary>Trucks and big buses start in the depot; cars, vans and small buses (a danfo sleeps at its driver's home) and everything on two wheels at the home.</summary>
-        public static string KindFor(string vehicleClass, float lengthM) => vehicleClass == "truck" || vehicleClass == "bus" && !(lengthM > 0f && lengthM < 7.5f) ? Depot : Home;
+        public static string KindFor(string vehicleClass, float massKg) => vehicleClass == "truck" || vehicleClass == "bus" && !(massKg > 0f && massKg < 4500f) ? Depot : Home;
 
         public static string IdOf(string kind) => kind == Depot ? DepotId : HomeId;
 
@@ -52,7 +52,8 @@ namespace ARO.NetCore
                     new SiteMarkSpec { kind = "bay_row", x = BayU0 - BayPitch * 0.5f, z = -27.6f, length = 15.4f, width = BayPitch, count = Bays, closed = true },
                     new SiteMarkSpec { kind = "arrow_straight", x = gate, z = 12f }, new SiteMarkSpec { kind = "line", x = gate - half + 0.4f, z = 25.5f, angleDeg = 90f, length = 2f * half - 0.8f, width = 0.3f }
                 } : new SiteMarkSpec[0],
-                props = depot ? new[] { new SitePropSpec { id = "yard", prop = "aro_depot_yard_a" }, new SitePropSpec { id = "hall", prop = "aro_depot_hall_a", x = 5f, z = -13f } }
+                props = depot ? new[] { new SitePropSpec { id = "yard", prop = "aro_depot_yard_a" }, new SitePropSpec { id = "hall", prop = "aro_depot_hall_a", x = 5f, z = -13f },
+                        new SitePropSpec { id = "mast_a", prop = "aro_depot_mast_a", x = 23.4f, z = 27f }, new SitePropSpec { id = "mast_b", prop = "aro_depot_mast_a", x = -26.5f, z = 27f }, new SitePropSpec { id = "mast_c", prop = "aro_depot_mast_a", x = 23.4f, z = -16f } }
                     : new[] { new SitePropSpec { id = "house", prop = "aro_home_a" }, new SitePropSpec { id = "tree", prop = "rg_ngn_tree_street_broadleaf_a", x = 8.6f, z = 7.4f, yawDeg = 40f, scale = 0.8f } }
             };
         }

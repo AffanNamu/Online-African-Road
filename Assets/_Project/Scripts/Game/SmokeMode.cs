@@ -51,6 +51,8 @@ namespace ARO.Game
             if (p.Length > 1 && spec.FullOf(p[1]) > 0f) load = p[1]; gap = LightingHour.QueryNumber(Url, "gap", 0f, 60f); bend = Mathf.Max(0f, LightingHour.QueryNumber(Url, "bend", 0f, 80f)); return true;
         }
         /// <summary>"&bodies=1": the four bodies stand beside the road, as in a drive without a job. "&hitch=1": the head connects by itself once it stands right.</summary>
+        /// <summary>"?smoke=drive&place=depot|home": the test drive starts at the world's start place, as a real one does; without it test pages start on the road.</summary>
+        public static string Place { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "place"); return v == StartPlaces.Depot || v == StartPlaces.Home ? v : null; } }
         public static bool Bodies => Drive && Url.Contains("bodies=1");
         /// <summary>"&cargo=Cement Bags": a job with that cargo, 120 m ahead, on this page alone: shows which body it asks for and where that waits.</summary>
         public static string Cargo { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "cargo"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z &()]{3,40}$") ? v : null; } }

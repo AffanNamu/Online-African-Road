@@ -52,13 +52,34 @@ namespace ARO.Game
 
         /// <summary>The place in the row at the start of the road (0 = the first), so that players who come in together do not stand in each other.</summary>
         public int StartSlot;
-        /// <summary>Spawn the player's vehicle. Default: start of the corridor; pass a position to start elsewhere (e.g. a bus stop).</summary>
+        /// <summary>The next start is a convoy's: its members stand in a row on the road, in the order of <see cref="StartSlot"/>, and set off together.</summary>
+        public bool InRow;
+        /// <summary>The place this drive began at: StartPlaces.Depot, StartPlaces.Home, or null for a start on the road.</summary>
+        public string StartedAt { get; private set; }
+
+        /// <summary>Where this vehicle stands when a drive begins: the hall of the depot or the drive of the home, on a spot where nothing else stands. False: the world has no such place (a race ground), or this start belongs on the road.</summary>
+        bool Place(VehicleDefinition def, out Vector3 at, out Quaternion facing)
+        {
+            at = Vector3.zero; facing = Quaternion.identity; StartedAt = null; if (_route.Model == null || InRow || SmokeMode.Drive && SmokeMode.Place == null) return false;
+            var spec = ARO.NetCore.VehicleCatalog.Find(def.id); string kind = SmokeMode.Place ?? ARO.NetCore.StartPlaces.KindFor(def.category == VehicleCategory.Truck ? "truck" : def.category == VehicleCategory.Bus ? "bus" : "car", spec != null ? spec.MassKg : 0f);
+            foreach (var spot in ARO.NetCore.StartPlaces.Spots(_route.Model, kind))
+            {
+                var p = new Vector3(spot.X, spot.Y, spot.Z); bool free = true;
+                foreach (var other in ARO.Multiplayer.NetworkVehicle.Active) if (other != null && !other.IsMine) { var d = other.transform.position - p; d.y = 0f; if (d.magnitude < 6f) { free = false; break; } }
+                if (!free) continue; at = p; facing = Quaternion.Euler(0f, spot.YawDeg, 0f); StartedAt = kind; Debug.Log(System.FormattableString.Invariant($"[Start] {def.id} stands at the {kind} ({p.x:F1}, {p.y:F2}, {p.z:F1}) facing {spot.YawDeg:F0}")); return true;
+            }
+            return false;
+        }
+
+        /// <summary>Spawn the player's vehicle. Default: its start place (see Place), else the start of the corridor; pass a position to start elsewhere (e.g. a bus stop).</summary>
         public void Enter(OwnedVehicleDto owned, Vector3? at = null, Quaternion? facing = null)
         {
             if (Vehicle != null) Destroy(Vehicle.gameObject);
             if (!_defs.TryGetValue(owned.definition_id, out var def)) { Say("Unknown vehicle model: " + owned.definition_id, 8f, ARO.NetCore.Severity.Error); return; }
             if (at == null && GateKeeper.TakeArrival(_route.Model, out var gateAt, out var gateFacing)) { at = gateAt; facing = gateFacing; }      // the car came here by road from another map
             else if (at == null && _route.Model != null && LastPlace.Take(_route.Model.Spec.routeId, def.id, out var lastAt, out var lastFacing)) { at = lastAt; facing = lastFacing; Say("You are back where you were.", 6f); }      // test pages: the phone loaded the page again
+            else if (at == null && Place(def, out var placeAt, out var placeFacing)) { at = placeAt; facing = placeFacing; }      // a truck in its warehouse, a car at its home
+            InRow = false;
             var n0 = _route.nodes[0].position;
             var dir = (_route.nodes[1].position - n0).normalized;
             float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
