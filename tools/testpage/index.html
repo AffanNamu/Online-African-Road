@@ -11,7 +11,7 @@
 <style>
 :root { --bg: #0a0c11; --card: #12151c; --line: rgba(255,255,255,.12); --gold: #f9b521; --text: #fff; --soft: rgba(255,255,255,.66); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; background: radial-gradient(90% 60% at 50% 0, #1b2030 0, var(--bg) 70%) fixed var(--bg); color: var(--text); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 120px max(18px, env(safe-area-inset-left)); }
+body { margin: 0; background: radial-gradient(90% 60% at 50% 0, #1b2030 0, var(--bg) 70%) fixed var(--bg); color: var(--text); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 160px max(18px, env(safe-area-inset-left)); }
 main { max-width: 1040px; margin: 0 auto; }
 header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; } header img { width: 46px; height: 46px; object-fit: contain; }
 h1 { font-size: 22px; line-height: 1.2; margin: 0; } header p { margin: 3px 0 0; color: var(--soft); font-size: 14px; }
@@ -27,7 +27,8 @@ input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label { position: relative; flex: 1; text-align: center; padding: 12px 6px; border-radius: 12px; cursor: pointer; font-weight: 500; color: var(--soft); } .seg label:has(input:checked) { background: var(--gold); color: #14161b; font-weight: 700; }
 .note { color: var(--soft); font-size: 14px; margin: 24px 0 0; max-width: 62ch; }
 .go { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); background: linear-gradient(transparent, rgba(10,12,17,.94) 30%); }
-.go button { display: block; width: 100%; max-width: 1040px; margin: 0 auto; border: 0; border-radius: 18px; padding: 17px; font: inherit; font-size: 18px; font-weight: 700; background: var(--gold); color: #14161b; cursor: pointer; } .go button:active { transform: scale(.985); }
+.go p { max-width: 1040px; margin: 0 auto 10px; text-align: center; font-size: 14px; color: var(--soft); min-height: 1.45em; }
+.go button { position: relative; overflow: hidden; display: block; width: 100%; max-width: 1040px; margin: 0 auto; border: 0; border-radius: 18px; padding: 17px; font: inherit; font-size: 18px; font-weight: 700; background: var(--gold); color: #14161b; cursor: pointer; } .go button b { position: relative; font-weight: inherit; } .go button i { position: absolute; inset: 0; background: rgba(255,255,255,.4); transform: scaleX(0); transform-origin: left; transition: transform .25s; } .go button:active { transform: scale(.985); }
 #tilt { margin-top: 14px; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 14px; padding: 11px 16px; font: inherit; font-size: 15px; }
 </style>
 </head>
@@ -42,10 +43,11 @@ input { position: absolute; opacity: 0; pointer-events: none; }
 <div><h2>Picture</h2><div class="seg" id="quality"></div></div>
 </div>
 </form>
-<p class="note">The first start loads about SIZE_MB MB, so use Wi-Fi if you can. Hold the phone sideways. The number at the top left while you drive is the speed of the game in pictures per second: 30 is good, 60 is best.</p>
+<p class="note">The game is downloaded once and then stays on this phone. Hold the phone sideways. The number at the top left while you drive is the speed of the game in pictures per second: 30 is good, 60 is best.</p>
 <button id="tilt" type="button" hidden>Allow tilt steering</button>
 </main>
-<div class="go"><button type="submit" form="f">Drive</button></div>
+<div class="go"><p id="size" aria-live="polite">Checking what is already on this phone</p><button type="submit" form="f" id="drive"><i></i><b>Drive</b></button></div>
+<script src="store.js"></script>
 <script>
 const CARS = [['car_lux_01', 'Obudu Regent'], ['car_sport_01', 'Zuma GT'], ['suv_sahel_01', 'Sahel 4x4'], ['van_danfo_01', 'Lagos Danfo'], ['truck_medium_01', 'Truck'], ['bus_city_01', 'City bus']];
 const PICK = {
@@ -58,7 +60,17 @@ const radio = (name, value, first) => `<input type="radio" name="${name}" value=
 cars.innerHTML = CARS.map(([id, n]) => `<label class="car">${radio('vehicle', id, CARS[0][0])}<img src="cars/${id}.webp" alt=""><span>${n}</span></label>`).join('');
 for (const [k, list] of Object.entries(PICK)) if (!list.some(([v]) => v === kept[k])) delete kept[k];      // a choice that this page no longer has
 for (const [k, list] of Object.entries(PICK)) document.getElementById(k).innerHTML = list.map(([v, n]) => `<label>${radio(k, v, list[0][0])}${n}</label>`).join('');
-f.onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); localStorage.setItem('aro.test', JSON.stringify(d)); location.href = `play/index.html?smoke=drive&remember=1&vehicle=${d.vehicle}&${d.place}&hour=${d.hour}&quality=${d.quality}`; };
+const line = document.getElementById('size'), text = document.querySelector('#drive b'), bar = document.querySelector('#drive i'), mb = n => n >= 10485760 ? Math.ceil(n / 1048576) : Math.max(0.1, Math.ceil(n / 104857.6) / 10); let busy = false;
+const chosen = () => Object.fromEntries(new FormData(f));
+// before anything is downloaded the player sees how much it is
+const look = async () => { if (busy) return; const v = chosen().vehicle; try { const n = await aroStore.toDownload(v); if (busy || v !== chosen().vehicle) return; line.textContent = n > 0 ? 'Uses ' + mb(n) + ' MB of your data, once. Then it stays on this phone.' : 'Already on this phone. A start uses less than 1 MB.'; text.textContent = n > 0 ? 'Download ' + mb(n) + ' MB and drive' : 'Drive'; } catch (e) { line.textContent = 'No network just now.'; text.textContent = 'Try again'; } };
+f.onchange = look; look(); addEventListener('pageshow', e => { if (e.persisted) { busy = false; bar.style.transform = ''; look(); } });
+f.onsubmit = async e => {
+  e.preventDefault(); if (busy) return; busy = true; const d = chosen(); localStorage.setItem('aro.test', JSON.stringify(d));
+  try { await aroStore.download(d.vehicle, (done, all) => { if (!all) return; text.textContent = 'Downloading ' + mb(done) + ' of ' + mb(all) + ' MB'; bar.style.transform = 'scaleX(' + done / all + ')'; line.textContent = 'Keep this page open. If it stops, it goes on from the same place.'; }); }
+  catch (x) { busy = false; bar.style.transform = ''; await look(); line.textContent = 'The network stopped. What has arrived is kept: press again to go on.'; return; }
+  location.href = `play/index.html?smoke=drive&remember=1&vehicle=${d.vehicle}&${d.place}&hour=${d.hour}&quality=${d.quality}${/[?&]textures=phone/.test(location.search) ? '&textures=phone' : ''}`;
+};
 if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) { tilt.hidden = false; tilt.onclick = async () => { try { tilt.textContent = await DeviceMotionEvent.requestPermission() === 'granted' ? 'Tilt steering is allowed' : 'Tilt steering was not allowed'; } catch (x) { tilt.textContent = 'Tilt steering is not possible here'; } }; }
 </script>
 </body>
