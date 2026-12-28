@@ -56,6 +56,7 @@ namespace ARO.Game
             var dir = (_route.nodes[1].position - n0).normalized;
             float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
             float lateralOffset = -1f;
+            if (at == null && sStart <= 0f && _route.Model != null) sStart = ARO.NetCore.RoadEnds.DriveStart(_route.Model.Spec, _route.Model.Length);          // a map cut out of a longer road starts well inside, never on the cut end
             if (sStart > 0f && _route.Model != null)
             {
                 var corridor = at == null && SmokeMode.StartCorridor != null ? _route.Model.CorridorById(SmokeMode.StartCorridor) : null;       // test pages only: measure `start` along a junction stub, road or ring (?corridor=id)
@@ -281,6 +282,16 @@ namespace ARO.Game
             }
         }
 
+        float _wetSince = -1f;
+        /// <summary>Stand the vehicle on the nearest road, in its lane; it is held until the ground there is built.</summary>
+        void PutBackOnRoad(Vector3 pos)
+        {
+            var f = Vehicle.transform.forward; Vector3 at = _lastSafe; var rot = _lastSafeRot;
+            if (ARO.NetCore.RoadEnds.BackOnRoad(_route.Model, new ARO.NetCore.V3(pos.x, pos.y, pos.z), f.x, f.z, 2500f, out var p, out var way)) { at = new Vector3(p.X, p.Y, p.Z); rot = Quaternion.LookRotation(new Vector3(way.X, 0f, way.Z)); }
+            _holdRb.linearVelocity = Vector3.zero; _holdRb.angularVelocity = Vector3.zero; Vehicle.transform.SetPositionAndRotation(at + Vector3.up * 1.4f, rot); _holdRb.position = at + Vector3.up * 1.4f; _holdRb.rotation = rot;
+            _holdRb.constraints = RigidbodyConstraints.FreezeAll; _holdSince = Time.unscaledTime; _holding = true; _lastSafe = at; _lastSafeRot = rot; Debug.Log($"[Drive] out of the water at {pos}, back on the road at {at}");
+        }
+
         /// <summary>Remember the last good spot; if the vehicle ever leaves the world, put it back instead of letting it fall forever.</summary>
         void WatchVehicle()
         {
@@ -295,6 +306,13 @@ namespace ARO.Game
                 Say("Vehicle recovered to the road.", 4f, ARO.NetCore.Severity.Error);
                 return;
             }
+            if (_route != null && _route.Model != null && ARO.NetCore.RoadEnds.InWater(_route.Model, new ARO.NetCore.V3(pos.x, pos.y, pos.z)))
+            {
+                if (_wetSince < 0f) { _wetSince = Time.time; Say("In the water: back to the road.", 3f, ARO.NetCore.Severity.Warning); }
+                else if (Time.time - _wetSince > 1.6f) { _wetSince = -1f; PutBackOnRoad(pos); }
+                return;
+            }
+            _wetSince = -1f;
             if (Time.time >= _nextSafe && Vehicle.SpeedKmh < 250f && pos.y > floor - 2f) { _nextSafe = Time.time + 1f; _lastSafe = pos; _lastSafeRot = Quaternion.Euler(0f, t.eulerAngles.y, 0f); }
             if (SmokeMode.Drive && Time.unscaledTime >= _nextLog)
             {

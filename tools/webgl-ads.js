@@ -21,7 +21,7 @@ const results = []; const check = (name, ok, detail) => { results.push({ name, o
   const page = await browser.newPage({ viewport: { width: 1024, height: 576 } }); const logs = [], errors = []; page.on('console', m => logs.push(m.text())); page.on('pageerror', e => errors.push(String(e)));
   const has = re => logs.some(l => re.test(l)); const waitFor = async (re, secs) => { for (let i = 0; i < secs * 4; i++) { if (has(re)) return true; await page.waitForTimeout(250); } return false; };
   // the shipped route has a hand-placed billboard at 7,000 m; 6,900 puts the truck 100 m before it
-  await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&hold=1&adtest=1&quality=${quality}&start=6900`);
+  await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&hold=1&adtest=1&quality=${quality}&start=8648`);
   const started = await waitFor(/\[Smoke\] drive scenario/, 150), ground = started && await waitFor(/\[Drive\] ground ready/, 90), held = ground && await waitFor(/\[Drive\] smoke hold: vehicle frozen/, 60);
   check('the drive scenario started and the truck stood on real ground', started && ground && held, started ? '' : 'the build did not start');
   check('the advertising service started in fixture mode', has(/\[Ads\] ready \(fixture/), (logs.find(l => /^\[Ads\]/.test(l)) || 'no [Ads] line').slice(0, 160));

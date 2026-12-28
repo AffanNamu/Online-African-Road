@@ -95,7 +95,7 @@ class City:
                     for o in done:
                         so, d, _ = o.curve.nearest(p)
                         if abs(c.height(s) - o.curve.height(so)) < 1.0 and d < snap and 6.0 < so < o.curve.length - 6.0 and (best is None or d < best[0]): best = (d, o, so)
-                    if best and not any(abs(x[0] - s) < snap + 25.0 for x in cuts): cuts.append((s, "road", best[1], best[2], "snap"))
+                    if best and not any(abs(x[0] - s) < (snap + 25.0 if best[0] > 1.0 else 20.0) for x in cuts): cuts.append((s, "road", best[1], best[2], "snap"))
             cuts.sort(key=lambda x: x[0]); merged = []
             for x in cuts:
                 if merged and x[0] - merged[-1][0] < shortest: bad.append("%s: two crossings %.0f m apart at %.0f (%s, %s); the second is skipped" % (st.id, x[0] - merged[-1][0], x[0], merged[-1][2]["id"] if isinstance(merged[-1][2], dict) else merged[-1][2].id, x[2]["id"] if isinstance(x[2], dict) else x[2].id)); continue

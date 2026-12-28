@@ -473,6 +473,7 @@ namespace ARO.NetCore
                 if (p.scale <= 0f) e.Add("prop placement '" + p.id + "': scale must be positive");
             }
 
+            RoadEnds.Validate(spec, L, e);
             if (!(spec.walkwayPeople >= 0f && spec.walkwayPeople <= 10f)) e.Add("walkwayPeople must be 0..10");
             if (spec.traffic != null)
             {

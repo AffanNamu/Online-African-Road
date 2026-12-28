@@ -112,7 +112,7 @@ public abstract class LagosDistrict<T> : CityDistrict<T>
 /// <summary>Lagos Island and the Third Mainland Bridge (tools/cities/lagos.py).</summary>
 public class LagosRouteTests : LagosDistrict<LagosRouteTests>
 {
-    protected override string Id => "ng-lagos-island"; protected override string SkylineFile => "lagos_skyline.json"; protected override float OnTheBridge => 600f;
+    protected override string Id => "ng-lagos-island"; protected override string SkylineFile => "lagos_skyline.json"; protected override float OnTheBridge => 2200f;
 
     [Fact]
     public void TheIslandHasItsTowersChurchesAndMosques()
@@ -138,7 +138,7 @@ public class LagosVictoriaTests : LagosDistrict<LagosVictoriaTests>
 /// <summary>Eko Bridge, Apapa and the port (tools/cities/apapa.py).</summary>
 public class LagosApapaTests : LagosDistrict<LagosApapaTests>
 {
-    protected override string Id => "ng-lagos-apapa"; protected override string SkylineFile => "lagos_apapa_skyline.json"; protected override float OnTheBridge => 800f;
+    protected override string Id => "ng-lagos-apapa"; protected override string SkylineFile => "lagos_apapa_skyline.json"; protected override float OnTheBridge => 1500f;
 
     [Fact]
     public void ThePortHasItsStacksShedsCranesAndShips()
@@ -165,7 +165,7 @@ public class FleetTests
         }
     }
 
-    [Theory] [InlineData("ng-lagos-apapa")] [InlineData("ng-lagos-island")]
+    [Theory] [InlineData("ng-lagos-apapa")] [InlineData("ng-lagos-island")] [InlineData("ng-portharcourt-city")]
     public void ShipsAndBoatsStayOnTheWater(string id)
     {
         var m = Of(id); var pieces = new List<Fleet.Piece>();
@@ -213,7 +213,7 @@ public class FleetTests
 /// <summary>The packed route files the game ships (PackedText.cs) against the readable ones.</summary>
 public class PackedTextTests
 {
-    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")] [InlineData("ng-lagos-apapa")] [InlineData("ng-abuja-central")] [InlineData("ng-kaduna-city")] [InlineData("ng-lokoja-city")]
+    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")] [InlineData("ng-lagos-apapa")] [InlineData("ng-abuja-central")] [InlineData("ng-kaduna-city")] [InlineData("ng-lokoja-city")] [InlineData("ng-portharcourt-city")]
     public void TheShippedFileIsTheReadableOne(string id)
     {
         string F(string ext) => Path.Combine(AppContext.BaseDirectory, id + ".route" + ext); var packed = File.ReadAllBytes(F(".bytes")); Assert.True(PackedText.IsPacked(packed)); Assert.Equal(File.ReadAllText(F(".json")), PackedText.Read(packed));
