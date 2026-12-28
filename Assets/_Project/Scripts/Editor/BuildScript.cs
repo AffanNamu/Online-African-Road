@@ -70,6 +70,29 @@ namespace ARO.Editor
         }
         const string PickPhone = "window.aroPhone = (() => { if (/[?&]textures=phone/.test(location.search)) return true; try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const has = n => !!g.getExtension(n), phone = has('WEBGL_compressed_texture_astc') && !has('WEBGL_compressed_texture_s3tc'); const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return phone; } catch (e) { return false; } })();";
 
+        const int PhoneMemoryMb = 320; const string VehiclesIn = "Assets/ThirdParty/ARO/Resources/Vehicles", VehiclesAside = "Library/VehicleFiles";
+
+        /// <summary>Takes the vehicle files (a hundred MB) out of the data file; the page reads the ones it needs from its own folder (Vehicles.VehicleFiles).</summary>
+        static void VehiclesOut()
+        {
+            if (!Directory.Exists(VehiclesIn)) return; Directory.CreateDirectory(VehiclesAside);
+            foreach (var f in Directory.GetFiles(VehiclesIn, "*.bytes")) { var to = Path.Combine(VehiclesAside, Path.GetFileName(f)); File.Copy(f, to, true); File.Delete(f); File.Delete(f + ".meta"); } AssetDatabase.Refresh();
+        }
+
+        /// <summary>Puts them back into the project and, packed, beside the finished page; the page fetches the traffic and the chosen vehicle while the game itself is still on its way.</summary>
+        static void VehiclesBack(string output)
+        {
+            if (!Directory.Exists(VehiclesAside)) return; long all = 0; var files = Directory.GetFiles(VehiclesAside, "*.bytes"); string to = output == null ? null : Path.Combine(output, "StreamingAssets", "Vehicles"); if (to != null) Directory.CreateDirectory(to);
+            foreach (var f in files)
+            {
+                string name = Path.GetFileName(f); if (to != null) { var b = File.ReadAllBytes(f); using (var o = File.Create(Path.Combine(to, name + ".gz"))) { using (var z = new System.IO.Compression.GZipStream(o, System.IO.Compression.CompressionLevel.Optimal, true)) z.Write(b, 0, b.Length); all += o.Length; } }
+                File.Copy(f, Path.Combine(VehiclesIn, name), true); File.Delete(f);
+            }
+            AssetDatabase.Refresh(); if (output == null || files.Length == 0) return; Console.WriteLine($"Vehicle files beside the game: {files.Length}, {all / 1048576} MB packed");
+            string page = Path.Combine(output, "index.html"), traffic = string.Join(",", files.Select(f => Path.GetFileNameWithoutExtension(f)).Where(n => n.EndsWith("_traffic")).Select(n => "'" + n + "'"));
+            File.WriteAllText(page, File.ReadAllText(page).Replace("</head>", "    <script>(() => { const all = [" + traffic + "], v = (/[?&]vehicle=([a-z0-9_]+)/.exec(location.search) || [])[1], files = window.aroFiles = {}; if (v) all.unshift(v); for (const n of all) { const f = n + '.bytes.gz'; fetch('StreamingAssets/Vehicles/' + f).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b && window.aroFiles) files[f] = new Uint8Array(b); }).catch(() => { }); } setTimeout(() => { window.aroFiles = null; }, 240000); })();</script>\n  </head>"));
+        }
+
         static void Build(BuildTarget target, string output)
         {
             if (!Prepare()) return;
@@ -77,8 +100,14 @@ namespace ARO.Editor
             if (target == BuildTarget.WebGL) PlayerSettings.WebGL.decompressionFallback = true;
             // test builds (-functionNames file): the names of the functions in a file of their own (Build/*.symbols.json), so that a stand-still in a browser can be read
             if (target == BuildTarget.WebGL && Arg("-functionNames") == "file") PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.External;
+            bool phones = target == BuildTarget.WebGL && Environment.GetCommandLineArgs().Contains("-phoneTextures");
+            if (phones)
+            {   // docs/TOUCH_CONTROLS.md, "The memory of a phone": the game's memory has its size from the start (Safari copies the whole of it whenever it grows, in the middle of a drive), and grows in small steps after that
+                PlayerSettings.WebGL.initialMemorySize = PhoneMemoryMb; PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Linear; PlayerSettings.WebGL.linearMemoryGrowthStep = 32; PlayerSettings.WebGL.dataCaching = false; VehiclesOut();
+            }
             bool ok = Player(target, output, BuildOptions.None);
-            if (target == BuildTarget.WebGL && ok) { WebBrand.Apply(output); if (Environment.GetCommandLineArgs().Contains("-phoneTextures")) ok = PhoneData(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), output); }
+            if (target == BuildTarget.WebGL && ok) { WebBrand.Apply(output); if (phones) ok = PhoneData(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), output); }
+            if (phones) VehiclesBack(ok ? output : null);
             EditorApplication.Exit(ok ? 0 : 1);
         }
 

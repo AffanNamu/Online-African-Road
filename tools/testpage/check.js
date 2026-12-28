@@ -17,5 +17,10 @@ const server = http.createServer((q, a) => { let p = decodeURIComponent(q.url.sp
     check(name + ': the ground is under the wheels', logs.some(l => l.includes('[Drive] ground ready'))); await page.waitForTimeout(6000); await page.screenshot({ path: (live ? 'testpage-live-' : 'testpage-') + name + '-1.png' });
     await page.keyboard.down('w'); await page.waitForTimeout(25000); await page.screenshot({ path: (live ? 'testpage-live-' : 'testpage-') + name + '-2.png' }); await page.keyboard.up('w');
   }
+  // a phone that loads the page again by itself: nothing says goodbye to the page, so what it kept is still there, and the drive goes on at the same place
+  const kept = await page.evaluate(() => localStorage.getItem('aro.place')); if (kept) {
+    logs.length = 0; await page.goto('about:blank'); await page.goto(base + 'index.html'); await page.evaluate(v => localStorage.setItem('aro.place', v), kept); await page.goto(base + 'play/index.html?smoke=drive&remember=1&vehicle=bus_city_01&route=ng-lagos-island&start=700&hour=9&quality=low'); for (let i = 0; i < 960 && !logs.some(l => l.includes('[Drive] ground ready')); i++) await page.waitForTimeout(250);
+    console.log('kept', kept, logs.filter(l => l.includes('[Place]')).join(' ')); check('after a reload the drive goes on where it was', logs.some(l => l.includes('[Place] the page was loaded again'))); await page.waitForTimeout(6000); await page.screenshot({ path: (live ? 'testpage-live-' : 'testpage-') + 'after-reload.png' });
+  } else console.log('this build does not keep the place yet');
   check('nothing threw', !errors.length); errors.forEach(e => console.log(e.slice(0, 300))); await b.close(); server.close(); process.exit(bad ? 1 : 0);
 })();

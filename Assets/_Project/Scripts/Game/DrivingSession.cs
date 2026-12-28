@@ -58,6 +58,7 @@ namespace ARO.Game
             if (Vehicle != null) Destroy(Vehicle.gameObject);
             if (!_defs.TryGetValue(owned.definition_id, out var def)) { Say("Unknown vehicle model: " + owned.definition_id, 8f, ARO.NetCore.Severity.Error); return; }
             if (at == null && GateKeeper.TakeArrival(_route.Model, out var gateAt, out var gateFacing)) { at = gateAt; facing = gateFacing; }      // the car came here by road from another map
+            else if (at == null && _route.Model != null && LastPlace.Take(_route.Model.Spec.routeId, def.id, out var lastAt, out var lastFacing)) { at = lastAt; facing = lastFacing; Say("You are back where you were.", 6f); }      // test pages: the phone loaded the page again
             var n0 = _route.nodes[0].position;
             var dir = (_route.nodes[1].position - n0).normalized;
             float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
@@ -108,7 +109,7 @@ namespace ARO.Game
             // Freeze the vehicle until the streamer has built the ground under it; otherwise it drops through the world.
             _holdRb = Vehicle.GetComponent<Rigidbody>(); _holdRb.constraints = RigidbodyConstraints.FreezeAll; _holdSince = Time.unscaledTime; _holding = true;
             _lastSafe = Vehicle.transform.position; _lastSafeRot = Vehicle.transform.rotation; _nextSafe = 0f;
-            _vehicleId = owned.id;
+            _vehicleId = owned.id; _defId = def.id;
             Cam.target = Vehicle.transform; Streamer.target = Vehicle.transform; Streamer.route = _route;
             Vehicle.CameraRequested += OnCameraRequested;   // C / Shift+C / 1-8 / gamepad Y reach the camera through the vehicle's input, not a second key reader
             Active = true; Time.timeScale = 1f;
@@ -119,7 +120,7 @@ namespace ARO.Game
         void OnCameraRequested(ARO.Input.CameraRequest r) { if (Active && !_holding && Cam != null) Cam.Request(r, "input"); }
 
         public void Pause(bool paused) { Active = !paused; Time.timeScale = paused ? 0f : 1f; }
-        public string VehicleId => _vehicleId;
+        public string VehicleId => _vehicleId; string _defId;
 
         /// <summary>Called after the server accepted the job.</summary>
         public void BeginJob(JobDto job, string assignmentId)
@@ -303,7 +304,7 @@ namespace ARO.Game
                 Say("Vehicle recovered to the road.", 4f, ARO.NetCore.Severity.Error);
                 return;
             }
-            if (Time.time >= _nextSafe && Vehicle.SpeedKmh < 250f && pos.y > floor - 2f) { _nextSafe = Time.time + 1f; _lastSafe = pos; _lastSafeRot = Quaternion.Euler(0f, t.eulerAngles.y, 0f); }
+            if (Time.time >= _nextSafe && Vehicle.SpeedKmh < 250f && pos.y > floor - 2f) { _nextSafe = Time.time + 1f; _lastSafe = pos; _lastSafeRot = Quaternion.Euler(0f, t.eulerAngles.y, 0f); if (t.up.y > 0.8f && _route != null && _route.Model != null) LastPlace.Keep(_route.Model.Spec.routeId, _defId, pos, t.eulerAngles.y); }
             if (SmokeMode.Drive && Time.unscaledTime >= _nextLog)
             {
                 _nextLog = Time.unscaledTime + 1f;

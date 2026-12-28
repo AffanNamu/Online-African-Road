@@ -18,6 +18,8 @@ jobs:
           - { name: kano-iphone, query: 'nodxt=1&vehicle=car_sport_01&route=ng-kano-city&corridor=fi02_street_1&start=400' }
           - { name: lagos-iphone, query: 'nodxt=1&vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
           - { name: lagos-computer, query: 'vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
+          - { name: lagos-phonefile, query: 'textures=phone&vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
+          - { name: kano-phonefile, query: 'textures=phone&vehicle=car_sport_01&route=ng-kano-city&corridor=fi02_street_1&start=400' }
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:
       - uses: actions/checkout@v4
