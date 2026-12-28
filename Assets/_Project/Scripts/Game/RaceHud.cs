@@ -82,9 +82,9 @@ namespace ARO.Game
             var sim = _race.Sim; string big = "", hint = ""; int size = 190; var col = UIKit.TextCol;
             if (_race.State == RaceSession.Phase.Loading) { big = "GET READY"; size = 90; hint = _race.WaitingForPlayers ? $"On the grid: {_race.Room.OnGrid} of {_race.Room.Members} players" : "The cars are going to the line"; }
             else if (_race.Waiting) { big = "LOADING THE ROAD"; size = 72; hint = "Everybody waits, the clock too"; }
-            else if (!sim.Started) { int left = Mathf.CeilToInt(-sim.Clock); big = left > 3 ? "READY" : left.ToString(); if (left > 3) size = 110; hint = _race.Event.Name + ": 2 km. The strongest engine wins."; }
+            else if (!sim.Started) { int left = Mathf.CeilToInt(-sim.Clock); big = left > 3 ? "READY" : left.ToString(); if (left > 3) size = 110; hint = _race.Event.Name + (_race.Event.Trial ? ": 2 km against the clock." : ": 2 km. The strongest engine wins."); }
             else if (sim.Clock < 1.4f) { big = "GO!"; col = UIKit.Good; }
-            else if (_race.State == RaceSession.Phase.Over && _result == null && _race.Result != null) { int place = _race.Result.FindIndex(r => r.IsPlayer) + 1; big = place == 1 ? "YOU WON!" : "FINISH: " + RaceSim.PlaceText(place); size = 110; col = place == 1 ? Brand.Gold : UIKit.TextCol; }
+            else if (_race.State == RaceSession.Phase.Over && _result == null && _race.Result != null) { int place = _race.Result.FindIndex(r => r.IsPlayer) + 1; big = _race.Event.Trial ? "FINISH: " + RaceSim.TimeText(sim.Player.FinishTime) : place == 1 ? "YOU WON!" : "FINISH: " + RaceSim.PlaceText(place); size = 110; col = place == 1 ? Brand.Gold : UIKit.TextCol; }
             if (_big.text != big) _big.text = big; _big.fontSize = size; _big.color = col; if (_hint.text != hint) _hint.text = hint;
         }
 
@@ -95,6 +95,7 @@ namespace ARO.Game
         public void Refresh()
         {
             var sim = _race.Sim; if (sim == null || !_shown) return; var me = sim.Player; var order = sim.Order(); int place = order.IndexOf(me) + 1; _name.text = _race.Event.Name.ToUpperInvariant(); _place.text = sim.Started ? RaceSim.PlaceText(place) : "Grid"; _of.text = "of " + order.Count + (me.Finished ? "" : "   " + Mathf.Max(0f, sim.Track.FinishS - me.S).ToString("0") + " m to go");
+            if (_race.Event.Trial) { _place.text = "Solo"; string left = Mathf.Max(0f, sim.Track.FinishS - me.S).ToString("0") + " m to go"; _of.text = me.Finished ? "" : left; }
             _time.text = RaceSim.TimeText(me.Finished ? me.FinishTime : Mathf.Max(0f, sim.Clock));
             for (int i = 0; i < _rows.Count; i++)
             {
@@ -109,10 +110,12 @@ namespace ARO.Game
         static Color Paint(Racer x) => x.IsPlayer ? Brand.Gold : new Color(Mathf.Max(0.22f, x.R), Mathf.Max(0.22f, x.G), Mathf.Max(0.22f, x.B), 1f);
 
         /// <summary>The result, with what decided it. Null takes it away.</summary>
+        public bool ShowsResult => _result != null;
         public void ShowResult(List<Racer> list)
         {
             if (_result != null) { Destroy(_result); _result = null; } if (_panel != null) _panel.SetActive(list == null); if (_leave != null) _leave.SetActive(list == null); if (_bar != null) _bar.gameObject.SetActive(list == null); if (list == null) return;
             var mid = new Vector2(0.5f, 0.5f); var p = UIGfx.Panel(_t, "Result", new Color(0.035f, 0.036f, 0.044f, 0.95f), mid, mid, new Vector2(-470, -330), new Vector2(470, 330)); _result = p.gameObject; p.raycastTarget = true; var c = p.transform; var me = list.First(x => x.IsPlayer); int place = list.IndexOf(me) + 1; var best = list[0];
+            if (_race.Event.Trial && list.Count == 1) { Trial(c, me); return; }
             var head = Lab(c, place == 1 ? "YOU WON!" : "YOU CAME " + RaceSim.PlaceText(place).ToUpperInvariant(), 58, place == 1 ? Brand.Gold : UIKit.TextCol, TextAnchor.MiddleCenter, 0, 26, 940, 70); head.font = Brand.FontOf("ExtraBold");
             int other = list.Where(x => !x.IsPlayer).Select(x => x.Hp).DefaultIfEmpty(0).Max(); bool weaker = me.Hp <= best.Hp;
             string why = place == 1 ? (me.Hp > other ? "Your engine was the strongest: " + me.Hp + " hp against " + other + " hp." : "Well driven: the strongest engine had " + other + " hp, yours " + me.Hp + " hp.") : weaker ? best.Name + "'s engine has " + best.Hp + " hp, yours has " + me.Hp + " hp. A stronger engine wins this." : "You had the stronger engine. Stay on the gas from the green light to the line."; Lab(c, why, 21, UIKit.Muted, TextAnchor.MiddleCenter, 0, 100, 940, 34);
@@ -122,9 +125,23 @@ namespace ARO.Game
                 Lab(row, RaceSim.PlaceText(i + 1), 30, UIKit.TextCol, TextAnchor.MiddleLeft, 24, 12, 80, 38); UIGfx.Shape(row, "Chip", UIGfx.Disc, Paint(x), new Vector2(128, -31), 26f, tl); Lab(row, x.IsPlayer ? "You" : x.Name, 30, UIKit.TextCol, TextAnchor.MiddleLeft, 160, 12, 240, 38); Lab(row, RaceMenu.CarName(x.VehicleId), 22, UIKit.Muted, TextAnchor.MiddleLeft, 330, 12, 220, 38);
                 Lab(row, x.Hp + " hp", 30, Brand.Gold, TextAnchor.MiddleRight, 530, 12, 130, 38); Lab(row, RaceSim.TimeText(x.FinishTime), 30, UIKit.TextCol, TextAnchor.MiddleRight, 680, 12, 140, 38);
             }
-            if (list.Count <= 4 && _race.Pay.Why != null) { var pay = _race.Pay; var line = Lab(c, pay.Total > 0 ? "+" + RaceShop.N(pay.Total) + " test coins" : "No coins this time", 30, Brand.Gold, TextAnchor.MiddleCenter, 0, 456, 940, 40); line.font = Brand.FontOf("ExtraBold"); Lab(c, pay.Why, 20, UIKit.Muted, TextAnchor.MiddleCenter, 0, 496, 940, 30); }
+            if (list.Count <= 4 && _race.Pay.Why != null) { var pay = _race.Pay; var line = Lab(c, Coins(pay), 30, Brand.Gold, TextAnchor.MiddleCenter, 0, 456, 940, 40); line.font = Brand.FontOf("ExtraBold"); Lab(c, pay.Why, 20, UIKit.Muted, TextAnchor.MiddleCenter, 0, 496, 940, 30); }
             bool change = place != 1 && weaker; var bl = Vector2.zero; var dark = new Color(0.17f, 0.175f, 0.20f, 1f); Press(c, !change ? "RACE AGAIN" : "STRONGER ENGINE", bl, new Vector2(50, 34), new Vector2(270, 74), Brand.Gold, Color.black, () => { if (!change) _race.Again(); else _race.OpenShop(_race.CarId); });
             Press(c, !change ? "OTHER RACE" : "RACE AGAIN", bl, new Vector2(335, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => { if (!change) _race.ChangeCar(); else _race.Again(); }); Press(c, "LEAVE", bl, new Vector2(620, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => _race.Leave());
+        }
+
+        static string Coins(RacePay pay) => pay.Pending ? "One moment" : pay.Total > 0 ? "+" + RaceShop.N(pay.Total) + (RaceBank.Real ? " coins" : " test coins") : "No coins this time";
+
+        /// <summary>The result of a time trial: the time, the best one of the class and the place it gives.</summary>
+        void Trial(Transform c, Racer me)
+        {
+            var pay = _race.Pay; var cls = EngineClasses.Of(VehicleCatalog.Find(me.VehicleId).Class, me.Hp); var tl = new Vector2(0, 1); bool record = pay.Record && !pay.Pending;
+            var head = Lab(c, record ? "YOUR BEST TIME!" : "TIME TRIAL", 50, record ? Brand.Gold : UIKit.TextCol, TextAnchor.MiddleCenter, 0, 30, 940, 64); head.font = Brand.FontOf("ExtraBold"); Lab(c, RaceMenu.CarName(me.VehicleId) + ", " + me.Hp + " hp, " + cls.Name + " class", 22, UIKit.Muted, TextAnchor.MiddleCenter, 0, 98, 940, 34);
+            var time = Lab(c, RaceSim.TimeText(me.FinishTime), 112, UIKit.TextCol, TextAnchor.MiddleCenter, 0, 146, 940, 130); time.font = Brand.FontOf("ExtraBold");
+            string[] a = { "Best this month", "Your place" }, b = { pay.Best > 0f ? RaceSim.TimeText(pay.Best) : "...", pay.Rank > 0 ? RaceSim.PlaceText(pay.Rank) : pay.Pending ? "..." : "Not ranked" }; if (!RaceBank.Real) { a[0] = "Best on this device"; b[1] = "Rankings open later"; }
+            for (int i = 0; i < 2; i++) { var row = UIGfx.Panel(c, "Row", new Color(1f, 1f, 1f, 0.05f), tl, tl, new Vector2(50 + i * 427, -400), new Vector2(463 + i * 427, -300)).transform; Lab(row, a[i], 19, UIKit.Muted, TextAnchor.MiddleCenter, 0, 12, 413, 28); Lab(row, b[i], b[i].Length > 12 ? 24 : 34, Brand.Gold, TextAnchor.MiddleCenter, 0, 44, 413, 44).font = Brand.FontOf("Bold"); }
+            var line = Lab(c, Coins(pay), 30, Brand.Gold, TextAnchor.MiddleCenter, 0, 438, 940, 40); line.font = Brand.FontOf("ExtraBold"); Lab(c, pay.Why ?? "", 20, UIKit.Muted, TextAnchor.MiddleCenter, 0, 482, 940, 30);
+            var bl = Vector2.zero; var dark = new Color(0.17f, 0.175f, 0.20f, 1f); Press(c, "DRIVE AGAIN", bl, new Vector2(50, 34), new Vector2(270, 74), Brand.Gold, Color.black, () => _race.Again()); Press(c, "RANKINGS", bl, new Vector2(335, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => _race.OpenBoard(cls.Id)); Press(c, "LEAVE", bl, new Vector2(620, 34), new Vector2(270, 74), dark, UIKit.TextCol, () => _race.Leave());
         }
     }
 

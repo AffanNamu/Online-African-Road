@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace ARO.Game
 {
     /// <summary>
-    /// The race garage (cars and trucks by class, engines, colours, wheels) and the coin shop, in the game's near-black, gold and white. A TEST SHOP: it spends test coins that live on this device (TestPurse), takes no money, and touches neither the
-    /// player's real wallet nor the server. What a real shop needs is written in docs/RACES.md and waits for the owner.
+    /// The race garage (cars and trucks by class, engines, colours, wheels, selling) and the coins page, in the game's near-black, gold and white. It shows and spends what RaceBank gives it: the player's own account when the server
+    /// has the race garage, otherwise test coins on this device. It takes no money: coin packs exist in the test shop only (docs/RACES.md).
     /// </summary>
     public sealed class RaceShop : MonoBehaviour
     {
@@ -16,7 +16,7 @@ namespace ARO.Game
         static TestPurse _purse;
         /// <summary>The test purse of this device.</summary>
         public static TestPurse Purse { get => _purse ?? (_purse = TestPurse.Load(PlayerPrefs.GetString(PurseKey, ""))); set => _purse = value; }
-        public static void Keep() { if (SmokeMode.RaceEvent != null) return; PlayerPrefs.SetString(PurseKey, Purse.Save()); PlayerPrefs.Save(); }
+        public static void Keep() { if (SmokeMode.RaceEvent != null || Purse.Real) return; PlayerPrefs.SetString(PurseKey, Purse.Save()); PlayerPrefs.Save(); }
         /// <summary>Days as they are counted in Nigeria.</summary>
         public static int Today => (int)(DateTime.UtcNow.AddHours(1) - new DateTime(2026, 1, 1)).TotalDays;
         public static string N(int coins) => coins.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
@@ -25,7 +25,7 @@ namespace ARO.Game
         enum Part { Engine, Colour, Wheels }
         static readonly Color Chosen = new Color(0.17f, 0.135f, 0.05f, 1f);
 
-        RaceSession _race; GameObject _root; RectTransform _stage, _page; ShowroomStage _show; bool _coins, _good; Part _part; VehicleStyle _try = new VehicleStyle(); string _shown; string _car = RacePrices.Starter, _msg; Text _toast; float _toastUntil;
+        RaceSession _race; GameObject _root; RectTransform _stage, _page; ShowroomStage _show; bool _coins, _good, _busy, _selling; Part _part; VehicleStyle _try = new VehicleStyle(); string _shown; string _car = RacePrices.Starter, _msg; Text _toast; float _toastUntil;
         public bool IsOpen => _root != null && _root.activeSelf;
 
         public void Init(RaceSession race)
@@ -33,21 +33,23 @@ namespace ARO.Game
             _race = race; var c = UIKit.CreateCanvas("RaceShop", 9); _root = c.gameObject; transform.SetParent(_root.transform, false); var back = new GameObject("Back", typeof(RectTransform), typeof(Image)); back.transform.SetParent(_root.transform, false);
             var rt = (RectTransform)back.transform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero; back.GetComponent<Image>().color = Back;       // takes every click that hits nothing else
             var go = new GameObject("Stage", typeof(RectTransform), typeof(StageFitter)); go.transform.SetParent(_root.transform, false); _stage = (RectTransform)go.transform; _stage.anchorMin = _stage.anchorMax = _stage.pivot = new Vector2(0.5f, 0.5f); _stage.sizeDelta = new Vector2(1920f, 1080f);
-            _root.SetActive(false);
+            _root.SetActive(false); RaceBank.Changed += Arrived;
         }
+        void Arrived() { if (this != null && IsOpen && !_busy) { if (!Purse.Owns(_car) || _part == Part.Engine) _try = Purse.Look(_car); Dress(); Draw(); } }
 
         public void Open(string car, bool coins)
         {
-            if (RacePrices.Car(car) >= 0 && VehicleCatalog.Find(car) != null) _car = car; _coins = coins; _part = Part.Engine; _try = Purse.Look(_car); _msg = null; _root.SetActive(true);
+            if (RacePrices.Car(car) >= 0 && VehicleCatalog.Find(car) != null) _car = car; _coins = coins; _part = Part.Engine; _selling = false; _try = Purse.Look(_car); _msg = null; _root.SetActive(true);
             if (_show == null) { _show = ShowroomStage.Create(1100, 700); _show.transform.position = new Vector3(200f, 0f, 0f); _show.Studio(); }      // beside the Garage page's own room, never in it
             _show.Enter(); Load(); Draw(); Debug.Log($"[Shop] open page={(coins ? "coins" : "garage")} car={_car} coins={Purse.Coins}");
         }
         public void Close() { if (!IsOpen) return; if (_show != null) _show.Exit(); _root.SetActive(false); }
-        void OnDestroy() { if (_show != null) Destroy(_show.gameObject); }
+        void OnDestroy() { RaceBank.Changed -= Arrived; if (_show != null) Destroy(_show.gameObject); }
 
         void Update()
         {
             if (!IsOpen) return; if (!_coins && _show != null) _show.Tick(Time.unscaledDeltaTime);
+            if (SmokeMode.ShopPhotos && UnityEngine.Input.GetKeyDown(KeyCode.N)) { var all = RaceEvents.Cars.Concat(RacePrices.Trucks).ToArray(); int at = Array.IndexOf(all, _car); if (at + 1 < all.Length) Pick(all[at + 1]); }
             if (_toast != null && _toast.text.Length > 0 && Time.unscaledTime > _toastUntil) _toast.text = "";
         }
 
@@ -60,19 +62,26 @@ namespace ARO.Game
         }
         /// <summary>The look being tried on, put on the car in the room at once: nothing is paid until the player says so.</summary>
         void Dress() { string look = _car + _try.Save(); if (_show == null || _show.State != ShowroomState.Ready || look == _shown || _show.Model == null) return; _shown = look; ARO.Vehicles.VehicleDresser.Apply(_show.Model.GetComponent<ARO.Vehicles.VehicleRig>(), _car, _try); _show.MarkDirty(); }
-        void Pick(string id) { _car = id; _msg = null; _try = Purse.Look(id); Load(); Draw(); }
+        void Pick(string id) { _car = id; _msg = null; _selling = false; _try = Purse.Look(id); Load(); Draw(); }
         void Show(Part p) { if (_part != p && _show != null && _show.State == ShowroomState.Ready) { if (p == Part.Wheels) _show.SetView(ViewPreset.Wheel); else if (_part == Part.Wheels || _show.InteriorView) _show.ResetCamera(); } _part = p; _msg = null; Draw(); Debug.Log("[Shop] part " + p); }
-        void TryOn(Action<VehicleStyle> change) { change(_try); _msg = null; Dress(); Draw(); Debug.Log($"[Shop] trying {_car} {_try.Save()} price={VehicleStyles.Price(_car, Purse.Look(_car), _try)}"); }
+        void TryOn(Action<VehicleStyle> change) { _selling = false; change(_try); _msg = null; Dress(); Draw(); Debug.Log($"[Shop] trying {_car} {_try.Save()} price={VehicleStyles.Price(_car, Purse.Look(_car), _try)}"); }
+        /// <summary>Buys or sells: one thing at a time, the answer in words. With an account the server is asked, so a second tap waits for the first answer.</summary>
+        async void Do(Func<System.Threading.Tasks.Task<string>> act, string done)
+        {
+            if (_busy) return; _busy = true; string wrong; var asked = act(); if (!asked.IsCompleted) { _msg = "One moment..."; _good = true; _toastUntil = Time.unscaledTime + 30f; Draw(); }
+            try { wrong = await asked; } catch (Exception e) { Debug.LogException(e); wrong = "That did not work. Try again."; } finally { _busy = false; }
+            if (this == null) return; _selling = false; if (!Purse.Owns(_car) || wrong == null) _try = Purse.Look(_car); Say(wrong, done); if (IsOpen) Dress();
+        }
         void Say(string error, string done) { _msg = error ?? done; _good = error == null; _toastUntil = Time.unscaledTime + 6f; if (error == null) Keep(); Debug.Log($"[Shop] {(error == null ? "ok" : "no")}: {_msg} coins={Purse.Coins}"); Draw(); }
 
         // ------------------------------------------------------------------------------------------------------------------ the page
         void Draw()
         {
             if (_page != null) Destroy(_page.gameObject); _page = Ui.Box(_stage, "Page", 0, 0, 1920, 1080); var p = _page;
-            Ui.Label(p, _coins ? "Coin shop" : "Race garage", "ExtraBold", 42, White, 48, 38, 420, 56, TextAnchor.MiddleLeft); bool heavy = Heavy;
+            Ui.Label(p, _coins ? Purse.Real ? "Coins" : "Coin shop" : "Race garage", "ExtraBold", 42, White, 48, 38, 420, 56, TextAnchor.MiddleLeft); bool heavy = Heavy;
             Tab(p, "Cars", 440, 130, !_coins && !heavy, () => { bool was = Heavy; _coins = false; Pick(was ? RacePrices.Starter : _car); Debug.Log("[Shop] page cars"); }); Tab(p, "Trucks", 580, 160, !_coins && heavy, () => { bool was = Heavy; _coins = false; if (_part == Part.Wheels) _part = Part.Engine; Pick(was ? _car : RacePrices.StarterTruck); Debug.Log("[Shop] page trucks"); }); Tab(p, "Coins", 750, 130, _coins, () => { _coins = true; _msg = null; Draw(); Debug.Log("[Shop] page coins"); });
             var chip = Ui.Outlined(p, "Wallet", Tile, new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.55f), 1330, 34, 330, 64, 32); Coin(chip.transform, 16, 15, 34); Ui.Label(chip.transform, N(Purse.Coins), "ExtraBold", 28, White, 62, 6, 150, 52, TextAnchor.MiddleLeft);
-            Ui.Label(chip.transform, "test coins", "SemiBold", 17, Brand.Muted, 206, 6, 104, 52, TextAnchor.MiddleRight);
+            Ui.Label(chip.transform, Purse.Real ? "coins" : "test coins", "SemiBold", 17, Brand.Muted, 206, 6, 104, 52, TextAnchor.MiddleRight);
             Btn(p, "Close", "Back to the race", 1680, 34, 192, 64, Raised, White, 18, () => _race.CloseShop());
             if (_coins) Coins(p); else Garage(p);
             _toast = Ui.Label(p, _msg != null && Time.unscaledTime < _toastUntil ? _msg : "", "Bold", 24, _good ? Brand.Good : Brand.Bad, 930, 38, 380, 56, TextAnchor.MiddleLeft); _toast.horizontalOverflow = HorizontalWrapMode.Wrap; _toast.fontSize = 20;
@@ -85,7 +94,7 @@ namespace ARO.Game
 
             // the car itself, in the round
             var raw = Ui.Photo(p, "Showroom", _show != null ? _show.Output : null, new Rect(0, 0, 1, 1), 452, 140, 880, 560, 22); raw.raycastTarget = true; var surf = raw.gameObject.AddComponent<ShowroomSurface>(); surf.Rect = raw.rectTransform;
-            surf.Orbit = (x, y) => _show.OrbitBy(x, y); surf.Zoom = z => _show.ZoomBy(z); surf.Pan = (x, y) => { };
+            surf.Orbit = (x, y) => _show.OrbitBy(x, y); surf.Zoom = z => _show.ZoomBy(z); surf.Pan = (x, y) => { }; if (SmokeMode.ShopPhotos) return;
             var name = Ui.Label(p, RaceMenu.CarName(_car), "ExtraBold", heavy ? 34 : 44, White, 484, 160, 700, 56, TextAnchor.MiddleLeft); Ui.Drop(name); var sub = Ui.Label(p, hp + " hp, " + ClassName(cls), "SemiBold", 22, Brand.Gold, 484, 214, 600, 32, TextAnchor.MiddleLeft); Ui.Drop(sub);
             if (_show != null && _show.State == ShowroomState.Failed) Ui.Label(p, "The picture of this one could not be loaded.", "SemiBold", 22, Brand.Muted, 452, 400, 880, 40, TextAnchor.MiddleCenter);
             bool inside = _show != null && _show.InteriorView; Btn(p, "View", inside ? "See outside" : "Sit inside", 1130, 626, 178, 52, new Color(0.02f, 0.02f, 0.025f, 0.82f), White, 19, () => { if (_show.InteriorView) _show.ResetCamera(); else _show.SetView(ViewPreset.Interior); Draw(); Debug.Log("[Shop] view " + (_show.InteriorView ? "inside" : "outside")); });
@@ -127,7 +136,7 @@ namespace ARO.Game
                 Ui.Label(t, s == 0 ? "The engine it came with" : "+" + Mathf.RoundToInt((e.Power - 1f) * 100f) + "% power. " + e.Note, "Regular", 17, Brand.Muted, 24, 44, 468, 26, TextAnchor.MiddleLeft); int price = RacePrices.Engine(_car, s);
                 if (fitted) { Ui.Icon(t, "icon_check", Brand.Good, 24, 88, 22); Ui.Label(t, "Fitted", "Bold", 19, Brand.Good, 56, 81, 300, 36, TextAnchor.MiddleLeft); }
                 else if (had) Ui.Label(t, "Replaced by a stronger one", "SemiBold", 18, Dim, 24, 81, 400, 36, TextAnchor.MiddleLeft);
-                else if (next) { int st = s; BuyBtn(t, "Fit_" + s, price, 24, 76, 200, 46, () => Say(Purse.BuyEngine(_car, st), EngineUpgrades.Get(st).Name + " engine fitted: " + EngineUpgrades.PowerHp(spec, st) + " hp")); Ui.Label(t, "or drive about " + RacePrices.DrivingTime(price), "Regular", 16, Brand.Muted, 240, 76, 260, 46, TextAnchor.MiddleLeft); }
+                else if (next) { int st = s; BuyBtn(t, "Fit_" + s, price, 24, 76, 200, 46, () => Do(() => RaceBank.BuyEngine(_car, st), EngineUpgrades.Get(st).Name + " engine fitted: " + EngineUpgrades.PowerHp(spec, st) + " hp")); Ui.Label(t, "or drive about " + RacePrices.DrivingTime(price), "Regular", 16, Brand.Muted, 240, 76, 260, 46, TextAnchor.MiddleLeft); }
                 else if (s == 0) Ui.Label(t, "Comes with it", "SemiBold", 18, Dim, 24, 81, 400, 36, TextAnchor.MiddleLeft);
                 else { Price(t, price, 24, 99, 19, Brand.Muted, true); Ui.Label(t, own ? "after the " + EngineUpgrades.Get(s - 1).Name + " engine" : "once it is yours", "Regular", 16, Dim, 200, 81, 292, 36, TextAnchor.MiddleRight); }
             }
@@ -180,19 +189,28 @@ namespace ARO.Game
         void Act(RectTransform p, bool own, int hp, bool heavy)
         {
             var act = Ui.Outlined(p, "Act", Tile, Line, 1356, 788, 516, 236, 22).transform; var had = Purse.Look(_car); string title, line; bool look = _part != Part.Engine && !_try.Same(had);
+            if (_selling && own)
+            {
+                int back = Purse.SellPrice(_car); Ui.Label(act, "Sell it?", "ExtraBold", 27, White, 28, 24, 300, 38, TextAnchor.MiddleLeft); Price(act, back, 488, 43, 26, Brand.Gold); Ui.Label(act, "Its engine and its look go with it, for good.", "Regular", 19, Brand.Muted, 28, 64, 460, 30, TextAnchor.MiddleLeft); string sold = RaceMenu.CarName(_car);
+                Btn(act, "Keep", "Keep it", 28, 128, 222, 80, Brand.Gold, Brand.Ink, 26, () => { _selling = false; Draw(); }); Btn(act, "SellNow", "Sell it", 266, 128, 222, 80, Raised, Brand.Bad, 26, () => Do(() => RaceBank.Sell(_car), sold + " sold: +" + N(back) + " coins")); return;
+            }
             if (look && own)
             {
-                int price = VehicleStyles.Price(_car, had, _try); title = "Like it?"; line = price == 0 ? "Back to the factory look costs nothing" : "Or drive about " + RacePrices.DrivingTime(price) + " to earn it"; void Pay() { var to = _try.Copy(); string e = Purse.BuyLook(_car, to); Say(e, "Your new look is on"); }
+                int price = VehicleStyles.Price(_car, had, _try); title = "Like it?"; line = price == 0 ? "Back to the factory look costs nothing" : "Or drive about " + RacePrices.DrivingTime(price) + " to earn it"; void Pay() { var to = _try.Copy(); Do(() => RaceBank.BuyLook(_car, to), "Your new look is on"); }
                 if (price == 0) Btn(act, "Look", "Change it back", 28, 128, 460, 80, Brand.Gold, Brand.Ink, 26, Pay); else BuyBtn(act, "Look", price, 28, 128, 460, 80, Pay); Ui.Label(act, "Undo", "Bold", 18, Brand.Muted, 380, 24, 108, 38, TextAnchor.MiddleRight); Ui.Click(act, "Undo", 380, 18, 118, 48, () => TryOn(s => { s.Paint = had.Paint; s.Windows = had.Windows; s.Wheels = had.Wheels; s.WheelPaint = had.WheelPaint; }));
             }
-            else if (!own) { int price = RacePrices.Car(_car); title = "Make it yours"; line = look ? "First the vehicle, then its new look" : "Or drive about " + RacePrices.DrivingTime(price) + " to earn it"; BuyBtn(act, "BuyCar", price, 28, 128, 460, 80, () => { string e = Purse.BuyCar(_car); Say(e, "The " + RaceMenu.CarName(_car) + " is yours"); }); }
+            else if (!own) { int price = RacePrices.Car(_car); title = "Make it yours"; line = look ? "First the vehicle, then its new look" : "Or drive about " + RacePrices.DrivingTime(price) + " to earn it"; BuyBtn(act, "BuyCar", price, 28, 128, 460, 80, () => Do(() => RaceBank.BuyCar(_car), "The " + RaceMenu.CarName(_car) + " is yours")); }
             else if (heavy) { title = "Ready to roll"; line = "Try it on the race ground"; Btn(act, "Drive", "Take it for a drive", 28, 128, 460, 80, Brand.Gold, Brand.Ink, 26, () => { var e = _race.TestDrive(_car); if (e != null) Say(e, null); }); }
             else
             {
                 var best = RaceEvents.All.LastOrDefault(r => r.StrongestHp < hp); title = best != null ? "Ready for the " + best.Name : "Not strong enough yet"; line = best != null ? "First prize " + N(best.Prize) + " coins, once a day" : "The next engine wins the " + RaceEvents.All[0].Name;
                 Btn(act, "Race", "Race this car", 28, 128, 460, 80, Brand.Gold, Brand.Ink, 28, () => _race.RaceFromShop(best ?? RaceEvents.All[0], _car));
             }
-            Ui.Label(act, title, "ExtraBold", 27, White, 28, 24, 460, 38, TextAnchor.MiddleLeft); Ui.Label(act, line, "Regular", 19, Brand.Muted, 28, 64, 460, 30, TextAnchor.MiddleLeft);
+            if (own && !look && Purse.SellBlock(_car) != "")
+            {
+                Ui.Label(act, "Sell", "Bold", 18, Brand.Muted, 380, 24, 108, 38, TextAnchor.MiddleRight); Ui.Click(act, "Sell", 380, 12, 118, 56, () => { string no = _race.Drives(Purse.ServerId(_car)) ? "You are driving it now. Take another vehicle first." : Purse.SellBlock(_car); if (no != null) { Say(no, null); return; } _selling = true; _msg = null; Draw(); Debug.Log($"[Shop] sell {_car} for {Purse.SellPrice(_car)}?"); });
+            }
+            Ui.Label(act, title, "ExtraBold", 25, White, 28, 24, 356, 38, TextAnchor.MiddleLeft); Ui.Label(act, line, "Regular", 19, Brand.Muted, 28, 64, 460, 30, TextAnchor.MiddleLeft);
         }
 
         /// <summary>One line that says it all: the engine's power, and what every race takes (for trucks: where the classes begin).</summary>
@@ -212,7 +230,7 @@ namespace ARO.Game
 
         void Coins(RectTransform p)
         {
-            for (int i = 0; i < CoinPacks.All.Count; i++)
+            if (Purse.Real) Season(p); else for (int i = 0; i < CoinPacks.All.Count; i++)
             {
                 var k = CoinPacks.All[i]; bool best = i == CoinPacks.All.Count - 1; var t = Ui.Outlined(p, "Pack_" + k.Id, best ? new Color(0.17f, 0.135f, 0.05f, 1f) : Tile, best ? Brand.Gold : Line, 48 + i * 461, 140, 441, 488, 24, best ? 2.5f : 1.5f).transform;
                 Pile(t, i); Ui.Label(t, N(k.Coins), "ExtraBold", 54, White, 0, 222, 441, 66, TextAnchor.MiddleCenter); Ui.Label(t, "coins", "SemiBold", 20, Brand.Muted, 0, 284, 441, 28, TextAnchor.MiddleCenter);
@@ -220,15 +238,26 @@ namespace ARO.Game
                 var pack = k; Btn(t, "Get", k.Naira, 32, 376, 377, 68, Brand.Gold, Brand.Ink, 30, () => Say(Purse.AddPack(pack, Today), N(pack.Coins) + " test coins added")); Ui.Label(t, k.Dollars + " outside Nigeria", "Regular", 17, Brand.Muted, 0, 448, 441, 28, TextAnchor.MiddleCenter);
             }
 
-            var earn = Ui.Outlined(p, "Earn", Tile, Line, 48, 652, 902, 330, 24).transform; Ui.Label(earn, "Or win them", "ExtraBold", 30, White, 32, 22, 500, 42, TextAnchor.MiddleLeft); Ui.Label(earn, "first prize, once a day", "Regular", 18, Brand.Muted, 500, 22, 370, 42, TextAnchor.MiddleRight);
+            var earn = Ui.Outlined(p, "Earn", Tile, Line, 48, 652, 902, 330, 24).transform; Ui.Label(earn, Purse.Real ? "Races pay every day" : "Or win them", "ExtraBold", 30, White, 32, 22, 500, 42, TextAnchor.MiddleLeft); Ui.Label(earn, "first prize, once a day", "Regular", 18, Brand.Muted, 500, 22, 370, 42, TextAnchor.MiddleRight);
             for (int i = 0; i < RaceEvents.All.Count; i++) { var r = RaceEvents.All[i]; float x = 32 + i % 2 * 426, y = 84 + i / 2 * 82; var row = Ui.Rounded(earn, "Prize", Raised, x, y, 412, 70, 14).transform; Ui.Icon(row, "ic_trophy", Brand.Gold, 18, 20, 30); Ui.Label(row, r.Name, "Bold", 21, White, 64, 0, 220, 70, TextAnchor.MiddleLeft); Price(row, r.Prize, 392, 35, 22, White); }
             Ui.Label(earn, "Every finished race also pays " + RacePrizes.TakingPart + " coins, up to " + RacePrizes.PaidRacesADay + " races a day.", "SemiBold", 18, White, 32, 254, 840, 28, TextAnchor.MiddleLeft); Ui.Label(earn, "Driving jobs pays about " + Mathf.RoundToInt(RacePrices.JobCoinsPerMinute) + " coins a minute.", "SemiBold", 18, White, 32, 284, 840, 28, TextAnchor.MiddleLeft);
 
-            var free = Ui.Outlined(p, "Free", Tile, Line, 970, 652, 902, 330, 24).transform; Ui.Label(free, "You never have to pay", "ExtraBold", 30, White, 32, 22, 840, 42, TextAnchor.MiddleLeft);
-            Ui.Label(free, "Racing 45 minutes a day, without buying coins", "Regular", 18, Brand.Muted, 32, 62, 840, 30, TextAnchor.MiddleLeft); string[] days = { "Day 1", "Day 9", "Day 32", "Day 62" };         // RaceShopTests.EverythingCanBeEarnedWithoutMoney, races only
+            var free = Ui.Outlined(p, "Free", Tile, Line, 970, 652, 902, 330, 24).transform; Ui.Label(free, Purse.Real ? "What it leads to" : "You never have to pay", "ExtraBold", 30, White, 32, 22, 840, 42, TextAnchor.MiddleLeft);
+            Ui.Label(free, Purse.Real ? "Racing 45 minutes a day" : "Racing 45 minutes a day, without buying coins", "Regular", 18, Brand.Muted, 32, 62, 840, 30, TextAnchor.MiddleLeft); string[] days = { "Day 1", "Day 9", "Day 32", "Day 62" };         // RaceShopTests.EverythingCanBeEarnedWithoutMoney, races only
             Ui.Rounded(free, "Road", new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.45f), 116, 143, 670, 6, 3); for (int i = 0; i < 4; i++) { float x = 116 + 670f * i / 3f; Ui.Disc(free, "Stop", Brand.Gold, x - 17, 129, 34); Ui.Disc(free, "Hole", Tile, x - 9, 137, 18); Ui.Label(free, days[i], "ExtraBold", 24, White, x - 105, 176, 210, 34, TextAnchor.MiddleCenter); Ui.Label(free, "wins the\n" + RaceEvents.All[i].Name, "SemiBold", 17, Brand.Muted, x - 105, 212, 210, 46, TextAnchor.MiddleCenter); }
-            Ui.Label(free, "One player can spend at most \u20A6" + N(CoinPacks.DayLimitKobo / 100) + " a day.", "SemiBold", 18, White, 32, 284, 840, 28, TextAnchor.MiddleLeft);
-            Ui.Label(p, "Test shop: no money is taken, and these are not real coins. Coins are for the game only and are never paid out as money.", "SemiBold", 19, Brand.Muted, 48, 1002, 1824, 34, TextAnchor.MiddleCenter);
+            if (!Purse.Real) Ui.Label(free, "One player can spend at most \u20A6" + N(CoinPacks.DayLimitKobo / 100) + " a day.", "SemiBold", 18, White, 32, 284, 840, 28, TextAnchor.MiddleLeft);
+            Ui.Label(p, Purse.Real ? "Coins are earned by playing. They are for the game only and are never paid out as money." : "Test shop: no money is taken, and these are not real coins. Coins are for the game only and are never paid out as money.", "SemiBold", 19, Brand.Muted, 48, 1002, 1824, 34, TextAnchor.MiddleCenter);
+        }
+
+        /// <summary>What the time trials of a month pay, in the place where the test shop has its coin packs.</summary>
+        void Season(RectTransform p)
+        {
+            string[] who = { "1st in your class", "2nd in your class", "3rd in your class", "4th to 10th" }; int[] rank = { 1, 2, 3, 4 };
+            for (int i = 0; i < 4; i++)
+            {
+                bool best = i == 0; var t = Ui.Outlined(p, "Season_" + i, best ? Chosen : Tile, best ? Brand.Gold : Line, 48 + i * 461, 140, 441, 488, 24, best ? 2.5f : 1.5f).transform; Pile(t, 3 - i); Ui.Label(t, N(RaceSeasons.Prize(rank[i])), "ExtraBold", 54, White, 0, 222, 441, 66, TextAnchor.MiddleCenter); Ui.Label(t, "coins", "SemiBold", 20, Brand.Muted, 0, 284, 441, 28, TextAnchor.MiddleCenter);
+                Ui.Label(t, who[i], "Bold", 26, best ? Brand.Gold : White, 0, 340, 441, 40, TextAnchor.MiddleCenter); if (best) Btn(t, "Trial", "Drive a time trial", 32, 396, 377, 64, Brand.Gold, Brand.Ink, 24, () => _race.OpenTrial()); else Ui.Label(t, "time trials of " + RaceSeasons.Name(RaceSeasons.Id(DateTime.UtcNow)), "Regular", 18, Brand.Muted, 0, 408, 441, 30, TextAnchor.MiddleCenter);
+            }
         }
 
         // ------------------------------------------------------------------------------------------------------------------ pieces

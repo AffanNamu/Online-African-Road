@@ -72,7 +72,7 @@ public class RaceServerTests
         b.Append(string.Join(",\n", rows) + ";\n" + End); return b.ToString();
     }
 
-    static string Sql() => File.ReadAllText(Path.Combine(Root(), "supabase", "migrations", File0)).Replace("\r\n", "\n");
+    internal static string Sql() => File.ReadAllText(Path.Combine(Root(), "supabase", "migrations", File0)).Replace("\r\n", "\n");
 
     [Fact]
     public void TheServersFiguresAreTheGames()

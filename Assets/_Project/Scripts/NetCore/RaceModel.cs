@@ -81,7 +81,9 @@ namespace ARO.NetCore
         public string Id, Name; public RaceRival[] Rivals;
         /// <summary>Coins for the first place, once a day (a proposal, see RacePrizes).</summary>
         public int Prize;
-        public int StrongestHp => Rivals.Max(r => EngineUpgrades.PowerHp(VehicleCatalog.Find(r.VehicleId), r.Stage));
+        /// <summary>A time trial: alone on the strip, against the clock. The best time of each engine class counts for the ranking.</summary>
+        public bool Trial => Rivals.Length == 0;
+        public int StrongestHp => Trial ? 0 : Rivals.Max(r => EngineUpgrades.PowerHp(VehicleCatalog.Find(r.VehicleId), r.Stage));
         public RaceRival Strongest => Rivals.OrderByDescending(r => EngineUpgrades.PowerKw(VehicleCatalog.Find(r.VehicleId), r.Stage)).First();
     }
 
@@ -95,8 +97,10 @@ namespace ARO.NetCore
             new RaceEvent { Id = "city", Name = "Kano cup", Prize = 1500, Rivals = new[] { Rv("Chidi", "car_saloon_01", 2, 0.75f, 0.76f, 0.78f), Rv("Halima", "suv_family_01", 1, 0.03f, 0.20f, 0.12f), Rv("Emeka", "car_lux_01", 0, 0.02f, 0.02f, 0.025f) } },
 new RaceEvent { Id = "kings", Name = "Kings of Kano", Prize = 4000, Rivals = new[] { Rv("Bello", "car_lux_01", 1, 0.02f, 0.02f, 0.025f), Rv("Zainab", "car_coupe_01", 3, 0.82f, 0.82f, 0.80f), Rv("Danladi", "car_lux_01", 2, 0.02f, 0.10f, 0.42f) } },
         };
+        /// <summary>The races against computer drivers.</summary>
         public static IReadOnlyList<RaceEvent> All => _all;
-        public static RaceEvent Find(string id) => _all.FirstOrDefault(e => e.Id == id);
+        public static readonly RaceEvent Trial = new RaceEvent { Id = "trial", Name = "Time trial", Prize = 0, Rivals = new RaceRival[0] };
+        public static RaceEvent Find(string id) => id == Trial.Id ? Trial : _all.FirstOrDefault(e => e.Id == id);
         /// <summary>The cars a player can race today (cars and vans; the truck class comes with its own rivals).</summary>
         public static readonly string[] Cars = { "van_danfo_01", "car_hatch_01", "pickup_01", "car_saloon_01", "van_family_01", "suv_sahel_01", "suv_family_01", "car_coupe_01", "car_lux_01", "car_sport_01" };
     }

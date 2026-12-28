@@ -26,7 +26,7 @@ def parse_dtos():
     classes = {}
     for path in DTO_FILES:
         src = open(path, encoding="utf-8").read(); src = re.sub(r"// optional:[^\n]*", "@@OPTIONAL@@", src)      # fields after this marker are only sent in some contexts
-        src = re.sub(r"//[^\n]*", "", src)
+        src = re.sub(r"//[^\n]*", "", src); src = src.replace("@class", "class")      # a C# keyword as a field name is written with @; the JSON name is without it
         for m in re.finditer(r"\[Serializable\]\s*public\s+class\s+(\w+)(?:<\w+>)?\s*\{", src):
             name, i, depth, j = m.group(1), m.end(), 1, m.end()
             while depth and j < len(src):
@@ -191,8 +191,22 @@ def main():
         as_user(E, "select accept_job((select id from jobs where code = 'CT-2'), (select id from vehicle_ownership where player_id = auth.uid()))")
         calls.append(("get_my_active_job", E, "select get_my_active_job()::text", "ActiveJobReply"))
         calls.append(("buy_fuel(pump)", E, "select buy_fuel((select id from vehicle_ownership where player_id = auth.uid() limit 1), 9999, 40)::text", "FuelPurchase"))     # E's tank holds 60 L; the game reads 40
+        # races: E owns a car, drives a race and a trial, and won a class of last month
+        psql(f"update player_wallets set balance = 100000 where player_id = '{E}'"); RACE = "(select id from vehicle_ownership where player_id = auth.uid() and definition_id = 'car_hatch_01')"
+        psql("insert into race_records(season, class, player_id, seconds, hp, definition_id) select _race_season(now() - interval '32 days'), 'city', p, s, 110, 'car_hatch_01' from (values ('%s'::uuid, 60.1), ('%s'::uuid, 61.0), ('%s'::uuid, 62.0)) x(p, s)" % (E, A, B))
+        calls += [
+            ("get_race_garage", E, "select get_race_garage()::text", "RaceGarageDto"),
+            ("start_race", E, f"select start_race('danfo', {RACE})::text", "RaceStartDto"),
+            ("finish_race", E, "select finish_race('{RUN}', 70, 1)::text", "RaceFinishDto"),
+            ("start_race(trial)", E, f"select start_race('trial', {RACE})::text", "RaceStartDto"),
+            ("finish_race(trial)", E, "select finish_race('{RUN}', 70, 1)::text", "RaceFinishDto"),
+            ("get_race_board", E, "select get_race_board('city')::text", "RaceBoardDto"),
+            ("get_race_board(nobody)", A, "select get_race_board('city')::text", "RaceBoardDto"),
+            ("claim_season_prizes", E, "select claim_season_prizes()::text", "SeasonPrizesDto"),
+        ]
         failures, report = [], []
         for label, user, sql, cls in calls:
+            if label.startswith("finish_race"): sql = sql.replace("{RUN}", psql("update race_runs set started_at = now() - interval '2 minutes' where finished_at is null returning id"))      # the server's own clock must have run
             raw = as_user(user, sql)
             try: data = json.loads(raw)
             except Exception: failures.append(f"{label}: not JSON: {raw[:120]}"); continue

@@ -54,16 +54,29 @@ It is brought up to date with every physics step; read it as often as the screen
 
 Still open for convoys: one shared start time (each device counts down for itself today), smoothing between two messages, more than four racers (a second row works in the rules, not yet checked on screen), and a check by the server of which engine a player really owns.
 
-## What the live game would need (a proposal, NOT applied; needs the owner's yes)
+## The player's account: garage, races, time trials and seasons (prepared and tested, NOT applied; the live database waits for the owner's yes)
 
-Money and progress only ever change by server rules (`docs/DECISIONS.md`), so a race with prizes needs, as `SECURITY DEFINER` functions with database tests:
+Two migrations: `20261228000001_ledger_race_kinds.sql` and `20261228000002_races_and_garage.sql`. They add columns and tables and never remove or rewrite anything a player has. The game works before and after them: `RaceBank` asks the server for the garage once; a server without the functions answers "could not find the function", and then the test purse of the device is used as before.
 
-1. The ten cars in `vehicle_definitions` (price, level). Until then nobody can own them.
-2. `vehicle_styles (player_vehicle_id, paint, windows, wheels, wheel_paint)` with `buy_style`, priced on the server; and `vehicle_engines (player_vehicle_id, stage)` and `buy_engine(vehicle, stage, key)`: one step at a time, coins from the wallet through the ledger, idempotent like `buy_vehicle`.
-3. `race_events` (rivals, prizes) and `race_runs`; `start_race(event, vehicle)` stores the engine stage on the server, `finish_race(run, seconds, place)` pays once. The server works out the least time that engine can need (`RaceTune` in SQL, held equal by a contract test) and refuses anything faster.
-4. Pay the full prize of an event once a day and a tenth after that, so that nobody earns by repeating a 45 second race.
+| Call | What it does |
+|---|---|
+| `get_race_garage()` | coins, vehicles with engine step, look, what a dealer pays; gives every player the free first car once |
+| `buy_vehicle(definition)` | the function that exists already, now with the ten cars and the ARO Titans in the catalogue |
+| `buy_vehicle_engine(vehicle, stage)`, `buy_vehicle_style(vehicle, look)` | priced on the server, engines one step at a time |
+| `sell_vehicle(vehicle)` | 60% of the price and 50% of the engines, less for damage. Never the free ones, never on a job, a bus route or a driving convoy. The row stays with `sold_by`, so job history keeps its vehicle |
+| `start_race(event, vehicle)`, `finish_race(run, seconds, place)` | the server notes the engine at the start; at the finish it refuses a time the engine cannot reach (99.6% of the best one) or that is longer than the clock on the wall, and works out the best place that time allows. Prize once a day per race, a better place later pays the difference, 150 for taking part 20 times a day, 10 to 25 XP |
+| `get_race_board(class, season)` | the time trial ranking of one engine class in one month |
+| `claim_season_prizes()` | pays the prizes of finished months once: 10,000, 6,000, 3,000, and 1,000 down to 10th, in classes with at least three drivers |
 
-Prices, prizes and packs to start from stand in `RaceShopModel.cs` (a proposal; the live figures belong in the database).
+All figures (prices, engines, rivals, least times) stand in the migration between `--@@FIGURES@@` and `--@@END@@`; `RaceServerTests` fails when they differ from the game's code (`ARO_WRITE_RACE_FIGURES=1` writes them anew). The rules are tested in `supabase/tests/56_races_and_garage.sql`, with two clicks at once in `30_concurrency.sh`, and broken on purpose by `mutants_race.py`.
+
+**What a cheat can still do.** The race runs on the player's device, so a changed game can claim a time close to the best its engine allows. It cannot claim the time of a stronger engine, win a race its engine cannot win, be paid twice or be paid faster than races take. Rankings between top players would need a server that drives along.
+
+**Ordinary driving.** A vehicle of the account with a bought engine pulls harder everywhere (its torque times 1.2, 1.4 or 1.65; the top speed stays). A vehicle without a bought engine drives exactly as before.
+
+**Time trial and rankings.** Alone on the strip, the same two kilometres. Each engine class (City, Road, Power, Sport, Super) has its own ranking, a new one every calendar month (UTC). Without the server's rankings the screen shows only this device's own times and says so; nobody is made up.
+
+Still open: a quick race that finds other players (on top of convoys with the race activity), and results of convoy races on the server.
 
 ## The garage and the coin shop (test coins only)
 
@@ -84,7 +97,7 @@ The owner chose coin packs as the first way to earn (2026-12-25). `RaceShop` is 
 
 **Classes** (`EngineClasses` of the vehicle work, docs/BREAKDOWNS.md: one set for shop, garage and races; owner 2026-12-26: "categorize"), by the power of the engine a vehicle has now. Cars: City under 150 hp, Road from 150, Power from 250, Sport from 400, Super from 600. The races climb with them: Danfo run (City), Street race (Road), Kano cup (Sport), Kings of Kano (Super). Trucks and buses: Light duty under 260 hp, Medium duty from 260, Heavy duty from 400. A stronger engine can lift a vehicle into the next class.
 
-**Trucks.** The first car and a basic truck (Savanna 4x2, worth 40,000) are free. City bus 65,000, Harmattan 6x2 70,000. The long Aro Titans have their prices in `RacePrices` already (80,000 for the Titan 40 to 120,000 for the Titan 620) and show up by themselves once `work/long-trucks` is merged. "Take it for a drive" puts the truck on the race ground with its engine and colours; its figures are a copy, so ordinary driving stays as it is.
+**Trucks.** The first car and a basic truck (Savanna 4x2, worth 40,000) are free. City bus 45,000, Harmattan 6x2 60,000 (the live catalogue's prices). The long Aro Titans have their prices in `RacePrices` already (80,000 for the Titan 40 to 120,000 for the Titan 620) and show up by themselves once `work/long-trucks` is merged. "Take it for a drive" puts the truck on the race ground with its engine and colours; its figures are a copy, so ordinary driving stays as it is.
 
 **Looks** (`VehicleStyles`, `VehicleDresser`): 12 body colours (2% of the vehicle's price, gold twice that), dark windows (1%), five wheel designs built from figures (`WheelBuilder`, 4 to 6%), seven wheel colours (1%), and back to the factory look for nothing. A look is tried on in the room before it is paid, stays on the car in a race, and never changes how it drives. Trucks and buses keep their own wheels. Another player does not see it yet: that needs the style in the network state (`work/online-play`) and in the database.
 

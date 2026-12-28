@@ -310,8 +310,8 @@ begin
     select 1 + count(*) into v_rank from race_records o, race_records m where m.season = v_season and m.class = r.class and m.player_id = v_uid and o.season = m.season and o.class = m.class and (o.seconds, o.driven_at, o.player_id) < (m.seconds, m.driven_at, m.player_id);
   end if;
   perform _track(v_uid, 'race_finished', jsonb_build_object('event', e.id, 'place', v_place, 'class', r.class));
-  return jsonb_build_object('place', case when e.kind = 'race' then v_place end, 'seconds', v_secs, 'prize', v_prize, 'taking_part', v_part, 'xp', v_xp, 'had_today', coalesce(v_had, 0),
-    'coins', (select balance from player_wallets where player_id = v_uid), 'record', v_first, 'before', v_best, 'rank', v_rank, 'class', r.class, 'season', v_season);
+  return jsonb_build_object('place', case when e.kind = 'race' then v_place else 0 end, 'seconds', v_secs, 'prize', v_prize, 'taking_part', v_part, 'xp', v_xp, 'had_today', coalesce(v_had, 0),
+    'coins', (select balance from player_wallets where player_id = v_uid), 'record', v_first, 'before', coalesce(v_best, 0), 'rank', coalesce(v_rank, 0), 'class', r.class, 'season', v_season);
 end $$;
 
 -- ---------------------------------------------------------------- rankings and seasons
