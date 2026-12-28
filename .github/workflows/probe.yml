@@ -1,0 +1,19 @@
+name: Long trucks, depth probe
+on: { push: { branches: ['work/long-trucks-probe'] } }
+permissions: { contents: write, actions: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { mode: [plain, deep] } }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh run download 52199791372 -n webgl-build -D /tmp/build
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node tools/probe/depth.js /tmp/build ${{ matrix.mode }} | tee probe-${{ matrix.mode }}-log.txt
+      - if: always()
+        run: |
+          mkdir /tmp/o && cp probe-* /tmp/o/ && cd /tmp/o && git init -q && git config user.name ci && git config user.email ci@users.noreply.github.com && git checkout -q -b ci-long-trucks-probe-${{ matrix.mode }} && git add -A && git commit -qm probe && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
