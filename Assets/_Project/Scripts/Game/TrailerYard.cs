@@ -39,6 +39,10 @@ namespace ARO.Game
             _s = s; _traffic = traffic; Current = this; s.VehicleSpawned += Spawned; s.CargoReady = Ready; BuildPanel();
         }
 
+        static (TrailerSpec spec, string load, float kg) _along;
+        /// <summary>The head leaves this map by road (GateKeeper): the body behind it, and what is on it, stand behind it in the next one too.</summary>
+        public static void TakeAlong() { var on = Current != null ? Current._on : null; _along = on != null && on.Now == Trailer.State.Coupled ? (on.Spec, on.Load, on.LoadKg) : default; }
+
         // ---------------------------------------------------------------- the player's vehicle
         void Spawned(VehicleController v)
         {
@@ -51,7 +55,11 @@ namespace ARO.Game
         /// <summary>Once the head stands on the ground: the body a test page asks for, or the four bodies beside the road for a drive without a job.</summary>
         void Arrive()
         {
-            var t = _v.transform; if (SmokeMode.Trailer(out var spec, out var load, out float gap, out float bend))
+            var t = _v.transform; if (_along.spec != null)
+            {   // the body came with the head by road from another map
+                var a = _along; _along = default; var b = Trailer.Create(a.spec, Trailer.PlateOf(_v).position, Quaternion.Euler(0f, t.eulerAngles.y, 0f)); if (b != null) { _bodies.Add(b); if (!string.IsNullOrEmpty(a.load)) b.SetLoad(a.load, a.kg); b.Couple(_v, true); TakeOn(b); Debug.Log($"[Trailer] {a.spec.Id} came along, load '{a.load}' {a.kg:0} kg"); return; }
+            }
+            if (SmokeMode.Trailer(out var spec, out var load, out float gap, out float bend))
             {
                 var plate = Trailer.PlateOf(_v); var rot = Quaternion.Euler(0f, t.eulerAngles.y + bend, 0f); var back = Quaternion.Euler(0f, t.eulerAngles.y, 0f) * Vector3.back; var p = plate.position + back * Mathf.Max(0f, gap); p.y = _s.Route != null ? _s.Route.GroundY(p.x, p.z, t.position.y) : 0f;
                 var b = Trailer.Create(spec, p, rot); if (b == null) return; _bodies.Add(b); if (load != null) b.SetLoad(load, spec.FullOf(load)); if (gap < 0f) { b.Couple(_v, true); TakeOn(b); } return;
@@ -135,6 +143,10 @@ namespace ARO.Game
             if (_s.Phase == JobPhase.ToPickup && (_on == null || _on.Spec != _need) && _spotFor != _need && _s.DistanceToTarget < 240f && _s.Route != null && _s.Route.Model != null)
             {
                 foreach (var b in _bodies) if (b != null && b.Spec == _need && b.Now == Trailer.State.Parked && Vector2.Distance(new Vector2(b.transform.position.x, b.transform.position.z), new Vector2((float)job.origin.world_x, (float)job.origin.world_z)) < 60f) { _spotFor = _need; return; }
+                if (_s.Desk is ContractDesk)
+                {   // a contract starts in the depot: the body stands in its bay there
+                    for (int i = 0; i < StartPlaces.Bays; i++) if (TrailerCatalog.All[i] == _need) { var bay = StartPlaces.Bay(_s.Route.Model, i); if (bay.Found) { if (Place(_need, bay, out _)) _spotFor = _need; return; } }
+                }
                 var spot = TrailerSpots.Beside(_s.Route.Model, (float)job.origin.world_x, (float)job.origin.world_z, _v.transform.eulerAngles.y); if (spot.Found && Place(_need, spot, out _)) _spotFor = _need;
             }
         }

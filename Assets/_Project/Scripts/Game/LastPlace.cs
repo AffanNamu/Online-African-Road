@@ -26,6 +26,8 @@ namespace ARO.Game
         }
         /// <summary>The map to go on in, until the vehicle stands there (Take then tells SmokeMode).</summary>
         public static string Route => Kept?[0];
+        /// <summary>The page was loaded again in the middle of a drive.</summary>
+        public static bool Going => Kept != null;
 
         /// <summary>Where the drive goes on in this map; false when there is nothing to go on with. Only once: the next start is an ordinary one.</summary>
         public static bool Take(string route, string vehicle, out Vector3 at, out Quaternion facing)

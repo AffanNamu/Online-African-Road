@@ -34,13 +34,17 @@ namespace ARO.Game
         {
             if (_loading) return; _nextLoad = Time.unscaledTime + 60f;
             if (SmokeMode.Warehouse && _v != null) { if (_jobs.Length == 0) { _test = true; _jobs = TestJobs(); Fill(); } return; }
+            var desk = ContractDesk.Current; if (desk != null && ContractDesk.Run == null)
+            {   // loads for other cities wait in the depot of every map
+                _loading = true; var offers = await desk.Offers(); _loading = false; if (this == null) return; if (offers.Length > 0) { _jobs = offers; Fill(); return; }
+            }
             if (!Online || DriveRegions.Blocked(DriveRegionStore.Current, "job") != null) { _jobs = new JobDto[0]; Fill(); return; }
             _loading = true; var r = await _svc.Jobs.Page(50, 0, null, null); _loading = false; if (this == null) return; if (!r.Ok) return; _jobs = r.Value.Jobs; Fill();      // a failed load leaves the last list; the Jobs page is where errors are told
         }
 
         void Fill()
         {
-            _list.Clear(); for (int i = 0; i < _jobs.Length; i++) { var j = _jobs[i]; if (j.origin == null || j.destination == null || j.required_category != "truck") continue; _list.Add(new WarehouseJob { Index = i, Place = j.origin.name, Slug = j.origin.slug, Cargo = j.cargo_type, Image = j.cargo_image, To = j.destination.name, X = j.origin.world_x, Z = j.origin.world_z, Km = j.distance_km, Reward = j.reward, Eligible = j.eligible }); }
+            _list.Clear(); for (int i = 0; i < _jobs.Length; i++) { var j = _jobs[i]; if (j.origin == null || j.destination == null || j.required_category != "truck") continue; _list.Add(new WarehouseJob { Index = i, Note = ContractDesk.Current != null && ContractDesk.Current.IsOffer(j) ? j.cargo_description : null, Place = j.origin.name, Slug = j.origin.slug, Cargo = j.cargo_type, Image = j.cargo_image, To = j.destination.name, X = j.origin.world_x, Z = j.origin.world_z, Km = j.distance_km, Reward = j.reward, Eligible = j.eligible }); }
         }
 
         /// <summary>Test pages only ("&amp;warehouse=1"): one warehouse 160 m up the road with three jobs that exist on this page alone.</summary>
@@ -52,7 +56,7 @@ namespace ARO.Game
 
         void Update()
         {
-            bool live = _head && _v != null && _s.Active && !_s.Holding && SmokeMode.Orbit == null; if (_wasJob && _s.Job == null) _nextLoad = 0f; _wasJob = _s.Job != null; if (!live || _s.Job != null || SmokeMode.Drive && !SmokeMode.Warehouse) { if (_guide && _s.Job != null) _guide = false; _at = null; Fade(_row, false); Fade(_card, false); return; }
+            bool live = _head && _v != null && _s.Active && !_s.Holding && SmokeMode.Orbit == null; if (_wasJob && _s.Job == null) _nextLoad = 0f; _wasJob = _s.Job != null; if (!live || _s.Job != null || SmokeMode.Drive && !SmokeMode.Warehouse && !SmokeMode.Contracts) { if (_guide && _s.Job != null) _guide = false; _at = null; Fade(_row, false); Fade(_card, false); return; }
             if (!_loading && Time.unscaledTime >= _nextLoad) _ = Load();
             if (Time.unscaledTime >= _next)
             {
@@ -68,7 +72,7 @@ namespace ARO.Game
         async Task Take()
         {
             if (_busy || _at == null || _pick >= _at.Jobs.Count) return; var w = _at.Jobs[_pick]; if (w.Index >= _jobs.Length) return; var job = _jobs[w.Index]; _busy = true; Write(); bool ok;
-            if (_test) { _s.BeginJob(job, job.id); ok = true; } else ok = _accept != null && await _accept(job);      // the server decides; a refusal is told by GameFlow
+            if (_test) { _s.BeginJob(job, job.id); ok = true; } else if (ContractDesk.Current != null && ContractDesk.Current.IsOffer(job)) ok = await ContractDesk.Current.Take(job); else ok = _accept != null && await _accept(job);      // the server decides; a refusal is told by GameFlow
             if (this == null) return; _busy = false; Debug.Log($"[Warehouse] took {job.code} ok={ok}"); if (!ok) _nextLoad = 0f; Write();
         }
 
@@ -124,7 +128,7 @@ namespace ARO.Game
             for (int i = 0; i < _rows.Length; i++)
             {
                 bool on = i < _at.Jobs.Count; var r = _rows[i]; if (r.Back.gameObject.activeSelf != on) r.Back.gameObject.SetActive(on); if (!on) continue; var j = _at.Jobs[i]; var body = TrailerCatalog.ForCargo(j.Cargo, j.Image, out _); r.Back.color = new Color(1f, 1f, 1f, i == _pick ? 0.14f : 0.06f); r.Edge.enabled = i == _pick;
-                r.Cargo.text = j.Cargo; r.Pay.text = j.Reward.ToString("N0", System.Globalization.CultureInfo.InvariantCulture); r.Needs.text = $"To {j.To}, {j.Km.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} km\nNeeds: {body.Name.ToLowerInvariant()}";
+                r.Cargo.text = j.Cargo; r.Pay.text = j.Reward.ToString("N0", System.Globalization.CultureInfo.InvariantCulture); r.Needs.text = $"To {j.To}, {j.Km.ToString(j.Km >= 20 ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture)} km\nNeeds: {body.Name.ToLowerInvariant()}" + (j.Note != null ? ", " + j.Note : "");
             }
             _take.text = _busy ? "ASKING" : Application.isMobilePlatform ? "TAKE THIS JOB" : "TAKE THIS JOB   G"; _takeBack.color = _busy ? new Color(1f, 1f, 1f, 0.35f) : Brand.Gold;
         }

@@ -410,7 +410,7 @@ namespace ARO.Game
         public string CannotTravel()
         {
             if (SmokeMode.Drive) return null;
-            if (_drive.Job != null || _bus.Active) return "Finish or abandon your job or bus route first.";
+            if (_drive.Job != null && !(_drive.Desk is ContractDesk) || _bus.Active) return "Finish or abandon your job or bus route first.";
             if (_svc.Convoys.CurrentConvoyId != null) return "Leave your convoy first, or let its leader choose where you all drive.";
             if (!_svc.Api.RememberSession) return "Turn on \"remember me\" to switch region: the world reloads and signs you back in."; return null;
         }

@@ -58,6 +58,8 @@ namespace ARO.Game
         public static string Cargo { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "cargo"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z &()]{3,40}$") ? v : null; } }
         /// <summary>"&warehouse=1": a warehouse 160 m up the road with three jobs that exist on this page alone. "&crane=1": a container is set down on the long board behind the head, as a crane does it.</summary>
         public static bool Warehouse => Drive && Url.Contains("warehouse=1");
+        /// <summary>"&contracts=1" with &place=depot: the depot offers contracts between cities, made here by the same rules as the server's; nothing is paid.</summary>
+        public static bool Contracts => Drive && Url.Contains("contracts=1");
         public static bool Crane => Drive && Url.Contains("crane=1");
         public static bool AutoHitch => Drive && Url.Contains("hitch=1");
         /// <summary>"&watch=van_danfo_01,keke_01" beside orbit: the review camera rides beside moving vehicles of these models. Null when absent.</summary>

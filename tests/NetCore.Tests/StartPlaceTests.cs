@@ -144,6 +144,8 @@ public class StartPlaceTests
         }
         for (int i = 0; i < StartPlaces.Bays; i++) { var b = StartPlaces.Bay(m, i); Assert.True(b.Found); Assert.True(StartPlaces.PlateOf(m, StartPlaces.Depot).Contains(b.X, b.Z, -3f)); }
     }
+    /// <summary>A map as the game builds it, with its depot and its home (for other tests).</summary>
+    public static RouteModel ModelOf(string id) { var spec = Load(id); StartPlaces.AddTo(spec, File1); return RouteModel.Build(spec); }
     static string ServicePlaces(RouteModel m) => m.Sites.Count >= 2 ? null : "the plates are missing";
 
     /// <summary>What stands on the plate leaves the vehicles and the bays free: the collision boxes of the hall, the yard and the house against every spot (a long lorry, a head backing into a bay).</summary>

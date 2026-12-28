@@ -53,7 +53,7 @@ namespace ARO.Game
             if (near != null) { if (_card == null) Build(); if (near != _near) { _near = near; _to.text = near.Gate.There.name; _by.text = By(near.Gate); } string no = Blocked?.Invoke(); _hint.text = no ?? "Keep driving to go on to " + near.Gate.There.name; _hint.color = no != null ? Brand.Bad : Brand.Muted; if (no != null) left = float.MaxValue; }
             if (_card != null) { _card.alpha = CarScreen.Covers ? 0f : Mathf.MoveTowards(_card.alpha, near != null ? 1f : 0f, Time.unscaledDeltaTime * 4f); if (_card.gameObject.activeSelf != _card.alpha > 0f) _card.gameObject.SetActive(_card.alpha > 0f); }
             if (near == null || left > GatePlace.LeaveMetres || Go == null) return;
-            _leaving = true; Debug.Log("[Gate] leaving by " + near.Gate.Link.id + " for " + near.Gate.There.route); TravelCover.Show(near.Gate); ComeThrough(near.Gate, _drive.VehicleId); StartCoroutine(Leave(near.Gate));
+            _leaving = true; Debug.Log("[Gate] leaving by " + near.Gate.Link.id + " for " + near.Gate.There.route); TravelCover.Show(near.Gate); ContractDesk.Leave(near.Gate, _drive.Vehicle); TrailerYard.TakeAlong(); ComeThrough(near.Gate, _drive.VehicleId); StartCoroutine(Leave(near.Gate));
         }
 
         IEnumerator Leave(Gate g) { yield return null; yield return null; Go(g); }                 // the cover is on the screen before the world goes

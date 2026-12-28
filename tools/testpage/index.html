@@ -83,7 +83,7 @@ f.onsubmit = async e => {
   e.preventDefault(); if (busy) return; busy = true; const d = chosen(); localStorage.setItem('aro.test', JSON.stringify(d));
   try { await aroStore.download(files(d), (done, all) => { if (!all) return; text.textContent = 'Downloading ' + mb(done) + ' of ' + mb(all) + ' MB'; bar.style.transform = 'scaleX(' + done / all + ')'; line.textContent = 'Keep this page open. If it stops, it goes on from the same place.'; }); }
   catch (x) { busy = false; bar.style.transform = ''; await look(); line.textContent = 'The network stopped. What has arrived is kept: press again to go on.'; return; }
-  const place = heads(d) && d.begin === 'yard' ? d.place.replace(/&.*/, '') + '&place=depot&bodies=1' : d.place + (!heads(d) ? '' : '&trailer=' + d.body + (d.begin === 'connect' ? '&gap=8' : ''));
+  const place = heads(d) && d.begin === 'yard' ? d.place.replace(/&.*/, '') + '&place=depot&bodies=1&contracts=1' : d.place + (!heads(d) ? '' : '&trailer=' + d.body + (d.begin === 'connect' ? '&gap=8' : ''));
   location.href = `play/index.html?smoke=drive&remember=1&vehicle=${d.vehicle}&${place}&steer=${d.steer}&hour=${d.hour}&quality=${d.quality}${/[?&]textures=phone/.test(location.search) ? '&textures=phone' : ''}`;
 };
 if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) { tilt.hidden = false; tilt.onclick = async () => { try { tilt.textContent = await DeviceMotionEvent.requestPermission() === 'granted' ? 'Tilt steering is allowed' : 'Tilt steering was not allowed'; } catch (x) { tilt.textContent = 'Tilt steering is not possible here'; } }; }
