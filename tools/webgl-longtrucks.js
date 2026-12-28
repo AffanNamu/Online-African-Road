@@ -95,8 +95,21 @@ function serve() {
     job: async () => {
       const p = await open('aro_titan_460', 'job', `${EXPRESS}&hour=12&quality=medium&cargo=Fuel%20(Diesel)`); await p.page.mouse.click(640, 200); check('job: a fuel job asks for the tank', await p.waitFor(/needs trailer_tank_01 \(fuel\)/, 40)); check('job: the tank waits near the pickup', await p.waitFor(/trailer_tank_01 waits/, 60)); await p.wait(3000); await p.shot('asked'); await p.down('w'); await p.wait(9000); await p.up('w'); await p.down(' '); await p.wait(6000); await p.shot('near'); await p.up(' '); await p.done();
     },
+    // contracts between cities (docs/CONTRACTS.md): the list at a depot, the road from city to city with the load on, the hand-over. On a test page the same rules make the offers and nothing is paid.
+    contract_take: async () => {
+      const p = await open('aro_titan_480', 'contract', `&route=ng-kano-city&place=depot&hour=9&quality=medium&bodies=1&contracts=1`); await p.page.mouse.click(640, 200); check('contract: the depot offers loads for other cities', await p.waitFor(/\[Warehouse\] at the Aro depot in Kano: 3 jobs/, 60)); await p.wait(2500); await p.shot('contract-1-offers');
+      await p.tap('g'); check('contract: G takes the marked one', await p.waitFor(/\[Contract\] took /, 40), p.last(/\[Contract\] took .*/)?.[0] || ''); await p.wait(3500); await p.shot('contract-2-taken'); check('contract: its body waits in the bay', await p.waitFor(/\[Trailer\] .* needs /, 20)); await p.view('7', 'Overhead'); await p.wait(3500); await p.shot('contract-3-bay'); await p.done();
+    },
+    contract_road: async () => {
+      const p = await open('aro_titan_480', 'road', `&route=ng-kaduna-city&start=230&facing=back&hour=10&quality=low&area=1&contracts=1&carry=ng-kaduna-city,ng-kano-city&trailer=trailer_box_01:box`); await p.waitFor(/\[Area\] loading map \d+ was up/, 120); check('road: the load is on', await p.waitFor(/\[Contract\] carries /, 20)); await p.wait(2500); await p.page.mouse.click(640, 200); await p.shot('contract-4-to-the-road');
+      await p.down('w'); const left = await p.waitFor(/\[Contract\] on the road by /, 240); check('road: it leaves the city with the load', left, left || ''); const n = p.logs.length; await p.up('w'); check('road: it comes into Kano', left && await p.waitFor(/\[Gate\] arrived from/, 240, 0)); check('road: the body came along', await p.waitFor(/trailer_box_01 came along/, 240), p.last(/trailer_box_01 came along.*/)?.[0] || '');
+      await p.waitFor(/\[Drive\] ground ready/, 240, n); await p.waitFor(/\[Area\] loading map \d+ was up/, 120, n); await p.wait(4000); await p.shot('contract-5-in-kano'); await p.page.mouse.click(640, 200); await p.down('w'); await p.wait(14000); await p.shot('contract-6-on-to-the-depot'); await p.up('w'); check('road: it drives on with the body', states(p).slice(-3).some(s => s.now === 'Coupled' && s.kmh > 5)); await p.done();
+    },
+    contract_deliver: async () => {
+      const p = await open('aro_titan_480', 'deliver', `&route=ng-kano-city&place=depot&hour=16&quality=medium&contracts=1&carry=ng-kaduna-city,ng-kano-city&trailer=trailer_box_01:box`); const l = await p.waitFor(/\[Contract\] delivered /, 60); check('deliver: handed over in Kano, in time, all of it', l && /cargo 100 %, in time, (\d+) of \1 coins/.test(l), l || ''); await p.wait(1200); await p.shot('contract-7-delivered'); await p.done();
+    },
   };
   const want = process.env.SCENE ? process.env.SCENE.split(',') : Object.keys(SCENES); for (const s of want) { try { await SCENES[s](); console.log(`  (${Math.round((Date.now() - t00) / 1000)} s)`); } catch (e) { check(`${s} ended early`, false, String(e).slice(0, 300)); } }
-  fs.writeFileSync(`${prefix}-log.txt`, allLogs.filter(l => /\[(Start|Trailer|Warehouse|Vehicles|Camera|Light|Review|Smoke|Perf|Drive|Traffic|Hud)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 400)).slice(0, 2500).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
+  fs.writeFileSync(`${prefix}-log.txt`, allLogs.filter(l => /\[(Start|Trailer|Contract|Gate|Area|Warehouse|Vehicles|Camera|Light|Review|Smoke|Perf|Drive|Traffic|Hud)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 400)).slice(0, 2500).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   await browser.close(); server.close(); process.exit(results.every(r => r.ok) ? 0 : 1);
 })();

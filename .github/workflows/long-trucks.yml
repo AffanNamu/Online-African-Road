@@ -140,7 +140,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [look_480, look_460, look_440, look_board, look_40, look_60, look_560, look_620, alone, inside, inside_long, connect, drive, barrier, crane, warehouse, yard, job, start_truck, start_car, start_titan, start_cities]
+        scene: [look_480, look_460, look_440, look_board, look_40, look_60, look_560, look_620, alone, inside, inside_long, connect, drive, barrier, crane, warehouse, yard, job, start_truck, start_car, start_titan, start_cities, contract_take, contract_road, contract_deliver]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

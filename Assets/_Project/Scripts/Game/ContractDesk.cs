@@ -87,8 +87,17 @@ namespace ARO.Game
             if (v == null) return; _damage = v.damagePct; _fuel = _run != null ? ContractRules.FuelAfter(v.fuelL, g.Link.km, v.definition != null && v.definition.stats != null ? v.definition.stats.fuelBurnLPerKm : 0.35f) : v.fuelL; if (_run != null) { _run.damageOnTheWay = _damage; Debug.Log(System.FormattableString.Invariant($"[Contract] on the road by {g.Link.id}: {g.Link.km:0} km, fuel {v.fuelL:0} -> {_fuel:0} l")); }
         }
 
+        static bool _carried;
+        /// <summary>A test page that starts with a load on (SmokeMode.Carry).</summary>
+        static void Carry()
+        {
+            if (_run != null || _carried || !SmokeMode.Carry(out var a, out var b)) return; _carried = true; var from = Places.Find(a); var to = Places.Find(b); var way = from == null || to == null ? null : GateKeeper.Network.Way(a, b); if (way == null || way.Count == 0) return; float km = 0f; foreach (var g in way) km += g.Link.km;
+            var c = ContractBoard.Make("carry", from, to, way.Count + 1, km, ContractBoard.DriveKm(Places, a, b, way), ContractRules.CargoOf("Containers"), 20000, true); _run = new ContractRun { contract = c, assignment = c.id, loaded = true, loadedAt = Now }; Debug.Log($"[Contract] carries {c.cargo} {c.kg} kg from {a} to {b}: {c.pay} coins, {c.minutes:0} min");
+        }
+
         void Spawned(VehicleController v)
         {
+            Carry();
             if (_damage >= 0f && v != null) { v.damagePct = Mathf.Max(v.damagePct, _damage); if (_fuel >= 0f) v.fuelL = Mathf.Min(_fuel, v.definition != null ? v.definition.fuelCapacityL : _fuel); } _damage = _fuel = -1f; if (_run == null || v == null) return;
             var spec = v.definition != null ? VehicleCatalog.Find(v.definition.id) : null; if (spec == null || !spec.Head) return;      // in another vehicle the contract waits
             if (!_run.loaded && _run.contract.fromRoute != _here || !Target(_run.contract, out var to)) { _s.Say("Your contract waits in " + _run.contract.fromName + ".", 6f); return; }

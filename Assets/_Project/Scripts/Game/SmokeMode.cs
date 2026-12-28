@@ -60,6 +60,8 @@ namespace ARO.Game
         public static bool Warehouse => Drive && Url.Contains("warehouse=1");
         /// <summary>"&contracts=1" with &place=depot: the depot offers contracts between cities, made here by the same rules as the server's; nothing is paid.</summary>
         public static bool Contracts => Drive && Url.Contains("contracts=1");
+        /// <summary>"&amp;contracts=1&amp;carry=ng-kaduna-city,ng-kano-city" with a &trailer=: a contract between these two cities is already on the truck, in time, so that a test sees the gate and the hand-over without the whole drive.</summary>
+        public static bool Carry(out string from, out string to) { from = to = null; if (!Contracts) return false; var p = (NightLighting.QueryValue(Url, "carry") ?? "").Replace("%2C", ",").Split(','); if (p.Length != 2) return false; from = p[0]; to = p[1]; return true; }
         public static bool Crane => Drive && Url.Contains("crane=1");
         public static bool AutoHitch => Drive && Url.Contains("hitch=1");
         /// <summary>"&watch=van_danfo_01,keke_01" beside orbit: the review camera rides beside moving vehicles of these models. Null when absent.</summary>
