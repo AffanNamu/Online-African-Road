@@ -86,8 +86,9 @@ namespace ARO.Editor
                 scenes = scenes, locationPathName = output, target = target, options = BuildOptions.None
             });
             Console.WriteLine($"Build {report.summary.result}: {report.summary.totalSize / 1048576} MB in {report.summary.totalTime}");
-            if (target == BuildTarget.WebGL && report.summary.result == BuildResult.Succeeded) { WebBrand.Apply(output); if (Environment.GetCommandLineArgs().Contains("-phoneTextures") && !PhoneData(scenes, output)) { EditorApplication.Exit(1); return; } }
-            EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+            bool ok = report.summary.result == BuildResult.Succeeded;        // kept: a second build throws this report away
+            if (target == BuildTarget.WebGL && ok) { WebBrand.Apply(output); if (Environment.GetCommandLineArgs().Contains("-phoneTextures") && !PhoneData(scenes, output)) { EditorApplication.Exit(1); return; } }
+            EditorApplication.Exit(ok ? 0 : 1);
         }
     }
 }

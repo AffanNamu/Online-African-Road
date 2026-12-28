@@ -8,6 +8,7 @@
   addEventListener('DOMContentLoaded', () => document.body.appendChild(badge));
   addEventListener('error', e => { if (e.message) say('The game stopped: ' + String(e.message).slice(0, 300)); }); addEventListener('unhandledrejection', e => say('The game stopped: ' + String(e.reason).slice(0, 300)));
   let n = 0, t0 = performance.now(), driving = false; const log = console.log; console.log = (...a) => { if (!driving && String(a[0]).includes('[Drive] ground ready')) { driving = true; n = 0; t0 = performance.now(); } log.apply(console, a); };
-  const tick = t => { n++; if (t - t0 > 1000) { if (driving) badge.textContent = `‹ Vehicles   ${Math.round(n * 1000 / (t - t0))}`; n = 0; t0 = t; } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  const loaded = () => { const l = document.getElementById('unity-loading-bar'); return !!l && getComputedStyle(l).display === 'none'; };      // the number shows even where the game's own line never comes
+  const tick = t => { n++; if (t - t0 > 1000) { if (driving || loaded()) badge.textContent = `‹ Vehicles   ${Math.round(n * 1000 / (t - t0))}`; n = 0; t0 = t; } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   const once = async () => { removeEventListener('touchend', once); try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch (x) { } try { await navigator.wakeLock.request('screen'); } catch (x) { } }; addEventListener('touchend', once);
 })();

@@ -49,13 +49,14 @@ input { position: absolute; opacity: 0; pointer-events: none; }
 <script>
 const CARS = [['car_lux_01', 'Obudu Regent'], ['car_sport_01', 'Zuma GT'], ['suv_sahel_01', 'Sahel 4x4'], ['van_danfo_01', 'Lagos Danfo'], ['truck_medium_01', 'Truck'], ['bus_city_01', 'City bus']];
 const PICK = {
-  place: [['route=ng-kano-city&corridor=fi02_street_1&start=400', 'Kano'], ['route=ng-lagos-island', 'Lagos Island']],
+  place: [['route=ng-kano-city&corridor=fi02_street_1&start=400', 'Kano'], ['route=ng-lagos-island&start=6700', 'Lagos Marina'], ['route=ng-lagos-island&start=700', 'Lagos bridge']],
   hour: [['11', 'Day'], ['17.2', 'Evening'], ['20.5', 'Night']],
   quality: [['low', 'Fast'], ['medium', 'Sharp']]
 };
 const kept = JSON.parse(localStorage.getItem('aro.test') || '{}');
 const radio = (name, value, first) => `<input type="radio" name="${name}" value="${value}" ${(kept[name] || first) === value ? 'checked' : ''}>`;
 cars.innerHTML = CARS.map(([id, n]) => `<label class="car">${radio('vehicle', id, CARS[0][0])}<img src="cars/${id}.webp" alt=""><span>${n}</span></label>`).join('');
+for (const [k, list] of Object.entries(PICK)) if (!list.some(([v]) => v === kept[k])) delete kept[k];      // a choice that this page no longer has
 for (const [k, list] of Object.entries(PICK)) document.getElementById(k).innerHTML = list.map(([v, n]) => `<label>${radio(k, v, list[0][0])}${n}</label>`).join('');
 f.onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); localStorage.setItem('aro.test', JSON.stringify(d)); location.href = `play/index.html?smoke=drive&remember=1&vehicle=${d.vehicle}&${d.place}&hour=${d.hour}&quality=${d.quality}`; };
 if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) { tilt.hidden = false; tilt.onclick = async () => { try { tilt.textContent = await DeviceMotionEvent.requestPermission() === 'granted' ? 'Tilt steering is allowed' : 'Tilt steering was not allowed'; } catch (x) { tilt.textContent = 'Tilt steering is not possible here'; } }; }
