@@ -77,6 +77,7 @@ namespace ARO.Game
                 if (PropInstancer.Enabled) streamer.instancer.SetFleets(route.Model.Spec.fleets, tier.Name == "low" ? 0.6f : tier.Name == "medium" ? 0.8f : 1f);     // ships, boats and trains
                 bool test = SmokeMode.Drive && route.Model.Water == null && !ARO.NetCore.HillGeometry.Any(route.Model.Spec) && !Application.absoluteURL.Contains("area=1");
                 if (!test && !(SmokeMode.Drive && Application.absoluteURL.Contains("area=0"))) loader = AreaLoader.Create(drive, streamer, route, () => svc.Session.State == ARO.NetCore.SessionState.InSession, ARO.NetCore.DriveRegions.Get(route.Model.Spec.routeId).Name);
+                FountainWater.Create(route, tier.Name == "low" ? 110 : tier.Name == "medium" ? 200 : 320, tier.Name == "low" ? 90f : 150f);     // the running water of the roundabouts
                 RoadEndWalls.Build(route); var gates = GateKeeper.Create(drive, route); if (gates != null) { gates.Blocked = flow.CannotTravel; gates.Go = flow.TravelTo; }           // the roads on to the next maps
                 if (GateKeeper.TravelCover.Up) { if (loader != null) loader.Ready += GateKeeper.TravelCover.Hide; else drive.VehicleSpawned += v => GateKeeper.TravelCover.Hide(); }
                 if (CityCam.TryParse(SmokeMode.Cams, out var camAt, out var camLook)) { var cc = new GameObject("CityCam").AddComponent<CityCam>(); cc.Drive = drive; cc.Loader = loader; cc.At = camAt; cc.Look = camLook; }

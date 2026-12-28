@@ -51,13 +51,14 @@ def profiles():
 
 
 RBT = dict(design="landmark", profile="ring_landmark", radius=20.0, apron=0.0, island="paved", splitter=(14.0, 3.0), flare=0.0, mouth=1.8, props=[("p%d" % i, "palm_tree", round(12 * math.cos(math.radians(60 * i)), 2), round(12 * math.sin(math.radians(60 * i)), 2), 0) for i in range(6)])
+OBAL = dict(RBT, radius=24.0, island="grass", props=[(q[0], q[1], round(q[2], 2), round(q[3], 2), q[4]) for q in G.RI.island(0, 24.0)])          # Obalende: a fountain with flowers
 
 
 def build():
     c = City(RID, profiles(), (-2300.0, -2900.0, 3000.0, 6100.0))
     # ---- the main drive: over the Third Mainland Bridge with the skyline ahead, onto the elevated Ring Road round the west end of the island, down to the Marina, past the towers to Obalende
     M = [(1167, 6944), (1333, 5944), (1222, 5278), (833, 4278), (443, 3444), (0, 2778), (-222, 2278), (-300, 2050), (-350, 1600), (-330, 1200), (-300, 960), (-355, 800), (-480, 690), (-640, 610), (-900, 490), (-1150, 370), (-1330, 235), (-1435, 80), (-1475, -110), (-1430, -300), (-1320, -470), (-1150, -640), (-1000, -745),
-         (-500, -1070), (0, -1400), (450, -1730), (650, -1870), (850, -1945), (1050, -1925), (1230, -1820), (1370, -1640), (1460, -1400), (1530, -1100), (1590, -800), (1650, -500)]; dx, dz = OBALENDE[0] - 1650, OBALENDE[1] + 500; q = 1 - E.ring_dims(RBT["profile"], RBT["radius"])[1] / math.hypot(dx, dz); M.append((round(1650 + dx * q, 3), round(-500 + dz * q, 3)))
+         (-500, -1070), (0, -1400), (450, -1730), (650, -1870), (850, -1945), (1050, -1925), (1230, -1820), (1370, -1640), (1460, -1400), (1530, -1100), (1590, -800), (1650, -500)]; dx, dz = OBALENDE[0] - 1650, OBALENDE[1] + 500; q = 1 - E.ring_dims(OBAL["profile"], OBAL["radius"])[1] / math.hypot(dx, dz); M.append((round(1650 + dx * q, 3), round(-500 + dz * q, 3)))
     up = lambda x, z: 0
     M = M[1:]; ys = [DECK] * len(M); i0 = M.index((-1150, -640)); 
     for i in range(i0 + 1, len(M)): ys[i] = Y
@@ -66,7 +67,7 @@ def build():
     mc = main.curve; at = lambda p: mc.nearest(p)[0]; s_down = at((-1000, -745)); main.split = s_down
     # ---- streets, the through ones first
     tinubu = (-330.0, -655.0)
-    c.ring("tinubu", "Tinubu Square", tinubu, RBT); c.ring("obalende", "Obalende roundabout", OBALENDE, RBT); c.rings[1]["connect"].append(RID)
+    c.ring("tinubu", "Tinubu Square", tinubu, RBT); c.ring("obalende", "Obalende roundabout", OBALENDE, OBAL); c.rings[1]["connect"].append(RID)
     A = lambda *a, **k: c.street(*a, **k)
     A("carter", "Carter Bridge and Nnamdi Azikiwe Street", [(-1480, 2200), (-1340, 1880), (-1200, 1560), (-1100, 1330), (-985, 1060), (-880, 810), (-800, 620), (-740, 480), (-700, 330), (-690, 170), (-640, -60), (-560, -260), (-460, -450), tinubu], "lagos_bridge2", [13.6, 13.6, 13.6, 13.6, 13.6, 13.0, Y, Y, Y, Y, Y, Y, Y, Y], decks=[(0.5, 1698.0)], left=["broad", "old"], right=["broad", "old"])
     A("kgv", "road past Tafawa Balewa Square", [(860, -1945), (905, -1700), (930, -1400), (930, -1150), (905, -960), (900, -800), (890, -640)], "kano_arterial", left=["civic", "flats"], right=["civic", "flats"])
@@ -230,7 +231,7 @@ def save(c, m, make):
         for a, b in mc.crossings(st.curve):
             if mc.height(a) - st.curve.height(b) > 4.0: d, e = mc.dir(a), st.curve.dir(b); w = (c.geo[st.profile]["formation"] + 2.5) / max(0.35, abs(d[0] * e[1] - d[1] * e[0])) + 3.0; c.gaps.append({"from": round(a - w, 1), "to": round(a + w, 1)})
     c.gaps.sort(key=lambda g: g["from"])
-    r = make(c, m); r["walkwayPeople"] = PEOPLE[c.id]; p = G.MASTER / (c.id + ".route.json"); old = p.read_text() if p.is_file() else ""; n = G.write(r, p); new = p.read_text()
+    r = make(c, m); r["props"] += c.ring_lights(); r["walkwayPeople"] = PEOPLE[c.id]; p = G.MASTER / (c.id + ".route.json"); old = p.read_text() if p.is_file() else ""; n = G.write(r, p); new = p.read_text()
     if "--check" in sys.argv: p.write_text(old); G.pack(p); print("up to date" if old == new else "OUT OF DATE"); return 0 if old == new else 1
     print("wrote", p.name, n // 1024, "KB:", len(r["roads"]), "roads,", len(r["rings"]), "roundabouts,", r["meta"]["networkKm"], "km,", len(r["frontage"]), "building stretches", round(sum(f["sTo"] - f["sFrom"] for f in r["frontage"]) / 1000, 1), "km of frontage")
     for w in c.warn: print("  note:", w)

@@ -73,7 +73,7 @@ def build():
     for k, z in (("a", -1860), ("b", -2160)): A("lk_ew_%s" % k, "street of Lekki Phase 1", [(6737, z), (7000, z), (7500, z), (8000, z), (8500, z)], "kano_local", **H)
     A("lk_ew_c", "street of Lekki Phase 1", [(7250, -1600), (7500, -1600), (8000, -1600), (8500, -1600)], "kano_local", **H)
     for k, x, top in (("a", 7000, -1560), ("b", 7250, -1490), ("c", 7500, -1470), ("d", 7750, -1348), ("f", 8250, -1300)): A("lk_ns_%s" % k, "street of Lekki Phase 1", [(x, top), (x, -1600 if x > 7100 else -1700), (x, -1860), (x, -2160), (x, -2452)], "kano_local" if x != 7500 else "kano_collector", **H)
-    c.network(); c.water(DATA["rings"]); c.close_roads()
+    c.no_ring = ("ik_c",); c.network(); c.water(DATA["rings"]); c.close_roads()
     c.landmark("rg_ngs_church_hall_a", *SIZE["rg_ngs_church_hall_a"], "lekki_x", (7700, -2455), 1, 6.0, "church_hall"); c.landmark("rg_ngs_church_parish_a", *SIZE["rg_ngs_church_parish_a"], "awolowo", (2600, -1900), -1, 5.0, "church_parish")
     c.landmark("lagos_tower_glass_twin_a", *SIZE["lagos_tower_glass_twin_a"], "odeku", (2300, -3190), 1, 6.0, "tower_glass"); c.landmark("lagos_tower_luxe_a", *SIZE["lagos_tower_luxe_a"], "bourdillon2", (5500, -950), 1, 6.0, "tower_luxe")
     c.reserve((2700, -1330, 3650, -900))                                                               # the golf course and the park beside it: green ground
