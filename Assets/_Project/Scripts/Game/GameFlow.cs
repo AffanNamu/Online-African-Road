@@ -20,7 +20,13 @@ namespace ARO.Game
         bool _busy;
         RaceSession _race;
         /// <summary>Races (docs/RACES.md): the race button takes the player to the race ground with the same world reload as choosing a region.</summary>
-        public RaceSession Race { set { _race = value; if (value != null) value.GoToRegion = SwitchRegion; } }
+        public RaceSession Race { set { _race = value; if (value != null) { value.GoToRegion = SwitchRegion; value.FindPlayers = FindPlayers; } } }
+        /// <summary>The race menu's "race real players": pause, open the convoy page and look for a race there.</summary>
+        void FindPlayers(string race)
+        {
+            if (!_svc.Api.IsSignedIn || _svc.Profile == null) { _drive.Say("Sign in to race real players.", 6f); return; }
+            if (_drive.Active) { _drive.Pause(true); _hud.SetVisible(false); } _canvas.gameObject.SetActive(true); ShowMenu(); if (_dash != null) _ = _dash.FindQuickRace(race);
+        }
         bool _sessionLost;                                 // set by SupabaseClient.SessionExpired; handled on the main loop
 
         public void Init(GameServices svc, DrivingSession drive, Hud hud, BusSession bus)

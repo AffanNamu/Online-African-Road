@@ -48,6 +48,9 @@ namespace ARO.Game
         public bool WaitingForPlayers => _roomRace && State == Phase.Loading && _onGrid; bool _onGrid; int _finishedSeen; float _autoAt;
         /// <summary>Set by the game flow: takes the player to another region (the world reloads there).</summary>
         public System.Action<string> GoToRegion;
+        /// <summary>Set by the game flow: looks for real players for this race (the convoy page).</summary>
+        public System.Action<string> FindPlayers;
+        public void RacePlayers(RaceEvent e) { _menu.Close(); if (State == Phase.Over) Leave(); FindPlayers?.Invoke(e.Id); }
 
         sealed class Rival { public Racer R; public VehicleController V; public Rigidbody Rb; public float Roll, Lift, Lean; public int Turn; }
 

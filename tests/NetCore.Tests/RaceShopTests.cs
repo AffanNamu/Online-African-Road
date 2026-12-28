@@ -148,6 +148,15 @@ public class RaceShopTests
         Assert.Equal("1 day left", RaceSeasons.Left(t.AddDays(2))); Assert.Equal("1 hour left", RaceSeasons.Left(new DateTime(2026, 12, 31, 23, 30, 0))); Assert.Equal(new[] { 10000, 6000, 3000, 1000, 1000, 0 }, new[] { 1, 2, 3, 4, 10, 11 }.Select(RaceSeasons.Prize));
         string sql = RaceServerTests.Sql(); Assert.Contains("when p_rank = 1 then 10000 when p_rank = 2 then 6000 when p_rank = 3 then 3000 when p_rank <= 10 then 1000", sql); Assert.Contains("('season_min_racers', " + RaceSeasons.MinRacers, sql);
     }
+    [Fact]
+    public void AQuickRaceJoinsTheFullestOneThatWaits()
+    {
+        QuickRace.Open O(string id, string race, int n, string phase = "lobby", bool ok = true, bool pw = false, string activity = "race", string place = "x", int cap = 4) => new QuickRace.Open { Id = id, Race = race, Members = n, Capacity = cap, Phase = phase, Joinable = ok, Password = pw, Activity = activity, Place = place };
+        Assert.Null(QuickRace.Pick(null, "city", "x")); Assert.Null(QuickRace.Pick(new[] { O("a", "city", 1, "driving"), O("b", "city", 1, ok: false), O("c", "city", 1, pw: true), O("d", null, 1, activity: "drive"), O("e", "city", 4), O("f", "city", 5, cap: 8), O("g", "city", 1, place: "y"), O("h", "trial", 1) }, "city", "x"));
+        Assert.Equal("c", QuickRace.Pick(new[] { O("a", "kings", 3), O("b", "city", 1), O("c", "city", 2) }, "city", "x")); Assert.Equal("a", QuickRace.Pick(new[] { O("a", "kings", 3), O("b", "street", 1) }, "city", "x"));
+        Assert.Equal("Kano cup with Ada", QuickRace.Name(RaceEvents.Find("city"), " Ada ")); Assert.True(QuickRace.Name(RaceEvents.Find("kings"), new string('a', 60)).Length <= 32);
+    }
+
     static TestPurse Add(TestPurse p, int coins) { if (coins == 0) return p; var f = p.Save().Split('|'); f[1] = (p.Coins + coins).ToString(); return TestPurse.Load(string.Join("|", f)); }
     /// <summary>Saves for the cheapest car and engine that beats the next race still unbeaten.</summary>
     static void Buy(TestPurse p)
