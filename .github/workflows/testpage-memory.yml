@@ -39,7 +39,7 @@ jobs:
         with: { name: site, path: /tmp }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: tar xf /tmp/site.tar -C /tmp && npm install --no-save playwright@1.49.1 && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: tar xf /tmp/site.tar -C /tmp && npm install --no-save playwright@latest && npx playwright install --with-deps ${{ matrix.engine }}
       - run: node tools/testpage/data.js /tmp/${{ matrix.site }} ${{ matrix.name }} ${{ matrix.engine }}
   drive:
     needs: site

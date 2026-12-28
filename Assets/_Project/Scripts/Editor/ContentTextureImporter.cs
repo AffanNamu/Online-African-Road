@@ -11,12 +11,13 @@ namespace ARO.Editor
     /// </summary>
     public sealed class ContentTextureImporter : AssetPostprocessor
     {
-        const string Folder = "Assets/ThirdParty/", Off = "Temp/ARO_plain_textures";      // a file, not a field (Unity may import in helper processes), in the folder Unity empties when it closes
+        const int PhoneSize = 1024; const string Folder = "Assets/ThirdParty/", Off = "Temp/ARO_plain_textures";      // a file, not a field (Unity may import in helper processes), in the folder Unity empties when it closes
 
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(Folder, StringComparison.Ordinal) || assetPath.EndsWith("_Normal.png", StringComparison.Ordinal)) return;
             var t = (TextureImporter)assetImporter; if (t.textureType != TextureImporterType.Default || t.textureCompression == TextureImporterCompression.Uncompressed) return;
+            if (EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL) t.maxTextureSize = File.Exists(Off) ? PhoneSize : 2048;      // the data file of phones: a building on a phone's screen never shows more than 1024 points of its picture, and the big ones were the larger half of the download
             bool crunch = EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL && !File.Exists(Off);
             t.crunchedCompression = crunch; if (crunch) t.compressionQuality = 70;
         }
@@ -26,7 +27,7 @@ namespace ARO.Editor
         {
             File.WriteAllText(Off, "ASTC"); int n = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/ThirdParty" }))
-                if (AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid)) is TextureImporter t && t.crunchedCompression) { t.crunchedCompression = false; t.SaveAndReimport(); n++; }
+                if (AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid)) is TextureImporter t && (t.crunchedCompression || t.maxTextureSize > PhoneSize)) { t.crunchedCompression = false; if (t.maxTextureSize > PhoneSize) t.maxTextureSize = PhoneSize; t.SaveAndReimport(); n++; }
             Console.WriteLine($"[ARO] {n} pictures imported again without crunching");
         }
     }
