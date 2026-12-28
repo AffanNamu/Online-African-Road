@@ -112,6 +112,12 @@ namespace ARO.Game
             var t = RaceTracks.All[0]; if (GoToRegion == null) return; PlayerPrefs.SetString(BackKey, _drive.Route.Model.Spec.routeId); PlayerPrefs.Save(); _drive.Say("Going to " + t.Name + "...", 6f); GoToRegion(t.RouteId);
         }
 
+        /// <summary>"Races" in the main menu: to the race ground, where the race menu opens by itself. The place the player leaves is kept for the way back.</summary>
+        public void Visit()
+        {
+            if (GoToRegion == null) return; if (TrackHere == null && _drive.Route != null && _drive.Route.Model != null) { PlayerPrefs.SetString(BackKey, _drive.Route.Model.Spec.routeId); PlayerPrefs.Save(); } _offered = false; GoToRegion(RaceTracks.All[0].RouteId);
+        }
+
         // ------------------------------------------------------------------------------------------------------------------ setting up
         /// <summary>Sets a race up. Returns what is wrong, or null.</summary>
         /// <param name="friends">Players of the same room (RaceSim.Make with their id, car and engine): each takes the place of a computer driver, the weakest first. Their cars then move as MoveOnline says.</param>

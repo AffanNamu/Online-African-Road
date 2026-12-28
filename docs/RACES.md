@@ -76,6 +76,8 @@ All figures (prices, engines, rivals, least times) stand in the migration betwee
 
 **Time trial and rankings.** Alone on the strip, the same two kilometres. Each engine class (City, Road, Power, Sport, Super) has its own ranking, a new one every calendar month (UTC). Without the server's rankings the screen shows only this device's own times and says so; nobody is made up.
 
+**The way in.** "Races" in the main menu takes the player to the race ground (it replaced "Store", which only said "coming soon"); the race menu opens there by itself, and "Back to" returns to the place they came from.
+
 **Race real players.** The button in the race menu (`DashboardScreen.FindQuickRace`, rules in `QuickRace`) joins an open convoy that waits for a race, the fullest first, and is ready at once; when nobody waits it opens one for four that others can find. It uses the convoy functions that are live already, needs no database change, and pays no coins.
 
 Still open: results of convoy races on the server.

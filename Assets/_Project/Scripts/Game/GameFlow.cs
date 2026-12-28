@@ -267,6 +267,7 @@ namespace ARO.Game
             AcceptJob = job => _ = AcceptJob(job),
             QuickJob = () => _ = QuickJob(),
             WorldMap = OpenWorldMap,
+            Races = () => { if (_race != null) _race.Visit(); },
         };
 
         /// <summary>One tap: take the best-paying open job the player has a vehicle for.</summary>
