@@ -206,3 +206,11 @@ spec("aro_car_parked_set_a", "props", K.car_parked_set_a, [(_cx - K.CAR_L / 2, -
 from . import common as _CM
 for _id in _S:
     if _CM.EXTRAS.get(_id, {}).get("family") in ("G", "H", "I", "J", "K"): _S[_id]["bake_rules"] = 2
+
+# family S (owner directive of 2026-12-27: a truck starts in a warehouse, a normal car at a home; NetCore/StartPlaces.cs puts them on a paved plate beside the road)
+from . import places as ST
+for _aid, _fn, _cols, _note, _tgt, _sz in (
+    ("aro_depot_hall_a", ST.depot_hall, ST.HALL_COLS, "drive-in truck hall: steel frames, three open bays, racks with goods, lamps, skylights, an office corner", [31, 32, 10], (1024, 512, 128)),
+    ("aro_depot_yard_a", ST.depot_yard, ST.YARD_COLS, "the yard of the truck hall: a wall with an open gate, a guard hut, stacked containers, a diesel tank, mast lights", [60, 60, 12], (1024, 512, 128)),
+    ("aro_home_a", ST.home, ST.HOME_COLS, "family home: a two-storey house, a car porch over a drive for two cars, an open gate, a water tank, a generator house, flower beds", [28, 26, 9], (1024, 512, 128))):
+    spec(_aid, "buildings", _fn, _cols, _note, target=_tgt, surface=_sz, version=1); _S[_aid]["bake_rules"] = 2
