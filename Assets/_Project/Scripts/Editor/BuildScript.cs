@@ -72,6 +72,14 @@ namespace ARO.Editor
 
         const int PhoneMemoryMb = 320; const string VehiclesIn = "Assets/ThirdParty/ARO/Resources/Vehicles", VehiclesAside = "Library/VehicleFiles";
 
+        /// <summary>The code small instead of quickly built (69 MB of WebAssembly, which a phone compiles and keeps in memory): the setting Unity's manual gives for a finished web game. By name, because the class is only there in an editor with the web module.</summary>
+        static void SmallCode()
+        {
+            PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.WebGL, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
+            var p = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("UnityEditor.WebGL.UserBuildSettings")).FirstOrDefault(t => t != null)?.GetProperty("codeOptimization"); if (p == null) { Console.WriteLine("[ARO] no code optimization setting in this editor"); return; }
+            var was = p.GetValue(null); p.SetValue(null, Enum.Parse(p.PropertyType, "DiskSize")); Console.WriteLine($"[ARO] web code: {was} -> {p.GetValue(null)}");
+        }
+
         /// <summary>Takes the vehicle files (a hundred MB) out of the data file; the page reads the ones it needs from its own folder (Vehicles.VehicleFiles).</summary>
         static void VehiclesOut()
         {
@@ -103,7 +111,7 @@ namespace ARO.Editor
             bool phones = target == BuildTarget.WebGL && Environment.GetCommandLineArgs().Contains("-phoneTextures");
             if (phones)
             {   // docs/TOUCH_CONTROLS.md, "The memory of a phone": the game's memory has its size from the start (Safari copies the whole of it whenever it grows, in the middle of a drive), and grows in small steps after that
-                PlayerSettings.WebGL.initialMemorySize = PhoneMemoryMb; PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Linear; PlayerSettings.WebGL.linearMemoryGrowthStep = 32; PlayerSettings.WebGL.dataCaching = false; VehiclesOut();
+                PlayerSettings.WebGL.initialMemorySize = PhoneMemoryMb; PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Linear; PlayerSettings.WebGL.linearMemoryGrowthStep = 32; PlayerSettings.WebGL.dataCaching = false; SmallCode(); VehiclesOut();
             }
             bool ok = Player(target, output, BuildOptions.None);
             if (target == BuildTarget.WebGL && ok) { WebBrand.Apply(output); if (phones) ok = PhoneData(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), output); }
