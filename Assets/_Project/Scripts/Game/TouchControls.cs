@@ -39,6 +39,7 @@ namespace ARO.Game
             _s = s; _hud = hud; _car = car; _menu = menu; _input = gameObject.AddComponent<TouchVehicleInput>(); ET.EnhancedTouchSupport.Enable(); _touchMode = Application.isMobilePlatform; _offers = v => _s.Cam == null || _s.Cam.Profile == null || _s.Cam.Profile.IsAvailable(v);
             try { _deck.SetOptions(TouchOptions.Parse(PlayerPrefs.GetString(OptionsKey, ""))); _deck.Orbit = CameraOrbit.Parse(PlayerPrefs.GetString(CameraKey, "")); if (PlayerPrefs.GetInt(LearnedKey, 0) == 1) { _deck.Learn(); _wasLearned = true; } }
             catch (Exception e) { Debug.LogWarning("[Touch] could not read the saved choices: " + e.Message); }
+            if (SmokeMode.Drive && Enum.TryParse(NightLighting.QueryValue(Application.absoluteURL, "steer") ?? "", true, out SteerStyle asked)) { var o = _deck.Options.Clone(); o.Style = asked; _deck.SetOptions(o); }      // the test page lets the player choose the steering before the start (?steer=wheel)
             Build(); if (_s.Cam != null) _s.Cam.Orbit = _deck.Orbit; Show(false); Debug.Log($"[Touch] ready style={_deck.Options.Style} mobile={Application.isMobilePlatform} touchscreen={(Touchscreen.current != null)}");
         }
 

@@ -43,3 +43,25 @@ The same code runs there. The iPhone app still needs an Apple developer account,
 ## The web version on a phone
 A phone's graphics chip reads pictures in ASTC, a computer's in DXT. One web build holds one of the two, and the other device unpacks everything in its memory, which can be too much for a phone. So the build of `touch.yml` makes both (`BuildScript`, `-phoneTextures`): the page asks the browser what it can read and loads that data file only. The host sends the packed files with `Content-Encoding: gzip`, so the browser unpacks them while they arrive.
 The test page for real phones is `tools/testpage` (workflows `testpage.yml`, `testpage-live.yml`).
+
+## The data of a phone
+
+The owner's phone lost about 5 GB on the test page (2026-12-27): every start, and every time the iPhone closed the page and loaded it again, downloaded the whole game (142 MB then). Players pay for every MB, on Wi-Fi too, so:
+
+* **Once.** `tools/testpage/pack.js` cuts the big files into pieces named after their content; `store.js` downloads a piece once and keeps it in the browser's storage (Cache Storage). Every start, and every reload, reads from there. A download that breaks off goes on where it stopped. A new build fetches only the pieces that changed, and the old ones leave the phone.
+* **Said first.** The start page shows how many MB this start will download before anything is fetched, or that nothing is needed.
+* **Less.** The pieces are packed with Brotli. The vehicle files lie beside the game (`VehicleFiles`), so a player downloads the traffic and the chosen vehicle, not all of them. A phone gets only the phone's pictures.
+* **While driving** nothing big is fetched. The game's own songs are downloaded once each and kept (`ARO_Music.jslib`).
+* Unity's own "data caching" is off: it keeps a second copy and holds the whole file in memory while it writes it.
+* Measured by `tools/testpage/data.js` (counted at the server, in Chromium and in WebKit, Safari's engine); workflow `testpage-memory.yml`.
+
+The Android and iPhone apps carry the game inside the app: nothing of the above is downloaded while playing.
+
+## The memory of a phone
+
+An iPhone closes a page that takes too much memory and loads it again by itself. Counted by `tools/testpage/watch.js` (the game's own memory, pictures, shapes, render targets) over a long drive (`memory.js`):
+
+* An iPhone cannot read the picture form of computers (DXT) and unpacks it: 476 MB of pictures in Lagos instead of 125. The phone data file carries ASTC, which it reads as it is.
+* The page holds the whole data file in memory for as long as it is open (174 MB for a phone). Most of the vehicles in it are never on the road of one drive: they now lie beside the game. And the largest building pictures (2048 points) go to a phone at 1024.
+* The game's memory grew in the middle of a drive (239 to 286 MB); Safari copies all of it each time. It now starts at 320 MB and grows in steps of 32.
+* If a phone still loads the page again, the drive goes on in the same vehicle at the same place (`LastPlace`), and the page says for a moment how much the game took.

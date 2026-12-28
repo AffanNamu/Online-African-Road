@@ -40,7 +40,12 @@ mergeInto(LibraryManager.library, {
     m.shelf('readonly', function (st) { var all = st.getAll(); all.onsuccess = function () { var out = all.result.filter(function (x) { return x && x.file; }).map(function (x) { return { id: x.id, name: x.name, url: URL.createObjectURL(x.file) }; }); if (out.length) m.tell(out, true); }; });
   },
   ARO_MusicPlay__deps: ['$AroMusic'],
-  ARO_MusicPlay: function (url) { var m = AroMusic; if (!m.a) return; m.state = 1; m.a.src = UTF8ToString(url); m.start(); },
+  // The game's own songs come over the network once and stay in the browser's storage: streamed again and again, an hour of music would be some 60 MB of the player's data (docs/TOUCH_CONTROLS.md, "The data of a phone").
+  ARO_MusicPlay: function (url) {
+    var m = AroMusic, u = UTF8ToString(url), turn = m.turn = (m.turn || 0) + 1, go = function (src) { if (m.turn !== turn) return; if (m.blob) URL.revokeObjectURL(m.blob); m.blob = src !== u ? src : null; m.a.src = src; if (m.want) m.start(); };
+    if (!m.a) return; m.state = 1; m.want = true; if (u.indexOf('blob:') === 0 || !window.caches) { go(u); return; } m.a.pause();
+    caches.open('aro-music').then(function (c) { return c.match(u).then(function (r) { return r || fetch(u).then(function (f) { if (!f.ok) throw new Error(f.status); return c.put(u, f.clone()).catch(function () { }).then(function () { return f; }); }); }); }).then(function (r) { return r.blob(); }).then(function (b) { go(URL.createObjectURL(b)); }).catch(function () { go(u); });
+  },
   ARO_MusicResume__deps: ['$AroMusic'],
   ARO_MusicResume: function () { var m = AroMusic; if (m.a && m.a.getAttribute('src')) { m.state = 1; m.start(); } },
   ARO_MusicPause__deps: ['$AroMusic'],
