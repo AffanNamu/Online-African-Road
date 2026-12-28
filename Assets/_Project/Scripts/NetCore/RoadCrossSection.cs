@@ -30,6 +30,12 @@ namespace ARO.NetCore
                 default: return Concrete;
             }
         }
+
+        /// <summary>
+        /// The material a strip is drawn with in a NEAR road chunk on the Low tier (2026-12-26): the plain kerb and the walkway take the concrete's (the three are the same pale grey within a shade or two) and the gutter
+        /// the asphalt's. A city chunk then costs three draw calls less, about 25 in the view; markings, painted kerbs, planters, shoulders and barriers stay as they are, and the other tiers keep all twelve.
+        /// </summary>
+        public static int NearSlot(int sub) => sub == Kerb || sub == Sidewalk ? Concrete : sub == Drain ? Asphalt : sub;
     }
 
     /// <summary>One vertex of the cross-section polyline. Strip = submesh of the surface between this point and the next. Y is relative to the centre-line elevation.</summary>

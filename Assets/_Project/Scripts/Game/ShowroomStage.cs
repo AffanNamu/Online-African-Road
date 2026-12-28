@@ -32,7 +32,7 @@ namespace ARO.Game
         public ShowroomPartInfo Highlighted { get; private set; }
         public bool LightsOn { get; private set; }
 
-        Camera _cam; Transform _env, _host; Light _key; readonly List<Light> _lights = new List<Light>();
+        Camera _cam; Transform _env, _host; Light _key; Material _floorMat, _discMat; bool _emptySeat; readonly List<Light> _lights = new List<Light>();
         bool _dirty, _entered, _moved, _interior; Material _template;
         // paint state (applied through property blocks, so the shared materials are never touched)
         Color? _base, _accent; float _metallic = 0.35f, _smooth = 0.6f;
@@ -80,7 +80,7 @@ namespace ARO.Game
         void BuildWorkshop()
         {
             var floor = Mat(new Color(0.045f, 0.045f, 0.05f), 0.78f, 0.15f); var disc = Mat(new Color(0.085f, 0.085f, 0.095f), 0.86f, 0.25f);
-            var wall = Mat(new Color(0.07f, 0.06f, 0.055f), 0.25f, 0.1f); var lamp = Mat(new Color(1, 0.9f, 0.7f), 0.2f, 0f, new Color(3.2f, 2.6f, 1.8f));
+            _floorMat = floor; _discMat = disc; var wall = Mat(new Color(0.07f, 0.06f, 0.055f), 0.25f, 0.1f); var lamp = Mat(new Color(1, 0.9f, 0.7f), 0.2f, 0f, new Color(3.2f, 2.6f, 1.8f));
             var bar = Mat(new Color(1, 0.8f, 0.4f), 0.2f, 0f, new Color(2.2f, 1.4f, 0.6f)); var gold = Mat(new Color(0.9f, 0.62f, 0.12f), 0.4f, 0.8f);
             Prim(PrimitiveType.Cylinder, "Floor", new Vector3(0, -0.06f, 0), new Vector3(60f, 0.05f, 60f), floor);
             Prim(PrimitiveType.Cylinder, "Turntable", new Vector3(0, 0.0f, 0), new Vector3(16f, 0.04f, 16f), disc);
@@ -99,6 +99,14 @@ namespace ARO.Game
             var fill = NewLight("Fill", LightType.Point, new Vector3(9, 4, 10), new Color(1f, 0.85f, 0.65f), 70f); fill.range = 28f;
             var bounce = NewLight("Bounce", LightType.Point, new Vector3(0, 0.6f, 6), new Color(1f, 0.7f, 0.3f), 14f); bounce.range = 12f;
             SetRoomActive(false);
+        }
+
+        /// <summary>For the race garage: a calmer, darker floor that throws no glare back at the camera, more light on the car, and nobody at the wheel. The Garage page keeps its own look.</summary>
+        public void Studio()
+        {
+            _emptySeat = true; foreach (var (m, c, s) in new[] { (_floorMat, new Color(0.020f, 0.020f, 0.024f), 0.30f), (_discMat, new Color(0.050f, 0.050f, 0.058f), 0.42f) }) { if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c); if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", s); }
+            foreach (Transform t in _env) if (t.name == "WallLamp" || t.name == "AroLogo") t.gameObject.SetActive(false);      // they hung behind the vehicle's name
+            _key.intensity = 2.3f; foreach (var l in _lights) { if (l.name == "Bounce") l.intensity = 0f; else if (l.name == "Rim") l.intensity = 90f; else if (l.name == "Fill") l.intensity = 125f; } _dirty = true;
         }
 
         Light NewLight(string name, LightType type, Vector3 localPos, Color c, float intensity)
@@ -129,7 +137,7 @@ namespace ARO.Game
         // ------------------------------------------------------------------------------------------------------------------ the vehicle
         public void Unload()
         {
-            if (Model != null) { Destroy(Model.gameObject); Model = null; }
+            if (Model != null) { Model.gameObject.SetActive(false); Destroy(Model.gameObject); Model = null; }      // Destroy waits for the end of the frame, the next picture does not: without this both vehicles stood in it
             _kind.Clear(); Highlighted = null; _interior = false; State = ShowroomState.Idle; _lodForced = -2;
         }
 
@@ -142,10 +150,11 @@ namespace ARO.Game
             catch (Exception e) { Model = null; Error = "The model could not be built: " + e.Message; }
             if (Model == null) { State = ShowroomState.Failed; Error = Error ?? "The model could not be built."; Debug.Log($"[Showroom] failed vehicle={definitionId} error={Error}"); return false; }
             Model.transform.localPosition = Vector3.zero; Model.transform.localRotation = Quaternion.identity; SetLayer(Model.gameObject, Layer); Model.ComputeBounds();
+            if (_emptySeat) { if (Model.driver != null) Model.driver.gameObject.SetActive(false); foreach (var r in Model.hideInside) if (r != null) r.gameObject.SetActive(false); }
             foreach (var r in Model.paint) _kind[r] = 1; foreach (var r in Model.accent) _kind[r] = 2;
             var b = Model.localBounds; Orbit = new OrbitCameraModel(ShowroomFraming.LimitsFor(b.size.x, b.size.y, b.size.z), ShowroomFraming.BaseDistance(b.size.x, b.size.y, b.size.z)) { CenterX = b.center.x, CenterY = b.center.y, CenterZ = b.center.z };
             Orbit.Reset(true); ViewName = "default"; _interior = false; _cam.fieldOfView = _outsideFov; ApplyLooks(); State = ShowroomState.Ready; _dirty = true;
-            Debug.Log($"[Showroom] ready vehicle={definitionId} model={(Model.isPlaceholder ? "placeholder" : "production")} lod={Model.LodLevels} size={b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0} parts={Model.parts.Count} interior={Model.HasInterior} rt={Output.width}x{Output.height}");
+            Debug.Log($"[Showroom] ready vehicle={definitionId} model={(Model.isPlaceholder ? "placeholder" : "production")} lod={Model.LodLevels} size={b.size.x:0.0}x{b.size.y:0.0}x{b.size.z:0.0} parts={Model.parts.Count} inRoom={_host.GetComponentsInChildren<ShowroomModel>().Length} interior={Model.HasInterior} rt={Output.width}x{Output.height}");
             Render(); return true;
         }
         static void SetLayer(GameObject g, int l) { foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = l; }
@@ -179,6 +188,7 @@ namespace ARO.Game
         public void Tick(float dt)
         {
             if (!_entered || State != ShowroomState.Ready) return;
+            foreach (var r in Model.hideInside) if (r != null) r.enabled = !_interior;       // nobody looks at the inside of the driver's own head
             if (_interior) { if (_dirty) { PoseInterior(); Render(); _dirty = false; } return; }
             Orbit.Step(dt);
             if (!Orbit.Settled || _dirty)

@@ -1,0 +1,30 @@
+name: Memory of a long drive on the test page
+# How much memory the test page takes over a long drive (tools/testpage/memory.js), so that an iPhone does not close it and load it again. The build is the run named in tools/testpage/memory.txt. No Unity here.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['work/touch-controls']
+    paths: ['tools/testpage/memory.txt']
+concurrency: { group: testpage-memory, cancel-in-progress: true }
+permissions: { contents: read, actions: read }
+jobs:
+  drive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: kano-iphone, query: 'nodxt=1&vehicle=car_sport_01&route=ng-kano-city&corridor=fi02_street_1&start=400' }
+          - { name: lagos-iphone, query: 'nodxt=1&vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
+          - { name: lagos-computer, query: 'vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
+          - { name: lagos-phonefile, query: 'textures=phone&vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
+          - { name: kano-phonefile, query: 'textures=phone&vehicle=car_sport_01&route=ng-kano-city&corridor=fi02_street_1&start=400' }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh run download "$(head -1 tools/testpage/memory.txt)" -n webgl-build -D /tmp/build && mkdir -p /tmp/site && mv /tmp/build /tmp/site/play && ls -la /tmp/site/play/Build
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node tools/testpage/memory.js /tmp/site 12 '${{ matrix.name }}' '${{ matrix.query }}'

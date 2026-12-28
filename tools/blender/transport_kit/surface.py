@@ -263,6 +263,17 @@ PATTERN["window_plain"] = lambda X, c: _glazing(X, c, 43, (0.20, 0.21, 0.22), 0.
 PATTERN["window_timber"] = lambda X, c: _glazing(X, c, 43, (0.30, 0.20, 0.13), 0.6)
 WINDOWS = {"glass", "glass_dark", "window_lattice", "window_plain", "window_timber", "interior_dark", "wood_door", "shutter_steel", "board_dark", "lantern_glow"}     # no wall weathering on these (they have their own)
 
+# ---- what shines at night (2026-12-24): a pattern may leave a colour per texel in X["lit"] (a painted tower's rooms), glazing of a kit with bake rules 2 is lit by chance, and a landmark can be floodlit (FLOOD: asset id -> strength).
+# It goes into a small image of its own (T_..._Glow) that the game fades in with the street lamps; kits that use none of this are baked exactly as before and get no such image.
+SHOWS = {"glass": 0.45, "glass_dark": 0.30, "window_plain": 0.42, "window_timber": 0.42, "glass_shop": 0.85}; FLOOD: dict = {}
+WARM = np.array([1.0, 0.76, 0.42]); COOL = np.array([0.80, 0.90, 1.0])
+
+
+def room_light(r, share):
+    """The colour behind a window: dark for most, warm bulbs for most of the rest, a few cool tubes; every room a little different. `r` is one random number per room."""
+    q = np.clip(r / max(share, 1e-6), 0.0, 1.0); on = r < share; k = (0.45 + 0.55 * ((q * 7.13) % 1.0)) * on; c = np.where((((q * 3.7) % 1.0) > 0.74)[:, None], COOL[None, :], WARM[None, :]); return c * k[:, None]
+
+
 # ---- painted cladding colours of the city construction directive (2026-11-14): painted steel and aluminium composite panels (fuel station canopies, shop fascias)
 CLADDING = {"paint_navy": ((0.075, 0.11, 0.29), "navy painted cladding (fuel station canopy, fascia and totem; the fictional KANO OIL chain of the owner's concept R-040)"),
             "paint_brand_yellow": ((0.95, 0.70, 0.10), "warm yellow painted trim (fuel station canopy edge, island ends)"),
@@ -590,7 +601,7 @@ def _pack(sizes, S):
     return pos
 
 
-def bake(part, size=1024, ground=True, pad=None, seed=0, rules=1):
+def bake(part, size=1024, ground=True, pad=None, seed=0, rules=1, flood=0.0):
     """Paints the Part into an atlas. Returns {'base': (S, S, 4) sRGB + smoothness, 'normal': (S, S, 3), 'ppm': texels per metre on walls, 'faces': n, 'fill': share of the atlas used} and writes the UVs into the
     Part's bmesh (one island per face). Does not touch materials: `apply` does."""
     bm = part.bm; bm.normal_update(); moved = separate_coplanar(bm, rules=rules); bm.faces.ensure_lookup_table(); bm.normal_update(); S = int(size); pad = (2 if S >= 1024 else 1) if pad is None else pad
@@ -650,11 +661,13 @@ def bake(part, size=1024, ground=True, pad=None, seed=0, rules=1):
     X = dict(P=P, u=uu, v=vv, fw=fw, fh=fh, edge=edge, fid=fid, nz=nz, along=along)
 
     # ---- the pattern of every key
-    rgb = np.zeros((N, 3)); hgt = np.zeros(N); smo = np.zeros(N)
+    rgb = np.zeros((N, 3)); hgt = np.zeros(N); smo = np.zeros(N); lit = np.zeros((N, 3))
     for ki, key in enumerate(keys):
         m = kid == ki
         if not m.any(): continue
         Xm = {k: v[m] for k, v in X.items()}; fn = PATTERN.get(key, _flat); r, h, s = fn(Xm, _col(key)); rgb[m] = r; hgt[m] = h; smo[m] = s
+        if "lit" in Xm: lit[m] = Xm["lit"]
+        elif rules >= 2 and key in SHOWS: lit[m] = room_light(cell_hash(Xm["fid"], 5, 1, 311), SHOWS[key]) * ((s > 0.6) * 0.9 if key != "glass_shop" else 1.3 * r.max(axis=1))[:, None]
 
     # ---- weathering that follows the building (not the windows, doors and lamps: they carry their own)
     wall = np.ones(N, dtype=bool)
@@ -672,10 +685,13 @@ def bake(part, size=1024, ground=True, pad=None, seed=0, rules=1):
     dirt = (1.0 - aot) * wall; rgb = rgb * (1.0 - 0.12 * dirt[:, None]) + (DUST * 0.55)[None, :] * (0.06 * dirt[:, None])                      # dirt gathers where the air does not move
     rgb *= (0.46 + 0.54 * aot ** 0.9)[:, None]                                                                                                # the occlusion itself
     rgb = np.clip(rgb, 0.0, 1.0); smo = np.clip(smo, 0.02, 0.98)
+    if flood > 0.0: lit = np.maximum(lit, rgb * WARM[None, :] * (flood * wall * (0.22 + 0.78 * np.exp(-np.maximum(z, 0.0) / 22.0)))[:, None])                 # floodlights at the foot of a landmark
     peak = rgb.max(axis=1); rgb *= np.minimum(1.0, ALBEDO_MAX / np.maximum(peak, 1e-6))[:, None]                                            # physically plausible albedo (hue kept)
 
     # ---- into the atlas; the normal map island by island (a gradient must not cross an island's border)
-    base = np.zeros((S, S, 4)); mean = rgb.mean(axis=0); base[..., :3] = mean; base[..., 3] = 0.2; base[ay, ax, :3] = rgb; base[ay, ax, 3] = smo
+    base = np.zeros((S, S, 4)); mean = rgb.mean(axis=0); base[..., :3] = mean; base[..., 3] = 0.2; base[ay, ax, :3] = rgb; base[ay, ax, 3] = smo; glow = None
+    if lit.max() > 0.02:
+        glow = np.zeros((S, S, 3)); glow[ay, ax] = np.clip(lit, 0.0, 1.0); k = 4 if S >= 1024 else 2 if S >= 128 else 1; glow = glow.reshape(S // k, k, S // k, k, 3).mean(axis=(1, 3))
     nrm = np.zeros((S, S, 3)); nrm[..., 2] = 1.0
     for i, (s, iw, ih) in enumerate(slices):
         H = hgt[s].reshape(ih, iw)
@@ -694,7 +710,7 @@ def bake(part, size=1024, ground=True, pad=None, seed=0, rules=1):
             lu = (l.vert.co.dot(F["U"]) - F["u0"]) * p + pad; lv = (l.vert.co.dot(F["V"]) - F["v0"]) * p + pad
             if dens[i] <= 0.0: lu = lv = pad + 1.0
             l[uvl].uv = ((px + lv) / S, (py + lu) / S) if turned[i] else ((px + lu) / S, (py + lv) / S)
-    return {"base": base, "normal": nrm * 0.5 + 0.5, "ppm": ppm, "faces": len(frames), "fill": N / float(S * S), "ao_mean": float(aot[wall].mean()) if wall.any() else 1.0, "buried_faces_removed": removed, "coplanar_separated": moved, "coplanar_left_same_colour": len(left) - mixed, "coplanar_left_mixed": mixed,
+    return {"base": base, "glow": glow, "normal": nrm * 0.5 + 0.5, "ppm": ppm, "faces": len(frames), "fill": N / float(S * S), "ao_mean": float(aot[wall].mean()) if wall.any() else 1.0, "buried_faces_removed": removed, "coplanar_separated": moved, "coplanar_left_same_colour": len(left) - mixed, "coplanar_left_mixed": mixed,
             "painted_m2": {k: round(v, 2) for k, v in sorted(painted.items())}}
 
 
@@ -724,9 +740,10 @@ def texture_names(asset_id, lod, version=1):
 def apply(part, asset_id, lod, size, ground=True, version=1, rules=1):
     """Bakes the Part and replaces all its materials by the one atlas material `M_sb_<asset>_v<NNN>_l<lod>` (base colour + smoothness in alpha, normal map). Returns the bake's numbers. The version is in every name because
     the private library is append-only: a later version must not reuse a material or texture name with other content."""
-    res = bake(part, size, ground, rules=rules); key = material_key(asset_id, lod, version); bn, nn = texture_names(asset_id, lod, version)
+    res = bake(part, size, ground, rules=rules, flood=FLOOD.get(asset_id, 0.0)); key = material_key(asset_id, lod, version); bn, nn = texture_names(asset_id, lod, version)
     AM.LIBRARY[key] = ((0.8, 0.8, 0.8), 0.8, 0.0, 0.0, f"surface bake of {asset_id} LOD{lod}: painted atlas ({size} px, {res['ppm']:.0f} px per metre on walls), ambient occlusion and weathering baked in")
     AM.TEXTURED[key] = {"texture": bn, "normal": nn, "smoothness_alpha": True}
+    if res["glow"] is not None: AM.TEXTURED[key]["glow"] = bn.replace("_BaseColor", "_Glow")
     old = bpy.data.materials.get(f"M_{key}")
     if old is not None: bpy.data.materials.remove(old)
     m = AM.get(key, bpy); nt = m.node_tree; bsdf = nt.nodes["Principled BSDF"]
@@ -736,8 +753,9 @@ def apply(part, asset_id, lod, size, ground=True, version=1, rules=1):
     nm = nt.nodes.new("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 1.0; inv = nt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0
     nt.links.new(uv.outputs["UV"], t1.inputs["Vector"]); nt.links.new(uv.outputs["UV"], t2.inputs["Vector"]); nt.links.new(t1.outputs["Color"], bsdf.inputs["Base Color"])
     nt.links.new(t1.outputs["Alpha"], inv.inputs[1]); nt.links.new(inv.outputs["Value"], bsdf.inputs["Roughness"]); nt.links.new(t2.outputs["Color"], nm.inputs["Color"]); nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    if res["glow"] is not None: t3 = nt.nodes.new("ShaderNodeTexImage"); t3.name = "NightGlow"; t3.image = _image(AM.TEXTURED[key]["glow"], res["glow"]); nt.links.new(uv.outputs["UV"], t3.inputs["Vector"])      # carried along, not wired: the game drives it
     for f in part.bm.faces: f.material_index = 0
     part.keys = [key]
     if not hasattr(part, "_fixed"): part._fixed = set()
     part._fixed.update(part.bm.faces)
-    return {k: v for k, v in res.items() if k not in ("base", "normal")}
+    return {k: v for k, v in res.items() if k not in ("base", "normal", "glow")}

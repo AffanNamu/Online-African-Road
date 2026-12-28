@@ -28,19 +28,18 @@ namespace ARO.Vehicles
         static Built Load(string id)
         {
             if (_built.TryGetValue(id, out var b)) return b;
-            var file = Resources.Load<TextAsset>("Vehicles/" + id);
+            var file = VehicleFiles.Read(id);
             if (file != null)
             {
                 try
                 {
-                    b = new Built { Asset = VehicleAsset.Parse(file.bytes) };
+                    b = new Built { Asset = VehicleAsset.Parse(file) };
                     if (b.Asset.Images.TryGetValue("dash", out var png) || (b.Digital = b.Asset.Images.TryGetValue("dash50", out png))) { b.Dash = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = id + "_dash", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Dash.LoadImage(png, true)) b.Dash = null; }
                     b.Skin = SkinOf(b.Asset);
                     if (b.Asset.Images.TryGetValue("display", out var rest)) { b.Display = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = id + "_display", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Display.LoadImage(rest, true)) b.Display = null; }
-                    Debug.Log($"[Vehicles] {id} read from its vehicle file: {b.Asset.Meshes.Count} meshes, triangles {b.Asset.TrianglesAt(0)}/{b.Asset.TrianglesAt(1)}/{b.Asset.TrianglesAt(2)}/{b.Asset.TrianglesAt(3)}, {file.bytes.Length / 1024} KB");
+                    Debug.Log($"[Vehicles] {id} read from its vehicle file: {b.Asset.Meshes.Count} meshes, triangles {b.Asset.TrianglesAt(0)}/{b.Asset.TrianglesAt(1)}/{b.Asset.TrianglesAt(2)}/{b.Asset.TrianglesAt(3)}, {file.Length / 1024} KB");
                 }
                 catch (FormatException e) { Debug.LogError($"[Vehicles] {id}: {e.Message}"); b = null; }
-                Resources.UnloadAsset(file);
             }
             _built[id] = b; return b;
         }
@@ -92,6 +91,19 @@ namespace ARO.Vehicles
             m.SetIndices(tris, MeshTopology.Triangles, 0, true); m.RecalculateBounds();
             if (d.Bone == null) m.UploadMeshData(true);
             b.Meshes[d] = m; return m;
+        }
+
+        static readonly Built _own = new Built { Asset = new VehicleAsset { Id = "style" } }; static readonly Dictionary<string, Mesh> _styled = new Dictionary<string, Mesh>();
+        /// <summary>The mesh of one wheel in a player's style (VehicleDresser): a design of the shop, or the factory wheel, plain or ready to take a colour. Null when the vehicle has no such wheel.</summary>
+        internal static Mesh WheelMesh(string id, int wheel, int lod, string design, bool coloured)
+        {
+            var b = Load(id); if (b == null || wheel < 0 || wheel >= b.Asset.Wheels.Count) return null; var w = b.Asset.Wheels[wheel]; float outward = w.X < 0f ? -1f : 1f; Mesh m;
+            if (design != "") { string k = FormattableString.Invariant($"{design} {w.Radius:0.000} {w.Width:0.000} {outward} {lod == 0}"); if (!_styled.TryGetValue(k, out m) || m == null) _styled[k] = m = MeshOf(_own, WheelBuilder.Build(design, w.Radius, w.Width, outward, lod == 0)); return m; }
+            foreach (var d in b.Asset.Meshes) if (d.Lod == lod && d.Node == "wheel_" + wheel)
+            {
+                if (!coloured) return MeshOf(b, d); string k = id + " " + wheel + " " + lod; if (!_styled.TryGetValue(k, out m) || m == null) _styled[k] = m = MeshOf(_own, WheelBuilder.Colourable(d, outward)); return m;
+            }
+            return null;
         }
 
         /// <summary>The picture of a model that brought its looks as pictures (ARO 3D Studio, scanners), or null: most vehicles keep their colours in their corners.</summary>

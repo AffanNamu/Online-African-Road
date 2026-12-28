@@ -50,14 +50,21 @@ namespace ARO.Game
             Cam = cam; Cam.Notice += m => Say(m, 4f, ARO.NetCore.Severity.Warning);
         }
 
+        /// <summary>The place in the row at the start of the road (0 = the first), so that players who come in together do not stand in each other.</summary>
+        public int StartSlot;
         /// <summary>Spawn the player's vehicle. Default: start of the corridor; pass a position to start elsewhere (e.g. a bus stop).</summary>
         public void Enter(OwnedVehicleDto owned, Vector3? at = null, Quaternion? facing = null)
         {
             if (Vehicle != null) Destroy(Vehicle.gameObject);
             if (!_defs.TryGetValue(owned.definition_id, out var def)) { Say("Unknown vehicle model: " + owned.definition_id, 8f, ARO.NetCore.Severity.Error); return; }
+            if (at == null && GateKeeper.TakeArrival(_route.Model, out var gateAt, out var gateFacing)) { at = gateAt; facing = gateFacing; }      // the car came here by road from another map
+            else if (at == null && _route.Model != null && LastPlace.Take(_route.Model.Spec.routeId, def.id, out var lastAt, out var lastFacing)) { at = lastAt; facing = lastFacing; Say("You are back where you were.", 6f); }      // test pages: the phone loaded the page again
             var n0 = _route.nodes[0].position;
             var dir = (_route.nodes[1].position - n0).normalized;
             float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
+            if (at == null && sStart <= 0f && _route.Model != null) { var race = ARO.NetCore.RaceTracks.ForRoute(_route.Model.Spec.routeId); if (race != null) sStart = race.StartS - 60f; }      // the race ground: on the strip before the start line, not on the road's bare edge
+            if (at == null && sStart <= 0f && _route.Model != null) sStart = ARO.NetCore.RoadEnds.DriveStart(_route.Model.Spec, _route.Model.Length);          // a map cut out of a longer road starts well inside, never on the cut end
+            if (at == null && SmokeMode.StartMetres <= 0f && StartSlot > 0) sStart = Mathf.Max(0f, sStart) + StartSlot * ARO.NetCore.RoomPlan.SlotGapM;      // a convoy starts in a row
             float lateralOffset = -1f;
             if (sStart > 0f && _route.Model != null)
             {
@@ -103,7 +110,7 @@ namespace ARO.Game
             // Freeze the vehicle until the streamer has built the ground under it; otherwise it drops through the world.
             _holdRb = Vehicle.GetComponent<Rigidbody>(); _holdRb.constraints = RigidbodyConstraints.FreezeAll; _holdSince = Time.unscaledTime; _holding = true;
             _lastSafe = Vehicle.transform.position; _lastSafeRot = Vehicle.transform.rotation; _nextSafe = 0f;
-            _vehicleId = owned.id;
+            _vehicleId = owned.id; _defId = def.id;
             Cam.target = Vehicle.transform; Streamer.target = Vehicle.transform; Streamer.route = _route;
             Vehicle.CameraRequested += OnCameraRequested;   // C / Shift+C / 1-8 / gamepad Y reach the camera through the vehicle's input, not a second key reader
             Active = true; Time.timeScale = 1f;
@@ -114,7 +121,7 @@ namespace ARO.Game
         void OnCameraRequested(ARO.Input.CameraRequest r) { if (Active && !_holding && Cam != null) Cam.Request(r, "input"); }
 
         public void Pause(bool paused) { Active = !paused; Time.timeScale = paused ? 0f : 1f; }
-        public string VehicleId => _vehicleId;
+        public string VehicleId => _vehicleId; string _defId;
 
         /// <summary>Called after the server accepted the job.</summary>
         public void BeginJob(JobDto job, string assignmentId)
@@ -156,13 +163,17 @@ namespace ARO.Game
             if (Phase == JobPhase.ToDestination && !_sampling && Time.time >= _nextSample) _ = SendSample();
         }
 
+        /// <summary>Set by the loading map: while it is true the spawned vehicle stays held (its area is still being made ready).</summary>
+        public System.Func<bool> HoldFor;
+
         void TryRelease()
         {
+            if (HoldFor != null && HoldFor()) { _holdSince = Time.unscaledTime; return; }
             var pos = Vehicle.transform.position;
             bool found = Streamer.GroundBelow(pos, Vehicle.transform, out float gy, _route != null && _route.Model != null && _route.Model.HasLevels ? pos.y : float.MaxValue);
             // Smoke pages on a two-level route (a flyover deck): when the chunk's deck is not built yet only the ground under it exists, 10 m or more below the spawn point, and releasing there would drop the truck under the deck.
-            // Keep holding until the deck's collider is there (or the hold times out). Never applies to a live game: smoke pages and routes with levels only.
-            bool belowTheIntendedLevel = found && SmokeMode.Drive && _route != null && _route.Model != null && _route.Model.HasLevels && (gy < pos.y - 4f || !LevelUnderWholeLength(pos));
+            // Keep holding until the deck's collider is there (or the hold times out). In the live game it applies to a city driven in areas (2026-12-23: the Lagos drive starts on a bridge deck); elsewhere to smoke pages only.
+            bool belowTheIntendedLevel = found && (SmokeMode.Drive || HoldFor != null) && _route != null && _route.Model != null && _route.Model.HasLevels && (gy < pos.y - 4f || !LevelUnderWholeLength(pos));
             if (found && !belowTheIntendedLevel)
             {
                 Vehicle.transform.position = new Vector3(pos.x, gy + 1.4f, pos.z);
@@ -280,6 +291,16 @@ namespace ARO.Game
             }
         }
 
+        float _wetSince = -1f;
+        /// <summary>Stand the vehicle on the nearest road, in its lane; it is held until the ground there is built.</summary>
+        void PutBackOnRoad(Vector3 pos)
+        {
+            var f = Vehicle.transform.forward; Vector3 at = _lastSafe; var rot = _lastSafeRot;
+            if (ARO.NetCore.RoadEnds.BackOnRoad(_route.Model, new ARO.NetCore.V3(pos.x, pos.y, pos.z), f.x, f.z, 2500f, out var p, out var way)) { at = new Vector3(p.X, p.Y, p.Z); rot = Quaternion.LookRotation(new Vector3(way.X, 0f, way.Z)); }
+            _holdRb.linearVelocity = Vector3.zero; _holdRb.angularVelocity = Vector3.zero; Vehicle.transform.SetPositionAndRotation(at + Vector3.up * 1.4f, rot); _holdRb.position = at + Vector3.up * 1.4f; _holdRb.rotation = rot;
+            _holdRb.constraints = RigidbodyConstraints.FreezeAll; _holdSince = Time.unscaledTime; _holding = true; _lastSafe = at; _lastSafeRot = rot; Debug.Log($"[Drive] out of the water at {pos}, back on the road at {at}");
+        }
+
         /// <summary>Remember the last good spot; if the vehicle ever leaves the world, put it back instead of letting it fall forever.</summary>
         void WatchVehicle()
         {
@@ -289,12 +310,19 @@ namespace ARO.Game
             {
                 var rb = Vehicle.GetComponent<Rigidbody>();
                 rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero;
-                t.SetPositionAndRotation(_lastSafe + Vector3.up * 1.2f, _lastSafeRot);
+                t.SetPositionAndRotation(_lastSafe + Vector3.up * 1.2f, _lastSafeRot); rb.position = t.position; rb.rotation = t.rotation;      // the body too: an interpolated body puts its old place back over the transform, and the vehicle went on falling (browser test of 2026-12-27)
                 Debug.LogError($"[Drive] vehicle left the world at y={pos.y:F1}; recovered to {_lastSafe}");
                 Say("Vehicle recovered to the road.", 4f, ARO.NetCore.Severity.Error);
                 return;
             }
-            if (Time.time >= _nextSafe && Vehicle.SpeedKmh < 250f && pos.y > floor - 2f) { _nextSafe = Time.time + 1f; _lastSafe = pos; _lastSafeRot = Quaternion.Euler(0f, t.eulerAngles.y, 0f); }
+            if (_route != null && _route.Model != null && ARO.NetCore.RoadEnds.InWater(_route.Model, new ARO.NetCore.V3(pos.x, pos.y, pos.z)))
+            {
+                if (_wetSince < 0f) { _wetSince = Time.time; Say("In the water: back to the road.", 3f, ARO.NetCore.Severity.Warning); }
+                else if (Time.time - _wetSince > 1.6f) { _wetSince = -1f; PutBackOnRoad(pos); }
+                return;
+            }
+            _wetSince = -1f;
+            if (Time.time >= _nextSafe && Vehicle.SpeedKmh < 250f && pos.y > floor - 2f) { _nextSafe = Time.time + 1f; _lastSafe = pos; _lastSafeRot = Quaternion.Euler(0f, t.eulerAngles.y, 0f); if (t.up.y > 0.8f && _route != null && _route.Model != null) LastPlace.Keep(_route.Model.Spec.routeId, _defId, pos, t.eulerAngles.y); }
             if (SmokeMode.Drive && Time.unscaledTime >= _nextLog)
             {
                 _nextLog = Time.unscaledTime + 1f;

@@ -256,7 +256,7 @@ const allErrors = [], allExc = [];
   asUser(zed, `select create_convoy('Zed Public Run')`);
   const openConvoysDb = () => +db(`select count(*) from convoys where disbanded_at is null and not is_private`);
   const liveOthersDb = () => +db(`select count(distinct player_id) from game_sessions where ended_at is null and last_seen_at > now() - interval '90 seconds' and player_id <> '${mia.id}'`);
-  await open(mia, '', async c => {
+  await open(mia, '&fault=set_convoy_session_code:error:9', async c => {
     check(!!(await c.waitLog(/\[Dashboard\] built for BrowserMia/, 0, 150)), 'Multiplayer: the dashboard opens for the new player');
     await c.settle(); let m = c.logs.length; await c.click('Nav_Multiplayer');
     const lst = await c.waitLog(/\[Multiplayer\] convoys state=(\w+) total=(\d+)/, m, 90);
@@ -307,7 +307,7 @@ const allErrors = [], allExc = [];
     await sleep(4000); await c.page.screenshot({ path: `${prefix}-14d-after-block.png` });
     db(`delete from player_blocks where blocker_id = '${mia.id}'`);
 
-    // start driving: the server accepts, the live-session service is not reachable from the test, so the convoy must go back to the lobby (never stuck "driving")
+    // start driving: the server accepts, but the live session's code cannot be stored (an injected failure; two real players starting together is tools/webgl-rooms.js), so the convoy must go back to the lobby (never stuck "driving")
     asUser(noah, `select start_session('webgl')::text`);                          // the start needs everyone online: refresh the second player's heartbeat
     m = c.logs.length; await c.click('Btn_StartDriving');
     let phase = ''; for (let i = 0; i < 90 && phase !== 'lobby'; i++) { await sleep(2000); phase = db(`select phase from convoys where id = '${cv}'`); if (db(`select count(*) from analytics_events where name = 'convoy_started' and player_id = '${mia.id}'`) === '1' && phase === 'lobby') break; }
@@ -452,8 +452,7 @@ const allErrors = [], allExc = [];
     await c.click('Btn_CloseDialog'); await c.settle();
 
     // garage
-    m = c.logs.length; await c.click('Btn_VehGarage');
-    check(!!(await c.waitLog(/\[Garage\] opened/, m, 60)), 'Open Garage leads to the Garage page');
+    check(!!(await c.clickUntil('Btn_VehGarage', /\[Garage\] opened/, 40, 3)), 'Open Garage leads to the Garage page');
     await c.settle(); await c.page.screenshot({ path: `${prefix}-27-garage.png` });
   });
   check(db(`select count(*) from vehicle_ownership where player_id = '${vera.id}'`) === '2', 'the player ended with exactly two vehicles (no duplicate from a second click)');
@@ -468,9 +467,9 @@ const allErrors = [], allExc = [];
     await c.settle(); let m = c.logs.length; await c.click('Nav_Garage');
     const gl = await c.waitLog(/\[Garage\] vehicles state=ready count=(\d+) selected=\S+ active=(\S+)/, m, 90);
     check(!!gl && /count=2 /.test(gl), 'the Garage lists the 2 vehicles the player owns in the database', gl);
-    const sr = await c.waitLog(/\[Showroom\] ready vehicle=truck_light_01 model=(\w+) lod=\d+ size=\S+ parts=(\d+) interior=\w+ rt=\d+x\d+/, m, 120);
+    const sr = await c.waitLog(/\[Showroom\] ready vehicle=truck_light_01 model=(\w+) lod=\d+ size=\S+ parts=(\d+) inRoom=1 interior=\w+ rt=\d+x\d+/, m, 120);
     check(!!sr, 'the 3D showroom initialised with the selected vehicle', sr);
-    check(!!sr && /model=placeholder/.test(sr) && +/parts=(\d+)/.exec(sr)[1] >= 5, 'the model says it is a placeholder and exposes its inspectable parts', sr);
+    check(!!sr && /model=production/.test(sr) && +/parts=(\d+)/.exec(sr)[1] >= 3, 'the real model is shown, not the placeholder boxes, and exposes its inspectable parts (headlights, taillights, wheels)', sr);
     await c.settle(); await c.page.screenshot({ path: `${prefix}-30-garage.png` });
     let tg = c.targets();
     for (const k of ['Btn_GarTab_Customize', 'Btn_GarTab_Upgrades', 'Btn_GarTab_Maintenance', 'Btn_GarTab_PaintSkins', 'Btn_GarTab_Accessories', 'Btn_GarTab_Performance', 'Btn_ShowExterior', 'Btn_Show360', 'Btn_ShowReset', 'Btn_ShowFront', 'Btn_ShowRear', 'Btn_ShowLeft', 'Btn_ShowRight', 'Btn_ShowTop', 'Btn_ShowWheel', 'Btn_ShowZoomIn', 'Btn_GarSetActive', 'Btn_GarVeh_truck_light_01', 'Btn_GarVeh_bus_city_01', 'Btn_GarCat_paint']) check(!!tg[k], `${k} is a clickable target on the Garage page`);
@@ -529,7 +528,7 @@ const allErrors = [], allExc = [];
 
     // inspect another vehicle and make it the active one
     m = c.logs.length; await c.click('Btn_GarVeh_bus_city_01');
-    check(!!(await c.waitLog(/\[Showroom\] ready vehicle=bus_city_01 model=placeholder/, m, 120)), 'selecting a vehicle loads it into the showroom');
+    check(!!(await c.waitLog(/\[Showroom\] ready vehicle=bus_city_01 model=production/, m, 120)), 'selecting a vehicle loads it into the showroom');
     await c.settle(); await c.page.screenshot({ path: `${prefix}-38-garage-bus.png` });
     m = c.logs.length; await c.click('Btn_GarSetActive');
     check(!!(await c.waitLog(/\[Garage\] active id=bus_city_01 ok=True/, m, 60)), 'Set as Active: the server accepted');

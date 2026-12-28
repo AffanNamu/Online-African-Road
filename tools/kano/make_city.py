@@ -19,7 +19,7 @@ Every other road carries the city fabric of its place (the filler zones of the m
 built: the old city, Kurmi market and the landmarks wait for proper references (owner directive: no historical landmark is invented). Positions follow the master plan (INDICATIVE, not a
 survey). Run: python3 tools/kano/make_city.py [--check]
 """
-import json, math, sys
+import gzip, json, math, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e5"))
@@ -738,11 +738,11 @@ def pack_mixes(r):
 
 
 def main():
-    r = compact(build()); p = C.ROUTES / (ROUTE_ID + ".route.json")
-    text = json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n"          # compact: the city is the largest file under Resources (budget 1.5 MB per file, 6 MB in all)
+    r = compact(build()); p = C.ROOT / "tools" / "cities" / "routes" / (ROUTE_ID + ".route.json"); shipped = C.ROUTES / (ROUTE_ID + ".route.bytes")          # the readable file is kept here, the game ships it packed, like the other cities
+    text = json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n"          # compact
     if "--check" in sys.argv:
-        ok = p.is_file() and p.read_text() == text; print(("up to date: " if ok else "OUT OF DATE: ") + p.name); return 0 if ok else 1
-    p.write_text(text)
+        ok = p.is_file() and p.read_text() == text and shipped.is_file() and gzip.decompress(shipped.read_bytes()) == text.encode(); print(("up to date: " if ok else "OUT OF DATE: ") + p.name); return 0 if ok else 1
+    p.write_text(text); shipped.write_bytes(gzip.compress(text.encode(), 9, mtime=0))
     print("wrote", p.name, round(len(text) / 1024), "KB:", len(r["roads"]), "roads,", len(r["rings"]), "roundabouts,", r["meta"]["networkKm"], "km of network,", len(r["frontage"]), "frontage rules")
     return 0
 

@@ -51,7 +51,7 @@ namespace ARO.World
             if (ta == null) { PrepareError = "no route data for '" + routeId + "'"; Debug.LogWarning("[Route] " + PrepareError + "; using the legacy polyline"); return false; }
             try
             {
-                var spec = JsonUtility.FromJson<RouteSpec>(ta.text);
+                var spec = JsonUtility.FromJson<RouteSpec>(PackedText.Read(ta.bytes));
                 var errors = RouteSpecValidator.Validate(spec, PropLibrary.KnownIds());
                 if (errors.Count > 0) { PrepareError = string.Join("; ", errors); Debug.LogError("[Route] invalid route data for '" + routeId + "': " + PrepareError); return false; }
                 var model = RouteModel.Build(spec);

@@ -90,7 +90,7 @@ How to use this file
 | P-56 | **Store** screen: the sidebar says "coming soon". (Friends, Settings and Leaderboards are built, see below)  | The screens built to the mockups | B |
 | P-57 | The **pause menu** is still the old plain text panel (`UIKit`), not a designed page. (Settings, Friends, Leaderboards, Profile, Onboarding and Bus Routes are designed pages now) | A designed pause menu | B |
 | P-58 | **Tolls** (shown in the Jobs mockup) do not exist in the economy; the cell shows XP instead | A toll mechanic charged through the ledger | C |
-| P-59 | **Companies**, **touch HUD**, the **Flutter shell**: not started | As designed | C |
+| P-59 | **Companies**, the **Flutter shell**: not started. The touch HUD exists since 2026-12-25 (`docs/TOUCH_CONTROLS.md`); feel and speed on a real phone not yet judged | As designed | C |
 | P-60 | **Push notifications** (the bell polls every 30 seconds); **player search** beyond the exact handle | Push, search | C |
 | P-61 | **No Supabase-side scheduler** (sweeping is lazy; purge needs a cron). Leaderboards are index queries, fine to tens of thousands of players | Cron jobs; materialised boards when needed | C |
 | P-62 | **Google / Apple sign-in** buttons need the providers enabled in the Supabase project | Providers configured and tested end to end | B |

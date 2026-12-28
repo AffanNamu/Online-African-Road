@@ -21,6 +21,8 @@ namespace ARO.Vehicles
         public Bounds localBounds;                                     // relative to the model root (which faces +Z, stands on y = 0)
         public readonly List<Renderer> paint = new List<Renderer>(), accent = new List<Renderer>(), headEmitters = new List<Renderer>(), tailEmitters = new List<Renderer>();
         public readonly List<ShowroomPartInfo> parts = new List<ShowroomPartInfo>();
+        public Transform driver;                                      // the person at the wheel, when the model has one
+        public Renderer[] hideInside = new Renderer[0];               // the head of the person whose eyes the inside view looks through
         public Transform interiorAnchor;                               // null = the model has no interior to look into
         public Vector3[] wheelPoints = new Vector3[0];                 // vehicle space, one per wheel
         public LODGroup[] lodGroups = new LODGroup[0];

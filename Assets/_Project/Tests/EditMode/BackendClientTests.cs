@@ -39,6 +39,14 @@ namespace ARO.Tests
             Assert.IsNotNull(none.convoy); Assert.IsFalse(none.convoy.Exists);
         }
 
+        /// <summary>A room on the road with one job for everybody (migration 20261224000001); a server without that migration sends none of it and the game then only knows routes.</summary>
+        [Test] public void ARoomsPlanIsRead()
+        {
+            var c = JsonUtility.FromJson<MyConvoy>(Sample("get_my_convoy_job")).convoy;
+            Assert.AreEqual("job", c.activity); Assert.AreEqual("ng-lagos-ibadan", c.place); Assert.IsTrue(c.HasJob); Assert.AreEqual("RX-1", c.job.code); Assert.AreEqual(700, c.job.reward); Assert.IsTrue(c.Driving); Assert.AreEqual(2, c.members.Length);
+            var old = JsonUtility.FromJson<MyConvoy>(Sample("get_my_convoy")).convoy; Assert.IsFalse(old.HasJob); Assert.IsTrue(string.IsNullOrEmpty(old.activity)); Assert.IsFalse(ARO.NetCore.RoomPlan.Supported(old.activity));
+        }
+
         [Test] public void ProfileAndWalletParse()
         {
             var p = Parse<ProfileFull>("get_my_profile"); Assert.AreEqual("CtA", p.display_name); Assert.AreEqual(2, p.level); Assert.AreEqual(5000L, p.coins); Assert.AreEqual(900L, p.lifetime_earnings); Assert.AreEqual(12.0, p.distance_km, 0.001);
@@ -194,7 +202,7 @@ namespace ARO.Tests
 
         [Test] public void WorldStateDrivesTheMapModel()
         {
-            var w = Parse<WorldState>("get_world_state"); Assert.AreEqual(23, w.cities.Length); Assert.AreEqual(12, w.routes.Length);
+            var w = Parse<WorldState>("get_world_state"); Assert.AreEqual(28, w.cities.Length); Assert.AreEqual(18, w.routes.Length);
             var ta = Resources.Load<TextAsset>("WorldMap/world_map"); var model = new WorldMapModel(JsonUtility.FromJson<WorldMapData>(ta.text)); model.RequireServerState = true;
             Assert.AreEqual(RouteState.Unavailable, model.StateFor(model.Route("lagos-ibadan"), 99), "fails closed before the server answers");
             WorldService.Apply(model, w);

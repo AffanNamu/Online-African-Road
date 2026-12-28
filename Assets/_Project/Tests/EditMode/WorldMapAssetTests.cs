@@ -13,7 +13,7 @@ namespace ARO.Tests
         [Test] public void DataParsesWithJsonUtilityAndValidates()
         {
             var d = Load();
-            Assert.AreEqual(23, d.cities.Length); Assert.AreEqual(12, d.routes.Length);
+            Assert.AreEqual(28, d.cities.Length); Assert.AreEqual(18, d.routes.Length);
             var errors = WorldMapValidator.Validate(d);
             Assert.IsEmpty(errors, string.Join("\n", errors));
             var m = new WorldMapModel(d);

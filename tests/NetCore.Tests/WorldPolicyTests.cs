@@ -175,6 +175,7 @@ public class QualityAndLodTests
         Assert.Equal(RoadSub.Asphalt, RoadSub.FarSlot(RoadSub.MarkWhite)); Assert.Equal(RoadSub.Asphalt, RoadSub.FarSlot(RoadSub.MarkYellow)); Assert.Equal(RoadSub.Asphalt, RoadSub.FarSlot(RoadSub.Shoulder));
         Assert.Equal(RoadSub.Verge, RoadSub.FarSlot(RoadSub.Planter));
         foreach (int s in new[] { RoadSub.Metal, RoadSub.Kerb, RoadSub.KerbPainted, RoadSub.Sidewalk, RoadSub.Drain }) Assert.Equal(RoadSub.Concrete, RoadSub.FarSlot(s));
+        Assert.Equal(9, Enumerable.Range(0, RoadSub.CountE1).Select(RoadSub.NearSlot).Distinct().Count()); foreach (int s in new[] { RoadSub.MarkWhite, RoadSub.MarkYellow, RoadSub.KerbPainted, RoadSub.Planter, RoadSub.Metal, RoadSub.Verge, RoadSub.Shoulder }) Assert.Equal(s, RoadSub.NearSlot(s));   // near by, only the kerb, the walkway and the gutter join a neighbour
     }
 
     [Fact] public void ADistantCityChunkOnThePhoneTierCostsAtMostThreeDrawsAndKeepsEveryTriangle()

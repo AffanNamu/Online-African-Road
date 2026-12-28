@@ -95,18 +95,38 @@ namespace ARO.NetCore
                 int h = Hash(seed, inst.Prop, inst.Pos.X, inst.Pos.Z);
                 FromProp(m, d, inst, h, res);
             }
-            foreach (var st in Stretches(m))
-                for (int k = 0; k < st.Walkers; k++)
+            foreach (var ws in Starts(m))
+            {   // where every walker of the route starts is worked out once: measuring every path of the city again for every chunk took three quarters of a chunk's planning time (2026-12-23)
+                if (ws.X < minX || ws.X >= maxX || ws.Z < minZ || ws.Z >= maxZ) continue;
                 {
+                    var st = ws.Stretch; int k = ws.K;
                     int h = HI(seed ^ st.Key, k, 41);
                     float sub = Math.Min(st.Length, 40f + U(h, 1) * 70f), a0 = U(h, 2) * (st.Length - sub);
-                    var path = st.Slice(a0, a0 + sub, 4f);
+                    var path = st.Slice(a0, a0 + sub, 4f, Aside(m, h));
                     if (path.Length < 2 || path[0].X < minX || path[0].X >= maxX || path[0].Z < minZ || path[0].Z >= maxZ) continue;
                     var w = CrowdAgent.Walker(path, 1.05f + U(h, 3) * 0.45f, U(h, 4) * 2f * sub);
                     Dress(w, h, "walkway:" + st.Corridor + ":" + st.Side); res.Add(w);
                 }
+            }
             return res;
         }
+
+        sealed class WalkerStart { public Stretch Stretch; public int K; public float X, Z; }
+        static readonly ConditionalWeakTable<RouteModel, List<WalkerStart>> _starts = new ConditionalWeakTable<RouteModel, List<WalkerStart>>();
+        static List<WalkerStart> Starts(RouteModel m) => _starts.GetValue(m, model =>
+        {
+            var l = new List<WalkerStart>(); int seed = model.Spec.seed;
+            foreach (var st in Stretches(model))
+                for (int k = 0; k < st.Walkers; k++)
+                {   // the same draw as PlaceChunk's, which slices the whole path for the walkers of its own chunk
+                    int h = HI(seed ^ st.Key, k, 41); float sub = Math.Min(st.Length, 40f + U(h, 1) * 70f), a0 = U(h, 2) * (st.Length - sub); var path = st.Slice(a0, Math.Min(a0 + 4f, a0 + sub), 4f, Aside(model, h));
+                    if (path.Length > 0) l.Add(new WalkerStart { Stretch = st, K = k, X = path[0].X, Z = path[0].Z });
+                }
+            return l;
+        });
+
+        /// <summary>Where a walker keeps on the walkway, -1 at the kerb to 1 at the houses: the middle in a quiet town, anywhere across it in a crowded one, so that a crowd does not walk in single file.</summary>
+        static float Aside(RouteModel m, int h) => m.Spec.walkwayPeople > 2f ? U(h, 6) * 2f - 1f : 0f;
 
         static void FromProp(RouteModel m, PropDef d, PropInstance inst, int h, List<CrowdAgent> res)
         {
@@ -137,6 +157,14 @@ namespace ARO.NetCore
                 if (clear(b0) && clear(b1) && clear(L(0f, -dep * 0.5f - 0.9f))) { var a = CrowdAgent.Walker(new[] { b0, b1 }, 1.0f + U(h, 6) * 0.3f, U(h, 7) * 2f * (w + 3f)); Dress(a, HI(h, 9, 7), "stop:walk"); res.Add(a); }
                 return;
             }
+            if (Has(d, "rail_station")) { Station(d, inst, h, res); return; }
+            if (d.id == "port_trucks_parked_a") { for (int k = 0; k < 3; k++) if (U(h, 3 + k) < 0.7f) Idle(L(-w * 0.5f - 1.2f - U(h, 60 + k), (k - 1) * 4.2f + U(h, 70 + k)), k == 1 ? 180f : 0f, k, "port:driver"); return; }     // drivers waiting in front of their cabs
+            if (d.id == "port_shed_a" || d.id == "port_gate_a")
+            {   // the port's own people: loaders at the doors of a shed, a guard and a clerk at the gate
+                int n = d.id == "port_gate_a" ? 2 : 3 + (int)(U(h, 3) * 4f);
+                for (int k = 0; k < n; k++) Idle(L((U(h, 60 + k) - 0.5f) * (w - 6f), dep * 0.5f + 0.8f + U(h, 70 + k) * 2f), k % 2 == 0 ? 90f + U(h, 80 + k) * 40f : -90f - U(h, 80 + k) * 40f, k, "port");
+                return;
+            }
             if (d.id == "kiosk" || d.id == "market_stall")
             {   // a customer or two at the counter, the seller behind
                 int n = 1 + (int)(U(h, 3) * 2f);
@@ -157,6 +185,28 @@ namespace ARO.NetCore
             {   // someone walking along the frontage
                 var p0 = L(-w * 0.5f + 1f, dep * 0.5f + 1.6f); var p1 = L(w * 0.5f - 1f, dep * 0.5f + 1.6f);
                 if (clear(p0) && clear(p1) && clear(L(0f, dep * 0.5f + 1.6f))) { var a = CrowdAgent.Walker(new[] { p0, p1 }, 1.0f + U(h, 6) * 0.4f, U(h, 7) * 2f * (w - 2f)); Dress(a, HI(h, 9, 7), "front:walk"); res.Add(a); }
+            }
+        }
+
+        /// <summary>
+        /// A station of the city railway (tools/blender/lagos_kit/rail.py `_station`; 2026-12-26, "people are walking through the terminal"): passengers waiting on both platforms, people going up and down its two stairs from
+        /// the street and walking along the platform. All of it lies on the station's own ground: nobody sets foot on a road.
+        /// </summary>
+        static void Station(PropDef d, PropInstance inst, int h, List<CrowdAgent> res)
+        {
+            const float street = 3.12f, landing = 8.2f, platform = 13.65f; float half = d.widthM * 0.5f - 1.2f, stair = half * 0.55f + 6f;
+            V3 At(float x, float z, float y) => PropBatcher.Place(new V3(x, y, z), inst.Pos, inst.YawDeg, 1f);
+            void Add(CrowdAgent a, int k, string src) { Dress(a, HI(h, k, 7), src); res.Add(a); }
+            for (int k = 0; k < 14; k++)
+            {   // waiting, on the side of the platform away from the edge, more of them near the stairs
+                int side = k % 2 == 0 ? 1 : -1; float x = (U(h, 100 + k) * 2f - 1f) * (half - 6f);
+                Add(new CrowdAgent { Spot = At(x, side * (6.2f + U(h, 120 + k) * 2.2f), platform), Yaw = inst.YawDeg + (side > 0 ? 180f : 0f) + U(h, 140 + k) * 60f - 30f, Offset = U(h, 160 + k) * 4f }, 200 + k, "station:platform");
+            }
+            for (int k = 0; k < 8; k++)
+            {   // up the stairs from the footpath and along the platform, and back the same way
+                float x = (k % 2 == 0 ? 1f : -1f) * stair + U(h, 220 + k) * 1.6f - 0.8f, on = -Math.Sign(x) * (4f + U(h, 240 + k) * (stair - 6f)), z = 6.4f + U(h, 260 + k) * 0.8f;
+                var path = new[] { At(x + (U(h, 280 + k) - 0.5f) * 14f, 21.5f, 3f), At(x, 18.2f, street), At(x, 17.5f, street), At(x, 11f, landing), At(x, 8.8f, landing), At(x, 7.0f, platform), At(x, z, platform), At(on, z, platform) };
+                Add(CrowdAgent.Walker(path, 0.9f + U(h, 300 + k) * 0.4f, U(h, 320 + k) * 160f), 340 + k, "station:walk");
             }
         }
 
@@ -198,13 +248,13 @@ namespace ARO.NetCore
             internal RoadCorridor C; internal float[] Lat;     // lateral of the walkway centre at each 2 m sample from S0
             public float Length => S1 - S0;
             /// <summary>Points every `step` metres along the walkway centre between a0 and a1 (metres from S0), at the walkway's surface.</summary>
-            public V3[] Slice(float a0, float a1, float step)
+            public V3[] Slice(float a0, float a1, float step, float aside = 0f)
             {
                 var pts = new List<V3>();
                 for (float a = a0; ; a += step)
                 {
                     float s = S0 + Math.Min(a, a1); C.Spline.FrameAt(s, out var p, out _, out var right);
-                    float lat = WalkwayLat(C, s, Side);
+                    float lat = WalkwayLat(C, s, Side); if (aside != 0f) lat += Side * aside * Math.Max(0f, C.SectionAt(s).Spec.sidewalkWidth * 0.5f - 0.45f);
                     pts.Add(new V3(p.X + right.X * lat, C.SurfaceY(s, lat), p.Z + right.Z * lat));
                     if (a >= a1) break;
                 }
@@ -230,7 +280,7 @@ namespace ARO.NetCore
                         {
                             int key = 0; unchecked { foreach (char ch in (c.Id ?? "main")) key = key * 31 + ch; key = key * 7 + side; }     // stable across runs (string.GetHashCode is not)
                             var st = new Stretch { Corridor = c.Id ?? "main", Side = side, S0 = start, S1 = s1, C = c, Lat = lats.ToArray(), Key = key };
-                            st.Walkers = Math.Max(1, (int)Math.Round(st.Length / 100f * 1.6f)); res.Add(st);
+                            st.Walkers = Math.Max(1, (int)Math.Round(st.Length / 100f * m.Spec.walkwayPeople)); res.Add(st);
                         }
                         start = -1f; lats = new List<float>();
                     }
@@ -271,16 +321,23 @@ namespace ARO.NetCore
         }
 
         // ------------------------------------------------------------------------------------------------ selection and the bus
-        /// <summary>The people to draw: those out at this density, at most `cap`, nearest to `eye` within `maxDist`, nearest first.</summary>
-        public static List<(CrowdAgent agent, V3 pos, float yaw, int frame, float dist)> Visible(IEnumerable<CrowdAgent> agents, double t, V3 eye, float maxDist, int cap, float density)
+        /// <summary>The people to draw: those out at this density, at most `cap`, nearest to `eye` within `maxDist`, nearest first. Where a crowd is larger than the budget, `lookX`, `lookZ` (which way the eye
+        /// looks; none = all round) keeps it for the people in front: those behind are left out first, but for the ones within 12 m.</summary>
+        public static List<(CrowdAgent agent, V3 pos, float yaw, int frame, float dist)> Visible(IEnumerable<CrowdAgent> agents, double t, V3 eye, float maxDist, int cap, float density, float lookX = 0f, float lookZ = 0f)
         {
             var all = new List<(CrowdAgent, V3, float, int, float)>();
             foreach (var a in agents)
             {
                 if (a.Rank >= density && !a.Once) continue;
+                var an = a.Anchor; float ax = an.X - eye.X, az = an.Z - eye.Z, far = maxDist + a.Length; if (ax * ax + az * az > far * far) continue;      // a whole district's people are asked every frame: most are out of reach
                 if (!a.At(t, out var p, out float yaw, out int frame)) continue;
                 float dx = p.X - eye.X, dz = p.Z - eye.Z, dd = (float)Math.Sqrt(dx * dx + dz * dz); if (dd > maxDist) continue;
                 all.Add((a, p, yaw, frame, dd));
+            }
+            if (all.Count > cap && (lookX != 0f || lookZ != 0f))
+            {
+                float Out((CrowdAgent, V3, float, int, float) v) => v.Item5 > 12f && (v.Item2.X - eye.X) * lookX + (v.Item2.Z - eye.Z) * lookZ < 0f ? v.Item5 + maxDist : v.Item5;
+                all.Sort((x, y) => Out(x).CompareTo(Out(y))); all.RemoveRange(cap, all.Count - cap);
             }
             all.Sort((x, y) => x.Item5.CompareTo(y.Item5));
             if (all.Count > cap) all.RemoveRange(cap, all.Count - cap);

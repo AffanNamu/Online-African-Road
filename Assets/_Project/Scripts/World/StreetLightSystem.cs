@@ -151,6 +151,7 @@ namespace ARO.World
                 Emit(_mats.Prop[PropSub.Glow], new Color(1.00f, 0.80f, 0.50f) * (1.0f * _level), off);
                 Emit(_mats.Prop[PropSub.Beacon], new Color(1.00f, 0.10f, 0.06f) * (2.2f * _level * beacon), off);
             }
+            NightWindows.Set(_level);
             Emit(TrafficHead, new Color(1.0f, 0.93f, 0.75f) * (2.2f * _level), off);
             Emit(TrafficTail, new Color(1.0f, 0.06f, 0.04f) * (1.5f * _level), off);
         }

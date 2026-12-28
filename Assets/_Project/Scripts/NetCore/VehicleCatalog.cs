@@ -20,6 +20,8 @@ namespace ARO.NetCore
         public bool Head;                                        // the front part of a long truck: it drives alone and takes a body of TrailerCatalog behind it
         public bool Existing;                                    // one of the vehicles of the live backend: its definition stays as SceneBuilder made it
         public float PowerHp => PowerKw * 1.35962f;
+        /// <summary>A copy to change (the race set-up); the catalog's own figures are never touched.</summary>
+        public VehicleSpec Copy() => (VehicleSpec)MemberwiseClone();
         public float PowerToWeight => PowerKw / (MassKg / 1000f);   // kW per tonne
     }
 

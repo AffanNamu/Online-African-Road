@@ -8,6 +8,10 @@ on:
       confirm:
         description: 'Type dedicated-project to confirm this Supabase project is used ONLY by African Roads Online'
         required: true
+      only:
+        description: 'One change alone: its file name in supabase/migrations (or --list to only read what is applied). Empty = everything that waits, and the seeds'
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:   # never two applies against the live database at once; a second dispatch waits for the first to finish
@@ -52,5 +56,5 @@ jobs:
           if not problems: print("shape looks right")
           PY
       - name: Apply migrations + seed + verify
-        env: { DATABASE_URL: "${{ secrets.SUPABASE_DB_URL }}" }
-        run: ./supabase/apply.sh
+        env: { DATABASE_URL: "${{ secrets.SUPABASE_DB_URL }}", ONLY: "${{ github.event.inputs.only }}" }
+        run: if [ -n "$ONLY" ]; then ./supabase/apply_one.sh "$ONLY"; else ./supabase/apply.sh; fi

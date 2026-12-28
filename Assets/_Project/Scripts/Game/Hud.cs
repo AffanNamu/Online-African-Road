@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace ARO.Game
 {
     /// <summary>
-    /// In-drive HUD (dark glass): speed dial, vehicle status, job card, minimap + ETA, convoy list, toasts.
+    /// In-drive HUD (dark glass): speed dial, vehicle status, job card, convoy list, toasts. The map is the car's own screen (CarScreen).
     /// Deliberately compact so the road stays visible; every number comes from tested formatting/gauge code.
     /// </summary>
     public class Hud : MonoBehaviour
@@ -15,38 +15,43 @@ namespace ARO.Game
         const float MaxDialKmh = 140f;
         static readonly Color Glass = new Color(0.05f, 0.07f, 0.09f, 0.72f);
 
-        DrivingSession _s; GameServices _svc; MinimapView _map;
+        DrivingSession _s; GameServices _svc; GameObject _dialPanel, _hints, _walletBox; bool _inside;
+        /// <summary>Where the car's screen puts its card (CarScreen), and whether the HUD is on.</summary>
+        public Transform Root => _root.transform; public bool Shown => _root != null && _root.activeSelf;
+        /// <summary>The driver looks from inside a cabin of its own: its dials and its tablet say what the big panels say outside, so those go (docs/CAR_SCREEN.md).</summary>
+        public bool Inside { get => _inside; set { if (_inside == value) return; _inside = value; Panels(); } }
+        void Panels() { _dialPanel.SetActive(!_inside && !_touch); _hints.SetActive(!_inside && !_touch); }
         /// <summary>Optional: when a bus run is active the job card shows the route instead.</summary>
         public BusSession Bus;
         /// <summary>Optional: refuel at a pump (P1). The HUD shows its line and a Refuel button (touch and mouse) while the vehicle stands at a pump.</summary>
         public PumpStop Pump;
         Text _pumpLine; GameObject _refuelBtn; bool _refuelLogged;
         Text _jobTitle;
-        Text _unit, _speed, _gear, _job1, _job2, _jobReward, _eta, _wallet, _convoy, _indicators, _prompt;
+        Text _unit, _speed, _gear, _job1, _job2, _jobReward, _wallet, _convoy, _indicators, _prompt;
         Image _arc, _fuelFill, _dmgFill, _progress; RectTransform _needle; GameObject _root, _jobCard, _convoyPanel;
         Text[] _toast = new Text[3]; Image[] _toastBg = new Image[3];
         Text _camName; Button _camBtn; int _camShown = -1; bool _camLogged;
-        float _smoothSpeed; int _mapVersion = -1;
+        float _smoothSpeed;
 
         public void Init(DrivingSession s, GameServices svc)
         {
             _s = s; _svc = svc;
             var canvas = UIKit.CreateCanvas("HUD", 5); _root = canvas.gameObject; transform.SetParent(_root.transform, false);
             var t = canvas.transform;
-            BuildDial(t); BuildJobCard(t); BuildMinimap(t); BuildCameraButton(t); BuildConvoy(t); BuildToasts(t);
+            BuildDial(t); BuildJobCard(t); BuildWallet(t); BuildCameraButton(t); BuildConvoy(t); BuildToasts(t);
 
             // Contextual prompt (centre-bottom), e.g. "Stop to load cargo".
             _prompt = UIKit.Label(t, "", 30, UIKit.TextCol, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.16f), new Vector2(0.75f, 0.24f), Vector2.zero, Vector2.zero);
             BuildPump(t);
-            UIKit.Label(t, "W/S drive   A/D steer   Space brake   L lights   Q/E indicators   H horn   F refuel   G trailer   C / Shift+C / 1-8 camera   Esc menu", 16,
-                new Color(1, 1, 1, 0.35f), TextAnchor.LowerCenter, new Vector2(0, 0), new Vector2(1, 0.035f), Vector2.zero, Vector2.zero);
+            _hints = UIKit.Label(t, "W/S drive   A/D steer   Space brake   L lights   Q/E indicators   H horn   F refuel   G trailer   C / Shift+C / 1-8 camera   M map   Esc menu", 16,
+                new Color(1, 1, 1, 0.35f), TextAnchor.LowerCenter, new Vector2(0, 0), new Vector2(1, 0.035f), Vector2.zero, Vector2.zero).gameObject;
             SetVisible(false);
         }
 
         // ---------------------------------------------------------------- layout
         void BuildDial(Transform t)
         {
-            var panel = UIGfx.Panel(t, "DialPanel", Glass, new Vector2(0, 0), new Vector2(0, 0), new Vector2(28, 28), new Vector2(560, 272)).transform;
+            var panel = UIGfx.Panel(t, "DialPanel", Glass, new Vector2(0, 0), new Vector2(0, 0), new Vector2(28, 28), new Vector2(560, 272)).transform; _dialPanel = panel.gameObject;
             // Zero-size node at the panel's bottom-left: children use (0,0) anchors, so anchoredPosition is measured from there.
             var originGo = new GameObject("Origin", typeof(RectTransform)); originGo.transform.SetParent(panel, false);
             var originRt = (RectTransform)originGo.transform; originRt.anchorMin = originRt.anchorMax = Vector2.zero; originRt.pivot = Vector2.zero; originRt.anchoredPosition = Vector2.zero; originRt.sizeDelta = Vector2.zero;
@@ -100,27 +105,22 @@ namespace ARO.Game
             _progress.type = Image.Type.Sliced;
         }
 
-        void BuildMinimap(Transform t)
+        /// <summary>The money, in a small chip under the car screen's card.</summary>
+        void BuildWallet(Transform t)
         {
-            var holder = new GameObject("MinimapHolder", typeof(RectTransform)); holder.transform.SetParent(t, false);
-            var rt = (RectTransform)holder.transform; rt.anchorMin = rt.anchorMax = new Vector2(1, 1); rt.pivot = new Vector2(1, 1);
-            rt.anchoredPosition = new Vector2(-28, -28); rt.sizeDelta = new Vector2(300, 300);
-            _map = gameObject.AddComponent<MinimapView>(); _map.Build(holder.transform, Vector2.zero, 240f);
-            var chip = UIGfx.Panel(t, "EtaChip", Glass, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-298, -352), new Vector2(-28, -300), true);
-            _eta = UIKit.Label(chip.transform, "", 22, UIKit.TextCol, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var wal = UIGfx.Panel(t, "Wallet", Glass, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-298, -410), new Vector2(-28, -364), true);
+            float top = 28f + CarScreen.CardHeight + 12f; var wal = UIGfx.Panel(t, "Wallet", Glass, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-298, -top - 46f), new Vector2(-28, -top), true); _walletBox = wal.gameObject; _walletBox.SetActive(false);
             _wallet = UIKit.Label(wal.transform, "", 22, UIKit.Accent, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         }
 
         /// <summary>
-        /// Camera-switch button, top right beside the minimap (not over it): one tap goes to the next view; it names the current one.
+        /// Camera-switch button, top right beside the card of the car's screen (not over it): one tap goes to the next view; it names the current one.
         /// A normal uGUI button, so a finger, a mouse and a gamepad-driven pointer all work; nothing here needs a mouse. 150 x 76 on the 1920 x 1080 canvas.
         /// </summary>
         void BuildCameraButton(Transform t)
         {
             var go = new GameObject("Btn_Camera", typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(t, false);
             var rt = (RectTransform)go.transform; rt.anchorMin = rt.anchorMax = new Vector2(1, 1); rt.pivot = new Vector2(1, 1);
-            rt.anchoredPosition = new Vector2(-346f, -28f); rt.sizeDelta = new Vector2(150f, 76f);
+            rt.anchoredPosition = new Vector2(-28f - CarScreen.CardWidth - 16f, -28f); rt.sizeDelta = new Vector2(150f, 76f);
             var img = go.GetComponent<Image>(); img.sprite = UIGfx.Glass; img.type = Image.Type.Sliced; img.color = Glass;
             _camBtn = go.GetComponent<Button>(); _camBtn.targetGraphic = img;
             var cb = _camBtn.colors; cb.highlightedColor = new Color(1f, 1f, 1f, 0.85f); cb.pressedColor = new Color(0.75f, 0.75f, 0.75f); _camBtn.colors = cb;
@@ -180,6 +180,8 @@ namespace ARO.Game
             return fill;
         }
 
+        static void Show(GameObject g, bool on) { if (g.activeSelf != on) g.SetActive(on); }
+
         static void SetBar(Image fill, float f, Color good, Color bad)
         {
             f = Mathf.Clamp01(f); var rt = fill.rectTransform; rt.anchorMax = new Vector2(Mathf.Max(f, 0.04f), 1f);
@@ -193,7 +195,25 @@ namespace ARO.Game
             return new Vector2((corners[0].x + corners[2].x) * 0.5f / Screen.width, 1f - (corners[0].y + corners[2].y) * 0.5f / Screen.height);
         }
 
-        public void SetVisible(bool v) { if (_root) _root.SetActive(v); if (_map != null) _map.SetVisible(v && ARO.Core.RuntimeSettings.ShowMinimap); }
+        /// <summary>The car's big screen is open: the camera button would look out from behind it.</summary>
+        public bool Covered { set { _covered = value; bool on = !_touch && !value; if (_camBtn != null && _camBtn.gameObject.activeSelf != on) _camBtn.gameObject.SetActive(on); } }
+        bool _covered, _touch; Rect _touchSafe; RectTransform _card; const float CardOnPhone = 0.86f;
+        /// <summary>
+        /// The driving display for a phone: while the touch controls show, their own speed line replaces the big dial (it stands where the left thumb steers), the camera button is one of theirs, the line of keyboard
+        /// keys and the money go, the job card is larger, the map card a little smaller, and both keep clear of the notch. `safe` is the part of the screen without notch and rounded corners, in pixels. Off = everything as it was.
+        /// </summary>
+        public void SetTouch(bool on, Rect safe, RectTransform card)
+        {
+            if (_root == null || on == _touch && (!on || safe == _touchSafe)) return; _touch = on; _touchSafe = safe; _card = card; float k = PixelsPerUnit, left = on ? safe.xMin / k : 0f, right = on ? (Screen.width - safe.xMax) / k : 0f, top = on ? (Screen.height - safe.yMax) / k : 0f;
+            Panels(); _camBtn.gameObject.SetActive(!on && !_covered); if (on) _refuelBtn.SetActive(false); var job = (RectTransform)_jobCard.transform; job.pivot = new Vector2(0f, 1f); job.anchoredPosition = new Vector2(28f + left, -28f - top); job.localScale = Vector3.one * (on ? 1.22f : 1f);
+            if (card != null) { card.anchoredPosition = new Vector2(-28f - right, -28f - top); card.localScale = Vector3.one * (on ? CardOnPhone : 1f); }
+        }
+        /// <summary>The corner at the top right that the map card takes on a phone, in pixels: from the right edge and from the top.</summary>
+        public static Vector2 CardCorner => new Vector2(28f + CarScreen.CardWidth * CardOnPhone, 28f + CarScreen.CardHeight * CardOnPhone) * PixelsPerUnit;
+        /// <summary>The canvas scaler's own rule (UIKit.CreateCanvas: 1920 x 1080, width and height counting the same), so it is right before the canvas has been shown once.</summary>
+        internal static float PixelsPerUnit => Mathf.Max(0.05f, Mathf.Sqrt(Screen.width / 1920f * (Screen.height / 1080f)));
+
+        public void SetVisible(bool v) { if (_root) _root.SetActive(v); }
 
         // ---------------------------------------------------------------- update
         void Update()
@@ -201,7 +221,6 @@ namespace ARO.Game
             if (_s == null) return;
             _s.Notifications.Tick(Time.unscaledDeltaTime);
             DrawToasts();
-            if (_mapVersion != ARO.Core.RuntimeSettings.Version) { _mapVersion = ARO.Core.RuntimeSettings.Version; if (_map != null && _root != null && _root.activeSelf) _map.SetVisible(ARO.Core.RuntimeSettings.ShowMinimap); }   // the Show Minimap setting
             if (_camName != null && _s.Cam != null && _s.Cam.Config != null && _camShown != (int)_s.Cam.View) { _camShown = (int)_s.Cam.View; _camName.text = CameraViews.Digit(_s.Cam.View) + "  " + _s.Cam.ViewName; }
             if (!_camLogged && _s.Vehicle != null && _s.Active && _camBtn != null && _camBtn.isActiveAndEnabled)
             {   // where the button is, for the browser test (fractions of the screen, origin top-left)
@@ -210,57 +229,54 @@ namespace ARO.Game
             if (_s.Vehicle == null || !_s.Active) return;
 
             var v = _s.Vehicle; var def = v.definition;
-            _smoothSpeed = Mathf.Lerp(_smoothSpeed, v.SpeedKmh, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+            _smoothSpeed = v.MeterKmh;      // the very reading the meter in the cabin shows
             _speed.horizontalOverflow = HorizontalWrapMode.Overflow;   // 4 digits used to wrap onto a second line
             _speed.text = Mathf.Clamp(Mathf.RoundToInt(SettingsEffect.SpeedFor(_smoothSpeed, ARO.Core.RuntimeSettings.SpeedMph)), 0, 999).ToString();
             _unit.text = SettingsEffect.SpeedUnit(ARO.Core.RuntimeSettings.SpeedMph);
             _gear.text = v.CurrentGear < 0 ? "R" : "D" + v.CurrentGear;
-            float frac = Gauge.Fraction(_smoothSpeed, 0f, MaxDialKmh);
+            float dialMax = Mathf.Max(MaxDialKmh, Mathf.Ceil(def.maxSpeedKmh / 20f) * 20f);      // a car faster than the dial (a sports car, a race engine): the whole sweep is then its own top speed
+            float frac = Gauge.Fraction(_smoothSpeed, 0f, dialMax);
             _arc.fillAmount = 0.75f * frac; _arc.color = frac > 0.85f ? UIKit.Bad : UIKit.Accent;
-            _needle.localRotation = Quaternion.Euler(0, 0, Gauge.Angle(_smoothSpeed, 0f, MaxDialKmh, 135f, -135f));
+            _needle.localRotation = Quaternion.Euler(0, 0, Gauge.Angle(_smoothSpeed, 0f, dialMax, 135f, -135f));
 
             SetBar(_fuelFill, v.fuelL / Mathf.Max(1f, def.fuelCapacityL), UIKit.Good, UIKit.Bad);
             SetBar(_dmgFill, 1f - v.damagePct / 100f, UIKit.Good, UIKit.Bad);
             _indicators.text = (v.LightsOn ? "◐ LIGHTS   " : "") + (v.Indicator < 0 ? "◀  " : v.Indicator > 0 ? "▶  " : "") + (v.OutOfFuel ? "⚠ NO FUEL" : "");
             if (_svc.Wallet != null) _wallet.text = TripFormat.Money(_svc.Wallet.balance) + " coins";
 
-            Vector3? dest = null;
             if (Bus != null && Bus.Active)
             {
-                _jobCard.SetActive(true); _jobTitle.text = "BUS ROUTE";
-                var stop = Bus.NextStop; float d = Bus.DistanceToNext; dest = Bus.NextStopPosition;
+                Show(_jobCard, !_inside); _jobTitle.text = "BUS ROUTE";
+                var stop = Bus.NextStop; float d = Bus.DistanceToNext;
                 _job1.text = Bus.Route.code + "  ·  " + Bus.Route.name;
                 _job2.text = $"Stop {Bus.NextIndex + 1}/{Bus.Route.stops.Length}: {stop.location.name}  ·  {TripFormat.Distance(d)}";
                 _jobReward.text = $"Aboard {Bus.State.Aboard}/{Bus.Capacity}   Fares {TripFormat.Money(Bus.State.Revenue)}";
                 _progress.rectTransform.anchorMax = new Vector2(Mathf.Max(0.02f, Bus.Progress), 0f);
-                _eta.text = "ETA " + TripFormat.Eta(EtaEstimator.Seconds(d, v.SpeedKmh / 3.6f));
                 _prompt.text = BusRules.Prompt(stop.location.name, Bus.IsLastStop, Bus.IsFirstStop, d, v.SpeedKmh);
             }
             else if (_s.Job == null)
             {
-                _jobCard.SetActive(false); _eta.text = ""; _prompt.text = "";
+                Show(_jobCard, false); _prompt.text = "";
             }
             else
             {
-                _jobCard.SetActive(true); _jobTitle.text = "CURRENT JOB";
+                Show(_jobCard, !_inside); _jobTitle.text = "CURRENT JOB";
                 bool deliver = _s.Phase == JobPhase.ToDestination;
                 var target = deliver ? _s.Job.destination : _s.Job.origin;
-                dest = new Vector3((float)target.world_x, 0f, (float)target.world_z);
                 float d = _s.DistanceToTarget;
                 _job1.text = $"{_s.Job.code}  ·  {_s.Job.cargo_type}";
                 _job2.text = (deliver ? "Deliver to " : "Pick up at ") + target.name + "  ·  " + TripFormat.Distance(d);
                 _jobReward.text = TripFormat.Money(_s.Job.reward) + " coins   " + new string('★', Mathf.Clamp(_s.Job.difficulty, 0, 5));
                 float prog = deliver && _s.RouteDistance > 1f ? 1f - Mathf.Clamp01(d / _s.RouteDistance) : 0f;
                 _progress.rectTransform.anchorMax = new Vector2(Mathf.Max(0.02f, prog), 0f);
-                _eta.text = "ETA " + TripFormat.Eta(EtaEstimator.Seconds(d, v.SpeedKmh / 3.6f));
                 _prompt.text = d < (deliver ? DrivingSession.DeliverRadius : DrivingSession.PickupRadius) * 2f
                     ? (deliver ? "Come to a stop to deliver" : "Come to a stop to load cargo") : "";
             }
-            _map.SetTarget(v.transform); _map.Tick(dest);
+            bool money = !_inside && !_touch && !string.IsNullOrEmpty(_wallet.text); Show(_walletBox, money);
             if (Pump != null)
             {
                 _pumpLine.text = Pump.Line;
-                bool show = Pump.AtPump && !Pump.Filling; if (_refuelBtn.activeSelf != show) _refuelBtn.SetActive(show);
+                bool show = Pump.AtPump && !Pump.Filling && !_touch; if (_refuelBtn.activeSelf != show) _refuelBtn.SetActive(show);
                 if (show && !_refuelLogged)
                 {   // where the button is, for the browser test (fractions of the screen, origin top-left)
                     _refuelLogged = true; var k = new Vector3[4]; ((RectTransform)_refuelBtn.transform).GetWorldCorners(k);   // overlay canvas: world == screen pixels
@@ -280,13 +296,15 @@ namespace ARO.Game
             var info = _svc.Convoys.Mine.Value != null ? _svc.Convoys.Mine.Value.convoy : null; bool hasInfo = info != null && info.Exists && _svc.Convoys.CurrentConvoyId != null;
             if (_svc.Convoys.CurrentConvoyId != null && !_convoyPolling && Time.unscaledTime > _nextConvoyPoll) { _nextConvoyPoll = Time.unscaledTime + 5f; PollConvoy(); }
             bool live = NetworkVehicle.Players.Count > 0;
-            _convoyPanel.SetActive(hasInfo || live);
+            int near = hasInfo || live ? 0 : StreetOnline.Others;
+            Show(_convoyPanel, hasInfo || live || near > 0 && !_inside);      // the others of a street are on the map of the tablet
+            if (near > 0 && _inside) return; if (near > 0) { _convoy.text = StreetOnline.PanelText(_s != null && _s.Vehicle != null ? _s.Vehicle.transform.position : Vector3.zero); return; }
             if (!hasInfo && !live) return;
             var sb = new System.Text.StringBuilder();
             if (!hasInfo)
             {   // a live session without server data (e.g. the convoy call failed): show only what the session itself can say
                 sb.Append($"CONVOY  ({NetworkVehicle.Players.Count})\n"); var ldr = NetworkVehicle.Players.Leader;
-                foreach (var m in NetworkVehicle.Players.Members) sb.Append(m == ldr ? "\u2605 " : "\u25CF ").Append(m.Name).Append('\n');
+                foreach (var m in NetworkVehicle.Players.Members) sb.Append(m.Name).Append(m == ldr ? "  leader\n" : "\n");
                 _convoy.text = sb.ToString(); return;
             }
             var avatars = new System.Collections.Generic.Dictionary<string, (double x, double z)>(System.StringComparer.OrdinalIgnoreCase);
@@ -304,7 +322,7 @@ namespace ARO.Game
                     if (r.DistanceToLeaderM.HasValue) detail += "  " + (r.DistanceToLeaderM.Value >= 1000 ? (r.DistanceToLeaderM.Value / 1000.0).ToString("0.0") + " km" : Mathf.RoundToInt((float)r.DistanceToLeaderM.Value) + " m");
                     if (spline != null && avatars.TryGetValue(r.Name, out var pos) && spline.Nearest((float)pos.x, (float)pos.z, 400f, out float sAlong, out float lat, out float dist) && length > 1f) detail += "  " + Mathf.RoundToInt(sAlong / length * 100f) + "%";
                 }
-                sb.Append(r.Present ? "<color=#5ecb7c>\u25CF</color> " : "<color=#f66>\u25CF</color> ").Append(r.IsLeader ? "\u2605 " : "").Append(r.Name).Append(r.Present ? detail : "  <color=#f66>disconnected</color>").Append('\n');
+                sb.Append(r.Name).Append(r.IsLeader ? "  leader" : "").Append(r.Present ? detail : "  <color=#f66>disconnected</color>").Append('\n');
             }
             _convoy.text = sb.ToString();
         }

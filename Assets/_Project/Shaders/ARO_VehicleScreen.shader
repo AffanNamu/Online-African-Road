@@ -26,7 +26,7 @@ Shader "ARO/VehicleScreen"
             CBUFFER_END
             struct Attributes { float4 pos : POSITION; float3 nrm : NORMAL; float2 uv : TEXCOORD0; };
             struct Varyings { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; float3 nrm : TEXCOORD2; };
-            Varyings vert(Attributes v) { Varyings o; o.world = TransformObjectToWorld(v.pos.xyz); o.pos = TransformWorldToHClip(o.world); o.nrm = TransformObjectToWorldNormal(v.nrm); o.uv = v.uv; return o; }
+            Varyings vert(Attributes v) { Varyings o; o.world = TransformObjectToWorld(v.pos.xyz); o.pos = ClipFromEye(v.pos.xyz, 0.002); o.nrm = TransformObjectToWorldNormal(v.nrm); o.uv = v.uv; return o; }
             float4 frag(Varyings i) : SV_Target
             {
                 float3 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _Glow, n = normalize(i.nrm), v = GetWorldSpaceNormalizeViewDir(i.world); if (dot(n, v) < 0) n = -n;

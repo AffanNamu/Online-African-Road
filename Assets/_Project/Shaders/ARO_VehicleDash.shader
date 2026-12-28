@@ -28,13 +28,14 @@ Shader "ARO/VehicleDash"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "ARO_VehicleCommon.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST, _Needle, _SignsA, _SignsB; float _Speed, _Rpm, _Glow, _Style, _Kmh, _Gear, _Fuel;
             CBUFFER_END
             struct Attributes { float4 pos : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
-            Varyings vert(Attributes v) { Varyings o; o.pos = TransformObjectToHClip(v.pos.xyz); o.uv = v.uv; return o; }
+            Varyings vert(Attributes v) { Varyings o; o.pos = ClipFromEye(v.pos.xyz, 0.002); o.uv = v.uv; return o; }
             float Needle(float2 p, float k)
             {   // p from the dial's centre in picture heights; the dial runs from 225 degrees (0) round to -45 degrees (1), as vehicle_kit/build.py draws it
                 float a = radians(225.0 - 270.0 * saturate(k)); float2 d = float2(cos(a), sin(a)); float t = dot(p, d), s = abs(p.x * d.y - p.y * d.x), w = lerp(0.016, 0.005, saturate(t / 0.36));

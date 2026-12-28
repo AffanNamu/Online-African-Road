@@ -70,12 +70,11 @@ namespace ARO.Vehicles
             if (_models.TryGetValue(id, out var m)) return m;
             if (VehicleModelFactory.BodyMaterial != null)
             {
-                var file = Resources.Load<TextAsset>("Vehicles/" + id + "_traffic");
+                var file = VehicleFiles.Read(id + "_traffic");
                 if (file != null)
                 {
-                    try { m = Make(VehicleAsset.Parse(file.bytes)); Debug.Log($"[Traffic] model {id}: triangles {m.Triangles(0)}/{m.Triangles(1)}/{m.Triangles(2)}, {file.bytes.Length / 1024} KB"); }
+                    try { m = Make(VehicleAsset.Parse(file)); Debug.Log($"[Traffic] model {id}: triangles {m.Triangles(0)}/{m.Triangles(1)}/{m.Triangles(2)}, {file.Length / 1024} KB"); }
                     catch (FormatException e) { Debug.LogError($"[Traffic] model {id}: {e.Message}"); m = null; }
-                    Resources.UnloadAsset(file);
                 }
                 else Debug.LogWarning($"[Traffic] no model file for {id}");
             }

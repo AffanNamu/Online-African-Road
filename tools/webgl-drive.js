@@ -29,7 +29,7 @@ function serve() {
   const failures = [];
   const server = await serve(); const port = server.address().port;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
-  const page = await browser.newPage({ viewport: { width: 1024, height: 576 } });
+  const page = await browser.newPage({ viewport: { width: 1024, height: 576 } }); page.setDefaultTimeout(240000);
   // A gamepad the test can plug in later (inert until then, so the driving phase above runs with no pad at all).
   await page.addInitScript(() => {
     window.__aroPad = null; const orig = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : null;
