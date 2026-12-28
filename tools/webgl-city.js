@@ -10,6 +10,8 @@ const PAGES = [
   { id: 'kanogate', route: 'ng-kano-city', start: 330, hour: '10', bumper: true, cams: [['entrance', -4745, 13.2, -4573, 50, -3], ['above', -4680, 48, -4560, 50, 9]] },
   { id: 'kanofountain', route: 'ng-kano-city', start: 3700, hour: '10', bumper: true, cams: [['fountain', -2016, 13, -2160, 40, -3], ['above', -2090, 60, -2300, 32, 12]] },
   { id: 'kanocrown', route: 'ng-kano-city', corridor: 'radial_045', start: 120, hour: '16', bumper: true, cams: [['crown', 2010, 13, 1742, 223, -8], ['above', 2090, 60, 1850, 220, 12]] },
+  { id: 'kanodust', route: 'ng-kano-city', start: 330, hour: '11', weather: 'dust', bumper: true, cams: [['entrance', -4745, 13.2, -4573, 50, -3]] },
+  { id: 'lagosrain', start: 7948, hour: '15', weather: 'rain', bumper: true, cams: [['street', -330, 11.8, -1108, 123, -7]] },
   { id: 'bridgehead', start: 140, hour: '9', bumper: true, cams: [['behind', 1313, 19, 5810, 8, 1], ['ahead', 1311, 40, 5850, 190, 8]] },
   { id: 'bridge', start: 4048, hour: '9', bumper: true, cams: [['skyline', -110, 24, 1900, 196, 3], ['landing', -250, 60, 1250, 200, 14]] },
   { id: 'ringroad', start: 6698, hour: '16', bumper: true, cams: [['west', -1650, 70, 60, 110, 14], ['oldtown', -1050, 55, 350, 135, 18]] },
@@ -63,7 +65,7 @@ const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, de
     const wait = async (re, secs, from = 0) => { for (let i = 0; i < secs * 4; i++) { if (logs.slice(from).some(l => re.test(l))) return true; await page.waitForTimeout(250); } return false; };
     const shoot = async name => { const f = `${prefix}-${name}.png`; await page.screenshot({ path: f, timeout: 120000 }); shots.push(f); console.log('  wrote ' + f); };
     console.log(`\n=== ${pl.id} (start ${pl.start} m${pl.corridor ? ' on ' + pl.corridor : ''}, hour ${pl.hour}, ${quality}) ===`);
-    await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&hold=1&quality=${quality}&route=${pl.route || 'ng-lagos-island'}&start=${pl.start}${pl.corridor ? '&corridor=' + pl.corridor : ''}&hour=${pl.hour}&cams=${pl.cams.map(c => c.slice(1).join(',')).join('~')}`);
+    await page.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&hold=1&quality=${quality}&route=${pl.route || 'ng-lagos-island'}&start=${pl.start}${pl.corridor ? '&corridor=' + pl.corridor : ''}&hour=${pl.hour}${pl.weather ? '&weather=' + pl.weather : ''}&cams=${pl.cams.map(c => c.slice(1).join(',')).join('~')}`);
     const up = await wait(/\[Area\] ng-[a-z]+-[a-z]+ is driven in areas/, 150); if (up && pl.id === 'marina') { await page.waitForTimeout(3500); await shoot('loadingmap'); }
     const ready = up && await wait(/\[Area\] loading map \d+ was up/, 240), held = ready && await wait(/\[Drive\] smoke hold: vehicle frozen/, 90);
     check(`${pl.id}: the area was prepared`, ready, (logs.find(l => /\[Area\] prepared/.test(l)) || '').slice(0, 220)); check(`${pl.id}: the vehicle stood on real ground and was held`, held, (logs.filter(l => /\[Drive\] (ground|no ground)/.test(l)).pop() || '').slice(0, 160));

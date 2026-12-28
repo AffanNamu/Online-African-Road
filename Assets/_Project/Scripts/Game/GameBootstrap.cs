@@ -101,6 +101,8 @@ namespace ARO.Game
             weather.timeOfDay = tod; weather.roadMaterials = haveModel ? worldMats.WeatherSet : new[] { roadGood, roadWorn, roadDamaged };
             rig.timeOfDay = tod; rig.weather = weather;
             if (SmokeMode.Weather != null && ARO.NetCore.WeatherLook.TryPreset(SmokeMode.Weather, out var testWeather)) { weather.ApplyTestState(testWeather); Debug.Log($"[Weather] test weather '{testWeather.Name}': rain={testWeather.Rain:0.00} wetness={testWeather.Wetness:0.00} cloud={testWeather.Cloud:0.00}"); }
+            weather.light = tier.Name == "low"; string weatherWord = SmokeMode.WeatherWord;
+            if (haveModel && (!SmokeMode.Active || weatherWord == "live")) weather.city = route.Model.Spec.routeId; else if (weatherWord == "dust") tod.dust = 0.9f;      // each city's own weather, by the calendar and the clock (CityWeather)
             StreetLightSystem lamps = null;
             if (haveModel && worldMats != null) { lamps = new GameObject("StreetLights").AddComponent<StreetLightSystem>(); lamps.Init(tod, weather, route, worldMats, tier, null); streamer.lamps = lamps; }   // the night: lamps, glow, puddles, real lights (docs/NIGHT_LIGHTING_PLAN.md)
             CrowdRenderer crowd = null;

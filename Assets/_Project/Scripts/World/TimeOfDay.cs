@@ -36,9 +36,11 @@ namespace ARO.World
         /// drawn in a real build (measured in the pictures of 2026-12-23: the ground 1.4 km away is as red as the ground close by). The scene now carries ExponentialSquared; a route has to ask for it, so the roads
         /// that are live keep exactly the look they have (Exponential has no shader in the build, as before) until the owner wants the haze there too.
         /// </summary>
-        public bool Haze { set { RenderSettings.fogMode = value ? FogMode.ExponentialSquared : FogMode.Exponential; } }
+        public bool Haze { set { _haze = value; RenderSettings.fogMode = value ? FogMode.ExponentialSquared : FogMode.Exponential; } }
         /// <summary>A share of the usual haze for a route whose great rocks stand kilometres away (FarHills): they must still be seen.</summary>
         public float HazeShare = 1f;
+        /// <summary>The harmattan: dust in the air, 0..1, set by WeatherSystem (CityWeather). It brings its own haze, also to a route that has none.</summary>
+        public float dust; bool _haze;
 
         void Awake()
         {
@@ -89,6 +91,7 @@ namespace ARO.World
         void ApplyGradient(LightingState st)
         {
             var g = SkyGradientModel.Evaluate(st);
+            if (dust > 0f) { g.Horizon = Rgb.Lerp(g.Horizon, st.FogColor, 0.9f * dust); g.Mid = Rgb.Lerp(g.Mid, st.FogColor, 0.6f * dust); g.Zenith = Rgb.Lerp(g.Zenith, st.FogColor, 0.25f * dust); }
             if (_clouds)
             {
                 var k = SkyCloudModel.Evaluate(st, g);
@@ -128,7 +131,7 @@ namespace ARO.World
 
         void Apply()
         {
-            var st = State = LightingModel.Evaluate(hour, overcast);
+            var st = State = LightingModel.Evaluate(hour, overcast); CityWeather.Tint(st, dust);
             LampFactor = NightLighting.LampFactor(st);
             if (ARO.Core.RuntimeSettings.TestAtmosphere >= 0f) st.Atmosphere = ARO.Core.RuntimeSettings.TestAtmosphere;   // sky study only (?smoke= pages)
             if (sun != null)
@@ -147,7 +150,8 @@ namespace ARO.World
             RenderSettings.ambientEquatorColor = new Color(st.AmbientEquator.R, st.AmbientEquator.G, st.AmbientEquator.B);
             RenderSettings.ambientGroundColor = new Color(st.AmbientGround.R, st.AmbientGround.G, st.AmbientGround.B);
             RenderSettings.fogColor = new Color(st.FogColor.R, st.FogColor.G, st.FogColor.B);
-            RenderSettings.fogDensity = st.FogDensity * HazeShare;
+            if (dust > 0.01f || _haze) RenderSettings.fogMode = FogMode.ExponentialSquared; else RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = (_haze || dust <= 0.01f ? st.FogDensity * HazeShare : 0f) + CityWeather.DustDensity(dust);
             LogState(st.Elevation);
         }
 

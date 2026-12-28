@@ -136,7 +136,7 @@ for _id, _sp in _R.items():
 def _roofed(far, near):
     """The far shape of a tall building with what breaks its roof line: a plant room, a water tank and a mast as high as the full model's (owner, 27 December 2026: the far side of Lagos read as plain boxes). About 30 triangles."""
     def make():
-        p = far(); top = max((f for f in p.bm.faces if max(v.co.z for v in f.verts) - min(v.co.z for v in f.verts) < 0.01), key=lambda f: f.verts[0].co.z * 1000 + f.calc_area()); z = top.verts[0].co.z; xs, ys = [v.co.x for v in top.verts], [v.co.y for v in top.verts]; full = max(v.co.z for v in near().bm.verts)
+        p = far(); top = max((f for f in p.bm.faces if max(v.co.z for v in f.verts) - min(v.co.z for v in f.verts) < 0.01), key=lambda f: f.verts[0].co.z * 1000 + f.calc_area()); z = top.verts[0].co.z; xs, ys = [v.co.x for v in top.verts], [v.co.y for v in top.verts]; whole = near(); full = max([v.co.z for v in whole.bm.verts]); del whole      # the name keeps the full model alive while it is read: without it Blender frees the mesh under the loop and crashes
         if full - z < 1.5: return p
         w, d, cx, cy = max(xs) - min(xs), max(ys) - min(ys), (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2; h = min(4.2, full - z); key = p.keys[0] if not str(p.keys[0]).startswith("glass") else "concrete"
         p.box(cx - 0.26 * w, cy - 0.22 * d, z, cx + 0.06 * w, cy + 0.26 * d, z + h, "concrete", skip=("bottom",)); p.box(cx + 0.20 * w, cy - 0.10 * d, z, cx + 0.30 * w, cy + 0.12 * d, z + 0.62 * h, "concrete_dark", skip=("bottom",))
