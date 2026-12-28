@@ -172,6 +172,34 @@
    "country": "Nigeria",
    "country_code": "NG",
    "effective_status": "PLANNED",
+   "lat": 8.9004,
+   "lng": 11.36,
+   "map_x": 1555.6,
+   "map_y": 577.4,
+   "name": "Jalingo",
+   "region": "Nigeria",
+   "slug": "jalingo",
+   "status": "PLANNED",
+   "unlock_level": 1
+  },
+  {
+   "country": "Nigeria",
+   "country_code": "NG",
+   "effective_status": "PLANNED",
+   "lat": 9.8965,
+   "lng": 8.8583,
+   "map_x": 1431.5,
+   "map_y": 540.0,
+   "name": "Jos",
+   "region": "Nigeria",
+   "slug": "jos",
+   "status": "PLANNED",
+   "unlock_level": 8
+  },
+  {
+   "country": "Nigeria",
+   "country_code": "NG",
+   "effective_status": "PLANNED",
    "lat": 10.5105,
    "lng": 7.4165,
    "map_x": 1361.3,
@@ -267,6 +295,20 @@
    "unlock_level": 1
   },
   {
+   "country": "Nigeria",
+   "country_code": "NG",
+   "effective_status": "PLANNED",
+   "lat": 10.2676,
+   "lng": 13.2644,
+   "map_x": 1650.3,
+   "map_y": 526.2,
+   "name": "Mubi",
+   "region": "Nigeria",
+   "slug": "mubi",
+   "status": "PLANNED",
+   "unlock_level": 12
+  },
+  {
    "country": "Niger",
    "country_code": "NE",
    "effective_status": "PLANNED",
@@ -354,6 +396,26 @@
  "player_level": 2,
  "routes": [
   {
+   "code": "abuja-jos",
+   "description": null,
+   "distance_km": 239.5,
+   "distance_source": "estimated",
+   "effective_status": "PLANNED",
+   "est_minutes": 287,
+   "from": "abuja",
+   "game_route_id": null,
+   "locked_reason": null,
+   "name": "Abuja \u2192 Jos",
+   "region": null,
+   "status": "PLANNED",
+   "to": "jos",
+   "unlock_level": 8,
+   "via": [
+    "abuja",
+    "jos"
+   ]
+  },
+  {
    "code": "abuja-kaduna",
    "description": null,
    "distance_km": 207.3,
@@ -396,10 +458,10 @@
   {
    "code": "abuja-yola",
    "description": null,
-   "distance_km": 726.9,
+   "distance_km": 733.5,
    "distance_source": "estimated",
    "effective_status": "PLANNED",
-   "est_minutes": 872,
+   "est_minutes": 880,
    "from": "abuja",
    "game_route_id": null,
    "locked_reason": null,
@@ -410,6 +472,7 @@
    "unlock_level": 12,
    "via": [
     "abuja",
+    "jalingo",
     "yola"
    ]
   },
@@ -496,10 +559,10 @@
   {
    "code": "kaduna-yola",
    "description": null,
-   "distance_km": 746.7,
+   "distance_km": 750.7,
    "distance_source": "estimated",
    "effective_status": "PLANNED",
-   "est_minutes": 896,
+   "est_minutes": 901,
    "from": "kaduna",
    "game_route_id": null,
    "locked_reason": null,
@@ -510,6 +573,7 @@
    "unlock_level": 12,
    "via": [
     "kaduna",
+    "jos",
     "yola"
    ]
   },
@@ -654,6 +718,26 @@
    "via": [
     "ouagadougou",
     "bamako"
+   ]
+  },
+  {
+   "code": "yola-mubi",
+   "description": null,
+   "distance_km": 188.8,
+   "distance_source": "estimated",
+   "effective_status": "PLANNED",
+   "est_minutes": 227,
+   "from": "yola",
+   "game_route_id": null,
+   "locked_reason": null,
+   "name": "Yola \u2192 Mubi",
+   "region": null,
+   "status": "PLANNED",
+   "to": "mubi",
+   "unlock_level": 12,
+   "via": [
+    "yola",
+    "mubi"
    ]
   }
  ],
