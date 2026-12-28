@@ -110,9 +110,9 @@ TROUBLES = [("wharf_holes", (541180, 712690), (541560, 712497), "broken", 2, "bo
 LANDING = ((-2030.0, -1310.0), (-1800.0, -1445.0))          # the shore between Wharf Road and the quay
 
 
-def boat_landing(c, r):
+def boat_landing(c, r, shore=LANDING):
     """Where the small boats come in beside the port: canoes and passenger boats tied up bow to the shore, others coming and going before the ships, traders and passengers on the bank."""
-    (ax, az), (bx, bz) = LANDING; l = math.hypot(bx - ax, bz - az); ux, uz = (bx - ax) / l, (bz - az) / l; nx, nz = -uz, ux; head = math.degrees(math.atan2(ux, uz)) % 360
+    (ax, az), (bx, bz) = shore; l = math.hypot(bx - ax, bz - az); ux, uz = (bx - ax) / l, (bz - az) / l; nx, nz = -uz, ux; head = math.degrees(math.atan2(ux, uz)) % 360
     at = lambda q, out: (round(ax + ux * q + nx * out, 1), round(az + uz * q + nz * out, 1)); y = WATER_Y - 1.0
     for n, (q, out, boat, gaps) in enumerate(((98.0, 13.0, "port_boat_canoe_a", (0.0, 2.6, 5.4, 9.0, 12.0, 16.2, 18.8)), (128.0, 15.5, "port_boat_banana_a", (0.0, 4.2, 9.6, 14.0)), (172.0, 13.0, "port_boat_canoe_a", (0.0, 3.1, 5.8, 10.4, 13.2, 15.9)), (212.0, 15.5, "port_boat_banana_a", (0.0, 4.6, 8.9)))):
         r["fleets"].append(dict(id="tied_%d" % n, kind="boat", props=[boat] * len(gaps), at=list(gaps), turn=[-90.0 + (k * 37 % 11 - 5) for k in range(len(gaps))], path=list(at(q, out)), y=y, yaw=round(head, 1), speed=0.0, loop=False, count=1, phase=0.13 * n, dwell=0.0, cull=600.0))

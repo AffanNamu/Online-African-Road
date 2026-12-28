@@ -62,7 +62,8 @@ namespace ARO.Game
             var n0 = _route.nodes[0].position;
             var dir = (_route.nodes[1].position - n0).normalized;
             float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
-            if (at == null && sStart <= 0f && _route.Model != null) { var race = ARO.NetCore.RaceTracks.ForRoute(_route.Model.Spec.routeId); if (race != null) sStart = race.StartS - 60f - StartSlot * ARO.NetCore.RoomPlan.SlotGapM; else if (StartSlot > 0) sStart = StartSlot * ARO.NetCore.RoomPlan.SlotGapM; }      // the race ground: on the strip before the start line, not on the road's bare edge; the cars of a convoy never start inside each other
+            if (at == null && sStart <= 0f && _route.Model != null) { var race = ARO.NetCore.RaceTracks.ForRoute(_route.Model.Spec.routeId); if (race != null) sStart = race.StartS - 60f; }      // the race ground: on the strip before the start line, not on the road's bare edge
+            if (at == null && SmokeMode.StartMetres <= 0f && StartSlot > 0) sStart = Mathf.Max(0f, sStart) + StartSlot * ARO.NetCore.RoomPlan.SlotGapM;      // a convoy starts in a row
             float lateralOffset = -1f;
             if (sStart > 0f && _route.Model != null)
             {

@@ -4,7 +4,7 @@ on:
     inputs:
       city_pictures: { description: 'Only the build and the city pictures (a quick look while a city is being built; the full run is still needed before merging)', type: boolean, default: false }
   push:
-    branches: ['**', '!work/vehicles', '!work/races', '!work/online-play', '!work/car-screen', '!work/touch-controls', '!work/long-trucks']     # these have a quick build of their own (vehicles.yml, races.yml, online.yml, car-screen.yml, touch.yml, long-trucks.yml) while they are being made; the full run is started by hand there before any merge
+    branches: ['**', '!work/vehicles', '!work/races', '!work/online-play', '!work/car-screen', '!work/touch-controls', '!work/long-trucks', '!work/phone-apps', '!work/phone-look']     # these have a quick build of their own (vehicles.yml, races.yml, online.yml, car-screen.yml, touch.yml, long-trucks.yml, phones.yml) while they are being made; the full run is started by hand there before any merge
     paths-ignore: ['docs/**', '**/*.md']   # docs-only commits should not spend ~15 min of Unity CI
   pull_request:
     paths-ignore: ['docs/**', '**/*.md']
@@ -103,7 +103,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
-      - run: dotnet test tests/NetCore.Tests/NetCore.Tests.csproj --logger "trx;LogFileName=netcore.trx"
+      - name: Do the Unity scripts compile (against stand-ins, a minute; a slip of a merge shows here and not after an hour of Unity)
+        run: bash tools/semcheck/run.sh
+      - if: always()
+        run: dotnet test tests/NetCore.Tests/NetCore.Tests.csproj --logger "trx;LogFileName=netcore.trx"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: netcore-test-results, path: tests/NetCore.Tests/TestResults/*.trx }
@@ -181,6 +184,10 @@ jobs:
         run: |
           sudo mkdir -p Assets/StreamingAssets && sudo chown -R "$(id -u):$(id -g)" Assets/StreamingAssets
           python3 tools/textures/fetch_scanned.py || echo "::warning::scanned road textures not downloaded: this build draws the procedural textures"
+      - name: The game's own songs (tools/music; made here, so no sound file is kept in the repository)
+        run: |
+          command -v ffmpeg || { sudo apt-get update -q && sudo apt-get install -yq ffmpeg; }
+          python3 -m venv /tmp/music && /tmp/music/bin/pip install -q numpy && /tmp/music/bin/python tools/music/songs.py Assets/StreamingAssets/Music && ls -l Assets/StreamingAssets/Music
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_SERIAL: ${{ env.UNITY_SERIAL }}
@@ -283,6 +290,55 @@ jobs:
           git add -A && git commit -qm "city pictures for ${{ github.sha }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-cities
 
+  together:
+    name: Every part in one game (${{ matrix.part.id }})
+    needs: unity
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    if: ${{ vars.UNITY_CI_ENABLED == 'true' && !inputs.city_pictures }}
+    strategy:
+      fail-fast: false      # every part shows its pictures, also when another part fails
+      matrix:      # one scene of each part's own test; the quick builds of the work branches (races.yml, touch.yml, ...) run all their scenes
+        part:
+          - { id: race, run: "webgl-races.js Builds/WebGL stronger" }
+          - { id: garage, run: "webgl-races.js Builds/WebGL shop" }
+          - { id: phone, run: "webgl-touch.js Builds/WebGL drive" }
+          - { id: screen-kano, run: "webgl-carscreen.js Builds/WebGL kano" }
+          - { id: screen-lagos, run: "webgl-carscreen.js Builds/WebGL lagos" }
+          - { id: long-truck, run: "webgl-longtrucks.js Builds/WebGL webgl-long-drive", scene: drive }
+          - { id: car, run: "webgl-vehicles.js Builds/WebGL webgl-veh-car", only: car_lux_01 }
+          - { id: traffic, run: "webgl-vehicles.js Builds/WebGL webgl-veh-traffic", only: traffic }
+          - { id: online, run: "webgl-online.js Builds/WebGL webgl-online meet" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: webgl-build, path: Builds/WebGL }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm install --no-save playwright@1.49.1 pngjs@7.0.0
+          npx playwright install --with-deps chromium
+      - run: node tools/${{ matrix.part.run }}
+        env: { SCENE: "${{ matrix.part.scene }}", VEH_ONLY: "${{ matrix.part.only }}" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "together-${{ matrix.part.id }}", path: "webgl-*\nrace-*\nshop*\ntouch-*\nscreen-*", if-no-files-found: warn }
+
+  together-publish:
+    name: Publish the pictures of every part
+    needs: together
+    runs-on: ubuntu-latest
+    if: ${{ always() && vars.ASSETS_REPO == '' && needs.together.result != 'skipped' }}
+    permissions: { contents: write }   # only to publish the pictures to the ci-together branch
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "together-*", path: /tmp/shots, merge-multiple: true }
+      - run: |
+          cd /tmp/shots && echo "run ${{ github.run_id }} commit ${{ github.sha }}" > README.txt
+          git init -q && git checkout -q -b ci-together && git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -qm "every part in one game, ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-together
+
   webgl-smoke:
     name: WebGL build boots in a browser
     needs: unity
@@ -298,12 +354,6 @@ jobs:
         with: { name: webgl-build, path: Builds/WebGL }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: WebGL build size budget (desktop 120 MB, mobile 80 MB; mirrors PerfBudget in NetCore)
-        run: |
-          ls -la Builds/WebGL/Build || true
-          total=$(du -sm Builds/WebGL | cut -f1); echo "uncompressed WebGL build folder: ${total} MB"
-          [ "$total" -le 120 ] || { echo "::error::build is ${total} MB, over the 120 MB desktop budget"; exit 1; }
-          [ "$total" -le 80 ] || echo "::warning::build is ${total} MB, over the 80 MB mobile budget (informational until a mobile target exists)"
       - name: Install Playwright + Chromium
         run: |
           npm install --no-save playwright@1.49.1 pngjs@7.0.0
@@ -365,6 +415,13 @@ jobs:
       - name: World map scenario (?smoke=worldmap) - artwork, aspect ratio, zoom, pan, cities, routes, Back/Escape
         if: always()
         run: node tools/webgl-worldmap.js Builds/WebGL webgl-worldmap
+      - name: WebGL build size budget (desktop 120 MB, mobile 80 MB; mirrors PerfBudget in NetCore; last, so that a build over the budget still gets its other checks)
+        if: always()
+        run: |
+          ls -la Builds/WebGL/Build || true; du -sm Builds/WebGL/* | sort -rn
+          total=$(du -sm Builds/WebGL | cut -f1); echo "uncompressed WebGL build folder: ${total} MB"
+          [ "$total" -le 120 ] || { echo "::error::build is ${total} MB, over the 120 MB desktop budget"; exit 1; }
+          [ "$total" -le 80 ] || echo "::warning::build is ${total} MB, over the 80 MB mobile budget (informational until a mobile target exists)"
       - uses: actions/upload-artifact@v4
         if: always() && vars.ASSETS_REPO == ''
         with: { name: webgl-smoke-screenshot, path: "webgl-*.png", if-no-files-found: ignore }

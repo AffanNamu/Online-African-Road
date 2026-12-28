@@ -4,7 +4,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), prefix = process.argv[3] || 'webgl-veh';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
-const ALL = ['car_sport_01', 'truck_light_01', 'bus_city_01', 'suv_sahel_01', 'van_danfo_01', 'car_saloon_01', 'car_hatch_01', 'car_lux_01', 'car_coupe_01', 'suv_family_01', 'van_family_01', 'pickup_01', 'truck_medium_01'], IDS = process.env.VEH_ONLY ? process.env.VEH_ONLY.split(',').filter(v => !['traffic', 'help', 'people'].includes(v)) : ALL;
+const ALL = ['car_sport_01', 'truck_light_01', 'bus_city_01', 'suv_sahel_01', 'van_danfo_01', 'car_saloon_01', 'car_hatch_01', 'car_lux_01', 'car_coupe_01', 'suv_family_01', 'van_family_01', 'pickup_01', 'truck_medium_01'], IDS = process.env.VEH_ONLY ? process.env.VEH_ONLY.split(',').filter(v => !['traffic', 'crash', 'help1', 'help2', 'people'].includes(v)) : ALL;
 const REACH = { truck_light_01: 1.65, truck_medium_01: 2.0, bus_city_01: 2.3, suv_sahel_01: 1.12, van_danfo_01: 1.12, van_family_01: 1.1, suv_family_01: 1.05, pickup_01: 1.18, car_lux_01: 1.12 };      // how much further back the outside pictures stand for a long vehicle
 const orbit = id => [[32, 9, 6.2], [148, 11, 6.2], [90, 4, 6.6], [-28, 3, 5.0]].map(([y, h, d]) => `${y}:${h}:${(d * (REACH[id] || 1)).toFixed(1)}`).join(',');
 const STREET = '&route=ng-kano-city&corridor=fi02_street_1&start=400';
@@ -57,13 +57,13 @@ function serve() {
       const p = await open(id, 'night', '&hour=21&quality=medium&hold=1'); await p.waitFor(/smoke hold: vehicle frozen/, 60); await p.page.mouse.click(640, 200); await p.view('1', 'Cockpit'); await p.page.waitForTimeout(4000); await p.shot('night-cockpit'); await p.view('2', 'DriverCabin'); await p.page.waitForTimeout(4000); await p.shot('night-cabin'); await p.page.close();
     });
   }
-  if (!process.env.VEH_ONLY || process.env.VEH_ONLY === 'help') {      // a crash and its marks, and the call for help from the offer to the road again (RoadsideHelp)
-    for (const [id, hour] of [['car_saloon_01', 11], ['suv_family_01', 11], ['car_sport_01', 21], ['truck_light_01', 11]]) jobs.push(async () => {
+  if (!process.env.VEH_ONLY || ['crash', 'help1', 'help2'].includes(process.env.VEH_ONLY)) { const part = process.env.VEH_ONLY || 'all';      // a crash and its marks, and the call for help from the offer to the road again (RoadsideHelp)
+    if (part === 'all' || part === 'crash') for (const [id, hour] of [['car_saloon_01', 11], ['suv_family_01', 11], ['car_sport_01', 21], ['truck_light_01', 11]]) jobs.push(async () => {
       const p = await open(id, 'crash', `&hour=${hour}&quality=medium&hold=1&trouble=crash&orbit=` + [[38, 8, 5.2], [-30, 6, 4.6], [150, 9, 6.2]].map(([y, h, d]) => `${y}:${h}:${(d * (REACH[id] || 1)).toFixed(1)}`).join(',')); check(`${id}: the crash is made`, await p.waitFor(/test trouble: crash/, 90)); await p.page.waitForTimeout(9000);
       for (let i = 0; i < 3; i++) { const l = await p.waitFor(new RegExp(`\\[Review\\] shot ${i} `), 150); if (!l) { check(`${id}: crash shot ${i}`, false); break; } await p.page.waitForTimeout(3500); await p.shot(`crash-${id}-${i}`); }
       const e = p.logs.find(l => /Exception/.test(l)); check(`${id}: no exception after a crash`, !e, (e || '').slice(0, 300)); await p.page.close();
     });
-    for (const [id, how, help, hour] of [['car_saloon_01', 'dead', 'garage', 11], ['suv_sahel_01', 'roll', 'moving', 16.5], ['car_lux_01', 'fuel', 'moving', 20.5], ['truck_medium_01', 'dead', 'garage', 11], ['van_danfo_01', 'stuck', 'moving', 11]]) jobs.push(async () => {
+    for (const [id, how, help, hour] of [['car_saloon_01', 'dead', 'garage', 11], ['suv_sahel_01', 'roll', 'moving', 16.5], ['car_lux_01', 'fuel', 'moving', 20.5], ['truck_medium_01', 'dead', 'garage', 11], ['van_danfo_01', 'stuck', 'moving', 11]].filter((_, i) => part === 'all' || part === 'help' + (i < 2 ? 1 : 2))) jobs.push(async () => {
       const p = await open(id, 'help-' + how, `&hour=${hour}&quality=medium&trouble=${how}&help=${help}`); const name = `help-${how}-${id}`; await p.page.mouse.click(640, 200); await p.waitFor(/test trouble: /, 90); if (how === 'stuck') await p.page.keyboard.down('w');
       const stage = async (s, secs) => { const l = await p.waitFor(new RegExp(`\\[Help\\] stage=${s} `), secs); check(`${id} ${how}: ${s}`, l, (l || '').slice(0, 120)); return l; }; const film = async (tag, n, ms) => { for (let i = 0; i < n; i++) { await p.page.waitForTimeout(ms); await p.shot(`${name}-${tag}${i}`); } };
       if (await stage('Offered', 120)) { await film('offered', 1, 1500); if (how === 'stuck') await p.page.keyboard.up('w'); await stage('Coming', 60); await film('coming', 5, 2500); await stage('Here', 180); await film('here', 1, 1500); await stage('Working', 60); await film('working', 5, 2000); await stage('Done', 120); await film('done', 4, 1500); await stage('None', 90); }
