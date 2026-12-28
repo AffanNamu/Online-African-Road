@@ -37,7 +37,7 @@ public class CrashTests
                 {
                     bool enter = T - Touch > 0.15f; Touch = T; if (enter && closing > 0.4f) Hit = T; if (enter && closing >= 1f && T - Felt > 0.3f) { Felt = T; _told = null; tell = (closing, m.Nx, m.Nz); Log.Add($"{T:F2} seen {closing * 3.6f:F0}"); }
                 }
-                Deepest = Math.Min(Deepest, m.Gap); if (Environment.GetEnvironmentVariable("DBG") != null) Console.WriteLine($"{GetHashCode()%100} {T:F2} n={m.Nx:F2},{m.Nz:F2} gap={m.Gap:F3} me v={sx:F2},{sz:F2}->{Me.Vx:F2},{Me.Vz:F2} yaw={Me.Yaw:F1} w={Me.Turn:F2} o v={Other.Vx:F2},{Other.Vz:F2} yaw={Other.Yaw:F1} d={Other.X-Me.X:F2},{Other.Z-Me.Z:F2}");
+                Deepest = Math.Min(Deepest, m.Gap);
             }
             if (_told.HasValue && T >= _told.Value.at)
             {
@@ -77,7 +77,7 @@ public class CrashTests
         {
             var g = Play(p.a, p.b, lag, p.da, p.db); string who = $"{p.name}, {lag * 1000:F0} ms: {string.Join(" ", g[0].Log)} | {string.Join(" ", g[1].Log)}; speed {g[0].MostSpeed * 3.6f:F0}/{g[1].MostSpeed * 3.6f:F0} turn {g[0].MostTurn:F0}/{g[1].MostTurn:F0} deep {g[0].Deepest:F2}/{g[1].Deepest:F2} step {g[0].Jump:F2}/{g[1].Jump:F2} apart {Off(g[0].Me, g[1].Other):F2}/{Off(g[1].Me, g[0].Other):F2}";
             Assert.True((g[0].Log.Count > 0) == p.hit && (g[1].Log.Count > 0) == p.hit, who); float fastest = Math.Max(Speed(p.a), Speed(p.b)); foreach (var x in g) { Assert.True(x.MostSpeed <= fastest * 1.08f + 0.5f, who); Assert.True(x.MostTurn <= 150f, who); Assert.True(x.Deepest > -0.9f, who); Assert.True(x.Jump <= (fastest + 9f) * 0.02f + 0.01f, who); }
-            Assert.True(Off(g[0].Me, g[1].Other) < 0.6f && Off(g[1].Me, g[0].Other) < 0.6f, who); if (Environment.GetEnvironmentVariable("SAY") != null) Console.WriteLine(who);
+            Assert.True(Off(g[0].Me, g[1].Other) < 0.6f && Off(g[1].Me, g[0].Other) < 0.6f, who);
         }
     }
     static float Speed(in Slab s) => (float)Math.Sqrt(s.Vx * s.Vx + s.Vz * s.Vz);
