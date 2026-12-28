@@ -11,6 +11,14 @@ namespace ARO.Backend
         [DllImport("__Internal")] static extern void ARO_ClearUrlHash();
         [DllImport("__Internal")] static extern string ARO_BrowserLocale();
         [DllImport("__Internal")] static extern void ARO_Screen(float[] six);
+        [DllImport("__Internal")] static extern void ARO_KeepPlace(string text);
+        [DllImport("__Internal")] static extern string ARO_KeptPlace();
+        [DllImport("__Internal")] static extern int ARO_File(string url);
+        [DllImport("__Internal")] static extern void ARO_FileTake(byte[] into, int size);
+        public static void KeepPlace(string text) { try { ARO_KeepPlace(text); } catch (System.Exception) { } }
+        public static string KeptPlace() { try { return ARO_KeptPlace() ?? ""; } catch (System.Exception) { return ""; } }
+        /// <summary>A file of the page's own folder, or null when it is not there.</summary>
+        public static byte[] File(string url) { int n = ARO_File(url); if (n <= 0) return null; var b = new byte[n]; ARO_FileTake(b, n); return b; }
         public const bool IsWeb = true;
         public static bool ScreenInfo(float[] six) { try { ARO_Screen(six); return six[0] > 0f; } catch (System.Exception) { return false; } }
         public static void Redirect(string url) => ARO_Redirect(url);
@@ -18,6 +26,9 @@ namespace ARO.Backend
         public static string BrowserLocale() { try { return ARO_BrowserLocale() ?? ""; } catch (System.Exception) { return ""; } }
 #else
         public const bool IsWeb = false;
+        public static void KeepPlace(string text) { }
+        public static string KeptPlace() => "";
+        public static byte[] File(string url) => null;
         public static void Redirect(string url) => Application.OpenURL(url);
         public static void ClearUrlHash() { }
         public static string BrowserLocale() => "";

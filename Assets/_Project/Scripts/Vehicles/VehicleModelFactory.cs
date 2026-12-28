@@ -28,19 +28,18 @@ namespace ARO.Vehicles
         static Built Load(string id)
         {
             if (_built.TryGetValue(id, out var b)) return b;
-            var file = Resources.Load<TextAsset>("Vehicles/" + id);
+            var file = VehicleFiles.Read(id);
             if (file != null)
             {
                 try
                 {
-                    b = new Built { Asset = VehicleAsset.Parse(file.bytes) };
+                    b = new Built { Asset = VehicleAsset.Parse(file) };
                     if (b.Asset.Images.TryGetValue("dash", out var png) || (b.Digital = b.Asset.Images.TryGetValue("dash50", out png))) { b.Dash = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = id + "_dash", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Dash.LoadImage(png, true)) b.Dash = null; }
                     b.Skin = SkinOf(b.Asset);
                     if (b.Asset.Images.TryGetValue("display", out var rest)) { b.Display = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = id + "_display", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; if (!b.Display.LoadImage(rest, true)) b.Display = null; }
-                    Debug.Log($"[Vehicles] {id} read from its vehicle file: {b.Asset.Meshes.Count} meshes, triangles {b.Asset.TrianglesAt(0)}/{b.Asset.TrianglesAt(1)}/{b.Asset.TrianglesAt(2)}/{b.Asset.TrianglesAt(3)}, {file.bytes.Length / 1024} KB");
+                    Debug.Log($"[Vehicles] {id} read from its vehicle file: {b.Asset.Meshes.Count} meshes, triangles {b.Asset.TrianglesAt(0)}/{b.Asset.TrianglesAt(1)}/{b.Asset.TrianglesAt(2)}/{b.Asset.TrianglesAt(3)}, {file.Length / 1024} KB");
                 }
                 catch (FormatException e) { Debug.LogError($"[Vehicles] {id}: {e.Message}"); b = null; }
-                Resources.UnloadAsset(file);
             }
             _built[id] = b; return b;
         }
