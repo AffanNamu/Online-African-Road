@@ -225,9 +225,11 @@ namespace ARO.Vehicles
             fuelL = Mathf.Max(0f, fuelL - stepKm * st.fuelBurnLPerKm * (0.5f + throttle * 0.5f));
         }
 
-        /// <summary>How much of the damage of a hit counts for this vehicle, 0 to 1 (null: all of it). Set while playing online: a hit by another player's car costs only one's own part of the blame (PlayerBumper).</summary>
-        public Func<Collision, float> DamageShare;
-
+        /// <summary>A hit that the physics engine knows nothing of: by another player's car (PlayerBumper). `add` is the damage in percent; `at` and `way` (the way the metal is pushed) are in the world.</summary>
+        public void Struck(float add, Vector3 at, Vector3 way)
+        {
+            add = Mathf.Min(add, 100f - damagePct); if (IsRemote || !(add > 0.01f)) return; damagePct += add; Damaged?.Invoke(add); Hit?.Invoke(transform.InverseTransformPoint(at), transform.InverseTransformDirection(way), add);
+        }
 
         void OnCollisionEnter(Collision c)
         {
@@ -236,7 +238,6 @@ namespace ARO.Vehicles
             float threshold = _rb.mass * 3f;                // ~3 m/s change in velocity is free
             if (impulse <= threshold) return;
             float add = Mathf.Min((impulse - threshold) / (_rb.mass * 20f) * 100f, 100f - damagePct);
-            if (DamageShare != null) add *= Mathf.Clamp01(DamageShare(c));
             if (add <= 0.01f) return;
             damagePct += add;
             Damaged?.Invoke(add);
