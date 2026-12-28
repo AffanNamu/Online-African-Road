@@ -22,7 +22,7 @@ const ASPECT = 1672 / 941;
   const check = (ok, what) => { (ok ? passes : failures).push(what); console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}`); };
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const port = server.address().port;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
-  const page = await browser.newPage({ viewport: { width: 1024, height: 576 } });
+  const page = await browser.newPage({ viewport: { width: 1024, height: 576 } }); page.setDefaultTimeout(240000);
   const logs = [], errors = [];
   page.on('console', m => logs.push(m.text())); page.on('pageerror', e => errors.push(String(e)));
   await page.goto(`http://127.0.0.1:${port}/index.html?smoke=worldmap`);

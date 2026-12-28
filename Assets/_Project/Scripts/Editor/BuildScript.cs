@@ -24,8 +24,9 @@ namespace ARO.Editor
         {
             foreach (var n in ARO.Editor.BlenderImport.KanoReviewBuilder.BuildProductionPrefabs()) Console.WriteLine("[Content] " + n);
             Console.WriteLine("[Content] realistic people " + (System.IO.File.Exists("Assets/ThirdParty/ARO/Resources/People/people.bytes") ? "staged" : "NOT staged: the code-built figures ship"));
-            Build(BuildTarget.WebGL, "Builds/WebGL");
+            _vehiclesBeside = true; Build(BuildTarget.WebGL, "Builds/WebGL");
         }
+        static bool _vehiclesBeside;      // a page with the real content: the vehicle files lie beside the game, so a player downloads the ones on the road and not all of them
 
         public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/AfricanRoads.exe");
 
@@ -103,11 +104,12 @@ namespace ARO.Editor
             bool phones = target == BuildTarget.WebGL && Environment.GetCommandLineArgs().Contains("-phoneTextures");
             if (phones)
             {   // docs/TOUCH_CONTROLS.md, "The memory of a phone": the game's memory has its size from the start (Safari copies the whole of it whenever it grows, in the middle of a drive), and grows in small steps after that
-                PlayerSettings.WebGL.initialMemorySize = PhoneMemoryMb; PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Linear; PlayerSettings.WebGL.linearMemoryGrowthStep = 32; PlayerSettings.WebGL.dataCaching = false; VehiclesOut();
+                PlayerSettings.WebGL.initialMemorySize = PhoneMemoryMb; PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Linear; PlayerSettings.WebGL.linearMemoryGrowthStep = 32; PlayerSettings.WebGL.dataCaching = false;
             }
+            bool beside = target == BuildTarget.WebGL && (phones || _vehiclesBeside); if (beside) VehiclesOut();
             bool ok = Player(target, output, BuildOptions.None);
             if (target == BuildTarget.WebGL && ok) { WebBrand.Apply(output); if (phones) ok = PhoneData(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(), output); }
-            if (phones) VehiclesBack(ok ? output : null);
+            if (beside) VehiclesBack(ok ? output : null);
             EditorApplication.Exit(ok ? 0 : 1);
         }
 
