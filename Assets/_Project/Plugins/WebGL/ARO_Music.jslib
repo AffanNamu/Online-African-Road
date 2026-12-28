@@ -1,10 +1,24 @@
-// The music player of the car (Game/CarMusic.cs, docs/CAR_SCREEN.md). One <audio> element of the page plays everything, so a song is streamed only when it is played and the phone's own decoder does the work.
+// The music player of the car (Game/CarMusic.cs, docs/CAR_SCREEN.md). One <audio> element of the page plays everything, and the phone's own decoder does the work.
+// Players pay for their data: a song of the game is fetched only when it is first played, once, and then kept by the browser (Cache Storage), so that neither the next round nor the next visit fetches it again.
 // A browser lets a page make sound only after a touch, and an iPhone only from inside the touch itself: the first touch wakes the element with a moment of silence, and a song that was refused starts at the next touch.
 // The player's own songs come from the phone's own file picker. They are never uploaded. The browser keeps a copy in its own storage on this device (IndexedDB), so that they are there next time; where it refuses (a private window, no room) they last until the page is closed.
 mergeInto(LibraryManager.library, {
   $AroMusic: {
     a: null, who: '', want: false, awake: false, state: 0, label: null, input: null, rect: null,
     silence: 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=',
+    turn: 0, waiting: false, lent: '', had: {},
+    // the song as the browser has it, from its own store or else from the net; `then(url)` gets an address inside the page, or null when neither works
+    song: function (u, then) {
+      var m = AroMusic, ok = function (b) { m.had[u] = null; then(URL.createObjectURL(b)); }, kept = m.had[u]; if (kept) { then(URL.createObjectURL(kept)); return; }
+      var net = function (store) {
+        return fetch(u).then(function (r) { if (!r.ok) throw new Error('song ' + r.status); return r.blob(); }).then(function (b) {
+          if (!store) { ok(b); m.had[u] = b; return; } ok(b);
+          return store.put(u, new Response(b, { headers: { 'Content-Type': b.type || 'audio/mpeg' } })).then(function () { return store.keys(); }).then(function (k) { for (var i = 0; i < k.length - 12; i++) store.delete(k[i]); }).catch(function () { m.had[u] = b; });
+        });
+      };
+      var shop = window.caches ? caches.open('aro-car-songs').catch(function () { return null; }) : Promise.resolve(null);
+      shop.then(function (store) { return store ? store.match(u).then(function (r) { return r ? r.blob().then(ok) : net(store); }) : net(null); }).catch(function () { then(null); });
+    },
     start: function () {
       var m = AroMusic, p = m.a.play(); m.want = true;
       if (p && p.catch) p.then(function () { m.awake = true; }).catch(function (e) { if (e && e.name === 'NotAllowedError') m.state = 4; else if (!e || e.name !== 'AbortError') m.state = 3; });
@@ -34,15 +48,21 @@ mergeInto(LibraryManager.library, {
   ARO_MusicInit__deps: ['$AroMusic'],
   ARO_MusicInit: function (who) {
     var m = AroMusic; m.who = UTF8ToString(who); if (m.a) return; var a = m.a = document.createElement('audio'); a.preload = 'auto'; a.setAttribute('playsinline', '');
-    a.addEventListener('ended', function () { if (m.want) m.state = 2; }); a.addEventListener('playing', function () { if (m.want) m.state = 1; }); a.addEventListener('error', function () { if (m.want && a.getAttribute('src')) m.state = 3; });
+    a.addEventListener('ended', function () { if (m.want && !m.waiting) m.state = 2; }); a.addEventListener('playing', function () { if (m.want && !m.waiting) m.state = 1; }); a.addEventListener('error', function () { if (m.want && !m.waiting && a.getAttribute('src')) m.state = 3; });
     ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (e) { document.addEventListener(e, m.touch, true); });
     window.addEventListener('resize', m.place);
     m.shelf('readonly', function (st) { var all = st.getAll(); all.onsuccess = function () { var out = all.result.filter(function (x) { return x && x.file; }).map(function (x) { return { id: x.id, name: x.name, url: URL.createObjectURL(x.file) }; }); if (out.length) m.tell(out, true); }; });
   },
   ARO_MusicPlay__deps: ['$AroMusic'],
-  ARO_MusicPlay: function (url) { var m = AroMusic; if (!m.a) return; m.state = 1; m.a.src = UTF8ToString(url); m.start(); },
+  ARO_MusicPlay: function (url) {
+    var m = AroMusic, u = UTF8ToString(url), t = ++m.turn; if (!m.a) return; m.state = 1; m.want = true; m.waiting = false;
+    var play = function (src, mine) { var old = m.lent; m.waiting = false; m.lent = mine ? src : ''; m.a.src = src; if (old) URL.revokeObjectURL(old); if (m.want) m.start(); };
+    if (/^(blob|data|file):/.test(u) || !window.fetch) { play(u, false); return; }
+    u = new URL(u, document.baseURI).href; m.waiting = true; if (m.awake) { m.a.pause(); m.a.removeAttribute('src'); }      // still asleep: the touch is waking it with silence this very moment
+    m.song(u, function (src) { if (t !== m.turn) { if (src) URL.revokeObjectURL(src); return; } if (src) play(src, true); else play(u, false); });
+  },
   ARO_MusicResume__deps: ['$AroMusic'],
-  ARO_MusicResume: function () { var m = AroMusic; if (m.a && m.a.getAttribute('src')) { m.state = 1; m.start(); } },
+  ARO_MusicResume: function () { var m = AroMusic; if (m.waiting) { m.want = true; m.state = 1; } else if (m.a && m.a.getAttribute('src')) { m.state = 1; m.start(); } },
   ARO_MusicPause__deps: ['$AroMusic'],
   ARO_MusicPause: function () { var m = AroMusic; m.want = false; m.state = 0; if (m.a) m.a.pause(); },
   // Returns 1 when the browser takes the volume, 0 when it does not (an iPhone keeps it on its own buttons).
