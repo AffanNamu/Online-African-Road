@@ -54,12 +54,12 @@ RBT = dict(design="landmark", profile="ring_landmark", radius=20.0, apron=0.0, i
 
 
 def build():
-    c = City(RID, profiles(), (-2300.0, -2900.0, 3000.0, 4700.0))
+    c = City(RID, profiles(), (-2300.0, -2900.0, 3000.0, 6100.0))
     # ---- the main drive: over the Third Mainland Bridge with the skyline ahead, onto the elevated Ring Road round the west end of the island, down to the Marina, past the towers to Obalende
     M = [(1167, 6944), (1333, 5944), (1222, 5278), (833, 4278), (443, 3444), (0, 2778), (-222, 2278), (-300, 2050), (-350, 1600), (-330, 1200), (-300, 960), (-355, 800), (-480, 690), (-640, 610), (-900, 490), (-1150, 370), (-1330, 235), (-1435, 80), (-1475, -110), (-1430, -300), (-1320, -470), (-1150, -640), (-1000, -745),
          (-500, -1070), (0, -1400), (450, -1730), (650, -1870), (850, -1945), (1050, -1925), (1230, -1820), (1370, -1640), (1460, -1400), (1530, -1100), (1590, -800), (1650, -500)]; dx, dz = OBALENDE[0] - 1650, OBALENDE[1] + 500; q = 1 - E.ring_dims(RBT["profile"], RBT["radius"])[1] / math.hypot(dx, dz); M.append((round(1650 + dx * q, 3), round(-500 + dz * q, 3)))
     up = lambda x, z: 0
-    M = M[3:]; ys = [DECK] * len(M); i0 = M.index((-1150, -640)); 
+    M = M[1:]; ys = [DECK] * len(M); i0 = M.index((-1150, -640)); 
     for i in range(i0 + 1, len(M)): ys[i] = Y
     ys[i0] = 13.2; ys[i0 - 1] = 16.4
     main = c.street(RID, "Third Mainland Bridge, Ring Road and Marina", M, "lagos_bridge", ys, main=True, left=["civic", "flats", "oldmix"], right=["civic", "flats"])
@@ -68,7 +68,7 @@ def build():
     tinubu = (-330.0, -655.0)
     c.ring("tinubu", "Tinubu Square", tinubu, RBT); c.ring("obalende", "Obalende roundabout", OBALENDE, RBT); c.rings[1]["connect"].append(RID)
     A = lambda *a, **k: c.street(*a, **k)
-    A("carter", "Carter Bridge and Nnamdi Azikiwe Street", [(-1200, 1560), (-1100, 1330), (-985, 1060), (-880, 810), (-800, 620), (-740, 480), (-700, 330), (-690, 170), (-640, -60), (-560, -260), (-460, -450), tinubu], "lagos_bridge2", [12.0, 13.6, 13.6, 13.0, Y, Y, Y, Y, Y, Y, Y, Y], decks=[(20.0, 1000.0)], left=["broad", "old"], right=["broad", "old"])
+    A("carter", "Carter Bridge and Nnamdi Azikiwe Street", [(-1480, 2200), (-1340, 1880), (-1200, 1560), (-1100, 1330), (-985, 1060), (-880, 810), (-800, 620), (-740, 480), (-700, 330), (-690, 170), (-640, -60), (-560, -260), (-460, -450), tinubu], "lagos_bridge2", [13.6, 13.6, 13.6, 13.6, 13.6, 13.0, Y, Y, Y, Y, Y, Y, Y, Y], decks=[(0.5, 1698.0)], left=["broad", "old"], right=["broad", "old"])
     A("kgv", "road past Tafawa Balewa Square", [(860, -1945), (905, -1700), (930, -1400), (930, -1150), (905, -960), (900, -800), (890, -640)], "kano_arterial", left=["civic", "flats"], right=["civic", "flats"])
     b0, b1, bx = at((-960, -770)), at((640, -1870)), at((700, -1900)); shore = offset(mc, b0 + 40, b1, 262.0)
     A("broad", "Broad Street and Adeniji Adele Road", [(915, -1610), (800, -1600)] + [q for q in reversed(shore) if q[0] < 690] + [(-1090, -400), (-1190, -310), (-1265, -190), (-1290, -40), (-1240, 90), (-1090, 260), (-860, 385), (-600, 490), (-300, 560), (50, 545), (400, 470), (700, 350), (950, 215), (1250, 120), (1560, 40), (1700, -60), OBALENDE], "kano_collector", left=["broad", "old", "tight"], right=["broad", "old", "tight"])
@@ -109,15 +109,25 @@ def route(c, main):
         "LAGOS, phase 1. The southern 3.4 km of the Third Mainland Bridge, the elevated Ring Road, the Marina and the main streets of Lagos Island, true to scale and position (shoreline, bridges and main roads from a free Sentinel-2 picture); the lanes between the main streets are left out and the street pattern is simplified. Landmarks are interpretations from photographs. Not a survey.", 7321,
         {"from": "Third Mainland Bridge", "to": "Lagos Island", "status": "planned", "worldMapRouteId": "lagos-ibadan", "realRoadKm": 11.8, "gameLengthKm": round(mc.length / 1000, 2), "networkKm": round(sum(s.curve.length for s in c.streets) / 1000, 1),
                                           "elevationSource": "design (near-flat island, bridge decks estimated)", "notes": "docs/LAGOS_CITY.md. " + DATA["source"]},
-        DATA, "lagos_skyline.json", lambda s: "lagos_bridge" if s < s1 - 1 else "lagos_marina", lambda s: "highway" if s < 1800 else "urban",
+        DATA, "lagos_skyline.json", lambda s: "lagos_bridge" if s < s1 - 1 else "lagos_marina", lambda s: "highway" if s < 3548 else "urban",
         [dict(id="tmb", name="Third Mainland Bridge and the elevated Ring Road", startS=0.5, endS=round(e, 1), valleyDepth=0.0, deckThickness=1.6, pierSpacing=36.0, pierGaps=c.gaps, overRoad=True)],
-        [dict(id="wp_tmb", name="Third Mainland Bridge", kind="district", s=0.0), way("wp_ring", "Ring Road, Lagos Island", (-640, 610)), way("wp_marina", "Marina", (-500, -1070)), way("wp_obalende", "Obalende", (1650, -500))], ZONES))
+        [dict(id="wp_tmb", name="Third Mainland Bridge", kind="district", s=1120.0), way("wp_ring", "Ring Road, Lagos Island", (-640, 610)), way("wp_marina", "Marina", (-500, -1070)), way("wp_obalende", "Obalende", (1650, -500))], ZONES), [("", "start", 1000.0), ("carter_0", "start", 560.0)])
 
 
-def waterside(r):
+def run_on(r, ends):
+    """Roads that run on past the place where a player leaves the map (NetCore/RoadEnds.cs): nobody sees where they are cut off. Barriers and a heap of earth close them there."""
+    r["runOn"] = []
+    for k, (road, end, metres) in enumerate(ends):
+        r["runOn"].append(dict(corridor=road, end=end, metres=metres))
+        for i, lat in enumerate((-10.5, -6.0, -1.5, 3.0, 7.5)):
+            q = dict(id="closed_%d_%d" % (k, i), prop="works_barriers_a", text="", corridor=road, s=34.0, lateral=lat, yawDeg=90.0, scale=1.0); r["props"].append(q)
+    return r
+
+
+def waterside(r, ends):
     """What moves on the water and on the high track as seen from the island: the city railway with its Marina station, the boats of the lagoon, the ships and cranes of the port across the harbour (docs/LAGOS_PORT_AND_RAIL.md)."""
     import apapa, blue_line, harbour
-    harbour.vista(r, apapa.PORT, apapa.FLEETS + LAGOON, WATER_Y); blue_line.add(r, WATER_Y, RAIL_CLEAR); return r
+    harbour.vista(r, apapa.PORT, apapa.FLEETS + LAGOON, WATER_Y); blue_line.add(r, WATER_Y, RAIL_CLEAR); return run_on(r, ends)
 
 
 RAIL_CLEAR = ()
@@ -208,7 +218,7 @@ def backdrop(rings, zones):
     return [dict(prop=k, beyond=True, at=v) for k, v in sorted(out.items())]
 
 
-PEOPLE = {"ng-lagos-island": 6.0, "ng-lagos-apapa": 5.0, "ng-lagos-victoria": 4.0, "ng-kaduna-city": 4.0, "ng-jos-city": 4.0, "ng-mubi-city": 4.0, "ng-yola-city": 3.5, "ng-jalingo-city": 3.5, "ng-lokoja-city": 3.5, "ng-abuja-central": 2.8}         # people on each 100 m of walkway (RouteSpec.walkwayPeople; 1.6 where a route says nothing)
+PEOPLE = {"ng-lagos-island": 6.0, "ng-lagos-apapa": 5.0, "ng-lagos-victoria": 4.0, "ng-kaduna-city": 4.0, "ng-jos-city": 4.0, "ng-mubi-city": 4.0, "ng-yola-city": 3.5, "ng-jalingo-city": 3.5, "ng-lokoja-city": 3.5, "ng-abuja-central": 2.8, "ng-portharcourt-city": 5.0}         # people on each 100 m of walkway (RouteSpec.walkwayPeople; 1.6 where a route says nothing)
 
 
 def save(c, m, make):

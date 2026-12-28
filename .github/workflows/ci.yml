@@ -232,6 +232,7 @@ jobs:
           - { id: mubi, pages: "mubimarket,mubitown" }
           - { id: jos, pages: "josterminus,josfarin" }
           - { id: jalingo, pages: "jalbridge,jaltown" }
+          - { id: portharcourt, pages: "phport,phtown" }
           - { id: journey, pages: "" }
           - { id: speed, pages: "" }
     permissions: { contents: read }
@@ -254,14 +255,14 @@ jobs:
       - name: "Drive through an area change on the Marina (the loading map must come up, the drive must go on; informational until two runs agree)"
         if: matrix.part.id == 'speed'
         continue-on-error: true
-        env: { DRIVE_QUERY: "&route=ng-lagos-island&start=6200&quality=low&hour=11&areametres=260" }
+        env: { DRIVE_QUERY: "&route=ng-lagos-island&start=7948&quality=low&hour=11&areametres=260" }
         run: |
           node tools/webgl-drive.js Builds/WebGL webgl-city-ride || true
           DRIVE_QUERY="&route=ng-abuja-central&start=5600&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-abuja || true
           DRIVE_QUERY="&route=ng-kaduna-city&start=7200&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-kaduna || true
           DRIVE_QUERY="&route=ng-lokoja-city&start=5200&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-lokoja || true
           DRIVE_QUERY="&route=ng-yola-city&start=9900&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-yola || true
-          DRIVE_QUERY="&route=ng-lagos-apapa&start=6350&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-port || true
+          DRIVE_QUERY="&route=ng-lagos-apapa&start=6892&quality=low&hour=11" node tools/webgl-drive.js Builds/WebGL webgl-city-port || true
       - name: "Freezes while driving Kano, with and without the loading map (informational: the slow stage and [Area] lines of the two logs)"
         if: matrix.part.id == 'speed'
         continue-on-error: true

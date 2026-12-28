@@ -91,6 +91,8 @@ namespace ARO.NetCore
 
         /// <summary>E5: true when s lies on a grade-separated deck (a flyover span): the road is not on the ground there and other roads, or the terrain, pass under it.</summary>
         public bool OnDeck(float s) { foreach (var b in Bridges) if (b.overRoad && s >= b.startS && s <= b.endS) return true; return false; }
+        /// <summary>The road begins on a deck (the map is cut in the middle of a bridge).</summary>
+        public bool StartsOnDeck { get { foreach (var b in Bridges) if (b.overRoad && b.startS <= 1f) return true; return false; } }
         public bool HasDecks { get { foreach (var b in Bridges) if (b.overRoad) return true; return false; } }
 
         /// <summary>Surface height at lateral offset x (before scaling) and station s, including road wear.</summary>
@@ -492,7 +494,7 @@ namespace ARO.NetCore
             return sn * sn;
         }
 
-        static float BridgeMask(BridgeSpec b, float s) => Mathx.SmoothStep((s - b.startS) / 12f) * (1f - Mathx.SmoothStep((s - b.endS + 12f) / 12f));
+        static float BridgeMask(BridgeSpec b, float s) => (b.overRoad && b.startS <= 1f ? 1f : Mathx.SmoothStep((s - b.startS) / 12f)) * (1f - Mathx.SmoothStep((s - b.endS + 12f) / 12f));
 
         /// <summary>Final terrain height including road formation, embankments, ditches and bridge valleys.</summary>
         public float HeightAt(float x, float z)
@@ -506,6 +508,7 @@ namespace ARO.NetCore
                 // Legacy: straight beyond the end of a road the sideways offset is about zero, so the ground there counts as "inside the formation" for up to `reach` metres. That is kept as it is for routes
                 // without site plates (the golden master); a route with plates (E2) uses the exact rule, so a yard at the end of a stub is not surrounded by a flat extension of the road.
                 if (_route.ExactEnds && c.IsEnd(s)) continue;
+                if (s < 1f && c.StartsOnDeck) continue;                       // a road that begins on a bridge: no ground climbs to its cut end
                 int ri = c.RunIndexAt(s); float k = c.ScaleAt(ri, s); var sec = c.Runs[ri].Section;
                 float half = sec.FormationHalfWidth * k, d = Math.Abs(lat) - half;
                 if (d >= bestD) continue;

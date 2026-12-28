@@ -16,7 +16,7 @@ from citygen import City, Curve, offset, Y                             # noqa: E
 RID = "ng-lagos-apapa"; DATA = json.loads((Path(__file__).parent / "data" / "lagos_apapa_land.json").read_text()); E0, N0, DECK = 543500.0, 714000.0, 16.0
 P = lambda e, n: (round(e - E0, 1), round(n - N0, 1))
 U = lambda pts: [P(e, n) for e, n in pts]
-MAIN = U([(542420, 713740), (542380, 713880), (542300, 714060), (542225, 714230), (542130, 714390), (541900, 714760), (541770, 715010), (541705, 715170), (541640, 715290), (541550, 715340), (541455, 715300), (541385, 715210), (541280, 715140), (541130, 715100), (540950, 715075), (540700, 715055),
+MAIN = U([(542569, 713218), (542495, 713478), (542420, 713740), (542380, 713880), (542300, 714060), (542225, 714230), (542130, 714390), (541900, 714760), (541770, 715010), (541705, 715170), (541640, 715290), (541550, 715340), (541455, 715300), (541385, 715210), (541280, 715140), (541130, 715100), (540950, 715075), (540700, 715055),
           (540480, 715015), (540330, 714930), (540255, 714780), (540240, 714550), (540238, 714250), (540245, 713980), (540300, 713780), (540420, 713570), (540560, 713320), (540700, 713090), (540850, 712920), (541010, 712790), (541180, 712690), (541400, 712580), (541650, 712450), (541870, 712320),
           (542010, 712215), (542160, 712130), (542480, 711985), (543000, 711775), (543330, 711640), (543450, 711580), (543500, 711490), (543470, 711390), (543370, 711320), (543200, 711345), (542900, 711483), (542620, 711612), (542330, 711760), (542150, 711720), (541950, 711700), (541700, 711640),
           (541400, 711540), (541150, 711460), (540900, 711380), (540650, 711330), (540420, 711360)])
@@ -123,14 +123,14 @@ def boat_landing(c, r, shore=LANDING):
     r["props"] += [q for q in (AB.free(c, "landing_%d" % k, p, at(q0, -back), (math.degrees(math.atan2(nx, nz)) + t) % 360) for k, (p, q0, back, t) in enumerate(bank)) if q]
 
 
-def truck_park(c, i, e, n, w, d, yaw):
+def truck_park(c, i, e, n, w, d, yaw, to=P):
     """A paved yard full of waiting trucks between the terminal's roads, with its painted bays."""
     mark = lambda kind, x, z, a=0.0, l=0.0, w_=0.0, k=1, y=False: dict(kind=kind, x=x, z=z, angleDeg=a, length=l, width=w_, count=k, closed=False, yellow=y); bays = int((w - 12.0) / 4.2); x0 = -bays * 2.1; ps = []
     for row, (z, turn) in enumerate(((-d / 2 + 11.0, 90.0), (d / 2 - 11.0, -90.0))):
         for k in range(bays // 4):
             if (k * 7 + row * 3) % 5 != 2: ps.append(("port_trucks_parked_a", round(x0 + 4.2 * (4 * k + 1.5), 1), z, turn))
     ps += [("port_stack_c", round(x, 1), 0.0, 90.0) for x in (-w * 0.30, w * 0.12, w * 0.12 + 16.0)] + [("port_reach_stacker_a", round(-w * 0.12, 1), 2.0, 160.0)]
-    return dict(AB.plate(c, i, "truck park of the port", P(e, n), yaw, w, d, "concrete", ps), kerb="none", marks=[mark("bay_row", round(x0, 1), -d / 2 + 2.0, 0.0, 18.0, 4.2, bays), mark("bay_row", round(x0, 1), d / 2 - 20.0, 0.0, 18.0, 4.2, bays), mark("line", -w / 2 + 6.0, 9.6, 90.0, w - 12.0, 0.25, y=True), mark("line", -w / 2 + 6.0, -9.6, 90.0, w - 12.0, 0.25, y=True)])
+    return dict(AB.plate(c, i, "truck park of the port", to(e, n), yaw, w, d, "concrete", ps), kerb="none", marks=[mark("bay_row", round(x0, 1), -d / 2 + 2.0, 0.0, 18.0, 4.2, bays), mark("bay_row", round(x0, 1), d / 2 - 20.0, 0.0, 18.0, 4.2, bays), mark("line", -w / 2 + 6.0, 9.6, 90.0, w - 12.0, 0.25, y=True), mark("line", -w / 2 + 6.0, -9.6, 90.0, w - 12.0, 0.25, y=True)])
 
 
 def loading_yard(c):
@@ -152,7 +152,7 @@ def route(c, main):
         {"from": "Eko Bridge", "to": "Creek Road", "status": "planned", "worldMapRouteId": "lagos-ibadan", "realRoadKm": round(mc.length / 1000, 1), "gameLengthKm": round(mc.length / 1000, 2), "networkKm": round(sum(s.curve.length for s in c.streets) / 1000, 1), "elevationSource": "design (near-flat ground, bridge deck estimated)", "notes": "docs/LAGOS_PORT_AND_RAIL.md. " + DATA["source"]},
         DATA, "lagos_apapa_skyline.json", lambda s: "lagos_bridge" if s < end + 25 else "lagos_marina", lambda s: "industrial" if g0 < s < g1 else "highway" if s < end else "urban",
         [dict(id="eko", name="Eko Bridge", startS=0.5, endS=round(end, 1), valleyDepth=0.0, deckThickness=1.6, pierSpacing=36.0, pierGaps=c.gaps, overRoad=True)],
-        [dict(id="wp_eko", name="Eko Bridge", kind="district", s=0.0), way("wp_ijora", "Ijora", 541130, 715100), way("wp_wharf", "Wharf Road, Apapa", 541180, 712690), dict(id="wp_port", name="The port", kind="district", s=round(g0 + 80, 1)), way("wp_creek", "Creek Road", 541400, 711540)], ZONES)
+        [dict(id="wp_eko", name="Eko Bridge", kind="district", s=560.0), way("wp_ijora", "Ijora", 541130, 715100), way("wp_wharf", "Wharf Road, Apapa", 541180, 712690), dict(id="wp_port", name="The port", kind="district", s=round(g0 + 80, 1)), way("wp_creek", "Creek Road", 541400, 711540)], ZONES)
     q = next(k for k in r["propRules"] if k["id"] == "lights_bridge2"); r["propRules"].append(dict(q, id="lights_port", profiles="port_yard", spacingMin=52.0, spacingMax=52.0))
     line = mc.nearest; r["skyline"] = [dict(q, at=[v for k in range(0, len(q["at"]), 4) if not q.get("beyond") or (line((q["at"][k], q["at"][k + 2]))[1] > 45 and BL.near((q["at"][k], q["at"][k + 2]))[0] > 40) for v in q["at"][k:k + 4]]) for q in r["skyline"]]      # no far building on the bridge or the railway
     HB.furnish(c, r, PORT, FLEETS, WATER_Y, main); BL.add(r, WATER_Y, CLEAR, ("theatre",))
@@ -163,7 +163,7 @@ def route(c, main):
     r["props"] += [q for q in (AB.free(c, "station_life_%d" % k, p, P(e, n), y) for k, (p, e, n, y) in enumerate(life)) if q]
     r["sites"] = [AB.plate(c, "station_court", "Station forecourt", P(540767.5, 715661.5), 198.0, 74.0, 30.0), loading_yard(c), truck_park(c, "park_c", 541914, 711846, 66.0, 78.0, 0.0), truck_park(c, "park_a", 542790, 711612, 210.0, 78.0, 25.0), truck_park(c, "park_b", 543072, 711482, 210.0, 78.0, 25.0)] + HB.apron(c, PORT)
     r["troubles"] = [dict(id=i, corridor="", kind=k, **{"from": round(at(*a), 1), "to": round(at(*b), 1)}, severity=v, side=w) for i, a, b, k, v, w in TROUBLES]
-    boat_landing(c, r)
+    boat_landing(c, r); LG.run_on(r, [("", "start", 430.0)])
     for t in r["troubles"]:                                                                            # the rough stretches read as damaged road to the traffic and the surface material too
         for p, s in zip(r["controlPoints"], mc.knots):
             if t["kind"] == "broken" and t["from"] - 20 < s < t["to"] + 5: p["surface"] = "damaged"

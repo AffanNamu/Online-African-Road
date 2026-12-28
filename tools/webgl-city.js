@@ -7,20 +7,20 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const serve = () => new Promise(r => { const s = http.createServer((q, a) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(dir, p); if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { a.writeHead(404); a.end(); return; } a.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(a); }).listen(0, '127.0.0.1', () => r(s)); });
 // start: metres along the main drive (or along `corridor`); cams: x, y, z, yaw (0 = north, 90 = east), pitch (down positive)
 const PAGES = [
-  { id: 'bridge', start: 2300, hour: '9', bumper: true, cams: [['skyline', -110, 24, 1900, 196, 3], ['landing', -250, 60, 1250, 200, 14]] },
-  { id: 'ringroad', start: 4950, hour: '16', bumper: true, cams: [['west', -1650, 70, 60, 110, 14], ['oldtown', -1050, 55, 350, 135, 18]] },
-  { id: 'marina', start: 6700, hour: '10', bumper: true, cams: [['shore', -760, 26, -1330, 62, -4], ['aerial', -900, 150, -1450, 55, 20], ['cathedral', -285, 12.5, -1235, 32, -8], ['street', -330, 11.8, -1108, 123, -7]] },
+  { id: 'bridge', start: 4048, hour: '9', bumper: true, cams: [['skyline', -110, 24, 1900, 196, 3], ['landing', -250, 60, 1250, 200, 14]] },
+  { id: 'ringroad', start: 6698, hour: '16', bumper: true, cams: [['west', -1650, 70, 60, 110, 14], ['oldtown', -1050, 55, 350, 135, 18]] },
+  { id: 'marina', start: 8448, hour: '10', bumper: true, cams: [['shore', -760, 26, -1330, 62, -4], ['aerial', -900, 150, -1450, 55, 20], ['cathedral', -285, 12.5, -1235, 32, -8], ['street', -330, 11.8, -1108, 123, -7]] },
   { id: 'broad', corridor: 'broad_0', start: 1500, hour: '15', bumper: true, cams: [['mosque', -530, 12.5, -205, 302, -10], ['tinubu', -400, 22, -560, 145, 8]] },
   { id: 'tenements', corridor: 'idumagbo_1', start: 700, hour: '11', bumper: true, cams: [['roofs', 40, 42, 190, 200, 16], ['lane', 144, 11.8, 120, 178, -3]] },
   { id: 'link', route: 'ng-lagos-victoria', start: 1620, hour: '9', bumper: true, cams: [['deck', 6920, 20.5, -1008, 266, -14], ['shore', 6420, 30, -1290, 52, -6]] },
   { id: 'victoria', route: 'ng-lagos-victoria', start: 8300, hour: '15', bumper: true, cams: [['aerial', 3330, 95, -2450, 172, 14], ['street', 2300, 12.2, -3184, 95, -5]] },
   { id: 'lekki', route: 'ng-lagos-victoria', corridor: 'lk_ew_b_1', start: 300, hour: '11', bumper: true, cams: [['homes', 7480, 48, -2010, 118, 18]] },
   { id: 'port', route: 'ng-lagos-apapa', corridor: 'quay_n_0', start: 330, hour: '9', bumper: true, cams: [['quay', -1330, 12.4, -1690, 117, -4], ['above', -300, 58, -2690, 310, 12], ['yard', -1545, 15, -2215, 32, -2], ['loading', -1462, 12.5, -2182, 317, -4]] },
-  { id: 'boats', route: 'ng-lagos-apapa', start: 10700, hour: '10', bumper: true, cams: [['landing', -1952, 14.5, -1300, 128, -8], ['shore', -1959, 12.9, -1356, 106, -5]] },
-  { id: 'eko', route: 'ng-lagos-apapa', start: 930, hour: '10', bumper: true, cams: [['rail', -1500, 19.9, 592, -48, -3], ['water', -1440, 24, 300, 232, 3]] },
+  { id: 'boats', route: 'ng-lagos-apapa', start: 11242, hour: '10', bumper: true, cams: [['landing', -1952, 14.5, -1300, 128, -8], ['shore', -1959, 12.9, -1356, 106, -5]] },
+  { id: 'eko', route: 'ng-lagos-apapa', start: 1472, hour: '10', bumper: true, cams: [['rail', -1500, 19.9, 592, -48, -3], ['water', -1440, 24, 300, 232, 3]] },
   { id: 'theatre', route: 'ng-lagos-apapa', corridor: 'theatre_0', start: 560, hour: '10', bumper: true, cams: [['station', -2652, 12.6, 1624, 321, -10], ['platform', -2745, 23.5, 1722, 105, 2]] },
-  { id: 'badroad', route: 'ng-lagos-apapa', start: 11090, hour: '16', bumper: true, cams: [['holes', -2492, 13, -2594, 252, 10], ['works', -1868, 13.5, -2378, 254, 7]] },
-  { id: 'terminal', start: 7340, hour: '9', bumper: true, cams: [['station', -20, 13, -1384, 138, -7], ['harbour', 20, 16, -1562, 215, 2]] },
+  { id: 'badroad', route: 'ng-lagos-apapa', start: 11632, hour: '16', bumper: true, cams: [['holes', -2492, 13, -2594, 252, 10], ['works', -1868, 13.5, -2378, 254, 7]] },
+  { id: 'terminal', start: 9088, hour: '9', bumper: true, cams: [['station', -20, 13, -1384, 138, -7], ['harbour', 20, 16, -1562, 215, 2]] },
   { id: 'gate', route: 'ng-abuja-central', corridor: 'south_arm_0', start: 1060, hour: '9', bumper: true, cams: [['gate', -4428, 13, -1850, 244, -7], ['stadium', -3790, 62, -1830, 323, 8]] },
   { id: 'avenue', route: 'ng-abuja-central', start: 5600, hour: '10', bumper: true, cams: [['aerial', -700, 55, 280, 64, 5]] },
   { id: 'nmosque', route: 'ng-abuja-central', start: 6560, hour: '9', bumper: true, cams: [['mosque', -20, 16, 680, 32, -13]] },
@@ -45,7 +45,9 @@ const PAGES = [
   { id: 'josfarin', route: 'ng-jos-city', corridor: 'west_road_0', start: 7600, hour: '16', bumper: true, cams: [['stadium', -2480, 60, 2880, 75, 14], ['hill', -2700, 45, 700, 215, 0]] },
   { id: 'jalbridge', route: 'ng-jalingo-city', start: 5150, hour: '9', bumper: true, cams: [['bridge', -3400, 34, 60, 33, 6]] },
   { id: 'jaltown', route: 'ng-jalingo-city', start: 7500, hour: '16', bumper: true, cams: [['town', -1580, 45, 2060, 150, 9], ['stadium', 120, 45, 3480, 43, 8]] },
-  { id: 'night', start: 6900, hour: 'night', bumper: true, cams: [['aerial', -700, 90, -1420, 62, 10]] },
+  { id: 'phport', route: 'ng-portharcourt-city', start: 16900, hour: '10', bumper: true, cams: [['quay', -1330, 34, -3420, 32, 7], ['landing', -1480, 14, -4350, 20, -4]] },
+  { id: 'phtown', route: 'ng-portharcourt-city', start: 13900, hour: '16', bumper: true, cams: [['park', -1300, 40, -520, 40, 9], ['works', -1140, 20, 3480, 155, 6]] },
+  { id: 'night', start: 8648, hour: 'night', bumper: true, cams: [['aerial', -700, 90, -1420, 62, 10]] },
 ];
 const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, detail: d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
 (async () => {

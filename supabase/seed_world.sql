@@ -63,6 +63,7 @@ select v.code, v.name, v.via, a.id, b.id, v.region, v.km, v.src, v.status::world
   ('kaduna-kano', 'Kaduna → Kano', array['kaduna','kano']::text[], null, 272.5::numeric, 'estimated', 'PLANNED', 9, null, null),
   ('kaduna-yola', 'Kaduna → Yola', array['kaduna','jos','yola']::text[], null, 750.7::numeric, 'estimated', 'PLANNED', 12, null, null),
   ('abuja-jos', 'Abuja → Jos', array['abuja','jos']::text[], null, 239.5::numeric, 'estimated', 'PLANNED', 8, null, null),
+  ('abuja-port-harcourt', 'Abuja → Port Harcourt', array['abuja','lokoja','port-harcourt']::text[], null, 641.4::numeric, 'estimated', 'PLANNED', 7, null, null),
   ('abuja-yola', 'Abuja → Yola', array['abuja','jalingo','yola']::text[], null, 733.5::numeric, 'estimated', 'PLANNED', 12, null, null),
   ('yola-mubi', 'Yola → Mubi', array['yola','mubi']::text[], null, 188.8::numeric, 'estimated', 'PLANNED', 12, null, null),
   ('lagos-accra', 'Lagos → Accra', array['lagos','cotonou','lome','accra']::text[], null, 532.6::numeric, 'estimated', 'PLANNED', 10, null, null),
