@@ -244,8 +244,28 @@ class City:
         self.rules.append(dict(id=rid, corridor=self.id if st.main else st.id, side="right" if side > 0 else "left", sFrom=round(a - w / 2 - 0.6, 1), sTo=round(a + w / 2 + 0.6, 1), setbackMin=setback, setbackMax=setback, gapMin=0.0, gapMax=0.0, blockLength=600.0, blockMargin=0.0, presence=1.0, clearance=0.5, yawJitterDeg=0.0, fixedDensity=True, mix=mix))
         return st.curve.at(a)
 
+    def fuel(self, most=9, apart=1300.0):
+        """Petrol stations with working pumps (the game refuels at any prop with fuel sockets): along the main road and the big streets, on both sides, never closer together than `apart`. Placed before the houses, so each has its whole lot."""
+        size = {"kano_fuel_station_large_a": (46.82, 36.15), "kano_fuel_station_medium_a": (32.44, 26.14), "rg_ngn_fuel_station_small_a": (20.44, 16.12)}; got = []
+        big = sorted((st for st in self.streets if (st.left or st.right or st.main) and st.curve.length > 400.0), key=lambda st: (not st.main, -self.geo[st.profile]["formation"], -st.curve.length))
+        for st in big:
+            s, side, room = 260.0, 1 if len(got) % 2 == 0 else -1, len(got) + (5 if st.main else 2)
+            while s < st.curve.length - 200.0 and len(got) < min(most, room):
+                xz = st.curve.at(s); flat = all(abs(st.curve.height(s + k) - Y) < 0.3 for k in range(-130, 131, 26)); far = all(math.hypot(xz[0] - x, xz[1] - z) > apart for x, z in got); placed = None
+                if flat and far:
+                    for sd in (side, -side):
+                        for prop in [list(size)[(len(got) + k) % 3] for k in (0, 1, 2)] if len(got) % 3 else list(size):
+                            n = len(self.warn); placed = self.landmark(prop, *size[prop], st.id, xz, sd, 4.0, "fuel_%d" % len(got)); del self.warn[n:]
+                            if placed: break
+                        if placed: break
+                if placed: got.append(placed); side = -side; s += apart
+                else: s += 90.0
+        if len(got) < 3: self.warn.append("only %d petrol stations" % len(got))
+        return got
+
     def fabric(self, styles, shortest=24.0):
         """Buildings along both sides of every street whose `left`/`right` names a style: a dict(mix, setback, gap, block, presence, anchors, every). Streets given earlier choose first; a stretch is used where the whole depth is free."""
+        self.stations = self.fuel()
         for st in self.streets:
             for side, key in ((1, st.right), (-1, st.left)):
                 for style in (key if isinstance(key, (list, tuple)) else [key]):
