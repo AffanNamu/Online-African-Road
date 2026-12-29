@@ -25,6 +25,7 @@ input { position: absolute; opacity: 0; pointer-events: none; }
 .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 0 24px; }
 .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 4px; }
 .seg label { position: relative; flex: 1; text-align: center; padding: 12px 6px; border-radius: 12px; cursor: pointer; font-weight: 500; color: var(--soft); } .seg label:has(input:checked) { background: var(--gold); color: #14161b; font-weight: 700; }
+#place { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; } #place label { padding: 12px 2px; font-size: 15px; display: grid; align-content: center; }
 .note { color: var(--soft); font-size: 14px; margin: 24px 0 0; max-width: 62ch; }
 .go { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); background: linear-gradient(transparent, rgba(10,12,17,.94) 30%); }
 .go p { max-width: 1040px; margin: 0 auto 10px; text-align: center; font-size: 14px; color: var(--soft); min-height: 1.45em; }
@@ -44,7 +45,7 @@ input { position: absolute; opacity: 0; pointer-events: none; }
 <p class="note" id="how"></p>
 </div>
 <div class="rows">
-<div><h2>Place</h2><div class="seg" id="place"></div></div>
+<div><h2>City</h2><div class="seg" id="place"></div></div>
 <div><h2>Steering</h2><div class="seg" id="steer"></div></div>
 <div><h2>Time</h2><div class="seg" id="hour"></div></div>
 <div><h2>Picture</h2><div class="seg" id="quality"></div></div>
@@ -60,10 +61,12 @@ const CARS = [['car_lux_01', 'Obudu Regent'], ['car_sport_01', 'Zuma GT'], ['suv
 // a head and what it pulls (docs/LONG_TRUCKS.md): the game reads one file for the head and one for each body
 const TITANS = [['aro_titan_40', 'Titan 40'], ['aro_titan_60', 'Titan 60'], ['aro_titan_440', 'Titan 440'], ['aro_titan_460', 'Titan 460'], ['aro_titan_480', 'Titan 480'], ['aro_titan_560', 'Titan 560'], ['aro_titan_620', 'Titan 620']];
 const BODIES = ['trailer_box_01', 'trailer_tank_01', 'trailer_flat_01', 'trailer_open_01'], HOW = { connect: 'The body stands behind the head. Put the lever to R, hold Go until the head stops at the body, then press the gold CONNECT button.', on: 'The body is on. Stop and press the gold DROP button to leave it.', yard: 'The head stands in its warehouse and all four bodies wait in the yard. Drive out, turn, and reverse to the one you want.' };
+// the cities: name, map, and a stretch of road for a start with a body behind the head; without one a car starts at its home and a truck in its warehouse
+const CITY = { kano: ['Kano', 'ng-kano-city', '&corridor=fi02_street_1&start=400'], lagos: ['Lagos', 'ng-lagos-island', '&start=6700'], abuja: ['Abuja', 'ng-abuja-central', '&start=5600'], kaduna: ['Kaduna', 'ng-kaduna-city', '&start=5400'], ph: ['Port Harcourt', 'ng-portharcourt-city', '&start=13900'], yola: ['Yola', 'ng-yola-city', '&start=10700'], jos: ['Jos', 'ng-jos-city', '&start=8640'], lokoja: ['Lokoja', 'ng-lokoja-city', '&start=10800'] };
 const PICK = {
   body: [['trailer_box_01:box', 'Container'], ['trailer_tank_01:fuel', 'Tank'], ['trailer_open_01:sacks', 'Open'], ['trailer_flat_01:container', 'Flat']],
   begin: [['connect', 'Connect it'], ['on', 'Ready to go'], ['yard', 'Warehouse']],
-  place: [['route=ng-kano-city&corridor=fi02_street_1&start=400', 'Kano'], ['route=ng-lagos-island&start=6700', 'Lagos Marina'], ['route=ng-lagos-island&start=700', 'Lagos bridge']],
+  place: Object.entries(CITY).map(([id, c]) => [id, c[0]]),
   steer: [['wheel', 'Wheel'], ['slide', 'Slider'], ['arrows', 'Arrows']],
   hour: [['11', 'Day'], ['17.2', 'Evening'], ['20.5', 'Night']],
   quality: [['low', 'Fast'], ['medium', 'Sharp']]
@@ -83,7 +86,7 @@ f.onsubmit = async e => {
   e.preventDefault(); if (busy) return; busy = true; const d = chosen(); localStorage.setItem('aro.test', JSON.stringify(d));
   try { await aroStore.download(files(d), (done, all) => { if (!all) return; text.textContent = 'Downloading ' + mb(done) + ' of ' + mb(all) + ' MB'; bar.style.transform = 'scaleX(' + done / all + ')'; line.textContent = 'Keep this page open. If it stops, it goes on from the same place.'; }); }
   catch (x) { busy = false; bar.style.transform = ''; await look(); line.textContent = 'The network stopped. What has arrived is kept: press again to go on.'; return; }
-  const place = heads(d) && d.begin === 'yard' ? d.place.replace(/&.*/, '') + '&place=depot&bodies=1&contracts=1' : d.place + (!heads(d) ? '' : '&trailer=' + d.body + (d.begin === 'connect' ? '&gap=8' : ''));
+  const [, route, road] = CITY[d.place], place = 'route=' + route + (!heads(d) ? '&place=' + (/truck|bus/.test(d.vehicle) ? 'depot' : 'home') : d.begin === 'yard' ? '&place=depot&bodies=1&contracts=1' : road + '&trailer=' + d.body + (d.begin === 'connect' ? '&gap=8' : ''));
   location.href = `play/index.html?smoke=drive&remember=1&vehicle=${d.vehicle}&${place}&steer=${d.steer}&hour=${d.hour}&quality=${d.quality}${/[?&]textures=phone/.test(location.search) ? '&textures=phone' : ''}`;
 };
 if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) { tilt.hidden = false; tilt.onclick = async () => { try { tilt.textContent = await DeviceMotionEvent.requestPermission() === 'granted' ? 'Tilt steering is allowed' : 'Tilt steering was not allowed'; } catch (x) { tilt.textContent = 'Tilt steering is not possible here'; } }; }
