@@ -42,6 +42,8 @@ namespace ARO.NetCore
         public RouteModel Model { get; private set; }
         public float SpeedScale = 1f;
         readonly Dictionary<(string, int), int> _lane = new Dictionary<(string, int), int>();
+        /// <summary>Metres before the end of a dead-end road where vehicles turn round.</summary>
+        public const float TurnRoom = 13f;
         int _junctions;
 
         public NetLane Lane(string corridor, int dir) => _lane.TryGetValue((corridor, dir), out int i) ? Lanes[i] : null;
@@ -103,7 +105,7 @@ namespace ARO.NetCore
                     if (handled.Contains((c.Id, atStart))) continue;
                     var inbound = net.Lane(c.Id, atStart ? -1 : 1); var outbound = net.Lane(c.Id, atStart ? 1 : -1);
                     inbound.DeadEnd = true;
-                    net.Connect(inbound, inbound.Length, outbound, Math.Min(2f, outbound.Length), NetMove.UTurn, false, -1, new int[0], new float[0], 3f);
+                    float room = Math.Min(TurnRoom, inbound.Length * 0.3f); net.Connect(inbound, inbound.Length - room, outbound, Math.Min(room, outbound.Length * 0.5f), NetMove.UTurn, false, -1, new int[0], new float[0], 3f);      // it turns round while there is still road before it, never out over the end
                 }
             }
             foreach (var l in net.Lanes) if (l.Kind != NetLaneKind.Connector) l.Out.Sort((a, b) => net.Lanes[a].FromU.CompareTo(net.Lanes[b].FromU) != 0 ? net.Lanes[a].FromU.CompareTo(net.Lanes[b].FromU) : a.CompareTo(b));
@@ -251,6 +253,8 @@ namespace ARO.NetCore
         public int Next = -1; public float ToGo;          // the connector (on a road or ring lane) or the lane (on a connector) it moves to next, and the distance to that point
         public int Prev = -1, Prev2 = -1; public float PrevU, PrevRun, Prev2U, Run;   // where it came from (the rear of a long vehicle can still be there, two lanes back on a short turn): it left Prev at PrevU after running PrevRun metres on it, Prev2 at Prev2U; Run: metres on this lane
         public bool Committed; public float Wait, Still;  // past its yield line; seconds held at the line; seconds standing still
+        /// <summary>A small electric motorcycle, where only those run (MotorcycleRule); and the ground before it is missing: it stops, `Stood` seconds long, and is taken off the road out of sight.</summary>
+        public bool Small, NoRoad; public float Stood;
         public string EntryLeg;                           // on a ring: the leg it came from (it never leaves by the same leg)
         public float Len => P.Length;
         /// <summary>The part of the vehicle on its current lane: just after a short turn the rest of a long vehicle is still in the junction box behind the lane's entry point.</summary>
@@ -371,8 +375,8 @@ namespace ARO.NetCore
         public void Step(float dt)
         {
             if (dt <= 0f) return;
-            Agents.RemoveAll(a => Dist(a) > Cfg.DespawnRadius);
-            TrySpawn();
+            Agents.RemoveAll(a => a.Stood > 4f && Dist(a) > (Behind(a) ? 30f : 110f) || Dist(a) > (Cfg.SpawnFront > 0f && Behind(a) ? Math.Max(Cfg.SpawnMin * 1.6f, Cfg.DespawnRadius * 0.6f) : Cfg.DespawnRadius));
+            Filling(dt); TrySpawn();
             Group();
             if (Style.Weaves) { foreach (var a in Agents) Across(a); if (_player != null) Across(_player); }
             int n = Agents.Count; var acc = new float[n];
@@ -393,6 +397,9 @@ namespace ARO.NetCore
         }
 
         List<NetAgent> On(int lane) => _byLane.TryGetValue(lane, out var l) ? l : null;
+
+        /// <summary>Behind the player and going another way: it will not be seen again, and its place is better used in front.</summary>
+        bool Behind(NetAgent a) { Net.PoseOn(Net.Lanes[a.Lane], Math.Min(a.U, Net.Lanes[a.Lane].Length), a.Seed, out var p, out var f); float dx = p.X - _px, dz = p.Z - _pz; return _hasPlayerBody && dx * _pfx + dz * _pfz < 0f && f.X * _pfx + f.Z * _pfz < 0.3f; }
 
         float Dist(NetAgent a) { var p = Net.CentrePoint(Net.Lanes[a.Lane], a.U - a.Len * 0.5f); float dx = p.X - _px, dz = p.Z - _pz; return (float)Math.Sqrt(dx * dx + dz * dz); }
 
@@ -455,7 +462,7 @@ namespace ARO.NetCore
             }
             float gap = Leader(a, out float lv);
             float pg = PlayerAhead(a); if (pg < gap) { gap = pg; lv = 0f; a.Lead = _player; }
-            a.Gap = Math.Min(gap, 1000f); float brake = Passengers(a, dt), acc = Idm.Acceleration(a.P, a.Speed, desired, gap, lv); if (a.Rush > 0f && acc > 0f) acc *= 1.5f;
+            a.Gap = Math.Min(gap, 1000f); if (a.NoRoad) { a.Stood = a.Speed < 0.5f ? a.Stood + dt : 0f; return -Idm.MaxBrake; } a.Stood = 0f; float brake = Passengers(a, dt), acc = Idm.Acceleration(a.P, a.Speed, desired, gap, lv); if (a.Rush > 0f && acc > 0f) acc *= 1.5f;
             return brake > 0f ? Math.Max(-Idm.MaxBrake, Math.Min(acc, -brake)) : acc;
         }
 
@@ -564,10 +571,11 @@ namespace ARO.NetCore
 
         // ------------------------------------------------------------------ route choice
 
-        float TargetWeight(NetLane cn)
+        float TargetWeight(NetLane cn, NetAgent a)
         {
             var t = Net.Lanes[cn.To]; float w = t.Weight;
-            if (t.DeadEnd && t.Out.Count == 1) w *= 0.15f;              // a cul-de-sac takes little traffic
+            if (t.DeadEnd && t.Out.Count == 1) w *= a.Kind == TrafficKind.Truck ? 0.0005f : 0.06f;              // a cul-de-sac takes little traffic, and nothing that cannot turn round there
+            if (Cfg.Motorcycles != null && a.Kind == TrafficKind.Motorcycle && !a.Small && Cfg.Motorcycles.LeadsIn(Net, cn)) w *= 0.0002f;
             if (cn.Move == NetMove.UTurn) w *= 0.01f;
             return w;
         }
@@ -581,31 +589,31 @@ namespace ARO.NetCore
                 var exits = lane.Out.Where(o => Net.Lanes[o].Move == NetMove.RingExit).ToList();
                 var options = exits.Where(o => Net.Lanes[Net.Lanes[o].To].Corridor.Id != a.EntryLeg).ToList(); if (options.Count == 0) options = exits;
                 if (options.Count == 0) return;
-                int pick = Pick(options); a.Next = pick; a.ToGo = TrafficNet.Ahead(lane, a.U, Net.Lanes[pick].FromU);
+                int pick = Pick(options, a); a.Next = pick; a.ToGo = TrafficNet.Ahead(lane, a.U, Net.Lanes[pick].FromU);
                 if (a.ToGo < 0.5f) a.ToGo += lane.Length;
                 return;
             }
-            var ahead = lane.Out.Where(o => Net.Lanes[o].FromU >= a.U + 0.5f || Net.Lanes[o].FromU >= lane.Length - 1e-3f).ToList();
+            var ahead = lane.Out.Where(o => Net.Lanes[o].FromU >= a.U + 0.5f || Net.Lanes[o].FromU >= lane.Length - 1e-3f || Net.Lanes[o].Move == NetMove.UTurn).ToList();
             int k = 0;
             while (k < ahead.Count)
             {
                 float u0 = Net.Lanes[ahead[k]].FromU; var group = new List<int>();
                 while (k < ahead.Count && Net.Lanes[ahead[k]].FromU - u0 < 3f) group.Add(ahead[k++]);
-                bool terminal = group.Any(g => Net.Lanes[g].FromU >= lane.Length - 1e-3f) || k >= ahead.Count;
+                bool terminal = group.Any(g => Net.Lanes[g].FromU >= lane.Length - 1e-3f || Net.Lanes[g].Move == NetMove.UTurn) || k >= ahead.Count;
                 if (!terminal)
                 {
-                    float wTurn = group.Sum(g => TargetWeight(Net.Lanes[g])), wOn = 3f * lane.Weight * (lane.DeadEnd && !ahead.Skip(k).Any(o => Net.Lanes[o].Move != NetMove.UTurn) ? 0.1f : 1f);
+                    float wTurn = group.Sum(g => TargetWeight(Net.Lanes[g], a)), wOn = 3f * lane.Weight * (lane.DeadEnd && !ahead.Skip(k).Any(o => Net.Lanes[o].Move != NetMove.UTurn) ? 0.1f : 1f);
                     if (_rng.NextDouble() * (wTurn + wOn) >= wTurn) continue;
                 }
-                int pick = Pick(group); a.Next = pick; a.ToGo = Net.Lanes[pick].FromU - a.U; return;
+                int pick = Pick(group, a); a.Next = pick; a.ToGo = Net.Lanes[pick].FromU - a.U; return;
             }
         }
 
-        int Pick(List<int> options)
+        int Pick(List<int> options, NetAgent a)
         {
-            float total = options.Sum(o => TargetWeight(Net.Lanes[o]) * (Net.Lanes[o].Move == NetMove.Straight ? 3f : 1f));
+            float total = options.Sum(o => TargetWeight(Net.Lanes[o], a) * (Net.Lanes[o].Move == NetMove.Straight ? 3f : 1f));
             double r = _rng.NextDouble() * total;
-            foreach (int o in options) { r -= TargetWeight(Net.Lanes[o]) * (Net.Lanes[o].Move == NetMove.Straight ? 3f : 1f); if (r < 0) return o; }
+            foreach (int o in options) { r -= TargetWeight(Net.Lanes[o], a) * (Net.Lanes[o].Move == NetMove.Straight ? 3f : 1f); if (r < 0) return o; }
             return options[options.Count - 1];
         }
 
@@ -615,7 +623,7 @@ namespace ARO.NetCore
         {
             long key = Key(_px, _pz); if (key == _candCell) return; _candCell = key;
             float cx = ((float)Math.Floor(_px / CellMetres) + 0.5f) * CellMetres, cz = ((float)Math.Floor(_pz / CellMetres) + 0.5f) * CellMetres;
-            float lo = Math.Max(0f, Cfg.SpawnMin - CellMetres), hi = Cfg.SpawnAhead + CellMetres; int r = (int)Math.Ceiling(hi / CellMetres);
+            float lo = Cfg.SpawnFirst > 0f ? 0f : Math.Max(0f, Cfg.SpawnMin - CellMetres), hi = Cfg.SpawnAhead + CellMetres; int r = (int)Math.Ceiling(hi / CellMetres);
             var list = new List<int>(); var cum = new List<float>(); float sum = 0f; int inDisc = 0;
             int ix = (int)Math.Floor(_px / CellMetres), iz = (int)Math.Floor(_pz / CellMetres);
             for (int dx = -r; dx <= r; dx++)
@@ -627,13 +635,23 @@ namespace ARO.NetCore
                         var s = _samples[i]; float d = (float)Math.Sqrt((s.x - cx) * (s.x - cx) + (s.z - cz) * (s.z - cz));
                         if (d <= Cfg.SpawnAhead) inDisc++;
                         if (d < lo || d > hi) continue;
-                        list.Add(i); sum += Net.Lanes[s.lane].Weight; cum.Add(sum);
+                        var sl = Net.Lanes[s.lane]; list.Add(i); sum += sl.Weight * (sl.DeadEnd && sl.Out.Count == 1 ? 0.25f : 1f); cum.Add(sum);
                     }
                 }
             _cand = list.ToArray(); _candCum = cum.ToArray(); _candKm = inDisc * SampleStep / 1000f;
         }
 
         public int Target { get { Candidates(); return Math.Min(Cfg.MaxAgents, Math.Max(_cand.Length > 0 ? 2 : 0, (int)Math.Round(Cfg.DensityPerKmPerDir * _candKm))); } }
+
+        /// <summary>How near to the player a vehicle may appear in this direction: before them, where they look, further away than behind them; while the streets are filled for the first time (a drive that starts,
+        /// the player set down somewhere else), close by.</summary>
+        float Nearest(float dx, float dz, float d) => _filling ? Cfg.SpawnFirst : Cfg.SpawnFront > 0f && dx * _pfx + dz * _pfz > 0.35f * d ? Cfg.SpawnFront : Cfg.SpawnMin;
+        bool _filling; float _fill, _fx = float.NaN, _fz;
+        void Filling(float dt)
+        {
+            if (Cfg.SpawnFirst <= 0f) return; bool far = float.IsNaN(_fx) || (_px - _fx) * (_px - _fx) + (_pz - _fz) * (_pz - _fz) > 200f * 200f; _fx = _px; _fz = _pz;
+            if (far) { _filling = true; _fill = 0f; } else if (_filling) { _fill += dt; if (_fill > 3f || Agents.Count >= Target) _filling = false; }
+        }
 
         void TrySpawn()
         {
@@ -644,11 +662,11 @@ namespace ARO.NetCore
                 float r = (float)_rng.NextDouble() * total; int lo = 0, hi = _candCum.Length - 1;
                 while (lo < hi) { int mid = (lo + hi) >> 1; if (_candCum[mid] < r) lo = mid + 1; else hi = mid; }
                 var s = _samples[_cand[lo]]; float d = (float)Math.Sqrt((s.x - _px) * (s.x - _px) + (s.z - _pz) * (s.z - _pz));
-                if (d < Cfg.SpawnMin || d > Cfg.SpawnAhead) continue;
-                var lane = Net.Lanes[s.lane]; var kind = PickKind(); var p = Style.Tune(IdmParams.For(kind)); p.Length = TrafficFleet.Size(TrafficFleet.For(kind, _nextId, true).Model).length;
+                if (d < Nearest(s.x - _px, s.z - _pz, d) || d > Cfg.SpawnAhead) continue;
+                var lane = Net.Lanes[s.lane]; var kind = PickKind(); if (kind == TrafficKind.Truck && lane.DeadEnd && lane.Out.Count == 1) continue; bool small = kind == TrafficKind.Motorcycle && Cfg.Motorcycles != null && Cfg.Motorcycles.LeadsIn(Net, lane, s.u, 1200f); var p = Style.Tune(IdmParams.For(kind)); p.Length = TrafficFleet.Size(TrafficFleet.For(kind, _nextId, true, small).Model).length;
                 if (!SpawnClear(lane, s.u, p.Length)) continue;
                 float factor = Style.FactorLow + (float)_rng.NextDouble() * (Style.FactorHigh - Style.FactorLow);
-                var a = new NetAgent { Id = _nextId++, Kind = kind, P = p, Seed = _nextId - 1, Width = TrafficFleet.Size(TrafficFleet.For(kind, _nextId - 1, true).Model).width, DesiredFactor = factor, Lane = lane.Index, U = s.u, Run = 1000f };
+                var a = new NetAgent { Id = _nextId++, Kind = kind, P = p, Seed = _nextId - 1, Width = TrafficFleet.Size(TrafficFleet.For(kind, _nextId - 1, true, small).Model).width, DesiredFactor = factor, Lane = lane.Index, U = s.u, Run = 1000f, Small = small };
                 Plan(a);
                 float v = Math.Min(p.DesiredSpeed * factor, Net.LimitAt(lane, s.u)) * 0.8f;
                 if (a.Next >= 0) { var cn = Net.Lanes[a.Next]; v = Math.Min(v, (float)Math.Sqrt(cn.Speed * cn.Speed + 2f * 1.5f * Math.Max(0f, a.ToGo - 2f))); if (cn.Yield) v = Math.Min(v, (float)Math.Sqrt(2f * 1.5f * Math.Max(0f, a.ToGo - 2f))); }
@@ -672,7 +690,7 @@ namespace ARO.NetCore
 
         TrafficKind PickKind()
         {
-            return Style.Pick(_rng.Next(100));
+            return Style.PickTown(_rng.Next(100));
         }
 
         // ------------------------------------------------------------------ poses and counts

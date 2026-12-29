@@ -24,6 +24,8 @@ namespace ARO.Core
         public static string QualityPreference = "auto", TrafficChoice = "medium";
         /// <summary>Test hook (smoke pages only, ?style=hurried): a driving style in place of the route's own, so that CI can look at every style on any map. Null when none.</summary>
         public static string TestDrivingStyle;
+        /// <summary>Test hook (smoke pages only, ?ebikes=1): the rule of Yola's city, only small electric motorcycles, on any map.</summary>
+        public static bool TestSmallMotorcycles;
         public static int Version;
 
         /// <summary>What the renderer is actually using (written by the rendering rig, shown by the Settings page).</summary>

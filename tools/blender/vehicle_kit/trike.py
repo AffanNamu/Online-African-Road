@@ -1,4 +1,4 @@
-"""Two vehicles for the streets only: the keke (three wheels, open sides, canvas roof) and the okada (a small motorcycle with its rider). Blender axes: x left, y backwards, z up."""
+"""Three vehicles for the streets only: the keke (three wheels, open sides, canvas roof), the okada (a small motorcycle with its rider) and the small electric motorcycle that runs inside Yola. Blender axes: x left, y backwards, z up."""
 from __future__ import annotations
 import math
 import bpy, numpy as np
@@ -75,4 +75,56 @@ def okada(spec):
     return parts
 
 
-def build(spec): K.clear(); return {"keke": keke, "okada": okada}[spec["kind"]](spec)
+def cast_wheel(r, w, rim, hub):
+    """A small wheel of cast alloy with five spokes; `hub`: the electric motor sits in it."""
+    t = S.tyre(r, w, rim, n=32); t = t if isinstance(t, list) else [t]; k = rim; q = [lathe([(-w * 0.38, k * 1.03), (-w * 0.40, k * 0.93), (-w * 0.10, k * 0.86), (w * 0.10, k * 0.86), (w * 0.40, k * 0.93), (w * 0.38, k * 1.03)], "alloy", 32)]
+    h = k * (0.62 if hub else 0.24); q.append(lathe([(-w * 0.52, 0.018), (-w * 0.52, h * 0.55), (-w * 0.38, h), (w * 0.38, h), (w * 0.52, h * 0.55), (w * 0.52, 0.018)], "black" if hub else "alloy", 26))
+    if hub: q += [cyl((sx * w * 0.50, 0, 0), (sx * w * 0.56, 0, 0), h * 0.42, "steel", 18, 0.003) for sx in (1, -1)]
+    for i in range(5): a = 2 * math.pi * i / 5; q.append(tube([(0, h * 0.9 * math.cos(a), h * 0.9 * math.sin(a)), (0, k * 0.90 * math.cos(a + 0.12), k * 0.90 * math.sin(a + 0.12))], 0.013, "alloy", 6))
+    q.append(cyl((w * 0.42, 0, 0), (w * 0.47, 0, 0), k * (0.50 if not hub else 0.30), "steel", 24, 0.002)); return t + q
+
+
+def _guard(y, r, a0, a1, w, m, R, n=16):
+    v, f = [], []
+    for i in range(n + 1): a = math.radians(a0 + (a1 - a0) * i / n); c, s = math.cos(a), math.sin(a); v += [(x, y + (r - d) * c, R + (r - d) * s) for x, d in ((-w, 0.030), (-w * 0.75, 0.006), (0, 0.0), (w * 0.75, 0.006), (w, 0.030))]
+    for i in range(n): f += [(5 * i + k, 5 * i + k + 1, 5 * i + 6 + k, 5 * i + 5 + k) for k in range(4)]
+    return S.obj("guard", v, f, m, 60)
+
+
+def ebike(spec):
+    """Small, light and quiet: a step-through frame with a flat floor for the feet, the battery in the box under the seat, the motor in the rear wheel. Our own design, after the kind of small electric
+    motorcycle that is ridden in the towns of northern Nigeria."""
+    b, head, brake = [], [], []; R = 0.215; yf, yr = -0.565, 0.545; bold = FONT / "Montserrat-ExtraBold.ttf"; pair = lambda f: [b.append(f(sg)) for sg in (1, -1)]
+    g = spec["riders"][0]["grips"]; hx, hz, hy = g[0], g[1], -g[2]
+    # floor, spine under it, battery box and tail
+    b += [soft((-0.150, -0.30, 0.225), (0.150, 0.16, 0.268), "paint", 0.018), soft((-0.135, -0.285, 0.262), (0.135, 0.14, 0.275), "rubber", 0.006), tube(smooth_path([(0, -0.42, 0.70), (0, -0.36, 0.40), (0, -0.24, 0.215), (0, 0.12, 0.205), (0, 0.36, 0.26)], 5), 0.024, "black", 8)]
+    for i in range(6): b.append(box((-0.125, -0.255 + i * 0.066, 0.274), (0.125, -0.235 + i * 0.066, 0.280), "black", 0.002))
+    b.append(soft((-0.130, 0.10, 0.27), (0.130, 0.50, 0.655), "paint", 0.055, shape=lambda p: (p[0] * (1.0 - 0.10 * (p[1] + 1) / 2 - 0.10 * max(0, -p[2])), p[1] + 0.10 * p[2] * (1 if p[1] < 0 else 0.45), p[2] + (0.42 * max(0, p[1]) if p[2] < 0 else 0)), levels=2))
+    b.append(soft((-0.095, 0.40, 0.50), (0.095, 0.80, 0.655), "paint", 0.045, shape=lambda p: (p[0] * (1.0 - 0.28 * (p[1] + 1) / 2), p[1], p[2] + (0.55 * (p[1] + 1) / 2 if p[2] < 0 else 0.06 * (p[1] + 1) / 2)), levels=2))
+    pair(lambda sg: soft((sg * 0.128 - 0.006, 0.18, 0.40), (sg * 0.128 + 0.006, 0.42, 0.50), "black", 0.012)); pair(lambda sg: soft((sg * 0.134 - 0.003, 0.20, 0.435), (sg * 0.134 + 0.003, 0.40, 0.447), "white", 0.002))
+    # the seat for two, a grab rail and a small rest
+    b.append(soft((-0.125, 0.08, 0.645), (0.125, 0.70, 0.735), "seat", 0.042, shape=lambda p: (p[0] * (0.74 + 0.24 * min(1, (p[1] + 1) * 0.8)), p[1], p[2] + 0.22 * max(0, p[1] - 0.05)), levels=2)); b.append(tube(smooth_path([(-0.105, 0.50, 0.665), (-0.115, 0.74, 0.735), (0, 0.80, 0.750), (0.115, 0.74, 0.735), (0.105, 0.50, 0.665)], 5), 0.010, "chrome", 8)); b.append(soft((-0.085, 0.715, 0.79), (0.085, 0.755, 0.90), "seat", 0.022, (-8, 0, 0))); pair(lambda sg: tube([(sg * 0.06, 0.745, 0.735), (sg * 0.06, 0.742, 0.83)], 0.008, "chrome", 6))
+    # the shield before the knees, with the lamp in its nose
+    v, f = [], []; nz, nx = 12, 8
+    for i in range(nz + 1):
+        t = i / nz; z = 0.255 + 0.53 * t; w = 0.150 + 0.050 * math.sin(math.pi * min(1, t * 1.15)) - 0.075 * max(0, t - 0.72) / 0.28; y = -0.285 - 0.115 * math.sin(math.pi * 0.5 * t) - 0.03 * t
+        for j in range(nx + 1): u = -1 + 2 * j / nx; v.append((u * w, y + 0.060 * u * u * (0.6 + 0.4 * t), z))
+    for i in range(nz): f += [(i * (nx + 1) + j, i * (nx + 1) + j + 1, (i + 1) * (nx + 1) + j + 1, (i + 1) * (nx + 1) + j) for j in range(nx)]
+    front = S.obj("shield", v, f, "paint", 60); back = S.obj("shieldb", [(x, y + 0.018, z) for x, y, z in v], [q[::-1] for q in f], "black", 60); b += [front, back]
+    b.append(soft((-0.060, -0.470, 0.55), (0.060, -0.385, 0.83), "black", 0.030)); b.append(soft((-0.105, hy - 0.225, hz - 0.115), (0.105, hy - 0.055, hz + 0.015), "paint", 0.050, (-10, 0, 0), levels=2)); ly = hy - 0.232
+    head.append(place(soft((-0.062, -0.010, -0.030), (0.062, 0.012, 0.030), "lamp_white", 0.018), (0, ly + 0.012, hz - 0.052))); b.append(place(soft((-0.074, 0.0, -0.041), (0.074, 0.03, 0.041), "chrome", 0.020), (0, ly + 0.014, hz - 0.052))); b.append(soft((-0.062, hy - 0.095, hz + 0.004), (0.062, hy - 0.030, hz + 0.024), "black", 0.012, (22, 0, 0)))
+    # fork, guards, swing arm, shocks, stand
+    b.append(tube([(0, yf + 0.175, 0.60), (0, yf + 0.235, 0.86), (0, hy - 0.085, hz - 0.03)], 0.021, "black", 10)); pair(lambda sg: tube([(sg * 0.062, yf, R), (sg * 0.062, yf + 0.115, 0.43)], 0.016, "steel", 8)); pair(lambda sg: tube([(sg * 0.062, yf + 0.095, 0.36), (sg * 0.062, yf + 0.175, 0.62)], 0.022, "black", 8)); b.append(box((-0.080, yf + 0.15, 0.595), (0.080, yf + 0.205, 0.622), "black", 0.008))
+    b += [_guard(yf, R + 0.030, 28, 158, 0.052, "paint", R), _guard(yr, R + 0.036, 10, 125, 0.058, "black", R)]; pair(lambda sg: tube([(sg * 0.070, 0.24, 0.27), (sg * 0.074, yr, R)], 0.017, "black", 8)); pair(lambda sg: tube([(sg * 0.092, yr - 0.02, R + 0.03), (sg * 0.088, yr - 0.09, 0.56)], 0.011, "steel", 8))
+    for sg in (1, -1): b += [place(lathe([(-0.004, 0.019), (0.004, 0.025), (0.011, 0.019)], "red", 12, "z", closed=False), (sg * (0.092 - 0.0006 * i), yr - 0.030 - i * 0.0058, R + 0.10 + i * 0.024)) for i in range(8)]
+    b.append(tube([(0.10, 0.20, 0.225), (0.115, 0.44, 0.185)], 0.009, "steel", 6))
+    # handlebar, grips, mirrors, blinkers, plate
+    b.append(tube(smooth_path([(-hx - 0.065, hy + 0.02, hz - 0.004), (-hx + 0.07, hy - 0.015, hz), (-0.09, hy - 0.075, hz - 0.028), (0.09, hy - 0.075, hz - 0.028), (hx - 0.07, hy - 0.015, hz), (hx + 0.065, hy + 0.02, hz - 0.004)], 6), 0.0105, "black", 8)); pair(lambda sg: tube([(sg * (hx - 0.05), hy - 0.010, hz), (sg * (hx + 0.062), hy + 0.018, hz - 0.004)], 0.0165, "rubber", 10)); pair(lambda sg: tube([(sg * (hx - 0.075), hy - 0.045, hz - 0.004), (sg * (hx + 0.05), hy - 0.042, hz - 0.014)], 0.005, "steel", 6))
+    pair(lambda sg: tube([(sg * (hx - 0.09), hy - 0.02, hz), (sg * (hx - 0.03), hy - 0.05, hz + 0.145)], 0.0045, "black", 6)); pair(lambda sg: soft((sg * (hx - 0.03) - 0.045, hy - 0.064, hz + 0.13), (sg * (hx - 0.03) + 0.045, hy - 0.042, hz + 0.19), "black", 0.02)); pair(lambda sg: soft((sg * 0.115 - 0.022, -0.418, 0.635), (sg * 0.115 + 0.022, -0.385, 0.662), "lamp_amber", 0.010)); pair(lambda sg: soft((sg * 0.075 - 0.02, 0.775, 0.655), (sg * 0.075 + 0.02, 0.808, 0.682), "lamp_amber", 0.010))
+    brake.append(soft((-0.045, 0.790, 0.655), (0.045, 0.822, 0.700), "lamp_red", 0.012)); b.append(box((-0.085, 0.795, 0.485), (0.085, 0.800, 0.585), "white", 0.002, rot=(-10, 0, 0))); b.append(text("YL 24", "green", 0.044, (0, 0.812, 0.530), (80, 0, 180), 0.002, bold)); b.append(tube([(0, 0.74, 0.62), (0, 0.795, 0.57)], 0.010, "black", 6)); pair(lambda sg: text("E", "white", 0.05, (sg * 0.1345, 0.30, 0.565), (90, 0, 90 * sg), 0.002, bold))
+    parts = {("body", "body"): S.painted(b), ("head", "head"): S.painted(head), ("brake", "brake"): S.painted(brake)}
+    for n, y, hub in (("fl", yf, False), ("rl", yr, True)): q = cast_wheel(R, 0.074, 0.140, hub); [place(o, (0, y, R)) for o in q]; parts[("wheel", n)] = S.painted(q)
+    return parts
+
+
+def build(spec): K.clear(); return {"keke": keke, "okada": okada, "ebike": ebike}[spec["kind"]](spec)

@@ -6,7 +6,7 @@ For every design of street.DESIGNS:
   * a texture: the skin and the skinned clothes painted from the FULL figure, texel by texel (the face, lips, brows, hair and eyes of its vertices, prints and thread work evaluated at that very point),
     the hanging clothes with their pattern, their folds drawn as light and shade, a stitched hem and the shade where something stands close. The face gets a larger share than its size;
   * one tile per skin tone (the skin, the hair, the eyes) and one per colourway (the clothes), in a 2048 x 2048 atlas of 256 px tiles: a person is any skin tone with any colourway;
-  * 8 walk frames and 4 idle frames (gait.py), the clothes hung on the body again in every one of them, positions and normals, in the game's axes (Unity: x right, y up, z forward; faces +z).
+  * 8 walk frames and 4 idle frames, and for the two nearer levels 6 of running and 2 of stumbling (gait.py), the clothes hung on the body again in every one of them, positions and normals, in the game's axes (Unity: x right, y up, z forward; faces +z).
 Deterministic: the same code and the same MakeHuman data give the same bytes.
 
 Run under Blender's Python (bpy):  PYTHONPATH=tools/blender python -m people_kit.export --out <dir> [design ids]
@@ -22,12 +22,13 @@ from mathutils.kdtree import KDTree
 from . import street as STREET
 from .cloth import creases, quads
 
-VERSION = 1
+VERSION = 2
 LOD_TRIS = (3400, 1150, 380)                                # a person near the player, across the street, and further away
 SHARE = {"head": 0.30, "hand": 0.055, "calf": 0.045, "ankle": 0.014, "trousers": 0.11, "shorts": 0.055, "shoe": 0.028, "kufi": 0.045, "head_tie": 0.05, "basin": 0.07, "bag": 0.03, "eye": 0.012}      # of LOD 0, by the start of the part's name
 WALK_FRAMES, IDLE_FRAMES = 8, 4
+RUN_FRAMES, FALL_FRAMES = 6, 2                              # getting out of the way of a car, and pushed off balance: only for the two nearer levels
 TILE, ATLAS = 256, 2048
-POS_SCALE = 4.0 / 32767.0                                   # int16 positions: +-4 m at 0.12 mm
+POS_SCALE = 0.0005                                          # positions in half millimetres (int16)
 AO_RAYS, AO_DIST, AO_STRENGTH = 28, 0.24, 0.62
 AO_SKIP, AO_FLOOR = 0.015, 0.35                            # hits nearer than this are the layer under a garment, not occlusion; nothing bakes darker than the floor
 HEAD_UV_SCALE = 1.9                                         # the face gets this much more texture (linear) than its size alone would give
@@ -341,7 +342,7 @@ def export_design(design, d_index, log=print):
         other = make(c=cws[c]) if c else person; i = d_index * 6 + 3 + c; img, on = painter.paint(1, other.fig) if 1 in painter.tiles else (np.zeros((TILE, TILE, 3)), np.zeros((TILE, TILE), dtype=bool))
         for sh, g in zip(sheets, other.grids): sh.paint(img, on, g.colour, g.pattern)
         pics[i] = np.clip(_dilate(img, on, 4), 0, 1); tiles[("cloth", c)] = i
-    poses = person.poses(WALK_FRAMES, IDLE_FRAMES); out = []
+    poses = person.poses(WALK_FRAMES, IDLE_FRAMES, RUN_FRAMES, FALL_FRAMES); out = []
     for li, (l, sv) in enumerate(zip(lods, src)):
         # one game vertex per (vertex, UV, group): the welded vertices are split along the UV seams
         key = {}; vid = np.zeros((len(l.t), 3), dtype=np.int64); welded = []; uvs = []; grp = []
@@ -353,7 +354,7 @@ def export_design(design, d_index, log=print):
         welded = np.array(welded); tris = [vid]; n = len(welded); uvs = [np.array(uvs)]; grp = [np.array(grp)]
         for g, sh in zip(person.grids, sheets): m = sh.uv(*g.size[li]); tris.append(quads(m.shape[0], m.shape[1], g.flip) + n); uvs.append(np.round(m.reshape(-1, 2) * 65535).astype(int)); grp.append(np.ones(m.shape[0] * m.shape[1], int)); n += m.shape[0] * m.shape[1]
         frames = []
-        for pose in poses:
+        for pose in poses if li < 2 else poses[:WALK_FRAMES + IDLE_FRAMES]:
             pv = pose_lod(person, l, sv, pose); nv = vertex_normals(pv, l.t); P, N = [pv[welded]], [nv[welded]]
             for g in person.grids: q = g.make(pose, *g.size[li]); P.append(q.reshape(-1, 3)); N.append(grid_normals(q, g.flip, g.closed).reshape(-1, 3))
             frames.append((np.concatenate(P) * [-1, 1, 1], np.concatenate(N) * [-1, 1, 1]))               # Unity's axes: x mirrored (left-handed)
@@ -362,8 +363,14 @@ def export_design(design, d_index, log=print):
     return dict(id=design, height=float(fig.h.stature), child=design in CHILD, tiles=tiles, lods=out), pics
 
 
+def _planes(d):
+    """Small whole numbers (n, 3) in the order that packs best: all x, all y, all z; low bytes, then high bytes; the sign in the lowest bit."""
+    d = d.T.astype(np.int32); u = ((d << 1) ^ (d >> 31)).astype(np.uint16); return (u & 255).astype(np.uint8).tobytes() + (u >> 8).astype(np.uint8).tobytes()
+
+
 def write(designs, path):
-    b = bytearray(); b += b"APPL"; b += struct.pack("<HHHHHH", VERSION, len(designs), WALK_FRAMES, IDLE_FRAMES, ATLAS, TILE)
+    """The file. A frame holds what has changed since the frame before it (the first: since the vertex before it): the same size here, but the download packs to about half."""
+    b = bytearray(); b += b"APPL"; b += struct.pack("<HHHHHHHH", VERSION, len(designs), WALK_FRAMES, IDLE_FRAMES, ATLAS, TILE, RUN_FRAMES, FALL_FRAMES)
     for d in designs:
         name = d["id"].encode(); b += struct.pack("<B", len(name)) + name
         b += struct.pack("<BfBB", 1 if d["child"] else 0, d["height"], SKINS, 3)
@@ -373,8 +380,10 @@ def write(designs, path):
         for l in d["lods"]:
             n = len(l["group"]); b += struct.pack("<II", n, len(l["tris"]) * 3)
             b += l["group"].astype(np.uint8).tobytes(); b += l["uv"].astype(np.uint16).tobytes(); b += l["tris"].astype(np.uint16 if n < 65536 else np.uint32).ravel().tobytes()
+            b += struct.pack("<B", len(l["frames"])); p0 = q0 = None
             for pos, nrm in l["frames"]:
-                b += np.clip(np.round(pos / POS_SCALE), -32767, 32767).astype(np.int16).tobytes(); b += np.clip(np.round(nrm * 127), -127, 127).astype(np.int8).tobytes()
+                p = np.clip(np.round(pos / POS_SCALE), -8000, 8000).astype(np.int32); q = np.clip(np.round(nrm * 127), -127, 127).astype(np.int32)
+                b += _planes(np.diff(p, axis=0, prepend=np.zeros((1, 3), int)) if p0 is None else p - p0); b += (np.diff(q, axis=0, prepend=np.zeros((1, 3), int)) if q0 is None else q - q0).T.astype(np.int8).tobytes(); p0, q0 = p, q      # normals wrap round in 8 bits
     Path(path).write_bytes(bytes(b)); return len(b)
 
 
@@ -402,7 +411,7 @@ def read(path):
     """Reads people.bytes back (the same layout ARO.NetCore.PeopleAsset reads): a list of designs with their LODs, UVs in the atlas and frames in metres."""
     b = Path(path).read_bytes(); o = 4
     assert b[:4] == b"APPL"
-    ver, nd, wf, idf, atlas, tile = struct.unpack_from("<HHHHHH", b, o); o += 12; nf = wf + idf; out = []
+    ver, nd, wf, idf, atlas, tile, rf, ff = struct.unpack_from("<HHHHHHHH", b, o); o += 16; out = []; assert ver == VERSION
     for _ in range(nd):
         ln = b[o]; o += 1; name = b[o:o + ln].decode(); o += ln
         child, height, ns, nc = struct.unpack_from("<BfBB", b, o); o += 7
@@ -412,13 +421,14 @@ def read(path):
             n, ni = struct.unpack_from("<II", b, o); o += 8
             grp = np.frombuffer(b, np.uint8, n, o); o += n; uv = np.frombuffer(b, np.uint16, 2 * n, o).reshape(-1, 2) / 65535.0; o += 4 * n
             it = np.uint16 if n < 65536 else np.uint32; tris = np.frombuffer(b, it, ni, o).reshape(-1, 3).astype(np.int64); o += ni * np.dtype(it).itemsize
-            frames = []
+            frames = []; nf = b[o]; o += 1; p = q = None
             for _ in range(nf):
-                p = np.frombuffer(b, np.int16, 3 * n, o).reshape(-1, 3) * POS_SCALE; o += 6 * n; q = np.frombuffer(b, np.int8, 3 * n, o).reshape(-1, 3) / 127.0; o += 3 * n; frames.append((p, q))
+                lo = np.frombuffer(b, np.uint8, 3 * n, o).astype(np.int32); o += 3 * n; hi = np.frombuffer(b, np.uint8, 3 * n, o).astype(np.int32); o += 3 * n; u = lo | hi << 8; d = ((u >> 1) ^ -(u & 1)).reshape(3, -1).T; e = np.frombuffer(b, np.int8, 3 * n, o).reshape(3, -1).T.astype(np.int32); o += 3 * n
+                p = np.cumsum(d, 0) if p is None else p + d; q = np.cumsum(e, 0) if q is None else q + e; q = (q + 128) % 256 - 128; frames.append((p * POS_SCALE, q / 127.0))
             lods.append(dict(group=grp, uv=uv, tris=tris, frames=frames))
         out.append(dict(id=name, child=bool(child), height=height, skin_tiles=skin, cloth_tiles=cloth, lods=lods))
     assert o == len(b), "trailing bytes"
-    return dict(version=ver, atlas=atlas, tile=tile, walk=wf, idle=idf, designs=out)
+    return dict(version=ver, atlas=atlas, tile=tile, walk=wf, idle=idf, run=rf, fall=ff, designs=out)
 
 
 def atlas_uv(asset, uv, group, skin_tile, cloth_tile):

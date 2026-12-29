@@ -114,6 +114,8 @@ namespace ARO.Game
         public static bool NetCam => NetRoom != null && Url.Contains("netcam=1");
         /// <summary>Test pages with a room (?raceauto=1): the player takes a car and drives the room's race by themselves.</summary>
         public static bool RoomRaceAuto => E2E && NightLighting.QueryValue(Url, "raceauto") == "1";
+        /// <summary>"?smoke=drive&people=1&react=run|push": people are put on the road before the moving car, and the picture stops at every moment of what follows (ReactCam). Null when absent.</summary>
+        public static string React { get { if (!People) return null; var v = NightLighting.QueryValue(Url, "react"); return v == "run" || v == "push" ? v : null; } }
         /// <summary>The page is a loopback test page that asked for a scripted sign-in on a throw-away backend.</summary>
         public static bool E2E => BackendOverride.PageIsLoopback(Url) && !string.IsNullOrEmpty(BackendOverride.Query(Url, "autologin"));
         /// <summary>The browser tests need the on-screen click positions of the current screen.</summary>

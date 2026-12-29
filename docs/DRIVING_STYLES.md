@@ -23,3 +23,10 @@ Rules for the words: short, funny, friendly. No insults, nothing about where peo
 Limits: a route without `traffic.network` (one road, one queue) takes only the distances, speeds and the mix of vehicles from its style.
 
 To look at a style on any map: `?smoke=drive&style=hurried`.
+
+## Denser traffic, and which motorcycles run where (2026-12-28, branch work/vehicles)
+
+- `TrafficConfig.Town()` keeps the vehicles near the player: about 11 within 250 m where there were 4, with the same cap for a phone. Motorcycles are one in five in the calm and brisk styles and nearly one in four in the hurried one, in cities only.
+- A driver turns round 13 m before a road ends, and stops when there is no ground ahead (a bridge without its end).
+- `NetCore/MotorcycleRule.cs`: inside Yola only the small electric motorcycle (`ebike_01`), past the bridge at Jimeta the normal ones. Another route names its own area in `traffic.smallMotorcycleArea` (x, z, x, z ...). `?ebikes=1` puts the rule on any map of a test page.
+- Cost on a phone: a far vehicle is one drawing (a rider or keke driver one more); the light around the lamps of all the traffic is one drawing (`TrafficGlow`); on the low setting only the lighter levels of the models are kept in memory. `[Traffic] ... glow= ms=` in the log of a test page.

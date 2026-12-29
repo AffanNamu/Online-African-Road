@@ -23,6 +23,8 @@ namespace ARO.NetCore
         public float Offset;
         /// <summary>Walks the path once, from T0 (boarding and alighting); invisible before T0 - Lead and after arriving.</summary>
         public bool Once; public double T0; public float Lead;
+        /// <summary>Seconds a walker stands at each end of the path before going back (a look round, a word with somebody), turning round at the end of it.</summary>
+        public float Pause;
         public bool Walks => Path != null && Path.Length >= 2;
         public float Length => Along == null || Along.Length == 0 ? 0f : Along[Along.Length - 1];
         public V3 Anchor => Walks ? Path[0] : Spot;
@@ -43,7 +45,11 @@ namespace ARO.NetCore
                 if (t < T0 - Lead || d > L) { pos = Path[Path.Length - 1]; yawDeg = 0f; frame = 0; return false; }
                 if (d < 0) { pos = Path[0]; yawDeg = Heading(0, true); frame = PeopleKit.WalkFrames; return true; }      // waiting to go
             }
-            else { d = (t * Speed + Offset) % (2.0 * L); if (d < 0) d += 2.0 * L; }
+            else if (!Going(t, out d, out float stood))
+            {   // at an end of the path: standing, and in the last second turning round
+                bool far = d >= L; int e = far ? Path.Length - 1 : 0; pos = Path[e]; float turn = Math.Max(0f, Math.Min(1f, (stood - Pause + 1.1f) / 1.0f)); turn = turn * turn * (3f - 2f * turn);
+                yawDeg = Heading(far ? Path.Length - 2 : 0, far) + 180f * turn; double u = (t * 0.22 + Offset) % 1.0; if (u < 0) u += 1.0; frame = PeopleKit.WalkFrames + Math.Min(PeopleKit.IdleFrames - 1, (int)(u * PeopleKit.IdleFrames)); return true;
+            }
             bool fwd = d <= L; float x = (float)(fwd ? d : 2.0 * L - d);
             int i = Seg(x); float a = Along[i], b = Along[i + 1], k = b - a > 1e-5f ? (x - a) / (b - a) : 0f;
             var p0 = Path[i]; var p1 = Path[i + 1];
@@ -52,6 +58,14 @@ namespace ARO.NetCore
             double stride = Child ? 0.95 : 1.4;                                                   // metres per walk cycle
             double ph = (d / stride) % 1.0; frame = Math.Min(PeopleKit.WalkFrames - 1, (int)(ph * PeopleKit.WalkFrames));
             return true;
+        }
+
+        /// <summary>Where a walker who goes back and forth is at time t: metres gone on the way there and back (0 to twice the length). False while they stand at an end, `stood` seconds into the pause.</summary>
+        internal bool Going(double t, out double d, out float stood)
+        {
+            double L = Length, all = 2.0 * L + 2.0 * Pause * Speed; d = (t * Speed + Offset) % all; if (d < 0) d += all; stood = 0f; double p = Pause * Speed;
+            if (d <= L) return true; if (d < L + p) { stood = (float)((d - L) / Speed); d = L; return false; }
+            d -= p; if (d <= 2.0 * L) return true; stood = (float)((d - 2.0 * L) / Speed); d = 0; return false;
         }
 
         int Seg(float x) { int lo = 0, hi = Along.Length - 2; while (lo < hi) { int mid = (lo + hi + 1) / 2; if (Along[mid] <= x) lo = mid; else hi = mid - 1; } return lo; }
@@ -88,12 +102,12 @@ namespace ARO.NetCore
         /// <summary>Every person anchored in the chunk [minX, maxX) x [minZ, maxZ), from the chunk's placed props and the route's walkways.</summary>
         public static List<CrowdAgent> PlaceChunk(RouteModel m, IList<PropInstance> instances, Func<string, PropDef> lookup, float minX, float minZ, float maxX, float maxZ)
         {
-            var res = new List<CrowdAgent>(); int seed = m.Spec.seed;
+            var res = new List<CrowdAgent>(); int seed = m.Spec.seed; List<Lot> lots = null; bool Strolls(V3 p, V3 to, PropInstance own) { if (to.X < minX + 16f || to.X > maxX - 16f || to.Z < minZ + 16f || to.Z > maxZ - 16f) return false; if (lots == null) lots = Lots(instances, lookup); foreach (var l in lots) if ((l.X != own.Pos.X || l.Z != own.Pos.Z) && (l.Holds(to.X, to.Z, 0f) || l.Holds(to.X, to.Z, 0.35f) && !l.Holds(p.X, p.Z, 0.35f))) return false; return true; }
             foreach (var inst in instances)
             {
                 var d = lookup(inst.Prop); if (d == null) continue;
                 int h = Hash(seed, inst.Prop, inst.Pos.X, inst.Pos.Z);
-                FromProp(m, d, inst, h, res);
+                FromProp(m, d, inst, h, res, Strolls);
             }
             foreach (var ws in Starts(m))
             {   // where every walker of the route starts is worked out once: measuring every path of the city again for every chunk took three quarters of a chunk's planning time (2026-12-23)
@@ -128,13 +142,30 @@ namespace ARO.NetCore
         /// <summary>Where a walker keeps on the walkway, -1 at the kerb to 1 at the houses: the middle in a quiet town, anywhere across it in a crowded one, so that a crowd does not walk in single file.</summary>
         static float Aside(RouteModel m, int h) => m.Spec.walkwayPeople > 2f ? U(h, 6) * 2f - 1f : 0f;
 
-        static void FromProp(RouteModel m, PropDef d, PropInstance inst, int h, List<CrowdAgent> res)
+        /// <summary>The ground a building or a stall takes up.</summary>
+        sealed class Lot { public float X, Z, S, C, W, D; public bool Holds(float x, float z, float room) { float dx = x - X, dz = z - Z; return Math.Abs(dx * C - dz * S) < W + room && Math.Abs(dx * S + dz * C) < D + room; } }
+        static List<Lot> Lots(IList<PropInstance> instances, Func<string, PropDef> lookup)
+        {
+            var l = new List<Lot>(); foreach (var i in instances) { var d = lookup(i.Prop); if (d == null || d.widthM < 0.8f || d.depthM < 0.8f) continue; double r = i.YawDeg * Math.PI / 180.0; l.Add(new Lot { X = i.Pos.X, Z = i.Pos.Z, S = (float)Math.Sin(r), C = (float)Math.Cos(r), W = d.widthM * i.Scale * 0.5f, D = d.depthM * i.Scale * 0.5f }); }
+            return l;
+        }
+
+        static void FromProp(RouteModel m, PropDef d, PropInstance inst, int h, List<CrowdAgent> res, Func<V3, V3, PropInstance, bool> strolls)
         {
             float w = d.widthM * inst.Scale, dep = d.depthM * inst.Scale;
             V3 L(float x, float z) { var q = PropBatcher.Place(new V3(x, 0f, z), inst.Pos, inst.YawDeg, 1f); return new V3(q.X, m.GroundHeight(q.X, q.Z, inst.Pos.Y), q.Z); }      // on the ground where the person stands (a walkway, a plate, the terrain), not at the prop's own height
             bool onPlate = OnPlate(m, inst);                                                                    // a terminal's shelters, kiosks and stalls stand on its plate: people may stand there too
             bool clear(V3 p) => OffRoad(m, p.X, p.Z, 0.6f, plates: !onPlate);
             void Idle(V3 p, float yawLocal, int k, string src) { if (!clear(p)) return; var a = new CrowdAgent { Spot = p, Yaw = inst.YawDeg + yawLocal, Offset = U(h, 50 + k) * 4f }; Dress(a, HI(h, k, 7), src); res.Add(a); }
+            bool Stroll(float x, float z, int k, string src)
+            {   // most people do not stand like posts in front of a building (owner, 2026-12-27): they go along the street a little, stop, and come back. As far as the ground is free, not more than a stone's throw
+                float to = U(h, 100 + k) < 0.5f ? -1f : 1f, far = 9f + U(h, 110 + k) * 17f; for (int turn = 0; turn < 2; turn++, to = -to)
+                {
+                    var path = new List<V3> { L(x, z) }; if (!clear(path[0])) return false; for (float e = 3f; e <= far; e += 3f) { var q = L(x + to * e, z); if (!clear(q) || !strolls(path[0], q, inst) || Math.Abs(q.Y - path[path.Count - 1].Y) > 0.7f) break; path.Add(q); }
+                    if (path.Count < 3) continue; float speed = 0.85f + U(h, 120 + k) * 0.45f; var a = CrowdAgent.Walker(path.ToArray(), speed, U(h, 130 + k) * 60f); a.Pause = 3f + U(h, 140 + k) * 9f; Dress(a, HI(h, k, 7), src + ":stroll"); res.Add(a); return true;
+                }
+                return false;
+            }
             if (d.HasSockets && d.sockets.Any(s => s != null && ServicePoints.IsFuel(s.kind)))
             {   // a fuel station: an attendant by the first pump, a customer between the mart and the forecourt
                 var s = d.sockets.First(q => q != null && ServicePoints.IsFuel(q.kind)); float r = s.yawDeg * (float)Math.PI / 180f, ax = (float)Math.Sin(r), az = (float)Math.Cos(r);
@@ -179,7 +210,7 @@ namespace ARO.NetCore
             {   // in front of the lot, between its edge and the road: chatting in pairs, facing each other or the street
                 float x = (U(h, 60 + k) - 0.5f) * Math.Max(1f, w - 2f), z = dep * 0.5f + 1.0f + U(h, 70 + k) * 1.2f;
                 float yaw = k % 2 == 0 ? 90f + U(h, 80 + k) * 40f : -90f - U(h, 80 + k) * 40f;
-                Idle(L(x, z), yaw, k, mosque ? "mosque" : busy ? "front" : "gate");
+                string src = mosque ? "mosque" : busy ? "front" : "gate"; if (U(h, 90 + k) < 0.93f && Stroll(x, z, k, src)) continue; Idle(L(x, z), yaw, k, src);
             }
             if (busy && w >= 10f && U(h, 5) < 0.6f)
             {   // someone walking along the frontage
@@ -215,7 +246,7 @@ namespace ARO.NetCore
         static void Dress(CrowdAgent a, int h, string src)
         {
             a.Design = (int)(U(h, 11) * PeopleKit.Designs.Length) % PeopleKit.Designs.Length; a.Colourway = (int)(U(h, 12) * 3f) % 3; a.Skin = (int)(U(h, 13) * PeopleKit.SkinCount) % PeopleKit.SkinCount;
-            a.Rank = U(h, 14); a.Source = src;
+            a.Rank = U(h, 14); a.Source = src; if (a.Walks && !a.Once && a.Pause <= 0f) a.Pause = 1.6f + U(h, 15) * 3.4f;
         }
 
         static float U(int h, int k) => Mathx.Hash01(h, k, 97);
@@ -228,13 +259,23 @@ namespace ARO.NetCore
         /// <summary>The prop is one of a site plate's own props (a terminal's shelter, a yard's kiosk).</summary>
         public static bool OnPlate(RouteModel m, PropInstance inst) { if (inst.Origin == null) return false; foreach (var p in m.Sites) if (inst.Origin.StartsWith(p.Spec.id + "/", StringComparison.Ordinal)) return true; return false; }
 
+        /// <summary>Whether a place beside a road (at `s`, `lat` of its centre) is on the rounded, paved corner of a junction.</summary>
+        static bool OnCorner(RoadCorridor c, float s, float lat, float margin)
+        {
+            foreach (var f in c.Fillets)
+            {
+                if (f.Side * lat <= 0f) continue; float r = f.Radius, u = Math.Abs(s - f.S) - f.HalfMouth, w = Math.Abs(lat) - c.HalfPavedAt(f.S); if (u < -0.5f || u > r || w < -0.5f || w > r) continue; float a = r - u, b = r - w; if (a * a + b * b >= (r - margin) * (r - margin)) return true;
+            }
+            return false;
+        }
+
         /// <summary>True when (x, z) is clear of every carriageway and shoulder (plus `margin`), every roundabout island and (unless `plates` is false) every site plate.</summary>
         public static bool OffRoad(RouteModel m, float x, float z, float margin, bool plates = true)
         {
             foreach (var c in m.CorridorsNear(x, z))
             {
                 if (!c.Spline.Nearest(x, z, c.MaxFormationHalf + 2f, out float s, out float lat, out _)) continue;
-                if (Math.Abs(lat) <= PavedHalf(c, s) + margin) return false;
+                if (Math.Abs(lat) <= PavedHalf(c, s) + margin || OnCorner(c, s, lat, margin)) return false;
             }
             foreach (var isl in m.Islands) if (isl.Contains(x, z, margin)) return false;
             if (plates) foreach (var p in m.Sites) if (p.Contains(x, z, margin)) return false;
@@ -312,8 +353,8 @@ namespace ARO.NetCore
         {
             foreach (var c in m.CorridorsNear(x, z))
             {
-                if (ReferenceEquals(c, own)) continue;
-                if (c.Spline.Nearest(x, z, c.MaxFormationHalf + 2f, out float s, out float lat, out _) && Math.Abs(lat) <= PavedHalf(c, s) + 1.0f) return false;
+                if (!c.Spline.Nearest(x, z, c.MaxFormationHalf + 2f, out float s, out float lat, out _)) continue; if (OnCorner(c, s, lat, 0.4f)) return false;      // the corner of a junction, its own road's too
+                if (!ReferenceEquals(c, own) && Math.Abs(lat) <= PavedHalf(c, s) + 1.0f) return false;
             }
             foreach (var isl in m.Islands) if (isl.Contains(x, z, 1f)) return false;
             foreach (var p in m.Sites) if (p.Contains(x, z, 1f)) return false;

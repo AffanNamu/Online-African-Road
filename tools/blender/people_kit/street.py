@@ -9,7 +9,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from . import figure as F
 from .cloth import FINE, Hang, Sleeve, clear, hull, quads, reach
-from .gait import Pose, _arm, _legs, grounded, standing, walking
+from .gait import Pose, _arm, _legs, grounded, running, standing, stumbling, walking
 from .human import Human
 from .rig import Rig
 
@@ -22,9 +22,10 @@ class Grid:
 class Person:
     def __init__(self, fig, seed, stride=1.0, arms=1.0): self.fig, self.seed, self.stride, self.arms, self.grids, self.rig = fig, seed, stride, arms, [], Rig(fig.h); self.budget = {}
 
-    def poses(self, walk=8, idle=4):
+    def poses(self, walk=8, idle=4, run=0, fall=0):
         soles = [(np.asarray(p["verts"]), p["bone"]) for p in self.fig.parts if p["name"].startswith("shoe_")]
-        return [grounded(walking(self.rig, i / walk, self.stride, self.arms), soles) for i in range(walk)] + [grounded(standing(self.rig, math.sin(2 * math.pi * i / idle), self.seed), soles) for i in range(idle)]
+        return [grounded(walking(self.rig, i / walk, self.stride, self.arms), soles) for i in range(walk)] + [grounded(standing(self.rig, math.sin(2 * math.pi * i / idle), self.seed), soles) for i in range(idle)] \
+            + [grounded(running(self.rig, i / run, self.stride), soles) for i in range(run)] + [grounded(stumbling(self.rig, low=i > 0), soles) for i in range(fall)]
 
     def neutral(self):
         """Upright with the arms hanging: the pose the texture is painted in."""

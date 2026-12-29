@@ -63,6 +63,8 @@ namespace ARO.NetCore
             for (int k = 0; k < rings; k++) { float f = 380f + 1900f * (float)rng.NextDouble(), at = 0.02f + 0.22f * len * (float)rng.NextDouble(), g = 0.10f + 0.10f * (float)rng.NextDouble(); for (int i = (int)(at * Rate); i < n; i++) { float t = i / (float)Rate - at; d[i] += g * (float)(Math.Sin(2 * Math.PI * f * t) * Math.Exp(-t * 13f)); } }
             for (int i = 0; i < 300; i++) d[n - 1 - i] *= i / 300f; return Level(d, 0.55f + 0.4f * hard);
         }
+        /// <summary>Something soft against the bumper: a dull, short thud, nothing that rings.</summary>
+        public static float[] Thud() => Burst(0.22f, 68f, 19f, 0.12f, 0.8f, 14);
         /// <summary>A hurt engine misses a beat: a soft bang in the exhaust.</summary>
         public static float[] Pop() => Burst(0.16f, 96f, 26f, 0.35f, 0.8f, 12);
         /// <summary>The warning of a truck that backs up: one tone and as long a silence, as a loop.</summary>

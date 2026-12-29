@@ -34,7 +34,7 @@ namespace ARO.Game
         // ---------------------------------------------------------------- the driver's word
         public void Call()
         {
-            if (_v == null || !_call.Call()) return; var t = _v.transform; _path = HelpPath.Find(_route != null ? _route.Model : null, t.position.x, t.position.z, t.forward.x, t.forward.z, t.position.y);
+            if (_v == null || !_call.Call()) return; _word = null; var t = _v.transform; _path = HelpPath.Find(_route != null ? _route.Model : null, t.position.x, t.position.z, t.forward.x, t.forward.z, t.position.y);
             var m = TrafficModelFactory.Load("recovery_01"); _truck = m != null ? TrafficModelFactory.Create(m, null, 2, null) : null; _ahead = -HelpPath.StartBehind; _away = _back = 0f; _landed = false; _towed = m == null || _length > m.DeckLength; if (_truck != null) { var c = _truck.Go.GetComponent<Collider>(); if (c != null) c.enabled = false; }
             Debug.Log($"[Help] called for {_call.Kind} on road '{_path.RoadId}' lane={_path.Lane:F1} truck={(m != null ? "ready" : "MISSING")}"); PlaceTruck(0f);
         }
@@ -63,7 +63,7 @@ namespace ARO.Game
             if (_call.Stage == HelpStage.Coming) PlaceTruck(_call.Share); else if (_call.Stage == HelpStage.Here) BackUp(dt);
             else if (_call.Stage == HelpStage.Working) { BackUp(dt); Work(_call.Share); }
             else if (_call.Stage == HelpStage.Done) Leave(dt);
-            if (finished) Finish(); Beacons(); Shade(); Show(_call.Stage != HelpStage.None); if (_call.Stage == HelpStage.Coming || _call.Stage == HelpStage.Working) Progress();
+            if (finished) Finish(); Beacons(); Shade(); Show(_call.Stage != HelpStage.None || Time.unscaledTime < _noteTo); if (_call.Stage == HelpStage.Coming || _call.Stage == HelpStage.Working) Progress();
         }
         float _auto = -1f, _hurt;
 
@@ -73,7 +73,7 @@ namespace ARO.Game
             var look = _v.GetComponent<VehicleDamageLook>(); float w = 0.9f, l = _length / 2f; Debug.Log("[Help] test trouble: " + how);
             if (look != null && (how == "dead" || how == "crash")) { look.Dent(new Vector3(0.5f, 0.65f, l), new Vector3(-0.1f, 0f, -1f), 38f); look.Dent(new Vector3(w, 0.6f, 0.5f), Vector3.left, 16f); look.Dent(new Vector3(-0.6f, 0.6f, -l), Vector3.forward, 9f); }
             if (how == "dead") _v.damagePct = 100f; else if (how == "crash") _v.damagePct = 82f; else if (how == "fuel") _v.fuelL = 0f; else if (how == "stuck" && _rb != null) _rb.constraints = RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ;
-            else if (how == "roll") { _v.transform.SetPositionAndRotation(_v.transform.position + Vector3.up * 1.2f, _v.transform.rotation * Quaternion.Euler(0f, 0f, 95f)); if (look != null) look.Dent(new Vector3(w, 0.8f, 0.3f), Vector3.left, 22f); }
+            else if (how == "roll") { _v.transform.SetPositionAndRotation(_v.transform.position + Vector3.up * 2.0f, _v.transform.rotation * Quaternion.Euler(0f, 0f, 178f)); if (look != null) look.Dent(new Vector3(w, 0.8f, 0.3f), Vector3.left, 22f); }
         }
 
         void PlaceTruck(float share)
@@ -120,8 +120,8 @@ namespace ARO.Game
         void Finish()
         {
             HelpCall.After(_call.Choice, _v.damagePct, _serverDamage, _v.fuelL, _v.definition != null ? _v.definition.fuelCapacityL : 60f, out float d, out float f); _v.fuelL = f;
-            if (_call.Choice == HelpChoice.GetMoving) { _v.damagePct = d; Release(); _s.Say(_call.Kind == TroubleKind.NoFuel ? "Fuel for the next station. Drive safely." : _v.damagePct >= EngineHealth.Trouble ? "The engine runs again, but not at full strength. Drive to a garage soon." : "You are back on the road. Drive safely.", 6f, Severity.Success); }
-            _blackTo = _call.Choice == HelpChoice.Garage ? 1f : 0f;
+            if (_call.Choice == HelpChoice.GetMoving) { _v.damagePct = d; Release(); _word = _call.Kind == TroubleKind.NoFuel ? "Fuel for the next station. Drive safely." : _v.damagePct >= EngineHealth.Trouble ? "Not at full strength: drive to a garage soon." : "Drive safely."; }
+            _blackTo = _call.Choice == HelpChoice.Garage ? 1f : 0f; Draw();
         }
 
         /// <summary>The last seconds of the scene: the truck drives off, with the vehicle on it when it goes to the garage; the picture goes dark, and the garage opens.</summary>
@@ -133,7 +133,7 @@ namespace ARO.Game
             else if (_truck != null) { Standing(_ahead - HelpPath.BackedUp(Long, _truck.Model.Size.z), out var at, out var rot); t.SetPositionAndRotation(at, rot); }      // too long for the deck: it follows on the bar
             if (_black < 0.98f && _call.Time < HelpCall.DoneSeconds - 0.15f) return;
             _landed = true; _call.Arrive(); HelpCall.After(HelpChoice.Garage, _v.damagePct, _serverDamage, _v.fuelL, _v.fuelL, out float d, out _); float before = _v.damagePct; _v.damagePct = d; Standing(0f, out var p, out var q); t.SetPositionAndRotation(p, q); Release(); _black = 1f; _blackTo = 0f;
-            Debug.Log($"[Help] garage: damage {before:F0} -> {d:F0} (what the server knows)"); bool opened = OpenGarage != null && OpenGarage(); if (!opened) _s.Say("Your car is repaired and back on the road.", 6f, Severity.Success);
+            Debug.Log($"[Help] garage: damage {before:F0} -> {d:F0} (what the server knows)"); bool opened = OpenGarage != null && OpenGarage(); if (!opened) { _word = null; Note("Your " + Kind + " is repaired", "Back on the road. Drive safely."); }
         }
 
         void Release() { _v.Held = false; if (_rb != null) { if (SmokeMode.Trouble == "stuck") _rb.constraints = RigidbodyConstraints.None; _rb.isKinematic = false; _rb.linearVelocity = Vector3.zero; _rb.angularVelocity = Vector3.zero; } _watch.Reset(); }
@@ -150,36 +150,39 @@ namespace ARO.Game
         {
             var canvas = UIKit.CreateCanvas("RoadsideHelp", 6); _root = canvas.gameObject; transform.SetParent(_root.transform, false); var t = canvas.transform;
             _shade = UIKit.Box(t, "Dark", new Color(0f, 0f, 0f, 0f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).GetComponent<Image>(); _shade.raycastTarget = false; _shadeT = UIKit.Label(_shade.transform, "", 34, Brand.Gold, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var go = new GameObject("Panel", typeof(RectTransform)); go.transform.SetParent(t, false); _panel = go; _box = (RectTransform)go.transform; _box.anchorMin = _box.anchorMax = new Vector2(0.5f, 0f); _box.pivot = new Vector2(0.5f, 0f); _box.sizeDelta = new Vector2(W, H); _box.anchoredPosition = new Vector2(0f, 150f);
-            var bg = Ui.Outlined(_box, "Back", new Color(0.035f, 0.037f, 0.042f, 0.93f), new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.55f), 0, 0, W, H, 26f); bg.raycastTarget = false;
-            Ui.Disc(_box, "IconBack", new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.16f), 26, 24, 60); Ui.Icon(_box, "ic_wrench", Brand.Gold, 41, 39, 30);
-            Ui.Label(_box, "ARO ASSIST", "Bold", 15, Brand.Gold, 104, 22, 300, 20); _title = Ui.Label(_box, "", "Bold", 28, Color.white, 104, 41, W - 130, 36); _sub = Ui.Label(_box, "", "Medium", 18, Brand.Muted, 104, 78, W - 130, 26);
-            _track = Ui.Rounded(_box, "Track", new Color(1f, 1f, 1f, 0.12f), 28, 134, W - 56, 8, 4f).gameObject; _bar = Ui.Rounded(_track.transform, "Fill", Brand.Gold, 0, 0, W - 56, 8, 4f);
-            (_one, _oneT, _oneS) = Choice("Btn_HelpOne", 28, true, () => { if (_call.Stage == HelpStage.Offered) Call(); else Choose(HelpChoice.GetMoving); }); (_two, _twoT, _twoS) = Choice("Btn_HelpTwo", 28 + (W - 56 + 16) / 2f, false, () => Choose(HelpChoice.Garage));
+            var go = new GameObject("Panel", typeof(RectTransform)); go.transform.SetParent(t, false); _panel = go; _box = (RectTransform)go.transform; _box.anchorMin = _box.anchorMax = _box.pivot = new Vector2(0.5f, 1f); _box.sizeDelta = new Vector2(W, H); _box.anchoredPosition = new Vector2(0f, -22f);      // over the sky: the car and the road stay in view, on a phone too
+            Image Back(string name, float h) { var b = Ui.Outlined(_box, name, new Color(0.035f, 0.037f, 0.042f, 0.90f), new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.55f), 0, 0, W, h, 22f); b.raycastTarget = false; return b; } _tall = Back("BackTall", H).gameObject; _low = Back("Back", Low).gameObject;
+            Ui.Disc(_box, "IconBack", new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.16f), 20, 16, 52); Ui.Icon(_box, "ic_wrench", Brand.Gold, 33, 29, 26);
+            _title = Ui.Label(_box, "", "Bold", 24, Color.white, 88, 13, W - 104, 32); _sub = Ui.Label(_box, "", "Medium", 17, Brand.Muted, 88, 44, W - 104, 24);
+            _track = Ui.Rounded(_box, "Track", new Color(1f, 1f, 1f, 0.12f), 88, 75, W - 116, 6, 3f).gameObject; _bar = Ui.Rounded(_track.transform, "Fill", Brand.Gold, 0, 0, W - 116, 6, 3f);
+            (_one, _oneT, _oneS) = Choice("Btn_HelpOne", 20, true, () => { if (_call.Stage == HelpStage.Offered) Call(); else Choose(HelpChoice.GetMoving); }); (_two, _twoT, _twoS) = Choice("Btn_HelpTwo", 20 + (W - 40 + 14) / 2f, false, () => Choose(HelpChoice.Garage));
             _panel.SetActive(false);
         }
-        const float W = 760f, H = 214f;
+        const float W = 600f, H = 168f, Low = 94f; GameObject _tall, _low; float _noteTo = -1f;
 
         (Button, Text, Text) Choice(string name, float x, bool gold, System.Action act)
         {
-            float w = (W - 56 - 16) / 2f, h = 76f; var back = gold ? Ui.Rounded(_box, name + "Back", Brand.Gold, x, 116, w, h, 18f) : Ui.Outlined(_box, name + "Back", new Color(1f, 1f, 1f, 0.07f), new Color(1f, 1f, 1f, 0.35f), x, 116, w, h, 18f);
-            var ink = gold ? Brand.Ink : Color.white; var a = Ui.Label(back.transform, "", "Bold", 20, ink, 0, 13, w, 26, TextAnchor.MiddleCenter); var b = Ui.Label(back.transform, "", "Medium", 14, gold ? new Color(ink.r, ink.g, ink.b, 0.75f) : Brand.Muted, 0, 40, w, 22, TextAnchor.MiddleCenter);
+            float w = (W - 40 - 14) / 2f, h = 68f; var back = gold ? Ui.Rounded(_box, name + "Back", Brand.Gold, x, 86, w, h, 16f) : Ui.Outlined(_box, name + "Back", new Color(1f, 1f, 1f, 0.07f), new Color(1f, 1f, 1f, 0.35f), x, 86, w, h, 16f);
+            var ink = gold ? Brand.Ink : Color.white; var a = Ui.Label(back.transform, "", "Bold", 20, ink, 0, 10, w, 26, TextAnchor.MiddleCenter); var b = Ui.Label(back.transform, "", "Medium", 14, gold ? new Color(ink.r, ink.g, ink.b, 0.75f) : Brand.Muted, 0, 36, w, 22, TextAnchor.MiddleCenter);
             var click = Ui.Click(back.transform, name, 0, 0, w, h, () => { Debug.Log("[Help] button " + name); act(); }); return (click, a, b);
         }
 
+        string _word; string Kind => _v != null && _v.definition != null && _v.definition.category != VehicleCategory.Car ? "vehicle" : "car";
         void Draw()
         {
-            var k = _call.Stage; bool offered = k == HelpStage.Offered, here = k == HelpStage.Here, bar = k == HelpStage.Coming || k == HelpStage.Working; string veh = _v != null && _v.definition != null && _v.definition.category != VehicleCategory.Car ? "vehicle" : "car";
-            _one.transform.parent.gameObject.SetActive(offered || here); _two.transform.parent.gameObject.SetActive(here); _track.SetActive(bar);
+            var k = _call.Stage; if (k == HelpStage.None) return; bool offered = k == HelpStage.Offered, here = k == HelpStage.Here, bar = k == HelpStage.Coming || k == HelpStage.Working; string veh = Kind;
+            _one.transform.parent.gameObject.SetActive(offered || here); _two.transform.parent.gameObject.SetActive(here); _track.SetActive(bar); _tall.SetActive(offered || here); _low.SetActive(!(offered || here)); _noteTo = -1f;
             _title.text = offered ? TroubleWatch.Title(_call.Kind) : k == HelpStage.Coming ? "Help is on the way" : here ? "How can we help?" : k == HelpStage.Working ? (_call.Choice == HelpChoice.Garage ? "Loading your " + veh : "Working on your " + veh) : _call.Choice == HelpChoice.Garage ? "On the way to the garage" : "You can drive on";
-            _sub.text = offered ? "Call for help, and our truck comes to you." : k == HelpStage.Coming ? "Stay with your " + veh + "." : here ? "Pick one. Help on the road is free." : k == HelpStage.Working ? "This takes a moment." : _call.Choice == HelpChoice.Garage ? "Sit back." : "Drive safely.";
+            _sub.text = offered ? "Call for help, and our truck comes to you." : k == HelpStage.Coming ? "Stay with your " + veh + "." : here ? "Pick one. Help on the road is free." : k == HelpStage.Working ? "This takes a moment." : _call.Choice == HelpChoice.Garage ? "Sit back." : _word ?? "Drive safely.";
             if (offered) { _oneT.text = "Call for help"; _oneS.text = "or press G"; }
             if (here) { _oneT.text = "Get me moving"; _oneS.text = _call.Kind == TroubleKind.NoFuel ? "Fuel for the next station  (G)" : "A quick fix, then drive slowly  (G)"; _twoT.text = "Take me to the garage"; _twoS.text = "On the truck, for a full repair  (B)"; }
             LogPlace();
         }
+        /// <summary>A last word on the same panel, readable over any sky: what was done, for a few seconds.</summary>
+        void Note(string title, string sub) { _one.transform.parent.gameObject.SetActive(false); _two.transform.parent.gameObject.SetActive(false); _track.SetActive(false); _tall.SetActive(false); _low.SetActive(true); _title.text = title; _sub.text = sub; _noteTo = Time.unscaledTime + 5.5f; }
         void Progress()
         {
-            _bar.rectTransform.sizeDelta = new Vector2(Mathf.Max(8f, (W - 56f) * _call.Share), 8f); if (_call.Stage == HelpStage.Coming && _truck != null) { int m = Mathf.Max(0, Mathf.RoundToInt(Vector3.Distance(_truck.Go.transform.position, _v.transform.position) / 5f) * 5); _sub.text = m > 14 ? "Our truck is " + m + " m away." : "Our truck is here."; }
+            _bar.rectTransform.sizeDelta = new Vector2(Mathf.Max(8f, (W - 116f) * _call.Share), 6f); if (_call.Stage == HelpStage.Coming && _truck != null) { int m = Mathf.Max(0, Mathf.RoundToInt(Vector3.Distance(_truck.Go.transform.position, _v.transform.position) / 5f) * 5); _sub.text = m > 14 ? "Our truck is " + m + " m away." : "Our truck is here."; }
         }
         void Show(bool on)
         {
