@@ -11,6 +11,6 @@ const fs = require('fs'), path = require('path'), os = require('os'), pw = requi
     await page.evaluate(() => { document.getElementById('drive').click(); }); await page.waitForURL(/play\//); };
   await open(); await start(); await drive(); took('first start'); await page.keyboard.down('w'); await page.waitForTimeout(150000); took('two and a half minutes of driving'); await page.reload(); await drive(); took('the page loaded again');
   await ctx.close(); await open(); await start(); await drive(); took('the next day'); console.log(name, 'most of it:', Object.entries(s.by).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => k + ' ' + (v / MB).toFixed(1)).join(', '));
-  if (store) console.log(name, 'storage', JSON.stringify(await page.evaluate(async () => ({ ...(await navigator.storage.estimate()), kept: await window.aroStore.kept(), full: window.aroStore.full }))));
+  if (store) console.log(name, 'storage', JSON.stringify(await page.evaluate(async () => ({ ...(navigator.storage ? await navigator.storage.estimate() : {}), kept: await window.aroStore.kept(), full: window.aroStore.full }))));
   fs.writeFileSync(`data-${name}.json`, JSON.stringify(rows)); await ctx.close(); s.close(); if (store && rows['the page loaded again'] > 1.5) { console.log('FAIL a page that is loaded again downloads', rows['the page loaded again'], 'MB'); process.exit(1); }
 })().catch(e => { console.error(e); process.exit(1); });
