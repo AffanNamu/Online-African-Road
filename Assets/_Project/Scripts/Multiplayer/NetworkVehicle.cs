@@ -86,7 +86,7 @@ namespace ARO.Multiplayer
 
         void OwnerTick()
         {
-            var v = NetVisualContext.LocalVehicle(); string id = v != null && v.definition != null ? v.definition.id : "";
+            NetClock.Mark(); var v = NetVisualContext.LocalVehicle(); string id = v != null && v.definition != null ? v.definition.id : "";
             if (v != null)
             {
                 transform.SetPositionAndRotation(v.transform.position, v.transform.rotation); if (v != _followed) { _rb = v.GetComponent<Rigidbody>(); _nextMove = 0f; }
@@ -107,7 +107,7 @@ namespace ARO.Multiplayer
             var t = _followed.transform; bool carried = _rb.isKinematic || _rb.constraints != RigidbodyConstraints.None || (_rb.position - t.position).sqrMagnitude > 9f; var at = carried ? t.position : _rb.position;
             var e = (carried ? t.rotation : _rb.rotation).eulerAngles; var m = new CarMotion { X = at.x, Y = at.y, Z = at.z, Yaw = e.y, Pitch = e.x, Roll = e.z };
             if (Time.timeScale > 0f && !carried) { var s = _rb.linearVelocity; m.Vx = s.x; m.Vy = s.y; m.Vz = s.z; m.YawRate = _rb.angularVelocity.y * Mathf.Rad2Deg; }      // in the menu the world stands still, and so does the car
-            var (body, bend) = NetVisualContext.LocalTrailerNet(); var n = NetMotion.From(m, NetClock.Now, body, bend, flags); if (!n.Known || Motion.Value.Known && n.SameAs(Motion.Value) && !m.Moving) return; Motion.Value = n;
+            var (body, bend) = NetVisualContext.LocalTrailerNet(); var n = NetMotion.From(m, carried ? NetClock.Now : NetClock.LastStep, body, bend, flags); if (!n.Known || Motion.Value.Known && n.SameAs(Motion.Value) && !m.Moving) return; Motion.Value = n;
         }
 
         /// <summary>Another player's game: its car hit this one, so fast, in this direction, at this place.</summary>

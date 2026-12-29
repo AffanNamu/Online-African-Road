@@ -6,7 +6,8 @@ namespace ARO.Multiplayer
 {
     /// <summary>
     /// The body of another player's car in this player's physics. It is led to where the car must be NOW (its driver's last news carried on, CarMotion), softly, so that a late word is a small correction and not a jump. It
-    /// is one upright box as large as the car and has its weight: when the two cars touch, the physics pushes both, and the other car is let go for a moment (BumpPair.Follow) until its own driver's game has said what the hit did to it.
+    /// is one box as large as the car and has its weight: when the two cars touch, the crash pushes both (PlayerBumper), and the other car is let go for a moment (BumpPair.Follow) until its own driver's game has said what the
+    /// hit did to it.
     /// </summary>
     [DefaultExecutionOrder(40)]
     public sealed class RemoteBody : MonoBehaviour
@@ -24,7 +25,6 @@ namespace ARO.Multiplayer
         public void Init(NetworkVehicle owner, VehicleController v)
         {
             _owner = owner; _rb = GetComponent<Rigidbody>(); _kg = _rb.mass; _box = VehicleLayers.Wall(gameObject); _rb.interpolation = RigidbodyInterpolation.Interpolate; _rb.constraints = RigidbodyConstraints.None;
-            _rb.maxDepenetrationVelocity = 2.5f;            // two cars that already overlap slide apart; they are not shot apart
             _rb.linearDamping = 0f; _rb.angularDamping = 0.5f; _rb.maxAngularVelocity = 7f; _rb.detectCollisions = false; _shown = GetComponentsInChildren<Renderer>(true); Place(Now());
         }
 
@@ -56,16 +56,29 @@ namespace ARO.Multiplayer
         {
             if (_owner == null) return; float dt = Time.fixedDeltaTime; var n = _owner.Motion.Value; if (!n.Known) return; float age = n.Age; var m = n.Motion.After(age); Body(n.Body, n.Bend);
             var at = new Vector3(m.X, m.Y, m.Z); var v = new Vector3(m.Vx, m.Vy, m.Vz); if (n.Motion.Moving && age > CarMotion.StaleS) v = Vector3.zero;              // the line is silent: it waits where it was last expected
-            var err = at - _rb.position; if (!_placed || err.sqrMagnitude > JumpM * JumpM) { Place(m); return; }
-            bool touching = Time.fixedTime - _touchAt < 0.12f; float follow = BumpPair.Follow(Time.fixedTime - _hitAt, touching); var now = _rb.linearVelocity;
-
-            var want = v + Vector3.ClampMagnitude(err * Pull, MaxPullMs); float share = follow * (1f - Mathf.Exp(-25f * dt)); var flat = Vector3.Lerp(now, want, share); if (follow < 1f) flat *= Mathf.Exp(-(1f - follow) * 1.4f * dt);      // tyres hold a car that slides
-            _rb.linearVelocity = new Vector3(flat.x, want.y, flat.z);
+            var err = at - _rb.position; if (!_placed || err.sqrMagnitude > CarFollow.JumpM * CarFollow.JumpM) { Place(m); return; }
+            bool touching = Time.fixedTime - _touchAt < 0.12f; float follow = BumpPair.Follow(Time.fixedTime - _hitAt, touching); var now = _rb.linearVelocity; var w = _rb.angularVelocity; m.Vx = v.x; m.Vy = v.y; m.Vz = v.z;
+            var s = new Slab { X = _rb.position.x, Z = _rb.position.z, Yaw = _rb.rotation.eulerAngles.y, Vx = now.x, Vz = now.z, Turn = w.y }; CarFollow.Step(ref s, m, follow, dt); _to = m; _follow = follow;
+            _rb.linearVelocity = new Vector3(s.Vx, v.y + Mathf.Clamp(err.y * CarFollow.Pull, -CarFollow.MostPullMs, CarFollow.MostPullMs), s.Vz);
 
             // how it stands follows the ground at once; which way it points is let go after a hit
             var to = Quaternion.Euler(m.Pitch, m.Yaw, m.Roll); var turn = to * Quaternion.Inverse(_rb.rotation); if (turn.w < 0f) turn = new Quaternion(-turn.x, -turn.y, -turn.z, -turn.w); turn.ToAngleAxis(out float deg, out var axis); if (float.IsNaN(axis.x) || float.IsInfinity(axis.x)) axis = Vector3.zero;
-            var spin = axis * (deg * Mathf.Deg2Rad * 9f) + Vector3.up * (m.YawRate * Mathf.Deg2Rad); spin = Vector3.ClampMagnitude(spin, 6f); var w = _rb.angularVelocity; _rb.angularVelocity = new Vector3(spin.x, Mathf.Lerp(w.y, spin.y, share), spin.z);
+            var spin = Vector3.ClampMagnitude(axis * (deg * Mathf.Deg2Rad * CarFollow.TurnPull), CarFollow.MostTurn); _rb.angularVelocity = new Vector3(spin.x, s.Turn, spin.z);
             Velocity = _rb.linearVelocity;
+        }
+
+        CarMotion _to; float _follow = 1f;
+        /// <summary>The car, or the body behind it, as a crash sees it. The truck pushes with all it pulls.</summary>
+        public Slab AsSlab(bool body)
+        {
+            if (!body || _trailer == null) return VehicleLayers.SlabOf(_rb, _box, _rb.mass); var f = Of(_trailer.At, _trailer.Turned, _trailerBox); return new Slab { X = f.X, Z = f.Z, Yaw = f.Yaw, HalfW = f.HalfW, HalfL = f.HalfL, Kg = _rb.mass, Vx = _trailer.Velocity.x, Vz = _trailer.Velocity.z };
+        }
+        /// <summary>Takes out what only leads the car back to its place (CarFollow.Honest); `px`, `pz` is what is left of it.</summary>
+        public void Honest(ref Slab s, float nx, float nz, out float px, out float pz) { CarFollow.Honest(ref s, _to, nx, nz); px = (s.Vx - _to.Vx) * _follow; pz = (s.Vz - _to.Vz) * _follow; }
+        /// <summary>What the crash did to it. The body behind a truck hangs on the truck: its push goes there.</summary>
+        public void Give(bool body, in Slab was, in Slab now)
+        {
+            if (body) _rb.linearVelocity += new Vector3(now.Vx - was.Vx, 0f, now.Vz - was.Vz); else VehicleLayers.Give(_rb, _box, was, now); Velocity = _rb.linearVelocity;
         }
 
         /// <summary>The body behind the truck comes, changes and goes with the news.</summary>
@@ -75,7 +88,7 @@ namespace ARO.Multiplayer
             if (_trailer != null) _rb.mass = _kg + _trailer.MassKg;                   // the truck pushes with all it pulls
             if (_trailer != null || TrailerNet.KindOf(body) == TrailerKind.None || _noTrailer == body) return;
             _trailer = RemoteTrailer.Create(GetComponent<VehicleController>(), body, bend); if (_trailer == null) { _noTrailer = body; return; }
-            _trailerBox = _trailer.Ground; _trailer.gameObject.AddComponent<RemotePart>().Body = this; SetSolid(false); _shown = null; Debug.Log($"[Online] {_owner.PlayerNameText} pulls a {_trailer.Spec.Id}, {_trailer.MassKg:F0} kg");
+            _trailerBox = _trailer.Ground; SetSolid(false); _shown = null; Debug.Log($"[Online] {_owner.PlayerNameText} pulls a {_trailer.Spec.Id}, {_trailer.MassKg:F0} kg");
         }
         byte _noTrailer;
 
@@ -89,7 +102,4 @@ namespace ARO.Multiplayer
 
         void OnDestroy() { if (_trailer != null) Destroy(_trailer.gameObject); }
     }
-
-    /// <summary>Marks a part that has a body of its own in the physics (the trailer) as belonging to a player's car.</summary>
-    public sealed class RemotePart : MonoBehaviour { public RemoteBody Body; }
 }

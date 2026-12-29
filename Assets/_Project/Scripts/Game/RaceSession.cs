@@ -205,7 +205,7 @@ namespace ARO.Game
             if (!Active || Sim == null || _car == null || State == Phase.Loading) return;
             float dt = Time.fixedDeltaTime; _car.damagePct = 0f;      // knocks cost speed, never engine power: the strongest engine wins
             Track(); Pace(dt); Sim.Grip = _car.GripMultiplier; bool was = Sim.Started; if (_roomRace) { Room.Follow(Sim, Corridor, true); var clock = Room.Clock; if (clock.HasValue) Sim.SetClock(clock.Value - dt); } Sim.Step(dt); Map?.Refresh();
-            if (!was && Sim.Started) { if (_start != null) _start.Lamps(5, true); Debug.Log($"[Race] go t={Time.time:F2}"); }
+            if (!was && Sim.Started) { if (_start != null) _start.Lamps(5, true); Debug.Log(System.FormattableString.Invariant($"[Race] go t={Time.time:F2} shared={NetClock.Now:F2}")); }
             foreach (var r in _rivals) Move(r, dt);
             if (_model != null) Compare(dt);
             var me = Sim.Player; _slowFor = me.V * 3.6f < 12f ? _slowFor + dt : 0f; if (_roomRace) NetVisualContext.OffTheRace = IsOffTheRace;
