@@ -115,6 +115,7 @@ def build():
     for e, n, r in ((327992, 1161130, 118.0), (329720, 1163950, 190.0), (329900, 1163720, 170.0), (329600, 1164230, 90.0)): disc(e, n, r)         # the stadium, the golf course
     lm = lambda prop, street, e, n, side, back, tag, **k: c.landmark(prop, *[L(prop, 1.0, tag)[q] for q in ("widthM", "depthM")], street, P(e, n), side, back, tag, **k)
     lm("lmk_kaduna_sultan_bello_mosque_a", RID, 329800, 1167560, -1, 9.0, "sultan_bello_mosque"); lm("abuja_ministry_a", RID, 328140, 1164250, -1, 10.0, "ministry_block"); lm("lagos_tower_crate_a", RID, 328190, 1163800, 1, 9.0, "tower_crate"); lm("lagos_tower_old_a", "market_way", 329150, 1164150, -1, 9.0, "tower_old"); lm("kano_hotel_a", "independence", 329435, 1165560, 1, 9.0, "hotel_square")
+    for k, (e, n, side) in enumerate(((328660, 1162795, 1), (329080, 1162800, -1))): c.landmark("kano_market_neighbourhood_a", 40.44, 30.58, "mk_a", P(e, n), side, 5.0, "central_market_%d" % k)      # the central market, east of Ahmadu Bello Way (interpretation)
     c.fabric(STYLES); c.shore = shore; return c, main
 
 
