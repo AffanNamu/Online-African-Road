@@ -240,6 +240,7 @@ namespace ARO.NetCore
         public FrontageMixSpec[] mixes;         // optional: lot lists that frontage rules share by id (FrontageRule.mixId, anchorsId) instead of each repeating its own (FrontageShared); null = none
 
         public float areaMetres;                // optional: how far from the middle of a loaded area the next loading map comes up (AreaPlan); 0 = the default for a city network, none for a road
+        public int[] electricOnlyLand = new int[0];      // optional: numbers of `water.land` outlines where only small electric motorcycles may drive (MotorcycleRules.cs): Yola and Jimeta, south of the Benue bridge
         public float walkwayPeople = 1.6f;      // optional: people walking on each 100 m of a street's walkway by day (Crowd.cs); a crowded city like Lagos has several times the usual number
         public RunOnSpec[] runOn;               // optional: roads that run on past the place where a player leaves the map (RoadEnds.cs); null = none
         public WaterSpec water;                 // optional: open water round the route's land (Water.cs); no land outlines = none

@@ -63,7 +63,9 @@ def furnish(c, r, port, boats, water, main):
     put = lambda i, prop, xz, yaw: AB.free(c, i, prop, xz, yaw); props = r.setdefault("props", []) or []; r["props"] = props; fleets = r.setdefault("fleets", [])
     for q in port["quays"]:
         line = edge(q["line"])
-        for k, s in enumerate(q["cranes"]): xz, yaw = _at(line, s, 13.0); props.append(put("crane_%s%d" % (q["id"], k), "port_crane_harbour_a", xz, yaw))
+        for k, s in enumerate(q["cranes"]):
+            s = next((s + t for t in sorted(range(-30, 31, 3), key=abs) if AB.beside(c, _at(line, s + t, 13.0)[0])), s)      # a crane opposite a gap in the yard road (a junction, a roundabout) moves along the quay until the road is squarely beside it
+            xz, yaw = _at(line, s, 13.0); props.append(put("crane_%s%d" % (q["id"], k), "port_crane_harbour_a", xz, yaw))
     ships(fleets, port, water)
     for k, xz in enumerate(port["masts"]): props.append(put("mast_%d" % k, "port_light_mast_a", xz, 0.0))
     for k, (xz, yaw) in enumerate(port["gantries"]): props.append(put("gantry_%d" % k, "port_crane_rtg_a", xz, yaw))

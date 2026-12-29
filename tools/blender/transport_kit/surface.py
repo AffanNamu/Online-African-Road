@@ -607,6 +607,8 @@ def bake(part, size=1024, ground=True, pad=None, seed=0, rules=1, flood=0.0):
     bm = part.bm; bm.normal_update(); moved = separate_coplanar(bm, rules=rules); bm.faces.ensure_lookup_table(); bm.normal_update(); S = int(size); pad = (2 if S >= 1024 else 1) if pad is None else pad
     left = coplanar_overlaps(bm); mixed = sum(1 for i, j in left if bm.faces[i].material_index != bm.faces[j].material_index)   # same colour + world-space pattern = the same texels: cannot flicker; different colours can
     frames = _frames(bm); keys = list(part.keys); ao, opened = _occlusion(bm, frames, ground)
+    for i, F in enumerate(frames):
+        if keys[F["key"]].startswith("works_break"): ao[i], opened[i] = np.ones_like(ao[i]), True          # a patch of broken road lies open under the sky: nothing of it is hidden
     dens = [_density(F, keys[F["key"]], float(g.max()) if op else 0.0) for F, g, op in zip(frames, ao, opened)]
     # A face with no open sample is buried inside another volume (the back of a relief, the wall behind a pier): nobody can see it, it would only cost triangles and overdraw, and where it is coplanar with a visible
     # face it flickers. It is removed from the mesh. (The builders make solids by overlapping boxes; this is the pass that cleans the inside of them.)

@@ -111,7 +111,7 @@ def route(c, main):
     r["sites"] = [AB.plate(c, "cattle_market", "Cattle market", P(308618, 1133852), 0.0, 232.0, 190.0, "gravel"), AB.plate(c, "lorry_ground", "Lorry ground", P(308435, 1135865), 0.0, 150.0, 120.0, "gravel"), AB.plate(c, "play_ground", "Playing field", P(308520, 1136230), 0.0, 100.0, 150.0, "gravel")]
     poly = lambda p: [v for q in U(p) for v in q]
     r["woods"] = [dict(id="gardens_n", xz=poly([(308930, 1137980), (309060, 1137450), (309180, 1137080), (309180, 1136680), (309480, 1136720), (309440, 1137250), (309370, 1137700), (309330, 1138060), (309150, 1138000)]), trees=9.0, size=4.0, seed=31), dict(id="gardens_s", xz=poly([(309180, 1136420), (309600, 1136420), (309700, 1136100), (309950, 1136020), (309820, 1135980), (309400, 1136060), (309200, 1136200)]), trees=8.0, size=4.0, seed=32), dict(id="gardens_nw", xz=poly([(308560, 1138520), (308820, 1138480), (308990, 1138180), (308740, 1138050), (308600, 1138260)]), trees=8.0, size=4.5, seed=33)]
-    r["greenery"] = dict(kinds=[dict(prop=shade, weight=1.2, room=5.0), dict(prop=tree, weight=0.8, room=3.5), dict(prop="rg_ngn_tree_street_broadleaf_b", weight=1.0, room=3.0)], perHectare=10.0, patch=150.0, bare=0.5, margin=3.5, keepOff=[*P(308618, 1133850), 135.0, *P(308520, 1136230), 95.0, *P(308435, 1135865), 100.0])
+    r["greenery"] = dict(kinds=[dict(prop=shade, weight=1.2, room=5.0), dict(prop=tree, weight=0.8, room=3.5), dict(prop="rg_ngn_tree_street_broadleaf_b", weight=1.0, room=3.0)], perHectare=16.0, patch=130.0, bare=0.32, margin=3.5, keepOff=[*P(308618, 1133850), 135.0, *P(308520, 1136230), 95.0, *P(308435, 1135865), 100.0])
     return r
 
 
