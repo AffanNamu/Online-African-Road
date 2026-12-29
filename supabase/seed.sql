@@ -40,6 +40,10 @@ do $$ begin
            picture_key = 'aro_cargo_260',  sort_order = 20 where id = 'truck_medium_01';
     update vehicle_definitions set vehicle_class = 'City Bus',     torque_nm = (stats->>'torqueNm')::int, weight_kg = (stats->>'massKg')::int, weight_basis = 'kerb',
            picture_key = 'aro_city_bus',   sort_order = 30 where id = 'bus_city_01';
+    -- the engines' horsepower (migration 20261228000002 writes the same on a database that already had these three)
+    update vehicle_definitions set stats = stats || '{"powerHp":183.549}', engine_hp = 180 where id = 'truck_light_01';
+    update vehicle_definitions set stats = stats || '{"powerHp":285.52}', engine_hp = 290 where id = 'truck_medium_01';
+    update vehicle_definitions set stats = stats || '{"powerHp":224.337}', engine_hp = 220 where id = 'bus_city_01';
   end if;
 end $$;
 

@@ -246,6 +246,22 @@ namespace ARO.Backend
         };
     }
 
+    // ---------------------------------------------------------------------------------------------------------------- RaceService
+    /// <summary>The race garage, races, time trials and seasons. Anything that moves coins is never sent twice by the client (idempotent: false).</summary>
+    public sealed class RaceService : ServiceBase
+    {
+        public RaceService(SupabaseClient api) : base(api) { }
+        public Task<Result<RaceGarageDto>> Garage() => Api.Call<RaceGarageDto>("get_race_garage");
+        public Task<Result<string>> BuyVehicle(string definition) => Api.Rpc("buy_vehicle", JsonArgs.Obj(("p_definition", definition)));
+        public Task<Result<string>> BuyEngine(string vehicle, int stage) => Api.Rpc("buy_vehicle_engine", JsonArgs.Obj(("p_vehicle", vehicle), ("p_stage", stage)));
+        public Task<Result<string>> BuyStyle(string vehicle, string style) => Api.Rpc("buy_vehicle_style", JsonArgs.Obj(("p_vehicle", vehicle), ("p_style", style)));
+        public Task<Result<string>> Sell(string vehicle) => Api.Rpc("sell_vehicle", JsonArgs.Obj(("p_vehicle", vehicle)));
+        public Task<Result<RaceStartDto>> Start(string raceEvent, string vehicle) => Api.Call<RaceStartDto>("start_race", JsonArgs.Obj(("p_event", raceEvent), ("p_vehicle", vehicle)), idempotent: false);
+        public Task<Result<RaceFinishDto>> Finish(string run, double seconds, int place) => Api.Call<RaceFinishDto>("finish_race", JsonArgs.Obj(("p_run", run), ("p_seconds", System.Math.Round(seconds, 2)), ("p_place", place)), idempotent: false);
+        public Task<Result<RaceBoardDto>> Board(string engineClass, string season) => Api.Call<RaceBoardDto>("get_race_board", JsonArgs.Obj(("p_class", engineClass), ("p_season", season), ("p_limit", 10), ("p_offset", 0)));
+        public Task<Result<SeasonPrizesDto>> ClaimSeasons() => Api.Call<SeasonPrizesDto>("claim_season_prizes", "{}", idempotent: false);
+    }
+
     // ---------------------------------------------------------------------------------------------------------------- WorldService
     public sealed class WorldService : ServiceBase
     {

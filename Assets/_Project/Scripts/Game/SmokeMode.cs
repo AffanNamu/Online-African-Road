@@ -39,8 +39,10 @@ namespace ARO.Game
         public static string RaceEvent { get { if (!Drive) return null; var e = RaceEvents.Find(NightLighting.QueryValue(Url, "race")); return e != null ? e.Id : null; } }
         /// <summary>"&race=menu": the race menu over the race ground.</summary>
         public static bool RaceMenu => Drive && NightLighting.QueryValue(Url, "race") == "menu";
+        /// <summary>"&race=photos": the garage's room without any words; the N key brings the next vehicle in (the pictures of the vehicle pages are taken there).</summary>
+        public static bool ShopPhotos => Drive && NightLighting.QueryValue(Url, "race") == "photos";
         /// <summary>"&race=shop": the race garage and coin shop, with test coins.</summary>
-        public static bool RaceShop => Drive && NightLighting.QueryValue(Url, "race") == "shop";
+        public static bool RaceShop => Drive && NightLighting.QueryValue(Url, "race") is "shop" or "photos";
         /// <summary>"&look=blue,dark,mesh,gold": the paint, windows, wheels and wheel colour (VehicleStyles) the player's car races in.</summary>
         public static string RaceLook => Drive ? (NightLighting.QueryValue(Url, "look") ?? "").Replace("%2C", ",").Replace(',', '/') : "";
         public static int RaceStage => Drive ? Mathf.Clamp(Mathf.RoundToInt(LightingHour.QueryNumber(Url, "stage", 0f, 3f)), 0, 3) : 0;

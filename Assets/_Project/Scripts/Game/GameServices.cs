@@ -23,6 +23,7 @@ namespace ARO.Game
         public ConvoyService Convoys { get; }
         public NotificationService Notifications { get; }
         public VehicleService Garage { get; }
+        public RaceService Races { get; }
         public JobService Jobs { get; } public ContractService Contracts { get; }
         public WorldService World { get; }
         public ProgressionService Progress { get; }
@@ -44,7 +45,7 @@ namespace ARO.Game
         {
             Config = cfg; Api = new SupabaseClient(cfg);
             Player = new PlayerService(Api); Presence = new PresenceService(Api); Friends = new FriendService(Api); Notifications = new NotificationService(Api);
-            Garage = new VehicleService(Api); Jobs = new JobService(Api); Contracts = new ContractService(Api); World = new WorldService(Api); Progress = new ProgressionService(Api);
+            Garage = new VehicleService(Api); Races = new RaceService(Api); Jobs = new JobService(Api); Contracts = new ContractService(Api); World = new WorldService(Api); Progress = new ProgressionService(Api);
             Boards = new LeaderboardService(Api); Content = new ContentService(Api); Ads = new AdsService(Api); Bus = new BusService(Api);
             Session = new SessionService(); Convoys = new ConvoyService(Api, Session);
         }
@@ -55,6 +56,9 @@ namespace ARO.Game
             var w = await Player.GetWallet();
             if (w.Ok) Wallet = new WalletDto { player_id = Api.UserId, balance = w.Value.balance };
         }
+
+        /// <summary>The vehicles alone, after one was bought or sold.</summary>
+        public async Task RefreshVehicles() { var g = await Garage.LoadGarage(); if (g.Ok) Vehicles = (g.Value.items ?? new VehicleInfo[0]).Select(VehicleService.ToOwned).ToArray(); }
 
         /// <summary>Loads the player's profile, wallet, vehicles and the vehicle catalogue from the server. Returns an error message, or null on success.</summary>
         public async Task<string> RefreshPlayer()

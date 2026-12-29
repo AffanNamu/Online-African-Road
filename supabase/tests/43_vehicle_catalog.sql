@@ -13,11 +13,11 @@ create function pg_temp.state(k text, p_def text) returns text language sql as $
 
 -- ===== the catalogue is one list
 select testkit.assert_eq('one list_vehicle_catalog signature', (select count(*)::text from pg_proc where proname = 'list_vehicle_catalog' and pronamespace = 'public'::regnamespace), '1');
-select testkit.assert_eq('three drivable vehicles and the ARO line-up', jsonb_array_length(pg_temp.cat('A')->'items')::text, '14');
-select testkit.assert_eq('trucks', (select count(*)::text from jsonb_array_elements(pg_temp.cat('A')->'items') e where e->>'category' = 'truck'), '5');
+select testkit.assert_eq('the drivable vehicles, the ten cars of the game, the ARO Titans and the line-up', jsonb_array_length(pg_temp.cat('A')->'items')::text, '30');
+select testkit.assert_eq('trucks', (select count(*)::text from jsonb_array_elements(pg_temp.cat('A')->'items') e where e->>'category' = 'truck'), '11');
 select testkit.assert_eq('buses', (select count(*)::text from jsonb_array_elements(pg_temp.cat('A')->'items') e where e->>'category' = 'bus'), '4');
-select testkit.assert_eq('cars', (select count(*)::text from jsonb_array_elements(pg_temp.cat('A')->'items') e where e->>'category' = 'car'), '3');
-select testkit.assert_eq('van and motorcycle', (select string_agg(e->>'category', ',' order by e->>'category') from jsonb_array_elements(pg_temp.cat('A')->'items') e where e->>'category' in ('van','motorcycle')), 'motorcycle,van');
+select testkit.assert_eq('cars', (select count(*)::text from jsonb_array_elements(pg_temp.cat('A')->'items') e where e->>'category' = 'car'), '12');
+select testkit.assert_eq('van and motorcycle', (select string_agg(e->>'category', ',' order by e->>'category') from jsonb_array_elements(pg_temp.cat('A')->'items') e where e->>'category' in ('van','motorcycle')), 'motorcycle,van,van');
 select testkit.assert_eq('every model has a picture key', (select count(*)::text from jsonb_array_elements(pg_temp.cat('A')->'items') e where coalesce(e->>'picture_key', '') = ''), '0');
 select testkit.assert_eq('sorted by the catalogue order, drivable first', (select e->>'definition_id' from jsonb_array_elements(pg_temp.cat('A')->'items') e limit 1), 'truck_light_01');
 select testkit.assert_eq('the caller level and balance come with it', pg_temp.cat('A')->>'level', '1');
@@ -41,8 +41,9 @@ select testkit.assert_eq('features come as a list', jsonb_array_length(pg_temp.i
 
 -- ===== purchase states are decided by the server
 select testkit.assert_eq('starter: owned', pg_temp.state('A', 'truck_light_01'), 'owned');
-select testkit.assert_eq('line-up model: coming soon', pg_temp.state('A', 'aro_titan_480'), 'coming_soon');
-select testkit.assert_eq('coming soon is never purchasable', pg_temp.item('A', 'aro_titan_480')->>'purchasable', 'false');
+select testkit.assert_eq('line-up model: coming soon', pg_temp.state('A', 'aro_hauler_620'), 'coming_soon');
+select testkit.assert_eq('coming soon is never purchasable', pg_temp.item('A', 'aro_hauler_620')->>'purchasable', 'false');
+select testkit.assert_eq('the Titan 480 drives now and waits for its level', pg_temp.state('A', 'aro_titan_480'), 'level_required');
 select testkit.assert_eq('poor player: insufficient funds', pg_temp.state('A', 'bus_city_01'), 'insufficient_funds');
 select testkit.assert_eq('and how much is missing', pg_temp.item('A', 'bus_city_01')->>'need_more', (45000 - pg_temp.bal('A'))::text);
 -- poor AND too low a level: the level is what the player must reach first
@@ -60,7 +61,7 @@ select testkit.assert_eq('free and not owned: not for sale', pg_temp.state('A', 
 delete from vehicle_definitions where id = 'vc_free';
 
 -- ===== buying
-select testkit.expect_error('authenticated', pg_temp.u('A'), $$select buy_vehicle('aro_titan_480')$$, 'not_available');
+select testkit.expect_error('authenticated', pg_temp.u('A'), $$select buy_vehicle('aro_hauler_620')$$, 'not_available');
 select testkit.expect_error('authenticated', pg_temp.u('A'), $$select buy_vehicle('aro_ride_150')$$, 'not_available');
 select testkit.expect_error('authenticated', pg_temp.u('A'), $$select buy_vehicle('truck_light_01')$$, 'not_for_sale');
 select testkit.expect_error('authenticated', pg_temp.u('A'), $$select buy_vehicle('nope')$$, 'unknown_vehicle');
@@ -97,7 +98,7 @@ insert into jobs(code, origin_id, destination_id, cargo_type, cargo_weight_kg, d
 select testkit.assert_eq('truck: two open truck jobs fit', pg_temp.j(pg_temp.u('A'), $$select get_vehicle_job_fit('truck_light_01')::text$$)->>'fits', '2');
 select testkit.assert_eq('truck: compatible', pg_temp.j(pg_temp.u('A'), $$select get_vehicle_job_fit('truck_light_01')::text$$)->>'compatible', 'true');
 select testkit.assert_eq('the flagship truck fits the same jobs', pg_temp.j(pg_temp.u('A'), $$select get_vehicle_job_fit('aro_titan_480')::text$$)->>'fits', '2');
-select testkit.assert_eq('but it says it is not drivable yet', pg_temp.j(pg_temp.u('A'), $$select get_vehicle_job_fit('aro_titan_480')::text$$)->>'drivable', 'false');
+select testkit.assert_eq('a model of the line-up says it is not drivable yet', pg_temp.j(pg_temp.u('A'), $$select get_vehicle_job_fit('aro_hauler_620')::text$$)->>'drivable', 'false');
 select testkit.assert_eq('bus: one open bus job fits', pg_temp.j(pg_temp.u('A'), $$select get_vehicle_job_fit('bus_city_01')::text$$)->>'fits', '1');
 select testkit.assert_eq('a car fits no job', pg_temp.j(pg_temp.u('A'), $$select get_vehicle_job_fit('aro_citygo')::text$$)->>'compatible', 'false');
 select testkit.assert_eq('and the reason is the category', pg_temp.j(pg_temp.u('A'), $$select get_vehicle_job_fit('aro_citygo')::text$$)->>'reason', 'category_mismatch');

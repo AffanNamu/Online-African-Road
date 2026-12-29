@@ -116,6 +116,47 @@ public class RaceShopTests
         Assert.True(won.Count == 4 && won["danfo"] == 1 && won["street"] <= street && won["city"] <= city && won["kings"] <= kings, log);
         Assert.True(won["street"] >= 3 && won["kings"] >= 20, "and it is still something to work for: " + log);
     }
+    [Fact]
+    public void AVehicleIsSoldForPartOfItsPrice()
+    {
+        var p = Add(new TestPurse(), 60000); Assert.Null(p.BuyCar("car_saloon_01")); Assert.Null(p.BuyEngine("car_saloon_01", 1)); Assert.Equal(15600, p.SellPrice("car_saloon_01"));       // 60% of 24,000 and half of 2,400, as supabase/tests/56 pays
+        int had = p.Coins; Assert.Null(p.SellBlock("car_saloon_01")); Assert.Null(p.Sell("car_saloon_01")); Assert.Equal(had + 15600, p.Coins); Assert.False(p.Owns("car_saloon_01")); Assert.NotNull(p.Sell("car_saloon_01"));
+        foreach (var free in new[] { RacePrices.Starter, RacePrices.StarterTruck }) { Assert.Equal("", p.SellBlock(free)); Assert.NotNull(p.Sell(free)); Assert.True(p.Owns(free)); }
+        foreach (var c in RaceEvents.Cars) if (c != RacePrices.Starter) { var q = Add(new TestPurse(), 900000); q.BuyCar(c); int paid = RacePrices.Car(c); for (int s = 0; s < EngineUpgrades.All.Count; s++) { if (s > 0) { Assert.Null(q.BuyEngine(c, s)); paid += RacePrices.Engine(c, s); } Assert.InRange(q.SellPrice(c), 1, paid - 1); } }       // buying and selling never earns
+    }
+
+    [Fact]
+    public void ATimeTrialKeepsTheBestTimeOfEachClass()
+    {
+        var p = new TestPurse(); Assert.Equal(0f, p.Best("road")); var a = p.FinishTrial("road", 46.2f, 5); Assert.True(a.Record && a.TakingPart == RacePrizes.TakingPart && a.Prize == 0); var b = p.FinishTrial("road", 46.9f, 5); Assert.False(b.Record); Assert.Equal(46.2f, b.Best); Assert.True(p.FinishTrial("road", 45.1f, 5).Record);
+        var q = TestPurse.Load(p.Save()); Assert.Equal(45.1f, q.Best("road"), 2); Assert.Equal(0f, q.Best("sport")); Assert.Equal(p.Coins, q.Coins); for (int i = 0; i < 40; i++) p.FinishTrial("city", 60f, 6); Assert.Equal(q.Coins + RacePrizes.PaidRacesADay * RacePrizes.TakingPart, p.Coins);
+        Assert.Same(RaceEvents.Trial, RaceEvents.Find("trial")); Assert.DoesNotContain(RaceEvents.Trial, RaceEvents.All); Assert.True(RaceEvents.Trial.Trial && RaceEvents.Trial.StrongestHp == 0);
+    }
+
+    [Fact]
+    public void ARealGarageIsOnlyChangedByTheServer()
+    {
+        var p = TestPurse.FromServer(90000, new[] { new TestPurse.Held { ServerId = "a", Id = "car_hatch_01", SellBlock = "starter_vehicle" }, new TestPurse.Held { ServerId = "b", Id = "car_saloon_01", Stage = 2, SellPrice = 777, SellBlock = "vehicle_on_job", Look = VehicleStyle.Load("blue///") } });
+        Assert.True(p.Real && p.Owns("car_saloon_01") && p.Stage("car_saloon_01") == 2 && !p.Owns(RacePrices.StarterTruck)); Assert.Equal("b", p.ServerId("car_saloon_01")); Assert.Equal("blue", p.Look("car_saloon_01").Paint); Assert.Equal(777, p.SellPrice("car_saloon_01")); Assert.Contains("job", p.SellBlock("car_saloon_01")); Assert.Equal("", p.SellBlock("car_hatch_01"));
+        Assert.NotNull(p.BuyCar("pickup_01")); Assert.NotNull(p.BuyEngine("car_saloon_01", 3)); Assert.NotNull(p.Sell("car_saloon_01")); Assert.NotNull(p.AddPack(CoinPacks.All[0], 1)); Assert.NotNull(p.BuyLook("car_saloon_01", new VehicleStyle())); Assert.Equal(90000, p.Coins);
+    }
+
+    [Fact]
+    public void ASeasonIsAMonth()
+    {
+        var t = new DateTime(2026, 12, 28, 3, 0, 0, DateTimeKind.Utc); Assert.Equal("2026-12", RaceSeasons.Id(t)); Assert.Equal("2026-11", RaceSeasons.Before("2026-12")); Assert.Equal("2025-12", RaceSeasons.Before("2026-01")); Assert.Equal("December 2026", RaceSeasons.Name("2026-12")); Assert.Equal("3 days left", RaceSeasons.Left(t));
+        Assert.Equal("1 day left", RaceSeasons.Left(t.AddDays(2))); Assert.Equal("1 hour left", RaceSeasons.Left(new DateTime(2026, 12, 31, 23, 30, 0))); Assert.Equal(new[] { 10000, 6000, 3000, 1000, 1000, 0 }, new[] { 1, 2, 3, 4, 10, 11 }.Select(RaceSeasons.Prize));
+        string sql = RaceServerTests.Sql(); Assert.Contains("when p_rank = 1 then 10000 when p_rank = 2 then 6000 when p_rank = 3 then 3000 when p_rank <= 10 then 1000", sql); Assert.Contains("('season_min_racers', " + RaceSeasons.MinRacers, sql);
+    }
+    [Fact]
+    public void AQuickRaceJoinsTheFullestOneThatWaits()
+    {
+        QuickRace.Open O(string id, string race, int n, string phase = "lobby", bool ok = true, bool pw = false, string activity = "race", string place = "x", int cap = 4) => new QuickRace.Open { Id = id, Race = race, Members = n, Capacity = cap, Phase = phase, Joinable = ok, Password = pw, Activity = activity, Place = place };
+        Assert.Null(QuickRace.Pick(null, "city", "x")); Assert.Null(QuickRace.Pick(new[] { O("a", "city", 1, "driving"), O("b", "city", 1, ok: false), O("c", "city", 1, pw: true), O("d", null, 1, activity: "drive"), O("e", "city", 4), O("f", "city", 5, cap: 8), O("g", "city", 1, place: "y"), O("h", "trial", 1) }, "city", "x"));
+        Assert.Equal("c", QuickRace.Pick(new[] { O("a", "kings", 3), O("b", "city", 1), O("c", "city", 2) }, "city", "x")); Assert.Equal("a", QuickRace.Pick(new[] { O("a", "kings", 3), O("b", "street", 1) }, "city", "x"));
+        Assert.Equal("Kano cup with Ada", QuickRace.Name(RaceEvents.Find("city"), " Ada ")); Assert.True(QuickRace.Name(RaceEvents.Find("kings"), new string('a', 60)).Length <= 32);
+    }
+
     static TestPurse Add(TestPurse p, int coins) { if (coins == 0) return p; var f = p.Save().Split('|'); f[1] = (p.Coins + coins).ToString(); return TestPurse.Load(string.Join("|", f)); }
     /// <summary>Saves for the cheapest car and engine that beats the next race still unbeaten.</summary>
     static void Buy(TestPurse p)
