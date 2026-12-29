@@ -51,11 +51,17 @@ namespace ARO.Game
             if (p.Length > 1 && spec.FullOf(p[1]) > 0f) load = p[1]; gap = LightingHour.QueryNumber(Url, "gap", 0f, 60f); bend = Mathf.Max(0f, LightingHour.QueryNumber(Url, "bend", 0f, 80f)); return true;
         }
         /// <summary>"&bodies=1": the four bodies stand beside the road, as in a drive without a job. "&hitch=1": the head connects by itself once it stands right.</summary>
+        /// <summary>"?smoke=drive&place=depot|home": the test drive starts at the world's start place, as a real one does; without it test pages start on the road.</summary>
+        public static string Place { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "place"); return v == StartPlaces.Depot || v == StartPlaces.Home ? v : null; } }
         public static bool Bodies => Drive && Url.Contains("bodies=1");
         /// <summary>"&cargo=Cement Bags": a job with that cargo, 120 m ahead, on this page alone: shows which body it asks for and where that waits.</summary>
         public static string Cargo { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "cargo"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z &()]{3,40}$") ? v : null; } }
         /// <summary>"&warehouse=1": a warehouse 160 m up the road with three jobs that exist on this page alone. "&crane=1": a container is set down on the long board behind the head, as a crane does it.</summary>
         public static bool Warehouse => Drive && Url.Contains("warehouse=1");
+        /// <summary>"&contracts=1" with &place=depot: the depot offers contracts between cities, made here by the same rules as the server's; nothing is paid.</summary>
+        public static bool Contracts => Drive && Url.Contains("contracts=1");
+        /// <summary>"&amp;contracts=1&amp;carry=ng-kaduna-city,ng-kano-city" with a &trailer=: a contract between these two cities is already on the truck, in time, so that a test sees the gate and the hand-over without the whole drive.</summary>
+        public static bool Carry(out string from, out string to) { from = to = null; if (!Contracts) return false; var p = (NightLighting.QueryValue(Url, "carry") ?? "").Replace("%2C", ",").Split(','); if (p.Length != 2) return false; from = p[0]; to = p[1]; return true; }
         public static bool Crane => Drive && Url.Contains("crane=1");
         public static bool AutoHitch => Drive && Url.Contains("hitch=1");
         /// <summary>"&watch=van_danfo_01,keke_01" beside orbit: the review camera rides beside moving vehicles of these models. Null when absent.</summary>

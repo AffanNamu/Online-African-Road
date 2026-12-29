@@ -369,7 +369,7 @@ namespace ARO.Game
         /// <summary>The live session stands: into the vehicle, everybody at a place of their own in the row, and for a shared job each with their own assignment of it.</summary>
         async Task EnterRoom(ConvoyInfo c)
         {
-            int place = RoomPlan.Slot(c.members != null ? System.Array.ConvertAll(c.members, m => (m.player_id, m.is_leader)) : null, _svc.Profile != null ? _svc.Profile.id : null); _drive.StartSlot = RoomPlan.FromBack(c.members != null ? c.members.Length : 1, place);
+            int place = RoomPlan.Slot(c.members != null ? System.Array.ConvertAll(c.members, m => (m.player_id, m.is_leader)) : null, _svc.Profile != null ? _svc.Profile.id : null); _drive.StartSlot = RoomPlan.FromBack(c.members != null ? c.members.Length : 1, place); _drive.InRow = c.members != null && c.members.Length > 1;
             Debug.Log($"[Room] on the road: {(string.IsNullOrEmpty(c.activity) ? "drive" : c.activity)} place {place + 1} in the row, {(_svc.Session.IsHost ? "host" : "guest")}");
             if (c.activity == RoomPlan.Job && c.HasJob && _drive.Job == null)
             {
@@ -410,7 +410,7 @@ namespace ARO.Game
         public string CannotTravel()
         {
             if (SmokeMode.Drive) return null;
-            if (_drive.Job != null || _bus.Active) return "Finish or abandon your job or bus route first.";
+            if (_drive.Job != null && !(_drive.Desk is ContractDesk) || _bus.Active) return "Finish or abandon your job or bus route first.";
             if (_svc.Convoys.CurrentConvoyId != null) return "Leave your convoy first, or let its leader choose where you all drive.";
             if (!_svc.Api.RememberSession) return "Turn on \"remember me\" to switch region: the world reloads and signs you back in."; return null;
         }

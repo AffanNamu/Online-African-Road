@@ -24,7 +24,7 @@ jobs:
   files:
     name: The vehicle files from the code
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
         with: { lfs: true }
@@ -128,7 +128,7 @@ jobs:
           buildMethod: ARO.Editor.BuildScript.BuildWebGLWithContent      # production prefabs for the route props that have a staged model, then the same build as BuildWebGL
           versioning: None   # semantic versioning refuses a dirty tree, and Unity just generated untracked .meta files (run 28)
           # Bake the backend into the player when configured (repo variable SUPABASE_URL + secret SUPABASE_ANON_KEY, the PUBLIC anon key only).
-          customParameters: ${{ secrets.SUPABASE_ANON_KEY != '' && format('-supabaseUrl {0} -supabaseAnonKey {1}', vars.SUPABASE_URL || secrets.SUPABASE_URL || 'https://echmdzqxlbiszyeawbcd.supabase.co', secrets.SUPABASE_ANON_KEY) || '' }}
+          customParameters: -phoneTextures ${{ secrets.SUPABASE_ANON_KEY != '' && format('-supabaseUrl {0} -supabaseAnonKey {1}', vars.SUPABASE_URL || secrets.SUPABASE_URL || 'https://echmdzqxlbiszyeawbcd.supabase.co', secrets.SUPABASE_ANON_KEY) || '' }}
       - uses: actions/upload-artifact@v4
         with: { name: webgl-build, path: Builds/WebGL, if-no-files-found: error }
 
@@ -140,7 +140,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [look_480, look_460, look_440, look_board, look_40, look_60, look_560, look_620, alone, inside, inside_long, connect, drive, barrier, crane, warehouse, yard, job]
+        scene: [look_480, look_460, look_440, look_board, look_40, look_60, look_560, look_620, alone, inside, inside_long, connect, drive, barrier, crane, warehouse, yard, job, start_truck, start_car, start_titan, start_cities, contract_take, contract_road, contract_deliver]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -156,9 +156,42 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: 'pictures-${{ matrix.scene }}', path: 'webgl-long*', if-no-files-found: warn }
 
+  site:      # the test page with this build behind it, as a phone gets it: the Titans are chosen on the start page and driven with fingers
+    name: The test page with the Titans
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: webgl-build, path: /tmp/build }
+      - run: git fetch -q --depth 1 origin test-page-pictures && mkdir /tmp/cards && git archive FETCH_HEAD | tar x -C /tmp/cards && tools/testpage/assemble.sh /tmp/build /tmp/cards /tmp/site
+      - run: tar czf /tmp/testpage.tgz -C /tmp/site .
+      - uses: actions/upload-artifact@v4
+        with: { name: testpage-site, path: /tmp/testpage.tgz, if-no-files-found: error }
+
+  phone:
+    name: On a phone (${{ matrix.what }})
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { what: [connect, narrow, yard, page] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: testpage-site, path: /tmp }
+      - run: mkdir /tmp/site && tar xzf /tmp/testpage.tgz -C /tmp/site
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: if [ "${{ matrix.what }}" = page ]; then node tools/testpage/check.js /tmp/site; else node tools/testpage/titan.js /tmp/site ${{ matrix.what }}; fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'pictures-phone-${{ matrix.what }}', path: "titan-*\ntestpage-*.png", if-no-files-found: warn }
+
   publish:
     name: Publish the pictures
-    needs: pictures
+    needs: [pictures, phone]
     if: always()
     runs-on: ubuntu-latest
     permissions: { contents: write }      # only to publish the pictures to the ci-long-trucks branch

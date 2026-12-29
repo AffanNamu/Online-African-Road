@@ -1,5 +1,5 @@
-name: Memory of a long drive on the test page
-# How much memory the test page takes over a long drive (tools/testpage/memory.js), so that an iPhone does not close it and load it again. The build is the run named in tools/testpage/memory.txt. No Unity here.
+name: Data and memory of the test page
+# What a phone downloads (tools/testpage/data.js) and how much memory a long drive takes (tools/testpage/memory.js): docs/TOUCH_CONTROLS.md, "The data of a phone" and "The memory of a phone". The build is the run named in tools/testpage/memory.txt. No Unity here.
 on:
   workflow_dispatch:
   push:
@@ -7,24 +7,57 @@ on:
     paths: ['tools/testpage/memory.txt']
 concurrency: { group: testpage-memory, cancel-in-progress: true }
 permissions: { contents: read, actions: read }
+env: { GH_TOKEN: '${{ github.token }}' }
 jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: gh run download "$(head -1 tools/testpage/memory.txt)" -n webgl-build -D /tmp/build && git fetch -q --depth 1 origin test-page-pictures && mkdir /tmp/cards && git archive FETCH_HEAD | tar x -C /tmp/cards && mkdir -p /tmp/before && cp -r /tmp/build /tmp/before/play && ls -la /tmp/build/Build
+      - run: tools/testpage/assemble.sh /tmp/build /tmp/cards /tmp/site
+      - run: grep -o 'cacheControl[^;]*' /tmp/build/index.html || true; head -c 700 /tmp/build/Build/WebGL.loader.js; echo; grep -o 'Content-Encoding.\{0,220\}' /tmp/build/Build/WebGL.loader.js | head -4
+      - run: tar cf /tmp/site.tar -C /tmp site before
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: /tmp/site.tar, compression-level: 0, retention-days: 2 }
+  data:
+    needs: site
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.49.1-jammy      # Safari's engine needs this older system
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { site: before, name: before-phone, engine: chromium }
+          - { site: before, name: before-phone-safari, engine: webkit }
+          - { site: site, name: now-phone, engine: chromium }
+          - { site: site, name: now-phone-safari, engine: webkit }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: /tmp }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: tar xf /tmp/site.tar -C /tmp && npm install --no-save playwright@1.49.1
+      - run: node tools/testpage/data.js /tmp/${{ matrix.site }} ${{ matrix.name }} ${{ matrix.engine }}
   drive:
+    needs: site
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: kano-iphone, query: 'nodxt=1&vehicle=car_sport_01&route=ng-kano-city&corridor=fi02_street_1&start=400' }
-          - { name: lagos-iphone, query: 'nodxt=1&vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
-          - { name: lagos-computer, query: 'vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
-          - { name: lagos-phonefile, query: 'textures=phone&vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
-          - { name: kano-phonefile, query: 'textures=phone&vehicle=car_sport_01&route=ng-kano-city&corridor=fi02_street_1&start=400' }
-    env: { GH_TOKEN: '${{ github.token }}' }
+          - { name: lagos-before, query: 'nodxt=1&vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
+          - { name: lagos-phone, query: 'textures=phone&vehicle=car_sport_01&route=ng-lagos-island&start=5200' }
+          - { name: kano-phone, query: 'textures=phone&vehicle=car_sport_01&route=ng-kano-city&corridor=fi02_street_1&start=400' }
     steps:
       - uses: actions/checkout@v4
-      - run: gh run download "$(head -1 tools/testpage/memory.txt)" -n webgl-build -D /tmp/build && mkdir -p /tmp/site && mv /tmp/build /tmp/site/play && ls -la /tmp/site/play/Build
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: /tmp }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: node tools/testpage/memory.js /tmp/site 12 '${{ matrix.name }}' '${{ matrix.query }}'
+      - run: tar xf /tmp/site.tar -C /tmp && npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node tools/testpage/memory.js /tmp/site 7 '${{ matrix.name }}' '${{ matrix.query }}'

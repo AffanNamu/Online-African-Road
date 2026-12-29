@@ -23,7 +23,7 @@ namespace ARO.Game
         public ConvoyService Convoys { get; }
         public NotificationService Notifications { get; }
         public VehicleService Garage { get; }
-        public JobService Jobs { get; }
+        public JobService Jobs { get; } public ContractService Contracts { get; }
         public WorldService World { get; }
         public ProgressionService Progress { get; }
         public LeaderboardService Boards { get; }
@@ -44,7 +44,7 @@ namespace ARO.Game
         {
             Config = cfg; Api = new SupabaseClient(cfg);
             Player = new PlayerService(Api); Presence = new PresenceService(Api); Friends = new FriendService(Api); Notifications = new NotificationService(Api);
-            Garage = new VehicleService(Api); Jobs = new JobService(Api); World = new WorldService(Api); Progress = new ProgressionService(Api);
+            Garage = new VehicleService(Api); Jobs = new JobService(Api); Contracts = new ContractService(Api); World = new WorldService(Api); Progress = new ProgressionService(Api);
             Boards = new LeaderboardService(Api); Content = new ContentService(Api); Ads = new AdsService(Api); Bus = new BusService(Api);
             Session = new SessionService(); Convoys = new ConvoyService(Api, Session);
         }

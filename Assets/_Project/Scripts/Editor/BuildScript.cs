@@ -73,6 +73,14 @@ namespace ARO.Editor
 
         const int PhoneMemoryMb = 320; const string VehiclesIn = "Assets/ThirdParty/ARO/Resources/Vehicles", VehiclesAside = "Library/VehicleFiles";
 
+        /// <summary>The code small instead of quickly built (69 MB of WebAssembly, which a phone compiles and keeps in memory): the setting Unity's manual gives for a finished web game. By name, because the class is only there in an editor with the web module.</summary>
+        static void SmallCode()
+        {
+            PlayerSettings.SetIl2CppCodeGeneration(UnityEditor.Build.NamedBuildTarget.WebGL, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
+            var p = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("UnityEditor.WebGL.UserBuildSettings")).FirstOrDefault(t => t != null)?.GetProperty("codeOptimization"); if (p == null) { Console.WriteLine("[ARO] no code optimization setting in this editor"); return; }
+            var was = p.GetValue(null); p.SetValue(null, Enum.Parse(p.PropertyType, "DiskSize")); Console.WriteLine($"[ARO] web code: {was} -> {p.GetValue(null)}");
+        }
+
         /// <summary>Takes the vehicle files (a hundred MB) out of the data file; the page reads the ones it needs from its own folder (Vehicles.VehicleFiles).</summary>
         static void VehiclesOut()
         {
@@ -90,8 +98,8 @@ namespace ARO.Editor
                 File.Copy(f, Path.Combine(VehiclesIn, name), true); File.Delete(f);
             }
             AssetDatabase.Refresh(); if (output == null || files.Length == 0) return; Console.WriteLine($"Vehicle files beside the game: {files.Length}, {all / 1048576} MB packed");
-            string page = Path.Combine(output, "index.html"), traffic = string.Join(",", files.Select(f => Path.GetFileNameWithoutExtension(f)).Where(n => n.EndsWith("_traffic")).Select(n => "'" + n + "'"));
-            File.WriteAllText(page, File.ReadAllText(page).Replace("</head>", "    <script>(() => { const all = [" + traffic + "], v = (/[?&]vehicle=([a-z0-9_]+)/.exec(location.search) || [])[1], files = window.aroFiles = {}; if (v) all.unshift(v); for (const n of all) { const f = n + '.bytes.gz'; fetch('StreamingAssets/Vehicles/' + f).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b && window.aroFiles) files[f] = new Uint8Array(b); }).catch(() => { }); } setTimeout(() => { window.aroFiles = null; }, 240000); })();</script>\n  </head>"));
+            string page = Path.Combine(output, "index.html"), traffic = string.Join(",", files.Select(f => Path.GetFileNameWithoutExtension(f)).Where(n => n.EndsWith("_traffic")).Select(n => "'" + n + "'")), bodies = string.Join(",", files.Select(f => Path.GetFileNameWithoutExtension(f)).Where(n => n.StartsWith("trailer_") && !n.EndsWith("_traffic")).Select(n => "'" + n + "'"));
+            File.WriteAllText(page, File.ReadAllText(page).Replace("</head>", "    <script>(() => { const all = [" + traffic + "], v = (/[?&]vehicle=([a-z0-9_]+)/.exec(location.search) || [])[1], files = window.aroFiles = {}, t = (/[?&]trailer=([a-z0-9_]+)/.exec(location.search) || [])[1]; if (t) all.unshift(t); else if (/^aro_titan/.test(v || '') && /[?&]bodies=1/.test(location.search)) all.unshift(" + bodies + "); if (v) all.unshift(v); for (const n of all) { const f = n + '.bytes.gz'; fetch('StreamingAssets/Vehicles/' + f).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b && window.aroFiles) files[f] = new Uint8Array(b); }).catch(() => { }); } setTimeout(() => { window.aroFiles = null; }, 240000); })();</script>\n  </head>"));
         }
 
         static void Build(BuildTarget target, string output)
@@ -104,7 +112,7 @@ namespace ARO.Editor
             bool phones = target == BuildTarget.WebGL && Environment.GetCommandLineArgs().Contains("-phoneTextures");
             if (phones)
             {   // docs/TOUCH_CONTROLS.md, "The memory of a phone": the game's memory has its size from the start (Safari copies the whole of it whenever it grows, in the middle of a drive), and grows in small steps after that
-                PlayerSettings.WebGL.initialMemorySize = PhoneMemoryMb; PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Linear; PlayerSettings.WebGL.linearMemoryGrowthStep = 32; PlayerSettings.WebGL.dataCaching = false;
+                PlayerSettings.WebGL.initialMemorySize = PhoneMemoryMb; PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Linear; PlayerSettings.WebGL.linearMemoryGrowthStep = 32; PlayerSettings.WebGL.dataCaching = false; SmallCode();
             }
             bool beside = target == BuildTarget.WebGL && (phones || _vehiclesBeside); if (beside) VehiclesOut();
             bool ok = Player(target, output, BuildOptions.None);

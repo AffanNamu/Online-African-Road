@@ -266,10 +266,12 @@ namespace ARO.Game
                 float d = _s.DistanceToTarget;
                 _job1.text = $"{_s.Job.code}  ·  {_s.Job.cargo_type}";
                 _job2.text = (deliver ? "Deliver to " : "Pick up at ") + target.name + "  ·  " + TripFormat.Distance(d);
-                _jobReward.text = TripFormat.Money(_s.Job.reward) + " coins   " + new string('★', Mathf.Clamp(_s.Job.difficulty, 0, 5));
+                _jobReward.text = _s.JobPay?.Invoke() ?? TripFormat.Money(_s.Job.reward) + " coins   " + new string('★', Mathf.Clamp(_s.Job.difficulty, 0, 5));
                 float prog = deliver && _s.RouteDistance > 1f ? 1f - Mathf.Clamp01(d / _s.RouteDistance) : 0f;
                 _progress.rectTransform.anchorMax = new Vector2(Mathf.Max(0.02f, prog), 0f);
-                _prompt.text = d < (deliver ? DrivingSession.DeliverRadius : DrivingSession.PickupRadius) * 2f
+                bool on = deliver && _s.Desk != null && !_s.Desk.AtGoal;      // a contract that goes on: here the road leads to the next city
+                if (on) _job2.text = "Drive on to " + target.name + "  ·  " + TripFormat.Distance(d);
+                _prompt.text = on ? "" : d < (deliver ? DrivingSession.DeliverRadius : DrivingSession.PickupRadius) * 2f
                     ? (deliver ? "Come to a stop to deliver" : "Come to a stop to load cargo") : "";
             }
             bool money = !_inside && !_touch && !string.IsNullOrEmpty(_wallet.text); Show(_walletBox, money);

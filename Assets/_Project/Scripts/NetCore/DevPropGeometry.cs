@@ -146,19 +146,20 @@ namespace ARO.NetCore
         /// </summary>
         static void Site(MeshBuffers mb, PropDef def, int detail)
         {
-            float w = def.widthM, d = def.depthM;
-            if (detail >= 1) Box(mb, PropSub.Wall, 0, 0.0f, 0, w - 0.2f, 0.03f, d - 0.2f);                                       // the forecourt: a paint-thin concrete slab (the terrain under a lot is level)
+            float w = def.widthM, d = def.depthM; bool start = def.tags != null && Array.IndexOf(def.tags, "start_place") >= 0;      // the depot and the home a drive starts from: they stand on a paved plate of their own and have no canopy
+            if (detail >= 1 && !start) Box(mb, PropSub.Wall, 0, 0.0f, 0, w - 0.2f, 0.03f, d - 0.2f);                                       // the forecourt: a paint-thin concrete slab (the terrain under a lot is level)
             float cx0 = float.MaxValue, cz0 = float.MaxValue, cx1 = float.MinValue, cz1 = float.MinValue, top = 0f;
             foreach (var b in def.boxes)
             {
                 float bw = b.x1 - b.x0, bh = b.y1 - b.y0, bd = b.z1 - b.z0;
-                bool column = bw < 1.2f && bd < 1.2f && b.y1 > 4.0f;
+                bool column = !start && bw < 1.2f && bd < 1.2f && b.y1 > 4.0f;
                 int sub = column ? PropSub.Metal : bh < 2.6f && (bw < 2f || bd < 2f) ? PropSub.Accent : PropSub.Wall;    // columns, islands and wall runs, buildings
                 if (column) { cx0 = Math.Min(cx0, b.x0); cz0 = Math.Min(cz0, b.z0); cx1 = Math.Max(cx1, b.x1); cz1 = Math.Max(cz1, b.z1); top = Math.Max(top, b.y1); }
                 if (detail == 0 && (column || bh <= 3f)) continue;                                                              // far away: the buildings, the totem and the canopy only
                 Box(mb, sub, (b.x0 + b.x1) * 0.5f, b.y0, (b.z0 + b.z1) * 0.5f, bw, bh, bd);
-                if (detail >= 1 && sub == PropSub.Wall && bw >= 3f && bd >= 3f) Box(mb, PropSub.Roof, (b.x0 + b.x1) * 0.5f, b.y1, (b.z0 + b.z1) * 0.5f, bw + 0.3f, 0.25f, bd + 0.3f);   // a roof on the shop and the generator house, so they stand out from the paving
+                if (detail >= (start ? 2 : 1) && sub == PropSub.Wall && bw >= 2f && bd >= (start ? 2f : 3f) && (start || bw >= 3f)) Box(mb, PropSub.Roof, (b.x0 + b.x1) * 0.5f, b.y1, (b.z0 + b.z1) * 0.5f, bw + 0.3f, 0.25f, bd + 0.3f);   // a roof on the shop and the generator house, so they stand out from the paving
             }
+            if (start && detail == 2 && def.HasLight) foreach (var k in def.light.heads) Box(mb, PropSub.Glow, k.x, k.y, k.z, 0.4f, 0.08f, 0.4f);
             if (detail == 2 && def.HasSockets)
                 foreach (var k in def.sockets)
                     if (k != null && ServicePoints.IsFuel(k.kind))

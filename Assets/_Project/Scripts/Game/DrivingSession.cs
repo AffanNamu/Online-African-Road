@@ -52,13 +52,34 @@ namespace ARO.Game
 
         /// <summary>The place in the row at the start of the road (0 = the first), so that players who come in together do not stand in each other.</summary>
         public int StartSlot;
-        /// <summary>Spawn the player's vehicle. Default: start of the corridor; pass a position to start elsewhere (e.g. a bus stop).</summary>
+        /// <summary>The next start is a convoy's: its members stand in a row on the road, in the order of <see cref="StartSlot"/>, and set off together.</summary>
+        public bool InRow;
+        /// <summary>The place this drive began at: StartPlaces.Depot, StartPlaces.Home, or null for a start on the road.</summary>
+        public string StartedAt { get; private set; }
+
+        /// <summary>Where this vehicle stands when a drive begins: the hall of the depot or the drive of the home, on a spot where nothing else stands. False: the world has no such place (a race ground), or this start belongs on the road.</summary>
+        bool Place(VehicleDefinition def, out Vector3 at, out Quaternion facing)
+        {
+            at = Vector3.zero; facing = Quaternion.identity; StartedAt = null; if (_route.Model == null || InRow || SmokeMode.Drive && SmokeMode.Place == null) return false;
+            var spec = ARO.NetCore.VehicleCatalog.Find(def.id); string kind = SmokeMode.Place ?? ARO.NetCore.StartPlaces.KindFor(def.category == VehicleCategory.Truck ? "truck" : def.category == VehicleCategory.Bus ? "bus" : "car", spec != null ? spec.MassKg : 0f);
+            foreach (var spot in ARO.NetCore.StartPlaces.Spots(_route.Model, kind))
+            {
+                var p = new Vector3(spot.X, spot.Y, spot.Z); bool free = true;
+                foreach (var other in ARO.Multiplayer.NetworkVehicle.Active) if (other != null && !other.IsMine) { var d = other.transform.position - p; d.y = 0f; if (d.magnitude < 6f) { free = false; break; } }
+                if (!free) continue; at = p; facing = Quaternion.Euler(0f, spot.YawDeg, 0f); StartedAt = kind; Debug.Log(System.FormattableString.Invariant($"[Start] {def.id} stands at the {kind} ({p.x:F1}, {p.y:F2}, {p.z:F1}) facing {spot.YawDeg:F0}")); return true;
+            }
+            return false;
+        }
+
+        /// <summary>Spawn the player's vehicle. Default: its start place (see Place), else the start of the corridor; pass a position to start elsewhere (e.g. a bus stop).</summary>
         public void Enter(OwnedVehicleDto owned, Vector3? at = null, Quaternion? facing = null)
         {
             if (Vehicle != null) Destroy(Vehicle.gameObject);
             if (!_defs.TryGetValue(owned.definition_id, out var def)) { Say("Unknown vehicle model: " + owned.definition_id, 8f, ARO.NetCore.Severity.Error); return; }
             if (at == null && GateKeeper.TakeArrival(_route.Model, out var gateAt, out var gateFacing)) { at = gateAt; facing = gateFacing; }      // the car came here by road from another map
             else if (at == null && _route.Model != null && LastPlace.Take(_route.Model.Spec.routeId, def.id, out var lastAt, out var lastFacing)) { at = lastAt; facing = lastFacing; Say("You are back where you were.", 6f); }      // test pages: the phone loaded the page again
+            else if (at == null && Place(def, out var placeAt, out var placeFacing)) { at = placeAt; facing = placeFacing; }      // a truck in its warehouse, a car at its home
+            InRow = false;
             var n0 = _route.nodes[0].position;
             var dir = (_route.nodes[1].position - n0).normalized;
             float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
@@ -123,13 +144,18 @@ namespace ARO.Game
         public void Pause(bool paused) { Active = !paused; Time.timeScale = paused ? 0f : 1f; }
         public string VehicleId => _vehicleId; string _defId;
 
+        /// <summary>Who starts, follows and pays the job: the job board's server functions, or the contracts between cities while one is on its way (ContractDesk).</summary>
+        public ARO.Jobs.IJobDesk Desk { get; set; } ARO.Jobs.IJobDesk JobServer => Desk ?? _svc.Jobs;
+        /// <summary>What the job pays as things stand, when that is more than a fixed sum (a contract with a time or a load that can suffer); null otherwise.</summary>
+        public System.Func<string> JobPay;
+
         /// <summary>Called after the server accepted the job.</summary>
-        public void BeginJob(JobDto job, string assignmentId)
+        public void BeginJob(JobDto job, string assignmentId, bool loaded = false)
         {
-            Job = job; AssignmentId = assignmentId; Phase = JobPhase.ToPickup;
+            Job = job; AssignmentId = assignmentId; Phase = loaded ? JobPhase.ToDestination : JobPhase.ToPickup; _nextSample = Time.time + SampleInterval;
             RouteDistance = Vector2.Distance(new Vector2((float)job.origin.world_x, (float)job.origin.world_z), new Vector2((float)job.destination.world_x, (float)job.destination.world_z));
-            PlaceMarker(new Vector3((float)job.origin.world_x, 0, (float)job.origin.world_z));
-            Say($"Job {job.code}: drive to {job.origin.name} to load.");
+            PlaceMarker(TargetPos);
+            if (!loaded) Say($"Job {job.code}: drive to {job.origin.name} to load.");
         }
 
         Vector3 TargetPos => Phase == JobPhase.ToDestination
@@ -158,7 +184,7 @@ namespace ARO.Game
             bool stopped = Vehicle.SpeedKmh < StopSpeedKmh;
             float d = DistanceToTarget;
             if (Phase == JobPhase.ToPickup && d < PickupRadius && stopped && (CargoReady == null || CargoReady(Phase))) _ = LoadCargo();
-            else if (Phase == JobPhase.ToDestination && d < DeliverRadius && stopped && (CargoReady == null || CargoReady(Phase))) _ = Deliver();
+            else if (Phase == JobPhase.ToDestination && JobServer.AtGoal && d < DeliverRadius && stopped && (CargoReady == null || CargoReady(Phase))) _ = Deliver();
             if (_markerGo != null) _markerGo.transform.Rotate(0, 60f * Time.deltaTime, 0);
             if (Phase == JobPhase.ToDestination && !_sampling && Time.time >= _nextSample) _ = SendSample();
         }
@@ -334,7 +360,7 @@ namespace ARO.Game
         async System.Threading.Tasks.Task SendSample()
         {
             _sampling = true; _nextSample = Time.time + SampleInterval;
-            var r = await _svc.Jobs.SubmitTelemetry(AssignmentId, Vehicle.transform.position);
+            var r = await JobServer.SubmitTelemetry(AssignmentId, Vehicle.transform.position);
             _sampling = false;
             if (r.Ok && !r.Value.accepted && r.Value.reason == "flagged") Say("Your movement data was rejected. This job cannot be completed.", 8f);
             else if (r.Ok && !r.Value.accepted && r.Value.reason == "too_fast") Debug.LogWarning("[Telemetry] sample rejected by server (too fast)");
@@ -343,7 +369,7 @@ namespace ARO.Game
         async System.Threading.Tasks.Task LoadCargo()
         {
             _busy = true; Say("Loading cargo...");
-            var r = await _svc.Jobs.Start(AssignmentId, Vehicle.transform.position);   // server stamps started_at: the clock for delivery validation
+            var r = await JobServer.Start(AssignmentId, Vehicle.transform.position);   // server stamps started_at: the clock for delivery validation
             _busy = false;
             if (!r.Ok) { Say(r.UserMessage, 6f, ARO.NetCore.Severity.Error); _retryAt = Time.time + 5f; if (r.ErrorCode == "invalid_state") Phase = JobPhase.ToDestination; return; }
             Phase = JobPhase.ToDestination; _nextSample = Time.time + SampleInterval;
@@ -355,8 +381,8 @@ namespace ARO.Game
         {
             _busy = true; Say("Delivering... waiting for server validation.");
             while (_sampling) await System.Threading.Tasks.Task.Yield();
-            await _svc.Jobs.SubmitTelemetry(AssignmentId, Vehicle.transform.position);   // final fresh sample at the destination
-            var r = await _svc.Jobs.Complete(AssignmentId, Vehicle.damagePct);
+            await JobServer.SubmitTelemetry(AssignmentId, Vehicle.transform.position);   // final fresh sample at the destination
+            var r = await JobServer.Complete(AssignmentId, Vehicle.damagePct);
             _busy = false;
             if (!r.Ok)
             {
@@ -364,7 +390,7 @@ namespace ARO.Game
                 if (r.ErrorCode == "already_completed") Clear();
                 return;   // other rejections: player can keep driving and retry (e.g. not_at_destination)
             }
-            Say($"Delivered! +{r.Value.reward + r.Value.bonus} coins, +{r.Value.xp} XP", 8f, ARO.NetCore.Severity.Success);
+            Say(JobServer.Done(r.Value) ?? $"Delivered! +{r.Value.reward + r.Value.bonus} coins, +{r.Value.xp} XP", 8f, ARO.NetCore.Severity.Success);
             Clear();
             JobCompleted?.Invoke(r.Value);
         }
@@ -372,10 +398,10 @@ namespace ARO.Game
         public async void AbandonJob()
         {
             if (AssignmentId == null) return;
-            await _svc.Jobs.Abandon(AssignmentId); Clear(); Say("Job abandoned.");
+            await JobServer.Abandon(AssignmentId); Clear(); Say("Job abandoned.");
         }
 
-        void Clear() { Job = null; AssignmentId = null; Phase = JobPhase.None; if (_markerGo) Destroy(_markerGo); }
+        void Clear() { Job = null; AssignmentId = null; Phase = JobPhase.None; Desk = null; JobPay = null; if (_markerGo) Destroy(_markerGo); }
 
         void PlaceMarker(Vector3 p)
         {

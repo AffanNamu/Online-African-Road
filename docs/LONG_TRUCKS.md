@@ -70,3 +70,9 @@ For the shop and the garage: `VehicleCatalog` holds the figures; paint, second c
 ## Test pages
 
 `?smoke=drive&vehicle=aro_titan_480` and one of: `&trailer=trailer_box_01:box` (starts with the body on; `&bend=20` turns it), `&gap=8` with it (the body waits 8 m behind), `&bodies=1` (the four bodies beside the road), `&cargo=Fuel (Diesel)` (a job on this page alone), `&warehouse=1` (a warehouse 160 m ahead with three jobs, on this page alone), `&trailer=trailer_flat_01&crane=1` (a container is set down after 6 s).
+
+## On a phone (2026-12-29)
+
+- The test page has a section "Aro Titan long trucks" with all seven heads. "What it pulls": container, tank, open or flat. "How it starts": the body eight metres behind (reverse, tap CONNECT, drive, tap DROP), the body on already, or in the warehouse with all four bodies in their bays and loads for other cities (`docs/CONTRACTS.md`).
+- The words and the CONNECT / DROP button stand between the controls, at least 44 points high (`NetCore/HitchPanel.cs`, test `TheButtonToConnectABodyIsClearOfTheControls`).
+- `tools/testpage/titan.js` plays it by touch alone on the finished page; `.github/workflows/long-trucks.yml` runs it (jobs `site` and `phone`).
