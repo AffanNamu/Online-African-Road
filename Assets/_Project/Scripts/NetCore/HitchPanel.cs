@@ -35,4 +35,23 @@ namespace ARO.NetCore
             return (a, b);
         }
     }
+
+    /// <summary>
+    /// The list of a warehouse on a phone (Game/WarehouseStop.cs), in points from the lower left. The list stands in the middle, as high as the screen allows, over the road: the truck stands still while it is read, and LATER closes it.
+    /// The line that names the nearest warehouse stands under the job's card, wherever the controls leave room, and all of it is the button.
+    /// </summary>
+    public static class WarehousePanel
+    {
+        /// <summary>The panels' own measure, as they are drawn for a large screen.</summary>
+        public const float CardW = 492f, CardH = 546f, RowW = 492f, RowH = 92f, JobH = 106f, TakeH = 82f;
+
+        public static (TouchRect Row, TouchRect Card) Place(TouchLayout l)
+        {
+            var s = l.Screen; float u = (float)Math.Sqrt(s.W / 1920f * (s.H / 1080f)), high = s.H - s.InsetTop - s.InsetBottom - 12f, k = Math.Min(Math.Min(high / CardH, 0.9f), (s.W - s.InsetLeft - s.InsetRight - 16f) / CardW);
+            var card = TouchRect.At((s.W - CardW * k) * 0.5f, s.InsetBottom + 6f + (high - CardH * k) * 0.5f, CardW * k, CardH * k);
+            float r = Math.Max(u, 0.5f), h = RowH * r, w = RowW * r, x = s.InsetLeft + 28f * u, top = s.H - s.InsetTop - 232f * u;
+            for (int i = 1; i < TouchLayout.Count; i++) { var c = (TouchControl)i; if (c == TouchControl.Refuel || !l.Has(c)) continue; var q = l[c]; if (q.Left < x + w && q.Right > x && q.Top > top - h && q.Bottom < top) { if (q.X < s.W * 0.5f && q.Right + 8f + w < s.W * 0.72f) x = q.Right + 8f; else top = Math.Min(s.H - s.InsetTop - 6f, q.Top + 8f + h); } }
+            return (TouchRect.At(x, top - h, w, h), card);
+        }
+    }
 }

@@ -26,6 +26,18 @@ namespace NetCore.Tests
         static TouchFinger F(int id, TouchRect r, bool began = false, bool ended = false) => F(id, r.X, r.Y, began, ended);
         static TouchDrive Hold(TouchDeck d, int frames, TouchVehicle v, params TouchFinger[] f) { TouchDrive o = default; for (int i = 0; i < frames; i++) { var g = f.ToArray(); if (i > 0) for (int k = 0; k < g.Length; k++) g[k].Began = false; o = d.Step(g, g.Length, 1f / 60f, v, View()); } return o; }
 
+        /// <summary>The list of a warehouse can be read and tapped on every phone, and the line that names the nearest one covers no control.</summary>
+        [Fact]
+        public void TheListOfAWarehouseFitsAPhone()
+        {
+            foreach (var (name, s) in Screens) foreach (var style in Styles) foreach (var swapped in new[] { false, true }) foreach (int size in new[] { TouchOptions.MinSize, 100, TouchOptions.MaxSize })
+            {
+                var l = Deck(new TouchOptions { Style = style, Swapped = swapped, Size = size }, s).Layout; var (row, card) = WarehousePanel.Place(l); float k = card.H / WarehousePanel.CardH; string at = $"{name} {style} swapped={swapped} {size}: row {row.Left:0},{row.Bottom:0},{row.W:0},{row.H:0} card {card.Left:0},{card.Bottom:0},{card.W:0},{card.H:0}";
+                Assert.True(card.Left >= s.InsetLeft && card.Right <= s.W - s.InsetRight && card.Bottom >= s.InsetBottom && card.Top <= s.H - s.InsetTop, at); Assert.True(WarehousePanel.JobH * k >= 44f && WarehousePanel.TakeH * k >= 44f, at);
+                Assert.True(row.H >= 44f && row.Left >= s.InsetLeft && row.Right <= s.W - s.InsetRight && row.Top <= s.H - s.InsetTop, at); foreach (var c in On(l)) if (c != TouchControl.Refuel) Assert.False(l[c].Overlaps(row), at + " over " + c + $" {l[c].Left:0},{l[c].Bottom:0},{l[c].W:0},{l[c].H:0}");
+            }
+        }
+
         /// <summary>The words and the button to connect a body (docs/LONG_TRUCKS.md) stand clear of every control, on every phone, for every steering, hand and size.</summary>
         [Fact]
         public void TheButtonToConnectABodyIsClearOfTheControls()

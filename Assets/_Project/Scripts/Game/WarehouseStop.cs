@@ -16,7 +16,7 @@ namespace ARO.Game
     /// </summary>
     public sealed class WarehouseStop : MonoBehaviour
     {
-        DrivingSession _s; GameServices _svc; Func<JobDto, Task<bool>> _accept; VehicleController _v; bool _head, _loading, _busy, _test; float _next, _nextLoad; string _shown = "?"; int _pick, _choice; bool _guide, _wasJob, _loggedAt;
+        DrivingSession _s; GameServices _svc; Func<JobDto, Task<bool>> _accept; VehicleController _v; bool _head, _loading, _busy, _test; float _next, _nextLoad; string _shown = "?"; int _pick, _choice; bool _guide, _wasJob, _loggedAt, _later, _phone; TouchLayout _around; Text _close;
         JobDto[] _jobs = new JobDto[0]; readonly List<WarehouseJob> _list = new List<WarehouseJob>(); List<Warehouse> _near = new List<Warehouse>(); Warehouse _at;
         /// <summary>The warehouse the head stands at, with its jobs, or null.</summary>
         public Warehouse At => _at;
@@ -63,11 +63,11 @@ namespace ARO.Game
                 _next = Time.unscaledTime + 0.25f; var p = _v.transform.position; _near = Warehouses.Near(_list, p.x, p.z); var was = _at; _at = _near.Count > 0 && _near[0].AwayM < Warehouses.StopM && _v.SpeedKmh < Warehouses.StopKmh ? _near[0] : was != null && _near.Count > 0 && _near[0].Name == was.Name && _near[0].AwayM < Warehouses.StopM * 1.4f && _v.SpeedKmh < 12f ? _near[0] : null;
                 if (_at != null && was == null) { _pick = 0; if (_guide) { _guide = false; _s.ClearMarker(); } if (!_loggedAt) { _loggedAt = true; Debug.Log($"[Warehouse] at {_at.Name}: {_at.Jobs.Count} jobs"); } } if (_at == null) _loggedAt = false; Write();
             }
-            Fade(_row, _at == null && _near.Count > 0); Fade(_card, _at != null);
+            if (_at == null) _later = false; Fit(); Fade(_row, (_at == null || _later) && _near.Count > 0); Fade(_card, _at != null && !_later);
         }
 
         /// <summary>G at a warehouse takes the marked job, as long as no body stands behind or is on (then G is the body's).</summary>
-        void Pressed() { if (_at == null || _busy || TrailerYard.HelpAsks || TrailerYard.Current != null && (TrailerYard.Current.On != null || TrailerYard.Current.Beside)) return; _ = Take(); }
+        void Pressed() { if (_at == null || _later || _busy || TrailerYard.HelpAsks || TrailerYard.Current != null && (TrailerYard.Current.On != null || TrailerYard.Current.Beside)) return; _ = Take(); }
 
         async Task Take()
         {
@@ -78,7 +78,7 @@ namespace ARO.Game
 
         void Guide()
         {
-            if (_near.Count == 0) return; if (_guide) _choice = (_choice + 1) % Mathf.Min(_near.Count, 3); _guide = true; var w = _near[Mathf.Min(_choice, _near.Count - 1)]; _s.SetMarker(new Vector3((float)w.X, 0f, (float)w.Z)); _s.Say($"{w.Name}: {Warehouses.Away(w.AwayM)}, {w.Jobs.Count} open {(w.Jobs.Count == 1 ? "job" : "jobs")}.", 5f); Write();
+            if (_later) { _later = false; Write(); return; } if (_near.Count == 0) return; if (_guide) _choice = (_choice + 1) % Mathf.Min(_near.Count, 3); _guide = true; var w = _near[Mathf.Min(_choice, _near.Count - 1)]; _s.SetMarker(new Vector3((float)w.X, 0f, (float)w.Z)); _s.Say($"{w.Name}: {Warehouses.Away(w.AwayM)}, {w.Jobs.Count} open {(w.Jobs.Count == 1 ? "job" : "jobs")}.", 5f); Write();
         }
 
         // ---------------------------------------------------------------- what the driver sees: a line on the left, and the list when standing there
@@ -102,13 +102,15 @@ namespace ARO.Game
             _canvas = UIKit.CreateCanvas("WarehouseHud", 10); _canvas.transform.SetParent(transform, false); Vector2 a = new Vector2(0f, 1f);
             _row = Make("NextWarehouse", 232f, 324f, out var r); _rowTitle = UIKit.Label(r, "WAREHOUSE NEARBY", 15, Brand.Gold, TextAnchor.UpperLeft, a, a, new Vector2(30f, -36f), new Vector2(370f, -14f)); _rowName = UIKit.Label(r, "", 21, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(30f, -76f), new Vector2(376f, -38f)); _rowName.horizontalOverflow = HorizontalWrapMode.Wrap; _rowName.resizeTextForBestFit = true; _rowName.resizeTextMinSize = 14; _rowName.resizeTextMaxSize = 21;
             var go = Hit(r, "Btn_WarehouseGo", new Vector2(384f, -74f), new Vector2(476f, -18f), Brand.Gold, Guide); _go = UIKit.Label(go.transform, "GO", 22, Brand.Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); _go.fontStyle = FontStyle.Bold;
-            _card = Make("Warehouse", 232f, 764f, out var c); _title = UIKit.Label(c, "", 26, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(30f, -50f), new Vector2(476f, -14f)); _title.fontStyle = FontStyle.Bold; _sub = UIKit.Label(c, "", 17, Brand.Gold, TextAnchor.UpperLeft, a, a, new Vector2(30f, -78f), new Vector2(476f, -52f));
+            var line = Hit(r, "Btn_WarehouseLine", new Vector2(0f, -92f), new Vector2(492f, 0f), new Color(1f, 1f, 1f, 0f), () => { if (_phone || _later) Guide(); }); line.transform.SetAsFirstSibling();
+            _card = Make("Warehouse", 232f, 778f, out var c); _title = UIKit.Label(c, "", 26, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(30f, -50f), new Vector2(360f, -14f)); _title.horizontalOverflow = HorizontalWrapMode.Wrap; _title.resizeTextForBestFit = true; _title.resizeTextMinSize = 16; _title.resizeTextMaxSize = 26; _title.fontStyle = FontStyle.Bold; _sub = UIKit.Label(c, "", 17, Brand.Gold, TextAnchor.UpperLeft, a, a, new Vector2(30f, -78f), new Vector2(476f, -52f));
             for (int i = 0; i < _rows.Length; i++)
             {
                 int k = i; float y = -90f - i * 116f; var back = Hit(c, "Btn_WarehouseJob" + (i + 1), new Vector2(28f, y - 106f), new Vector2(476f, y), new Color(1f, 1f, 1f, 0.06f), () => { _pick = k; Write(); }); var t = back.transform;
                 _rows[i] = new Row { Back = back, Edge = UIGfx.Panel(t, "Mark", Brand.Gold, Vector2.zero, new Vector2(0f, 1f), new Vector2(8f, 14f), new Vector2(12f, -14f), true), Cargo = UIKit.Label(t, "", 23, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(26f, -44f), new Vector2(300f, -12f)), Needs = UIKit.Label(t, "", 17, Soft, TextAnchor.UpperLeft, a, a, new Vector2(26f, -98f), new Vector2(330f, -46f)), Pay = UIKit.Label(t, "", 23, Brand.Gold, TextAnchor.UpperRight, a, a, new Vector2(290f, -44f), new Vector2(434f, -12f)) }; _rows[i].Pay.fontStyle = FontStyle.Bold;
             }
-            _takeBack = Hit(c, "Btn_WarehouseTake", new Vector2(28f, -516f), new Vector2(476f, -446f), Brand.Gold, () => _ = Take()); _take = UIKit.Label(_takeBack.transform, "", 24, Brand.Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); _take.fontStyle = FontStyle.Bold; _canvas.enabled = false;
+            var close = Hit(c, "Btn_WarehouseLater", new Vector2(372f, -80f), new Vector2(476f, -10f), new Color(1f, 1f, 1f, 0.10f), () => { _later = true; Write(); }); _close = UIKit.Label(close.transform, "LATER", 19, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            _takeBack = Hit(c, "Btn_WarehouseTake", new Vector2(28f, -528f), new Vector2(476f, -446f), Brand.Gold, () => _ = Take()); _take = UIKit.Label(_takeBack.transform, "", 24, Brand.Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); _take.fontStyle = FontStyle.Bold; _canvas.enabled = false;
         }
 
         void Fade(Box b, bool on)
@@ -116,10 +118,20 @@ namespace ARO.Game
             if (b == null) return; b.At = Mathf.MoveTowards(b.At, on ? 1f : 0f, Time.unscaledDeltaTime * 5f); b.Group.alpha = b.At; b.Group.blocksRaycasts = b.Group.interactable = on; bool any = _row.At > 0f || _card.At > 0f; if (_canvas.enabled != any) _canvas.enabled = any;
         }
 
+        /// <summary>On a phone the list stands in the middle and as large as a finger needs, the line clear of the controls (NetCore/HitchPanel.cs, WarehousePanel); with keys both stand on the left.</summary>
+        void Fit()
+        {
+            var l = TouchControls.Around; if (l == _around) return; _around = l; _phone = l != null; var a = (RectTransform)_row.Group.transform; var b = (RectTransform)_card.Group.transform; a.pivot = b.pivot = new Vector2(0f, 1f);
+            if (l == null) { a.anchoredPosition = b.anchoredPosition = new Vector2(28f, -232f); a.localScale = b.localScale = Vector3.one; return; }
+            float u = TouchControls.PixelsPerPoint / Hud.PixelsPerUnit; var (r, c) = WarehousePanel.Place(l); void At(RectTransform t, TouchRect q, float w) { t.anchoredPosition = new Vector2(q.Left * u, (q.Top - l.Screen.H) * u); t.localScale = Vector3.one * (q.W * u / w); } At(a, r, WarehousePanel.RowW); At(b, c, WarehousePanel.CardW);
+            Debug.Log(System.FormattableString.Invariant($"[Touch] warehouse row={r.Left:0},{l.Screen.H - r.Top:0},{r.W:0},{r.H:0} card={c.Left:0},{l.Screen.H - c.Top:0},{c.W:0},{c.H:0}"));
+        }
+
         /// <summary>Texts are only written when they say something new.</summary>
         void Write()
         {
-            string now; if (_at != null) now = $"{_at.Name}|{_at.Jobs.Count}|{_pick}|{_busy}|{_at.Jobs[0].Index}"; else if (_near.Count > 0) { var w = _near[Mathf.Min(_guide ? _choice : 0, _near.Count - 1)]; now = $"{w.Name}|{Warehouses.Away(w.AwayM)}|{Side(w)}|{_guide}"; } else now = ""; if (now == _shown) return; _shown = now;
+            string now; if (_at != null && _later) now = "later|" + _at.Name; else if (_at != null) now = $"{_at.Name}|{_at.Jobs.Count}|{_pick}|{_busy}|{_at.Jobs[0].Index}"; else if (_near.Count > 0) { var w = _near[Mathf.Min(_guide ? _choice : 0, _near.Count - 1)]; now = $"{w.Name}|{Warehouses.Away(w.AwayM)}|{Side(w)}|{_guide}"; } else now = ""; if (now == _shown) return; _shown = now;
+            if (_at != null && _later) { _rowTitle.text = "LOADS WAIT HERE"; _rowName.text = _at.Name; _go.text = "OPEN"; return; }
             if (_at == null)
             {
                 if (_near.Count == 0) return; var w = _near[Mathf.Min(_guide ? _choice : 0, _near.Count - 1)]; _rowTitle.text = (_guide ? "GOING TO   " : "WAREHOUSE NEARBY   ") + w.Jobs.Count + (w.Jobs.Count == 1 ? " JOB" : " JOBS"); _rowName.text = $"{w.Name}, {Warehouses.Away(w.AwayM)} {Side(w)}"; _go.text = _guide && _near.Count > 1 ? "NEXT" : "GO"; return;
