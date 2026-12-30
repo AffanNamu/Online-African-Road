@@ -13,6 +13,7 @@ def make_race(sub):
     M["race: lorries take car wheels"] = R("if b[3] <> '' and d.category in ('truck','bus') then raise exception 'keeps_own_wheels'; end if;")
     M["race: the first vehicle can be sold"] = R("if d.price <= 0 or d.id = 'car_hatch_01' then return 'starter_vehicle'; end if;")
     M["race: a vehicle sold in the middle of a job"] = R("if exists (select 1 from job_assignments where vehicle_id = v.id and status in ('accepted','in_progress')) then return 'vehicle_on_job'; end if;")
+    M["race: a truck sold in the middle of a contract"] = R("if v_busy then return 'vehicle_on_job'; end if;")
     M["race: somebody else's vehicle sold"] = R("where id = p_vehicle and player_id = v_uid for update;      -- the second of two", "where id = p_vehicle for update;      -- the second of two")
     M["race: a sale without the row lock (defence in depth: the ledger key also stops the second payment: expected to SURVIVE)"] = R("where id = p_vehicle and player_id = v_uid for update;      -- the second of two", "where id = p_vehicle and player_id = v_uid;      -- the second of two")
     M["race: damage does not matter when selling"] = R("- ceil(v.damage_pct * 10)")

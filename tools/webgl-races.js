@@ -3,7 +3,7 @@
 // grid to the result, that the order is the order of the engines, and that the real car needed the time the race rules promise. Whether it LOOKS right is for a person to judge from the pictures.
 const http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(process.argv[2] || 'Builds/WebGL'), which = process.argv[3] || 'weaker';
-const RACES = { weaker: 'race=street&vehicle=car_saloon_01&stage=0&hour=16', stronger: 'race=street&vehicle=car_saloon_01&stage=1&hour=16&look=blue,dark,mesh,gold', kings: 'race=kings&vehicle=car_sport_01&stage=0&hour=19.6', trial: 'race=trial&vehicle=car_coupe_01&stage=1&hour=17.5&look=red', menu: 'race=menu&vehicle=car_saloon_01&hour=16', shop: 'race=shop&vehicle=car_hatch_01&hour=16', photos: 'race=photos&vehicle=van_danfo_01&hour=16' };
+const RACES = { weaker: 'race=street&vehicle=car_saloon_01&stage=0&hour=16', stronger: 'race=street&vehicle=car_saloon_01&stage=1&hour=16&look=blue,dark,mesh,gold', kings: 'race=kings&vehicle=car_sport_01&stage=0&hour=19.6', trial: 'race=trial&vehicle=car_coupe_01&stage=1&hour=17.5&look=red,,,', menu: 'race=menu&vehicle=car_saloon_01&hour=16', shop: 'race=shop&vehicle=car_hatch_01&hour=16', photos: 'race=photos&vehicle=van_danfo_01&hour=16' };
 const PLACE = { weaker: 2, stronger: 1, kings: 1 };       // docs/RACES.md: 200 hp against 230; 240 against 230; 730 against 670
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
 const results = []; const check = (n, ok, d) => { results.push({ n, ok: !!ok, d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };
