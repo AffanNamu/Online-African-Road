@@ -1,5 +1,5 @@
 // Players make a room of their own and play in it together: the REAL WebGL build, a REAL throw-away backend (tools/e2e/up.sh) and the real online service, one browser for each player.
-// Usage: source /tmp/aro-e2e.env && node tools/webgl-rooms.js [prefix] [job|drive|race ...]      Nothing of the live game is touched: the database is made for this run, and the sessions are private.
+// Usage: source /tmp/aro-e2e.env && node tools/webgl-rooms.js [prefix] [job|drive|race|quick ...]      Nothing of the live game is touched: the database is made for this run, and the sessions are private.
 // Everything a player does is clicked; what comes of it is read from the database and from what each player's own game says it sees. Whether it LOOKS right is for a person to judge from the pictures.
 const fs = require('fs'), { execFileSync } = require('child_process'); const { chromium } = require('playwright');
 const BASE = process.env.E2E_URL, ANON = process.env.E2E_ANON_KEY, DB_URL = process.env.E2E_DB_URL; if (!BASE || !ANON || !DB_URL) { console.error('source /tmp/aro-e2e.env first (tools/e2e/up.sh)'); process.exit(2); }
@@ -51,6 +51,15 @@ async function room(label, leaderName, friendName, plan, place) {
   for (const p of [a, b]) await p.page.setViewportSize({ width: 720, height: 405 });
   const [sa, sb] = await Promise.all([seen(a, friendName), seen(b, leaderName)]); check(`${leaderName} sees ${friendName}`, sa, sa); check(`${friendName} sees ${leaderName}`, sb, sb); return { a, b, convoy };
 }
+/** "RACE REAL PLAYERS", pressed in the race menu on the race ground, as a player does. Returns what the game says came of it. */
+async function quick(p) {
+  check(`${p.name} opens Races`, await p.click('Nav_Races', /\[Drive\] ground ready/, 240, 2)); await sleep(9000); await p.shot(`quick-1-menu-${p.name.toLowerCase()}`); const from = p.logs.length;
+  for (let k = 0; k < 6; k++) {      // the button's place on the 1920x1080 stage; the race menu does not write its buttons to the log
+    const b = await p.page.locator('#unity-canvas').boundingBox(); await p.page.mouse.move(b.x + 0.615 * b.width, b.y + 0.1417 * b.height); await sleep(400); await p.page.mouse.down(); await sleep(500); await p.page.mouse.up(); say(`${p.name} CLICK race real players`);
+    if (await p.wait(/\[Multiplayer\] convoys state=/, 20, from)) break;
+  }
+  return p.wait(/\[QuickRace\] (joined|opened ok=\w+)/, 60, from);
+}
 async function drive(p, other, secs) {      // the leader drives off; the friend watches
   await p.page.mouse.click(360, 200); await p.page.keyboard.down('w'); await sleep(secs * 1000); await p.page.keyboard.up('w'); const re = new RegExp(`sees ${p.name} in \\w+ pos=\\((-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+)\\)`);
   const track = other.logs.slice(other.mark).map(l => re.exec(l)).filter(Boolean).map(m => [+m[1], +m[3]]); const far = track.length ? Math.hypot(track[track.length - 1][0] - track[0][0], track[track.length - 1][1] - track[0][1]) : 0; check(`${other.name} saw ${p.name} drive`, far > 10, `${far.toFixed(0)} m`);
@@ -82,8 +91,21 @@ const over = async r => { for (const p of [r.a, r.b]) check(`${p.name}: no excep
       await sleep(6000); await Promise.all([r.a.shot('race-5-emeka'), r.b.shot('race-5-zainab')]); for (const p of [r.a, r.b]) await p.page.keyboard.press('F9', { delay: 1500 });
       const fin = await Promise.all([r.a, r.b].map(p => p.wait(/\[RoomRace\] home after/, 420))); check('both finish', fin[0] && fin[1], fin.join(' | ')); check('each hears when the other was home', await r.a.wait(/\[RoomRace\] Zainab is home after/, 60) && await r.b.wait(/\[RoomRace\] Emeka is home after/, 60)); for (const p of [r.a, r.b]) await p.page.keyboard.press('F9', { delay: 1500 }); await sleep(6000); await Promise.all([r.a.shot('race-6-result-emeka'), r.b.shot('race-6-result-zainab')]); await over(r);
     }
+    if (which.includes('quick')) {      // only by name: a build older than "Race real players" does not have the button
+      console.log('--- quick'); const [a, b] = await Promise.all([player('Tunde'), player('Halima')]);
+      const one = await quick(a); check('nobody waits, so the first player opens a race', /opened ok=True/.test(one || ''), one); await sleep(4000); await a.shot('quick-2-tunde-waits');
+      const two = await quick(b); check('the second player finds it, joins and is ready', /joined/.test(two || ''), two); await sleep(6000); await Promise.all([a.shot('quick-3-tunde-has-company'), b.shot('quick-3-halima-ready')]);
+      check('both are in one convoy for one race', db(`select count(*) from convoy_members m join convoys c on c.id = m.convoy_id where c.leader_id = '${a.id}' and c.disbanded_at is null and c.activity = 'race'`) === '2' && db(`select count(*) from convoys where disbanded_at is null and leader_id in ('${a.id}','${b.id}')`) === '1');
+      for (const p of [a, b]) p.mark = p.logs.length;
+      check('the first player starts', await a.click('Btn_LobbyStart', /\[Room\] on the road/, 240, 2)); check('the second comes along', await b.click('Btn_LobbyJoinRoad', /\[Room\] on the road/, 240, 2));
+      for (const p of [a, b]) await p.page.setViewportSize({ width: 720, height: 405 });
+      const go = await Promise.all([a, b].map(async p => { const l = await p.wait(/\[Race\] grid ready, 2 players/, 240, p.mark); await p.page.keyboard.press('F9', { delay: 1500 }); return l; })); check('both are on the grid of one race', go[0] && go[1], go.join(' | '));
+      const said = (await Promise.all([a, b].map(p => p.wait(/\[Race\] go t=[\d.]+ shared=[\d.]+/, 90, p.mark)))).map(l => l && +/shared=([\d.]+)/.exec(l)[1]); check('the signal is the same for both', said[0] && said[1] && Math.abs(said[0] - said[1]) < 1, `${Math.abs(said[0] - said[1]).toFixed(2)} s apart`);
+      const fin = await Promise.all([a, b].map(p => p.wait(/\[RoomRace\] home after/, 420, p.mark))); check('both finish', fin[0] && fin[1], fin.join(' | ')); check('each hears when the other was home', await a.wait(/\[RoomRace\] Halima is home after/, 60) && await b.wait(/\[RoomRace\] Tunde is home after/, 60));
+      for (const p of [a, b]) await p.page.keyboard.press('F9', { delay: 1500 }); await sleep(6000); await Promise.all([a.shot('quick-4-result-tunde'), b.shot('quick-4-result-halima')]); await over({ a, b });
+    }
   } catch (e) { check('the test ran to its end', false, String(e).slice(0, 400)); }
-  const keep = all.filter(l => /\[(Online|Session|Room|RoomRace|Race|Multiplayer|Route|Drive|Perf|Smoke|Bump|Eyes)\]|HTTP|PAGEERROR|CLICK|TARGET \w+:|rror|xception|arning/.test(l)).map(l => l.slice(0, 420)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 6000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
+  const keep = all.filter(l => /\[(Online|Session|Room|RoomRace|QuickRace|Race|Multiplayer|Route|Drive|Perf|Smoke|Bump|Eyes)\]|HTTP|PAGEERROR|CLICK|TARGET \w+:|rror|xception|arning/.test(l)).map(l => l.slice(0, 420)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 6000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   if (results.some(r => !r.ok)) { console.log('--- what the games said'); keep.filter(l => !/ at=\d|\[Perf\]|\[Drive\] t=/.test(l)).slice(-160).forEach(l => console.log(l.slice(0, 300))); }
   for (const b of open) await b.close().catch(() => { }); process.exit(results.length && results.every(r => r.ok) ? 0 : 1);
 })();
