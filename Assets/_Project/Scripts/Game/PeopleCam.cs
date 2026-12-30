@@ -17,32 +17,32 @@ namespace ARO.Game
     {
         public CrowdRenderer crowd; public DrivingSession drive;
         float _seen = -1f, _next; int _shot; Vector3 _subject, _front, _centre; readonly System.Collections.Generic.List<Vector3> _done = new System.Collections.Generic.List<Vector3>();
-        const int Shots = 7;
+        const int Shots = 6;
 
         void LateUpdate()
         {
             if (crowd == null || crowd.Shown.Count == 0) return;
             if (_seen < 0f) { _seen = Time.unscaledTime; _next = _seen + 4f; return; }                  // let the chunks and the crowd settle first
             if (Time.unscaledTime < _next || _shot >= Shots) { if (_shot > 0) Hold(); return; }
-            if (_shot < 3 && Group()) return; if (_shot == 0) Pick(); else if (_shot >= 2 && !PickOther()) return;
+            if (_shot < 4 && Group()) return; if (_shot == 0) Pick(); else if (_shot >= 2 && !PickOther()) return;
             if (_posing) { _posing = false; crowd.Extra.Clear(); } _shot++; _next = Time.unscaledTime + 5f; Hold();
             Debug.Log($"[PeopleCam] shot {_shot} {(_shot == 1 ? "close" : _shot == 2 ? "group" : "along")}: subject at ({_subject.x:F1}, {_subject.z:F1}), {crowd.Shown.Count} people drawn, people={(crowd.Real ? "real" : "code-built")}");
         }
 
         Vector3 _stand, _look, _side; bool _posed;
-        /// <summary>The ten people of the streets on the walkway ahead of the vehicle, looking at the camera: the first five, the other five, then all from behind.</summary>
+        /// <summary>The ten people of the streets on the walkway ahead of the vehicle, looking at the camera: the first five, the other five, all from behind, then one from close by.</summary>
         bool Group()
         {
             var v = drive != null ? drive.Vehicle : null; if (v == null || !crowd.Real) return false; if (drive.Holding) return true; var cam = Camera.main; if (cam == null) return false;
             if (!_posed)
             {
-                _posed = true; _look = v.transform.forward; _look.y = 0f; _look.Normalize(); _side = Vector3.Cross(Vector3.up, _look); _stand = v.transform.position + _side * 4.3f + _look * 13f; var follow = FindFirstObjectByType<FollowCamera>(); if (follow != null) follow.enabled = false;
-                for (int i = 0; i < 10; i++) { int row = i / 5, k = i % 5; var p = _stand + _look * (row * 7f + (k % 2) * 0.7f) + _side * ((k - 2) * 0.82f); float turn = (i * 37 % 61) - 30f; crowd.Extra.Add(new CrowdAgent { Design = i, Colourway = i % 3, Skin = i % 3, Rank = 0.05f * i, Offset = 0.7f * i, Source = "test", Spot = new V3(p.x, crowd.streamer.route != null ? crowd.streamer.route.GroundY(p.x, p.z, p.y) : p.y, p.z), Yaw = Quaternion.LookRotation(-_look).eulerAngles.y + turn }); }
+                _posed = true; _look = v.transform.forward; _look.y = 0f; _look.Normalize(); _side = Vector3.Cross(Vector3.up, _look); _stand = v.transform.position + _side * 2.75f + _look * 13f; var follow = FindFirstObjectByType<FollowCamera>(); if (follow != null) follow.enabled = false;
+                for (int i = 0; i < 10; i++) { int row = i / 5, k = i % 5; var p = _stand + _look * (row * 9f + (k - 2) * 1.15f) + _side * (k % 2 == 0 ? 0.42f : -0.42f); float turn = (i * 37 % 61) - 30f; crowd.Extra.Add(new CrowdAgent { Design = i, Colourway = i % 3, Skin = i % 3, Rank = 0.05f * i, Offset = 0.7f * i, Source = "test", Spot = new V3(p.x, crowd.streamer.route != null ? crowd.streamer.route.GroundY(p.x, p.z, p.y) : p.y, p.z), Yaw = Quaternion.LookRotation(-_look).eulerAngles.y + turn }); }
                 _next = Time.unscaledTime + 3f; return true;
             }
-            _shot++; _next = Time.unscaledTime + 5f; var at = _stand + _look * (_shot == 2 ? 7f : 0f); at.y = crowd.streamer.route != null ? crowd.streamer.route.GroundY(at.x, at.z, at.y) : at.y; _subject = at; if (_shot < 3) _done.Add(at);
-            cam.transform.position = _shot < 3 ? at - _look * 4.9f - _side * 0.5f + Vector3.up * 1.6f : at + _look * 12f - _side * 3f + Vector3.up * 2f; cam.transform.LookAt(at + (_shot == 3 ? _look * 5f : Vector3.zero) + Vector3.up * 0.95f); _hold = (cam.transform.position, cam.transform.rotation); _posing = true;
-            Debug.Log($"[PeopleCam] shot {_shot} {(_shot < 3 ? "five of the ten" : "all from behind")}: people=real"); return true;
+            _shot++; _next = Time.unscaledTime + 5f; var at = _stand + _look * (_shot == 2 ? 9f : 0f); at.y = crowd.streamer.route != null ? crowd.streamer.route.GroundY(at.x, at.z, at.y) : at.y; _subject = at; if (_shot < 3) _done.Add(at);
+            cam.transform.position = _shot < 3 ? at - _look * 4.3f - _side * 3.1f + Vector3.up * 1.6f : _shot == 3 ? at + _look * 15f - _side * 2.4f + Vector3.up * 1.9f : at - _look * 4.6f - _side * 1.5f + Vector3.up * 1.6f; cam.transform.LookAt(at + (_shot == 3 ? _look * 6f : _shot == 4 ? -_look * 2.3f + _side * 0.3f : Vector3.zero) + Vector3.up * (_shot == 4 ? 1.35f : 0.9f)); _hold = (cam.transform.position, cam.transform.rotation); _posing = true;
+            Debug.Log($"[PeopleCam] shot {_shot} {(_shot < 3 ? "five of the ten" : _shot == 3 ? "all from behind" : "a face")}: people=real"); return true;
         }
         (Vector3 at, Quaternion rot) _hold; bool _posing;
 
