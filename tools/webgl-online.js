@@ -85,7 +85,7 @@ if (process.argv.includes('--selftest')) {
     if (m.ok) {
       const { a, b } = m, stop = awake(b); if (await ready('cars', a, b)) { await b.page.keyboard.down('Space');      // Ada stands with the handbrake on
         const r = await ram('first hit', a, b, 15); if (r) { check('first hit: it was a real one', r.closing >= 15 && r.after < r.before, `${r.closing} km/h, Musa from ${r.before} to ${r.after} km/h, Ada ends ${r.moved.toFixed(1)} m further`); check('first hit: Musa is to blame, Ada is not', r.blame > 0.7 && r.other && r.other.blame < 0.3, `${r.blame} and ${r.other && r.other.blame}`); check('first hit: Ada is pushed away', r.moved > 0.3 && r.moved < 40, `${r.moved.toFixed(1)} m`); }
-        agree('first hit', a, b); await picture('1-crash', [a, b], a);      // it stays there: from far away the next hits would be so hard that its engine stops
+        await key(a, 'Space', 4000); agree('first hit', a, b); await picture('1-crash', [a, b], a);      // it stays there: from far away the next hits would be so hard that its engine stops
        
         for (const n of ['second', 'third', 'fourth']) { if (a.logs.some(l => /\[Bump\] out for ramming/.test(l))) break; await key(a, 's', 1100); await key(a, 'Space', 1200); await ram(`${n} hit`, a, b, 12, 2500); }
         const out = await a.waitFor(/\[Bump\] out for ramming/, 5); check('whoever rams again and again is taken out', out, out); const n = b.logs.length; const thru = await b.waitFor(/sees Musa .* solid=False/, 10, n); check("Ada's game lets them pass through", thru, thru);
