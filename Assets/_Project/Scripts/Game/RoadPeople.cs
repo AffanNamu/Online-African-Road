@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ARO.Backend;
 using ARO.Multiplayer;
 using ARO.NetCore;
 using ARO.World;
@@ -146,6 +147,27 @@ namespace ARO.Game
         {
             if (!_svc.Api.IsSignedIn) { Debug.Log("[People] a test page: no server is asked"); return (SmokeMode.NetName != null, false); }
             var r = await _svc.Friends.Send(id); bool had = !r.Ok && r.ErrorCode == "already_friends"; Debug.Log($"[People] friend request ok={r.Ok} {(r.Ok ? r.Value.status : r.ErrorCode)}"); if (!r.Ok && !had && r.ErrorCode != "request_pending") { Say(r.UserMessage, Severity.Warning); return (false, false); } return (true, had || r.Ok && r.Value.status == "accepted");
+        }
+
+        // ------------------------------------------------------------------ the friends, wherever they are
+        PersonDto[] _friends = new PersonDto[0]; float _friendsAt = -99f; string _friendsText = ""; bool _friendsLoading; public int FriendsVersion { get; private set; } public bool FriendsKnown { get; private set; } public PersonDto[] Friends => _friends; public bool SignedIn => _svc.Api.IsSignedIn; public bool InConvoy => _svc.Convoys.CurrentConvoyId != null;
+        readonly HashSet<string> _invited = new HashSet<string>(); public bool Invited(string id) => _invited.Contains(id);
+        /// <summary>The page is open: the friends who are online, first of all those who drive. Asked for at most every 20 seconds, and never while the page is shut.</summary>
+        public async void LoadFriends()
+        {
+            if (_friendsLoading || !SignedIn || Time.unscaledTime - _friendsAt < 20f) return; _friendsLoading = true; _friendsAt = Time.unscaledTime;
+            try { var r = await _svc.Friends.LoadFriends(); if (r.Ok) { var l = new List<PersonDto>(); foreach (var f in r.Value.items ?? new PersonDto[0]) if (f.presence != null && f.presence.online) l.Add(f); l.Sort((a, b) => (a.presence.activity == "driving" ? 0 : 1) - (b.presence.activity == "driving" ? 0 : 1)); _friends = l.ToArray(); var sb = new System.Text.StringBuilder(); foreach (var f in l) sb.Append(f.display_name).Append(": ").Append(DoingOf(f)).Append("; "); string now = sb.ToString(); if (!FriendsKnown || now != _friendsText) { _friendsText = now; FriendsKnown = true; FriendsVersion++; Debug.Log($"[People] friends online={l.Count} {now}"); } } }
+            finally { _friendsLoading = false; }
+        }
+        public string DoingOf(PersonDto f) => FriendsRules.ActivityText(new PersonCard { HasPresence = true, Online = true, Activity = f.presence.activity ?? "", Route = f.presence.route_code ?? "", City = f.presence.city_slug ?? "" }, DateTimeOffset.UtcNow);
+        /// <summary>A friend is in another city and a road leads there: that road's goal.</summary>
+        public CarNav.CityGoal? WayTo(PersonDto f)
+        {
+            string city = f.presence.city_slug; if (_nav == null || string.IsNullOrEmpty(city) || f.presence.activity == "menu" || _route != null && DriveRegions.Get(_route.routeId).CityId == city) return null; foreach (var c in _nav.Cities()) if (DriveRegions.Known(c.Route) && DriveRegions.Get(c.Route).CityId == city) return c; return null;
+        }
+        public async void Invite(PersonDto f)
+        {
+            string n = (f.display_name ?? "").Replace('<', ' '); if (!_invited.Add(f.player_id)) return; FriendsVersion++; var r = await _svc.Convoys.InviteFriend(f.player_id); if (r.Ok) Say(n + " is invited to your convoy", Severity.Success); else { if (r.ErrorCode != "already_invited") { _invited.Remove(f.player_id); FriendsVersion++; } Say(r.UserMessage, Severity.Warning); }
         }
 
         // ------------------------------------------------------------------ convoy invitations
