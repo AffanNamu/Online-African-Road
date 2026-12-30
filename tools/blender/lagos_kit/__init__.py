@@ -1,0 +1,1 @@
+"""The Lagos kit: towers, tenements, churches, the Central Mosque and the cathedral of the Lagos city route, built from code with the transport kit's parts and surface bake. See docs/LAGOS_CITY.md."""

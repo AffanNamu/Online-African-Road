@@ -186,7 +186,12 @@ namespace ARO.Game
         {
             _bar.rectTransform.sizeDelta = new Vector2(Mathf.Max(8f, (W - 116f) * _call.Share), 6f); if (_call.Stage == HelpStage.Coming && _truck != null) { int m = Mathf.Max(0, Mathf.RoundToInt(Vector3.Distance(_truck.Go.transform.position, _v.transform.position) / 5f) * 5); _sub.text = m > 14 ? "Our truck is " + m + " m away." : "Our truck is here."; }
         }
-        void Show(bool on) { if (_panel != null && _panel.activeSelf != on) _panel.SetActive(on); }
+        void Show(bool on)
+        {
+            if (_panel == null) return; on &= !CarScreen.Covers; if (_panel.activeSelf != on) _panel.SetActive(on);
+            if (on && _up != CarScreen.Inside) { _up = CarScreen.Inside; _box.anchorMin = _box.anchorMax = _box.pivot = new Vector2(0.5f, _up ? 1f : 0f); _box.anchoredPosition = new Vector2(0f, _up ? -170f : 150f); LogPlace(); }      // from the driver's seat it hangs above the road, clear of the speed meter and the map
+        }
+        bool _up;
         void Shade()
         {
             if (_blackTo > 0f && _call.Stage == HelpStage.Done && _call.Time < HelpCall.DoneSeconds - 1.1f) return; _black = Mathf.MoveTowards(_black, _blackTo, Time.unscaledDeltaTime * 1.1f); var c = new Color(0f, 0f, 0f, Mathf.SmoothStep(0f, 1f, _black)); if (_shade.color != c) { _shade.color = c; _shadeT.color = new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, c.a); _shadeT.text = _black > 0.01f ? "To the garage" : ""; }

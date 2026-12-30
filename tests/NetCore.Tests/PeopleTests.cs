@@ -158,20 +158,35 @@ public class PeopleTests
         Assert.NotEmpty(agents);
         var plateAnchored = new HashSet<CrowdAgent>();          // people of a plate's own shelters, kiosks and stalls stand on the plate (never on a carriageway)
         foreach (var (x0, z0) in Chunks(m)) { var inst = PropScatter.PlaceChunk(m, x0, z0, x0 + 200f, z0 + 200f).Where(i => CrowdPlanner.OnPlate(m, i)).ToList(); foreach (var a in CrowdPlanner.PlaceChunk(m, inst, Def, x0, z0, x0 + 200f, z0 + 200f)) if (!a.Source.StartsWith("walkway")) plateAnchored.Add(a); }
-        var onPlate = agents.Where(a => plateAnchored.Any(b => b.Source == a.Source && b.Anchor.X == a.Anchor.X && b.Anchor.Z == a.Anchor.Z)).ToHashSet();
+        var anchors = plateAnchored.Select(b => (b.Source, b.Anchor.X, b.Anchor.Z)).ToHashSet(); var onPlate = agents.Where(a => anchors.Contains((a.Source, a.Anchor.X, a.Anchor.Z))).ToHashSet();
+        // every box is filed under each 25 m square its circle touches: the same check for the same people, without asking every box of the city about every step (24 minutes for the bigger Kano)
+        var near = boxes.SelectMany(b => { float q = 0.5f * (float)Math.Sqrt(b.Size.X * b.Size.X + b.Size.Z * b.Size.Z); return from i in Enumerable.Range(Cell(b.Centre.X - q), Cell(b.Centre.X + q) - Cell(b.Centre.X - q) + 1) from j in Enumerable.Range(Cell(b.Centre.Z - q), Cell(b.Centre.Z + q) - Cell(b.Centre.Z - q) + 1) select (cell: (i, j), box: b); }).ToLookup(t => t.cell, t => t.box);
+        int Cell(float v) => (int)Math.Floor(v / 25f);
         if (route == "ng-kano-city-e1") Assert.True(onPlate.Count(a => a.Source.StartsWith("stop")) >= 8, $"the bus terminal's four shelters have people waiting ({onPlate.Count(a => a.Source.StartsWith("stop"))})");
-        var near = new Dictionary<(int, int), List<BoxCollider3>>();      // the boxes by 20 m squares, so that a person is held against those around them and not against the whole city's (it took a quarter of an hour)
-        foreach (var b in boxes) { float reach = (float)Math.Sqrt(b.Size.X * b.Size.X + b.Size.Z * b.Size.Z) * 0.5f; for (int i = (int)Math.Floor((b.Centre.X - reach) / 20f); i <= (int)Math.Floor((b.Centre.X + reach) / 20f); i++) for (int j = (int)Math.Floor((b.Centre.Z - reach) / 20f); j <= (int)Math.Floor((b.Centre.Z + reach) / 20f); j++) { if (!near.TryGetValue((i, j), out var l)) near[(i, j)] = l = new List<BoxCollider3>(); l.Add(b); } }
         foreach (var a in agents)
             foreach (var p in a.Walks ? a.Path.Concat(Mid(a.Path)) : new[] { a.Spot })
             {
                 Assert.True(CrowdPlanner.OffRoad(m, p.X, p.Z, 0.25f, plates: !onPlate.Contains(a)), $"{route}: {a.Source} at ({p.X:0.0}, {p.Z:0.0}) is on a road, a plate or an island");
-                if (near.TryGetValue(((int)Math.Floor(p.X / 20f), (int)Math.Floor(p.Z / 20f)), out var around)) foreach (var b in around)
+                foreach (var b in near[(Cell(p.X), Cell(p.Z))])
                 {
                     float r = -b.YawDeg * (float)Math.PI / 180f, dx = p.X - b.Centre.X, dz = p.Z - b.Centre.Z, lx = dx * (float)Math.Cos(r) + dz * (float)Math.Sin(r), lz = -dx * (float)Math.Sin(r) + dz * (float)Math.Cos(r);
                     Assert.False(Math.Abs(lx) < b.Size.X * 0.5f - 0.05f && Math.Abs(lz) < b.Size.Z * 0.5f - 0.05f, $"{route}: {a.Source} at ({p.X:0.0}, {p.Z:0.0}) is inside the {b.Prop} box");
                 }
             }
+    }
+
+    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-apapa")] [InlineData("ng-lagos-victoria")] [InlineData("ng-abuja-central")] [InlineData("ng-kaduna-city")] [InlineData("ng-lokoja-city")] [InlineData("ng-yola-city")] [InlineData("ng-mubi-city")] [InlineData("ng-jos-city")] [InlineData("ng-jalingo-city")] [InlineData("ng-portharcourt-city")]
+    public void AlmostNobodyOfTheNewCitiesStandsInAPropOrOnARoad(string route)
+    {   // people are planned chunk by chunk, so the odd one still meets a prop of the next chunk: at most one in three hundred (before 29 December 2026 it was one in seven in Jos, where tricycles stood on the walkways)
+        var m = Model(route); var (agents, props) = Everything(m); int bad = 0; int Cell(float v) => (int)Math.Floor(v / 25f);
+        var near = PropBatcher.BoxColliders(props, Def).SelectMany(b => { float q = 0.5f * (float)Math.Sqrt(b.Size.X * b.Size.X + b.Size.Z * b.Size.Z); return from i in Enumerable.Range(Cell(b.Centre.X - q), Cell(b.Centre.X + q) - Cell(b.Centre.X - q) + 1) from j in Enumerable.Range(Cell(b.Centre.Z - q), Cell(b.Centre.Z + q) - Cell(b.Centre.Z - q) + 1) select (cell: (i, j), box: b); }).ToLookup(t => t.cell, t => t.box);
+        foreach (var a in agents.Where(x => !x.Source.StartsWith("station")))
+            if ((a.Walks ? a.Path : new[] { a.Spot }).Any(p => !CrowdPlanner.OffRoad(m, p.X, p.Z, 0.05f, plates: false) || near[(Cell(p.X), Cell(p.Z))].Any(b =>
+            {
+                float r = -b.YawDeg * (float)Math.PI / 180f, dx = p.X - b.Centre.X, dz = p.Z - b.Centre.Z;
+                return Math.Abs(dx * (float)Math.Cos(r) + dz * (float)Math.Sin(r)) < b.Size.X * 0.5f - 0.05f && Math.Abs(-dx * (float)Math.Sin(r) + dz * (float)Math.Cos(r)) < b.Size.Z * 0.5f - 0.05f;
+            }))) bad++;
+        Assert.True(agents.Count > 5000 && bad * 300 <= agents.Count, $"{route}: {bad} of {agents.Count} people stand in a prop or on a road");
     }
 
     [Theory, MemberData(nameof(Routes))]
@@ -240,6 +255,18 @@ public class PeopleTests
         Assert.All(day, v => Assert.True(v.dist <= 150f));
         Assert.True(CrowdPlanner.Visible(agents, 100.0, eye, 150f, 20, 1f).Count <= 20, "the low tier budget");
         Assert.All(night, v => Assert.Contains(day.Select(d => d.agent), a => ReferenceEquals(a, v.agent) || day.Count == 60));      // the night's people are among the day's (the same ones, fewer)
+    }
+
+    [Theory, InlineData("ng-lagos-island", 6f), InlineData("ng-kaduna-city", 4f)]
+    public void ACrowdedCityHasMoreWalkersSpreadOverTheWalkwayAndTheBudgetGoesToThoseInFront(string route, float per100)
+    {
+        var m = Model(route); Assert.Equal(per100, m.Spec.walkwayPeople); var st = CrowdPlanner.Stretches(m); float km = st.Sum(x => x.Length) / 1000f; Assert.InRange(st.Sum(x => x.Walkers) / (km * 10f), per100 * 0.9f, per100 * 1.15f);
+        var p = m.Main.Spline.PositionAt(m.Main.Spline.Length * 0.8f); float x0 = (float)Math.Floor(p.X / 200f) * 200f, z0 = (float)Math.Floor(p.Z / 200f) * 200f; var crowd = new List<CrowdAgent>();
+        for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) crowd.AddRange(CrowdPlanner.PlaceChunk(m, new List<PropInstance>(), _ => null, x0 + i * 200f, z0 + k * 200f, x0 + i * 200f + 200f, z0 + k * 200f + 200f));
+        Assert.True(crowd.Count > 40, crowd.Count + " walkers"); foreach (var a in crowd) foreach (var q in a.Path) Assert.True(CrowdPlanner.OffRoad(m, q.X, q.Z, 0.05f), "off the walkway");
+        Assert.True(crowd.Select(a => { var c = m.AllCorridors.First(k => (k.Id ?? "main") == a.Source.Split(':')[1]); c.Spline.Nearest(a.Path[0].X, a.Path[0].Z, 60f, out _, out float lat, out _); return (int)(Math.Abs(lat) * 10f); }).Distinct().Count() > 8, "single file");
+        var eye = crowd[crowd.Count / 2].Anchor; var all = CrowdPlanner.Visible(crowd, 50.0, eye, 140f, 1000, 1f); var few = CrowdPlanner.Visible(crowd, 50.0, eye, 140f, 20, 1f, 0f, 1f);
+        int front = all.Count(v => v.dist <= 12f || v.pos.Z >= eye.Z); Assert.Equal(20, few.Count); Assert.Equal(Math.Min(20, front), few.Count(v => v.dist <= 12f || v.pos.Z >= eye.Z)); for (int i = 1; i < few.Count; i++) Assert.True(few[i].dist >= few[i - 1].dist);
     }
 
     [Fact]

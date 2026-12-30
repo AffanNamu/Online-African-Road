@@ -21,6 +21,7 @@ RULES = {
 BUDGET = {k: v[0] for k, v in RULES.items()}
 COL_MAX_TRIS = 255
 BOX_TRIS = 12
+TALL_MAX = 200.0              # NetCore.PropCatalogValidator.MaxTowerHeight
 NAME_OK = re.compile(r"^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*$")
 DUP_SUFFIX = re.compile(r"\.\d{3}$")
 LOD_RX = re.compile(r"^(.+)_lod([0-3])$")
@@ -40,7 +41,8 @@ def _lod_level(o):
     return 0
 
 
-def run(bpy, mathutils, kind: str, require_uvs: bool = True, require_collision: bool | None = None, asset_id: str | None = None) -> dict:
+def run(bpy, mathutils, kind: str, require_uvs: bool = True, require_collision: bool | None = None, asset_id: str | None = None, tall: bool = False) -> dict:
+    """`tall`: a building declared as a tower in its kit (Lagos, 2026-12-23) may be up to TALL_MAX high; its footprint keeps the ordinary limit, so a model in the wrong unit is still caught."""
     if kind not in RULES: raise ValueError(f"unknown asset kind '{kind}': {', '.join(RULES)}")
     budget, (smin, smax), need_col_default, category = RULES[kind]
     scene = bpy.context.scene; f = []
@@ -68,6 +70,9 @@ def run(bpy, mathutils, kind: str, require_uvs: bool = True, require_collision: 
     if len(seq) > 1 and seq[-1] > 0.10 * seq[0]: f.append(_f("error", "lods", f"the last LOD has {seq[-1]} triangles: at most 10% of LOD0 ({0.10 * seq[0]:.0f})"))
     if len(seq) == 1 and kind in ("buildings", "vegetation", "vehicles"): f.append(_f("warning", "lods", f"{kind} are seen from far away: add lower LODs ({{id}}_lod1 ...)"))
     longest = max(size)
+    if tall and kind == "buildings":
+        if not 40.0 <= size[2] <= TALL_MAX: f.append(_f("error", "scale", f"declared a tower but {size[2]:.2f} m high: a tower is 40 to {TALL_MAX:.0f} m"))
+        longest = max(size[0], size[1])
     if not (smin <= longest <= smax): f.append(_f("error", "scale", f"longest side {longest:.2f} m is outside {smin} to {smax} m for {kind} (is 1 unit one metre?)"))
     if abs(lo[2]) > 0.02: f.append(_f("error", "pivot", f"the lowest point is at z = {lo[2]:.3f} m; the ground must be z = 0 (+/- 0.02)"))
     cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2

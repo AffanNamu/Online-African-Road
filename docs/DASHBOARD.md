@@ -207,7 +207,7 @@ Edits are a *draft*: "Save Settings" stores and applies, "Reset to Default Setti
 | Time of Day | Real Time (West Africa clock) or a fixed Morning / Midday / Evening / Night (`TimeOfDay`) |
 | Traffic Density, Graphics Quality | OnReload: the traffic scale and the quality tier chosen when the world is built (`RenderingRig.Select`; a `?quality=` in the address still wins). The shared tier objects are never modified |
 | Shadows, Post Processing | live: the sun's shadows and the post-processing volume (`RenderingRig`) |
-| Show Minimap | the driving view's route map (`Hud`, `MinimapView`) |
+| Show Minimap | the card with the live map in the outside views (`CarScreen`, docs/CAR_SCREEN.md) |
 | Camera Shake | scales the shake of the chase view (`FollowCamera`); the other seven views are fixed or smooth and never shake (`docs/CAMERA.md`) |
 | Display Mode | `Screen.fullScreen` when Save is pressed (the browser only allows it after a click, so it is a session choice, never replayed at start-up) |
 | Show FPS Counter | a small counter bottom-right (`FpsOverlay`) |

@@ -136,6 +136,8 @@ namespace ARO.World
         }
 
         float _nextTrafficLog; readonly HashSet<int> _alive = new HashSet<int>(); long _spent, _drawn; int _shown, _steps;
+        /// <summary>Metres the player's vehicle is longer than a single vehicle (a long truck with its body on): the drivers behind keep clear of its end.</summary>
+        [System.NonSerialized] public float PlayerTail;
         /// <summary>What the traffic costs the processor since the last time this was asked, in thousandths of a second (the test log): for each picture, and for each of the fifty steps of a second.</summary>
         string Cost() { float k = 1000f / System.Diagnostics.Stopwatch.Frequency; string s = $"ms={_drawn * k / Mathf.Max(1, Time.frameCount - _shown):0.00} step={_spent * k / Mathf.Max(1, _steps):0.00}"; _spent = _drawn = 0; _steps = 0; _shown = Time.frameCount; return s; }
         void FixedUpdate() { long t = System.Diagnostics.Stopwatch.GetTimestamp(); Tick(); _steps++; _spent += System.Diagnostics.Stopwatch.GetTimestamp() - t; }
@@ -155,7 +157,7 @@ namespace ARO.World
                 var tan = route.TangentAt(ps);
                 int dir = Vector3.Dot(player.forward, tan) >= 0f ? 1 : -1;
                 float speed = player.TryGetComponent(out Rigidbody prb) ? prb.linearVelocity.magnitude : 0f;
-                _sim.SetPlayer(ps, speed, dir, 8f);
+                _sim.SetPlayer(ps, speed, dir, 8f + PlayerTail);
             }
             _sim.Step(Time.fixedDeltaTime, ps);
             Sync();
@@ -167,7 +169,7 @@ namespace ARO.World
             if (player != null)
             {
                 var f = player.forward; float speed = player.TryGetComponent(out Rigidbody prb) ? prb.linearVelocity.magnitude : 0f;
-                _net.SetPlayer(player.position.x, player.position.z, f.x, f.z, speed, 8f);
+                _net.SetPlayer(player.position.x - f.x * PlayerTail * 0.5f, player.position.z - f.z * PlayerTail * 0.5f, f.x, f.z, speed, 8f + PlayerTail);
             }
             else { var p0 = route.PositionAt(0f); _net.ClearPlayer(); _net.SetPlayerPosition(p0.x, p0.z); }
             _net.Step(Time.fixedDeltaTime);

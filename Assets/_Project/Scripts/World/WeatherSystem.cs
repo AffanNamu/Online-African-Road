@@ -26,6 +26,18 @@ namespace ARO.World
             rain = target = p.Rain; cloud = p.Cloud; Wetness = p.Wetness; if (p.Name == "wet") dryingSpeed = 0f;
         }
 
+        /// <summary>The real game: the weather of this route's city by the calendar and the clock (CityWeather). Null = no weather of its own (test pages, the Editor's test scenes).</summary>
+        public string city; float _nextLook; bool _looked;
+        /// <summary>The low tier draws a third of the drops.</summary>
+        public bool light;
+
+        void Look()
+        {
+            if (city == null || Time.unscaledTime < _nextLook) return; _nextLook = Time.unscaledTime + 1f;
+            var w = ARO.NetCore.CityWeather.At(city, System.DateTime.UtcNow); target = w.Rain; cloud = w.Cloud; if (timeOfDay != null) timeOfDay.dust = w.Dust;
+            if (!_looked) { _looked = true; rain = w.Rain; Wetness = w.Rain; Debug.Log($"[Weather] {city}: rain={w.Rain:0.00} cloud={w.Cloud:0.00} dust={w.Dust:0.00}"); }
+        }
+
         ParticleSystem _ps; ParticleSystem.EmissionModule _em;
         Color[] _baseColor; float[] _baseSmooth;
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), Smooth = Shader.PropertyToID("_Smoothness");
@@ -63,13 +75,14 @@ namespace ARO.World
                 if (Keyboard.current.f2Key.wasPressedThisFrame) target = target > 0.1f ? 0f : 0.9f;       // dev: toggle rain
                 if (Keyboard.current.f3Key.wasPressedThisFrame && timeOfDay != null) { timeOfDay.followWestAfricaTime = false; timeOfDay.hour = Mathf.Repeat(timeOfDay.hour + 2f, 24f); }
             }
+            Look();
             rain = Mathf.MoveTowards(rain, target, changeSpeed * Time.deltaTime);
             // Surfaces get wet quickly and dry slowly.
             Wetness = rain > Wetness ? Mathf.MoveTowards(Wetness, rain, 0.2f * Time.deltaTime) : Mathf.MoveTowards(Wetness, rain, dryingSpeed * Time.deltaTime);
 
             var cam = Camera.main;
             if (cam != null) _ps.transform.position = cam.transform.position + Vector3.up * 14f;
-            _em.rateOverTime = 4500f * rain;
+            _em.rateOverTime = (light ? 1500f : 4500f) * rain;
             if (timeOfDay != null) timeOfDay.overcast = ARO.NetCore.WeatherLook.Overcast(cloud, rain);
 
             for (int i = 0; i < roadMaterials.Length; i++) Apply(roadMaterials[i], _baseColor[i], _baseSmooth[i], Wetness);

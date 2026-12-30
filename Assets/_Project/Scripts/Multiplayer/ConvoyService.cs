@@ -29,6 +29,8 @@ namespace ARO.Multiplayer
 
         // ---- lobby (every one of these is decided by the server; the reply is the convoy as the server now sees it)
         public Task<Result<ConvoyInfo>> SetRoute(string routeCode) => _api.Call<ConvoyInfo>("set_convoy_route", JsonArgs.Obj(("p_route", routeCode)), idempotent: false);
+        /// <summary>Leader: what the room does together. The server checks it and clears everybody's ready flag when it changed.</summary>
+        public Task<Result<ConvoyInfo>> SetPlan(string activity, string place, string jobId, string race) => _api.Call<ConvoyInfo>("set_room_plan", JsonArgs.Obj(("p_activity", activity), ("p_place", place), ("p_job", jobId), ("p_race", race)), idempotent: false);
         public Task<Result<ConvoyInfo>> SetTags(string[] tags, string language = null) => _api.Call<ConvoyInfo>("set_convoy_tags", JsonArgs.Obj(("p_tags", tags), ("p_language", language)), idempotent: false);
         public Task<Result<ConvoyInfo>> SetReady(bool ready) => _api.Call<ConvoyInfo>("set_my_ready", JsonArgs.Obj(("p_ready", ready)), idempotent: false);
         public Task<Result<ChatPage>> Messages(long after = 0, int limit = 50) => _api.Call<ChatPage>("list_convoy_messages", JsonArgs.Obj(("p_after", after), ("p_limit", limit)));

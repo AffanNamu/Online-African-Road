@@ -18,6 +18,15 @@ namespace ARO.Game
         GameServices _svc; DrivingSession _drive; Hud _hud; BusSession _bus;
         Canvas _canvas; RectTransform _panel; Text _toast; float _toastUntil;
         bool _busy;
+        RaceSession _race;
+        /// <summary>Races (docs/RACES.md): the race button takes the player to the race ground with the same world reload as choosing a region.</summary>
+        public RaceSession Race { set { _race = value; if (value != null) { value.GoToRegion = SwitchRegion; value.FindPlayers = FindPlayers; } } }
+        /// <summary>The race menu's "race real players": pause, open the convoy page and look for a race there.</summary>
+        void FindPlayers(string race)
+        {
+            if (!_svc.Api.IsSignedIn || _svc.Profile == null) { _drive.Say("Sign in to race real players.", 6f); return; }
+            if (_drive.Active) { _drive.Pause(true); _hud.SetVisible(false); } _canvas.gameObject.SetActive(true); ShowMenu(); if (_dash != null) _ = _dash.FindQuickRace(race);
+        }
         bool _sessionLost;                                 // set by SupabaseClient.SessionExpired; handled on the main loop
 
         public void Init(GameServices svc, DrivingSession drive, Hud hud, BusSession bus)
@@ -29,7 +38,7 @@ namespace ARO.Game
             // The server writes the payout / level-up / achievement notifications itself; we only refresh what we show.
             _drive.JobCompleted += async r => { if (r != null) Toast($"Job complete: +{r.reward:N0} coins, +{r.xp:N0} XP", 5f); await _svc.RefreshPlayer(); _ = _svc.Notifications.RefreshUnread(); };
             _bus.RunCompleted += async result => { await _svc.RefreshPlayer(); _ = _svc.Notifications.RefreshUnread(); };
-            _svc.Session.StateChanged += (st, msg) => { if (!string.IsNullOrEmpty(msg)) Toast(msg, 6f); };
+            _svc.Session.StateChanged += (st, msg) => { if (!string.IsNullOrEmpty(msg) && !_svc.Session.IsStreet) Toast(msg, 6f); };      // a street comes and goes by itself: only a convoy's trouble is the player's business
             _svc.Api.SessionExpired += () => _sessionLost = true;
             _ = StartUp();
         }
@@ -54,8 +63,10 @@ namespace ARO.Game
             {
                 await Task.Yield();
                 Debug.Log("[Smoke] drive scenario: skipping sign-in");
+                if (SmokeMode.RaceEvent != null && _race != null) { _canvas.gameObject.SetActive(false); _hud.SetVisible(true); _race.BeginSmoke(); return; }
                 _drive.Enter(new OwnedVehicleDto { id = "smoke-truck", definition_id = SmokeMode.VehicleId ?? "truck_light_01", fuel_l = 120, damage_pct = 0 });
                 _canvas.gameObject.SetActive(false); _hud.SetVisible(SmokeMode.Orbit == null); _drive.Pause(false);
+                if (SmokeMode.RaceMenu && _race != null) _race.OpenMenu(); if (SmokeMode.RaceShop && _race != null) _race.OpenShop(SmokeMode.VehicleId);
                 if (SmokeMode.Orbit != null) VehicleReviewCam.Add(_drive, SmokeMode.Orbit, SmokeMode.Watch);
                 return;
             }
@@ -76,7 +87,7 @@ namespace ARO.Game
                 {
                     await EnterMenu();
                     if (SmokeMode.PumpStart) { Debug.Log("[Smoke] pump scenario: free drive with the player's own truck"); StartDrive(null); }
-                    else if (DriveRegionStore.TakeDriveAfterLoad() && _svc.Profile != null) { Debug.Log("[Route] driving " + DriveRegionStore.Current.Name + " after the world reload"); StartDrive(null); }
+                    else if (DriveRegionStore.TakeDriveAfterLoad() && _svc.Profile != null) { if (await ContinueRoom()) return; Debug.Log("[Route] driving " + DriveRegionStore.Current.Name + " after the world reload"); StartDrive(null); }
                     return;
                 }
                 ShowLogin(si.UserMessage); return;
@@ -85,7 +96,7 @@ namespace ARO.Game
             if (await _svc.Api.TryCompleteOAuthRedirect(url) || await _svc.Api.TryRestoreSession())
             {
                 await EnterMenu();
-                if (DriveRegionStore.TakeDriveAfterLoad() && _svc.Api.IsSignedIn && _svc.Profile != null) { Debug.Log("[Route] driving " + DriveRegionStore.Current.Name + " after the world reload"); StartDrive(null); }
+                if (DriveRegionStore.TakeDriveAfterLoad() && _svc.Api.IsSignedIn && _svc.Profile != null) { if (await ContinueRoom()) return; Debug.Log("[Route] driving " + DriveRegionStore.Current.Name + " after the world reload"); StartDrive(null); }
             }
             else ShowLogin(null);
         }
@@ -101,13 +112,20 @@ namespace ARO.Game
             }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && _svc.Api.IsSignedIn && _map == null)
             {
-                if (_drive.Active) { _drive.Pause(true); _hud.SetVisible(false); _canvas.gameObject.SetActive(true); Show(Screen.Menu); }
-                else if (_drive.Vehicle != null) Resume();
+                ToggleMenu();
             }
         }
 
+        /// <summary>Escape, or the pause button of the touch controls: from the road to the menu and back.</summary>
+        public void ToggleMenu()
+        {
+            if (!_svc.Api.IsSignedIn || _map != null) { Debug.Log("[Game] menu asked for without a signed-in player"); return; }
+            if (_drive.Active) { _drive.Pause(true); _hud.SetVisible(false); _canvas.gameObject.SetActive(true); Show(Screen.Menu); }
+            else if (_drive.Vehicle != null) Resume();
+        }
+
         /// <summary>What the player is doing right now, as the presence service reports it to the server.</summary>
-        string Activity() => _bus.Active && _drive.Active ? "bus" : _drive.Active ? "driving" : _svc.Session.State == ARO.NetCore.SessionState.InSession ? "convoy" : "menu";
+        string Activity() => _bus.Active && _drive.Active ? "bus" : _drive.Active ? "driving" : _svc.Session.State == ARO.NetCore.SessionState.InSession && !_svc.Session.IsStreet ? "convoy" : "menu";
         string CurrentRouteCode() => _drive.Active && _drive.Route != null && _drive.Route.Spec != null && _drive.Route.Spec.meta != null ? _drive.Route.Spec.meta.worldMapRouteId : null;
 
         /// <summary>The server rejected our session and it could not be refreshed: back to sign-in, with the reason.</summary>
@@ -155,6 +173,7 @@ namespace ARO.Game
 
         void ShowLogin(string info)
         {
+            GateKeeper.TravelCover.Hide();
             if (_panel != null) Destroy(_panel.gameObject);
             if (_login != null) Destroy(_login.gameObject);
             if (_dash != null) Destroy(_dash.gameObject);
@@ -244,10 +263,11 @@ namespace ARO.Game
             Convoy = () => { if (_dash != null) _dash.OpenMultiplayer(); }, ConvoyDrive = c => _ = ConvoyDriveFlow(c), Bus = () => { if (_dash != null) _dash.OpenBusRoutes(); }, StartBus = StartBusRoute, Profile = () => { if (_dash != null) _dash.OpenProfile(); },
             FreeDrive = () => { if (_drive.Vehicle != null) Resume(); else { HideMenus(); StartDrive(null); } },
             Resume = Resume,
-            SignOut = () => { _ = _svc.Presence.EndSession(); _svc.Api.SignOut(); _svc.ClearPlayerCaches(); if (_dash != null) Destroy(_dash.gameObject); ShowLogin(null); },
+            SignOut = () => { _ = StreetOnline.StandDown(); _ = _svc.Presence.EndSession(); _svc.Api.SignOut(); _svc.ClearPlayerCaches(); if (_dash != null) Destroy(_dash.gameObject); ShowLogin(null); },
             AcceptJob = job => _ = AcceptJob(job),
             QuickJob = () => _ = QuickJob(),
             WorldMap = OpenWorldMap,
+            Races = () => { if (_race != null) _race.Visit(); },
         };
 
         /// <summary>One tap: take the best-paying open job the player has a vehicle for.</summary>
@@ -276,7 +296,7 @@ namespace ARO.Game
         /// <summary>Enter the world. A job needs its own vehicle (the one the server assigned); free drive uses the first truck.</summary>
         void StartDrive(JobDto job, string assignmentId = null, OwnedVehicleDto vehicle = null)
         {
-            var owned = vehicle ?? (_drive.Vehicle == null ? FirstTruckOrAny() : null);
+            var owned = vehicle ?? (_drive.Vehicle == null ? System.Array.Find(_svc.Vehicles, v => v.id == GateKeeper.ComingVehicle) ?? FirstTruckOrAny() : null);
             if (owned != null && owned.id != _drive.VehicleId) _drive.Enter(owned);
             if (_drive.Vehicle == null) { Toast("You do not own a vehicle."); return; }
             if (job != null) _drive.BeginJob(job, assignmentId);
@@ -286,11 +306,14 @@ namespace ARO.Game
         OwnedVehicleDto FirstTruckOrAny() => FindVehicleFor("truck") ?? (_svc.Vehicles.Length > 0 ? _svc.Vehicles[0] : null);
 
         // ---------------------------------------------------------------- jobs
-        async Task<bool> AcceptJob(JobDto job, bool showBoardOnError = true)
+        /// <summary>A job taken on the spot at a warehouse (WarehouseStop): the same request, with the vehicle the player sits in.</summary>
+        public Task<bool> AcceptHere(JobDto job) { foreach (var v in _svc.Vehicles) if (v.id == _drive.VehicleId) return AcceptJob(job, false, v); return AcceptJob(job, false); }
+
+        async Task<bool> AcceptJob(JobDto job, bool showBoardOnError = true, OwnedVehicleDto with = null)
         {
             if (_busy) return false; if (_drive.Job != null) { Toast("Finish or abandon your current job first."); return false; }
             var blocked = DriveRegions.Blocked(DriveRegionStore.Current, "job"); if (blocked != null) { Toast(blocked, 7f, NoticeLevel.Bad); return false; }
-            var owned = FindVehicleFor(job.required_category);
+            var owned = with ?? FindVehicleFor(job.required_category);
             if (owned == null) { Toast("You have no " + job.required_category + " for this job."); return false; }
             _busy = true; var r = await _svc.Jobs.Accept(job.id, owned.id); _busy = false;
             if (!r.Ok) { Toast(r.UserMessage, 6f, NoticeLevel.Bad); if (_dash != null) _dash.ReloadJobsPage(); return false; }
@@ -312,35 +335,69 @@ namespace ARO.Game
         async Task ConvoyDriveFlow(ConvoyInfo c)
         {
             if (_busy || c == null) return;
-            { var blocked = DriveRegions.Blocked(DriveRegionStore.Current, "convoy"); if (blocked != null) { Toast(blocked, 7f, NoticeLevel.Bad); return; } }
+            var world = RoomPlan.World(c.activity, c.place);
+            if (world == null) { Toast("Your game does not have this place yet. Reload the page to get the newest game.", 7f, NoticeLevel.Bad); return; }
             if (FirstTruckOrAny() == null) { Toast("You need a vehicle to drive with the convoy.", 5f, NoticeLevel.Bad); return; }
-            _busy = true; if (_dash != null && c.is_leader && !c.Driving) _dash.SetStarting(true);
+            if (world.RouteId != DriveRegionStore.Current.RouteId)
+            {   // everybody has to be in the same world: load it first, then this same step runs again there
+                if (_drive.Job != null || _bus.Active) { Toast("Finish or abandon your job or bus route first.", 6f, NoticeLevel.Bad); return; }
+                await ReloadWorld(world, c.id); return;
+            }
+            _busy = true; if (_dash != null && c.is_leader && !c.Driving) _dash.SetStarting(true); bool onTheRoad = false;
             try
             {
+                await StreetOnline.StandDown();                          // the room has a live session of its own
                 if (c.is_leader && !c.Driving)
                 {
-                    Toast("Starting the convoy...");
+                    Toast("Starting...");
                     var r = await _svc.Convoys.StartDriving();
                     if (!r.Ok) { Toast(r.UserMessage, 7f, NoticeLevel.Bad); if (_dash != null) _dash.ReloadMultiplayer(); return; }
                 }
                 else if (c.is_leader)
-                {   // rejoining: the leader hosts the live session; if it is gone the drive cannot continue, so the convoy goes back to the lobby
+                {   // rejoining: the leader hosts the live session; if it is gone the drive cannot continue, so the room goes back to the lobby
                     if (_svc.Session.State != ARO.NetCore.SessionState.InSession)
                     {
                         await _svc.Convoys.EndDriving();
-                        Toast("The live session ended, so the convoy is back in the lobby. Start it again when everyone is ready.", 7f, NoticeLevel.Bad); if (_dash != null) _dash.ReloadMultiplayer(); return;
+                        Toast("The live session ended, so the convoy is back in the lobby. Start again when everyone is ready.", 7f, NoticeLevel.Bad); if (_dash != null) _dash.ReloadMultiplayer(); return;
                     }
                 }
                 else if (_svc.Session.State != ARO.NetCore.SessionState.InSession)
                 {
-                    Toast("Joining the convoy...");
+                    Toast("Joining...");
                     var j = await _svc.Convoys.JoinLiveSession(c.id);
                     if (!j.Ok) { Toast(j.UserMessage, 7f, NoticeLevel.Bad); return; }
                 }
-                HideMenus();
-                if (_drive.Vehicle != null) Resume(); else StartDrive(null);
+                onTheRoad = true;
             }
             finally { _busy = false; if (_dash != null) _dash.SetStarting(false); }
+            if (onTheRoad) await EnterRoom(c);
+        }
+
+        /// <summary>The live session stands: into the vehicle, everybody at a place of their own in the row, and for a shared job each with their own assignment of it.</summary>
+        async Task EnterRoom(ConvoyInfo c)
+        {
+            int place = RoomPlan.Slot(c.members != null ? System.Array.ConvertAll(c.members, m => (m.player_id, m.is_leader)) : null, _svc.Profile != null ? _svc.Profile.id : null); _drive.StartSlot = RoomPlan.FromBack(c.members != null ? c.members.Length : 1, place); _drive.InRow = c.members != null && c.members.Length > 1;
+            Debug.Log($"[Room] on the road: {(string.IsNullOrEmpty(c.activity) ? "drive" : c.activity)} place {place + 1} in the row, {(_svc.Session.IsHost ? "host" : "guest")}");
+            if (c.activity == RoomPlan.Job && c.HasJob && _drive.Job == null)
+            {
+                var job = ARO.Jobs.JobService.ToJobDto(c.job); bool taken = await AcceptJob(job, false); Debug.Log($"[Room] job {job.code} taken={taken}");
+                if (taken) return;                                          // AcceptJob has put the player in the right vehicle; when it could not, it has said why and the player drives along
+            }
+            HideMenus();
+            if (_drive.Vehicle != null) Resume(); else StartDrive(null);
+        }
+
+        static string _roomAfterLoad;                                      // survives the world reload (not the page's): the room whose drive goes on in the new world
+
+        /// <summary>After a reload for a room: ask the server what the room is now and go on. False when there is nothing to go on with.</summary>
+        async Task<bool> ContinueRoom()
+        {
+            string id = _roomAfterLoad; _roomAfterLoad = null; if (id == null || _svc.Profile == null) return false;
+            var r = await _svc.Convoys.LoadMine(); var c = r.Ok && r.Value.convoy != null && r.Value.convoy.Exists ? r.Value.convoy : null;
+            Debug.Log($"[Room] world ready, room {(c != null && c.id == id ? c.phase : "gone")}");
+            if (c == null || c.id != id) { Toast("The convoy is not there any more.", 6f, NoticeLevel.Bad); return true; }
+            if (!c.is_leader && !c.Driving) { if (_dash != null) _dash.OpenMultiplayer(); return true; }      // the leader went back to the lobby meanwhile
+            await ConvoyDriveFlow(c); return true;
         }
 
         // ---------------------------------------------------------------- where to drive (owner decision 2026-11-14: Kano in the route selection)
@@ -348,17 +405,37 @@ namespace ARO.Game
         /// Drive the chosen region. The one already loaded: free drive as before. Another one: the choice is stored and the world is reloaded (every world system is built for one route); the saved
         /// session signs the player straight back in and the drive starts. Not while a job, a bus route or a convoy is running.
         /// </summary>
-        void SwitchRegion(string routeId)
+        async void SwitchRegion(string routeId)
         {
             var target = DriveRegions.Get(routeId);
             if (target.RouteId == DriveRegionStore.Current.RouteId) { CloseMap(); if (_drive.Vehicle != null) Resume(); else { HideMenus(); StartDrive(null); } return; }
-            if (_drive.Job != null || _bus.Active) { Toast("Finish or abandon your job or bus route first.", 6f, NoticeLevel.Bad); return; }
-            if (_svc.Convoys.CurrentConvoyId != null) { Toast("Leave your convoy first: convoys drive " + DriveRegions.Get(null).Name + ".", 6f, NoticeLevel.Bad); return; }
-            if (!_svc.Api.RememberSession) { Toast("Turn on \"remember me\" to switch region: the world reloads and signs you back in.", 7f, NoticeLevel.Bad); return; }
-            DriveRegionStore.Choose(target.RouteId);
+            var no = CannotTravel(); if (no != null) { Toast(no, 7f, NoticeLevel.Bad); return; }
+            await ReloadWorld(target, null);
+        }
+
+        /// <summary>Why the player cannot change the map now, or null.</summary>
+        public string CannotTravel()
+        {
+            if (SmokeMode.Drive) return null;
+            if (_drive.Job != null && !(_drive.Desk is ContractDesk) || _bus.Active) return "Finish or abandon your job or bus route first.";
+            if (_svc.Convoys.CurrentConvoyId != null) return "Leave your convoy first, or let its leader choose where you all drive.";
+            if (!_svc.Api.RememberSession) return "Turn on \"remember me\" to switch region: the world reloads and signs you back in."; return null;
+        }
+
+        /// <summary>By road into the next map (GateKeeper): the same change of the world as on the world map, only the car comes in by the road it left on.</summary>
+        public void TravelTo(ARO.NetCore.Gate gate) { if (SmokeMode.Drive) SmokeMode.Travelled = gate.There.route; _ = ReloadWorld(DriveRegions.Get(gate.There.route), null); }
+
+        /// <summary>Loads another world (every world system is built for one route); the saved session signs the player straight back in. With a room, the room's drive goes on there; without one, free drive.</summary>
+        async Task ReloadWorld(DriveRegion target, string room)
+        {
+            if (!SmokeMode.Drive && !_svc.Api.RememberSession) { Toast("Turn on \"remember me\" to switch region: the world reloads and signs you back in.", 7f, NoticeLevel.Bad); return; }
+            if (_busy) return; _busy = true; _roomAfterLoad = room;
+            if (!SmokeMode.Drive) DriveRegionStore.Choose(target.RouteId);
             Debug.Log("[Route] switching to " + target.Name + " (" + target.RouteId + "): reloading the world");
             Toast("Loading " + target.Name + "...", 30f);
-            _ = _svc.Presence.EndSession();
+            if (_svc.Session.State != ARO.NetCore.SessionState.Offline && !_svc.Session.IsStreet) await _svc.Session.LeaveAsync();
+            await StreetOnline.StandDown(stay: true);                         // say goodbye to the players of this world before it goes
+            if (!SmokeMode.Drive) _ = _svc.Presence.EndSession();
             Time.timeScale = 1f;                                              // static too: a paused drive must not leave the reloaded world frozen
             var nm = Unity.Netcode.NetworkManager.Singleton;                  // it keeps itself across scene loads; with no live session the reloaded scene's own one takes over
             if (nm != null && !nm.IsListening) Destroy(nm.gameObject);

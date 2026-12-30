@@ -189,6 +189,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
     if "tablet" in spec: from . import shapes as S; fr, di = S.tablet(**spec["tablet"]); parts[("body", "body")] += S.painted(fr); parts[("display", "display")] = S.painted([di])
     meshes, points, report = [], [], {}
     if spec.get("only_traffic"): return build_traffic_only(vid, spec, parts, out, ao_samples)
+    if "trailer" in spec: from . import trailer; return trailer.write(vid, spec, parts, out, ao_samples)      # the body behind the head of a long truck: no engine, no driver
     rim = [o for o in parts[("steering", "steering")] if o.name.split(".")[0] == spec["steering"]["rim"]] or parts[("steering", "steering")]; W = wheel_info(rim)
     # one object per piece that moves or has its own look
     ob = {}
@@ -215,7 +216,7 @@ def build(vid, out, cache=CACHE, ao_samples=int(os.environ.get("ARO_AO_SAMPLES",
             if r < 0.999: c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); K.decimate(c, r, inward=(0.03 if r > 0.2 else 0.10) if role == "body" else 0.0)
             d = K.buffers(c, pivot, keep_uv=role in ("screen", "display")); meshes.append(dict(node=node, role=role, lod=l, pivot=K.to_game(pivot), axis=game(axis), data=d)); tris[l] = tris.get(l, 0) + len(d["idx"]) // 3
     for (role, key), o in ob.items():
-        if role == "body": add("body", "body", o, levels=range(len(lods)), ratios=lods)
+        if role == "body": add(key, "body", o, levels=range(len(lods)), ratios=lods)
         elif role == "glass": add("glass", "glass", o, levels=(0, 1, 2), ratios=(1.0, 0.4, 0.12))
         elif role in ("head", "brake", "left", "right", "reverse"): add(role, role, o)
         elif role == "screen": planar_uv(o); add("screen", "screen", o)

@@ -122,11 +122,14 @@ namespace ARO.Backend
     {
         public string id, name, leader_id, status, phase, language, driving_mode, created_at, started_at; public bool is_leader, is_private, session_active, all_ready, has_password; public int capacity, member_count, min_level; public ConvoyMemberDto[] members; public InvitedDto[] invited;
         public ConvoyRoute route; public string[] tags;
+        /// <summary>What the room does together (ARO.NetCore.RoomPlan); empty from a server that only knows routes.</summary>
+        public string activity, place, race; public BoardJob job;
+        public bool HasJob => job != null && !string.IsNullOrEmpty(job.id);
         public bool Exists => !string.IsNullOrEmpty(id);
         public bool Driving => phase == "driving";
     }
     [Serializable] public class MyConvoy { public ConvoyInfo convoy; public string server_time; }
-    [Serializable] public class OpenConvoy { public string id, name, leader, created_at, phase, language, driving_mode; public int capacity, member_count, min_level; public bool session_active, joinable, has_password; public ConvoyRoute route; public string[] tags; }
+    [Serializable] public class OpenConvoy { public string id, name, leader, created_at, phase, language, driving_mode, activity, place, race, cargo; public int capacity, member_count, min_level; public bool session_active, joinable, has_password; public ConvoyRoute route; public string[] tags; }
     [Serializable] public class OpenConvoyList { public int total; public OpenConvoy[] items; public string server_time; }
     [Serializable] public class ConvoyInviteItem { public string invite_id, convoy_id, convoy_name, created_at, expires_at; public PersonDto from; }
     [Serializable] public class ConvoyInviteList { public ConvoyInviteItem[] items; }
@@ -211,4 +214,15 @@ namespace ARO.Backend
         // optional: scope is only on the friends board and the search ("friends" / "search"); me is absent from a search
         public string scope; public LeaderboardMe me;
     }
+
+    // ------------------------------------------------------------------------------------------------ races and the race garage (20261228000002)
+    [Serializable] public class RaceVehicleDto { public string id, definition_id, style, sell_block; public int engine_stage, hp; public long sell_price; public double damage_pct, fuel_l; }
+    [Serializable] public class RaceGarageDto { public long coins; public int level, races_paid_today; public string season, season_ends_at, server_time; public RaceVehicleDto[] vehicles; }
+    [Serializable] public class RaceStartDto { public string run_id, @class; public int hp; }
+    [Serializable] public class RaceFinishDto { public int place, rank, xp; public double seconds, before; public long prize, taking_part, had_today, coins; public bool record; public string @class, season; }
+    [Serializable] public class RaceBoardRow { public int rank, hp, level; public string player_id, display_name, username, country_code, definition_id; public double seconds; }
+    [Serializable] public class RaceBoardMe { public int rank, hp; public double seconds; public string definition_id; }
+    [Serializable] public class RaceBoardDto { public string @class, season, ends_at, server_time; public bool current; public int total, limit, offset; public RaceBoardRow[] items; public RaceBoardMe me; }
+    [Serializable] public class SeasonPrizeDto { public string season, @class; public int rank; public long coins; }
+    [Serializable] public class SeasonPrizesDto { public SeasonPrizeDto[] items; public long sum, coins; }
 }

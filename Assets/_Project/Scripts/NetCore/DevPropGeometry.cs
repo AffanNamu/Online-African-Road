@@ -38,10 +38,23 @@ namespace ARO.NetCore
                 case "shop_row": ShopRow(mb, w, d, h, detail); break;
                 case "kiosk": Kiosk(mb, w, d, h, detail); break;
                 case "market_stall": Stall(mb, w, d, h, detail); break;
+                case "lagos_street_traders_a": case "lagos_street_traders_b": if (detail > 0) Stall(mb, w, d, h, detail, false); else Box(mb, PropSub.Wall, 0, h - 0.4f, 0, w, 0.4f, d); break;
+                case "lagos_danfo_rank_a":
+                    for (int i = -1; i <= 1; i++) { float x = i * w * 0.347f; Box(mb, PropSub.Accent, x, 0.3f, 0, w * 0.295f, 1.65f, d * 0.85f); if (detail > 0) Box(mb, PropSub.Glass, x, 1.15f, 0, w * 0.25f, 0.5f, d * 0.87f); if (detail > 1) foreach (int s in new[] { -1, 1 }) Box(mb, PropSub.Trunk, x + s * w * 0.092f, 0, 0, 0.62f, 0.62f, d * 0.86f); }
+                    break;
+                case "lagos_keke_row_a": for (int i = -1; i <= 1; i++) { Box(mb, PropSub.Accent, i * w * 0.35f, 0, 0, w * 0.3f, detail > 0 ? h - 0.45f : h, d); if (detail > 0) Box(mb, PropSub.Roof, i * w * 0.35f - 0.2f, h - 0.45f, 0, w * 0.23f, 0.45f, d * 0.95f); if (detail > 1) Box(mb, PropSub.Trunk, i * w * 0.35f + 1f, 0, 0, 0.5f, 0.5f, d * 0.98f); } break;
+                case "lagos_kiosks_a": for (int i = -1; i <= 1; i++) { Box(mb, i == 0 ? PropSub.Accent : PropSub.Wall, i * w * 0.33f, 0, -d * 0.1f, w * 0.3f, h - 0.1f, d * 0.65f); if (detail > 0) Box(mb, PropSub.Roof, i * w * 0.33f, h - 0.1f, -d * 0.1f, w * 0.32f, 0.1f, d * 0.8f); if (detail > 1) Box(mb, PropSub.Trunk, i * w * 0.33f, 0.95f, d * 0.27f, w * 0.24f, 0.06f, 0.4f); } break;
+                case "abuja_taxi_rank_a":
+                    for (int i = -1; i <= 1; i++) { float x = i * w * 0.35f; Box(mb, PropSub.Foliage, x, 0.3f, 0, w * 0.29f, 0.65f, d * 0.88f); if (detail > 0) Box(mb, PropSub.Glass, x, 0.95f, 0, w * 0.16f, 0.5f, d * 0.8f); if (detail > 1) foreach (int s in new[] { -1, 1 }) Box(mb, PropSub.Trunk, x + s * w * 0.09f, 0, 0, 0.6f, 0.6f, d * 0.9f); }
+                    break;
+                case "abuja_hedge_beds_a": Box(mb, PropSub.Foliage, 0, 0.1f, 0, w * 0.96f, h - 0.1f, d * 0.7f); if (detail > 0) Box(mb, PropSub.Wall, 0, 0, 0, w, 0.16f, d); if (detail > 1) foreach (int s in new[] { -1, 1 }) Box(mb, PropSub.Accent, s * w * 0.28f, h * 0.55f, 0, w * 0.12f, h * 0.45f, d * 0.82f); break;
+                case "lokoja_canoes_a": for (int i = -1; i <= 1; i++) { Box(mb, PropSub.Trunk, 0, 2.6f, i * d * 0.39f, w * 0.72f, 0.5f, 1.1f); if (detail > 0) Box(mb, PropSub.Accent, 0, 2.95f, i * d * 0.39f, w * 0.62f, 0.12f, 1.2f); if (detail > 1) Box(mb, PropSub.Trunk, i * w * 0.46f, 0, i * 1.3f, 0.12f, h, 0.12f); } break;
+                case "lagos_palm_coconut_a": case "lagos_palm_coconut_b": Palm(mb, h, w, detail); break;
                 case "warehouse": Warehouse(mb, w, d, h, detail); break;
                 case "fuel_station": FuelStation(mb, w, d, h, detail); break;
                 case "bus_stop": BusStop(mb, w, d, h, detail); break;
                 case "utility_pole": Pole(mb, h, 0.2f, detail); Box(mb, PropSub.Trunk, 0, h - 0.7f, 0, 2.2f, 0.12f, 0.12f); break;
+                case "lagos_power_pole_a": Box(mb, PropSub.Trunk, 0, 0, 0, 0.25f, h, 0.25f); if (detail > 0) Box(mb, PropSub.Trunk, 0, h - 0.55f, 0, w, 0.12f, 0.12f); if (detail > 1) Box(mb, PropSub.Trunk, 0, h - 1.35f, 0, w, 0.12f, 0.12f); break;
                 case "street_light": StreetLight(mb, h, w, detail); break;
                 case "street_light_village": VillageLight(mb, h, w, detail); break;
                 case "highway_light": HighwayLight(mb, h, w, detail); break;
@@ -57,7 +70,10 @@ namespace ARO.NetCore
                     else if (def.tags != null && Array.IndexOf(def.tags, "bus_stop") >= 0) KitShelter(mb, def, detail);     // the kit's bus shelter (2026-11-16) until its prefab is staged: an open shelter, not a solid box
                     else if (def.category == "vegetation" && lod < 2) Tree(mb, h, w, detail);       // any other tree id (the environment kit's street trees, 2026-11-16): the generic tree until its prefab is staged
                     else if (def.category == "vegetation") Box(mb, PropSub.Foliage, 0, h * 0.45f, 0, w * 0.7f, h * 0.5f, w * 0.7f);   // and a crown box far away
-                    else Box(mb, PropSub.Wall, 0, 0, 0, w, h, d);
+                    else
+                    {   // any other piece (boats, railway cars, road works: 2026-12-26): its body, an upper part and a band until its prefab is staged
+                        Box(mb, PropSub.Wall, 0, 0, 0, w, detail > 0 ? h * 0.7f : h, d); if (detail > 0) Box(mb, PropSub.Accent, 0, h * 0.7f, 0, w * 0.8f, h * 0.3f, d * 0.8f); if (detail > 1) Box(mb, PropSub.Metal, 0, h * 0.3f, 0, w * 1.0f + 0.02f, h * 0.1f, d * 1.0f + 0.02f);
+                    }
                     break;
             }
             return mb;
@@ -131,19 +147,20 @@ namespace ARO.NetCore
         /// </summary>
         static void Site(MeshBuffers mb, PropDef def, int detail)
         {
-            float w = def.widthM, d = def.depthM;
-            if (detail >= 1) Box(mb, PropSub.Wall, 0, 0.0f, 0, w - 0.2f, 0.03f, d - 0.2f);                                       // the forecourt: a paint-thin concrete slab (the terrain under a lot is level)
+            float w = def.widthM, d = def.depthM; bool start = def.tags != null && Array.IndexOf(def.tags, "start_place") >= 0;      // the depot and the home a drive starts from: they stand on a paved plate of their own and have no canopy
+            if (detail >= 1 && !start) Box(mb, PropSub.Wall, 0, 0.0f, 0, w - 0.2f, 0.03f, d - 0.2f);                                       // the forecourt: a paint-thin concrete slab (the terrain under a lot is level)
             float cx0 = float.MaxValue, cz0 = float.MaxValue, cx1 = float.MinValue, cz1 = float.MinValue, top = 0f;
             foreach (var b in def.boxes)
             {
                 float bw = b.x1 - b.x0, bh = b.y1 - b.y0, bd = b.z1 - b.z0;
-                bool column = bw < 1.2f && bd < 1.2f && b.y1 > 4.0f;
+                bool column = !start && bw < 1.2f && bd < 1.2f && b.y1 > 4.0f;
                 int sub = column ? PropSub.Metal : bh < 2.6f && (bw < 2f || bd < 2f) ? PropSub.Accent : PropSub.Wall;    // columns, islands and wall runs, buildings
                 if (column) { cx0 = Math.Min(cx0, b.x0); cz0 = Math.Min(cz0, b.z0); cx1 = Math.Max(cx1, b.x1); cz1 = Math.Max(cz1, b.z1); top = Math.Max(top, b.y1); }
                 if (detail == 0 && (column || bh <= 3f)) continue;                                                              // far away: the buildings, the totem and the canopy only
                 Box(mb, sub, (b.x0 + b.x1) * 0.5f, b.y0, (b.z0 + b.z1) * 0.5f, bw, bh, bd);
-                if (detail >= 1 && sub == PropSub.Wall && bw >= 3f && bd >= 3f) Box(mb, PropSub.Roof, (b.x0 + b.x1) * 0.5f, b.y1, (b.z0 + b.z1) * 0.5f, bw + 0.3f, 0.25f, bd + 0.3f);   // a roof on the shop and the generator house, so they stand out from the paving
+                if (detail >= (start ? 2 : 1) && sub == PropSub.Wall && bw >= 2f && bd >= (start ? 2f : 3f) && (start || bw >= 3f)) Box(mb, PropSub.Roof, (b.x0 + b.x1) * 0.5f, b.y1, (b.z0 + b.z1) * 0.5f, bw + 0.3f, 0.25f, bd + 0.3f);   // a roof on the shop and the generator house, so they stand out from the paving
             }
+            if (start && detail == 2 && def.HasLight) foreach (var k in def.light.heads) Box(mb, PropSub.Glow, k.x, k.y, k.z, 0.4f, 0.08f, 0.4f);
             if (detail == 2 && def.HasSockets)
                 foreach (var k in def.sockets)
                     if (k != null && ServicePoints.IsFuel(k.kind))
@@ -217,12 +234,12 @@ namespace ARO.NetCore
             if (detail == 2) Slab(mb, PropSub.Glow, -w * 0.3f, h * 0.35f, d * 0.5f + 0.01f, w * 0.6f, h * 0.3f);
         }
 
-        static void Stall(MeshBuffers mb, float w, float d, float h, int detail)
+        static void Stall(MeshBuffers mb, float w, float d, float h, int detail, bool bulbs = true)
         {
             float pr = 0.04f;
             foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 }) Box(mb, PropSub.Metal, sx * (w * 0.5f - pr), 0, sz * (d * 0.5f - pr), pr * 2f, h, pr * 2f);
             Wedge(mb, PropSub.Accent, 0, h, 0, w * 1.1f, 0.5f, d * 1.1f);
-            foreach (int sx in new[] { -1, 1 }) Box(mb, PropSub.Glow, sx * w * 0.35f, h - 0.3f, d * 0.5f - 0.1f, 0.14f, 0.16f, 0.14f);     // two bulbs under the awning
+            if (bulbs) foreach (int sx in new[] { -1, 1 }) Box(mb, PropSub.Glow, sx * w * 0.35f, h - 0.3f, d * 0.5f - 0.1f, 0.14f, 0.16f, 0.14f);     // two bulbs under the awning
             if (detail == 2) Box(mb, PropSub.Wall, 0, 0.7f, 0, w * 0.9f, 0.1f, d * 0.6f);
         }
 

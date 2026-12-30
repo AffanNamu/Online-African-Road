@@ -52,3 +52,8 @@ against the real SDK at first compile. Until then multiplayer is expected to wor
   Fix options (need the repo owner): see the numbered steps above (Hub-activated `.ulf` + a Unity ID with a password), or a Unity
   Plus/Pro serial, or a cloud build service such as Unity Build Automation.
 - Verified so far in CI: SQL suite + mutation run, .NET unit tests, full C# compile of the Unity project.
+
+## The size of the web build (2026-12-28)
+* The vehicle files lie beside the game (`StreamingAssets/Vehicles`, packed) in every web build with the real content: a page downloads the traffic and the vehicle it drives, not every vehicle there is (`BuildScript.VehiclesOut`, `Vehicles/VehicleFiles.cs`).
+* The colour pictures of the models are stored crunched and their normal maps are taken at half size (`Editor/ContentTextureImporter.cs`).
+* CI checks two numbers, each at most 120 MB: what a player downloads to start a drive, and the whole folder. The job "Every part in one game" drives one scene of every part of the game on the same build (pictures: branch `ci-together`).

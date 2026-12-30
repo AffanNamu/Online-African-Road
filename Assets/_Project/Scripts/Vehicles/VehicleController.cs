@@ -48,8 +48,11 @@ namespace ARO.Vehicles
         public bool Reversing => CurrentGear == -1;
         /// <summary>What the driver does with the pedals and the handbrake right now, for the instruments, the driver's hand and the engine's sound. Read only: it changes nothing.</summary>
         public bool HandbrakeOn => _state.Handbrake;
+        public float SteerInput => _state.Steer;
         public float Pedal => CurrentGear == -1 ? _state.Brake : _state.Throttle;
         public bool BrakePedal => (CurrentGear == -1 ? _state.Throttle : _state.Brake) > 0.05f;
+        /// <summary>The most the front wheels may turn at this moment, degrees: the head of a long truck lowers it with speed and load (Trailer, TrailerYard). 90 for every other vehicle: nothing changes.</summary>
+        public float SteerLimitDeg { get; set; } = 90f;
         /// <summary>1 = dry. WeatherSystem lowers it in rain; applied to tyre friction.</summary>
         public float GripMultiplier { get; set; } = 1f;
         public float SuspensionJolt { get; private set; }   // 0..1 recent vertical impulse, for camera/audio
@@ -62,6 +65,8 @@ namespace ARO.Vehicles
         public event Action<CameraRequest> CameraRequested;
         /// <summary>The driver asked to refuel (F, gamepad east). The game decides whether a pump is there and the server whether it is paid; the vehicle only passes the request on.</summary>
         public event Action RefuelRequested;
+        /// <summary>The driver asked to connect or drop a trailer (G, gamepad d-pad right, touch). TrailerHitch answers it.</summary>
+        public event Action HitchRequested;
 
         Rigidbody _rb;
         IVehicleInput _input;
@@ -79,13 +84,13 @@ namespace ARO.Vehicles
         /// <summary>True for a networked puppet: physics and input are disabled, state comes from the owner.</summary>
         public bool IsRemote { get; private set; }
 
-        /// <summary>Turn this vehicle into a non-colliding visual puppet (other players are ghosts for now).</summary>
-        public void MakeRemote()
+        /// <summary>Turn this vehicle into a puppet that something else moves. `body`: it keeps its boxes and its weight and can be hit (another player's car, RemoteBody); its wheels never touch the ground by themselves.</summary>
+        public void MakeRemote(bool body = false)
         {
             IsRemote = true;
             if (_rb == null) _rb = GetComponent<Rigidbody>();
-            _rb.isKinematic = true;
-            foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+            _rb.isKinematic = !body; _rb.useGravity = !body && _rb.useGravity;
+            foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = body && !(c is WheelCollider);
         }
 
         public void ApplyRemoteState(bool lights, int indicator, bool brake, bool reverse, bool horn, float speedKmh, float damage, bool highBeam = false, bool hazard = false)
@@ -154,6 +159,7 @@ namespace ARO.Vehicles
             if (_state.CameraPrevious) CameraRequested?.Invoke(CameraRequest.Previous);
             if (_state.CameraSelect != 0) CameraRequested?.Invoke(CameraRequest.Direct(_state.CameraSelect));
             if (_state.RefuelPressed) RefuelRequested?.Invoke();
+            if (_state.HitchPressed) HitchRequested?.Invoke();
             UpdateVisuals();
         }
 
@@ -200,7 +206,7 @@ namespace ARO.Vehicles
 
             // Steering reduces with speed so a truck does not flip at 100 km/h.
             BrakeLit = brake > 0.05f || _state.Handbrake;
-            float steerAngle = _state.Steer * st.maxSteerDeg * Mathf.Lerp(1f, 0.25f, SpeedKmh / definition.maxSpeedKmh);
+            float steerAngle = _state.Steer * st.maxSteerDeg * Mathf.Lerp(1f, 0.25f, SpeedKmh / definition.maxSpeedKmh); if (steerAngle > SteerLimitDeg) steerAngle = SteerLimitDeg; else if (steerAngle < -SteerLimitDeg) steerAngle = -SteerLimitDeg;
             float brakeTorque = brake * st.brakeTorqueNm * 0.5f;
             float handbrake = _state.Handbrake ? st.brakeTorqueNm : 0f;
 
@@ -219,9 +225,23 @@ namespace ARO.Vehicles
             fuelL = Mathf.Max(0f, fuelL - stepKm * st.fuelBurnLPerKm * (0.5f + throttle * 0.5f));
         }
 
+        /// <summary>A hit that the physics engine knows nothing of: by another player's car (PlayerBumper). `add` is the damage in percent; `at` and `way` (the way the metal is pushed) are in the world.</summary>
+        public void Struck(float add, Vector3 at, Vector3 way)
+        {
+            add = Mathf.Min(add, 100f - damagePct); if (IsRemote || !(add > 0.01f)) return; damagePct += add; Damaged?.Invoke(add); Hit?.Invoke(transform.InverseTransformPoint(at), transform.InverseTransformDirection(way), add);
+        }
+
+        float _traction = 1f;
+        /// <summary>The strong new engines would only spin their tyres: when the driven wheels slip more than a tyre can use, the electronics take power back, as in a real fast car. Never in the vehicles that were there before.</summary>
+        float Traction(float throttle)
+        {
+            float slip = 0f; if (throttle > 0.05f) foreach (var a in axles) if (a.drive) { if (a.left.GetGroundHit(out var l)) slip = Mathf.Max(slip, Mathf.Abs(l.forwardSlip)); if (a.right.GetGroundHit(out var r)) slip = Mathf.Max(slip, Mathf.Abs(r.forwardSlip)); }
+            _traction = Mathf.MoveTowards(_traction, slip > 0.42f ? Mathf.Clamp(0.42f / slip, 0.15f, 1f) : 1f, Time.fixedDeltaTime * (slip > 0.42f ? 12f : 2.5f)); return _traction;
+        }
 
         void OnCollisionEnter(Collision c)
         {
+            if (IsRemote) return;                           // its own driver's game counts its damage
             float impulse = c.impulse.magnitude;
             float threshold = _rb.mass * 3f;                // ~3 m/s change in velocity is free
             if (impulse <= threshold) return;
@@ -252,14 +272,6 @@ namespace ARO.Vehicles
         public float ConsumeDistanceKm()
         {
             float d = odometerKm - _lastKm; _lastKm = odometerKm; return d;
-        }
-
-        float _traction = 1f;
-        /// <summary>The strong new engines would only spin their tyres: when the driven wheels slip more than a tyre can use, the electronics take power back, as in a real fast car. Never in the vehicles that were there before.</summary>
-        float Traction(float throttle)
-        {
-            float slip = 0f; if (throttle > 0.05f) foreach (var a in axles) if (a.drive) { if (a.left.GetGroundHit(out var l)) slip = Mathf.Max(slip, Mathf.Abs(l.forwardSlip)); if (a.right.GetGroundHit(out var r)) slip = Mathf.Max(slip, Mathf.Abs(r.forwardSlip)); }
-            _traction = Mathf.MoveTowards(_traction, slip > 0.42f ? Mathf.Clamp(0.42f / slip, 0.15f, 1f) : 1f, Time.fixedDeltaTime * (slip > 0.42f ? 12f : 2.5f)); return _traction;
         }
     }
 }

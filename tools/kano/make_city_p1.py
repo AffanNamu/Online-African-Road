@@ -136,7 +136,7 @@ def build():
 
 def main():
     r = build(); p = C.ROUTES / (ROUTE_ID + ".route.json")
-    text = json.dumps(r, indent=1, ensure_ascii=False) + "\n"
+    text = json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
         ok = p.is_file() and p.read_text() == text; print(("up to date: " if ok else "OUT OF DATE: ") + str(p.name)); return 0 if ok else 1
     p.write_text(text); print("wrote", p, round(len(text) / 1024), "KB,", r["meta"]["gameLengthKm"], "km of road,", len(r["rings"]), "roundabouts,", len(r["frontage"]), "district rules")

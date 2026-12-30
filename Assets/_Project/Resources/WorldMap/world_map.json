@@ -241,6 +241,15 @@
       "mapY": 570.5
     },
     {
+      "id": "lokoja",
+      "name": "Lokoja",
+      "country": "NG",
+      "lat": 7.8023,
+      "lon": 6.7333,
+      "mapX": 1343.0,
+      "mapY": 613.0
+    },
+    {
       "id": "kaduna",
       "name": "Kaduna",
       "country": "NG",
@@ -257,6 +266,42 @@
       "lon": 8.592,
       "mapX": 1419.3,
       "mapY": 458.3
+    },
+    {
+      "id": "jos",
+      "name": "Jos",
+      "country": "NG",
+      "lat": 9.8965,
+      "lon": 8.8583,
+      "mapX": 1431.5,
+      "mapY": 540.0
+    },
+    {
+      "id": "jalingo",
+      "name": "Jalingo",
+      "country": "NG",
+      "lat": 8.9004,
+      "lon": 11.36,
+      "mapX": 1555.6,
+      "mapY": 577.4
+    },
+    {
+      "id": "yola",
+      "name": "Yola",
+      "country": "NG",
+      "lat": 9.2075,
+      "lon": 12.49,
+      "mapX": 1612.0,
+      "mapY": 566.0
+    },
+    {
+      "id": "mubi",
+      "name": "Mubi",
+      "country": "NG",
+      "lat": 10.2676,
+      "lon": 13.2644,
+      "mapX": 1650.3,
+      "mapY": 526.2
     },
     {
       "id": "niamey",
@@ -333,6 +378,16 @@
       "unlockLevel": 5
     },
     {
+      "id": "abuja-lokoja",
+      "name": "Abuja → Lokoja",
+      "via": [
+        "abuja",
+        "lokoja"
+      ],
+      "status": "planned",
+      "unlockLevel": 6
+    },
+    {
       "id": "abuja-kaduna",
       "name": "Abuja → Kaduna",
       "via": [
@@ -351,6 +406,59 @@
       ],
       "status": "planned",
       "unlockLevel": 9
+    },
+    {
+      "id": "kaduna-yola",
+      "name": "Kaduna → Yola",
+      "via": [
+        "kaduna",
+        "jos",
+        "yola"
+      ],
+      "status": "planned",
+      "unlockLevel": 12
+    },
+    {
+      "id": "abuja-jos",
+      "name": "Abuja → Jos",
+      "via": [
+        "abuja",
+        "jos"
+      ],
+      "status": "planned",
+      "unlockLevel": 8
+    },
+    {
+      "id": "abuja-port-harcourt",
+      "name": "Abuja → Port Harcourt",
+      "via": [
+        "abuja",
+        "lokoja",
+        "port-harcourt"
+      ],
+      "status": "planned",
+      "unlockLevel": 7
+    },
+    {
+      "id": "abuja-yola",
+      "name": "Abuja → Yola",
+      "via": [
+        "abuja",
+        "jalingo",
+        "yola"
+      ],
+      "status": "planned",
+      "unlockLevel": 12
+    },
+    {
+      "id": "yola-mubi",
+      "name": "Yola → Mubi",
+      "via": [
+        "yola",
+        "mubi"
+      ],
+      "status": "planned",
+      "unlockLevel": 12
     },
     {
       "id": "lagos-accra",

@@ -84,6 +84,8 @@ join_convoy_with_password
 set_convoy_settings
 disband_convoy
 invite_friend_to_convoy
+# --- what a room does together (20261224000001)
+set_room_plan
 report_chat_message
 block_player
 unblock_player
@@ -164,3 +166,21 @@ _ad_is_owner
 _ad_is_reviewer
 _ad_may_publish
 _ad_ticket_ok
+# --- races, seasons and the race garage (migration 20261228000002)
+get_race_garage
+buy_vehicle_engine
+buy_vehicle_style
+sell_vehicle
+start_race
+finish_race
+get_race_board
+claim_season_prizes
+# --- contracts between cities (20261229000001, prepared, not applied)
+contract_board
+accept_contract
+start_contract
+contract_telemetry
+contract_enter_map
+abandon_contract
+complete_contract
+my_contract

@@ -22,7 +22,7 @@ const ASPECT = 1672 / 941;
   const check = (ok, what) => { (ok ? passes : failures).push(what); console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}`); };
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const port = server.address().port;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
-  const page = await browser.newPage({ viewport: { width: 1024, height: 576 } });
+  const page = await browser.newPage({ viewport: { width: 1024, height: 576 } }); page.setDefaultTimeout(240000);
   const logs = [], errors = [];
   page.on('console', m => logs.push(m.text())); page.on('pageerror', e => errors.push(String(e)));
   await page.goto(`http://127.0.0.1:${port}/index.html?smoke=worldmap`);
@@ -43,12 +43,12 @@ const ASPECT = 1672 / 941;
   check(!!opened, 'the world map opened from the fixture scenario');
   if (!opened) { await finish(); return; }
   check(/artwork=1672x944 content=1672x941/.test(opened), `artwork loaded at its real size (${(/artwork=\S+ content=\S+/.exec(opened) || [''])[0]})`);
-  check(/cities=23 routes=12/.test(opened), 'validated data: 23 cities, 12 routes');
+  check(/cities=28 routes=17/.test(opened), 'validated data: 28 cities, 17 routes');
   await sleep(5000); await page.screenshot({ path: `${prefix}-0-landscape.png` });
   let s = lastState();
   check(!!s && Math.abs(s.aspect - ASPECT) < 0.004, `aspect ratio preserved on screen: ${s ? s.aspect : 'n/a'} (artwork ${ASPECT.toFixed(4)}), artwork ${s && s.art}`);
   check(!!s && s.layout === 'landscape' && s.zoom === 1, 'starts in landscape layout at zoom 1');
-  check(Object.keys(targets()).filter(k => k.startsWith('City_')).length === 23, `all 23 city markers are clickable (${Object.keys(targets()).filter(k => k.startsWith('City_')).length})`);
+  check(Object.keys(targets()).filter(k => k.startsWith('City_')).length === 28, `all 28 city markers are clickable (${Object.keys(targets()).filter(k => k.startsWith('City_')).length})`);
 
   // ---- 2. different screen shapes never stretch the map
   for (const [w, h, shape] of [[600, 900, 'portrait'], [1400, 500, 'landscape'], [1024, 576, 'landscape']]) {

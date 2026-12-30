@@ -71,12 +71,12 @@ namespace ARO.Vehicles
             if (_models.TryGetValue(id, out var m)) return m;
             if (VehicleModelFactory.BodyMaterial != null)
             {
-                var file = Bytes(id + "_traffic");
+                var file = VehicleFiles.Read(id + "_traffic");
                 if (file != null)
                 {
                     try
                     {
-                        var a = VehicleAsset.Parse(file); var near = Quality >= 2 ? Bytes(id + "_near") : null; if (near != null) a.Add(VehicleAsset.Parse(near));
+                        var a = VehicleAsset.Parse(file); var near = Quality >= 2 ? VehicleFiles.Read(id + "_near") : null; if (near != null) a.Add(VehicleAsset.Parse(near));
                         m = Make(a); Debug.Log($"[Traffic] model {id}: triangles {m.Triangles(0)}/{m.Triangles(1)}/{m.Triangles(2)}, {(file.Length + (near != null ? near.Length : 0)) / 1024} KB");
                     }
                     catch (FormatException e) { Debug.LogError($"[Traffic] model {id}: {e.Message}"); m = null; }
@@ -85,9 +85,6 @@ namespace ARO.Vehicles
             }
             _models[id] = m; return m;
         }
-
-        /// <summary>The bytes of a file in Resources/Vehicles, or null.</summary>
-        static byte[] Bytes(string name) { var file = Resources.Load<TextAsset>("Vehicles/" + name); if (file == null) return null; var b = file.bytes; Resources.UnloadAsset(file); return b; }
 
         /// <summary>The setting the models are read for (set before the first is read): only the highest one, 2, loads and keeps the finest level, which lies in a file of its own.</summary>
         public static int Quality = 2;

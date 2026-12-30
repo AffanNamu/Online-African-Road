@@ -97,6 +97,25 @@ namespace ARO.World
             return true;
         }
 
+        /// <summary>One still mesh of standing people (the spectators of a race ground), in the light level of detail and with this crowd's own material. Positions are in the world, the mesh is relative to `origin`.</summary>
+        public Mesh StandingPeople(List<(Vector3 pos, float yaw)> people, Vector3 origin, int seed, out Material mat)
+        {
+            mat = _mat; if (_mat == null || people.Count == 0) return null; var vs = new List<Vector3>(); var ns = new List<Vector3>(); var us = new List<Vector2>(); var ts = new List<int>();
+            for (int k = 0; k < people.Count; k++)
+            {
+                int U(int salt, int n) => Mathf.Min(n - 1, (int)(Mathx.Hash01(seed + salt, k) * n)); int design = U(1, PeopleKit.Designs.Length), way = U(2, 3), skin = U(3, PeopleKit.SkinCount), frame = PeopleKit.WalkFrames + U(4, PeopleKit.IdleFrames), b = vs.Count;
+                float r = people[k].yaw * Mathf.Deg2Rad, c = Mathf.Cos(r), sn = Mathf.Sin(r); var o = people[k].pos - origin;
+                void Vert(V3 q, Vector3 m, V2 uv) { vs.Add(new Vector3(o.x + q.X * c + q.Z * sn, o.y + q.Y, o.z - q.X * sn + q.Z * c)); ns.Add(new Vector3(m.x * c + m.z * sn, m.y, -m.x * sn + m.z * c)); us.Add(new Vector2(uv.X, uv.Y)); }
+                if (_real != null)
+                {
+                    var D = _realOf[design]; int l = D.Lods.Length - 1; var L = D.Lods[l]; int fr = frame % _real.FrameCount; var uv = D.AtlasUv(l, skin, way);
+                    for (int i = 0; i < L.Pos[fr].Length / 3; i++) { var n = L.Normal(fr, i); Vert(L.Point(fr, i), new Vector3(n.X, n.Y, n.Z), uv[i]); } foreach (int t in L.Tris) ts.Add(b + t); continue;
+                }
+                var pm = PeopleKit.Mesh(design, way, skin, 1); var f = PeopleKit.Frame(design, way, skin, 1, frame); var nn = Normals(design, 1, frame, f, pm); for (int i = 0; i < f.Length; i++) Vert(f[i], nn[i], pm.Uv[i]); foreach (int t in pm.Tris) ts.Add(b + t);
+            }
+            var mesh = new Mesh { name = "Spectators", indexFormat = IndexFormat.UInt32 }; mesh.SetVertices(vs); mesh.SetNormals(ns); mesh.SetUVs(0, us); mesh.SetTriangles(ts, 0, false); mesh.RecalculateBounds(); return mesh;
+        }
+
         /// <summary>A bus stop: the server's boarded and alighted numbers walk between the kerb and the door (first off, then on).</summary>
         public void BusStop(Transform bus, float halfLength, int boarded, int alighted, float groundY)
         {
@@ -118,7 +137,7 @@ namespace ARO.World
             _watch.Restart(); double t = Clock; if (_transient.Count > 0 && t > _transientUntil) _transient.Clear();
             _agents.Clear(); streamer.CollectCrowd(_agents); _agents.AddRange(_transient); _agents.AddRange(Extra);
             float hour = timeOfDay != null ? timeOfDay.hour : 12f, density = DensityOverride >= 0f ? DensityOverride : CrowdPlanner.Density(hour);
-            var p = cam.position; var vis = CrowdPlanner.Visible(_agents, t, new V3(p.x, p.y, p.z), MaxDistance, Cap, density); React(vis, p);
+            var p = cam.position; var vis = CrowdPlanner.Visible(_agents, t, new V3(p.x, p.y, p.z), MaxDistance, Cap, density, cam.forward.x, cam.forward.z); React(vis, p);
             // The mesh is written relative to the chunk under the eye (the object sits there): the road is over 100 km long and a float is 8 mm coarse out there, which would make people shimmer.
             var org = new Vector3(Mathf.Floor(p.x / 200f) * 200f, 0f, Mathf.Floor(p.z / 200f) * 200f); transform.position = org;
             _np = _ni = 0; int near = 0; Shown.Clear();

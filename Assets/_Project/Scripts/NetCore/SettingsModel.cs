@@ -95,7 +95,7 @@ namespace ARO.NetCore
             Slider("master_volume", "Master Volume", SettingsPanel.Audio, SettingStatus.Live, 100, 5, "Everything you hear."),
             Slider("engine_volume", "Engine Sound", SettingsPanel.Audio, SettingStatus.Live, 100, 5, "Your vehicle's engine."),
             Slider("environment_volume", "Traffic Horns", SettingsPanel.Audio, SettingStatus.Live, 100, 5, "The horns of the other drivers."),
-            Slider("radio_volume", "Radio Music", SettingsPanel.Audio, SettingStatus.Soon, 100, 5, "There is no radio yet."),
+            Slider("radio_volume", "Car Music", SettingsPanel.Audio, SettingStatus.Live, 70, 5, "The music player in the car."),
             Slider("ui_volume", "UI Sounds", SettingsPanel.Audio, SettingStatus.Soon, 100, 5, "The menus make no sound yet."),
             Slider("voice_volume", "Voice Chat", SettingsPanel.Audio, SettingStatus.Soon, 100, 5, "Voice chat is not built yet."),
 
@@ -234,6 +234,7 @@ namespace ARO.NetCore
             new Binding { Device = "Keyboard", Action = "Hazard lights", Keys = "T", KeyProps = new[] { "tKey" } },
             new Binding { Device = "Keyboard", Action = "Left indicator", Keys = "Q", KeyProps = new[] { "qKey" } },
             new Binding { Device = "Keyboard", Action = "Right indicator", Keys = "E", KeyProps = new[] { "eKey" } },
+            new Binding { Device = "Keyboard", Action = "Connect or drop a trailer (long trucks)", Keys = "G", KeyProps = new[] { "gKey" } },
             new Binding { Device = "Keyboard", Action = "Refuel (stopped at a pump)", Keys = "F", KeyProps = new[] { "fKey" } },
             new Binding { Device = "Keyboard", Action = "Next camera", Keys = "C", KeyProps = new[] { "cKey" }, Mapped = true },
             new Binding { Device = "Keyboard", Action = "Previous camera", Keys = "Shift + C", KeyProps = new[] { "cKey", "leftShiftKey", "rightShiftKey" }, Mapped = true },
@@ -248,6 +249,7 @@ namespace ARO.NetCore
             new Binding { Device = "Gamepad", Action = "High beam", Keys = "D-pad down", KeyProps = new[] { "dpad.down" } },
             new Binding { Device = "Gamepad", Action = "Hazard lights", Keys = "D-pad left", KeyProps = new[] { "dpad.left" } },
             new Binding { Device = "Gamepad", Action = "Change camera", Keys = "Y (north)", KeyProps = new[] { "buttonNorth" } },
+            new Binding { Device = "Gamepad", Action = "Connect or drop a trailer (long trucks)", Keys = "D-pad right", KeyProps = new[] { "dpad.right" } },
             new Binding { Device = "Gamepad", Action = "Refuel (stopped at a pump)", Keys = "B (east)", KeyProps = new[] { "buttonEast" } },
         };
     }
