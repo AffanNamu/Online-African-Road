@@ -87,11 +87,17 @@ namespace ARO.NetCore
                 for (int i = 0, n = r.ReadUInt16(); i < n; i++) { var name = Str(r); int len = checked((int)r.ReadUInt32()); if (len > data.Length) throw new EndOfStreamException(); a.Images[name] = Bytes(r, len); }
                 if (r.BaseStream.Position != data.Length) throw new FormatException("vehicle asset: trailing bytes");
                 if (a.Wheels.Count < 2) throw new FormatException($"vehicle asset: {a.Wheels.Count} wheels");
-                for (int i = 0; i < a.Wheels.Count; i++) { bool found = false; foreach (var m in a.Meshes) if (m.Node == "wheel_" + i && m.Lod == 0) found = true; if (!found) throw new FormatException("vehicle asset: no mesh for wheel " + i); }
+                for (int i = 0; i < a.Wheels.Count; i++) { bool found = false; foreach (var m in a.Meshes) if (m.Node == "wheel_" + i) found = true; if (!found) throw new FormatException("vehicle asset: no mesh for wheel " + i); }
                 return a;
             }
             catch (EndOfStreamException) { throw new FormatException("vehicle asset: the file is cut short"); }
             catch (OverflowException) { throw new FormatException("vehicle asset: a count is out of range"); }
+        }
+
+        /// <summary>Adds the meshes of a second file of the same vehicle (the finest level of a traffic model, which only the highest setting loads).</summary>
+        public void Add(VehicleAsset more)
+        {
+            if (more == null) return; if (more.Id != Id) throw new FormatException($"vehicle asset: {more.Id} is no part of {Id}"); Meshes.AddRange(more.Meshes); foreach (var i in more.Images) Images[i.Key] = i.Value;
         }
 
         static MeshData ReadMesh(BinaryReader r)

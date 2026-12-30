@@ -59,6 +59,15 @@ def test_a_small_copy_keeps_the_shape():
     s = B.clustered(d, 0.1); assert len(s["pos"]) < 140 and len(s["idx"]) < len(d["idx"]) / 5 and s["idx"].max() < len(s["pos"]); np.testing.assert_allclose(s["pos"].max(0)[:2], 1, atol=0.06); assert (s["nrm"][:, 2] == 127).all() and (s["col"] == 200).all()
 
 
+def test_the_finest_traffic_level_has_a_file_of_its_own(tmp_path, monkeypatch):
+    """A phone never loads <id>_near.bytes: the light file alone must still hold every node, at a level a phone draws, and be the smaller one."""
+    monkeypatch.setenv("ARO_AO_SAMPLES", "4"); from vehicle_kit import build as B
+    B.build("okada_01", tmp_path, ao_samples=4); a, b = (preview.read(str(tmp_path / f"okada_01_{k}.bytes")) for k in ("traffic", "near"))
+    assert {m["node"] for m in b["meshes"]} <= {m["node"] for m in a["meshes"]} and all(m["lod"] == 0 for m in b["meshes"]) and not b["points"] and a["id"] == b["id"] and len(a["wheels"]) == len(b["wheels"]) == 2
+    for n in {m["node"] for m in a["meshes"]}: assert min(m["lod"] for m in a["meshes"] if m["node"] == n) <= 1, n
+    assert (tmp_path / "okada_01_traffic.bytes").stat().st_size < 0.7 * (tmp_path / "okada_01_near.bytes").stat().st_size
+
+
 def test_a_generated_model_in_one_skin_with_pictures_becomes_a_traffic_vehicle(tmp_path, monkeypatch):
     """What ARO 3D Studio gives: one mesh, no wheels of its own, its colours in a picture. The wheels are cut out where the spec says, and the near level gets a small picture of its own."""
     import io, json, hashlib
@@ -78,7 +87,8 @@ def test_a_generated_model_in_one_skin_with_pictures_becomes_a_traffic_vehicle(t
     spec.update(id="one_skin_01", source=dict(file=str(glb)), skin=dict(side=256), lods=[1.0, 0.5, 0.2], surfaces={".*": dict(smooth=0.4)}, wheels=[dict(node="fl", steer=True, drive=False, cut=cut(0, -0.9)), dict(node="rl", steer=False, drive=True, cut=cut(0.55, 0.8)), dict(node="rr", steer=False, drive=True, cut=cut(-0.55, 0.8))])
     (tmp_path / "one_skin_01.json").write_text(json.dumps(spec)); monkeypatch.setattr(intake, "SPECS", tmp_path); B.build("one_skin_01", tmp_path, ao_samples=8)
     v = preview.read(str(tmp_path / "one_skin_01_traffic.bytes")); assert len(v["wheels"]) == 3 and all(abs(w["radius"] - 0.22) < 0.02 for w in v["wheels"])
-    pic = np.asarray(Image.open(io.BytesIO(v["images"]["skin"])).convert("RGB")).astype(float) / 255; assert pic.shape == (256, 256, 3)
+    near = preview.read(str(tmp_path / "one_skin_01_near.bytes")); assert "skin" not in v["images"], "a phone does not load the picture"; v["meshes"] += near["meshes"]      # the first level, with its picture
+    pic = np.asarray(Image.open(io.BytesIO(near["images"]["skin"])).convert("RGB")).astype(float) / 255; assert pic.shape == (256, 256, 3)
     def seen(node):
         d = next(q for q in v["meshes"] if q["node"] == node and q["lod"] == 0); u = d["uv"]; u = u[u[:, 0] > -0.5]; assert len(u), node; h = 256
         t = u[d["idx"].reshape(-1, 3)].mean(1) if len(u) == len(d["uv"]) else u; return np.median(pic[np.clip(((1 - t[:, 1]) * h).astype(int), 0, h - 1), np.clip((t[:, 0] * h).astype(int), 0, h - 1)], axis=0)

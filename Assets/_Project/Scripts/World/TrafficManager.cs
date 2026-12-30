@@ -87,7 +87,7 @@ namespace ARO.World
 
         System.Collections.IEnumerator Start()
         {
-            TierQuality(); TrafficModelFactory.Light = quality == 0; foreach (var id in TrafficFleet.Models) { if (id == MotorcycleRule.Small && Rule == null) continue; TrafficModelFactory.Load(id); yield return null; }      // one a frame: reading a model takes some tens of milliseconds on a phone
+            TierQuality(); TrafficModelFactory.Quality = quality; foreach (var id in TrafficFleet.Models) { if (id == MotorcycleRule.Small && Rule == null) continue; TrafficModelFactory.Load(id); yield return null; }      // one a frame: reading a model takes some tens of milliseconds on a phone
             _modelsReady = true; Begin();
         }
 
