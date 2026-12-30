@@ -72,10 +72,12 @@ namespace ARO.Game
         /// <summary>On a phone the race's own things keep out of the cut-out of the screen, and the leave button is big enough for a thumb, beside the panel where no control is.</summary>
         void Arrange()
         {
-            bool touch = ARO.Input.TouchVehicleInput.Current != null; float left = touch ? TouchControls.SafeLeft / Hud.PixelsPerUnit : 0f; if (touch == _forTouch && Mathf.Abs(left - _left) < 1f) return; _forTouch = touch; _left = left;
-            var p = (RectTransform)_panel.transform; p.offsetMin = new Vector2(28f + left, -386f); p.offsetMax = new Vector2(548f + left, -28f); var b = (RectTransform)_leave.transform; b.anchoredPosition = touch ? new Vector2(564f + left, -28f) : new Vector2(28f, -396f); b.sizeDelta = touch ? new Vector2(150f, 100f) : new Vector2(170f, 46f); var word = _leave.GetComponentInChildren<Text>(); if (word != null) { word.fontSize = touch ? 30 : 18; word.color = touch ? UIKit.TextCol : UIKit.Muted; }
+            bool touch = ARO.Input.TouchVehicleInput.Current != null; float left = touch ? TouchControls.SafeLeft / Hud.PixelsPerUnit : 0f; if (touch == _forTouch && Mathf.Abs(left - _left) < 1f && Mathf.Abs(PanelH - _panelH) < 1f) return; _panelH = PanelH; _forTouch = touch; _left = left;
+            var p = (RectTransform)_panel.transform; p.offsetMin = new Vector2(28f + left, -PanelH); p.offsetMax = new Vector2(548f + left, -28f); var b = (RectTransform)_leave.transform; b.anchoredPosition = touch ? new Vector2(564f + left, -28f) : new Vector2(28f, -PanelH - 10f); b.sizeDelta = touch ? new Vector2(150f, 100f) : new Vector2(170f, 46f); var word = _leave.GetComponentInChildren<Text>(); if (word != null) { word.fontSize = touch ? 30 : 18; word.color = touch ? UIKit.TextCol : UIKit.Muted; }
         }
-        bool _forTouch; float _left;
+        bool _forTouch; float _left, _panelH;
+        /// <summary>The panel is as high as its list: alone against the clock there is one line.</summary>
+        float PanelH => _race.Sim == null ? 386f : 386f - 52f * Mathf.Clamp(4 - _race.Sim.Racers.Count, 0, 3);
 
         void Centre()
         {

@@ -80,6 +80,16 @@ select testkit.assert_eq('the chosen vehicle is the lorry again', _selected_vehi
 select testkit.as_user(pg_temp.u('A'), $$select buy_vehicle('car_saloon_01')$$);
 select testkit.assert_eq('the model can be bought again, with its first engine', pg_temp.one('A', 'car_saloon_01')->>'engine_stage', '0');
 select testkit.assert_eq('no coins came from nowhere', pg_temp.ledger('A')::text, pg_temp.bal('A')::text);
+-- not while it carries a contract between cities (only where that change is in too)
+do $$ declare v_c uuid; v_r text;
+begin
+  if to_regclass('public.contract_runs') is null then return; end if;
+  execute $q$insert into contracts(from_route, to_route, cargo, kg, maps, drive_km, road_km, difficulty, min_level, pay, xp, fragile, special, urgent, minutes, status)
+             select a.route, b.route, 'Cement Bags', 25000, 2, 5, 100, 1, 1, 100, 1, false, false, false, 0, 'taken' from contract_depots a, contract_depots b where a.route < b.route order by 1, 2 limit 1 returning id$q$ into v_c;
+  execute 'insert into contract_runs(contract_id, player_id, vehicle_id, route) select $1, $2, $3, from_route from contracts where id = $1' using v_c, pg_temp.u('A'), pg_temp.veh('A', 'car_saloon_01');
+  v_r := pg_temp.one('A', 'car_saloon_01')->>'sell_block'; perform testkit.assert_eq('a vehicle on a contract', v_r, 'vehicle_on_job');
+  execute 'delete from contract_runs where contract_id = $1' using v_c; execute 'delete from contracts where id = $1' using v_c;
+end $$;
 -- not while it works
 select testkit.mk_job('RC-1'); select pg_temp.fund('B', 100000); select testkit.as_user(pg_temp.u('B'), $$select buy_vehicle('truck_medium_01')$$);
 select testkit.as_user(pg_temp.u('B'), format('select accept_job((select id from jobs where code = %L), %L)', 'RC-1', pg_temp.veh('B', 'truck_medium_01')));

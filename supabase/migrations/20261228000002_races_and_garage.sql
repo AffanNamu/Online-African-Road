@@ -147,10 +147,15 @@ create function _sell_price(v vehicle_ownership, d vehicle_definitions) returns 
                              - ceil(v.damage_pct * 10)) / 100) * 100)::bigint) $$;
 -- Why a vehicle cannot be sold now; null when it can.
 create function _sell_block(v vehicle_ownership, d vehicle_definitions) returns text language plpgsql stable security definer set search_path = public as $$
+declare v_busy boolean;
 begin
   if d.price <= 0 or d.id = 'car_hatch_01' then return 'starter_vehicle'; end if;
   if exists (select 1 from job_assignments where vehicle_id = v.id and status in ('accepted','in_progress')) then return 'vehicle_on_job'; end if;
   if exists (select 1 from bus_runs where vehicle_id = v.id and status = 'active') then return 'vehicle_on_route'; end if;
+  if to_regclass('public.contract_runs') is not null then                         -- the contracts between cities are a change of their own (20261229000001): it may come before this one, after it or never
+    execute 'select exists (select 1 from contract_runs where vehicle_id = $1 and status in (''accepted'',''in_progress''))' into v_busy using v.id;
+    if v_busy then return 'vehicle_on_job'; end if;
+  end if;
   if exists (select 1 from convoy_members m join convoys c on c.id = m.convoy_id where m.player_id = v.player_id and c.phase = 'driving' and c.disbanded_at is null) then return 'in_convoy_drive'; end if;
   return null;
 end $$;
