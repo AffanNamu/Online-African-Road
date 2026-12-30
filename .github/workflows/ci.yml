@@ -309,6 +309,9 @@ jobs:
           - { id: screen-kano, run: "webgl-carscreen.js Builds/WebGL kano" }
           - { id: screen-lagos, run: "webgl-carscreen.js Builds/WebGL lagos" }
           - { id: long-truck, run: "webgl-longtrucks.js Builds/WebGL webgl-long-drive", scene: drive }
+          - { id: warehouse, run: "webgl-longtrucks.js Builds/WebGL webgl-long-start", scene: start_truck }
+          - { id: contract, run: "webgl-longtrucks.js Builds/WebGL webgl-long-road", scene: contract_road }
+          - { id: people, run: "webgl-vehicles.js Builds/WebGL webgl-veh-react", only: react }
           - { id: car, run: "webgl-vehicles.js Builds/WebGL webgl-veh-car", only: car_lux_01 }
           - { id: traffic, run: "webgl-vehicles.js Builds/WebGL webgl-veh-traffic", only: traffic }
           - { id: online, run: "webgl-online.js Builds/WebGL webgl-online meet" }

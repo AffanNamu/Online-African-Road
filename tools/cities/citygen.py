@@ -290,7 +290,8 @@ class City:
             if s1 - s0 >= need:
                 for s in np.arange(s0, s1, 1.5): self._mark(*self._strip(st, s, side, f, far - 1.0), 6)
                 anch = q.get("anchors") if s1 - s0 > 1.3 * q["block"] else None
-                r = dict(id="fr%d" % len(self.rules), corridor=self.id if st.main else st.id, side="right" if side > 0 else "left", sFrom=round(s0, 1), sTo=round(s1, 1), setbackMin=q["setback"][0], setbackMax=q["setback"][1], gapMin=q["gap"][0], gapMax=q["gap"][1], blockLength=float(q["block"]), blockMargin=round(q.get("margin", 1.0) + 11.0 * far * float(bend[i:j + 1].max()), 1), presence=q["presence"], clearance=min(2.5, q["setback"][0] - 0.5), fixedDensity=bool(q.get("fixed")), maxHeightRange=1.6, yawJitterDeg=q.get("jitter", 0.8), mix=q["mix"])
+                turn = round(max(0.0, 1.4 * float(bend[i:j + 1].max()) * depth * max(l["widthM"] for l in q["mix"]) - q["gap"][0]), 1)      # on the inside of a bend the backs of wide lots lean towards each other: they stand further apart there
+                r = dict(id="fr%d" % len(self.rules), corridor=self.id if st.main else st.id, side="right" if side > 0 else "left", sFrom=round(s0, 1), sTo=round(s1, 1), setbackMin=q["setback"][0], setbackMax=q["setback"][1], gapMin=q["gap"][0] + turn, gapMax=q["gap"][1] + turn, blockLength=float(q["block"]), blockMargin=round(q.get("margin", 1.0) + 11.0 * far * float(bend[i:j + 1].max()), 1), presence=q["presence"], clearance=min(2.5, q["setback"][0] - 0.5), fixedDensity=bool(q.get("fixed")), maxHeightRange=1.6, yawJitterDeg=q.get("jitter", 0.8), mix=q["mix"])
                 if rows > 1: r["rows"] = rows; r["rowGap"] = 3.0
                 if anch: r["anchors"] = anch; r["anchorEveryBlocks"] = q["every"]
                 self.rules.append(r); n += 1

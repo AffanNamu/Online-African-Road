@@ -175,6 +175,7 @@ Shader "ARO/Vehicle"
             #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"      // LerpWhiteTo, which Shadows.hlsl uses and does not bring itself: without it this pass did not compile, and nothing drawn with this shader threw a shadow
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection;
             struct Attributes { float4 pos : POSITION; float3 nrm : NORMAL; };

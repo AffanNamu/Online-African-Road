@@ -109,6 +109,7 @@ namespace ARO.NetCore
                 int h = Hash(seed, inst.Prop, inst.Pos.X, inst.Pos.Z);
                 FromProp(m, d, inst, h, res, Strolls);
             }
+            KeepOut(res, PropBatcher.BoxColliders(instances, lookup));
             foreach (var ws in Starts(m))
             {   // where every walker of the route starts is worked out once: measuring every path of the city again for every chunk took three quarters of a chunk's planning time (2026-12-23)
                 if (ws.X < minX || ws.X >= maxX || ws.Z < minZ || ws.Z >= maxZ) continue;
@@ -138,6 +139,28 @@ namespace ARO.NetCore
                 }
             return l;
         });
+
+        /// <summary>A person of a shop front, a stop or a mosque whose place is taken by another prop (the kiosk next door, a hedge, a parked row) stays at home: nobody stands inside a solid thing.</summary>
+        static void KeepOut(List<CrowdAgent> people, List<BoxCollider3> boxes)
+        {
+            if (people.Count == 0 || boxes.Count == 0) return;
+            people.RemoveAll(a =>
+            {
+                if (a.Source.StartsWith("station", StringComparison.Ordinal)) return false;      // the passengers stand on the platforms of the station itself
+                foreach (var b in boxes)
+                {
+                    float hx = b.Size.X * 0.5f - 0.05f, hz = b.Size.Z * 0.5f - 0.05f, reach = hx + hz, r = -b.YawDeg * (float)Math.PI / 180f, c = (float)Math.Cos(r), sn = (float)Math.Sin(r);
+                    int n = a.Walks ? a.Path.Length : 1;
+                    for (int i = 0; i < n; i++)
+                    {
+                        var p = a.Walks ? a.Path[i] : a.Spot; float dx = p.X - b.Centre.X, dz = p.Z - b.Centre.Z; if (Math.Abs(dx) > reach || Math.Abs(dz) > reach) continue;
+                        if (p.Y > b.Centre.Y + b.Size.Y * 0.5f - 0.05f) continue;      // on top of it: a platform over a station's columns
+                        if (Math.Abs(dx * c + dz * sn) < hx && Math.Abs(-dx * sn + dz * c) < hz) return true;
+                    }
+                }
+                return false;
+            });
+        }
 
         /// <summary>Where a walker keeps on the walkway, -1 at the kerb to 1 at the houses: the middle in a quiet town, anywhere across it in a crowded one, so that a crowd does not walk in single file.</summary>
         static float Aside(RouteModel m, int h) => m.Spec.walkwayPeople > 2f ? U(h, 6) * 2f - 1f : 0f;
@@ -314,6 +337,7 @@ namespace ARO.NetCore
             foreach (var c in m.AllCorridors)
                 foreach (int side in new[] { -1, 1 })
                 {
+                    var ring = m.Rings.FirstOrDefault(q => q.Id == c.Id);      // nobody walks round the island in the middle of a roundabout
                     float L = c.Spline.Length; var lats = new List<float>(); float start = -1f;
                     void Close(float s1)
                     {
@@ -333,11 +357,11 @@ namespace ARO.NetCore
                         {
                             lat = WalkwayLat(c, s, side);
                             c.Spline.FrameAt(s, out var p, out _, out var right); float x = p.X + right.X * lat, z = p.Z + right.Z * lat;
-                            ok = OffOtherRoads(m, c, x, z);
+                            ok = (ring == null || Math.Sqrt((x - ring.Cx) * (x - ring.Cx) + (z - ring.Cz) * (z - ring.Cz)) > ring.CentreRadius) && OffOtherRoads(m, c, x, z, m.Spec.walkwayPeople > 2f ? Math.Max(1f, sp.sidewalkWidth * 0.5f - 0.1f) : 1f);      // where walkers use the whole width (Aside), the edge of the walkway keeps clear too, not only its middle
                         }
                         if (ok) { if (start < 0f) start = s; lats.Add(lat); } else Close(s - 2f);
                     }
-                    Close(L - 1f);
+                    Close(1f + 2f * (float)Math.Floor((L - 2f) / 2f));      // the last place that was looked at: the metre or two after it may already be the next road
                 }
             return res;
         }
@@ -349,15 +373,15 @@ namespace ARO.NetCore
             return side * c.ScaleAt(i, s) * (sec.PavedHalfWidth + sp.drainWidth + RoadCrossSection.KerbFace + RoadCrossSection.KerbTopWidth + sp.sidewalkWidth * 0.5f);
         }
 
-        static bool OffOtherRoads(RouteModel m, RoadCorridor own, float x, float z)
+        static bool OffOtherRoads(RouteModel m, RoadCorridor own, float x, float z, float clear)
         {
             foreach (var c in m.CorridorsNear(x, z))
             {
                 if (!c.Spline.Nearest(x, z, c.MaxFormationHalf + 2f, out float s, out float lat, out _)) continue; if (OnCorner(c, s, lat, 0.4f)) return false;      // the corner of a junction, its own road's too
-                if (!ReferenceEquals(c, own) && Math.Abs(lat) <= PavedHalf(c, s) + 1.0f) return false;
+                if (!ReferenceEquals(c, own) && Math.Abs(lat) <= PavedHalf(c, s) + clear) return false;
             }
-            foreach (var isl in m.Islands) if (isl.Contains(x, z, 1f)) return false;
-            foreach (var p in m.Sites) if (p.Contains(x, z, 1f)) return false;
+            foreach (var isl in m.Islands) if (isl.Contains(x, z, clear)) return false;
+            foreach (var p in m.Sites) if (p.Contains(x, z, clear)) return false;
             return true;
         }
 
