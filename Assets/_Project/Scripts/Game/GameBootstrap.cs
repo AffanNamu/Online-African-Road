@@ -65,6 +65,7 @@ namespace ARO.Game
             NetVisualContext.Definitions = defs; NetVisualContext.BodyMaterial = truckBody; NetVisualContext.WheelMaterial = truckWheel;
             NetVisualContext.LocalVehicle = () => drive.Vehicle;
             NetVisualContext.LocalName = () => svc.Profile != null ? svc.Profile.display_name : SmokeMode.NetName ?? "Driver";
+            NetVisualContext.LocalId = () => svc.Profile != null ? svc.Profile.id : RoadPeople.TestId;
             NetVisualContext.LocalLook = () => ARO.NetCore.DriverLook.For(svc.Profile != null ? svc.Profile.id : SmokeMode.NetName);
             NetVisualContext.InConvoy = () => !svc.Session.IsStreet; NetVisualContext.Say = m => drive.Say(m, 6f, ARO.NetCore.Severity.Warning);
             NetVisualContext.LocalTrailer = () => TrailerYard.Current != null ? TrailerYard.Current.On : null; NetVisualContext.LocalTrailerNet = () => TrailerYard.Current != null ? (TrailerYard.Current.NetBody, TrailerYard.Current.NetBend) : ((byte)0, (sbyte)0);
@@ -132,7 +133,7 @@ namespace ARO.Game
             }
             var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); race.Room = race.gameObject.AddComponent<RoomRace>(); race.Room.Init(svc); race.Help = help; flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators
             CarScreen screen = null;
-            if (haveModel) { var nav = CarNav.Create(drive, hud, route); screen = CarScreen.Create(drive, hud, nav, CarMusic.Create(drive), tier.Name); if (screen != null) screen.Hour = () => tod.hour; }      // the screen in the car: the live map, the way, the music (docs/CAR_SCREEN.md)
+            if (haveModel) { var nav = CarNav.Create(drive, hud, route); screen = CarScreen.Create(drive, hud, nav, CarMusic.Create(drive), tier.Name); if (screen != null) screen.Hour = () => tod.hour; var people = new GameObject("RoadPeople").AddComponent<RoadPeople>(); people.Init(svc, drive, route, nav); people.OpenConvoys = flow.OpenConvoysFromRoad; if (screen != null) hud.OpenPeople = () => { if (!screen.Big.IsOpen) screen.Big.Open("people"); }; }      // the screen in the car: the live map, the way, the music (docs/CAR_SCREEN.md)
             new GameObject("TouchControls").AddComponent<TouchControls>().Init(drive, hud, screen, flow.ToggleMenu);      // phones and tablets: shows itself when the screen is touched (docs/TOUCH_CONTROLS.md)
             var probe = new GameObject("PerfProbe").AddComponent<PerfProbe>(); probe.streamer = streamer; probe.tier = tier;
             drive.VehicleSpawned += v => { weather.vehicle = v.transform; v.SetLights(tod.IsNight || tod.LampsAreOn); if (lamps != null) lamps.SetTarget(v.transform); if (SmokeMode.HighBeam) { v.SetLights(true); v.SetHighBeam(true); } if (SmokeMode.Hazard) v.SetHazard(true); };

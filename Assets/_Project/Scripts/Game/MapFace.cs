@@ -8,7 +8,7 @@ namespace ARO.Game
     public sealed class MapFace
     {
         sealed class Mark { public RectTransform Rt; public Image Arrow; public Text Name; public Image Back; }
-        readonly RectTransform _area; readonly RawImage _pic; readonly RectTransform _you, _goal, _pick; readonly Text _goalName; readonly Image _goalBack; readonly List<Mark> _others = new List<Mark>(); readonly float _w, _h, _k; readonly int _layer; readonly bool _names;
+        readonly RectTransform _area; readonly RawImage _pic; readonly RectTransform _you, _goal, _pick, _meet; readonly Text _goalName, _meetName; readonly Image _goalBack, _meetBack; readonly List<Mark> _others = new List<Mark>(); readonly float _w, _h, _k; readonly int _layer; readonly bool _names;
         public RectTransform Area => _area; public float Aspect => _w / _h;
 
         /// <summary>`k`: how large the signs are (1 = the tablet's own size). `names`: write who the others are and what the place is called.</summary>
@@ -17,7 +17,7 @@ namespace ARO.Game
             _w = w; _h = h; _k = k; _names = names; _layer = parent.gameObject.layer; _area = Ui.Box(parent, "Map", x, y, w, h); _area.gameObject.AddComponent<RectMask2D>();
             var go = new GameObject("Picture", typeof(RectTransform), typeof(RawImage)); Ui.Place(go, _area, Ui.Anchor.TopLeft, 0, 0, w, h); _pic = go.GetComponent<RawImage>(); _pic.raycastTarget = false; _pic.color = new Color(0.039f, 0.051f, 0.071f);
             _goal = Sign("Goal", 46f * k, CarIcons.Get("pin"), Brand.Gold, new Vector2(0.5f, 0.06f)); _goalBack = NamePlate(_goal, out _goalName, 60f * k);
-            _pick = Sign("Pick", 46f * k, CarIcons.Get("pin"), Color.white, new Vector2(0.5f, 0.06f)); _pick.gameObject.SetActive(false);
+            _pick = Sign("Pick", 46f * k, CarIcons.Get("pin"), Color.white, new Vector2(0.5f, 0.06f)); _pick.gameObject.SetActive(false); _meet = Sign("Meet", 46f * k, CarIcons.Get("pin"), RoadPeople.Blue, new Vector2(0.5f, 0.06f)); _meetBack = NamePlate(_meet, out _meetName, 60f * k); _meet.gameObject.SetActive(false);
             _you = Ui.Box(_area, "You", 0, 0, 10, 10); _you.pivot = new Vector2(0.5f, 0.5f); _you.anchorMin = _you.anchorMax = Vector2.zero; UIGfx.Shape(_you, "Halo", UIGfx.Disc, new Color(Brand.Gold.r, Brand.Gold.g, Brand.Gold.b, 0.24f), Vector2.zero, 74f * k); UIGfx.Shape(_you, "Edge", CarIcons.Get("car"), new Color(0.03f, 0.035f, 0.05f), Vector2.zero, 60f * k); UIGfx.Shape(_you, "Arrow", CarIcons.Get("car"), Color.white, Vector2.zero, 48f * k);
         }
 
@@ -44,6 +44,7 @@ namespace ARO.Game
             bool on = At(p, carX, carZ, 0.1f, out var at); var me = on ? at : new Vector2(-9999f, 0f); if (_you.gameObject.activeSelf != on) _you.gameObject.SetActive(on); if (on) { _you.anchoredPosition = at; _you.localRotation = Quaternion.Euler(0f, 0f, up - carHeading); float lean = Mathf.Cos(p.View.TiltDeg * Mathf.Deg2Rad * 0.55f); _you.localScale = new Vector3(1f, lean, 1f); }
             on = nav.Going && nav.Plan != null && At(p, nav.Plan.DestX, nav.Plan.DestZ, 0.05f, out at); if (_goal.gameObject.activeSelf != on) _goal.gameObject.SetActive(on); if (on) { _goal.anchoredPosition = at; Write(_goalBack, _goalName, nav.Meeting ? "" : nav.Goal); }
             on = pick.HasValue && At(p, pick.Value.x, pick.Value.y, 0.05f, out at); if (_pick.gameObject.activeSelf != on) _pick.gameObject.SetActive(on); if (on) _pick.anchoredPosition = at;
+            on = RoadPeople.Meeting(out float mx, out float mz, out string where) && !(nav.Going && nav.Plan != null && (new Vector2(nav.Plan.DestX - mx, nav.Plan.DestZ - mz)).sqrMagnitude < 900f) && At(p, mx, mz, 0.05f, out at); if (_meet.gameObject.activeSelf != on) _meet.gameObject.SetActive(on); if (on) { _meet.anchoredPosition = at; Write(_meetBack, _meetName, where); }
             var dots = nav.Others(); while (_others.Count < dots.Count) _others.Add(Another());
             for (int i = 0; i < _others.Count; i++)
             {

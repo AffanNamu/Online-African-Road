@@ -69,6 +69,7 @@ namespace ARO.NetCore
             if (!c.HasPresence) return "";
             if (!c.Online) return string.IsNullOrEmpty(c.LastSeen) ? "" : "Last seen " + AgoOf(c.LastSeen, serverNow);
             string route = string.IsNullOrEmpty(c.Route) ? "" : (routeName != null ? routeName(c.Route) : null) ?? Pretty(c.Route);
+            string city = CityName(c.City); if (city.Length > 0 && c.Activity == "driving") return "Driving in " + city; if (city.Length > 0 && c.Activity == "convoy") return "In a convoy in " + city;
             switch (c.Activity)
             {
                 case "driving": return route.Length > 0 ? "Driving " + route : "Driving";
@@ -86,6 +87,8 @@ namespace ARO.NetCore
             if (string.IsNullOrEmpty(c.LastPlayed)) return "";
             string s = "Played together " + AgoOf(c.LastPlayed, serverNow); if (c.Times > 1) s += " (" + c.Times + " times)"; return s;
         }
+        /// <summary>"port-harcourt" -> "Port Harcourt"; empty for none.</summary>
+        public static string CityName(string slug) => string.Join(" ", (slug ?? "").Split(new[] { '-' }, StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]) + w.Substring(1)));
         /// <summary>"lagos-ibadan" -> "Lagos - Ibadan" when no better name is known.</summary>
         public static string Pretty(string code) => string.Join(" → ", (code ?? "").Split(new[] { '-', '_' }, StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]) + w.Substring(1)));
 
