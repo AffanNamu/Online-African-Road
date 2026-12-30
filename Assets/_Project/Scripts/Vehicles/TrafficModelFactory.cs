@@ -22,6 +22,8 @@ namespace ARO.Vehicles
             public string Id; public Vector3 Size, Centre;
             /// <summary>The middle of a recovery truck's deck, and how long a vehicle fits on it (0: no deck).</summary>
             public Vector3 Deck; public float DeckLength;
+            /// <summary>Where a head and its body join: the coupling plate of the one, the pin of the other.</summary>
+            public Vector3 King;
             internal Mesh HandBody, Glow; internal Texture2D Skin; public Color Paint1, Paint2, Accent;
             public readonly Mesh[] Levels = new Mesh[3]; public readonly int[][] Parts = new int[3][];        // which materials the parts of a level use, in order: 0 bodywork, 1 head, 2 tail, 3 glass, 4 the driver (always last)
             public Mesh NearBody; public int[] NearParts;                                                        // the nearest level without wheels
@@ -86,7 +88,7 @@ namespace ARO.Vehicles
             Color P(string n) { var p = a.Find(n); return p == null ? Color.grey : new Color(p.X, p.Y, p.Z, 1f); }
             var lo = a.Find("box_min"); var hi = a.Find("box_max"); if (lo == null || hi == null) throw new FormatException("no size");
             var m = new Model { Id = a.Id, Size = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z), Centre = new Vector3((lo.X + hi.X) / 2f, (lo.Y + hi.Y) / 2f, (lo.Z + hi.Z) / 2f), Paint1 = P("paint1"), Paint2 = P("paint2"), Accent = P("accent"), Skin = VehicleModelFactory.SkinOf(a), Glow = LampGlow.MeshOf(a) };
-            var deck = a.Find("deck"); if (deck != null) { m.Deck = new Vector3(deck.X, deck.Y, deck.Z); m.DeckLength = 6.3f; }
+            var king = a.Find("king"); if (king != null) m.King = new Vector3(king.X, king.Y, king.Z); var deck = a.Find("deck"); if (deck != null) { m.Deck = new Vector3(deck.X, deck.Y, deck.Z); m.DeckLength = 6.3f; }
             var nodes = new Dictionary<string, List<VehicleAsset.MeshData>>(); foreach (var d in a.Meshes) { if (!nodes.TryGetValue(d.Node, out var l)) nodes[d.Node] = l = new List<VehicleAsset.MeshData>(); l.Add(d); }
             VehicleAsset.MeshData At(string node, int lod) { VehicleAsset.MeshData best = null; if (nodes.TryGetValue(node, out var l)) foreach (var d in l) if (d.Lod <= lod && (best == null || d.Lod > best.Lod)) best = d; return best; }
             for (int l = 0; l < 3; l++)

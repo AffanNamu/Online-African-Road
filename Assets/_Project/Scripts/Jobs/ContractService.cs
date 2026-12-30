@@ -14,7 +14,7 @@ namespace ARO.Jobs
     {
         /// <summary>False while the load has to go on to another map: then the end of the drive here is a road, not a place to unload.</summary>
         bool AtGoal { get; }
-        Task<Result<string>> Start(string assignmentId, Vector3 pos); Task<Result<TelemetryResult>> SubmitTelemetry(string assignmentId, Vector3 pos); Task<Result<string>> Abandon(string assignmentId); Task<Result<CompleteJobResult>> Complete(string assignmentId, float damagePct);
+        Task<Result<string>> Load(string assignmentId, Vector3 pos); Task<Result<TelemetryResult>> SubmitTelemetry(string assignmentId, Vector3 pos); Task<Result<string>> Abandon(string assignmentId); Task<Result<CompleteJobResult>> Complete(string assignmentId, float damagePct);
         /// <summary>What to tell the driver when the load is handed over, or null for the ordinary words.</summary>
         string Done(CompleteJobResult r);
     }

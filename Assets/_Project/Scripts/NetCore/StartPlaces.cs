@@ -28,10 +28,20 @@ namespace ARO.NetCore
         public const float DepotGateU = 5f, DepotGateHalf = 6f, HomeGateU = -7.4f, HomeGateHalf = 3.8f;
 
         // where the vehicles stand on the plate, nose to the road: u across, v towards the road, the point is the middle of the vehicle
-        static readonly float[][] DepotSpots = { new[] { 5f, -5.5f }, new[] { 14f, -5.5f }, new[] { -4f, -5.5f }, new[] { 18.5f, 14f }, new[] { -10f, 14f }, new[] { 22.7f, 14f }, new[] { -16f, 14f }, new[] { -22f, 14f } };
+        static readonly float[][] DepotSpots = { new[] { 5f, -5.5f }, new[] { -4f, -5.5f }, new[] { -10f, 15f }, new[] { -16f, 15f }, new[] { -22f, 15f }, new[] { -13f, 4f }, new[] { -17.5f, 4f }, new[] { -22f, 4f } };
         static readonly float[][] HomeSpots = { new[] { -7.4f, 2.6f }, new[] { -7.4f, -4.4f } };
         /// <summary>The bays where the bodies of the long trucks wait: the place of the pin, a head backs up to it from the yard.</summary>
         public const int Bays = 4; const float BayU0 = -26.4f, BayPitch = 4.3f, BayPinV = -14.4f;
+
+        /// <summary>A truck that stands in the depot with nobody in it: `Model` and `Body` are vehicle files, u and v the middle of the head on the plate, the angle turns its nose from the road to the right.</summary>
+        public struct ParkedTruck { public string Model, Body; public float U, V, YawDeg, R, G, B; }
+        /// <summary>The other trucks of the depot (World/YardTrucks.cs draws them): a long one with its container and a head alone along the right wall, noses to the hall, one in the third bay, a small one in the corner. The way out of
+        /// every spot, the gate and the room to back up to a body stay free (StartPlaceTests).</summary>
+        public static readonly ParkedTruck[] Parked =
+        {
+            new ParkedTruck { Model = "aro_titan_560", U = 19.0f, V = 11.6f, YawDeg = 180f, R = 0.045f, G = 0.17f, B = 0.12f }, new ParkedTruck { Model = "aro_titan_440", Body = "trailer_box_01", U = 23.3f, V = 10.6f, YawDeg = 180f, R = 0.78f, G = 0.77f, B = 0.73f },
+            new ParkedTruck { Model = "truck_medium_01", U = 14f, V = -8f, YawDeg = 0f, R = 0.72f, G = 0.42f, B = 0.06f }, new ParkedTruck { Model = "truck_light_01", U = -24.4f, V = 26.0f, YawDeg = 90f, R = 0.62f, G = 0.62f, B = 0.60f }
+        };
 
         /// <summary>Trucks and big buses start in the depot; cars, vans and small buses (a danfo sleeps at its driver's home) and everything on two wheels at the home.</summary>
         public static string KindFor(string vehicleClass, float massKg) => vehicleClass == "truck" || vehicleClass == "bus" && !(massKg > 0f && massKg < 4500f) ? Depot : Home;
@@ -46,14 +56,19 @@ namespace ARO.NetCore
             return new SitePlateSpec
             {
                 id = IdOf(p.kind), name = depot ? "Aro depot" : "Home", corridor = p.corridor ?? "", s = p.s, forward = -gate * side, lateral = side * (p.half + d * 0.5f - 0.25f), widthM = w, depthM = d, yawDeg = -90f * side,
-                surface = depot ? "concrete" : "paving", kerb = "none", entrances = new[] { new SiteEntranceSpec { edge = "front", from = gate - half, to = gate + half } },
+                surface = depot ? "concrete" : "paving", slabM = depot ? 5f : 0f, kerb = "none", entrances = new[] { new SiteEntranceSpec { edge = "front", from = gate - half, to = gate + half } },
                 marks = depot ? new[]
                 {
                     new SiteMarkSpec { kind = "bay_row", x = BayU0 - BayPitch * 0.5f, z = -27.6f, length = 15.4f, width = BayPitch, count = Bays, closed = true },
                     new SiteMarkSpec { kind = "arrow_straight", x = gate, z = 12f }, new SiteMarkSpec { kind = "line", x = gate - half + 0.4f, z = 25.5f, angleDeg = 90f, length = 2f * half - 0.8f, width = 0.3f }
                 } : new SiteMarkSpec[0],
                 props = depot ? new[] { new SitePropSpec { id = "yard", prop = "aro_depot_yard_a" }, new SitePropSpec { id = "hall", prop = "aro_depot_hall_a", x = 5f, z = -13f },
-                        new SitePropSpec { id = "mast_a", prop = "aro_depot_mast_a", x = 23.4f, z = 27f }, new SitePropSpec { id = "mast_b", prop = "aro_depot_mast_a", x = -26.5f, z = 27f }, new SitePropSpec { id = "mast_c", prop = "aro_depot_mast_a", x = 23.4f, z = -16f } }
+                        new SitePropSpec { id = "mast_a", prop = "aro_depot_mast_a", x = 23.4f, z = 27f }, new SitePropSpec { id = "mast_b", prop = "aro_depot_mast_a", x = -26.5f, z = 27f }, new SitePropSpec { id = "mast_c", prop = "aro_depot_mast_a", x = 23.4f, z = -16f },
+                        // work going on: forklifts, wrapped goods on pallets and drums beside the hall, two trees by the wall
+                        new SitePropSpec { id = "fork_a", prop = "aro_forklift_a", x = 21.9f, z = -1.2f, yawDeg = 205f }, new SitePropSpec { id = "fork_b", prop = "aro_forklift_a", x = -11.2f, z = -4.4f },
+                        new SitePropSpec { id = "goods_a", prop = "aro_pallet_stack_a", x = 22.2f, z = -5.2f, yawDeg = 90f }, new SitePropSpec { id = "goods_b", prop = "aro_pallet_stack_a", x = 24.4f, z = -5.0f, yawDeg = 90f }, new SitePropSpec { id = "goods_c", prop = "aro_pallet_stack_a", x = 23.0f, z = -8.6f, yawDeg = 180f },
+                        new SitePropSpec { id = "goods_d", prop = "aro_pallet_stack_a", x = 15.8f, z = 24.4f, yawDeg = 180f }, new SitePropSpec { id = "goods_e", prop = "aro_pallet_stack_a", x = -27.3f, z = 14.2f, yawDeg = 90f }, new SitePropSpec { id = "goods_f", prop = "aro_pallet_stack_a", x = 15.6f, z = 27.2f },
+                        new SitePropSpec { id = "tree_a", prop = "rg_ngn_tree_street_broadleaf_a", x = -27.6f, z = 9.5f, yawDeg = 70f, scale = 0.85f }, new SitePropSpec { id = "tree_b", prop = "rg_ngn_tree_street_broadleaf_a", x = -27.6f, z = 19f, yawDeg = 200f, scale = 0.95f } }
                     : new[] { new SitePropSpec { id = "house", prop = "aro_home_a" }, new SitePropSpec { id = "tree", prop = "rg_ngn_tree_street_broadleaf_a", x = 8.6f, z = 7.4f, yawDeg = 40f, scale = 0.8f } }
             };
         }
