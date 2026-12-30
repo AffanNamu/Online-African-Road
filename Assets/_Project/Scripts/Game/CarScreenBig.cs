@@ -10,14 +10,14 @@ using UnityEngine.UI;
 namespace ARO.Game
 {
     /// <summary>
-    /// The car's screen opened large (docs/CAR_SCREEN.md), 1600 x 940 on the 1920 x 1080 stage: Map, Places, Music, Car on the left, the song and the speed below. The same signs, letters and gold as the game's menu. Every button is at least 90 high and
+    /// The car's screen opened large (docs/CAR_SCREEN.md), 1600 x 940 on the 1920 x 1080 stage: Map, Places, Music, People, Car on the left, the song and the speed below. The same signs, letters and gold as the game's menu. Every button is at least 90 high and
     /// every word at least 26, so that it can be read and touched on a phone. The car drives on behind it.
     /// </summary>
-    public sealed class CarScreenBig
+    public sealed partial class CarScreenBig
     {
         const float W = 1600f, H = 940f, Rail = 170f, Dock = 130f, PW = W - Rail, PH = H - Dock;
         static readonly Color Back = new Color(0.035f, 0.043f, 0.059f), Card = new Color(0.071f, 0.086f, 0.114f, 0.97f), Row = new Color(1f, 1f, 1f, 0.055f), Mild = new Color(0.67f, 0.71f, 0.78f), Faint = new Color(1f, 1f, 1f, 0.10f), Red = new Color(0.34f, 0.10f, 0.09f);
-        static readonly (string id, string icon, string name)[] Tabs = { ("map", "ic_map", "Map"), ("places", "ic_pin", "Places"), ("music", "ic_music", "Music"), ("car", "ic_gauge", "Car") };
+        static readonly (string id, string icon, string name)[] Tabs = { ("map", "ic_map", "Map"), ("places", "ic_pin", "Places"), ("music", "ic_music", "Music"), ("people", "ic_people", "People"), ("car", "ic_gauge", "Car") };
         static readonly (PlaceKind kind, string icon, string name)[] Kinds = { (PlaceKind.Fuel, "ic_fuel", "Fuel"), (PlaceKind.Food, "ic_leaf", "Food"), (PlaceKind.Market, "ic_cart", "Markets"), (PlaceKind.Worship, "ic_people", "Worship"), (PlaceKind.Hospital, "ic_shield", "Hospitals"), (PlaceKind.Hotel, "ic_home", "Hotels"), (PlaceKind.Park, "ic_parking", "Motor parks"), (PlaceKind.Service, "ic_wrench", "Workshops"), (PlaceKind.Warehouse, "ic_box", "Warehouses"), (PlaceKind.School, "ic_monitor", "Schools"), (PlaceKind.Landmark, "ic_trophy", "Landmarks") };
 
         readonly CarScreen _s; GameObject _go; RectTransform _panel, _page, _mapPage; string _tab = ""; public MapFace Map { get; private set; } public bool IsOpen => _go != null && _go.activeSelf;
@@ -46,7 +46,7 @@ namespace ARO.Game
             Ui.Flat(_panel, "RailBack", Back, 0, 0, Rail, H); Ui.Label(_panel, "ARO", "ExtraBold", 40, Color.white, 0, 26, Rail, 52, TextAnchor.MiddleCenter); Ui.Label(_panel, "DRIVE", "SemiBold", 19, Brand.Gold, 0, 74, Rail, 26, TextAnchor.MiddleCenter);
             for (int i = 0; i < Tabs.Length; i++)
             {
-                var t = Tabs[i]; float y = 122 + i * 148; var b = Ui.Rounded(_panel, "Tab_" + t.id, Color.clear, 18, y, 134, 132, 26); var ic = Ui.Icon(b.transform, t.icon, Color.white, 41, 20, 52); var tx = Ui.Label(b.transform, t.name, "SemiBold", 26, Mild, 0, 80, 134, 36, TextAnchor.MiddleCenter); _rail[t.id] = (b, ic, tx); string id = t.id; Ui.Click(b.transform, "Btn_CarTab_" + id, 0, 0, 134, 132, () => Turn(id));
+                var t = Tabs[i]; float y = 116 + i * 127; var b = Ui.Rounded(_panel, "Tab_" + t.id, Color.clear, 18, y, 134, 117, 26); var ic = Ui.Icon(b.transform, t.icon, Color.white, 43, 15, 48); var tx = Ui.Label(b.transform, t.name, "SemiBold", 26, Mild, 0, 69, 134, 36, TextAnchor.MiddleCenter); _rail[t.id] = (b, ic, tx); string id = t.id; Ui.Click(b.transform, "Btn_CarTab_" + id, 0, 0, 134, 117, () => Turn(id));
             }
             var x = Ui.Rounded(_panel, "Leave", Faint, 18, 760, 134, 132, 26); Sign(x.transform, "close", Color.white, 45, 22, 44); Ui.Label(x.transform, "Close", "SemiBold", 26, Color.white, 0, 80, 134, 36, TextAnchor.MiddleCenter); Ui.Click(x.transform, "Btn_CarClose", 0, 0, 134, 132, Close);
             BuildDock(); var rim = Ui.Rounded(stage, "Rim", new Color(1f, 1f, 1f, 0.14f), 160, 70, W, H, 44); rim.sprite = CarScreen.Rim;
@@ -61,7 +61,7 @@ namespace ARO.Game
         {
             if (tab == "cities") { _kind = Kinds.Length + 1; tab = "places"; } if (!_rail.ContainsKey(tab)) tab = "map"; _tab = tab; foreach (var kv in _rail) { bool on = kv.Key == tab; kv.Value.back.color = on ? Brand.Gold : Color.clear; kv.Value.icon.color = on ? Brand.Ink : Color.white; kv.Value.text.color = on ? Brand.Ink : Mild; }
             _chooser = null; if (_s.Music != null) _s.Music.Chooser(default); _fuel = _cond = _gear = _kmh = _lights = _hazard = _at = _len = _trouble = null; _bar = _volume = _fuelBar = _condBar = null; UIKit.Clear(_page); _mapPage.gameObject.SetActive(tab == "map"); _songs = -1; _known = _s.Nav.MapDone ? 1 : 0;
-            if (tab == "places") BuildPlaces(); else if (tab == "music") BuildMusic(); else if (tab == "car") BuildCar(); _s.Redraw();
+            if (tab == "places") BuildPlaces(); else if (tab == "music") BuildMusic(); else if (tab == "people") BuildPeople(); else if (tab == "car") BuildCar(); _s.Redraw();
         }
 
         // ------------------------------------------------------------------ the map
@@ -184,6 +184,7 @@ namespace ARO.Game
                 Say(_kmh, kmh.ToString()); Say(_gear, v.CurrentGear < 0 ? "Reverse" : v.CurrentGear == 0 ? "Neutral" : "Gear " + v.CurrentGear); Say(_fuel, Mathf.RoundToInt(fuel * 100f) + "%"); Fill(_fuelBar, 278, fuel); if (_fuelBar != null) _fuelBar.color = fuel < 0.15f ? Brand.Bad : Brand.Good; float c = 1f - v.damagePct / 100f; Say(_cond, Mathf.RoundToInt(c * 100f) + "%"); Fill(_condBar, 278, c); if (_condBar != null) _condBar.color = c < 0.4f ? Brand.Bad : Brand.Good;
                 Say(_lights, v.LightsOn ? "On" : "Off"); Say(_hazard, v.Hazard ? "On" : "Off"); if (_lights != null) { _lights.color = v.LightsOn ? Brand.Gold : Mild; _hazard.color = v.Hazard ? Brand.Gold : Mild; }
             }
+            else if (_tab == "people") TellPeople();
             else if (_tab == "places" && _known == 0 && nav.MapDone) Turn("places");
         }
 

@@ -291,6 +291,9 @@ namespace ARO.Game
             _drive.Pause(true); _hud.SetVisible(false); Show(Screen.Garage); if (_dash != null) _dash.ShowRepairs(_drive.VehicleId); return true;
         }
 
+        /// <summary>From the road to the convoys (an invitation came in while driving). The drive pauses, as with the menu key.</summary>
+        public void OpenConvoysFromRoad() { if (_svc.Api == null || !_svc.Api.IsSignedIn || _map != null || !_drive.Active) return; _drive.Pause(true); _hud.SetVisible(false); _canvas.gameObject.SetActive(true); Show(Screen.Convoy); }
+
         void Resume() { HideMenus(); _hud.SetVisible(true); _drive.Pause(false); }
 
         /// <summary>Enter the world. A job needs its own vehicle (the one the server assigned); free drive uses the first truck.</summary>

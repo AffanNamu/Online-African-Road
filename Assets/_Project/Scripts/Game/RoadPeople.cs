@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using ARO.Multiplayer;
+using ARO.NetCore;
+using ARO.World;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ARO.Game
+{
+    /// <summary>
+    /// Talking, meeting and making friends on the road (docs/MULTIPLAYER.md, "Talking and meeting on the road"). It carries what the players on the same road, in a convoy or in a race tell each other: a word, a place to meet, the
+    /// question to be friends. Questions stand on a small card at the top with two large buttons, so that nobody has to look for a page while driving. The People page of the car's screen (CarScreenBigPeople) is where the player speaks.
+    /// </summary>
+    public sealed class RoadPeople : MonoBehaviour
+    {
+        public static readonly Color Blue = new Color(0.36f, 0.82f, 0.95f); static readonly Color Back = new Color(0.035f, 0.043f, 0.059f, 0.96f), Mild = new Color(0.67f, 0.71f, 0.78f), Faint = new Color(1f, 1f, 1f, 0.12f);
+        public static RoadPeople Now { get; private set; }
+        /// <summary>Test pages without a sign-in: a number made from the test driver's name. No server ever sees it.</summary>
+        public static string TestId { get { var n = SmokeMode.NetName; if (n == null) return null; using (var h = System.Security.Cryptography.MD5.Create()) return new Guid(h.ComputeHash(System.Text.Encoding.UTF8.GetBytes(n))).ToString(); } }
+
+        GameServices _svc; DrivingSession _drive; RouteDefinition _route; CarNav _nav; public Action OpenConvoys;
+        // the meeting place
+        NetworkVehicle _who; MeetPlace _place; string _name = ""; readonly Dictionary<ulong, float> _seen = new Dictionary<ulong, float>(); readonly HashSet<ulong> _there = new HashSet<ulong>(); static float _number; float _nextScan; bool _allSaid;
+        // the card with a question
+        sealed class Ask { public string Icon, Text, More, Yes, No; public Action Do, Leave; public Func<bool> Holds; public float Until; }
+        readonly List<Ask> _asks = new List<Ask>(); Ask _shown; GameObject _card; Text _text, _more, _yes, _no; Image _icon;
+        // the sign in the world
+        GameObject _sign; TextMesh _signText; Transform _pin;
+        // convoy invitations
+        int _unread; float _nextInvites; bool _loading; static readonly HashSet<string> _shownInvites = new HashSet<string>();
+
+        public void Init(GameServices svc, DrivingSession drive, RouteDefinition route, CarNav nav)
+        {
+            Now = this; _svc = svc; _drive = drive; _route = route; _nav = nav; NetworkVehicle.Heard += Heard; NetworkVehicle.FriendNews += News;
+        }
+        void OnDestroy() { if (Now == this) Now = null; NetworkVehicle.Heard -= Heard; NetworkVehicle.FriendNews -= News; if (_sign != null) Destroy(_sign); }
+
+        static double Clock => Time.unscaledTimeAsDouble;
+        public static string NameOf(NetworkVehicle a) => a == null ? "A driver" : a.PlayerNameText.Replace('<', ' ');
+        void Say(string s, Severity level = Severity.Info, float secs = 5f) { _drive.Say(s, secs, level); Debug.Log("[People] says: " + s); }
+
+        // ------------------------------------------------------------------ words
+        /// <summary>The player says a word to everybody here.</summary>
+        public void Speak(RoadTalk.Word w)
+        {
+            var me = NetworkVehicle.Mine; if (me == null) { Say("There is nobody here to talk to."); return; } if (!me.Say(w.Id)) Say("One moment, please.", Severity.Info, 2f);
+        }
+        void Heard(NetworkVehicle a, RoadTalk.Word w)
+        {
+            Say((a.IsMine ? "You" : NameOf(a)) + ": " + w.Text, a.IsMine ? Severity.Info : Severity.Success, RoadTalk.ShownS); if (a.IsMine || _nav == null) return;
+            // two of the words want something: the way to who said them
+            if (w.Id == 2) Put(new Ask { Icon = "ic_road", Text = NameOf(a) + " says: follow me", More = Far(a.transform.position) + " away", Yes = "Follow", No = "Not now", Do = () => _nav.Meet(a), Holds = () => a != null && a.IsSpawned && _nav.CanChoose });
+            else if (w.Id == 8) Put(new Ask { Icon = "ic_wrench", Text = NameOf(a) + " needs help", More = Far(a.transform.position) + " away", Yes = "Go", No = "Not now", Do = () => _nav.Meet(a), Holds = () => a != null && a.IsSpawned && _nav.CanChoose });
+        }
+        string Far(Vector3 p) { var v = _drive.Vehicle; return v == null ? "" : NavWords.Metres(new Vector2(p.x - v.transform.position.x, p.z - v.transform.position.z).magnitude); }
+
+        // ------------------------------------------------------------------ the meeting place
+        /// <summary>The meeting place of this road, for the maps.</summary>
+        public static bool Meeting(out float x, out float z, out string name) { x = z = 0f; name = ""; if (Now == null || Now._who == null) return false; x = Now._place.X; z = Now._place.Z; name = Now._name; return true; }
+        public bool Mine => _who != null && _who.IsMine; public NetworkVehicle Who => _who; public string PlaceName => _name; public MeetPlace Place => _place;
+        public int There => _there.Count; public static int All { get { int n = 0; foreach (var a in NetworkVehicle.Active) if (a.IsMine || a.Shown != null) n++; return n; } }
+        string Named(float x, float z)
+        {
+            if (_nav == null) return "the meeting place"; string best = null; float d0 = 45f * 45f; foreach (var p in _nav.Map.Places) { float d = (p.X - x) * (p.X - x) + (p.Z - z) * (p.Z - z); if (d < d0) { d0 = d; best = p.Name; } } return best ?? _nav.RoadAt(x, z, "the meeting place");
+        }
+        /// <summary>The player asks everybody to come to this place.</summary>
+        public void MeetAt(float x, float z) { var me = NetworkVehicle.Mine; if (me == null || !MeetPlace.Sane(x, z)) return; me.Meet.Value = new Vector3(x, ++_number, z); _nextScan = 0f; }
+        public void EndMeeting() { var me = NetworkVehicle.Mine; if (me != null && me.Meet.Value.y > 0f) me.Meet.Value = Vector3.zero; _nextScan = 0f; }
+        public void GoThere() { if (_who != null && _nav != null && _nav.CanChoose) _nav.GoTo(_place.X, _place.Z, _name); }
+
+        void Scan()
+        {
+            var all = NetworkVehicle.Active; if (all.Count == 0) { _seen.Clear(); if (!ReferenceEquals(_who, null)) Over(null); return; }
+            foreach (var a in all)
+            {
+                if (!a.IsSpawned) continue; var m = a.Meet.Value; _seen.TryGetValue(a.OwnerClientId, out float was); if (was == m.y) continue; _seen[a.OwnerClientId] = m.y;
+                if (m.y > 0f) { if (!a.Muted && MeetPlace.Sane(m.x, m.z)) { Begin(a, m.x, m.z); return; } } else if (a == _who) { Over(a.IsMine ? "The meeting is over" : NameOf(a) + " has ended the meeting"); return; }
+            }
+            if (ReferenceEquals(_who, null)) return; if (_who == null || !all.Contains(_who) || _who.Muted) { Over("The meeting is over"); return; }
+            if (_place.Over(Clock)) { if (Mine) EndMeeting(); Over("The meeting is over"); return; }
+            foreach (var a in all)
+            {
+                if (!a.IsMine && a.Shown == null) continue; var p = a.IsMine && _drive.Vehicle != null ? _drive.Vehicle.transform.position : a.transform.position; ulong id = a.OwnerClientId; bool at = _place.At(p.x, p.z);
+                if (at && _there.Add(id)) { if (a.IsMine) { if (!Mine) Say("You are at the meeting place", Severity.Success); } else Say(NameOf(a) + " is at the meeting place", Severity.Success); Debug.Log($"[People] there={_there.Count} of {All}"); }
+                else if (!at && !_place.Stays(p.x, p.z)) _there.Remove(id);
+            }
+            _there.RemoveWhere(id => { foreach (var a in all) if (a.OwnerClientId == id) return false; return true; });
+            if (!_allSaid && All > 1 && _there.Count >= All) { _allSaid = true; Say(MeetPlace.Count(_there.Count, All), Severity.Success); }
+        }
+
+        void Begin(NetworkVehicle a, float x, float z)
+        {
+            var me = NetworkVehicle.Mine; if (!a.IsMine && me != null && me.Meet.Value.y > 0f) { me.Meet.Value = Vector3.zero; _seen[me.OwnerClientId] = 0f; }      // one meeting place on a road: the newest
+            _who = a; _place = new MeetPlace { X = x, Z = z, Since = Clock }; _name = Named(x, z); _there.Clear(); _allSaid = false; ShowSign(); Debug.Log($"[People] meeting by {NameOf(a)} at {_name} ({x:0},{z:0})");
+            if (a.IsMine) { Say("You ask everybody to come to " + _name); return; } var v = _drive.Vehicle; bool near = v != null && _place.At(v.transform.position.x, v.transform.position.z); string far = Far(new Vector3(x, 0f, z)) + " away";
+            if (near) Say(NameOf(a) + " wants to meet right here"); else if (_nav != null && !_nav.CanChoose) Say(NameOf(a) + " wants to meet at " + _name + ". It is on your map", Severity.Info, 7f);
+            else { ulong id = a.OwnerClientId; Put(new Ask { Icon = "ic_pin", Text = NameOf(a) + " wants to meet you", More = _name + "  \u00b7  " + far, Yes = "Go", No = "Not now", Do = GoThere, Holds = () => _who != null && _who.OwnerClientId == id }); }
+        }
+        void Over(string why) { _who = null; _place = default; _name = ""; _there.Clear(); if (_sign != null) _sign.SetActive(false); if (why != null) Say(why); }
+
+        void ShowSign()
+        {
+            if (_sign == null)
+            {
+                _sign = new GameObject("MeetingSign"); var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); var pin = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(pin.GetComponent<Collider>()); pin.transform.SetParent(_sign.transform, false); _pin = pin.transform; _pin.localPosition = new Vector3(0f, 1.1f, 0f); _pin.localScale = Vector3.one * 2f;
+                var r = pin.GetComponent<MeshRenderer>(); r.sharedMaterial = new Material(font.material) { mainTexture = CarIcons.Get("pin").texture, color = Blue }; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+                var go = new GameObject("Text"); go.transform.SetParent(_sign.transform, false); go.transform.localPosition = new Vector3(0f, -0.15f, 0f); _signText = go.AddComponent<TextMesh>(); _signText.font = font; go.GetComponent<MeshRenderer>().sharedMaterial = font.material; _signText.fontSize = 48; _signText.characterSize = 0.075f; _signText.anchor = TextAnchor.UpperCenter; _signText.alignment = TextAlignment.Center; _signText.color = Color.white;
+            }
+            _sign.transform.position = new Vector3(_place.X, (_route != null ? _route.GroundY(_place.X, _place.Z) : 0f) + 5.5f, _place.Z); _sign.SetActive(true);
+        }
+        void LateUpdate()
+        {
+            if (_sign == null || !_sign.activeSelf) return; var cam = Camera.main; if (cam == null) return; var to = _sign.transform.position - cam.transform.position; float far = to.magnitude; if (far < 0.5f) return; _sign.transform.rotation = Quaternion.LookRotation(to); _sign.transform.localScale = Vector3.one * Mathf.Clamp(far / 22f, 0.8f, 30f);      // as large on the screen from a street away as from a kilometre
+            string s = "Meet here\n" + (far > 45f ? NavWords.Metres(far) : _there.Count + " of " + All); if (_signText.text != s) _signText.text = s;
+        }
+
+        // ------------------------------------------------------------------ friends
+        public void AskFriend(NetworkVehicle a)
+        {
+            var me = NetworkVehicle.Mine; string id = NetVisualContext.LocalId(); if (me == null || a == null || id == null) return; if (a.Friend.Look(Clock) == FriendAsk.State.AskedMe) { AnswerFriend(a, true); return; }
+            if (!a.Friend.Ask(Clock)) { Say("Please wait a little before you ask again."); return; } me.TellFriend(a, FriendWord.Ask, id); Say("You ask " + NameOf(a) + " to be friends");
+        }
+        public void AnswerFriend(NetworkVehicle a, bool yes) { if (a == null || !a.Friend.Answer(yes, Clock)) return; if (yes) GiveYes(a); else { var me = NetworkVehicle.Mine; if (me != null) me.TellFriend(a, FriendWord.No, null); } }
+
+        void News(NetworkVehicle a, FriendWord w)
+        {
+            string n = NameOf(a); Debug.Log($"[People] {n}: friend {w}, now {a.Friend.Now}");
+            if (w == FriendWord.Ask)
+            {
+                if (a.Friend.Now == FriendAsk.State.Yes) { var me = NetworkVehicle.Mine; if (me != null && me.OwnerClientId < a.OwnerClientId) GiveYes(a); return; }      // both asked at the same moment: one of the two begins
+                Put(new Ask { Icon = "ic_people", Text = n + " wants to be your friend", More = "Friends see each other online and drive in convoys", Yes = "Yes", No = "No", Do = () => AnswerFriend(a, true), Leave = () => AnswerFriend(a, false), Holds = () => a != null && a.Friend.Look(Clock) == FriendAsk.State.AskedMe, Until = Time.unscaledTime + (float)FriendAsk.AnswerS });
+            }
+            else if (w == FriendWord.Yes) Finish(a); else if (w == FriendWord.No) Say(n + " does not want to add friends now"); else if (w == FriendWord.Done) Say("You and " + n + " are friends now", Severity.Success, 7f);
+        }
+        /// <summary>The player has said yes: the game asks the server for the friendship first, and only then the other one's game does the same. The second of the two requests makes it (send_friend_request).</summary>
+        async void GiveYes(NetworkVehicle a)
+        {
+            var (ok, friends) = await Request(a.Friend.TheirId); if (a == null) return; var me = NetworkVehicle.Mine; if (me != null) me.TellFriend(a, ok ? FriendWord.Yes : FriendWord.No, ok ? NetVisualContext.LocalId() : null); if (!ok) a.Friend.Done(false); else if (friends && a.Friend.Now != FriendAsk.State.Friends) { a.Friend.Done(true); Say("You and " + NameOf(a) + " are friends now", Severity.Success, 7f); }
+        }
+        async void Finish(NetworkVehicle a)
+        {
+            string n = NameOf(a); var (ok, friends) = await Request(a.Friend.TheirId); if (a == null) return; bool test = !_svc.Api.IsSignedIn; a.Friend.Done(ok && (friends || test)); if (!ok) return; if (friends || test) { var me = NetworkVehicle.Mine; if (me != null) me.TellFriend(a, FriendWord.Done, null); Say("You and " + n + " are friends now", Severity.Success, 7f); } else Say("Your friend request is on its way to " + n);
+        }
+        async System.Threading.Tasks.Task<(bool ok, bool friends)> Request(string id)
+        {
+            if (!_svc.Api.IsSignedIn) { Debug.Log("[People] a test page: no server is asked"); return (SmokeMode.NetName != null, false); }
+            var r = await _svc.Friends.Send(id); bool had = !r.Ok && r.ErrorCode == "already_friends"; Debug.Log($"[People] friend request ok={r.Ok} {(r.Ok ? r.Value.status : r.ErrorCode)}"); if (!r.Ok && !had && r.ErrorCode != "request_pending") { Say(r.UserMessage, Severity.Warning); return (false, false); } return (true, had || r.Ok && r.Value.status == "accepted");
+        }
+
+        // ------------------------------------------------------------------ convoy invitations
+        /// <summary>The bell's count is asked for anyway (NotificationService); only when it has grown the invitations are read.</summary>
+        async void Invites()
+        {
+            if (_loading || Time.unscaledTime < _nextInvites || !_svc.Api.IsSignedIn || _svc.Profile == null || _svc.Convoys.CurrentConvoyId != null) return; int n = _svc.Notifications.UnreadCount; if (n <= _unread) { _unread = n; return; } _unread = n; _nextInvites = Time.unscaledTime + 20f; _loading = true;
+            try
+            {
+                var r = await _svc.Convoys.Invites(); if (!r.Ok || r.Value.items == null) return;
+                foreach (var i in r.Value.items) if (_shownInvites.Add(i.invite_id)) { string id = i.invite_id; Put(new Ask { Icon = "ic_people", Text = (i.from != null && !string.IsNullOrEmpty(i.from.display_name) ? i.from.display_name.Replace('<', ' ') : "A friend") + " invites you to a convoy", More = (i.convoy_name ?? "").Replace('<', ' '), Yes = "Open", No = "Later", Do = () => { if (OpenConvoys != null) OpenConvoys(); }, Until = Time.unscaledTime + 30f }); }
+            }
+            finally { _loading = false; }
+        }
+
+        // ------------------------------------------------------------------ the card
+        void Put(Ask a) { if (a.Until <= 0f) a.Until = Time.unscaledTime + 25f; if (_asks.Count > 5) _asks.RemoveAt(1); _asks.Add(a); Debug.Log("[People] asks: " + a.Text); }
+
+        void Update()
+        {
+            if (Time.unscaledTime >= _nextScan) { _nextScan = Time.unscaledTime + 0.25f; Scan(); if (_drive.Active) Invites(); }
+            for (int i = _asks.Count - 1; i >= 0; i--) if (Time.unscaledTime > _asks[i].Until || _asks[i].Holds != null && !_asks[i].Holds()) _asks.RemoveAt(i);
+            var a = _drive.Active && _asks.Count > 0 ? _asks[0] : null; if (a != _shown) { _shown = a; if (a != null && _card == null) Build(); if (_card != null) _card.SetActive(a != null); if (a != null) Write(a); }
+            if (a == null) return; if (UnityEngine.Input.GetKeyDown(KeyCode.Y)) Close(true); else if (UnityEngine.Input.GetKeyDown(KeyCode.N)) Close(false);
+        }
+        void Close(bool yes) { var a = _shown; if (a == null) return; _asks.Remove(a); _shown = null; _card.SetActive(false); Debug.Log($"[People] card: {(yes ? a.Yes : a.No)}"); if (yes) a.Do?.Invoke(); else a.Leave?.Invoke(); }
+        void Write(Ask a) { _icon.sprite = Brand.Icon(a.Icon); CarGlance.Fit(_text, a.Text, 486f); CarGlance.Fit(_more, a.More ?? "", 486f); _yes.text = a.Yes; _no.text = a.No; }
+
+        void Build()
+        {
+            var canvas = UIKit.CreateCanvas("RoadPeople", 22); _card = canvas.gameObject; var stage = UIKit.Box(canvas.transform, "Stage", Color.clear, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-960, -540), new Vector2(960, 540)); stage.GetComponent<Image>().raycastTarget = false; stage.gameObject.AddComponent<StageFitter>();
+            const float w = 960f, h = 132f; var c = Ui.Rounded(stage, "Ask", Back, 960f - w / 2f, 164, w, h, 34); c.raycastTarget = true; _icon = Ui.Icon(c.transform, "ic_people", Brand.Gold, 30, 36, 60); _text = Ui.Label(c.transform, "", "Bold", 32, Color.white, 112, 20, 486, 46, TextAnchor.MiddleLeft); _more = Ui.Label(c.transform, "", "Regular", 26, Mild, 112, 68, 486, 38, TextAnchor.MiddleLeft);
+            var y = Ui.Rounded(c.transform, "Yes", Brand.Gold, w - 340, 20, 156, 92, 26); _yes = Ui.Label(y.transform, "", "ExtraBold", 32, Brand.Ink, 0, 0, 156, 92, TextAnchor.MiddleCenter); Ui.Click(y.transform, "Btn_PeopleYes", 0, 0, 156, 92, () => Close(true));
+            var n = Ui.Rounded(c.transform, "No", Faint, w - 172, 20, 152, 92, 26); _no = Ui.Label(n.transform, "", "SemiBold", 29, Color.white, 0, 0, 152, 92, TextAnchor.MiddleCenter); Ui.Click(n.transform, "Btn_PeopleNo", 0, 0, 152, 92, () => Close(false));
+        }
+    }
+}
