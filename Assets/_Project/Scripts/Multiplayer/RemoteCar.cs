@@ -17,7 +17,7 @@ namespace ARO.Multiplayer
         public RemoteBody Body { get; private set; }
 
         struct Wheel { public Transform T; public bool Steer; public float Radius; public Quaternion Rest; public RemoteWheels Turn; }
-        Wheel[] _wheels; VehicleAnimator _anim; float _wheelDeg, _steer; TextMesh _name; Vector3 _was; bool _hasWas;
+        Wheel[] _wheels; VehicleAnimator _anim; float _wheelDeg, _steer; TextMesh _name, _word; float _wordUntil; Vector3 _was; bool _hasWas;
 
         public static RemoteCar Create(NetworkVehicle owner, string id, byte look, string playerName)
         {
@@ -57,11 +57,28 @@ namespace ARO.Multiplayer
             }
             if (_anim != null) _anim.Pose(turn * _wheelDeg);              // the player's hands turn the wheel as the player does
             var cam = Camera.main; if (_name == null || cam == null) return;
+            if (_word != null)
+            {   // a word is as large on the screen from 15 metres as from 80: it is there to be read
+                bool said = Time.unscaledTime < _wordUntil; if (_word.gameObject.activeSelf != said) _word.gameObject.SetActive(said);
+                if (said) { var to = _word.transform.position - cam.transform.position; _word.transform.rotation = Quaternion.LookRotation(to); _word.transform.localScale = Vector3.one * Mathf.Clamp(to.magnitude / 15f, 0.8f, 5.5f); }
+            }
             var from = _name.transform.position - cam.transform.position; bool show = ARO.Core.RuntimeSettings.ShowPlayerNames && from.sqrMagnitude < NameVisibleM * NameVisibleM;      // the Show Player Names setting
             if (_name.gameObject.activeSelf != show) _name.gameObject.SetActive(show); if (show) _name.transform.rotation = Quaternion.LookRotation(from);
         }
 
         public void SetName(string s) { if (_name != null) _name.text = s; }
+
+        /// <summary>What this player just said, in gold over their name.</summary>
+        public void Say(string text)
+        {
+            if (_name == null) return;
+            if (_word == null)
+            {
+                var go = new GameObject("Word"); go.transform.SetParent(transform, false); go.transform.localPosition = _name.transform.localPosition + new Vector3(0f, 0.55f, 0f); _word = go.AddComponent<TextMesh>(); _word.font = _name.font; go.GetComponent<MeshRenderer>().sharedMaterial = _name.font.material;
+                _word.fontSize = 64; _word.characterSize = 0.075f; _word.fontStyle = FontStyle.Bold; _word.anchor = TextAnchor.LowerCenter; _word.color = new Color(0.976f, 0.710f, 0.129f);
+            }
+            _word.text = text; _wordUntil = Time.unscaledTime + RoadTalk.ShownS;
+        }
 
         void AddName(VehicleDefinition def, string playerName)
         {

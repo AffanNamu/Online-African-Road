@@ -13,23 +13,27 @@ namespace ARO.Game
     public class AreaLoader : MonoBehaviour
     {
         const float LoadingBudgetMs = 90f, QuietBudgetMs = 4f, MinSeconds = 1.4f; const int MapPx = 512, LandPx = 128;
-        DrivingSession _drive; ChunkStreamer _streamer; RouteDefinition _route; System.Func<bool> _live; float _metres; V3 _centre; bool _have, _busy;
+        DrivingSession _drive; ChunkStreamer _streamer; RouteDefinition _route; System.Func<bool> _live; float _metres; V3 _centre; bool _have, _busy, _once;
         Canvas _canvas; Image _bar; Text _percent, _title; RawImage _land, _roads; RectTransform _you; CanvasGroup _group; float _barWidth;
         public bool Busy => _busy; /// <summary>The first area stands and the loading map goes away.</summary>
         public event System.Action Ready; public static int Loads { get; private set; }
 
-        /// <summary>Returns null for a route that is not driven in areas.</summary>
+        /// <summary>Something else that has to stand before the first picture (the trucks of a depot); waited for a few seconds at most.</summary>
+        public System.Func<bool> Also;
+        const float AlsoSeconds = 5f, StartMetres = 420f;
+
+        /// <summary>For a route that is not driven in areas the map covers the start alone: nobody sees an empty yard with the hall missing.</summary>
         public static AreaLoader Create(DrivingSession drive, ChunkStreamer streamer, RouteDefinition route, System.Func<bool> liveSession, string areaName)
         {
-            float metres = route != null && route.Model != null ? AreaPlan.MetresOf(route.Model.Spec) : 0f; if (metres > 0f && SmokeMode.AreaMetres > 0f) metres = SmokeMode.AreaMetres; if (metres <= 0f) return null;
-            var a = new GameObject("AreaLoader").AddComponent<AreaLoader>(); a._drive = drive; a._streamer = streamer; a._route = route; a._live = liveSession; a._metres = metres; a.Build(areaName);
+            float metres = route != null && route.Model != null ? AreaPlan.MetresOf(route.Model.Spec) : 0f; if (metres > 0f && SmokeMode.AreaMetres > 0f) metres = SmokeMode.AreaMetres; if (route == null || route.Model == null) return null; bool once = metres <= 0f; if (once) metres = StartMetres;
+            var a = new GameObject("AreaLoader").AddComponent<AreaLoader>(); a._drive = drive; a._streamer = streamer; a._route = route; a._live = liveSession; a._metres = metres; a._once = once; a.Build(areaName);
             drive.HoldFor = () => a._busy; drive.VehicleSpawned += v => a.Begin(v.transform, true); Loads = 0;
-            Debug.Log($"[Area] {route.Model.Spec.routeId} is driven in areas: loading map every {metres:0} m from the middle of an area"); return a;
+            Debug.Log(once ? $"[Area] {route.Model.Spec.routeId}: loading map at the start" : $"[Area] {route.Model.Spec.routeId} is driven in areas: loading map every {metres:0} m from the middle of an area"); return a;
         }
 
         void Update()
         {
-            if (_busy || !_have || _drive.Vehicle == null || !_drive.Active) return;
+            if (_busy || _once || !_have || _drive.Vehicle == null || !_drive.Active) return;
             var p = _drive.Vehicle.transform.position; if (AreaPlan.Leaves(new V3(p.x, p.y, p.z), _centre, _metres)) Begin(_drive.Vehicle.transform, false);
         }
 
@@ -44,6 +48,7 @@ namespace ARO.Game
             Paint(p, vehicle.eulerAngles.y); Show(0f); _group.alpha = 1f; _canvas.gameObject.SetActive(true); yield return null; yield return null; HideWorld(true);
             var work = _streamer.Prepare(c, radius, LoadingBudgetMs, Show); while (work.MoveNext()) yield return work.Current;
             while (Time.unscaledTime - t0 < MinSeconds) yield return null;
+            if (spawn && Also != null) { float t1 = Time.unscaledTime; while (!Also() && Time.unscaledTime - t1 < AlsoSeconds) yield return null; }
             Ready?.Invoke(); HideWorld(false); yield return null; yield return null;             // two frames of the finished world behind the map, so the first picture is not a frozen one
             _busy = false; if (!spawn && Time.timeScale == 0f && _drive.Active) Time.timeScale = scale > 0f ? scale : 1f;
             Debug.Log($"[Area] loading map {Loads} was up for {Time.unscaledTime - t0:0.0} s{(spawn ? " (start of the drive)" : "")}");

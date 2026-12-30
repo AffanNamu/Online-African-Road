@@ -327,7 +327,7 @@ def make(sub, resub):
     M["vcat: availability list allows anything"] = ("vcat", lambda t: sub(t, "check (availability in ('available','coming_soon'))", "check (true)"))
     M["vcat: picture key unchecked"] = ("vcat", lambda t: sub(t, "check (picture_key is null or picture_key ~ '^[a-z0-9_]{1,40}$')", ""))
     M["vcat: flagship power changed"] = ("vcat", lambda t: sub(t, "'6x4', 'ARO D12 Turbo Diesel (EURO V)', 480, 2300,", "'6x4', 'ARO D12 Turbo Diesel (EURO V)', 580, 2300,"))
-    M["vcat: flagship available before its model exists"] = ("vcat", lambda t: sub(t, "'Diesel', 60000, 'gross',\n  array['Long Haul','Heavy Cargo','African Roads','High Roof Sleeper Cabin','Heavy Duty Air Suspension'], 'coming_soon'", "'Diesel', 60000, 'gross',\n  array['Long Haul','Heavy Cargo','African Roads','High Roof Sleeper Cabin','Heavy Duty Air Suspension'], 'available'"))
+    M["vcat: a model of the line-up for sale before it exists"] = ("vcat", lambda t: sub(t, "array['High Torque','Heavy Cargo','Construction','Mining'], 'coming_soon'", "array['High Torque','Heavy Cargo','Construction','Mining'], 'available'"))      # the Hauler 620: the Titan 480 has its model since 20261228000002
     M["vcat: motorcycle dropped from the line-up"] = ("vcat", lambda t: sub(t, "('aro_ride_150', 'motorcycle'", "('aro_ride_150_x', 'motorcycle'"))
     M["grants: get_vehicle_job_fit to anon"] = ("vcat", A("get_vehicle_job_fit", "text"))
     M["grants: _vehicle_purchase_state executable by clients"] = ("vcat", G("_vehicle_purchase_state", "vehicle_definitions, boolean, integer, bigint"))

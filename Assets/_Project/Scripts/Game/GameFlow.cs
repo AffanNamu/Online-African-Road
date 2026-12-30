@@ -64,7 +64,8 @@ namespace ARO.Game
                 await Task.Yield();
                 Debug.Log("[Smoke] drive scenario: skipping sign-in");
                 if (SmokeMode.RaceEvent != null && _race != null) { _canvas.gameObject.SetActive(false); _hud.SetVisible(true); _race.BeginSmoke(); return; }
-                _drive.Enter(new OwnedVehicleDto { id = "smoke-truck", definition_id = SmokeMode.VehicleId ?? "truck_light_01", fuel_l = 120, damage_pct = 0 });
+                var testSpec = ARO.NetCore.VehicleCatalog.Find(SmokeMode.VehicleId ?? "truck_light_01");      // a long truck does not start with an almost empty tank
+                _drive.Enter(new OwnedVehicleDto { id = "smoke-truck", definition_id = SmokeMode.VehicleId ?? "truck_light_01", fuel_l = testSpec != null && testSpec.Head ? testSpec.FuelL * 0.85f : 120, damage_pct = 0 });
                 _canvas.gameObject.SetActive(false); _hud.SetVisible(SmokeMode.Orbit == null); _drive.Pause(false);
                 if (SmokeMode.RaceMenu && _race != null) _race.OpenMenu(); if (SmokeMode.RaceShop && _race != null) _race.OpenShop(SmokeMode.VehicleId);
                 if (SmokeMode.Orbit != null) VehicleReviewCam.Add(_drive, SmokeMode.Orbit, SmokeMode.Watch);
@@ -107,7 +108,7 @@ namespace ARO.Game
             if (_sessionLost) { _sessionLost = false; LoseSession(); }
             if (_svc.Api.IsSignedIn && _svc.Profile != null)
             {   // presence: the server marks us online while heartbeats arrive; notifications: the bell badge follows the server's unread count
-                _svc.Presence.Tick(Activity(), CurrentRouteCode(), null);
+                _svc.Presence.Tick(Activity(), CurrentRouteCode(), CurrentCity());
                 _svc.Notifications.PollUnread();
             }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && _svc.Api.IsSignedIn && _map == null)
@@ -127,6 +128,9 @@ namespace ARO.Game
         /// <summary>What the player is doing right now, as the presence service reports it to the server.</summary>
         string Activity() => _bus.Active && _drive.Active ? "bus" : _drive.Active ? "driving" : _svc.Session.State == ARO.NetCore.SessionState.InSession && !_svc.Session.IsStreet ? "convoy" : "menu";
         string CurrentRouteCode() => _drive.Active && _drive.Route != null && _drive.Route.Spec != null && _drive.Route.Spec.meta != null ? _drive.Route.Spec.meta.worldMapRouteId : null;
+
+        /// <summary>The city the player drives in, for their friends to see; null on the long road, which has a name of its own.</summary>
+        string CurrentCity() { string id = _drive.Active && _drive.Route != null ? _drive.Route.routeId : null; return id == null || id == DriveRegions.Shipped || !DriveRegions.Known(id) ? null : DriveRegions.Get(id).CityId; }
 
         /// <summary>The server rejected our session and it could not be refreshed: back to sign-in, with the reason.</summary>
         void LoseSession()
@@ -290,6 +294,9 @@ namespace ARO.Game
             if (_svc.Api == null || !_svc.Api.IsSignedIn || _svc.Profile == null) return false;
             _drive.Pause(true); _hud.SetVisible(false); Show(Screen.Garage); if (_dash != null) _dash.ShowRepairs(_drive.VehicleId); return true;
         }
+
+        /// <summary>From the road to the convoys (an invitation came in while driving). The drive pauses, as with the menu key.</summary>
+        public void OpenConvoysFromRoad() { if (_svc.Api == null || !_svc.Api.IsSignedIn || _map != null || !_drive.Active) return; _drive.Pause(true); _hud.SetVisible(false); _canvas.gameObject.SetActive(true); Show(Screen.Convoy); }
 
         void Resume() { HideMenus(); _hud.SetVisible(true); _drive.Pause(false); }
 

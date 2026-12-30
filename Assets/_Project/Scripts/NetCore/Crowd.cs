@@ -102,7 +102,7 @@ namespace ARO.NetCore
         /// <summary>Every person anchored in the chunk [minX, maxX) x [minZ, maxZ), from the chunk's placed props and the route's walkways.</summary>
         public static List<CrowdAgent> PlaceChunk(RouteModel m, IList<PropInstance> instances, Func<string, PropDef> lookup, float minX, float minZ, float maxX, float maxZ)
         {
-            var res = new List<CrowdAgent>(); int seed = m.Spec.seed; List<Lot> lots = null; bool Strolls(V3 p, V3 to, PropInstance own) { if (to.X < minX + 16f || to.X > maxX - 16f || to.Z < minZ + 16f || to.Z > maxZ - 16f) return false; if (lots == null) lots = Lots(instances, lookup); foreach (var l in lots) if ((l.X != own.Pos.X || l.Z != own.Pos.Z) && (l.Holds(to.X, to.Z, 0f) || l.Holds(to.X, to.Z, 0.35f) && !l.Holds(p.X, p.Z, 0.35f))) return false; return true; }
+            var res = new List<CrowdAgent>(); int seed = m.Spec.seed; List<Lot> lots = null; bool Strolls(V3 p, V3 to, PropInstance own) { const float E = 20f; if (to.X < minX + E || to.X > maxX - E || to.Z < minZ + E || to.Z > maxZ - E) return false; if (lots == null) lots = Lots(instances, lookup); foreach (var l in lots) if ((l.X != own.Pos.X || l.Z != own.Pos.Z) && (l.Holds(to.X, to.Z, 0f) || l.Holds(to.X, to.Z, 0.35f) && !l.Holds(p.X, p.Z, 0.35f))) return false; return true; }
             foreach (var inst in instances)
             {
                 var d = lookup(inst.Prop); if (d == null) continue;
@@ -150,10 +150,10 @@ namespace ARO.NetCore
                 foreach (var b in boxes)
                 {
                     float hx = b.Size.X * 0.5f - 0.05f, hz = b.Size.Z * 0.5f - 0.05f, reach = hx + hz, r = -b.YawDeg * (float)Math.PI / 180f, c = (float)Math.Cos(r), sn = (float)Math.Sin(r);
-                    int n = a.Walks ? a.Path.Length : 1;
+                    int n = a.Walks ? a.Path.Length * 2 - 1 : 1;      // every point of the path and half way to the next: the corner of a kiosk fits between two
                     for (int i = 0; i < n; i++)
                     {
-                        var p = a.Walks ? a.Path[i] : a.Spot; float dx = p.X - b.Centre.X, dz = p.Z - b.Centre.Z; if (Math.Abs(dx) > reach || Math.Abs(dz) > reach) continue;
+                        var p = a.Walks ? a.Path[i / 2] : a.Spot; if ((i & 1) == 1) { var q = a.Path[i / 2 + 1]; p = new V3((p.X + q.X) * 0.5f, (p.Y + q.Y) * 0.5f, (p.Z + q.Z) * 0.5f); } float dx = p.X - b.Centre.X, dz = p.Z - b.Centre.Z; if (Math.Abs(dx) > reach || Math.Abs(dz) > reach) continue;
                         if (p.Y > b.Centre.Y + b.Size.Y * 0.5f - 0.05f) continue;      // on top of it: a platform over a station's columns
                         if (Math.Abs(dx * c + dz * sn) < hx && Math.Abs(-dx * sn + dz * c) < hz) return true;
                     }
@@ -212,6 +212,10 @@ namespace ARO.NetCore
                 return;
             }
             if (Has(d, "rail_station")) { Station(d, inst, h, res); return; }
+            if (d.id == "aro_depot_yard_a")
+            {   // the depot at work: the guard by his hut, a driver by his truck, two loaders by the goods
+                Idle(L(-2.2f, 24.3f), 60f, 0, "depot:guard"); Idle(L(16.9f, 8.2f), -100f, 1, "depot:driver"); Idle(L(20.3f, -3.4f), 80f, 2, "depot:loader"); Idle(L(-12.7f, -6.4f), 60f, 3, "depot:loader"); return;
+            }
             if (d.id == "port_trucks_parked_a") { for (int k = 0; k < 3; k++) if (U(h, 3 + k) < 0.7f) Idle(L(-w * 0.5f - 1.2f - U(h, 60 + k), (k - 1) * 4.2f + U(h, 70 + k)), k == 1 ? 180f : 0f, k, "port:driver"); return; }     // drivers waiting in front of their cabs
             if (d.id == "port_shed_a" || d.id == "port_gate_a")
             {   // the port's own people: loaders at the doors of a shed, a guard and a clerk at the gate
@@ -233,7 +237,7 @@ namespace ARO.NetCore
             {   // in front of the lot, between its edge and the road: chatting in pairs, facing each other or the street
                 float x = (U(h, 60 + k) - 0.5f) * Math.Max(1f, w - 2f), z = dep * 0.5f + 1.0f + U(h, 70 + k) * 1.2f;
                 float yaw = k % 2 == 0 ? 90f + U(h, 80 + k) * 40f : -90f - U(h, 80 + k) * 40f;
-                string src = mosque ? "mosque" : busy ? "front" : "gate"; if (U(h, 90 + k) < 0.93f && Stroll(x, z, k, src)) continue; Idle(L(x, z), yaw, k, src);
+                string src = mosque ? "mosque" : busy ? "front" : "gate"; if (U(h, 90 + k) < 0.97f && Stroll(x, z, k, src)) continue; Idle(L(x, z), yaw, k, src);
             }
             if (busy && w >= 10f && U(h, 5) < 0.6f)
             {   // someone walking along the frontage

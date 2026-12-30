@@ -22,6 +22,8 @@ namespace ARO.Vehicles
             public string Id; public Vector3 Size, Centre;
             /// <summary>The middle of a recovery truck's deck, and how long a vehicle fits on it (0: no deck).</summary>
             public Vector3 Deck; public float DeckLength;
+            /// <summary>Where a head and its body join: the coupling plate of the one, the pin of the other.</summary>
+            public Vector3 King;
             internal Mesh HandBody; internal LampGlow.Lamp[] Lamps; internal Texture2D Skin; public Color Paint1, Paint2, Accent;
             public readonly Mesh[] Levels = new Mesh[3]; public readonly int[][] Parts = new int[3][];        // which materials the parts of a level use, in order: 0 bodywork, 1 head, 2 tail, 3 glass, 4 the driver (always last)
             public Mesh NearBody; public int[] NearParts;                                                        // the nearest level without wheels
@@ -74,7 +76,11 @@ namespace ARO.Vehicles
                 var file = VehicleFiles.Read(id + "_traffic");
                 if (file != null)
                 {
-                    try { m = Make(VehicleAsset.Parse(file)); Debug.Log($"[Traffic] model {id}: triangles {m.Triangles(0)}/{m.Triangles(1)}/{m.Triangles(2)}, {file.Length / 1024} KB"); }
+                    try
+                    {
+                        var a = VehicleAsset.Parse(file); var near = Quality >= 2 ? VehicleFiles.Read(id + "_near") : null; if (near != null) a.Add(VehicleAsset.Parse(near));
+                        m = Make(a); Debug.Log($"[Traffic] model {id}: triangles {m.Triangles(0)}/{m.Triangles(1)}/{m.Triangles(2)}, {(file.Length + (near != null ? near.Length : 0)) / 1024} KB");
+                    }
                     catch (FormatException e) { Debug.LogError($"[Traffic] model {id}: {e.Message}"); m = null; }
                 }
                 else Debug.LogWarning($"[Traffic] no model file for {id}");
@@ -82,16 +88,16 @@ namespace ARO.Vehicles
             _models[id] = m; return m;
         }
 
-        /// <summary>A weak phone (set before the models are read): only the lighter levels are made and kept in its memory. The recovery truck, seen from close by, is always whole.</summary>
-        public static bool Light;
+        /// <summary>The setting the models are read for (set before the first is read): only the highest one, 2, loads and keeps the finest level, which lies in a file of its own.</summary>
+        public static int Quality = 2;
 
         static Model Make(VehicleAsset a)
         {
-            bool light = Light && a.Id != "recovery_01";
+            bool light = true; foreach (var d in a.Meshes) light &= d.Lod != 0 || d.Node != "body";      // without its finest level
             Color P(string n) { var p = a.Find(n); return p == null ? Color.grey : new Color(p.X, p.Y, p.Z, 1f); }
             var lo = a.Find("box_min"); var hi = a.Find("box_max"); if (lo == null || hi == null) throw new FormatException("no size");
             var m = new Model { Id = a.Id, Size = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z), Centre = new Vector3((lo.X + hi.X) / 2f, (lo.Y + hi.Y) / 2f, (lo.Z + hi.Z) / 2f), Paint1 = P("paint1"), Paint2 = P("paint2"), Accent = P("accent"), Skin = VehicleModelFactory.SkinOf(a), Lamps = LampGlow.LampsOf(a) };
-            var deck = a.Find("deck"); if (deck != null) { m.Deck = new Vector3(deck.X, deck.Y, deck.Z); m.DeckLength = 6.3f; }
+            var king = a.Find("king"); if (king != null) m.King = new Vector3(king.X, king.Y, king.Z); var deck = a.Find("deck"); if (deck != null) { m.Deck = new Vector3(deck.X, deck.Y, deck.Z); m.DeckLength = 6.3f; }
             var nodes = new Dictionary<string, List<VehicleAsset.MeshData>>(); foreach (var d in a.Meshes) { if (!nodes.TryGetValue(d.Node, out var l)) nodes[d.Node] = l = new List<VehicleAsset.MeshData>(); l.Add(d); }
             VehicleAsset.MeshData At(string node, int lod) { VehicleAsset.MeshData best = null; if (nodes.TryGetValue(node, out var l)) foreach (var d in l) if (d.Lod <= lod && (best == null || d.Lod > best.Lod)) best = d; return best; }
             for (int l = 0; l < 3; l++)
@@ -104,11 +110,11 @@ namespace ARO.Vehicles
                 if (l == 1 && light) continue; if (l == 2) for (int k = 1; k < 3; k++) { parts[0].AddRange(parts[k]); parts[k].Clear(); }      // far away everything is one piece and costs one drawing (a rider or keke driver one more, since a parked one has nobody); its light comes from TrafficGlow
                 m.Levels[l] = Join(a.Id + "_" + l, parts, Vector3.zero, out m.Parts[l]);
             }
-            if (!light && nodes.TryGetValue("driver_hand", out var dh)) m.HandBody = Join(a.Id + "_hand", new[] { dh }, Vector3.zero, out _);
+            if (Quality > 0 && nodes.TryGetValue("driver_hand", out var dh)) m.HandBody = Join(a.Id + "_hand", new[] { dh }, Vector3.zero, out _);
             for (int i = 0; i < a.Wheels.Count; i++)
             {
                 Mesh W(int lod) { var d = At("wheel_" + i, lod); return Join($"{a.Id}_wheel_{i}_{lod}", new[] { new List<VehicleAsset.MeshData> { d } }, new Vector3(d.Px, d.Py, d.Pz), out _); }
-                var w0 = At("wheel_" + i, 0); m.Wheels.Add((light ? null : W(0), W(1), new Vector3(w0.Px, w0.Py, w0.Pz), Mathf.Max(0.1f, a.Wheels[i].Radius)));
+                var w0 = At("wheel_" + i, 0) ?? At("wheel_" + i, 1); m.Wheels.Add((light ? null : W(0), W(1), new Vector3(w0.Px, w0.Py, w0.Pz), Mathf.Max(0.1f, a.Wheels[i].Radius)));
             }
             return m;
         }

@@ -108,7 +108,7 @@ namespace ARO.Game
         // ---------------------------------------------------------------- the desk that DrivingSession asks (IJobDesk)
         public bool AtGoal => _run == null || _run.contract.toRoute == _here;
 
-        public async Task<Result<string>> Start(string assignment, Vector3 pos)
+        public async Task<Result<string>> Load(string assignment, Vector3 pos)
         {
             if (_run == null) return Result<string>.Fail("assignment_not_found", "This contract is not open any more."); if (!Practice) { var r = await _svc.Contracts.Start(assignment, pos); if (!r.Ok) return r; }
             _run.loaded = true; _run.loadedAt = Now; _run.damageAtStart = _s.Vehicle != null ? _s.Vehicle.damagePct : 0f; Keep(true); Debug.Log($"[Contract] loaded {_run.contract.cargo}"); return Result<string>.Success("");
