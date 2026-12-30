@@ -39,8 +39,10 @@ namespace ARO.Game
         public static string RaceEvent { get { if (!Drive) return null; var e = RaceEvents.Find(NightLighting.QueryValue(Url, "race")); return e != null ? e.Id : null; } }
         /// <summary>"&race=menu": the race menu over the race ground.</summary>
         public static bool RaceMenu => Drive && NightLighting.QueryValue(Url, "race") == "menu";
+        /// <summary>"&race=photos": the garage's room without any words; the N key brings the next vehicle in (the pictures of the vehicle pages are taken there).</summary>
+        public static bool ShopPhotos => Drive && NightLighting.QueryValue(Url, "race") == "photos";
         /// <summary>"&race=shop": the race garage and coin shop, with test coins.</summary>
-        public static bool RaceShop => Drive && NightLighting.QueryValue(Url, "race") == "shop";
+        public static bool RaceShop => Drive && NightLighting.QueryValue(Url, "race") is "shop" or "photos";
         /// <summary>"&look=blue,dark,mesh,gold": the paint, windows, wheels and wheel colour (VehicleStyles) the player's car races in.</summary>
         public static string RaceLook => Drive ? (NightLighting.QueryValue(Url, "look") ?? "").Replace("%2C", ",").Replace(',', '/') : "";
         public static int RaceStage => Drive ? Mathf.Clamp(Mathf.RoundToInt(LightingHour.QueryNumber(Url, "stage", 0f, 3f)), 0, 3) : 0;
@@ -81,6 +83,10 @@ namespace ARO.Game
         public static bool AdTest => Drive && Url.Contains("adtest=1");
         /// <summary>"?smoke=drive&weather=clear|cloudy|rain|wet": a named test weather. Null when absent or unknown.</summary>
         public static string Weather => Drive && WeatherLook.TryPreset(NightLighting.QueryValue(Url, "weather"), out var p) ? p.Name : null;
+        /// <summary>"?smoke=drive&weather=live": the city's own weather, as in the real game; "dust": the harmattan at its strongest.</summary>
+        public static string WeatherWord => Drive ? NightLighting.QueryValue(Url, "weather") : null;
+        /// <summary>Any test page.</summary>
+        public static bool Active => Url != null && Url.Contains("smoke=");
         /// <summary>"?smoke=drive&highbeam=1" and "&hazard=1": the truck starts with its high beam or hazard lights on (CI renders them without a key press).</summary>
         /// <summary>"?smoke=drive&hour=16.8&hourrate=0.04": the clock runs from that hour at 0.04 game hours per real second once the truck is frozen (a dusk filmed in about a minute). -1 when absent.</summary>
         public static float HourRate => Drive ? LightingHour.QueryNumber(Url, "hourrate", 0.001f, 2f) : -1f;
@@ -108,6 +114,8 @@ namespace ARO.Game
         public static bool NetCam => NetRoom != null && Url.Contains("netcam=1");
         /// <summary>Test pages with a room (?raceauto=1): the player takes a car and drives the room's race by themselves.</summary>
         public static bool RoomRaceAuto => E2E && NightLighting.QueryValue(Url, "raceauto") == "1";
+        /// <summary>"?smoke=drive&people=1&react=run|push": people are put on the road before the moving car, and the picture stops at every moment of what follows (ReactCam). Null when absent.</summary>
+        public static string React { get { if (!People) return null; var v = NightLighting.QueryValue(Url, "react"); return v == "run" || v == "push" ? v : null; } }
         /// <summary>The page is a loopback test page that asked for a scripted sign-in on a throw-away backend.</summary>
         public static bool E2E => BackendOverride.PageIsLoopback(Url) && !string.IsNullOrEmpty(BackendOverride.Query(Url, "autologin"));
         /// <summary>The browser tests need the on-screen click positions of the current screen.</summary>

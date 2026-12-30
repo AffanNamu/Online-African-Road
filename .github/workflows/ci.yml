@@ -215,7 +215,9 @@ jobs:
       fail-fast: false      # every part shows its pictures, also when another part fails
       matrix:
         part:
-          - { id: island-west, pages: "bridge,ringroad" }
+          - { id: kano, pages: "kanogate,kanofountain,kanocrown" }
+          - { id: weather, pages: "kanodust,lagosrain" }
+          - { id: island-west, pages: "bridgehead,bridge,ringroad" }
           - { id: island-marina, pages: "marina,broad" }
           - { id: island-oldtown, pages: "tenements,night" }
           - { id: victoria, pages: "link,victoria,lekki" }

@@ -151,6 +151,7 @@ def route(c, main):
     run = lambda e: 1026200 - (e - 217300) * 3700 / 800                                                                                 # the runway's line, 3 km and 45 m wide, laid in pieces so that each is measured from a street of its own
     r["sites"] = [AB.plate(c, "prayer_ground", "Prayer ground", P(223870, 1019600), 0.0, 240.0, 190.0, "gravel")] + [AB.plate(c, "runway_%d" % k, "Runway", P(217330 + 52.0 * k, run(217330 + 52.0 * k)), 167.8, 45.0, 245.6, "asphalt") for k in range(8)] + [AB.plate(c, "apron", "Apron", P(217335, 1025480), 167.8, 110.0, 230.0, "concrete")]
     r["greenery"] = dict(kinds=[dict(prop=shade, weight=1.0, room=5.0), dict(prop=tree, weight=1.0, room=3.5), dict(prop="rg_ngn_tree_street_broadleaf_b", weight=1.0, room=3.0)], perHectare=11.0, patch=170.0, bare=0.48, margin=3.5, keepOff=[*P(214600, 1026250), 160.0, *P(223870, 1019600), 200.0] + [v for k in range(9) for v in (*P(217250 + 95 * k, run(217250 + 95 * k)), 260.0)])
+    r["electricOnlyLand"] = [1]                                                         # the land south of the Benue, Jimeta and Yola: only small electric motorcycles (owner, 27 December 2026; NetCore/MotorcycleRules.cs)
     return r
 
 

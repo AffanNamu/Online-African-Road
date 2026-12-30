@@ -502,27 +502,63 @@ for _k, _c, _a in (("works_mud", (0.27, 0.20, 0.15), 0.35), ("works_grit", (0.33
     AM.LIBRARY.setdefault(_k, (_c, 0.95, 0.0, 0.0, "surface bake only: broken road, " + _k)); SB.PATTERN[_k] = lambda X, c, _a=_a: SB._earth(X, c)
 
 
-def _crust(p, W, D, seed, lod, deep):
-    """A stretch of broken road lying on the carriageway: a bumpy crust of cracked asphalt and red earth up to 16 cm high at its rim, with puddles in its hollows; it runs out to nothing at its edge, so a wheel climbs it."""
-    nx, ny = ((22, 14) if lod == 0 else (13, 8) if lod == 1 else (6, 4)); H = lambda a, b, k: float(SB._hash(np.array([a]), np.array([b]), np.array([k]), seed)[0]); pt = {}
-    for i in range(nx + 1):
-        for j in range(ny + 1):
-            u, v = 2.0 * i / nx - 1, 2.0 * j / ny - 1; e = 1 - max(abs(u), abs(v)) ** 4; rim = max(0.0, 1 - (u * u + v * v)); h = 0.0
-            for cx, cy, r, d in deep:
-                q = math.hypot((u - cx) * W / 2, (v - cy) * D / 2) / r; h += d * (math.exp(-((q - 1.0) / 0.34) ** 2) - 0.0) if q > 0.55 else -0.2 * 0
-            z = e * (0.030 + 0.045 * H(i, j, 1) + h); z = 0.004 if i in (0, nx) or j in (0, ny) else max(0.012, z); pt[i, j] = (u * W / 2 * (1.0 - (0.13 * H(i, j, 2) if i in (0, nx) else 0.0)) + (0.0 if i in (0, nx) else 0.35 * (H(i, j, 2) - 0.5)), v * D / 2 * (1.0 - (0.17 * H(i, j, 3) if j in (0, ny) else 0.0)) + (0.0 if j in (0, ny) else 0.3 * (H(i, j, 3) - 0.5)), z)
-    for i in range(nx):
-        for j in range(ny):
-            q = [pt[i, j], pt[i + 1, j], pt[i + 1, j + 1], pt[i, j + 1]]; m = sum(a[2] for a in q) / 4; k = "works_mud" if m < 0.05 else "works_grit" if m > 0.105 else ("works_tar" if H(i, j, 5) > 0.30 else "works_mud"); p.face([q[0], q[1], q[2]], k); p.face([q[0], q[2], q[3]], k)
-    for cx, cy, r, d in deep:                                                                                     # brown water standing in the hollow
-        n = 9 if lod == 0 else 6; c = (cx * W / 2, cy * D / 2); p.face([(c[0] + r * 0.62 * (1 + 0.18 * math.sin(3 * a + seed)) * math.cos(a), c[1] + r * 0.62 * (1 + 0.18 * math.sin(3 * a + seed)) * math.sin(a), 0.075) for a in (2 * math.pi * q / n for q in range(n))], "water_brown")
-    if lod == 0:
-        for k in range(16): x, y = (H(k, 1, 7) - 0.5) * W * 0.86, (H(k, 2, 7) - 0.5) * D * 0.86; p.blob((x, y, 0.07), (0.10 + 0.10 * H(k, 3, 7), 0.12, 0.07), "asphalt_cracked", subdiv=0, jitter=0.25, seed=k)
+# the two patches: length, width, seed, and the holes (x, y, radius, height of the crumbled rim) in metres from the middle
+BREAKS = {"a": (11.0, 6.4, 5, ((-2.5, 0.8, 1.45, 0.085), (2.2, -1.1, 1.7, 0.095), (3.4, 1.7, 0.85, 0.06), (-0.4, -1.9, 0.65, 0.05))), "b": (7.5, 3.2, 9, ((-0.7, 0.0, 1.05, 0.085), (2.3, 0.25, 0.65, 0.055)))}
+
+
+def _break_field(x, y, which):
+    """What the broken road is at a point: how far inside its ragged outline (0 at the edge, 1 in the middle), the distance to the nearest hole in radii (below 1 inside it) and the height of the ground."""
+    W, D, seed, holes = BREAKS[which]; x, y = np.asarray(x, float), np.asarray(y, float); P = np.stack([x, y, np.zeros_like(x)], 1); wob = SB.fbm(P, 0.8, 3, seed) - 0.5
+    rim = 1.0 - ((np.abs(x) / (W / 2)) ** 2.6 + (np.abs(y) / (D / 2)) ** 2.6) ** (1 / 2.6); q = np.full(len(x), 9.0); lift = np.zeros(len(x))
+    for k, (cx, cy, r, h) in enumerate(holes):
+        a = np.arctan2(y - cy, x - cx); rr = r * (1.0 + 0.16 * np.sin(2 * a + k + seed) + 0.10 * np.sin(5 * a + 2 * k)); d = np.hypot(x - cx, y - cy) / rr + 0.22 * wob; q = np.minimum(q, d); lift = np.maximum(lift, h * np.exp(-((d - 1.18) / 0.30) ** 2))
+    fade = SB.smooth(0.0, 0.16, rim); z = fade * (0.018 + lift + 0.030 * np.clip(SB.fbm(P, 1.5, 2, seed + 4) - 0.35, 0, 1)); z = np.where(q < 0.86, 0.022 + (z - 0.022) * SB.smooth(0.55, 0.86, q), z); return np.clip(rim + 0.10 * wob, 0, 1), q, np.maximum(z, 0.004)
+
+
+def _cells(x, y, size, seed):
+    """Distance to the nearest edge of a net of irregular cells (the crocodile cracks of old tarmac), in metres."""
+    i, j = np.floor(x / size).astype(np.int64), np.floor(y / size).astype(np.int64); a = np.full(len(x), 9e9); b = np.full(len(x), 9e9)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1): u, v = i + di, j + dj; d = np.hypot((u + 0.1 + 0.8 * SB._hash(u, v, np.zeros_like(u), seed)) * size - x, (v + 0.1 + 0.8 * SB._hash(u, v, np.ones_like(u), seed)) * size - y); b = np.where(d < a, a, np.minimum(b, d)); a = np.minimum(a, d)
+    return (b - a) * 0.5
+
+
+def cell_pick(x, y, size, seed): return SB.cell_hash(np.floor(x / size), np.floor(y / size), 0, seed)
+
+
+def _broken(X, which):
+    """The patch painted from the middle of its holes outwards: brown water with the sky in it, wet mud, dry red earth with gravel, crumbled edges of tarmac, cracks running out into the old road, dust over all."""
+    P = X["P"]; x, y = P[:, 0], P[:, 1]; seed = BREAKS[which][2]; rim, q, z = _break_field(x, y, which); G = P * np.array([1.0, 1.0, 0.0]); n = lambda f, o, s: SB.fbm(G, f, o, seed + s) - 0.5; col = lambda *c: np.array(c)[None, :]; mix = lambda a, b, k: a * (1 - k[:, None]) + b * k[:, None]
+    tar = col(0.200, 0.198, 0.196) * (1 + 0.35 * n(2.2, 3, 1) + 0.35 * n(22.0, 1, 2))[:, None]; wx, wy = x + 0.10 * n(3.0, 2, 16), y + 0.10 * n(3.0, 2, 17); crack = (1 - SB.smooth(0.004, 0.016, _cells(wx, wy, 0.34, seed))) * SB.smooth(0.42, 0.14, rim + 0.3 * n(1.2, 2, 3)) + 0.7 * (1 - SB.smooth(0.004, 0.020, _cells(wx, wy, 0.95, seed + 2))); crack = np.clip(crack, 0, 1); tar = mix(tar, col(0.075, 0.070, 0.065), crack * 0.85)
+    earth = col(0.40, 0.285, 0.195) * (1 + 0.40 * n(1.3, 3, 5) + 0.18 * n(9.0, 2, 6))[:, None]; g1, g2 = _cells(x, y, 0.085, seed + 7), _cells(x, y, 0.17, seed + 8); pick = lambda size, s, share: (cell_pick(x, y, size, s) < share).astype(float)
+    stone = np.maximum(SB.smooth(0.004, 0.014, g1) * pick(0.085, seed + 7, 0.42), SB.smooth(0.010, 0.026, g2) * pick(0.17, seed + 8, 0.22)); tone = 0.72 + 0.55 * cell_pick(x, y, 0.085, seed + 9); earth = mix(earth, col(0.46, 0.41, 0.355) * tone[:, None], stone * 0.85)
+    gone = SB.smooth(0.12, 0.30, rim + 0.55 * n(1.1, 3, 9)) * SB.smooth(2.05, 1.45, q + 0.9 * n(1.7, 3, 10)); rgb = mix(tar, earth, gone); lip = np.exp(-((gone - 0.5) / 0.22) ** 2); rgb *= (1 - 0.42 * lip)[:, None]        # the shadow at the broken edge of the tarmac
+    wet = SB.smooth(1.15, 0.80, q + 0.35 * n(3.0, 2, 11)); rgb = mix(rgb, col(0.185, 0.130, 0.090) * (1 + 0.25 * n(5.0, 2, 12))[:, None], wet * 0.88); water = SB.smooth(0.74, 0.69, q + 0.10 * n(2.6, 2, 13)); rgb = mix(rgb, col(0.33, 0.300, 0.255) * (1 + 0.10 * n(0.8, 2, 14))[:, None], water)
+    dust = SB.smooth(0.0, 0.5, n(0.7, 3, 15) + 0.25) * (1 - wet) * 0.30 * SB.smooth(0.02, 0.2, rim); rgb = mix(rgb, col(0.46, 0.36, 0.26), dust); h = 0.010 * stone * gone * (1 - wet) - 0.012 * crack * (1 - gone) - 0.014 * lip; smooth_v = 0.12 + 0.30 * wet * (1 - water) + 0.78 * water
+    return np.clip(rgb, 0, 1), h * (1 - water), smooth_v
+
+
+for _k in BREAKS: AM.LIBRARY.setdefault("works_break_" + _k, ((0.30, 0.24, 0.19), 0.9, 0.0, 0.0, "surface bake only: a stretch of broken road, painted by position")); SB.PATTERN["works_break_" + _k] = lambda X, c, _w=_k: _broken(X, _w)
+
+
+def _crust(p, which, lod):
+    """A stretch of broken road lying on the carriageway: a ragged round-cornered patch that runs out to nothing at its edge, crumbled rims up to 10 cm round its holes, water in the holes, loose stones. A wheel climbs it."""
+    W, D, seed, holes = BREAKS[which]; nr, ns = ((11, 44) if lod == 0 else (6, 24) if lod == 1 else (2, 12)); key = "works_break_" + which; rows = []
+    for i in range(1, nr + 1):
+        f = (i / nr) ** 0.8; a = np.arange(ns) * 2 * math.pi / ns; c, s = np.cos(a), np.sin(a); R = 1.0 / ((np.abs(c) / (W / 2)) ** 2.6 + (np.abs(s) / (D / 2)) ** 2.6) ** (1 / 2.6); R = R * (0.90 + 0.05 * np.sin(3 * a + seed) + 0.05 * np.sin(7 * a + 2 * seed)); x, y = c * R * f, s * R * f; z = _break_field(x, y, which)[2]
+        rows.append([(float(x[k]), float(y[k]), 0.003 if i == nr else float(z[k])) for k in range(ns)])
+    mid = (0.0, 0.0, float(_break_field([0.0], [0.0], which)[2][0]))
+    for k in range(ns): p.face([mid, rows[0][k], rows[0][(k + 1) % ns]], key)
+    for i in range(nr - 1):
+        for k in range(ns): j = (k + 1) % ns; a, b, c, d = rows[i][k], rows[i + 1][k], rows[i + 1][j], rows[i][j]; p.face([a, b, c], key); p.face([a, c, d], key)
+    if lod == 0:                                                                                                  # loose lumps of tarmac and stones round the holes
+        H = lambda a, b: float(SB._hash(np.array([a]), np.array([b]), np.array([7]), seed)[0])
+        for k in range(22): cx, cy, r, h = holes[k % len(holes)]; a = 2 * math.pi * H(k, 1); q = r * (1.15 + 0.7 * H(k, 2)); x, y = cx + q * math.cos(a), cy + q * math.sin(a); s = 0.035 + 0.055 * H(k, 3); z = float(_break_field([x], [y], which)[2][0]); p.blob((x, y, max(z + s * 0.4, s * 0.8)), (s, s * 1.2, s * 0.7), "asphalt_cracked" if k % 3 else "concrete", subdiv=0, jitter=0.25, seed=k) if abs(x) < W * 0.44 and abs(y) < D * 0.42 else None
     return p
 
 
-def broken_road_a(lod): return _crust(Part("broken"), 11.0, 6.4, 5, lod, ((-0.45, 0.25, 1.35, 0.115), (0.40, -0.35, 1.6, 0.13), (0.55, 0.50, 0.8, 0.08)))
-def broken_road_b(lod): return _crust(Part("broken"), 7.5, 3.2, 9, lod, ((-0.15, 0.0, 1.05, 0.12), (0.62, 0.15, 0.6, 0.07)))
+def broken_road_a(lod): return _crust(Part("broken"), "a", lod)
+def broken_road_b(lod): return _crust(Part("broken"), "b", lod)
 
 
 WORK = SB.sign_key("sign_works_ahead", (0.88, 0.36, 0.05), (0.06, 0.06, 0.06), ["ROAD WORK", "GO SLOW"])

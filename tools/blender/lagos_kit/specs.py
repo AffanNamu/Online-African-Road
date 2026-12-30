@@ -1,7 +1,7 @@
 """The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They are kept in a table of their own (_R), apart from the transport kit's."""
 from __future__ import annotations
 from transport_kit import registry as _REG
-from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D, abuja_street as AS, lokoja as K2, yola as YO, port as PO, rail as RL, cattle as CT, garden as GD        # noqa: F401  (patterns registers the facades and colours)
+from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D, abuja_street as AS, lokoja as K2, yola as YO, port as PO, rail as RL, cattle as CT, garden as GD, roundabout as RB        # noqa: F401  (patterns registers the facades and colours)
 from aro_blender import materials as AM
 from transport_kit import surface as SB
 AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
@@ -88,6 +88,13 @@ spec("kaduna_lawn_a", "props", GD.lawn_a, [], "20 x 14 m of mown lawn with hedge
 spec("kaduna_railing_a", "props", GD.railing_a, [(-6.0, -0.25, 0.0, 6.0, 0.25, 1.9)], "12 m of low white wall with railings and pillars (generic)", target=[12.1, 0.7, 2.0], surface=(512, 256, 128), version=1)
 spec("abuja_flags_a", "props", GD.flags_a, [(-9.6, -0.7, 0.0, 9.6, 0.7, 0.62)], "a row of five national flags on white poles over a flower bed (generic)", target=[20.0, 1.4, 11.2], surface=(512, 256, 128), version=1)
 spec("mubi_cattle_pen_a", "props", CT.cattle_a, [(-8.5, -3.5, 0.0, 8.5, 3.5, 1.4)], "a pen of poles with eight zebu cattle and a trough, as at a northern cattle market (generic)", target=[17.0, 7.0, 2.1], surface=(512, 512, 128), version=1)
+for _i, _f, _c, _n, _t in (                                                                # centrepieces of roundabouts (roundabout.py)
+    ("rbt_fountain_a", RB.fountain_a, [(-8.6, -4.2, 0.0, 8.6, 4.2, 1.6), (-4.2, -8.6, 0.0, 4.2, 8.6, 1.6)], "a round pool with a fountain of three bowls and flowers round it (generic)", [22.5, 22.5, 7.9]),
+    ("rbt_flowers_a", RB.flowers_a, [(-8.0, -8.0, 0.0, 8.0, 8.0, 0.9)], "a hill of flowers in rings between clipped hedges (generic)", [24.5, 24.5, 5.5]),
+    ("rbt_crown_a", RB.crown_a, [(-6.4, -6.4, 0.0, 6.4, 6.4, 1.3)], "a crown of six golden blades round a white globe (this game's own design)", [20.8, 20.8, 14.9]),
+    ("rbt_drums_a", RB.drums_a, [(-5.4, -5.4, 0.0, 5.4, 5.4, 5.0)], "three tall talking drums on a round step (this game's own design)", [18.6, 18.6, 9.9]),
+    ("rbt_calabash_a", RB.calabash_a, [(-7.8, -4.0, 0.0, 7.8, 4.0, 1.6), (-4.0, -7.8, 0.0, 4.0, 7.8, 1.6)], "three clay calabashes on a rock, pouring into a pool (this game's own design)", [19.2, 19.2, 6.6])):
+    spec(_i, "buildings", _f, _c, _n, target=_t, surface=(1024, 512, 128), version=1)
 _SH = (1024, 512, 128); _TX = (512, 256, 128)
 _P = [  # the port and the city railway (docs/LAGOS_PORT_AND_RAIL.md); everything afloat and every railway car has no collision box: nothing drives there
     ("port_ship_bow_a", PO.ship_bow_a, [], "the first 50 m of a container ship, dark blue (generic, no name)", None, _SH, "ship"), ("port_ship_mid_box_a", PO.ship_mid_box_a, [], "50 m of a container ship with four bays of boxes on deck (generic)", None, (2048, 512, 256), "ship"),
@@ -103,7 +110,7 @@ _P = [  # the port and the city railway (docs/LAGOS_PORT_AND_RAIL.md); everythin
     ("port_tanks_a", PO.tanks_a, [(-24.0, -10.0, 0.0, 24.0, 12.0, 14.0)], "two white fuel tanks inside a bund wall (generic)", None, SM, "depot"), ("port_silos_a", PO.silos_a, [(-18.5, -14.0, 0.0, 18.5, 15.6, 40.0)], "flour mill on the quay: eight silos, a head house, a mill building (generic)", None, SZ, "mill"),
     ("port_trucks_parked_a", PO.trucks_parked_a, [(-8.1, -5.4, 0.0, 8.2, 5.4, 3.4)], "three container trucks waiting side by side (generic, no make)", None, SM, "yard"),
     ("port_loading_a", PO.loading_a, [(-6.4, -12.5, 0.0, 6.4, -11.1, 5.0), (-6.4, 11.1, 0.0, 6.4, 13.0, 5.0), (-6.5, -4.7, 0.0, 9.9, -2.1, 3.4)], "a yard gantry lowering a container on to a truck (generic, no make)", None, SM, "crane"),
-    ("works_broken_road_a", PO.broken_road_a, [], "11 x 6.4 m of broken road: a rough crust with water in its hollows; wheels climb it", None, _TX, "road_damage"), ("works_broken_road_b", PO.broken_road_b, [], "7.5 x 3.2 m of broken road in one lane", None, _TX, "road_damage"),
+    ("works_broken_road_a", PO.broken_road_a, [], "11 x 6.4 m of broken road: holes with water, mud, gravel and crumbled tarmac; wheels climb it", None, _SH, "road_damage"), ("works_broken_road_b", PO.broken_road_b, [], "7.5 x 3.2 m of broken road in one lane", None, _SH, "road_damage"),
     ("works_barriers_a", PO.works_barriers_a, [(-5.8, -0.7, 0.0, 5.8, 0.8, 1.1)], "striped barrels, a board on trestles and a sign round a closed lane (generic)", None, _TX, "road_works"), ("works_heaps_a", PO.works_heaps_a, [(-6.6, -1.1, 0.0, 2.3, 1.3, 1.0), (3.2, -1.2, 0.0, 5.7, 0.7, 1.7)], "heaps of red earth and stone, concrete pipes (generic)", None, _TX, "road_works"),
     ("works_excavator_a", PO.excavator_a, [(-2.5, -1.5, 0.0, 2.3, 1.5, 2.9)], "yellow tracked excavator (generic, no make)", None, _TX, "road_works"),
     ("lagos_rail_span_a", RL.rail_span_a, [(-1.7, -1.7, 0.0, 1.7, 1.7, 10.0)], "20 m of two-track viaduct on a round pier", None, _TX, "rail"), ("lagos_rail_span_b", RL.rail_span_b, [], "20 m of two-track viaduct over a road, without a pier", None, _TX, "rail"),
@@ -124,4 +131,20 @@ for _id, _sp in _R.items():
     if _id.startswith(("yola_", "lmk_yola_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "REGIONAL", YO.REF, tags=(next(a[6] for a in _Y if a[0] == _id),)); continue
     if _id.startswith(("lagos_", "lmk_lagos_", "rg_ngs_")):
         _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC" if _id.startswith("lagos_") else "REGIONAL", ["LAG-01", "LAG-07"], tags=tuple(t for t in (["tower"] if "tower" in _id else ["church"] if "church" in _id or "chapel" in _id or "cathedral" in _id else ["mosque"] if "mosque" in _id else ["shops"] if "tenement" in _id or "market" in _id else ["office"])))
-IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_", "kaduna_", "lmk_kaduna_", "lokoja_", "lmk_lokoja_", "yola_", "lmk_yola_", "mubi_", "port_", "works_"))]
+
+
+def _roofed(far, near):
+    """The far shape of a tall building with what breaks its roof line: a plant room, a water tank and a mast as high as the full model's (owner, 27 December 2026: the far side of Lagos read as plain boxes). About 30 triangles."""
+    def make():
+        p = far(); top = max((f for f in p.bm.faces if max(v.co.z for v in f.verts) - min(v.co.z for v in f.verts) < 0.01), key=lambda f: f.verts[0].co.z * 1000 + f.calc_area()); z = top.verts[0].co.z; xs, ys = [v.co.x for v in top.verts], [v.co.y for v in top.verts]; whole = near(); full = max([v.co.z for v in whole.bm.verts]); del whole      # the name keeps the full model alive while it is read: without it Blender frees the mesh under the loop and crashes
+        if full - z < 1.5: return p
+        w, d, cx, cy = max(xs) - min(xs), max(ys) - min(ys), (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2; h = min(4.2, full - z); key = p.keys[0] if not str(p.keys[0]).startswith("glass") else "concrete"
+        p.box(cx - 0.26 * w, cy - 0.22 * d, z, cx + 0.06 * w, cy + 0.26 * d, z + h, "concrete", skip=("bottom",)); p.box(cx + 0.20 * w, cy - 0.10 * d, z, cx + 0.30 * w, cy + 0.12 * d, z + 0.62 * h, "concrete_dark", skip=("bottom",))
+        if full - z > 5.0: p.box(cx - 0.12 * w - 0.22, cy - 0.22, z + h, cx - 0.12 * w + 0.22, cy + 0.22, full, "concrete_dark", skip=("bottom",))
+        return p
+    return make
+
+
+for _id, _sp in _R.items():
+    if _id.startswith(("lagos_tower_", "lagos_office_mid_", "kaduna_office_")): _sp["lods"][2] = _roofed(_sp["lods"][2], _sp["lods"][0])
+IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_", "kaduna_", "lmk_kaduna_", "lokoja_", "lmk_lokoja_", "yola_", "lmk_yola_", "mubi_", "rbt_", "port_", "works_"))]

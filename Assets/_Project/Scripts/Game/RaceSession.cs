@@ -12,7 +12,7 @@ namespace ARO.Game
 {
     /// <summary>
     /// A race on the race ground (docs/RACES.md): the player's car, driven with the ordinary physics on race figures (RaceTune), against computer drivers whose cars move exactly as their engines allow
-    /// (RaceSim). It sets the grid, the start and finish gates, counts down, keeps the order and shows the result. Everything happens on this device: no coins are won or lost and nothing is written to the server,
+    /// (RaceSim). It sets the grid, the start and finish gates, counts down, keeps the order and shows the result. The prize is never decided here: RaceBank asks the server (or, without a race garage there, the test purse),
     /// because prizes may only come from server rules (docs/DECISIONS.md).
     /// </summary>
     public sealed class RaceSession : MonoBehaviour
@@ -21,7 +21,7 @@ namespace ARO.Game
 
         const string RaceId = "race";
         GameServices _svc; DrivingSession _drive; Hud _hudMain; BusSession _bus; Dictionary<string, VehicleDefinition> _defs; Material _body, _wheel; CrowdRenderer _crowd; bool _light;
-        RaceHud _hud; RaceMenu _menu; RaceShop _shop; GameObject _ground; RaceScenery.Gate _start; readonly List<Rival> _rivals = new List<Rival>();
+        RaceHud _hud; RaceMenu _menu; RaceShop _shop; RaceBoard _board; System.Threading.Tasks.Task<ARO.Core.Result<RaceStartDto>> _begun; GameObject _ground; RaceScenery.Gate _start; readonly List<Rival> _rivals = new List<Rival>();
         OwnedVehicleDto _backVehicle; Vector3 _backPos; Quaternion _backRot; bool _entering; float _since, _overAt, _nextLook; bool _waiting, _shownResult, _offered; VehicleController _car; Rigidbody _carRb;
         Racer _model; float _nextLog; RacePace _pace; IList<Racer> _friends; RaceDriver _driver; TimeOfDay _tod; bool _floodOn; float _nextFlood;      // test pages: the same car as pure figures, to compare with the physics
 
@@ -32,7 +32,7 @@ namespace ARO.Game
         public string CarId { get; private set; } = "car_saloon_01";
         public int Stage { get; private set; }
         public List<Racer> Result { get; private set; }
-        /// <summary>What the last race paid into the test purse (RaceShop): test coins on this device, not the player's wallet.</summary>
+        /// <summary>What the last race paid (RaceBank): into the player's account, or as test coins on this device.</summary>
         public RacePay Pay { get; private set; }
         /// <summary>The course, the start, the finish and everybody's place, for a map to draw. Null when there is no race. The session that is running now is RaceSession.Now.</summary>
         public RaceMap Map { get; private set; }
@@ -48,20 +48,36 @@ namespace ARO.Game
         public bool WaitingForPlayers => _roomRace && State == Phase.Loading && _onGrid; bool _onGrid; int _finishedSeen; float _autoAt;
         /// <summary>Set by the game flow: takes the player to another region (the world reloads there).</summary>
         public System.Action<string> GoToRegion;
+        /// <summary>Set by the game flow: looks for real players for this race (the convoy page).</summary>
+        public System.Action<string> FindPlayers;
+        public void RacePlayers(RaceEvent e) { _menu.Close(); if (State == Phase.Over) Leave(); FindPlayers?.Invoke(e.Id); }
 
         sealed class Rival { public Racer R; public VehicleController V; public Rigidbody Rb; public float Roll, Lift, Lean; public int Turn; }
 
         public void Init(GameServices svc, DrivingSession drive, Hud hud, BusSession bus, Dictionary<string, VehicleDefinition> defs, Material body, Material wheel, CrowdRenderer crowd, bool lightQuality)
         {
             _svc = svc; _drive = drive; _hudMain = hud; _bus = bus; _defs = defs; _body = body; _wheel = wheel; _crowd = crowd; _light = lightQuality;
-            _hud = new GameObject("RaceHud").AddComponent<RaceHud>(); _hud.Init(this, drive); _menu = new GameObject("RaceMenu").AddComponent<RaceMenu>(); _menu.Init(this); _shop = new GameObject("RaceShop").AddComponent<RaceShop>(); _shop.Init(this);
+            _hud = new GameObject("RaceHud").AddComponent<RaceHud>(); _hud.Init(this, drive); _menu = new GameObject("RaceMenu").AddComponent<RaceMenu>(); _menu.Init(this); _shop = new GameObject("RaceShop").AddComponent<RaceShop>(); _shop.Init(this); _board = new GameObject("RaceBoard").AddComponent<RaceBoard>(); _board.Init(this);
             drive.VehicleSpawned += v => { if (Active && !_entering && v != _car) Clear(); };       // a job, a bus route or another vehicle ends the race
+            drive.VehicleSpawned += Fitted; RaceBank.Changed += Refit; if (SmokeMode.RaceEvent == null) _ = RaceBank.Load(svc);
             var track = TrackHere; if (track != null) { var t0 = Time.realtimeSinceStartup; _ground = RaceScenery.Build(_drive.Route.Model, track, _body, _light, _crowd, out _start); Debug.Log($"[Race] {track.Name} built in {(Time.realtimeSinceStartup - t0) * 1000f:F0} ms"); }
         }
 
+        void OnDestroy() { RaceBank.Changed -= Refit; }
+
+        /// <summary>A vehicle of the player's account keeps its bought engine and its look on every road, not only on the race ground. Vehicles without a bought engine drive exactly as before.</summary>
+        void Fitted(VehicleController v)
+        {
+            if (Active || _entering || SmokeMode.RaceEvent != null) return; if (!RaceBank.Real) { _ = RaceBank.Load(_svc); return; } if (v == null || v.definition == null || v == _fitted) return; var h = RaceShop.Purse.ByServerId(_drive.VehicleId); if (h == null || h.Id != v.definition.id) return; _fitted = v;
+            if (h.Stage > 0) { float times = EngineUpgrades.Get(h.Stage).Power; v.definition = Instantiate(v.definition); v.definition.stats.torqueNm *= times; } if (h.Look != null && !h.Look.Factory) VehicleDresser.Apply(v.GetComponentInChildren<VehicleRig>(), h.Id, h.Look); Debug.Log($"[RaceBank] {h.Id} drives with engine step {h.Stage}");
+        }
+        VehicleController _fitted; void Refit() { if (this != null && _drive != null && _drive.Vehicle != null) Fitted(_drive.Vehicle); }
+        /// <summary>Is this vehicle of the account the one the player sits in, or the one waiting for them after the race?</summary>
+        public bool Drives(string serverId) => !string.IsNullOrEmpty(serverId) && (_drive.VehicleId == serverId || _backVehicle != null && _backVehicle.id == serverId);
+
         public RaceTrack TrackHere => _drive != null && _drive.Route != null && _drive.Route.Model != null ? RaceTracks.ForRoute(_drive.Route.Model.Spec.routeId) : null;
         /// <summary>The race button shows while driving freely.</summary>
-        public bool CanOffer => _drive != null && _drive.Active && _drive.Vehicle != null && !Active && _drive.Job == null && (_shop == null || !_shop.IsOpen) && (_bus == null || !_bus.Active) && !SmokeMode.Drive;
+        public bool CanOffer => _drive != null && _drive.Active && _drive.Vehicle != null && !Active && _drive.Job == null && (_shop == null || !_shop.IsOpen) && (_board == null || !_board.IsOpen) && (_bus == null || !_bus.Active) && !SmokeMode.Drive;
 
         const string BackKey = "aro.race.back";
         /// <summary>Where the player came from, while they are on the race ground.</summary>
@@ -72,6 +88,10 @@ namespace ARO.Game
         // the garage and coin shop (test coins only)
         public void OpenShop(string car, bool coins = false) { _menu.Close(); _hud.ShowResult(null); _shop.Open(car, coins); }
         public void CloseShop() { _shop.Close(); if (InRoom && Room.Event != null) _menu.Open(Room.Event, CarId, Stage, true); else _menu.Open(Event ?? RaceEvents.All[0], CarId, Stage); }
+        /// <summary>The ranking of the time trials, opened at the class of the player's car.</summary>
+        public void OpenBoard(string engineClass) { _menu.Close(); _hud.ShowResult(null); _board.Open(engineClass); }
+        public void CloseBoard() { _board.Close(); _menu.Open(Event ?? RaceEvents.All[0], CarId, Stage); }
+        public void OpenTrial() { _board.Close(); _shop.Close(); _menu.Open(RaceEvents.Trial, CarId, Stage); }
         const string GarageId = "garage";
         /// <summary>A drive on the race ground in a vehicle of the test garage, with its engine and looks. Its figures are a copy: the vehicle players drive elsewhere stays as it is.</summary>
         public string TestDrive(string id)
@@ -86,9 +106,16 @@ namespace ARO.Game
         /// <summary>The race button: on the race ground it opens the race menu, anywhere else it takes the player there first (the world is loaded anew).</summary>
         public void OpenMenu()
         {
+            _ = RaceBank.Load(_svc);
             if (TrackHere != null && InRoom && Room.Event != null) { _menu.Open(Room.Event, CarId, Stage, true); return; }
             if (TrackHere != null) { _menu.Open(Event ?? RaceEvents.All[0], CarId, Stage); return; }
             var t = RaceTracks.All[0]; if (GoToRegion == null) return; PlayerPrefs.SetString(BackKey, _drive.Route.Model.Spec.routeId); PlayerPrefs.Save(); _drive.Say("Going to " + t.Name + "...", 6f); GoToRegion(t.RouteId);
+        }
+
+        /// <summary>"Races" in the main menu: to the race ground, where the race menu opens by itself. The place the player leaves is kept for the way back.</summary>
+        public void Visit()
+        {
+            if (GoToRegion == null) return; if (TrackHere == null && _drive.Route != null && _drive.Route.Model != null) { PlayerPrefs.SetString(BackKey, _drive.Route.Model.Spec.routeId); PlayerPrefs.Save(); } _offered = false; GoToRegion(RaceTracks.All[0].RouteId);
         }
 
         // ------------------------------------------------------------------------------------------------------------------ setting up
@@ -122,7 +149,7 @@ namespace ARO.Game
             _pace = new RacePace(me); foreach (var r in Sim.Racers) if (!r.IsPlayer) AddRival(r);
             if (_start != null) _start.Lamps(0, false);
             _model = SmokeMode.RaceEvent != null ? me.Copy() : null;
-            Map = new RaceMap(road, Sim); Now = this; State = Phase.Loading; _since = Time.unscaledTime; _hud.Show(true); _hudMain.SetVisible(true); _menu.Close(); if (!_drive.Active) _drive.Pause(false);
+            _begun = _roomRace ? null : RaceBank.Start(e, carId); Pay = default; Map = new RaceMap(road, Sim); Now = this; State = Phase.Loading; _since = Time.unscaledTime; _hud.Show(true); _hudMain.SetVisible(true); _menu.Close(); if (!_drive.Active) _drive.Pause(false);
             Debug.Log($"[Race] {e.Id} on {track.Id}: " + string.Join(", ", Sim.Racers.Select(r => $"{r.Slot + 1}:{(r.IsPlayer ? "YOU" : r.Name)} {r.VehicleId} stage {r.Stage} {r.Hp} hp top {r.Tuned.TopSpeedKmh:0}")));
             return null;
         }
@@ -178,15 +205,21 @@ namespace ARO.Game
             if (!Active || Sim == null || _car == null || State == Phase.Loading) return;
             float dt = Time.fixedDeltaTime; _car.damagePct = 0f;      // knocks cost speed, never engine power: the strongest engine wins
             Track(); Pace(dt); Sim.Grip = _car.GripMultiplier; bool was = Sim.Started; if (_roomRace) { Room.Follow(Sim, Corridor, true); var clock = Room.Clock; if (clock.HasValue) Sim.SetClock(clock.Value - dt); } Sim.Step(dt); Map?.Refresh();
-            if (!was && Sim.Started) { if (_start != null) _start.Lamps(5, true); Debug.Log($"[Race] go t={Time.time:F2}"); }
+            if (!was && Sim.Started) { if (_start != null) _start.Lamps(5, true); Debug.Log(System.FormattableString.Invariant($"[Race] go t={Time.time:F2} shared={NetClock.Now:F2}")); }
             foreach (var r in _rivals) Move(r, dt);
             if (_model != null) Compare(dt);
             var me = Sim.Player; _slowFor = me.V * 3.6f < 12f ? _slowFor + dt : 0f; if (_roomRace) NetVisualContext.OffTheRace = IsOffTheRace;
             if (State == Phase.Racing && me.Finished)
             {
-                if (_roomRace) Room.Home(me.FinishTime); State = Phase.Over; _overAt = Time.time; Result = Sim.Result(); int place = Result.FindIndex(x => x.IsPlayer) + 1; Pay = default; if (!_roomRace) { Pay = RaceShop.Purse.Finish(Event, place, RaceShop.Today); RaceShop.Keep(); }       // no coins between friends: two of them could win from each other all day
+                if (_roomRace) Room.Home(me.FinishTime); State = Phase.Over; _overAt = Time.time; Result = Sim.Result(); int place = Result.FindIndex(x => x.IsPlayer) + 1; Pay = default; if (!_roomRace) PayOut(me.FinishTime, place);       // no coins between friends: two of them could win from each other all day
                 Debug.Log($"[Race] finish place={place} of {Result.Count} " + string.Join(" ", Result.Select((x, i) => $"{i + 1}:{(x.IsPlayer ? "YOU" : x.Name)}:{x.Hp}hp:{x.FinishTime.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)}")));
             }
+        }
+
+        async void PayOut(float seconds, int place)
+        {
+            var sim = Sim; Pay = new RacePay { Pending = true, Why = "Counting your race..." }; RacePay pay; try { pay = await RaceBank.Finish(_begun, Event, CarId, Stage, seconds, place); } catch (System.Exception e) { Debug.LogException(e); pay = new RacePay { Why = "This race was not counted." }; }
+            if (this == null || Sim != sim) return; Pay = pay; if (_shownResult && _hud.ShowsResult) _hud.ShowResult(Result); Debug.Log($"[Race] pay {pay.Total} record={pay.Record} rank={pay.Rank}: {pay.Why}");
         }
 
         /// <summary>The engine decides, not the wheels: see RacePace.</summary>
@@ -281,7 +314,7 @@ namespace ARO.Game
             if (back != null) _drive.Enter(back, _backPos + Vector3.up * 0.3f, _backRot);
         }
 
-        void Clear() { if (_roomRace) { _roomRace = false; Room.Reset(); } ClearScene(); State = Phase.None; Map = null; if (Now == this) Now = null; Sim = null; Result = null; Corridor = null; _car = null; _backVehicle = null; _hud.Show(false); _menu.Close(); _shop.Close(); if (_waiting) { _waiting = false; Time.timeScale = 1f; } }
+        void Clear() { if (_roomRace) { _roomRace = false; Room.Reset(); } ClearScene(); State = Phase.None; Map = null; if (Now == this) Now = null; Sim = null; Result = null; Corridor = null; _car = null; _backVehicle = null; _hud.Show(false); _menu.Close(); _shop.Close(); _board.Close(); if (_waiting) { _waiting = false; Time.timeScale = 1f; } }
         void ClearScene() { foreach (var r in _rivals) if (r.V != null) Destroy(r.V.gameObject); _rivals.Clear(); if (_start != null) _start.Lamps(0, false); }
 
         /// <summary>Test pages (?smoke=drive&amp;race=street&amp;vehicle=car_saloon_01&amp;stage=0): sets the race up at once and drives it by itself.</summary>

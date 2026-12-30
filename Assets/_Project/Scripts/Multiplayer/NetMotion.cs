@@ -1,12 +1,19 @@
 using ARO.NetCore;
 using Unity.Netcode;
+using UnityEngine;
 
 namespace ARO.Multiplayer
 {
     /// <summary>The clock that all players of a session share, in seconds. On a guest the network's server time runs behind the host's and its local time ahead by the same amount: the truth lies in the middle.</summary>
     public static class NetClock
     {
-        public static double Now { get { var nm = NetworkManager.Singleton; return nm != null ? (nm.ServerTime.Time + nm.LocalTime.Time) * 0.5 : 0; } }
+        static double _net, _at; static bool _marked;
+        static double Read() { var nm = NetworkManager.Singleton; return nm != null ? (nm.ServerTime.Time + nm.LocalTime.Time) * 0.5 : 0; }
+        /// <summary>Once a picture. The clock only goes on from picture to picture, but the physics take several steps between two of them: each step has its own moment.</summary>
+        public static void Mark() { _net = Read(); _at = Time.timeAsDouble; _marked = _net > 0; }
+        public static double Now => _marked && Time.inFixedTimeStep ? _net + (Time.fixedTimeAsDouble - _at) : Read();
+        /// <summary>The moment at which the physics bodies are where they are (the last step, a little before the picture).</summary>
+        public static double LastStep => Read() - System.Math.Max(0.0, System.Math.Min(0.05, Time.timeAsDouble - Time.fixedTimeAsDouble));
     }
 
     /// <summary>Where a player's car is and how it moves, stamped with the shared clock (37 bytes). Written by its driver's game, at most StreetRules.TicksPerSecond times a second; a car that stands sends nothing. The figures live in ARO.NetCore.CarMotion.</summary>

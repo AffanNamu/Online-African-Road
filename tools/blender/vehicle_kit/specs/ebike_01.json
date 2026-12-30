@@ -1,0 +1,71 @@
+{
+ "id": "ebike_01",
+ "name": "Small electric motorcycle",
+ "credit": "Modelled for African Roads Online.",
+ "builder": "trike",
+ "kind": "ebike",
+ "only_traffic": true,
+ "height": 1.52,
+ "wheels": [
+  {
+   "node": "fl",
+   "steer": true,
+   "drive": false
+  },
+  {
+   "node": "rl",
+   "steer": false,
+   "drive": true
+  }
+ ],
+ "ao_distance": 0.3,
+ "lods": [
+  1.0,
+  0.35,
+  0.1
+ ],
+ "wheel_lods": [
+  1.0,
+  0.35,
+  0.12
+ ],
+ "paint1": [
+  0.05,
+  0.22,
+  0.48
+ ],
+ "paint2": [
+  0.05,
+  0.05,
+  0.05
+ ],
+ "accent": [
+  0.05,
+  0.3,
+  0.6
+ ],
+ "riders": [
+  {
+   "outfit": "kaftan",
+   "seed": 61,
+   "skin": 2,
+   "hip": [
+    0,
+    0.8,
+    -0.24
+   ],
+   "recline_deg": -3,
+   "grips": [
+    0.27,
+    0.985,
+    0.24,
+    0.0165
+   ],
+   "pose": {
+    "thigh_up": 2,
+    "calf_down": 86,
+    "knee_out": 0.13
+   }
+  }
+ ]
+}

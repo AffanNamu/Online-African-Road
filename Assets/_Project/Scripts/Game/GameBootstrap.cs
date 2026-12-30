@@ -83,6 +83,7 @@ namespace ARO.Game
                 if (PropInstancer.Enabled) streamer.instancer.SetFleets(route.Model.Spec.fleets, tier.Name == "low" ? 0.6f : tier.Name == "medium" ? 0.8f : 1f);     // ships, boats and trains
                 bool test = SmokeMode.Drive && route.Model.Water == null && !ARO.NetCore.HillGeometry.Any(route.Model.Spec) && !Application.absoluteURL.Contains("area=1");
                 if (!test && !(SmokeMode.Drive && Application.absoluteURL.Contains("area=0"))) loader = AreaLoader.Create(drive, streamer, route, () => svc.Session.State == ARO.NetCore.SessionState.InSession, ARO.NetCore.DriveRegions.Get(route.Model.Spec.routeId).Name);
+                FountainWater.Create(route, tier.Name == "low" ? 110 : tier.Name == "medium" ? 200 : 320, tier.Name == "low" ? 90f : 150f);     // the running water of the roundabouts
                 RoadEndWalls.Build(route); var gates = GateKeeper.Create(drive, route); if (gates != null) { gates.Blocked = flow.CannotTravel; gates.Go = flow.TravelTo; }           // the roads on to the next maps
                 if (GateKeeper.TravelCover.Up) { if (loader != null) loader.Ready += GateKeeper.TravelCover.Hide; else drive.VehicleSpawned += v => GateKeeper.TravelCover.Hide(); }
                 if (CityCam.TryParse(SmokeMode.Cams, out var camAt, out var camLook)) { var cc = new GameObject("CityCam").AddComponent<CityCam>(); cc.Drive = drive; cc.Loader = loader; cc.At = camAt; cc.Look = camLook; }
@@ -91,7 +92,7 @@ namespace ARO.Game
             // Ambient traffic (pooled, quality-scaled); follows the player's vehicle once spawned.
             var traffic = new GameObject("Traffic").AddComponent<TrafficManager>();
             traffic.route = route; traffic.bodyTemplate = truckBody; traffic.tier = tier;
-            if (Application.absoluteURL != null && Application.absoluteURL.Contains("smoke=")) { var ms = System.Text.RegularExpressions.Regex.Match(Application.absoluteURL, "[?&]style=([a-z]+)"); if (ms.Success) ARO.Core.RuntimeSettings.TestDrivingStyle = ms.Groups[1].Value; }
+            if (Application.absoluteURL != null && Application.absoluteURL.Contains("smoke=")) { var ms = System.Text.RegularExpressions.Regex.Match(Application.absoluteURL, "[?&]style=([a-z]+)"); if (ms.Success) ARO.Core.RuntimeSettings.TestDrivingStyle = ms.Groups[1].Value; ARO.Core.RuntimeSettings.TestSmallMotorcycles = Application.absoluteURL.Contains("ebikes=1"); }
             new GameObject("TrailerYard").AddComponent<TrailerYard>().Init(drive, traffic);      // the bodies of the long trucks: silent unless the player drives a head
             var desk = new GameObject("ContractDesk").AddComponent<ContractDesk>(); desk.Init(drive, svc, route);      // loads for other cities, from the depot of every map (docs/CONTRACTS.md)
             new GameObject("WarehouseStop").AddComponent<WarehouseStop>().Init(drive, svc, flow.AcceptHere);      // a head alone may take a job at any warehouse it stops at
@@ -112,6 +113,8 @@ namespace ARO.Game
             weather.timeOfDay = tod; weather.roadMaterials = haveModel ? worldMats.WeatherSet : new[] { roadGood, roadWorn, roadDamaged };
             rig.timeOfDay = tod; rig.weather = weather;
             if (SmokeMode.Weather != null && ARO.NetCore.WeatherLook.TryPreset(SmokeMode.Weather, out var testWeather)) { weather.ApplyTestState(testWeather); Debug.Log($"[Weather] test weather '{testWeather.Name}': rain={testWeather.Rain:0.00} wetness={testWeather.Wetness:0.00} cloud={testWeather.Cloud:0.00}"); }
+            weather.light = tier.Name == "low"; string weatherWord = SmokeMode.WeatherWord;
+            if (haveModel && (!SmokeMode.Active || weatherWord == "live")) weather.city = route.Model.Spec.routeId; else if (weatherWord == "dust") tod.dust = 0.9f;      // each city's own weather, by the calendar and the clock (CityWeather)
             StreetLightSystem lamps = null;
             if (haveModel && worldMats != null) { lamps = new GameObject("StreetLights").AddComponent<StreetLightSystem>(); lamps.Init(tod, weather, route, worldMats, tier, null); streamer.lamps = lamps; }   // the night: lamps, glow, puddles, real lights (docs/NIGHT_LIGHTING_PLAN.md)
             CrowdRenderer crowd = null;
@@ -121,6 +124,7 @@ namespace ARO.Game
                 crowd.Init(worldMats.Prop[ARO.NetCore.PropSub.Wall]); if (SmokeMode.People) crowd.DensityOverride = 1f;
                 LoadRealPeople(crowd);
                 if (SmokeMode.PeopleCam) crowd.gameObject.AddComponent<PeopleCam>().crowd = crowd;      // test pages: the camera frames the people for the review pictures
+                if (SmokeMode.React != null) { var rc = crowd.gameObject.AddComponent<ReactCam>(); rc.crowd = crowd; rc.drive = drive; }
                 bus.StopServed += v => { if (crowd != null && drive.Vehicle != null) { var vp = drive.Vehicle.transform.position; crowd.BusStop(drive.Vehicle.transform, 5.0f, v.boarded, v.alighted, route.GroundY(vp.x, vp.z)); } };
             }
             var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); race.Room = race.gameObject.AddComponent<RoomRace>(); race.Room.Init(svc); race.Help = help; flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators
@@ -143,7 +147,7 @@ namespace ARO.Game
         {
             var bytes = Resources.Load<TextAsset>("People/people"); var atlas = Resources.Load<Texture2D>("People/people_atlas");
             if (bytes == null || atlas == null) { Debug.Log("[Crowd] no real people staged: the code-built figures are drawn"); return; }
-            try { crowd.UseReal(ARO.NetCore.PeopleAsset.Parse(bytes.bytes), atlas); }
+            try { crowd.UseReal(ARO.NetCore.PeopleAsset.Parse(bytes.bytes), atlas); Resources.UnloadAsset(bytes); }
             catch (System.FormatException e) { Debug.LogWarning($"[Crowd] the real people file was refused ({e.Message}): the code-built figures are drawn"); }
         }
     }

@@ -6,6 +6,7 @@ Shader "ARO/VehicleGlow"
     {
         _Levels ("Brake and tail, left, right, reverse", Vector) = (0, 0, 0, 0)
         _Head ("Head lamps", Float) = 0
+        _Many ("One mesh for all the traffic: every lamp brings its own strength and direction", Float) = 0
         _Out0 ("Broken lamps: middle, reach", Vector) = (0, 0, 0, 0)
         _Out1 ("Broken lamps: middle, reach", Vector) = (0, 0, 0, 0)
     }
@@ -23,19 +24,19 @@ Shader "ARO/VehicleGlow"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                float4 _Levels, _Out0, _Out1; float _Head;
+                float4 _Levels, _Out0, _Out1; float _Head, _Many;
             CBUFFER_END
-            struct Attributes { float4 pos : POSITION; float4 sheet : TEXCOORD0; float4 kind : TEXCOORD1; };      // sheet: corner (-1..1), half width and half height of the lamp; kind: which lamp, the way it shines (+1 ahead, -1 behind), 1 when it shines all round (a beacon on a roof)
+            struct Attributes { float4 pos : POSITION; float4 sheet : TEXCOORD0; float4 kind : TEXCOORD1; float2 way : TEXCOORD2; };      // sheet: corner (-1..1), half width and half height of the lamp; kind: which lamp, the way it shines (+1 ahead, -1 behind), 1 when it shines all round (a beacon on a roof), its own strength; way: where the vehicle looks (x, z)
             struct Varyings { float4 pos : SV_POSITION; float4 at : TEXCOORD0; float4 light : TEXCOORD1; };        // at: metres from the lamp's middle, its half size; light: colour, reach
             Varyings vert(Attributes v)
             {
                 Varyings o; float k = v.kind.x, level = k < 0.5 ? _Levels.x : k < 1.5 ? _Levels.y : k < 2.5 ? _Levels.z : k < 3.5 ? _Levels.w : _Head;
-                if (distance(v.pos.xyz, _Out0.xyz) < _Out0.w || distance(v.pos.xyz, _Out1.xyz) < _Out1.w) level = 0.0;
+                if (distance(v.pos.xyz, _Out0.xyz) < _Out0.w || distance(v.pos.xyz, _Out1.xyz) < _Out1.w) level = 0.0; if (_Many > 0.5) level = v.kind.w;
                 float3 c = TransformObjectToWorld(v.pos.xyz), to = _WorldSpaceCameraPos - c; float far = max(length(to), 0.01); to /= far;
-                float3 ahead = normalize(TransformObjectToWorldDir(float3(0, 0, v.kind.y))); float seen = v.kind.z > 0.5 ? 1.0 : smoothstep(0.02, 0.35, dot(to, ahead));
+                float3 ahead = _Many > 0.5 ? float3(v.way.x, 0, v.way.y) * v.kind.y : normalize(TransformObjectToWorldDir(float3(0, 0, v.kind.y))), side = _Many > 0.5 ? float3(v.way.y, 0, -v.way.x) : normalize(TransformObjectToWorldDir(float3(1, 0, 0))); float seen = v.kind.z > 0.5 ? 1.0 : smoothstep(0.02, 0.35, dot(to, ahead));
                 float3 colour = k < 0.5 ? float3(1.0, 0.045, 0.02) : k < 2.5 ? float3(1.0, 0.42, 0.03) : k < 3.5 ? float3(0.92, 0.96, 1.0) : float3(1.0, 0.93, 0.78);
                 float reach = (0.06 + 0.16 * saturate(level)) * (1.0 + 0.02 * far) + 0.0035 * far * saturate(level); float3 right = UNITY_MATRIX_V[0].xyz, up = UNITY_MATRIX_V[1].xyz;
-                float2 lamp = float2(v.sheet.z * max(abs(dot(right, normalize(TransformObjectToWorldDir(float3(1, 0, 0))))), 0.12), v.sheet.w), spread = lamp + reach;      // seen from the side a lamp is as narrow as its lens
+                float2 lamp = float2(v.sheet.z * max(abs(dot(right, side)), 0.12), v.sheet.w), spread = lamp + reach;      // seen from the side a lamp is as narrow as its lens
                
                 o.at = float4(v.sheet.xy * spread, lamp); o.light = float4(colour * level * seen, reach);
                 float3 p = c + right * o.at.x + up * o.at.y; o.pos = TransformWorldToHClip(p); float4 near = TransformWorldToHClip(p + to * min(0.45, far * 0.3)); o.pos.z = near.z / near.w * o.pos.w;      // drawn where the lamp is, but tested a little nearer, or the curve of the boot cuts the light in two

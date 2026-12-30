@@ -41,6 +41,9 @@ namespace ARO.Vehicles
         /// <summary>The blow of a crash, by how much it hurt.</summary>
         void Crash(float percent) { int k = percent < 6f ? 0 : percent < 22f ? 1 : 2; if (_short != null) _short.PlayOneShot(Clip("crash_" + k, () => EngineTones.Crash(k * 0.5f)), Mathf.Lerp(0.45f, 1f, percent / 30f) * Mathf.Clamp01(ARO.Core.RuntimeSettings.EngineVolume * 1.4f)); }
 
+        /// <summary>Somebody was pushed aside (CrowdRenderer): `k` 0 to 1.</summary>
+        public void Thud(float k) { if (_short != null) _short.PlayOneShot(Clip("thud", EngineTones.Thud), Mathf.Lerp(0.35f, 0.9f, k) * Mathf.Clamp01(ARO.Core.RuntimeSettings.EngineVolume * 1.4f)); }
+
         void Update()
         {
             if (_easy == null || _v.definition == null) return; var d = _v.definition; float dt = Time.deltaTime, loud = ARO.Core.RuntimeSettings.EngineVolume;

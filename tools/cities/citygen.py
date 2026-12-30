@@ -3,17 +3,19 @@ lays buildings along every kerb where there is room for them, and writes a route
 
 Order matters: a street given earlier runs through, a later one is cut at it. Coordinates are metres in the city's own frame (x east, z north)."""
 from __future__ import annotations
-import json, math, sys
+import json, math, re, sys
 from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "e5")); sys.path.insert(0, str(ROOT / "tools" / "kano"))
+import ring_islands as RI                                              # noqa: E402  what stands on the roundabouts
 import gen_e5_routes as E                                              # noqa: E402  profiles, roundabout sizes
 ROUTES = ROOT / "Assets" / "_Project" / "Resources" / "Routes"
 MASTER = ROOT / "tools" / "cities" / "routes"                             # the readable route files of the cities made here; the game ships them packed (Resources/Routes/<id>.route.bytes, NetCore/PackedText.cs)
 CATALOG = ROOT / "Assets" / "_Project" / "Resources" / "Props" / "prop_catalog.json"
 Y = 10.0
+TAU = 2.0 * math.pi
 
 
 class Curve:
@@ -78,8 +80,46 @@ class City:
     def street(self, *a, **k): s = Street(*a, **k); self.streets.append(s); return s
     def ring(self, rid, name, xz, design): self.rings.append(dict(id=rid, name=name, xz=xz, design=design, connect=[], r=E.ring_dims(design["profile"], design["radius"])[1])); return self.rings[-1]
 
+    def roundabouts(self, most=8, apart=650.0):
+        """Roundabouts where two big streets cross (owner, 27 December 2026: "if there is some junction which have crossed we should put something like roundabout"), with flowers, running water and bold designs in turn
+        (ring_islands.py). Only where nothing else is near: no other street within reach of the ring, both streets level, long enough on every side and close to a right angle. The main road never passes through a ring
+        (docs/ROAD_ENGINE_E5.md), so its own crossings stay as they are; streets that carry a road to the next city keep their pieces' names."""
+        net = json.loads((ROOT / "Assets" / "_Project" / "Resources" / "WorldMap" / "road_network.json").read_text())["links"]; keep = {re.sub(r"_\d+$", "", q["corridor"]) for l in net for q in (l["a"], l["b"]) if q["route"] == self.id and q["corridor"]} | {q["corridor"] for l in net for q in (l["a"], l["b"]) if q["route"] == self.id}
+        rank = lambda st: 2 if self.prof[st.profile].get("medianWidth", 0) > 0 else 1 if "local" not in st.profile and "market" not in st.profile else 0; found = []; S = [st for st in self.streets if not st.main and not st.decks and st.id not in getattr(self, "no_ring", ())]
+        for i, a in enumerate(S):
+            for b in S[i + 1:]:
+                if min(rank(a), rank(b)) < 1 and rank(a) + rank(b) < 2: continue
+                for sa, sb in a.curve.crossings(b.curve):
+                    if a.id in keep or b.id in keep or abs(a.curve.height(sa) - Y) > 0.05 or abs(b.curve.height(sb) - Y) > 0.05: continue
+                    da, db = a.curve.dir(sa), b.curve.dir(sb); ang = math.asin(min(1.0, abs(da[0] * db[1] - da[1] * db[0])))
+                    if ang < math.radians(62): continue
+                    prof, p = "ring_landmark", a.curve.at(sa); ok = False; radius = 19.0
+                    while not ok and radius < 34.0:                                                # the smallest ring that holds the four mouths, every leg straight enough to meet it squarely and long enough
+                        radius += 1.0; r = E.ring_dims(prof, radius)[1]; legs = []; ok = True
+                        for st, s in ((a, sa), (b, sb)):
+                            for sg in (-1, 1):
+                                if not 0.0 < s + sg * (r + 60.0) < st.curve.length: ok = False; break
+                                e = s + sg * r
+                                while math.dist(st.curve.at(e), p) < r and 0.0 < e < st.curve.length: e += sg * 0.25
+                                q, d = st.curve.at(e), st.curve.dir(e); u = ((q[0] - p[0]) / r * sg, (q[1] - p[1]) / r * sg); v = st.curve.at(e + sg * 45.0); ok &= u[0] * d[0] + u[1] * d[1] > math.cos(math.radians(5.5)) and ((v[0] - q[0]) * u[0] + (v[1] - q[1]) * u[1]) * sg > 45.0 * math.cos(math.radians(5.5)); legs.append((math.atan2(q[1] - p[1], q[0] - p[0]), self.geo[st.profile]["formation"]))
+                        if len(legs) < 4: ok = False; break
+                        legs.sort(); ok &= all((legs[(k + 1) % 4][0] - legs[k][0]) % TAU * r > 1.8 * (legs[k][1] + legs[(k + 1) % 4][1]) + 3.0 for k in range(4))          # 1.8: the width of a leg's mouth
+                    if ok and any(o.curve.nearest(p)[1] < r + self.geo[o.profile]["formation"] + 34.0 for o in self.streets if o is not a and o is not b): ok = False
+                    if ok and any(math.dist(p, g["xz"]) < 250.0 for g in self.rings): ok = False
+                    if ok: found.append((rank(a) + rank(b), min(math.dist(p, q) for q in zip(self.main.x[::10], self.main.z[::10])) if self.main is not None else 0.0, p, radius, prof, a, b))
+        found.sort(key=lambda f: (f[1] > 900.0, -f[0], f[1])); taken = []
+        for _, near, p, radius, prof, a, b in found:
+            if len(taken) >= most: break
+            if any(math.dist(p, q) < apart for q in taken): continue
+            n = len(taken); taken.append(p); g = self.ring("rbt_%d" % (n + 1), "%s roundabout" % a.name, (round(p[0], 2), round(p[1], 2)), dict(design="landmark", profile=prof, radius=radius, apron=0.0, island="grass", splitter=(14.0, 3.0), flare=0.0, mouth=1.8,
+                props=[(q[0], q[1], round(q[2], 2), round(q[3], 2), q[4]) for q in RI.island(n + sum(map(ord, self.id)) % 5, radius)])); g["auto"] = True
+        return taken
+
+    @property
+    def main(self): return next((st.curve for st in self.streets if st.main), None)
+
     def network(self, snap=45.0, shortest=42.0):
-        done, bad = [], self.warn
+        self.made = self.roundabouts(); done, bad = [], self.warn
         for st in self.streets:
             c = st.curve; cuts = []                                                                      # (station, kind, other, extra): remove [station - a, station + b]
             if not st.main:
@@ -204,8 +244,28 @@ class City:
         self.rules.append(dict(id=rid, corridor=self.id if st.main else st.id, side="right" if side > 0 else "left", sFrom=round(a - w / 2 - 0.6, 1), sTo=round(a + w / 2 + 0.6, 1), setbackMin=setback, setbackMax=setback, gapMin=0.0, gapMax=0.0, blockLength=600.0, blockMargin=0.0, presence=1.0, clearance=0.5, yawJitterDeg=0.0, fixedDensity=True, mix=mix))
         return st.curve.at(a)
 
+    def fuel(self, most=9, apart=1300.0):
+        """Petrol stations with working pumps (the game refuels at any prop with fuel sockets): along the main road and the big streets, on both sides, never closer together than `apart`. Placed before the houses, so each has its whole lot."""
+        size = {"kano_fuel_station_large_a": (46.82, 36.15), "kano_fuel_station_medium_a": (32.44, 26.14), "rg_ngn_fuel_station_small_a": (20.44, 16.12)}; got = []
+        big = sorted((st for st in self.streets if (st.left or st.right or st.main) and st.curve.length > 400.0), key=lambda st: (not st.main, -self.geo[st.profile]["formation"], -st.curve.length))
+        for st in big:
+            s, side, room = 260.0, 1 if len(got) % 2 == 0 else -1, len(got) + (5 if st.main else 2)
+            while s < st.curve.length - 200.0 and len(got) < min(most, room):
+                xz = st.curve.at(s); flat = all(abs(st.curve.height(s + k) - Y) < 0.3 for k in range(-130, 131, 26)); far = all(math.hypot(xz[0] - x, xz[1] - z) > apart for x, z in got); placed = None
+                if flat and far:
+                    for sd in (side, -side):
+                        for prop in [list(size)[(len(got) + k) % 3] for k in (0, 1, 2)] if len(got) % 3 else list(size):
+                            n = len(self.warn); placed = self.landmark(prop, *size[prop], st.id, xz, sd, 4.0, "fuel_%d" % len(got)); del self.warn[n:]
+                            if placed: break
+                        if placed: break
+                if placed: got.append(placed); side = -side; s += apart
+                else: s += 90.0
+        if len(got) < 3: self.warn.append("only %d petrol stations" % len(got))
+        return got
+
     def fabric(self, styles, shortest=24.0):
         """Buildings along both sides of every street whose `left`/`right` names a style: a dict(mix, setback, gap, block, presence, anchors, every). Streets given earlier choose first; a stretch is used where the whole depth is free."""
+        self.stations = self.fuel()
         for st in self.streets:
             for side, key in ((1, st.right), (-1, st.left)):
                 for style in (key if isinstance(key, (list, tuple)) else [key]):
@@ -245,6 +305,15 @@ class City:
             if st.main: continue
             out.append(dict(id=st.id, name=st.name, role=st.role, controlPoints=[self.cp(st, i, x, z, Y if st.ys is None else st.ys[i]) for i, (x, z) in enumerate(st.pts)],
                             decks=[dict(id="%s_deck%d" % (st.id, i), name=st.name, startS=round(a, 1), endS=round(b - 0.2, 1), valleyDepth=0.0, deckThickness=1.4, pierSpacing=30.0, pierGaps=[], overRoad=True) for i, (a, b) in enumerate(st.decks)], joins=st.joins))
+        return out
+
+    def ring_lights(self):
+        """Street lights round the roundabouts made by `roundabouts`."""
+        out = []
+        for g in self.rings:
+            if not g.get("auto"): continue
+            q = self.geo[g["design"]["profile"]]; L = 2 * math.pi * (g["design"]["radius"] + q["formation"]); n = max(6, round(L / 34.0))
+            out += [dict(id="%s_light%d" % (g["id"], k), prop="aro_streetlight_arm_single_a", text="", corridor=g["id"], s=round((k + 0.5) * L / n, 2), lateral=round(q["formation"] + 0.6, 2), yawDeg=-90.0, scale=1.0) for k in range(n)]
         return out
 
     def ring_specs(self):

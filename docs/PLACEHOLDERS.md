@@ -87,7 +87,7 @@ How to use this file
 | P-53 | **Several game servers / regions**: one server row; region and capacity appear only if an operator sets them | More rows, region routing, ping per server | C |
 | P-54 | **Nearby players have no distance** (positions are never stored server-side) and **only your own ping** is measurable | A decision on position telemetry or a relay-side measure | C |
 | P-55 | **Daily challenges**: schema, progress and claim are built; no definitions, no screen | Authored challenges and a screen | B |
-| P-56 | **Store** screen: the sidebar says "coming soon". (Friends, Settings and Leaderboards are built, see below)  | The screens built to the mockups | B |
+| P-56 | ~~**Store** screen: the sidebar says "coming soon"~~ | Done: the place in the sidebar is "Races" now (docs/RACES.md). Coin packs exist in the test shop only; a real store waits for the owner | B |
 | P-57 | The **pause menu** is still the old plain text panel (`UIKit`), not a designed page. (Settings, Friends, Leaderboards, Profile, Onboarding and Bus Routes are designed pages now) | A designed pause menu | B |
 | P-58 | **Tolls** (shown in the Jobs mockup) do not exist in the economy; the cell shows XP instead | A toll mechanic charged through the ledger | C |
 | P-59 | **Companies**, the **Flutter shell**: not started. The touch HUD exists since 2026-12-25 (`docs/TOUCH_CONTROLS.md`); feel and speed on a real phone not yet judged | As designed | C |

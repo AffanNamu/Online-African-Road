@@ -160,11 +160,13 @@ public class PeopleTests
         foreach (var (x0, z0) in Chunks(m)) { var inst = PropScatter.PlaceChunk(m, x0, z0, x0 + 200f, z0 + 200f).Where(i => CrowdPlanner.OnPlate(m, i)).ToList(); foreach (var a in CrowdPlanner.PlaceChunk(m, inst, Def, x0, z0, x0 + 200f, z0 + 200f)) if (!a.Source.StartsWith("walkway")) plateAnchored.Add(a); }
         var onPlate = agents.Where(a => plateAnchored.Any(b => b.Source == a.Source && b.Anchor.X == a.Anchor.X && b.Anchor.Z == a.Anchor.Z)).ToHashSet();
         if (route == "ng-kano-city-e1") Assert.True(onPlate.Count(a => a.Source.StartsWith("stop")) >= 8, $"the bus terminal's four shelters have people waiting ({onPlate.Count(a => a.Source.StartsWith("stop"))})");
+        var near = new Dictionary<(int, int), List<BoxCollider3>>();      // the boxes by 20 m squares, so that a person is held against those around them and not against the whole city's (it took a quarter of an hour)
+        foreach (var b in boxes) { float reach = (float)Math.Sqrt(b.Size.X * b.Size.X + b.Size.Z * b.Size.Z) * 0.5f; for (int i = (int)Math.Floor((b.Centre.X - reach) / 20f); i <= (int)Math.Floor((b.Centre.X + reach) / 20f); i++) for (int j = (int)Math.Floor((b.Centre.Z - reach) / 20f); j <= (int)Math.Floor((b.Centre.Z + reach) / 20f); j++) { if (!near.TryGetValue((i, j), out var l)) near[(i, j)] = l = new List<BoxCollider3>(); l.Add(b); } }
         foreach (var a in agents)
             foreach (var p in a.Walks ? a.Path.Concat(Mid(a.Path)) : new[] { a.Spot })
             {
                 Assert.True(CrowdPlanner.OffRoad(m, p.X, p.Z, 0.25f, plates: !onPlate.Contains(a)), $"{route}: {a.Source} at ({p.X:0.0}, {p.Z:0.0}) is on a road, a plate or an island");
-                foreach (var b in boxes)
+                if (near.TryGetValue(((int)Math.Floor(p.X / 20f), (int)Math.Floor(p.Z / 20f)), out var around)) foreach (var b in around)
                 {
                     float r = -b.YawDeg * (float)Math.PI / 180f, dx = p.X - b.Centre.X, dz = p.Z - b.Centre.Z, lx = dx * (float)Math.Cos(r) + dz * (float)Math.Sin(r), lz = -dx * (float)Math.Sin(r) + dz * (float)Math.Cos(r);
                     Assert.False(Math.Abs(lx) < b.Size.X * 0.5f - 0.05f && Math.Abs(lz) < b.Size.Z * 0.5f - 0.05f, $"{route}: {a.Source} at ({p.X:0.0}, {p.Z:0.0}) is inside the {b.Prop} box");
@@ -181,6 +183,36 @@ public class PeopleTests
                 Assert.True(Math.Abs(p.Y - m.GroundHeight(p.X, p.Z, p.Y)) < 0.02f, $"{route}: {a.Source} at ({p.X:0.0}, {p.Z:0.0}) stands at {p.Y:0.00}, the ground is at {m.GroundHeight(p.X, p.Z, p.Y):0.00}");
     }
 
+    [Theory, InlineData("ng-kano-city-e1")]
+    public void MostPeopleMove(string route)
+    {   // owner, 2026-12-27: "some people sometimes they are staying in one place"
+        var m = Model(route); var a = Everything(m).agents; var fronts = a.Where(x => x.Source.StartsWith("front") || x.Source.StartsWith("mosque") || x.Source.StartsWith("gate")).ToList(); int go = fronts.Count(x => x.Walks), all = a.Count(x => x.Walks);
+        Assert.True(go >= fronts.Count * 0.6, $"{go} of {fronts.Count} people in front of buildings move about"); Assert.True(all >= a.Count * 0.6, $"{all} of {a.Count} people move");
+        foreach (var w in fronts.Where(x => x.Source.EndsWith(":stroll")).Take(200)) { Assert.InRange(w.Length, 5.5f, 27f); Assert.InRange(w.Pause, 3f, 12f); }
+    }
+
+    [Theory, InlineData("ng-kano-city-e1"), InlineData("ng-lagos-ibadan")]
+    public void NobodyStandsOnTheCornerOfAJunction(string route)
+    {   // the rounded corners where two roads meet are paved too
+        var m = Model(route); var a = Everything(m).agents; int bad = 0; string first = "";
+        foreach (var c in m.AllCorridors) foreach (var f in c.Fillets)
+            {
+                var at = c.Spline.PositionAt(f.S); var polys = RoadGeometry.FilletPolygons(f.S, c.HalfPavedAt(f.S), f.HalfMouth, f.Radius);
+                foreach (var w in a) foreach (var p in w.Walks ? w.Path.Concat(Mid(w.Path)) : new[] { w.Spot })
+                    if (Math.Abs(p.X - at.X) < 60 && Math.Abs(p.Z - at.Z) < 60 && c.Spline.Nearest(p.X, p.Z, 60f, out float s, out float lat, out _) && polys.Any(q => InPolygon(q, s, lat * f.Side))) { bad++; if (first == "") first = $"{w.Source} ({p.X:0.0}, {p.Z:0.0})"; }
+            }
+        Assert.True(bad == 0, $"{bad} places on a junction corner, first {first}");
+    }
+    static bool InPolygon(V2[] f, float x, float z) { bool In = false; for (int i = 0, j = f.Length - 1; i < f.Length; j = i++) if (f[i].Y > z != f[j].Y > z && x < (f[j].X - f[i].X) * (z - f[i].Y) / (f[j].Y - f[i].Y) + f[i].X) In = !In; return In; }
+
+    /// <summary>A walker who stops at the ends: the way there, a pause, the way back, a pause, without a jump in place or facing.</summary>
+    [Fact]
+    public void AWalkerStopsAndTurnsRoundAtTheEnds()
+    {
+        var w = CrowdAgent.Walker(new[] { new V3(0, 0, 0), new V3(0, 0, 10) }, 1f, 0f); w.Pause = 4f; w.At(5, out var p, out float y, out int f); Assert.Equal(5f, p.Z, 3); Assert.Equal(0f, y, 2); Assert.True(f < 8); w.At(11, out p, out y, out f); Assert.Equal(10f, p.Z, 3); Assert.Equal(0f, y, 2); Assert.True(f >= 8); w.At(19, out p, out y, out _); Assert.Equal(5f, p.Z, 3); Assert.Equal(180f, y, 2); w.At(25.5, out p, out _, out f); Assert.Equal(0f, p.Z, 3); Assert.True(f >= 8); w.At(28 + 5, out p, out _, out _); Assert.Equal(5f, p.Z, 3);
+        float lz = 0, ly = 0; for (double t = 0; t < 60; t += 0.05) { w.At(t, out p, out y, out f); if (t > 0) { Assert.True(Math.Abs(p.Z - lz) < 0.06f, $"jump at {t}"); Assert.True(Math.Abs(((y - ly) % 360 + 540) % 360 - 180) < 16f, $"spin at {t}"); } lz = p.Z; ly = y; float mix = CrowdLook.Between(w, t, f, out int next); Assert.InRange(mix, 0f, 1f); Assert.Equal(f < 8, next < 8); }
+    }
+
     static IEnumerable<V3> Mid(V3[] path) { for (int i = 1; i < path.Length; i++) yield return new V3((path[i].X + path[i - 1].X) * 0.5f, (path[i].Y + path[i - 1].Y) * 0.5f, (path[i].Z + path[i - 1].Z) * 0.5f); }
 
     [Fact]
@@ -191,7 +223,7 @@ public class PeopleTests
         {
             var c = m.AllCorridors.First(k => (k.Id ?? "main") == w.Source.Split(':')[1]);
             foreach (var p in w.Path) { Assert.True(c.Spline.Nearest(p.X, p.Z, 60f, out float s, out float lat, out _)); Assert.True(CrowdPlanner.OffRoad(m, p.X, p.Z, 0.3f), "beyond the kerb"); Assert.True(p.Y >= c.SurfaceY(s, 0f) - 0.3f); }
-            Assert.True(w.At(0.0, out var a0, out _, out int f0) && f0 < PeopleKit.WalkFrames);
+            Assert.True(w.At(0.0, out var a0, out _, out int f0) && (f0 < PeopleKit.WalkFrames || a0.X == w.Path[0].X && a0.Z == w.Path[0].Z || a0.X == w.Path[^1].X && a0.Z == w.Path[^1].Z), "walking, or standing a moment at an end"); Assert.InRange(w.Pause, 1.6f, 5f);
             double tEnd = w.Length / w.Speed; Assert.True(w.At(1000.0, out _, out _, out _));
             Assert.InRange(w.Speed, 1.0f, 1.5f); Assert.InRange(w.Length, 18f, 115f);
         }
