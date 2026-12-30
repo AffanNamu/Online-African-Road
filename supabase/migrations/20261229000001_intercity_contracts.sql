@@ -31,19 +31,19 @@ insert into contract_cargo(name, min_kg, max_kg, fragile, special) values
 
 -- BEGIN MAP DATA (written by ContractTests, ARO_WRITE_CONTRACTS=1)
 insert into contract_depots(route, name, world_x, world_z) values
-  ('ng-lagos-island', 'Lagos Island', 1080, 124),
-  ('ng-lagos-victoria', 'Victoria Island', 8043, -1503),
+  ('ng-lagos-island', 'Lagos Island', 622, 433),
+  ('ng-lagos-victoria', 'Victoria Island', 8542, -1411),
   ('ng-lagos-apapa', 'Apapa port', -431, -2137),
   ('ng-lagos-ibadan', 'the Ibadan road', 1521, -454),
   ('ng-lokoja-city', 'Lokoja', 1915, 6147),
   ('ng-abuja-central', 'Abuja', -5346, -2428),
-  ('ng-kaduna-city', 'Kaduna', 2057, 3913),
-  ('ng-kano-city', 'Kano', -3519, -3845),
-  ('ng-jos-city', 'Jos', -1191, -8337),
-  ('ng-yola-city', 'Yola', 3324, 7155),
-  ('ng-jalingo-city', 'Jalingo', -5246, -2234),
-  ('ng-mubi-city', 'Mubi', -1397, -4836),
-  ('ng-portharcourt-city', 'Port Harcourt', 5248, 6796);
+  ('ng-kaduna-city', 'Kaduna', 1085, 3266),
+  ('ng-kano-city', 'Kano', -3516, -3848),
+  ('ng-jos-city', 'Jos', -1267, -8141),
+  ('ng-yola-city', 'Yola', 3338, 8008),
+  ('ng-jalingo-city', 'Jalingo', -4602, -1652),
+  ('ng-mubi-city', 'Mubi', -1454, -5018),
+  ('ng-portharcourt-city', 'Port Harcourt', 5247, 6795);
 insert into contract_links(id, km, a_route, a_x, a_z, b_route, b_x, b_z) values
   ('lagos-island-victoria', 1, 'ng-lagos-island', 2640, 120, 'ng-lagos-victoria', 1190, -300),
   ('lagos-island-apapa', 1, 'ng-lagos-island', -1255, 1687, 'ng-lagos-apapa', -1049, -368),

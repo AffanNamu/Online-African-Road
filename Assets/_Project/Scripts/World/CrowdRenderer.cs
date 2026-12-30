@@ -109,7 +109,7 @@ namespace ARO.World
                 if (_real != null)
                 {
                     var D = _realOf[design]; int l = D.Lods.Length - 1; var L = D.Lods[l]; int fr = frame % _real.FrameCount; var uv = D.AtlasUv(l, skin, way);
-                    for (int i = 0; i < L.Pos[fr].Length; i++) { var n = L.Nrm[fr][i]; Vert(L.Pos[fr][i], new Vector3(n.X, n.Y, n.Z), uv[i]); } foreach (int t in L.Tris) ts.Add(b + t); continue;
+                    for (int i = 0; i < L.VertexCount; i++) { var n = L.Normal(fr, i); Vert(L.Point(fr, i), new Vector3(n.X, n.Y, n.Z), uv[i]); } foreach (int t in L.Tris) ts.Add(b + t); continue;
                 }
                 var pm = PeopleKit.Mesh(design, way, skin, 1); var f = PeopleKit.Frame(design, way, skin, 1, frame); var nn = Normals(design, 1, frame, f, pm); for (int i = 0; i < f.Length; i++) Vert(f[i], nn[i], pm.Uv[i]); foreach (int t in pm.Tris) ts.Add(b + t);
             }
