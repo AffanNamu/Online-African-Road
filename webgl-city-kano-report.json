@@ -1,0 +1,94 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "kanogate",
+   "area": [
+    "[Area] ng-kano-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 7.7 s: planning 4.5 s, 72 models 0.3 s, building 2.9 s\n",
+    "[Area] loading map 1 was up for 13.4 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (-25, -24) took 99 ms\n",
+    "[World] slow stage: Props of chunk (-24, -23) took 61 ms\n",
+    "[World] slow stage: Props of chunk (-25, -22) took 68 ms\n",
+    "[World] slow stage: Props of chunk (-23, -22) took 70 ms\n",
+    "[World] slow stage: Props of chunk (-24, -21) took 70 ms\n"
+   ]
+  },
+  {
+   "id": "kanofountain",
+   "area": [
+    "[Area] ng-kano-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 7.0 s: planning 4.1 s, 82 models 0.3 s, building 2.6 s\n",
+    "[Area] loading map 1 was up for 12.5 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (-11, -12) took 151 ms\n",
+    "[World] slow stage: Props of chunk (-10, -12) took 85 ms\n",
+    "[World] slow stage: Props of chunk (-11, -11) took 70 ms\n",
+    "[World] slow stage: Props of chunk (-13, -10) took 61 ms\n",
+    "[World] slow stage: Props of chunk (-13, -14) took 75 ms\n"
+   ]
+  },
+  {
+   "id": "kanocrown",
+   "area": [
+    "[Area] ng-kano-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 6.0 s: planning 4.2 s, 77 models 0.3 s, building 1.5 s\n",
+    "[Area] loading map 1 was up for 11.6 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (11, 10) took 133 ms\n",
+    "[World] slow stage: Props of chunk (11, 9) took 68 ms\n"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "name": "kanogate: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 7.7 s: planning 4.5 s, 72 models 0.3 s, building 2.9 s\n"
+  },
+  {
+   "name": "kanogate: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.95; vehicle released\n"
+  },
+  {
+   "name": "kanogate: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kanofountain: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 7.0 s: planning 4.1 s, 82 models 0.3 s, building 2.6 s\n"
+  },
+  {
+   "name": "kanofountain: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.2s at y=9.95; vehicle released\n"
+  },
+  {
+   "name": "kanofountain: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "kanocrown: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 6.0 s: planning 4.2 s, 77 models 0.3 s, building 1.5 s\n"
+  },
+  {
+   "name": "kanocrown: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.2s at y=9.99; vehicle released\n"
+  },
+  {
+   "name": "kanocrown: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
