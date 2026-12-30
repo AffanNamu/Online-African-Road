@@ -69,6 +69,13 @@ public class DrivingStyleTests
         Assert.True(h.Sum(t => t.Sim.Horns) > 5, "horns"); Assert.True(h.Sum(t => t.Shouts + t.Hands) > 2, "hands and words"); Assert.True(h[0].Sim.Horns > c.Sim.Horns);
     }
 
+    [Theory, InlineData(3), InlineData(7), InlineData(11), InlineData(19), InlineData(23), InlineData(42)]
+    public void ABusyRoundaboutNeverLocksUp(int seed)
+    {
+        var t = Drive(DrivingStyle.Hurried, "ring", 420f, 60, seed); _out.WriteLine($"seed {seed}: mean {t.Mean:0.0} m/s, longest stand {t.Still:0} s"); foreach (var n in t.Notes) _out.WriteLine("  " + n);
+        Assert.True(t.Still < 75f, $"a vehicle stood for {t.Still:0} s"); Assert.Equal(0, t.Overlaps); Assert.Equal(0, t.Jumps);
+    }
+
     [Fact] public void ACityPicksItsStyleByName()
     {
         foreach (var n in DrivingStyle.Names) Assert.Equal(n, DrivingStyle.For(n).Name);

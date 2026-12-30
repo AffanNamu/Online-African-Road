@@ -125,6 +125,7 @@ namespace ARO.Game
                 LoadRealPeople(crowd);
                 if (SmokeMode.PeopleCam) { var pc = crowd.gameObject.AddComponent<PeopleCam>(); pc.crowd = crowd; pc.drive = drive; }      // test pages: the camera frames the people for the review pictures
                 if (SmokeMode.React != null) { var rc = crowd.gameObject.AddComponent<ReactCam>(); rc.crowd = crowd; rc.drive = drive; }
+                if (traffic != null) traffic.PassengerStop += crowd.Danfo;      // danfos stop, and people get out and in
                 bus.StopServed += v => { if (crowd != null && drive.Vehicle != null) { var vp = drive.Vehicle.transform.position; crowd.BusStop(drive.Vehicle.transform, 5.0f, v.boarded, v.alighted, route.GroundY(vp.x, vp.z)); } };
             }
             var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); race.Room = race.gameObject.AddComponent<RoomRace>(); race.Room.Init(svc); race.Help = help; flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators

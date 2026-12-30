@@ -129,13 +129,37 @@ namespace ARO.World
             Debug.Log($"[Crowd] bus stop: {alighted} alight, {boarded} board ({list.Count} people drawn) at ({door.x:F1}, {door.z:F1})");
         }
 
+        sealed class Stop { public List<CrowdAgent> People; public double Until; public Vector3 At; public bool Stands; }
+        readonly Dictionary<int, Stop> _stops = new Dictionary<int, Stop>(); readonly List<int> _done = new List<int>(); public int DanfoStops { get; private set; }
+        const float Unseen = 38f;      // nobody appears nearer than this before the driver's eyes
+
+        /// <summary>A danfo of the traffic stops (NetTrafficSim.Calls): people wait beside the road ahead of it, and when it stands they get out and in.</summary>
+        public void Danfo(NetTrafficSim.PassengerCall c)
+        {
+            var cam = eye != null ? eye : (Camera.main != null ? Camera.main.transform : null); if (cam == null || _mat == null) return; var at = new Vector3(c.Door.X, c.Door.Y, c.Door.Z); var d = at - cam.position; if (d.sqrMagnitude > MaxDistance * MaxDistance) return;
+            var route = streamer != null ? streamer.route : null; System.Func<float, float, float> ground = route != null && route.Model != null ? (x, z) => route.GroundY(x, z, c.Door.Y) : (System.Func<float, float, float>)null; int seed = c.Agent * 31 + Mathf.RoundToInt(at.x + at.z); _stops.TryGetValue(c.Agent, out var s);
+            if (!c.Standing)
+            {
+                bool seen = d.magnitude < Unseen && Vector3.Dot(d, cam.forward) > -2f; s = new Stop { People = seen ? new List<CrowdAgent>() : CrowdPlanner.DanfoWaiting(c.Door, c.Forward, c.ToKerb, c.On, seed, ground), Until = Clock + 40.0, At = at }; _stops[c.Agent] = s; return;
+            }
+            if (s == null || s.Stands) _stops[c.Agent] = s = new Stop { People = new List<CrowdAgent>() }; s.Stands = true; s.At = at; DanfoStops++; float y = ground != null ? ground(c.Door.X, c.Door.Z) : c.Door.Y;
+            CrowdPlanner.DanfoStands(s.People, new V3(c.Door.X, y, c.Door.Z), c.Forward, c.ToKerb, c.Off, Clock + 0.3, seed, ground); s.Until = CrowdPlanner.EndOf(s.People) + 0.5; Debug.Log($"[Crowd] danfo stop: {c.Off} out, {s.People.Count - c.Off} in at ({at.x:F1}, {at.z:F1}), {d.magnitude:F0} m away");
+        }
+
+        void Stops(double t, Vector3 eyeAt)
+        {
+            if (_stops.Count == 0) return; _done.Clear();
+            foreach (var kv in _stops) { var s = kv.Value; if (t > s.Until && (s.Stands || (s.At - eyeAt).sqrMagnitude > 60f * 60f)) _done.Add(kv.Key); else _agents.AddRange(s.People); }
+            foreach (int k in _done) _stops.Remove(k);
+        }
+
         void LateUpdate()
         {
             if (_mesh == null || streamer == null) return;
             if (_real != null && Time.unscaledTime < _nextPose) return; _nextPose = Time.unscaledTime + 1f / PoseRate - 0.004f;
             var cam = eye != null ? eye : (Camera.main != null ? Camera.main.transform : null); if (cam == null) return;
             _watch.Restart(); double t = Clock; if (_transient.Count > 0 && t > _transientUntil) _transient.Clear();
-            _agents.Clear(); streamer.CollectCrowd(_agents); _agents.AddRange(_transient); _agents.AddRange(Extra);
+            _agents.Clear(); streamer.CollectCrowd(_agents); _agents.AddRange(_transient); _agents.AddRange(Extra); Stops(t, cam.position);
             float hour = timeOfDay != null ? timeOfDay.hour : 12f, density = DensityOverride >= 0f ? DensityOverride : CrowdPlanner.Density(hour);
             var p = cam.position; var vis = CrowdPlanner.Visible(_agents, t, new V3(p.x, p.y, p.z), MaxDistance, Cap, density, cam.forward.x, cam.forward.z); React(vis, p);
             // The mesh is written relative to the chunk under the eye (the object sits there): the road is over 100 km long and a float is 8 mm coarse out there, which would make people shimmer.

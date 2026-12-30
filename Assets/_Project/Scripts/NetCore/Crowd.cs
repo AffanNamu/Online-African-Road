@@ -43,7 +43,7 @@ namespace ARO.NetCore
             {
                 d = (t - T0) * Speed;
                 if (t < T0 - Lead || d > L) { pos = Path[Path.Length - 1]; yawDeg = 0f; frame = 0; return false; }
-                if (d < 0) { pos = Path[0]; yawDeg = Heading(0, true); frame = PeopleKit.WalkFrames; return true; }      // waiting to go
+                if (d < 0) { pos = Path[0]; yawDeg = Heading(0, true); double w = (t * 0.22 + Offset) % 1.0; if (w < 0) w += 1.0; frame = PeopleKit.WalkFrames + Math.Min(PeopleKit.IdleFrames - 1, (int)(w * PeopleKit.IdleFrames)); return true; }      // waiting to go
             }
             else if (!Going(t, out d, out float stood))
             {   // at an end of the path: standing, and in the last second turning round
@@ -102,7 +102,7 @@ namespace ARO.NetCore
         /// <summary>Every person anchored in the chunk [minX, maxX) x [minZ, maxZ), from the chunk's placed props and the route's walkways.</summary>
         public static List<CrowdAgent> PlaceChunk(RouteModel m, IList<PropInstance> instances, Func<string, PropDef> lookup, float minX, float minZ, float maxX, float maxZ)
         {
-            var res = new List<CrowdAgent>(); int seed = m.Spec.seed; List<Lot> lots = null; bool Strolls(V3 p, V3 to, PropInstance own) { if (to.X < minX + 16f || to.X > maxX - 16f || to.Z < minZ + 16f || to.Z > maxZ - 16f) return false; if (lots == null) lots = Lots(instances, lookup); foreach (var l in lots) if ((l.X != own.Pos.X || l.Z != own.Pos.Z) && (l.Holds(to.X, to.Z, 0f) || l.Holds(to.X, to.Z, 0.35f) && !l.Holds(p.X, p.Z, 0.35f))) return false; return true; }
+            var res = new List<CrowdAgent>(); int seed = m.Spec.seed; List<Lot> lots = null; bool Strolls(V3 p, V3 to, PropInstance own, bool past) { float e = past ? 20f : 16f; if (to.X < minX + e || to.X > maxX - e || to.Z < minZ + e || to.Z > maxZ - e) return false; if (lots == null) lots = Lots(instances, lookup); foreach (var l in lots) if ((l.X != own.Pos.X || l.Z != own.Pos.Z) && (l.Holds(to.X, to.Z, 0f) || l.Holds(to.X, to.Z, 0.35f) && !l.Holds(p.X, p.Z, 0.35f))) return false; return true; }
             foreach (var inst in instances)
             {
                 var d = lookup(inst.Prop); if (d == null) continue;
@@ -150,10 +150,10 @@ namespace ARO.NetCore
                 foreach (var b in boxes)
                 {
                     float hx = b.Size.X * 0.5f - 0.05f, hz = b.Size.Z * 0.5f - 0.05f, reach = hx + hz, r = -b.YawDeg * (float)Math.PI / 180f, c = (float)Math.Cos(r), sn = (float)Math.Sin(r);
-                    int n = a.Walks ? a.Path.Length : 1;
+                    int n = a.Walks ? a.Path.Length * 4 - 3 : 1;      // the way between two points of a path too: a corner of a shop can stand between them
                     for (int i = 0; i < n; i++)
                     {
-                        var p = a.Walks ? a.Path[i] : a.Spot; float dx = p.X - b.Centre.X, dz = p.Z - b.Centre.Z; if (Math.Abs(dx) > reach || Math.Abs(dz) > reach) continue;
+                        var p = a.Walks ? a.Path[i / 4] : a.Spot; if (i % 4 != 0) { var q = a.Path[i / 4 + 1]; float k = i % 4 * 0.25f; p = new V3(p.X + (q.X - p.X) * k, p.Y + (q.Y - p.Y) * k, p.Z + (q.Z - p.Z) * k); } float dx = p.X - b.Centre.X, dz = p.Z - b.Centre.Z; if (Math.Abs(dx) > reach || Math.Abs(dz) > reach) continue;
                         if (p.Y > b.Centre.Y + b.Size.Y * 0.5f - 0.05f) continue;      // on top of it: a platform over a station's columns
                         if (Math.Abs(dx * c + dz * sn) < hx && Math.Abs(-dx * sn + dz * c) < hz) return true;
                     }
@@ -173,8 +173,8 @@ namespace ARO.NetCore
             return l;
         }
 
-        static void FromProp(RouteModel m, PropDef d, PropInstance inst, int h, List<CrowdAgent> res, Func<V3, V3, PropInstance, bool> strolls)
-        {
+        static void FromProp(RouteModel m, PropDef d, PropInstance inst, int h, List<CrowdAgent> res, Func<V3, V3, PropInstance, bool, bool> strolls)
+        {   // strolls(from, to, own building, whether `to` is past that building): it keeps clear of what stands there; what stands in the next piece of the map (a supermarket reaches 20 m over) is not known, so past its own building a stroller keeps further from the edge
             float w = d.widthM * inst.Scale, dep = d.depthM * inst.Scale;
             V3 L(float x, float z) { var q = PropBatcher.Place(new V3(x, 0f, z), inst.Pos, inst.YawDeg, 1f); return new V3(q.X, m.GroundHeight(q.X, q.Z, inst.Pos.Y), q.Z); }      // on the ground where the person stands (a walkway, a plate, the terrain), not at the prop's own height
             bool onPlate = OnPlate(m, inst);                                                                    // a terminal's shelters, kiosks and stalls stand on its plate: people may stand there too
@@ -184,7 +184,7 @@ namespace ARO.NetCore
             {   // most people do not stand like posts in front of a building (owner, 2026-12-27): they go along the street a little, stop, and come back. As far as the ground is free, not more than a stone's throw
                 float to = U(h, 100 + k) < 0.5f ? -1f : 1f, far = 9f + U(h, 110 + k) * 17f; for (int turn = 0; turn < 2; turn++, to = -to)
                 {
-                    var path = new List<V3> { L(x, z) }; if (!clear(path[0])) return false; for (float e = 3f; e <= far; e += 3f) { var q = L(x + to * e, z); if (!clear(q) || !strolls(path[0], q, inst) || Math.Abs(q.Y - path[path.Count - 1].Y) > 0.7f) break; path.Add(q); }
+                    var path = new List<V3> { L(x, z) }; if (!clear(path[0])) return false; for (float e = 3f; e <= far; e += 3f) { var q = L(x + to * e, z); if (!clear(q) || !strolls(path[0], q, inst, Math.Abs(x + to * e) > w * 0.5f + 0.3f) || Math.Abs(q.Y - path[path.Count - 1].Y) > 0.7f) break; path.Add(q); }
                     if (path.Count < 3) continue; float speed = 0.85f + U(h, 120 + k) * 0.45f; var a = CrowdAgent.Walker(path.ToArray(), speed, U(h, 130 + k) * 60f); a.Pause = 3f + U(h, 140 + k) * 9f; Dress(a, HI(h, k, 7), src + ":stroll"); res.Add(a); return true;
                 }
                 return false;
@@ -432,6 +432,32 @@ namespace ARO.NetCore
                 var a = CrowdAgent.Walker(new[] { q, near, door }, 1.25f, 0f); a.Once = true; a.T0 = t1 + 0.65 * k; a.Lead = 30f; Dress(a, h, "bus:board"); res.Add(a);
             }
             return res;
+        }
+
+        /// <summary>
+        /// A danfo's passengers. Those who wait stand beside the road from the moment the driver has seen them until it stands there (DanfoStands).
+        /// `toKerb`: metres from the door to where they wait.
+        /// </summary>
+        public static List<CrowdAgent> DanfoWaiting(V3 door, V3 along, float toKerb, int on, int seed, Func<float, float, float> groundY = null)
+        {
+            var res = new List<CrowdAgent>(); var kerb = new V3(along.Z, 0f, -along.X); V3 G(V3 p) => groundY == null ? p : new V3(p.X, groundY(p.X, p.Z), p.Z);
+            for (int k = 0; k < on; k++)
+            {
+                int h = HI(seed, k, 5); float off = (k - (on - 1) * 0.5f) * 0.95f + (U(h, 6) - 0.5f) * 0.3f, row = toKerb + 0.5f + U(h, 7) * 0.6f; var a = CrowdAgent.Walker(new[] { G(door + kerb * row + along * off), G(door + kerb * 0.9f + along * (off * 0.2f)), door }, 1.35f, 0f);
+                a.Once = true; a.T0 = 1e15; a.Lead = 1e16f; Dress(a, h, "danfo:board"); res.Add(a);
+            }
+            return res;
+        }
+        /// <summary>The danfo stands: first off, then on. The waiting people of `waiting` get their moment, and those who get out are added to it.</summary>
+        public static void DanfoStands(List<CrowdAgent> waiting, V3 door, V3 along, float toKerb, int off, double t0, int seed, Func<float, float, float> groundY = null)
+        {
+            var kerb = new V3(along.Z, 0f, -along.X); V3 G(V3 p) => groundY == null ? p : new V3(p.X, groundY(p.X, p.Z), p.Z); double t = t0 + 0.7 * off + (off > 0 ? 0.3 : 0.0);
+            for (int k = 0; k < waiting.Count; k++) { var a = waiting[k]; var from = a.Path[0]; var b = CrowdAgent.Walker(new[] { from, G(door + kerb * 0.9f), door }, 1.35f, 0f); a.Path = b.Path; a.Along = b.Along; a.T0 = t + 0.65 * k; a.Lead = 1e9f; }
+            for (int k = 0; k < off; k++)
+            {
+                int h = HI(seed, k, 3); float side = (U(h, 1) < 0.5f ? -1f : 1f) * (4f + U(h, 2) * 6f); var a = CrowdAgent.Walker(new[] { door, G(door + kerb * 1.0f), G(door + kerb * (toKerb + 0.7f) + along * (side * 0.25f)), G(door + kerb * (toKerb + 1.0f) + along * side) }, 1.25f, 0f);
+                a.Once = true; a.T0 = t0 + 0.7 * k; a.Lead = 0f; Dress(a, h, "danfo:alight"); waiting.Add(a);
+            }
         }
 
         /// <summary>When the last of a bus stop's walkers is done (the animation's end).</summary>

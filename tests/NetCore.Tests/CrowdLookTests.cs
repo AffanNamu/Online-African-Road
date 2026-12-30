@@ -28,9 +28,9 @@ public class CrowdLookTests
         }
     }
 
-    [Fact] public void Standing_people_sway_and_those_who_wait_stand_still()
+    [Fact] public void Standing_people_sway_and_those_who_wait_for_a_bus_too()
     {
         var a = new CrowdAgent { Design = 1, Spot = new V3(1, 0, 1), Offset = 0.3f }; Assert.True(a.At(7, out _, out _, out int f)); float k = CrowdLook.Between(a, 7, f, out int next); Assert.InRange(k, 0f, 1f); Assert.InRange(next, PeopleKit.WalkFrames, PeopleKit.WalkFrames + PeopleKit.IdleFrames - 1);
-        var w = Walker(0); w.Once = true; w.T0 = 50; w.Lead = 10; Assert.True(w.At(45, out _, out _, out f)); Assert.Equal(0f, CrowdLook.Between(w, 45, f, out next)); Assert.Equal(f, next);
+        var w = Walker(0); w.Once = true; w.T0 = 50; w.Lead = 10; Assert.True(w.At(45, out _, out _, out f)); Assert.InRange(f, PeopleKit.WalkFrames, PeopleKit.WalkFrames + PeopleKit.IdleFrames - 1); Assert.InRange(CrowdLook.Between(w, 45, f, out next), 0f, 1f); Assert.InRange(next, PeopleKit.WalkFrames, PeopleKit.WalkFrames + PeopleKit.IdleFrames - 1); Assert.True(w.At(45, out var p0, out _, out _)); Assert.True(w.At(49.9, out var p1, out _, out _)); Assert.Equal(p0.X, p1.X); Assert.Equal(p0.Z, p1.Z);      // on the spot
     }
 }

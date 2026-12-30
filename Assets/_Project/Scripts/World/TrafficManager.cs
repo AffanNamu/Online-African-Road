@@ -26,6 +26,8 @@ namespace ARO.World
         public int PooledCount => _pooled;
 
         /// <summary>A computer driver did something the player may hear or see (TrafficVoices): the reaction, the vehicle and its body.</summary>
+        /// <summary>A danfo is going to stop for passengers, and then stands there (the crowd shows the people).</summary>
+        public event System.Action<NetTrafficSim.PassengerCall> PassengerStop;
         public event System.Action<Reaction, Transform, TrafficModelFactory.Body> Reacted;
         public event System.Action<Transform> Gone;      // the vehicle went back to the pool
         MotorcycleRule Rule => ARO.Core.RuntimeSettings.TestSmallMotorcycles ? new MotorcycleRule(new[] { -1e6f, -1e6f, 1e6f, -1e6f, 1e6f, 1e6f, -1e6f, 1e6f }) : MotorcycleRule.For(route != null ? route.Spec : null);
@@ -98,7 +100,7 @@ namespace ARO.World
             if (route.Model != null && route.Spec?.traffic != null && route.Spec.traffic.network)
             {
                 var t0 = Time.realtimeSinceStartup; var net = TrafficNet.Build(route.Model, route.Spec.traffic.speedLimitScale);
-                _net = new NetTrafficSim(net, new TrafficConfig { Seed = route.seed, Style = Style, Motorcycles = Rule }.Town()); ApplyQuality();
+                _net = new NetTrafficSim(net, new TrafficConfig { Seed = route.seed, Style = Style, Motorcycles = Rule }.Town()); ApplyQuality(); var r0 = route; _net.Kerbside = p => Mathf.Abs(r0.GroundY(p.X, p.Z, p.Y) - p.Y) < 0.6f;      // people wait beside the road, never on the rail of a bridge or in a ditch
                 Debug.Log($"[TrafficNet] {route.Spec.routeId}: drivers {_net.Style.Name}; {net.Lanes.Count} lanes and junction connectors, built in {(Time.realtimeSinceStartup - t0) * 1000f:0} ms; cap {_net.Cfg.MaxAgents} vehicles");
                 return;
             }
@@ -188,6 +190,7 @@ namespace ARO.World
                 pos.y += v.lift; v.signal = SignalOf(a);
                 Place(v, pos, rot); a.NoRoad = v.gap >= 2;
             }
+            while (_net.Calls.Count > 0) PassengerStop?.Invoke(_net.Calls.Dequeue());
             while (_net.Reactions.Count > 0) { var r = _net.Reactions.Dequeue(); if (_views.TryGetValue(r.Agent, out var w)) Reacted?.Invoke(r, w.go.transform, w.body); }
             List<int> gone = null;
             foreach (var id in _views.Keys) if (!alive.Contains(id)) (gone ?? (gone = new List<int>())).Add(id);

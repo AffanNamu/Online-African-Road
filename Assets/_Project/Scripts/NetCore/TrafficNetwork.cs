@@ -259,7 +259,7 @@ namespace ARO.NetCore
         public float Len => P.Length;
         /// <summary>The part of the vehicle on its current lane: just after a short turn the rest of a long vehicle is still in the junction box behind the lane's entry point.</summary>
         // what the driving style adds (TrafficWeave.cs): the lane it keeps to (Seed: its number until it changes lane), how far aside of that lane it is and wants to be, its place across the road, whom it follows
-        public int Seed; public float Aside, Wanted, Drift, Y, BandLow, BandHigh, Width = 1.85f, Gap = 1000f, Think, Held, Cross, Halt, HaltAt, Rush; public NetAgent Lead;
+        public int Seed; public float Aside, Wanted, Drift, Y, BandLow, BandHigh, Width = 1.85f, Gap = 1000f, Think, Held, Cross, Halt, HaltAt, Rush; public NetAgent Lead; public int On, Off; public bool Called;      // Halt > 0: it stops for passengers at HaltAt (On get in, Off get out; Called: nobody has moved yet)
         public float LenOnLane => Math.Min(P.Length, Run);
     }
 
@@ -318,7 +318,7 @@ namespace ARO.NetCore
                 if (c.IsEnd(s) && !c.IsRing) continue;
                 c.Spline.TangentAt(s, out float tx, out float tz); int dir = c.IsRing || tx * fx + tz * fz >= 0f ? 1 : -1;
                 var l = Net.Lane(c.Id, dir); if (l == null) continue;
-                best = l; bestU = l.UOf(s); bestD = dist; _playerY = dir * lat;
+                best = l; bestU = l.UOf(s); bestD = dist; _playerY = dir * lat / Fan(l, s);
             }
             if (best == null) { _player = null; return; }
             if (_player == null) _player = new NetAgent { Id = 0, External = true, Kind = TrafficKind.Car, Width = PlayerHalfWidth * 2f, P = new IdmParams { Length = length, DesiredSpeed = 1, MaxAccel = 1, ComfortDecel = 1, TimeHeadway = 1, MinGap = 1 } };
@@ -344,7 +344,7 @@ namespace ARO.NetCore
             float half = _plen * 0.5f, reach = PlayerHalfWidth + BodyClearance + (Style.Weaves ? a.Width * 0.5f - 0.15f : TrafficHalfWidth);
             for (float d = 0f; d <= 24f; d += 1.5f)
             {
-                if (!PointAhead(a, d, out var p, out var pf)) break; if (a.Aside != 0f) p = new V3(p.X + pf.Z * a.Aside, p.Y, p.Z - pf.X * a.Aside);
+                if (!PointAhead(a, d, out var p, out var pf)) break; if (a.Aside != 0f) { float aside = a.Aside * FanOf(a); p = new V3(p.X + pf.Z * aside, p.Y, p.Z - pf.X * aside); }
                 float rx = p.X - _px, rz = p.Z - _pz, t = Mathx.Clamp(rx * _pfx + rz * _pfz, -half, half);
                 float ex = rx - _pfx * t, ez = rz - _pfz * t;
                 if (ex * ex + ez * ez < reach * reach) return Math.Max(0.01f, d - 1.0f);
@@ -411,7 +411,7 @@ namespace ARO.NetCore
             if (here != null && here.Count > 1)
             {
                 int i = here.IndexOf(a);
-                NetAgent l = null; for (int k = i + 1; k < here.Count && l == null; k++) if (InTheWay(a, here[k])) l = here[k]; if (l == null && lane.IsLoop) l = here[0];
+                NetAgent l = Nearest(a, here, i); if (l == null && lane.IsLoop) l = here[0];
                 if (l != null && l != a) { float g = TrafficNet.Ahead(lane, a.U, l.U - l.LenOnLane); if (lane.IsLoop && g > lane.Length - l.LenOnLane - 0.5f) g = 0.01f; if (g < best) { best = g; lv = l.Speed; a.Lead = l; } }
             }
             foreach (int ci in lane.In)                               // a vehicle on a connector that will arrive ahead of a
@@ -457,7 +457,9 @@ namespace ARO.NetCore
             if (a.Next >= 0 && lane.Kind != NetLaneKind.Connector)
             {
                 var cn = Net.Lanes[a.Next]; desired = Math.Min(desired, (float)Math.Sqrt(cn.Speed * cn.Speed + 2f * 1.5f * Math.Max(0f, a.ToGo - 2f)));      // slow down for the turn
-                if (cn.Yield && !a.Committed && a.ToGo < 15f && FirstInLine(a) && CanGo(a, cn)) { a.Committed = true; if (cn.Junction >= 0) _reserved[cn.Junction] = a.Id; Committed?.Invoke(a, cn); }
+                // Somebody got in front of it between its promise and the line: it cannot go, and nobody else may while it holds the box. It gives the box back (a jam that never cleared, found 2026-12-31).
+                if (a.Committed && a.Still > 1f && !FirstInLine(a)) { a.Committed = false; if (cn.Junction >= 0 && ReservedBy(cn.Junction) == a.Id) _reserved.Remove(cn.Junction); }
+                if (cn.Yield && !a.Committed && a.ToGo < 15f && FirstInLine(a) && LongestWait(a) && CanGo(a, cn)) { a.Committed = true; if (cn.Junction >= 0) _reserved[cn.Junction] = a.Id; Committed?.Invoke(a, cn); }
                 if (cn.Yield && !a.Committed && a.ToGo < 4f && a.Speed < 1f) a.Wait += dt;
             }
             float gap = Leader(a, out float lv);
@@ -468,6 +470,9 @@ namespace ARO.NetCore
 
         /// <summary>Nobody of its own queue stands between a and the line. Without this a vehicle second in the queue could be given the junction, and the first would wait for it for ever.</summary>
         bool FirstInLine(NetAgent a) { var on = On(a.Lane); if (on != null) foreach (var o in on) if (o != a && !o.External && o.U > a.U && o.U <= a.U + a.ToGo + 0.5f && InTheWay(a, o)) return false; return true; }
+
+        /// <summary>Several lines come up to one entry beside each other, and one vehicle at a time may enter: whoever has stood at the line much longer goes first, or a line could wait for ever.</summary>
+        bool LongestWait(NetAgent a) { if (!Style.Weaves) return true; var on = On(a.Lane); if (on != null) foreach (var o in on) if (o != a && !o.External && o.Next >= 0 && o.Wait > a.Wait + 6f && o.ToGo < 4f && o.Speed < 1f && Net.Lanes[o.Next].Junction == Net.Lanes[a.Next].Junction) return false; return true; }
 
         /// <summary>Gap acceptance at a yield line: nothing on a priority lane reaches the conflict point within the required time (4 s, down to 1.5 s after a long wait), nothing is in the box, the
         /// junction is not being crossed by another yielding vehicle, and the lane it joins has room for it.</summary>
@@ -504,6 +509,8 @@ namespace ARO.NetCore
         }
 
         Dictionary<int, List<NetLane>> _junctionConns; readonly Dictionary<int, int> _reserved = new Dictionary<int, int>();
+        /// <summary>Who holds the box of a junction (tests); -1: nobody.</summary>
+        public int ReservedBy(int junction) => _reserved.TryGetValue(junction, out int h) ? h : -1;
         IEnumerable<NetLane> JunctionConnectors(int j)
         {
             if (_junctionConns == null) { _junctionConns = new Dictionary<int, List<NetLane>>(); foreach (var c in Net.Connectors) if (c.Junction >= 0) { if (!_junctionConns.TryGetValue(c.Junction, out var l)) _junctionConns[c.Junction] = l = new List<NetLane>(); l.Add(c); } }
@@ -520,7 +527,7 @@ namespace ARO.NetCore
                 {
                     var a = list[i]; if (a.External) continue;
                     a.Speed = Math.Max(0f, a.Speed + acc[index[a]] * dt); float move = a.Speed * dt;
-                    NetAgent l = null; for (int k = i + 1; k < list.Count && l == null; k++) if (InTheWay(a, list[k])) l = list[k]; if (l == null && lane.IsLoop && list.Count > 1) l = list[0];
+                    NetAgent l = Nearest(a, list, i); if (l == null && lane.IsLoop && list.Count > 1) l = list[0];
                     if (l != null && l != a)
                     {
                         float g = TrafficNet.Ahead(lane, a.U, l.U - l.LenOnLane); if (lane.IsLoop && g > lane.Length - l.LenOnLane - 0.5f) g = 0f;
@@ -699,7 +706,7 @@ namespace ARO.NetCore
         public void Pose(NetAgent a, out V3 pos, out V3 fwd)
         {
             PoseInLane(a, out pos, out fwd); if (a.Aside == 0f && Math.Abs(a.Drift) < 0.01f) return;
-            pos = new V3(pos.X + fwd.Z * a.Aside, pos.Y, pos.Z - fwd.X * a.Aside);                                       // aside of its lane, turned the way it moves
+            float aside = a.Aside * FanOf(a); pos = new V3(pos.X + fwd.Z * aside, pos.Y, pos.Z - fwd.X * aside);                                       // aside of its lane, turned the way it moves
             float k = Mathx.Clamp(a.Drift / Math.Max(2f, a.Speed), -0.35f, 0.35f), x = fwd.X + fwd.Z * k, z = fwd.Z - fwd.X * k, n = (float)Math.Sqrt(x * x + z * z); fwd = new V3(x / n, 0f, z / n);
         }
 

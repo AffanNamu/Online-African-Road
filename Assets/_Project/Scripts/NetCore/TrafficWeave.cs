@@ -21,7 +21,21 @@ namespace ARO.NetCore
 
         static bool Open(NetLane l) => l.Kind == NetLaneKind.Road;                  // only between junctions: in a junction box and on a roundabout everybody keeps in line
 
-        static float LaneY(NetLane l, float u, int seed) => l.Dir * TrafficNet.LateralOf(l.Corridor, l.Dir, l.S(Mathx.Clamp(u, 0f, l.Length)), seed);
+        /// <summary>The place of a lane across the road, as if the road were as wide as everywhere else. Before a roundabout it opens like a fan and the lanes with it: vehicles side by side there follow lines that
+        /// never cross, and measured in plain metres one that is further on would seem to stand in the way of the line beside it (a jam that never cleared, found 2026-12-31).</summary>
+        static float LaneY(NetLane l, float u, int seed) { float s = l.S(Mathx.Clamp(u, 0f, l.Length)); return l.Dir * TrafficNet.LateralOf(l.Corridor, l.Dir, s, seed) / Fan(l, s); }
+        static float Fan(NetLane l, float s) => Math.Max(0.5f, l.Corridor.ScaleAt(s));
+        float FanAt(NetLane l, float u)
+        {
+            if (l.Kind == NetLaneKind.Connector) { float k = l.Length > 0.1f ? Mathx.Clamp(u / l.Length, 0f, 1f) : 1f; return FanAt(Net.Lanes[l.From], l.FromU) * (1f - k) + FanAt(Net.Lanes[l.To], l.ToU) * k; }
+            return Open(l) ? Fan(l, l.S(Mathx.Clamp(u, 0f, l.Length))) : 1f;
+        }
+        /// <summary>How far the road has opened where the middle of the vehicle is: what is aside of its lane is that much further aside in metres.</summary>
+        float FanOf(NetAgent a)
+        {
+            float back = a.Len * 0.5f - a.Run; if (back <= 0f || a.Prev < 0) return FanAt(Net.Lanes[a.Lane], a.U - a.Len * 0.5f);
+            return back > a.PrevRun && a.Prev2 >= 0 ? FanAt(Net.Lanes[a.Prev2], a.Prev2U - (back - a.PrevRun)) : FanAt(Net.Lanes[a.Prev], a.PrevU - back);
+        }
 
         void Across(NetAgent a)
         {
@@ -37,6 +51,14 @@ namespace ARO.NetCore
         {
             if (!Style.Weaves || !Open(Net.Lanes[a.Lane])) return true;
             return Overlap(a.BandLow, a.BandHigh, b, a.Width) || TurnsAcross(b);
+        }
+
+        /// <summary>The vehicle in a's way whose tail is nearest: with several lines beside each other that is not always the one whose nose comes next (a long truck beside a short car). `at`: a's place in the list, sorted by the nose.</summary>
+        NetAgent Nearest(NetAgent a, List<NetAgent> list, int at)
+        {
+            NetAgent l = null; bool lines = Style.Weaves && Open(Net.Lanes[a.Lane]);
+            for (int k = at + 1; k < list.Count; k++) if (InTheWay(a, list[k])) { if (!lines) return list[k]; if (l == null || list[k].U - list[k].LenOnLane < l.U - l.LenOnLane) l = list[k]; }
+            return l;
         }
 
         /// <summary>About to turn off from the wrong side of the road: it will cross whoever comes up beside it.</summary>
@@ -122,26 +144,57 @@ namespace ARO.NetCore
 
         // ------------------------------------------------------------------ passengers
 
-        /// <summary>A danfo sees a passenger: it brakes there and then, pulls to the kerb as far as there is room, stands a few seconds and rushes off. Returns the braking it needs (0: none).</summary>
+        /// <summary>A danfo that is going to stop for passengers (Standing false: the place is chosen, some way ahead) and the moment it stands there (Standing true). The game shows the people.</summary>
+        public struct PassengerCall { public int Agent, On, Off; public bool Standing; public V3 Door, Forward; /** <summary>Metres from the door to where people wait beside the road.</summary> */ public float ToKerb; }
+        public readonly Queue<PassengerCall> Calls = new Queue<PassengerCall>();   // read and emptied by the game; never more than 32 wait
+        /// <summary>Whether people can stand at this place beside the road (the game knows the ground: not on a bridge, not in a ditch). Null: everywhere.</summary>
+        public Func<V3, bool> Kerbside;
+        /// <summary>How long a stop takes until the last is out and the last is in, seconds.</summary>
+        public static float StopSeconds(int on, int off, float toKerb) => 0.4f + 0.7f * off + (on > 0 ? 0.3f + 0.65f * (on - 1) + toKerb / 1.35f : 0.8f);
+
+        /// <summary>A danfo sees passengers some way ahead: it brakes there at the last moment, pulls to the kerb as far as there is room, stands until the people are out and in, and rushes off. Returns the braking it needs (0: none).</summary>
         float Passengers(NetAgent a, float dt)
         {
             if (a.Kind != TrafficKind.Minibus || Style.PassengerStopsPerMinute <= 0f) return 0f; var l = Net.Lanes[a.Lane];
             if (a.Halt > 0f)
             {
-                if (a.Speed < 0.3f) { a.Halt -= dt; if (a.Halt <= 0f) { a.Halt = 0f; a.Rush = 4f; a.Wanted = 0f; if (Near(a) && _mood.NextDouble() < 0.5) Say(new Reaction(a.Id, ReactionKind.Shout, "Go, driver, go!")); } }
-                float left = a.HaltAt - a.U; return a.Speed < 0.1f && left < 1f ? 9f : a.Speed * a.Speed / (2f * Math.Max(0.25f, left));
+                float left = a.HaltAt - a.U; if (left < -6f) { a.Halt = 0f; a.Wanted = 0f; a.Called = false; return 0f; }
+                if (a.Speed < 0.3f && left < 3f)
+                {
+                    if (a.Called) { a.Called = false; Call(a, true); }
+                    a.Halt -= dt; if (a.Halt <= 0f) { a.Halt = 0f; a.Rush = 4f; a.Wanted = 0f; if (Near(a) && _mood.NextDouble() < 0.5) Say(new Reaction(a.Id, ReactionKind.Shout, "Go, driver, go!")); }
+                }
+                float need = a.Speed * a.Speed / (2f * Math.Max(0.25f, left)); if (need < Style.StopBrake * 0.85f && left > 3f) return 0f;      // not yet: it comes up at full speed
+                if (a.Wanted == 0f && Style.Weaves && left > 1f) { float kerb = a.Y + 0.6f; if (Room(a, kerb, null, 3f, 1f)) a.Wanted += 0.6f; }
+                return a.Speed < 0.1f && left < 1f ? 9f : need;
             }
             if (a.Rush > 0f) { a.Rush -= dt; return 0f; }
             if (!Open(l) || a.Speed < 4f || a.Run < 40f || _mood.NextDouble() >= Style.PassengerStopsPerMinute / 60f * dt) return 0f;
-            float at = a.U + a.Speed * a.Speed / (2f * Style.StopBrake) + 1f; if (at > l.Length - 30f || (a.Next >= 0 && a.ToGo < at - a.U + 25f)) return 0f;
-            foreach (int c in l.Out) if (Net.Lanes[c].FromU > at - a.Len - 14f && Net.Lanes[c].FromU < at + 14f) return 0f;            // not in the mouth of a junction
-            foreach (int c in l.In) if (Net.Lanes[c].ToU > at - a.Len - 14f && Net.Lanes[c].ToU < at + 14f) return 0f;
             int n = TrafficNet.LaneCount(l.Corridor, l.Dir, l.S(a.U)); if (a.Y < LaneY(l, a.U, n - 1) - 0.6f) return 0f;                  // only from the lane at the kerb
-            a.Halt = Style.StopShort + (Style.StopLong - Style.StopShort) * (float)_mood.NextDouble(); a.HaltAt = at; PassengerStops++;
-            float kerb = a.Y + 0.6f; if (Style.Weaves && Room(a, kerb, null, 3f, 1f)) a.Wanted += 0.6f;
+            float brakes = a.Speed * a.Speed / (2f * Style.StopBrake) + 1f, at = a.U + brakes + 30f + 35f * (float)_mood.NextDouble(); if (!MayHalt(a, l, at) && !MayHalt(a, l, at = a.U + brakes)) return 0f;
+            a.On = _mood.Next(0, 4); a.Off = _mood.Next(a.On == 0 ? 1 : 0, 3); a.HaltAt = at; if (Kerbside != null) { var c = CallOf(a); if (!Kerbside(new V3(c.Door.X + c.Forward.Z * c.ToKerb, c.Door.Y, c.Door.Z - c.Forward.X * c.ToKerb))) return 0f; }
+            a.Halt = Math.Max(Style.StopShort + (Style.StopLong - Style.StopShort) * (float)_mood.NextDouble(), StopSeconds(a.On, a.Off, 3f)); PassengerStops++; a.Called = true; Call(a, false);
             if (Near(a)) Say(new Reaction(a.Id, ReactionKind.Passengers, Style.Calls[_mood.Next(Style.Calls.Length)]));
-            return Style.StopBrake;
+            return 0f;
         }
+
+        bool MayHalt(NetAgent a, NetLane l, float at)
+        {
+            if (at > l.Length - 30f || (a.Next >= 0 && a.ToGo < at - a.U + 25f)) return false;
+            foreach (int c in l.Out) if (Net.Lanes[c].FromU > at - a.Len - 14f && Net.Lanes[c].FromU < at + 14f) return false;            // not in the mouth of a junction
+            foreach (int c in l.In) if (Net.Lanes[c].ToU > at - a.Len - 14f && Net.Lanes[c].ToU < at + 14f) return false;
+            return true;
+        }
+
+        /// <summary>The door of a danfo when it stands at its stop: on its right side, a little before the middle.</summary>
+        PassengerCall CallOf(NetAgent a)
+        {
+            var l = Net.Lanes[a.Lane]; float u = a.HaltAt - a.Len * 0.42f; Net.PoseOn(l, Math.Max(0f, u), a.Seed, out var p, out var f); float aside = a.Aside + (Style.Weaves && a.Wanted <= a.Aside ? 0.6f : 0f), out0 = aside + a.Width * 0.5f + 0.05f;
+            int n = TrafficNet.LaneCount(l.Corridor, l.Dir, l.S(u)); float edge = LaneY(l, u, n - 1) - LaneY(l, u, a.Seed) + 2.4f;      // where the walkway begins, seen from the middle of its lane
+            return new PassengerCall { Agent = a.Id, On = a.On, Off = a.Off, Door = new V3(p.X + f.Z * out0, p.Y, p.Z - f.X * out0), Forward = f, ToKerb = Mathx.Clamp(edge - out0, 1.2f, 4f) };
+        }
+
+        void Call(NetAgent a, bool standing) { if (!Near(a)) return; var c = CallOf(a); c.Standing = standing; if (standing) { Pose(a, out var p, out var f); float x = a.Width * 0.5f + 0.05f, z = a.Len * 0.08f; c.Forward = f; c.Door = new V3(p.X + f.Z * x + f.X * z, p.Y, p.Z - f.X * x + f.Z * z); } if (Calls.Count >= 32) Calls.Dequeue(); Calls.Enqueue(c); }
 
         // ------------------------------------------------------------------ horns, hands and words
 
