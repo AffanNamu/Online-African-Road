@@ -29,7 +29,7 @@ const fuelOf = line => { const m = /fuel=([\d.]+)/.exec(line || ''); return m ? 
   const server = await serve(), port = server.address().port;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
   for (const route of routes) {
-    const page = await browser.newPage({ viewport: { width: 1024, height: 576 } });
+    const page = await browser.newPage({ viewport: { width: 1024, height: 576 } }); page.setDefaultTimeout(240000);
     const logs = [], errors = []; page.on('console', m => logs.push(m.text())); page.on('pageerror', e => errors.push(String(e)));
     const has = (re, from = 0) => logs.slice(from).some(l => re.test(l)); const find = (re, from = 0) => logs.slice(from).find(l => re.test(l));
     const waitFor = async (re, secs, from = 0) => { for (let i = 0; i < secs * 4; i++) { if (has(re, from)) return true; await page.waitForTimeout(250); } return false; };
@@ -67,7 +67,7 @@ const fuelOf = line => { const m = /fuel=([\d.]+)/.exec(line || ''); return m ? 
     check(`${route}: no exception`, bad.length === 0 && errors.length === 0, bad[0] ? bad[0].slice(0, 200) : errors[0] ? errors[0].slice(0, 200) : '');
     await page.close();
     // P2, the faces (informational): a second visit with the people camera, which parks the camera in front of the most crowded group near the station (a close shot, then a group shot)
-    const cam = await browser.newPage({ viewport: { width: 1024, height: 576 } }); const clog = []; cam.on('console', m => clog.push(m.text()));
+    const cam = await browser.newPage({ viewport: { width: 1024, height: 576 } }); cam.setDefaultTimeout(240000); const clog = []; cam.on('console', m => clog.push(m.text()));
     const cwait = async (re, secs) => { for (let i = 0; i < secs * 4; i++) { if (clog.some(l => re.test(l))) return true; await cam.waitForTimeout(250); } return false; };
     await cam.goto(`http://127.0.0.1:${port}/index.html?smoke=drive&pump=1&people=1&peoplecam=1&quality=medium&hour=noon${q}`);
     for (const [n, what] of [[1, 'close'], [2, 'group']]) {

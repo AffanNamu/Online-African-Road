@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace ARO.NetCore
 {
     /// <summary>One open job as the driver of an empty head sees it: where its cargo lies and what it asks for. `Index` is its place in the list it came from.</summary>
-    public struct WarehouseJob { public int Index; public string Place, Slug, Cargo, Image, To; public double X, Z, Km; public long Reward; public bool Eligible; }
+    public struct WarehouseJob { public int Index; public string Place, Slug, Cargo, Image, To, Note; public double X, Z, Km; public long Reward; public bool Eligible; }
 
     /// <summary>A place where cargo waits, with the jobs that start there, the best paid first.</summary>
     public sealed class Warehouse { public string Slug, Name; public double X, Z; public float AwayM; public readonly List<WarehouseJob> Jobs = new List<WarehouseJob>(); }

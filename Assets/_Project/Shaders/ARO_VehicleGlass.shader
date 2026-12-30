@@ -31,7 +31,7 @@ Shader "ARO/VehicleGlass"
             struct Varyings { float4 pos : SV_POSITION; float3 world : TEXCOORD0; float3 nrm : TEXCOORD1; float fog : TEXCOORD2; float3 local : TEXCOORD3; float3 on : TEXCOORD4; };
             Varyings vert(Attributes v)
             {
-                Varyings o; o.local = v.pos.xyz; o.on = v.nrm; o.world = TransformObjectToWorld(v.pos.xyz); o.pos = TransformWorldToHClip(o.world); o.nrm = TransformObjectToWorldNormal(v.nrm); o.fog = ComputeFogFactor(o.pos.z); return o;
+                Varyings o; o.local = v.pos.xyz; o.on = v.nrm; o.world = TransformObjectToWorld(v.pos.xyz); o.pos = ClipFromEye(v.pos.xyz, 0.0); o.nrm = TransformObjectToWorldNormal(v.nrm); o.fog = ComputeFogFactor(o.pos.z); return o;
             }
             float Cell(float k, float seed) { return frac(sin(k * 127.1 + seed * 311.7) * 43758.5453); }
             // One star of cracks: long ones that wander outwards, short ones between them that go round, and a white crushed spot in the middle. x: how much crack is here, y: how it catches the light, z: the crushed glass

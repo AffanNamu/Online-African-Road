@@ -35,8 +35,14 @@ namespace ARO.Vehicles
         public string ViewName => Config != null ? Config.Name : "";
         public VehicleCameraProfile Profile => _profile;
         public bool IsBlending => _blending;
+        public bool HeadAtRest => _sel.Current != CameraView.Cockpit || Mathf.Abs(_headTurn - HeadTurn) < 0.2f;
         /// <summary>The scale of the chase distance in the current view (1 = the configured distance).</summary>
         public float Zoom => _zoom[(int)_sel.Current];
+
+        /// <summary>Where the player placed the camera, on top of the views (finger drag and pinch; Game/TouchControls). Null or untouched = every view exactly as configured.</summary>
+        public CameraOrbit Orbit;
+        /// <summary>How the driver's head rests in the inside view: degrees to the right and degrees of view more. The touch controls use it to keep the car's screen clear of the thumbs; zero otherwise.</summary>
+        public float HeadTurn, HeadWider; float _headTurn;
 
         const int HitBuffer = 32;   // a vehicle model has many colliders of its own; they must not use up the slots an obstacle needs
 
@@ -142,6 +148,7 @@ namespace ARO.Vehicles
             }
 
             Vector3 pos; Quaternion rot;
+            _headTurn = CameraMath.Damp(_headTurn, HeadTurn, 5f, dt);
             if (cfg.Rigid) RigidPose(cfg, out pos, out rot); else FollowPose(cfg, dt, speed, out pos, out rot);
 
             if (_blending)
@@ -153,7 +160,7 @@ namespace ARO.Vehicles
             }
             transform.SetPositionAndRotation(pos, rot);
             Inside(cfg);
-            if (_cam != null) _cam.fieldOfView = CameraMath.Damp(_cam.fieldOfView, CameraMath.Fov(cfg, speed), 3f, dt);
+            if (_cam != null) _cam.fieldOfView = CameraMath.Damp(_cam.fieldOfView, CameraMath.Fov(cfg, speed) + (cfg.View == CameraView.Cockpit ? HeadWider : 0f), 3f, dt);
         }
 
         /// <summary>Inside a modelled cabin the wheel and the hands are half a metre away: the near plane comes in, and the driver's own head is not drawn in front of the driver's own eyes.</summary>
@@ -174,19 +181,23 @@ namespace ARO.Vehicles
 
         void RigidPose(CameraViewConfig cfg, out Vector3 pos, out Quaternion rot)
         {
-            var anchor = RigidAnchor(cfg.View);
-            if (anchor != null)
-            {
-                pos = anchor.position; rot = anchor.rotation; var d = _rig.driverRig;
-                if (d != null && cfg.View == CameraView.Cockpit)
-                {   // the driver's own head: it nods a little with the car and glances at the selector while the hand is there (the Camera Shake setting turns both down)
-                    float k = Mathf.Clamp01(ARO.Core.RuntimeSettings.CameraShake); rot *= Quaternion.Euler(d.nod * k + 6f * d.glance * k, 5f * d.glance * k, 0f); pos += anchor.forward * (0.006f * d.nod * k);
-                }
-                return;
+            Eye(cfg, out pos, out rot); var d = _rig != null ? _rig.driverRig : null;
+            if (d != null && cfg.View == CameraView.Cockpit && RigidAnchor(cfg.View) != null)
+            {   // the driver's own head: it nods a little with the car and glances at the selector while the hand is there (the Camera Shake setting turns both down)
+                float k = Mathf.Clamp01(ARO.Core.RuntimeSettings.CameraShake); pos += rot * Vector3.forward * (0.006f * d.nod * k); rot *= Quaternion.Euler(d.nod * k + 6f * d.glance * k, 5f * d.glance * k, 0f);
             }
-            pos = target.TransformPoint(new Vector3(cfg.X, cfg.Y, cfg.Z));
-            rot = target.rotation * Quaternion.Euler(cfg.PitchDeg, 0f, 0f);
+            if (cfg.View == CameraView.Cockpit && Mathf.Abs(_headTurn) > 0.01f) rot *= Quaternion.Euler(0f, _headTurn, 0f); rot *= Look(cfg.View);      // where the player looks about comes on top
         }
+
+        /// <summary>Where a view fixed to the vehicle looks from, straight on: before the head is turned.</summary>
+        public void Eye(CameraViewConfig cfg, out Vector3 pos, out Quaternion rot)
+        {
+            var anchor = RigidAnchor(cfg.View); if (anchor != null) { pos = anchor.position; rot = anchor.rotation; return; }
+            pos = target.TransformPoint(new Vector3(cfg.X, cfg.Y, cfg.Z)); rot = target.rotation * Quaternion.Euler(cfg.PitchDeg, 0f, 0f);
+        }
+
+        /// <summary>The head turned to look about (inside views).</summary>
+        Quaternion Look(CameraView v) { if (Orbit == null || Orbit[v].Default) return Quaternion.identity; var p = Orbit[v]; return Quaternion.Euler(0f, p.Yaw, 0f) * Quaternion.Euler(-p.Pitch, 0f, 0f); }
 
         Transform RigidAnchor(CameraView v)
         {
@@ -206,6 +217,7 @@ namespace ARO.Vehicles
             _tow = CameraMath.Damp(_tow, towed != null ? 1f : 0f, 1.6f, dt); var ex = TowedView.For(cfg.View);
             var yaw = Quaternion.Euler(0f, target.eulerAngles.y, 0f);
             var offset = new Vector3(cfg.X, cfg.Y * Mathf.Lerp(0.8f, 1f, zoom), cfg.Z * zoom) + new Vector3(ex.X, ex.Y, ex.Z * zoom) * _tow;
+            if (Orbit != null) Orbit.Apply(cfg, ref offset.x, ref offset.y, ref offset.z);
             var pivot = target.position + yaw * new Vector3(0f, cfg.LookY + ex.LookY * _tow, cfg.LookZ + ex.LookZ * _tow);   // what the camera looks at, and where the obstruction sweep starts
             if (couple) { offset = new Vector3(TowedView.CoupleX, TowedView.CoupleY, TowedView.CoupleZ); pivot = _couple.Value + Vector3.up * TowedView.CoupleLookY; }
             var want = target.position + yaw * offset;

@@ -95,7 +95,7 @@ namespace ARO.NetCore
             Slider("master_volume", "Master Volume", SettingsPanel.Audio, SettingStatus.Live, 100, 5, "Everything you hear."),
             Slider("engine_volume", "Engine Sound", SettingsPanel.Audio, SettingStatus.Live, 100, 5, "Your vehicle's engine."),
             Slider("environment_volume", "Traffic Horns", SettingsPanel.Audio, SettingStatus.Live, 100, 5, "The horns of the other drivers."),
-            Slider("radio_volume", "Radio Music", SettingsPanel.Audio, SettingStatus.Soon, 100, 5, "There is no radio yet."),
+            Slider("radio_volume", "Car Music", SettingsPanel.Audio, SettingStatus.Live, 70, 5, "The music player in the car."),
             Slider("ui_volume", "UI Sounds", SettingsPanel.Audio, SettingStatus.Soon, 100, 5, "The menus make no sound yet."),
             Slider("voice_volume", "Voice Chat", SettingsPanel.Audio, SettingStatus.Soon, 100, 5, "Voice chat is not built yet."),
 

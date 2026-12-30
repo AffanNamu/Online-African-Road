@@ -10,16 +10,19 @@ namespace ARO.NetCore
     /// exported by tools/blender/people_kit/export.py as one file (people.bytes) and one texture atlas. Per design: two or three levels of detail, each with 8 walk and 4 idle frames posed by the rig
     /// (positions and normals), UVs inside a tile and the group of every vertex (0 = skin, painted in the skin-tone tile; 1 = cloth, painted in the colourway tile).
     /// The game draws them in place of the code-built figures (PeopleKit) when the file is present; the frame numbering is PeopleKit's (0..7 walk, 8..11 idle).
-    /// Layout (little-endian), VERSION 1: "APPL", u16 version, designs, walk frames, idle frames, atlas px, tile px; per design: u8 name length, name, u8 child, f32 height, u8 skins, u8 colourways,
-    /// u16 skin tiles, u16 cloth tiles, u8 LODs; per LOD: u32 vertices, u32 indices, u8 group[v], u16 uv[2v], indices (u16 below 65536 vertices, else u32), per frame int16 pos[3v] (x 4/32767 m)
-    /// and int8 normal[3v] (x 1/127).
+    /// Layout (little-endian), VERSION 2: "APPL", u16 version, designs, walk frames, idle frames, atlas px, tile px, run frames, fall frames; per design: u8 name length, name, u8 child, f32 height,
+    /// u8 skins, u8 colourways, u16 skin tiles, u16 cloth tiles, u8 LODs; per LOD: u32 vertices, u32 indices, u8 group[v], u16 uv[2v], indices (u16 below 65536 vertices, else u32), u8 frames (walk + idle, and
+    /// for the nearer levels also run + fall), per frame the change since the frame before (the first: since the vertex before): positions in half millimetres (all x, y, z; zigzag, low bytes then high
+    /// bytes) and int8 normals (x 1/127, wrapping). Kept in memory as whole numbers (9 bytes a vertex and frame): a third of what floats take on a phone.
     /// </summary>
     public sealed class PeopleAsset
     {
-        public const int Version = 1;
-        public const float PosScale = 4f / 32767f;
-        public int AtlasSize, TileSize, WalkFrames, IdleFrames;
+        public const int Version = 2;
+        public const float PosScale = 0.0005f, NrmScale = 1f / 127f;
+        public int AtlasSize, TileSize, WalkFrames, IdleFrames, RunFrames, FallFrames;
+        /// <summary>The frames every level has: walking and standing. The nearer levels go on with running (from here) and stumbling.</summary>
         public int FrameCount => WalkFrames + IdleFrames;
+        public int RunFrom => FrameCount; public int FallFrom => FrameCount + RunFrames; public int AllFrames => FrameCount + RunFrames + FallFrames;
         public readonly List<RealDesign> Designs = new List<RealDesign>();
 
         public sealed class RealDesign
@@ -53,7 +56,12 @@ namespace ARO.NetCore
 
         public sealed class RealLod
         {
-            public byte[] Group; public float[] U, V; public int[] Tris; public V3[][] Pos, Nrm;
+            public byte[] Group; public float[] U, V; public int[] Tris;
+            /// <summary>Per frame x, y, z of every vertex, in PosScale metres, and its normal in NrmScale.</summary>
+            public short[][] Pos; public sbyte[][] Nrm;
+            public int Frames => Pos.Length;
+            public V3 Point(int frame, int i) { var p = Pos[frame]; return new V3(p[i * 3] * PosScale, p[i * 3 + 1] * PosScale, p[i * 3 + 2] * PosScale); }
+            public V3 Normal(int frame, int i) { var n = Nrm[frame]; return new V3(n[i * 3] * NrmScale, n[i * 3 + 1] * NrmScale, n[i * 3 + 2] * NrmScale); }
             public int VertexCount => Group.Length;
             public int TriangleCount => Tris.Length / 3;
         }
@@ -69,7 +77,7 @@ namespace ARO.NetCore
             {
                 if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "APPL") throw new FormatException("people asset: not a people file (magic)");
                 int ver = r.ReadUInt16(); if (ver != Version) throw new FormatException($"people asset: version {ver}, this game reads {Version}");
-                var a = new PeopleAsset(); int nd = r.ReadUInt16(); a.WalkFrames = r.ReadUInt16(); a.IdleFrames = r.ReadUInt16(); a.AtlasSize = r.ReadUInt16(); a.TileSize = r.ReadUInt16();
+                var a = new PeopleAsset(); int nd = r.ReadUInt16(); a.WalkFrames = r.ReadUInt16(); a.IdleFrames = r.ReadUInt16(); a.AtlasSize = r.ReadUInt16(); a.TileSize = r.ReadUInt16(); a.RunFrames = r.ReadUInt16(); a.FallFrames = r.ReadUInt16();
                 if (a.WalkFrames != PeopleKit.WalkFrames || a.IdleFrames != PeopleKit.IdleFrames) throw new FormatException($"people asset: {a.WalkFrames}+{a.IdleFrames} frames, the crowd plays {PeopleKit.WalkFrames}+{PeopleKit.IdleFrames}");
                 if (a.TileSize <= 0 || a.AtlasSize < a.TileSize || a.AtlasSize % a.TileSize != 0) throw new FormatException("people asset: bad atlas or tile size");
                 int tiles = (a.AtlasSize / a.TileSize) * (a.AtlasSize / a.TileSize);
@@ -86,16 +94,19 @@ namespace ARO.NetCore
                     {
                         int nv = checked((int)r.ReadUInt32()), ni = checked((int)r.ReadUInt32());
                         if (nv <= 0 || ni <= 0 || ni % 3 != 0) throw new FormatException($"people asset: {D.Id} LOD {l} has {nv} vertices and {ni} indices");
-                        var L = new RealLod { Group = r.ReadBytes(nv), U = new float[nv], V = new float[nv], Tris = new int[ni], Pos = new V3[a.FrameCount][], Nrm = new V3[a.FrameCount][] };
+                        var L = new RealLod { Group = r.ReadBytes(nv), U = new float[nv], V = new float[nv], Tris = new int[ni] };
                         if (L.Group.Length != nv) throw new EndOfStreamException();
                         for (int i = 0; i < nv; i++) { L.U[i] = r.ReadUInt16() / 65535f; L.V[i] = r.ReadUInt16() / 65535f; if (L.Group[i] > 1) throw new FormatException($"people asset: {D.Id} vertex group {L.Group[i]}"); }
                         bool wide = nv >= 65536;
                         for (int i = 0; i < ni; i++) { int k = wide ? checked((int)r.ReadUInt32()) : r.ReadUInt16(); if (k >= nv) throw new FormatException($"people asset: {D.Id} LOD {l} index {k} beyond {nv} vertices"); L.Tris[i] = k; }
-                        for (int f = 0; f < a.FrameCount; f++)
+                        int nf = r.ReadByte(); if (nf != a.FrameCount && nf != a.AllFrames) throw new FormatException($"people asset: {D.Id} LOD {l} has {nf} frames"); L.Pos = new short[nf][]; L.Nrm = new sbyte[nf][];
+                        for (int f = 0; f < nf; f++)
                         {
-                            var p = new V3[nv]; var q = new V3[nv];
-                            for (int i = 0; i < nv; i++) p[i] = new V3(r.ReadInt16() * PosScale, r.ReadInt16() * PosScale, r.ReadInt16() * PosScale);
-                            for (int i = 0; i < nv; i++) q[i] = new V3(r.ReadSByte() / 127f, r.ReadSByte() / 127f, r.ReadSByte() / 127f);
+                            var p = new short[nv * 3]; var q = new sbyte[nv * 3]; int n3 = nv * 3; var by = r.ReadBytes(n3 * 3); if (by.Length != n3 * 3) throw new EndOfStreamException(); var p0 = f > 0 ? L.Pos[f - 1] : null; var q0 = f > 0 ? L.Nrm[f - 1] : null;
+                            for (int c = 0; c < 3; c++) for (int i = 0, k = c * nv, o = c; i < nv; i++, k++, o += 3)
+                            {
+                                int u = by[k] | by[n3 + k] << 8, g = (u >> 1) ^ -(u & 1), e = (sbyte)by[2 * n3 + k]; unchecked { p[o] = (short)(g + (p0 != null ? p0[o] : i > 0 ? p[o - 3] : 0)); q[o] = (sbyte)(e + (q0 != null ? q0[o] : i > 0 ? q[o - 3] : 0)); }
+                            }
                             L.Pos[f] = p; L.Nrm[f] = q;
                         }
                         D.Lods[l] = L;

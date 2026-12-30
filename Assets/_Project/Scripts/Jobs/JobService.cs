@@ -12,11 +12,12 @@ namespace ARO.Jobs
     /// Job board + assignment lifecycle. Thin client over server RPCs; the server decides outcomes and every number shown here
     /// (reward, XP, distance, estimated minutes, requirements, eligibility) is the server's. The client never computes a reward.
     /// </summary>
-    public class JobService
+    public class JobService : IJobDesk
     {
         readonly SupabaseClient _api;
         public readonly Loadable<JobDto[]> Board = new Loadable<JobDto[]>();
         public JobService(SupabaseClient api) { _api = api; }
+        public bool AtGoal => true; public string Done(CompleteJobResult r) => null;
 
         /// <summary>Open jobs this player has not taken yet, newest first, each with the server's eligibility verdict.</summary>
         public async Task<Result<JobDto[]>> LoadBoard(int limit = 50)

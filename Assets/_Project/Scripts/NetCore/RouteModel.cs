@@ -25,7 +25,7 @@ namespace ARO.NetCore
         public RoadSpline Spline;
         public RoadRun[] Runs;
         public BridgeSpec[] Bridges = new BridgeSpec[0];
-        public float[] RingS, RingX, RingZ;
+        public float[] RingS, RingX, RingZ; internal float RingMinX = float.MaxValue, RingMaxX = float.MinValue, RingMinZ = float.MaxValue, RingMaxZ = float.MinValue;
         public MarkingGap[] MarkingGaps = new MarkingGap[0];
         public MarkingGap[] MedianOpenings = new MarkingGap[0];            // E3: stretches where a styled median is cut for a junction (Side is unused)
         public Fillet[] Fillets = new Fillet[0];                           // E3: flared corners of junction mouths
@@ -91,6 +91,8 @@ namespace ARO.NetCore
 
         /// <summary>E5: true when s lies on a grade-separated deck (a flyover span): the road is not on the ground there and other roads, or the terrain, pass under it.</summary>
         public bool OnDeck(float s) { foreach (var b in Bridges) if (b.overRoad && s >= b.startS && s <= b.endS) return true; return false; }
+        /// <summary>The road begins on a deck (the map is cut in the middle of a bridge).</summary>
+        public bool StartsOnDeck { get { foreach (var b in Bridges) if (b.overRoad && b.startS <= 1f) return true; return false; } }
         public bool HasDecks { get { foreach (var b in Bridges) if (b.overRoad) return true; return false; } }
 
         /// <summary>Surface height at lateral offset x (before scaling) and station s, including road wear.</summary>
@@ -117,7 +119,7 @@ namespace ARO.NetCore
                 ss.Add(next); s = next;
             }
             RingS = ss.ToArray(); RingX = new float[RingS.Length]; RingZ = new float[RingS.Length];
-            for (int i = 0; i < RingS.Length; i++) { var p = Spline.PositionAt(RingS[i]); RingX[i] = p.X; RingZ[i] = p.Z; }
+            for (int i = 0; i < RingS.Length; i++) { var p = Spline.PositionAt(RingS[i]); RingX[i] = p.X; RingZ[i] = p.Z; RingMinX = Math.Min(RingMinX, p.X); RingMaxX = Math.Max(RingMaxX, p.X); RingMinZ = Math.Min(RingMinZ, p.Z); RingMaxZ = Math.Max(RingMaxZ, p.Z); }
         }
     }
 
@@ -164,10 +166,16 @@ namespace ARO.NetCore
         public IReadOnlyList<SitePlate> Sites { get; private set; } = new SitePlate[0];      // E2 plates (empty for every route that declares none)
         public TerrainModel Terrain { get; private set; }
         public float Length => Main.Length;
+        /// <summary>The pieces of the route's viaducts and stations (none for a route without a railway).</summary>
+        public List<Railway.Placed> RailPieces => _rail ?? (_rail = Railway.Pieces(Spec)); List<Railway.Placed> _rail;
         public IEnumerable<RoadCorridor> AllCorridors { get { yield return Main; foreach (var c in Sides) yield return c; } }
 
         /// <summary>Routes with this many corridors or more answer point queries through the spatial index (E4a). Fewer: the plain loop, as always.</summary>
         public const int IndexThreshold = 8;
+        internal readonly Dictionary<(int, int, int, float), List<FrontagePlacement>> FrontageBlocks = new Dictionary<(int, int, int, float), List<FrontagePlacement>>();     // the building blocks worked out so far (FrontagePlacer.BlockOf)
+        public readonly Dictionary<int, float> FrontageReach = new Dictionary<int, float>();       // the same, for how far each rule reaches from its road
+        internal volatile List<PropInstance> SideProps;                                            // the hand-placed pieces of the side roads, where they stand (PropScatter)
+        internal volatile Dictionary<(int, int), List<int>> FrontageCells;                         // the same, for which rules can have a building in each 200 m cell (FrontagePlacer.RulesNear)
         CorridorIndex _index; bool _indexChecked; bool? _forceIndex; RoadCorridor[] _all;
         /// <summary>For tests: true = always use the index, false = never, null = by the threshold.</summary>
         public bool? ForceIndex { get { return _forceIndex; } set { _forceIndex = value; _indexChecked = false; _index = null; } }
@@ -368,6 +376,8 @@ namespace ARO.NetCore
         /// lie over each other; this form returns the LOWEST surface (what the kill floor and the lamp pools need: a vehicle on a deck is never below the floor). Routes without decks: the first corridor that
         /// contains the point, exactly as before E5.
         /// </summary>
+        /// <summary>The route's open water, or null (Water.cs).</summary>
+        public WaterModel Water => Terrain.Water;
         public float GroundHeight(float x, float z) => HasLevels ? GroundHeight(x, z, float.NaN) : LegacyGroundHeight(x, z);
 
         /// <summary>E5: the surface closest to `nearY` (the height of whatever asks: a vehicle on the upper deck gets the deck, one on the road below gets that road). nearY = NaN: the lowest surface.</summary>
@@ -458,12 +468,17 @@ namespace ARO.NetCore
             return h;
         }
 
+        WaterModel _water; bool _waterLooked;
+        /// <summary>The route's open water, or null.</summary>
+        public WaterModel Water { get { if (!_waterLooked) { var w = _route.Spec.water; _water = w != null && w.Exists ? new WaterModel(w) : null; _waterLooked = true; } return _water; } }
+
         /// <summary>Hills minus any bridge valley.</summary>
         int _valleys;       // 0 = not looked at yet, 1 = a bridge of the main road digs a valley, 2 = none does (only flyover decks over roads, valleyDepth 0)
 
         public float NaturalAt(float x, float z)
         {
             float h = HillsAt(x, z);
+            if (Water != null) h = _water.Ground(h, x, z);          // the shore and the bed of the lagoon
             var bridges = _route.Main.Bridges;
             if (bridges != null && bridges.Length > 0 && _valleys == 0) _valleys = bridges.Any(b => b.valleyDepth != 0f) ? 1 : 2;
             // the 140 m search for the valley under a bridge is skipped when no bridge digs one: it would subtract exactly 0 (the Kano city's flyover asked it for every height in the city)
@@ -479,7 +494,7 @@ namespace ARO.NetCore
             return sn * sn;
         }
 
-        static float BridgeMask(BridgeSpec b, float s) => Mathx.SmoothStep((s - b.startS) / 12f) * (1f - Mathx.SmoothStep((s - b.endS + 12f) / 12f));
+        static float BridgeMask(BridgeSpec b, float s) => (b.overRoad && b.startS <= 1f ? 1f : Mathx.SmoothStep((s - b.startS) / 12f)) * (1f - Mathx.SmoothStep((s - b.endS + 12f) / 12f));
 
         /// <summary>Final terrain height including road formation, embankments, ditches and bridge valleys.</summary>
         public float HeightAt(float x, float z)
@@ -493,6 +508,7 @@ namespace ARO.NetCore
                 // Legacy: straight beyond the end of a road the sideways offset is about zero, so the ground there counts as "inside the formation" for up to `reach` metres. That is kept as it is for routes
                 // without site plates (the golden master); a route with plates (E2) uses the exact rule, so a yard at the end of a stub is not surrounded by a flat extension of the road.
                 if (_route.ExactEnds && c.IsEnd(s)) continue;
+                if (s < 1f && c.StartsOnDeck) continue;                       // a road that begins on a bridge: no ground climbs to its cut end
                 int ri = c.RunIndexAt(s); float k = c.ScaleAt(ri, s); var sec = c.Runs[ri].Section;
                 float half = sec.FormationHalfWidth * k, d = Math.Abs(lat) - half;
                 if (d >= bestD) continue;

@@ -51,10 +51,13 @@ namespace ARO.World
             if (ta == null) { PrepareError = "no route data for '" + routeId + "'"; Debug.LogWarning("[Route] " + PrepareError + "; using the legacy polyline"); return false; }
             try
             {
-                var spec = JsonUtility.FromJson<RouteSpec>(ta.text);
+                var spec = JsonUtility.FromJson<RouteSpec>(PackedText.Read(ta.bytes));
+                int places = StartPlaces.AddTo(spec, Places());      // the depot and the home a drive starts from (data beside the route, the route file is not changed)
                 var errors = RouteSpecValidator.Validate(spec, PropLibrary.KnownIds());
                 if (errors.Count > 0) { PrepareError = string.Join("; ", errors); Debug.LogError("[Route] invalid route data for '" + routeId + "': " + PrepareError); return false; }
-                var model = RouteModel.Build(spec);
+                RouteModel model;
+                try { model = RouteModel.Build(spec); }
+                catch (ArgumentException e) when (places > 0) { Debug.LogError("[Route] the start places do not fit this road any more, drives start on it instead: " + e.Message); StartPlaces.RemoveFrom(spec); model = RouteModel.Build(spec); }
                 Spec = spec; Model = model; routeId = spec.routeId; seed = spec.seed;
                 nodes = ResampleNodes(model); _cum = null;
                 Debug.Log($"[Route] {spec.routeId}: {spec.controlPoints.Length} control points, {model.Length / 1000f:0.0} km (real road {spec.meta.realRoadKm:0} km), {model.Main.Runs.Length} profile runs, {model.Main.Bridges.Length} bridges, {model.Sides.Count} junctions, {nodes.Length} polyline nodes");
@@ -62,6 +65,8 @@ namespace ARO.World
             }
             catch (Exception e) { PrepareError = e.Message; Debug.LogError("[Route] could not build '" + routeId + "': " + e); Model = null; return false; }
         }
+
+        static StartPlacesFile Places() { var ta = Resources.Load<TextAsset>(StartPlaces.Resource); return ta != null ? JsonUtility.FromJson<StartPlacesFile>(ta.text) : null; }
 
         static RouteNode[] ResampleNodes(RouteModel m)
         {

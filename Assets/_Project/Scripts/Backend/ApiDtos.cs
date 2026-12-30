@@ -214,4 +214,15 @@ namespace ARO.Backend
         // optional: scope is only on the friends board and the search ("friends" / "search"); me is absent from a search
         public string scope; public LeaderboardMe me;
     }
+
+    // ------------------------------------------------------------------------------------------------ races and the race garage (20261228000002)
+    [Serializable] public class RaceVehicleDto { public string id, definition_id, style, sell_block; public int engine_stage, hp; public long sell_price; public double damage_pct, fuel_l; }
+    [Serializable] public class RaceGarageDto { public long coins; public int level, races_paid_today; public string season, season_ends_at, server_time; public RaceVehicleDto[] vehicles; }
+    [Serializable] public class RaceStartDto { public string run_id, @class; public int hp; }
+    [Serializable] public class RaceFinishDto { public int place, rank, xp; public double seconds, before; public long prize, taking_part, had_today, coins; public bool record; public string @class, season; }
+    [Serializable] public class RaceBoardRow { public int rank, hp, level; public string player_id, display_name, username, country_code, definition_id; public double seconds; }
+    [Serializable] public class RaceBoardMe { public int rank, hp; public double seconds; public string definition_id; }
+    [Serializable] public class RaceBoardDto { public string @class, season, ends_at, server_time; public bool current; public int total, limit, offset; public RaceBoardRow[] items; public RaceBoardMe me; }
+    [Serializable] public class SeasonPrizeDto { public string season, @class; public int rank; public long coins; }
+    [Serializable] public class SeasonPrizesDto { public SeasonPrizeDto[] items; public long sum, coins; }
 }

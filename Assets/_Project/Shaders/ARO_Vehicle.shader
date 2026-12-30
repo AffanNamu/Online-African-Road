@@ -72,7 +72,7 @@ Shader "ARO/Vehicle"
             Varyings vert(Attributes v)
             {
                 Varyings o; float3 at = v.pos.xyz, nrm = v.nrm; float scar = 0.0; ARO_DENTS(at, nrm, scar)
-                o.scar = scar; o.world = TransformObjectToWorld(at); o.pos = TransformWorldToHClip(o.world); o.nrm = TransformObjectToWorldNormal(nrm);
+                o.scar = scar; o.world = TransformObjectToWorld(at); o.pos = ClipFromEye(at, 0.0); o.nrm = TransformObjectToWorldNormal(nrm);
                 o.col = v.col; o.par = v.par; o.skin = v.skin; o.local = v.pos.xyz; o.lightFog = float4(0, 0, 0, ComputeFogFactor(o.pos.z));
                 #if defined(_ADDITIONAL_LIGHTS_VERTEX)
                     o.lightFog.rgb = VertexLighting(o.world, normalize(o.nrm));
@@ -175,6 +175,7 @@ Shader "ARO/Vehicle"
             #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"      // LerpWhiteTo, which Shadows.hlsl uses and does not bring itself: without it this pass did not compile, and nothing drawn with this shader threw a shadow
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             float3 _LightDirection;
             struct Attributes { float4 pos : POSITION; float3 nrm : NORMAL; };

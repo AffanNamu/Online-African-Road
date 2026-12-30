@@ -33,10 +33,10 @@ namespace ARO.NetCore
         {
             if (frame >= PeopleKit.WalkFrames)
             {
-                int i = frame - PeopleKit.WalkFrames; next = PeopleKit.WalkFrames + (i + 1) % PeopleKit.IdleFrames; if (a.Walks) { next = frame; return 0f; }        // waiting to go: still
+                int i = frame - PeopleKit.WalkFrames; next = PeopleKit.WalkFrames + (i + 1) % PeopleKit.IdleFrames; if (a.Once) { next = frame; return 0f; }        // waiting to go: still
                 double u = (t * 0.22 + a.Offset) % 1.0; if (u < 0) u += 1.0; u = u * PeopleKit.IdleFrames - i; return u <= 0 ? 0f : (u >= 1 ? 1f : (float)u);
             }
-            next = (frame + 1) % PeopleKit.WalkFrames; double d; float L = a.Length; if (a.Once) d = (t - a.T0) * a.Speed; else { d = (t * a.Speed + a.Offset) % (2.0 * L); if (d < 0) d += 2.0 * L; }
+            next = (frame + 1) % PeopleKit.WalkFrames; double d; if (a.Once) d = (t - a.T0) * a.Speed; else a.Going(t, out d, out _);
             double ph = (d / (a.Child ? 0.95 : 1.4)) % 1.0 * PeopleKit.WalkFrames - frame; return ph <= 0 ? 0f : (ph >= 1 ? 1f : (float)ph);
         }
     }

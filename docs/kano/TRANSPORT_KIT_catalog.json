@@ -4506,30 +4506,6 @@
    }
   },
   {
-   "id": "aro_car_parked_set_a",
-   "category": "props",
-   "status": "production",
-   "description": "Blender-authored transport kit, family K, class GLOBAL: three generic saloon cars parked in a row (white, blue, red; no make, badge or plate text), lengthwise along x so that a road-facing placement parks them parallel to the kerb References: R-006, R-009, R-016, R-022, R-039. No brand, plate or logo.",
-   "source": "Props/aro_car_parked_set_a",
-   "collider": "box",
-   "heightM": 1.44,
-   "widthM": 15.65,
-   "depthM": 2.0,
-   "cullDistance": 140,
-   "lodTriangles": [
-    720,
-    306,
-    60
-   ],
-   "castShadow": true,
-   "tags": [
-    "generic_design",
-    "parked_cars",
-    "street",
-    "vehicle"
-   ]
-  },
-  {
    "id": "rg_ngn_roadside_stalls_a",
    "category": "buildings",
    "status": "production",
@@ -4664,6 +4640,241 @@
       "x": -0.0,
       "y": 2.45,
       "z": -2.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "aro_car_parked_set_a",
+   "category": "props",
+   "status": "production",
+   "description": "Blender-authored transport kit, family K, class GLOBAL: three generic saloon cars parked in a row (white, blue, red; no make, badge or plate text), lengthwise along x so that a road-facing placement parks them parallel to the kerb References: R-006, R-009, R-016, R-022, R-039. No brand, plate or logo.",
+   "source": "Props/aro_car_parked_set_a",
+   "collider": "box",
+   "heightM": 1.44,
+   "widthM": 15.65,
+   "depthM": 2.0,
+   "cullDistance": 140,
+   "lodTriangles": [
+    720,
+    306,
+    60
+   ],
+   "castShadow": true,
+   "tags": [
+    "generic_design",
+    "parked_cars",
+    "street",
+    "vehicle"
+   ]
+  },
+  {
+   "id": "aro_depot_hall_a",
+   "category": "buildings",
+   "status": "production",
+   "description": "Blender-authored transport kit, family S, class GLOBAL: drive-in truck hall: steel frames, three open bays, racks with goods, lamps, skylights, an office corner References: R-013, R-014. No brand, plate or logo.",
+   "source": "Props/aro_depot_hall_a",
+   "collider": "box",
+   "heightM": 10.44,
+   "widthM": 31.6,
+   "depthM": 32.02,
+   "cullDistance": 250,
+   "lodTriangles": [
+    2354,
+    1082,
+    134
+   ],
+   "castShadow": true,
+   "tags": [
+    "industrial",
+    "logistics",
+    "start_place",
+    "warehouse"
+   ],
+   "light": {
+    "kind": "glow",
+    "r": 1.0,
+    "g": 0.9,
+    "b": 0.7,
+    "intensity": 1.0,
+    "range": 14,
+    "haloSize": 1.6,
+    "poolRadius": 5.0,
+    "poolShift": 1.6,
+    "realLight": false,
+    "shiftFront": true,
+    "heads": [
+     {
+      "x": 9.0,
+      "y": 7.44,
+      "z": 9.5
+     },
+     {
+      "x": 9.0,
+      "y": 7.44,
+      "z": -3.0
+     },
+     {
+      "x": -0.0,
+      "y": 9.0,
+      "z": 9.5
+     },
+     {
+      "x": -0.0,
+      "y": 9.0,
+      "z": -3.0
+     },
+     {
+      "x": -9.0,
+      "y": 7.44,
+      "z": 9.5
+     },
+     {
+      "x": -9.0,
+      "y": 7.44,
+      "z": -3.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "aro_depot_yard_a",
+   "category": "buildings",
+   "status": "production",
+   "description": "Blender-authored transport kit, family S, class GLOBAL: the yard of the truck hall: a wall with an open gate, a guard hut, stacked containers, a diesel tank References: R-013, R-014. No brand, plate or logo.",
+   "source": "Props/aro_depot_yard_a",
+   "collider": "box",
+   "heightM": 5.8,
+   "widthM": 59.64,
+   "depthM": 59.88,
+   "cullDistance": 250,
+   "lodTriangles": [
+    1852,
+    338,
+    96
+   ],
+   "castShadow": true,
+   "tags": [
+    "industrial",
+    "logistics",
+    "start_place"
+   ]
+  },
+  {
+   "id": "aro_home_a",
+   "category": "buildings",
+   "status": "production",
+   "description": "Blender-authored transport kit, family S, class GLOBAL: family home: a two-storey house, a car porch over a drive for two cars, an open gate, a water tank, a generator house, flower beds References: R-006, R-009. No brand, plate or logo.",
+   "source": "Props/aro_home_a",
+   "collider": "box",
+   "heightM": 9.02,
+   "widthM": 28.04,
+   "depthM": 26.2,
+   "cullDistance": 250,
+   "lodTriangles": [
+    1943,
+    462,
+    86
+   ],
+   "castShadow": true,
+   "tags": [
+    "duplex",
+    "residential",
+    "start_place"
+   ],
+   "light": {
+    "kind": "glow",
+    "r": 1.0,
+    "g": 0.9,
+    "b": 0.7,
+    "intensity": 1.0,
+    "range": 10,
+    "haloSize": 1.6,
+    "poolRadius": 3.5,
+    "poolShift": 1.6,
+    "realLight": false,
+    "shiftFront": true,
+    "heads": [
+     {
+      "x": -5.4,
+      "y": 3.0,
+      "z": -4.5
+     },
+     {
+      "x": -9.2,
+      "y": 3.0,
+      "z": -4.5
+     },
+     {
+      "x": 2.1,
+      "y": 2.8,
+      "z": 1.4
+     },
+     {
+      "x": -3.3,
+      "y": 3.2,
+      "z": 12.8
+     },
+     {
+      "x": -11.5,
+      "y": 3.2,
+      "z": 12.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "aro_depot_mast_a",
+   "category": "lights",
+   "status": "production",
+   "description": "Blender-authored transport kit, family S, class GLOBAL: 11.6 m yard mast with four floodlights References: R-013. No brand, plate or logo.",
+   "source": "Props/aro_depot_mast_a",
+   "collider": "box",
+   "heightM": 11.6,
+   "widthM": 2.36,
+   "depthM": 2.36,
+   "cullDistance": 140,
+   "lodTriangles": [
+    200,
+    122,
+    16
+   ],
+   "castShadow": true,
+   "tags": [
+    "industrial",
+    "street_lighting"
+   ],
+   "light": {
+    "kind": "lamp",
+    "r": 1.0,
+    "g": 0.9,
+    "b": 0.72,
+    "intensity": 1.2,
+    "range": 28,
+    "haloSize": 2.4,
+    "poolRadius": 9.0,
+    "poolShift": 0.0,
+    "realLight": false,
+    "heads": [
+     {
+      "x": 0.9,
+      "y": 11.2,
+      "z": -0.0
+     },
+     {
+      "x": -0.9,
+      "y": 11.2,
+      "z": -0.0
+     },
+     {
+      "x": -0.0,
+      "y": 11.2,
+      "z": 0.9
+     },
+     {
+      "x": -0.0,
+      "y": 11.2,
+      "z": -0.9
      }
     ]
    }
@@ -5966,18 +6177,6 @@
     6.75
    ]
   ],
-  "aro_car_parked_set_a": [
-   [
-    -7.82,
-    -1.0,
-    0.016
-   ],
-   [
-    7.83,
-    1.0,
-    1.46
-   ]
-  ],
   "rg_ngn_roadside_stalls_a": [
    [
     -8.0,
@@ -6012,6 +6211,66 @@
     6.0,
     4.5,
     2.65
+   ]
+  ],
+  "aro_car_parked_set_a": [
+   [
+    -7.82,
+    -1.0,
+    0.016
+   ],
+   [
+    7.83,
+    1.0,
+    1.46
+   ]
+  ],
+  "aro_depot_hall_a": [
+   [
+    -15.8,
+    -16.618,
+    0.0
+   ],
+   [
+    15.8,
+    15.4,
+    10.44
+   ]
+  ],
+  "aro_depot_yard_a": [
+   [
+    -29.82,
+    -30.06,
+    0.0
+   ],
+   [
+    29.82,
+    29.82,
+    5.8
+   ]
+  ],
+  "aro_home_a": [
+   [
+    -14.02,
+    -13.18,
+    0.0
+   ],
+   [
+    14.02,
+    13.02,
+    9.023
+   ]
+  ],
+  "aro_depot_mast_a": [
+   [
+    -1.18,
+    -1.18,
+    0.0
+   ],
+   [
+    1.18,
+    1.18,
+    11.6
    ]
   ]
  },
@@ -6612,6 +6871,140 @@
     1.22
    ]
   ],
+  "aro_depot_hall_a": [
+   [
+    13.65,
+    0.0,
+    -15.0,
+    15.0,
+    7.6,
+    15.0
+   ],
+   [
+    -15.0,
+    0.0,
+    -15.0,
+    -13.65,
+    7.6,
+    15.0
+   ],
+   [
+    -15.0,
+    0.0,
+    -15.0,
+    15.0,
+    7.6,
+    -12.9
+   ],
+   [
+    -13.7,
+    0.0,
+    -15.0,
+    -6.3,
+    3.0,
+    -11.3
+   ],
+   [
+    4.12,
+    0.0,
+    14.47,
+    4.88,
+    5.6,
+    15.09
+   ],
+   [
+    -4.88,
+    0.0,
+    14.47,
+    -4.12,
+    5.6,
+    15.09
+   ],
+   [
+    -15.0,
+    5.6,
+    14.5,
+    15.0,
+    7.6,
+    15.0
+   ]
+  ],
+  "aro_depot_mast_a": [
+   [
+    -0.45,
+    0.0,
+    -0.45,
+    0.45,
+    5.0,
+    0.45
+   ]
+  ],
+  "aro_depot_yard_a": [
+   [
+    -29.6,
+    0.0,
+    -29.8,
+    29.6,
+    2.6,
+    -29.4
+   ],
+   [
+    29.4,
+    0.0,
+    -29.6,
+    29.8,
+    2.6,
+    29.6
+   ],
+   [
+    -29.8,
+    0.0,
+    -29.6,
+    -29.4,
+    2.6,
+    29.6
+   ],
+   [
+    11.1,
+    0.0,
+    29.4,
+    29.6,
+    2.6,
+    29.8
+   ],
+   [
+    -29.6,
+    0.0,
+    29.4,
+    -1.1,
+    2.6,
+    29.8
+   ],
+   [
+    25.96,
+    0.0,
+    -13.0,
+    28.4,
+    5.2,
+    24.6
+   ],
+   [
+    -4.6,
+    0.0,
+    25.0,
+    -2.0,
+    2.7,
+    27.6
+   ],
+   [
+    -18.8,
+    0.0,
+    25.7,
+    -11.4,
+    2.9,
+    28.1
+   ]
+  ],
   "aro_dock_leveller_set": [
    [
     -1.75,
@@ -6764,6 +7157,88 @@
     2.0,
     0.9,
     0.105
+   ]
+  ],
+  "aro_home_a": [
+   [
+    -3.0,
+    0.0,
+    -11.0,
+    11.0,
+    7.4,
+    -1.0
+   ],
+   [
+    -0.2,
+    0.0,
+    -1.0,
+    4.4,
+    7.4,
+    0.6
+   ],
+   [
+    -13.8,
+    0.0,
+    -12.98,
+    13.8,
+    2.3,
+    -12.62
+   ],
+   [
+    13.62,
+    0.0,
+    -12.8,
+    13.98,
+    2.3,
+    12.8
+   ],
+   [
+    -13.98,
+    0.0,
+    -12.8,
+    -13.62,
+    2.3,
+    12.8
+   ],
+   [
+    -3.5,
+    0.0,
+    12.62,
+    13.8,
+    2.3,
+    12.98
+   ],
+   [
+    -13.8,
+    0.0,
+    12.62,
+    -11.3,
+    2.3,
+    12.98
+   ],
+   [
+    -11.4,
+    0.0,
+    -1.0,
+    -11.0,
+    3.1,
+    -0.6
+   ],
+   [
+    -11.4,
+    0.0,
+    -8.8,
+    -11.0,
+    3.1,
+    -8.4
+   ],
+   [
+    -13.0,
+    0.0,
+    -12.2,
+    -6.4,
+    2.4,
+    -9.8
    ]
   ],
   "aro_jersey_barrier_a": [
@@ -7464,6 +7939,32 @@
     6.0,
     4.8,
     9.0
+   ]
+  ],
+  "kano_keke_rank_a": [
+   [
+    2.87,
+    0.0,
+    1.575,
+    4.33,
+    1.86,
+    4.425
+   ],
+   [
+    -0.73,
+    0.0,
+    1.575,
+    0.73,
+    1.86,
+    4.425
+   ],
+   [
+    -4.33,
+    0.0,
+    1.575,
+    -2.87,
+    1.86,
+    4.425
    ]
   ],
   "kano_mansion_a": [
@@ -8270,6 +8771,16 @@
     10.2
    ]
   ],
+  "rg_ngn_container_shops_a": [
+   [
+    -6.6,
+    0.0,
+    -1.8,
+    6.6,
+    2.7,
+    0.6
+   ]
+  ],
   "rg_ngn_factory_a": [
    [
     -20.0,
@@ -8698,6 +9209,16 @@
     0.15
    ]
   ],
+  "rg_ngn_roadside_stalls_a": [
+   [
+    -7.9,
+    0.0,
+    -1.6,
+    -6.0,
+    2.5,
+    0.8
+   ]
+  ],
   "rg_ngn_spare_parts_row_a": [
    [
     -11.0,
@@ -8794,52 +9315,6 @@
     -4.0,
     2.6,
     12.2
-   ]
-  ],
-  "rg_ngn_container_shops_a": [
-   [
-    -6.6,
-    0.0,
-    -1.8,
-    6.6,
-    2.7,
-    0.6
-   ]
-  ],
-  "rg_ngn_roadside_stalls_a": [
-   [
-    -7.9,
-    0.0,
-    -1.6,
-    -6.0,
-    2.5,
-    0.8
-   ]
-  ],
-  "kano_keke_rank_a": [
-   [
-    2.87,
-    0.0,
-    1.575,
-    4.33,
-    1.86,
-    4.425
-   ],
-   [
-    -0.73,
-    0.0,
-    1.575,
-    0.73,
-    1.86,
-    4.425
-   ],
-   [
-    -4.33,
-    0.0,
-    1.575,
-    -2.87,
-    1.86,
-    4.425
    ]
   ]
  }

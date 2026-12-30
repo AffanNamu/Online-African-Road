@@ -87,7 +87,7 @@ def test_a_bake_that_cannot_fit_says_so():
 
 
 def test_the_baked_assets_are_the_solid_ones_and_the_glass_shelters_stay_on_the_palette():
-    assert len(REALISM) == 35 and len(CITY_NEW) == 28 and set(CITY_NEW) <= set(BAKED) and len(BAKED) == 35 + 28 + 6          # + family K (university, market, parked cars, roadside stalls, container shops, keke rank; 2026-11-16), baked at v001
+    assert len(REALISM) == 35 and len(CITY_NEW) == 28 and set(CITY_NEW) <= set(BAKED) and len(BAKED) == 35 + 28 + 6 + 3          # + family K (university, market, parked cars, roadside stalls, container shops, keke rank; 2026-11-16), baked at v001, and the hall, yard and home of family S (2026-12-27)
     for must in ("kano_mosque_grand_a", "rg_ngn_mosque_traditional_b", "kano_shopping_parade_a", "kano_office_block_a", "kano_midrise_apartments_a", "rg_ngn_warehouse_hall_a", "kano_bus_terminal_hall_a", "aro_container_stack_3"): assert must in BAKED, must
     for must_not in ("aro_bus_shelter_a", "kano_bus_shelter_long_a", "aro_streetlight_arm_single_a", "aro_road_sign_stop_a", "aro_noise_wall_set", "aro_guardrail_post_set"): assert must_not not in BAKED, must_not
     for a in BAKED: assert all(32 <= s <= 2048 and s & (s - 1) == 0 for s in SPECS[a]["surface"]) and len(SPECS[a]["surface"]) == 3, a
@@ -160,3 +160,15 @@ def test_the_wall_behind_a_proud_sign_board_takes_the_value_of_the_open_wall_aro
     i = next(k for k, F in enumerate(fr) if F["n"].y < -0.9 and F["area"] > 50); F = fr[i]; g = ao[i]; nv, nu = g.shape
     xs = F["u0"] + F["w"] * (0.04 + 0.92 * np.arange(nu) / (nu - 1)); zs = F["v0"] + F["h"] * (0.04 + 0.92 * np.arange(nv) / (nv - 1))
     behind = g[np.ix_((zs > 2.3) & (zs < 2.7), (xs > -0.4) & (xs < 0.4))]; assert behind.size and behind.min() > 0.72, np.round(behind, 2)     # 0.65 without the rule
+
+
+def test_only_the_newer_kits_glow_at_night_and_the_rest_of_their_bake_is_unchanged():
+    def street():
+        p = Part("t"); p.box(-20, -3, 0, 20, 3, 3, "plaster_cream", skip=("bottom",))
+        for i in range(18): p.box(-19 + 2 * i, -3.05, 1.0, -18 + 2 * i, -3, 2.2, "window_plain", skip=("bottom", "top", "back", "left", "right"))
+        return p
+    old, new, lit = SB.bake(street(), 256), SB.bake(street(), 256, rules=2), SB.bake(street(), 256, rules=2, flood=0.8)
+    assert old["glow"] is None, "a kit from before this rule gets no night image"
+    g = new["glow"]; assert g.shape == (128, 128, 3) and 0.3 < g.max() <= 1.0 and (g.max(axis=2) > 0.1).mean() < 0.25, "some rooms are lit, the walls are not"
+    assert np.array_equal(new["base"], lit["base"]) and (lit["glow"].max(axis=2) > 0.1).mean() > 3 * (g.max(axis=2) > 0.1).mean(), "floodlights reach the walls and change nothing by day"
+    share = (SB.room_light(np.linspace(0, 1, 2000, endpoint=False), 0.3).max(axis=1) > 0).mean(); assert abs(share - 0.3) < 0.01

@@ -73,6 +73,38 @@ def walking(rig: Rig, phase, stride=1.0, arms=1.0):
     return P
 
 
+RUN_HIP = [(0.0, 36), (0.12, 24), (0.25, 0), (0.36, -21), (0.48, -8), (0.62, 32), (0.76, 56), (0.88, 50)]
+RUN_KNEE = [(0.0, 20), (0.12, 40), (0.25, 30), (0.36, 14), (0.50, 72), (0.62, 104), (0.76, 82), (0.90, 32)]
+RUN_FOOT = [(0.0, 6), (0.10, 0), (0.24, -2), (0.36, -44), (0.50, -62), (0.66, -44), (0.82, -10), (0.93, 4)]
+
+
+def _bent(P, rig, s, k, upper, fore, out, inn):
+    """An arm with the elbow well bent (running, off balance): like `_arm`, the hand closed a little more."""
+    _arm(P, rig, s, k, upper, fore, out, inn); d0, _, n0 = hand_frame(rig, k); ax = np.cross(d0, n0)
+    for q in FINGERS:
+        for j, c in ((1, 42), (2, 48), (3, 26)): P.local[f"{q}_0{j}_{k}"] = rot(ax, c)
+
+
+def running(rig: Rig, phase, stride=1.0, lean=11.0):
+    """Getting out of the way in a hurry: the body leans into it, the knees come up, the elbows are bent. `stride` below 1: short quick steps in a narrow skirt."""
+    P = Pose(rig); tw = math.cos(2 * math.pi * phase); q = 0.55 + 0.45 * stride; P.g["pelvis"] = rot(Y, -9 * tw * stride) @ rot(X, lean * 0.5); P.g["spine_01"] = rot(Y, -2 * tw) @ rot(X, lean * 0.7); P.g["spine_02"] = rot(Y, 5 * tw) @ rot(X, lean * 0.9); P.g["spine_03"] = rot(Y, 11 * tw) @ rot(X, lean); P.g["neck_01"] = rot(Y, 3 * tw) @ rot(X, lean * 0.6); P.g["head"] = rot(X, lean * 0.2)
+    for s, k, ph in ((1.0, "l", phase), (-1.0, "r", phase + 0.5)):
+        _legs(P, rig, s, k, _curve(ph, RUN_HIP) * stride, _curve(ph, RUN_KNEE) * q, _curve(ph, RUN_FOOT) * q); sw = -math.cos(2 * math.pi * (ph + 0.02)); _bent(P, rig, s, k, sw * 34 - 14, sw * 40 + 78, 0.20, -0.22)
+    return P
+
+
+TIP = 50.0                                                   # degrees the game leans the `low` figure over (NetCore/CrowdMotion.cs): then it is on its hands and knees
+
+
+def stumbling(rig: Rig, low=False):
+    """Pushed off balance: a wide step, the arms thrown out. `low`: on hands and knees, as it is before the game tips the whole figure forward (so that the clothes hang as they do on somebody upright)."""
+    P = Pose(rig); a = 13 if low else 14; r = -3 if low else -13                                       # forward, and over to the left side
+    side = lambda f, g: rot([0, 0, 1], r * f) @ rot(X, a * g); P.g["pelvis"] = side(0.5, 0.45); P.g["spine_01"] = side(0.7, 0.7); P.g["spine_02"] = side(0.9, 0.95); P.g["spine_03"] = side(1.0, 1.15); P.g["neck_01"] = side(0.6, -0.6 if low else 0.7); P.g["head"] = side(0.2, -1.6 if low else 0.25)
+    if low: _legs(P, rig, 1.0, "l", 60, 98, -40, 0.14); _legs(P, rig, -1.0, "r", 47, 90, -46, 0.14); _bent(P, rig, 1.0, "l", 60, 66, 0.22, 0.06); _bent(P, rig, -1.0, "r", 50, 60, 0.26, 0.10)
+    else: _legs(P, rig, 1.0, "l", 34, 26, 4, 0.34); _legs(P, rig, -1.0, "r", -12, 34, -30, 0.20); _bent(P, rig, 1.0, "l", 44, 78, 0.95, 0.55); _bent(P, rig, -1.0, "r", -22, 30, 0.90, 0.70)
+    return P
+
+
 def standing(rig: Rig, sway=0.0, seed=0):
     """At ease: the weight on one leg, the other knee a little bent; the arms hang. `sway` -1..1 shifts it slightly, as people do."""
     side = 1 if seed % 2 == 0 else -1; P = Pose(rig); P.g["pelvis"] = rot([0, 0, 1], side * (2.6 + 0.5 * sway)); P.g["spine_01"] = rot([0, 0, 1], side * 0.6) @ rot(X, 1); P.g["spine_02"] = rot([0, 0, 1], -side * (1.2 + 0.4 * sway)); P.g["spine_03"] = rot(Y, 1.5 * sway) @ rot([0, 0, 1], -side * 1.4); P.g["neck_01"] = rot(X, 3); P.g["head"] = rot(Y, 7 * side + 5 * sway) @ rot(X, 2)

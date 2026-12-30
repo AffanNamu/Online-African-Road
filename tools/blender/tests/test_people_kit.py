@@ -55,6 +55,20 @@ def test_a_foot_on_the_ground_stays_where_it_is(people):
         assert abs(run - want) < 0.07 * want, (n, round(run, 2))
 
 
+def test_they_run_and_go_down_on_hands_and_knees(people):
+    """Getting out of the way of a car: the foot that carries a runner moves back as far as the game moves them on (NetCore/CrowdMotion.cs RunCycle), the knees come up, the body leans into it; and the figure
+    that goes down has its hands and knees on the ground once the game leans it over (TipDown)."""
+    from people_kit.gait import TIP, grounded, running, stumbling
+    cs = (ROOT / "Assets/_Project/Scripts/NetCore/CrowdMotion.cs").read_text(); num = lambda k: float(re.search(k + r" = ([0-9.]+)f", cs).group(1)); assert num("TipDown") == TIP
+    for n, p in people.items():
+        child = n.startswith(("boy", "girl")); v0 = np.asarray(next(q for q in p.fig.parts if q["name"] == "shoe_l")["verts"], float); mid = np.argsort(np.abs(v0[:, 2] - np.median(v0[:, 2])) + v0[:, 1] * 3)[:6]
+        z = [p.rig.skin(v0, bone="foot_l", pose=running(p.rig, i / 24, p.stride).solve())[mid, 2].mean() for i in (2, 7)]; assert abs((z[0] - z[1]) / 5 * 24 - num("RunCycleChild" if child else "RunCycle")) < 0.12, n
+        at = lambda tr, b: tr[0][p.rig.index[b]] @ p.rig.head[p.rig.index[b]] + tr[1][p.rig.index[b]]
+        up = grounded(running(p.rig, 0.76, p.stride), [(v0, "foot_l")]); assert at(up, "calf_l")[1] > at(up, "calf_r")[1] + 0.11 * p.fig.k, n; assert at(up, "neck_01")[2] > at(up, "pelvis")[2] + 0.05, n
+        low = stumbling(p.rig, low=True).solve(); a = np.radians(TIP); y = {b: at(low, b)[1] * np.cos(a) - at(low, b)[2] * np.sin(a) for b in ("hand_l", "hand_r", "calf_l", "calf_r", "pelvis", "neck_01", "head")}
+        ground = min(y["hand_l"], y["hand_r"]); assert abs(y["hand_l"] - y["hand_r"]) < 0.13 and abs(min(y["calf_l"], y["calf_r"]) - ground) < 0.17, (n, y); assert y["neck_01"] - ground > 0.3 * p.fig.k and y["pelvis"] - ground > 0.2 * p.fig.k, (n, y)
+
+
 def test_cloth_looks_outwards_and_nothing_pokes_through(people, poses):
 
     for n, p in people.items():
@@ -97,11 +111,12 @@ def test_export_reads_back_as_the_game_reads_it(tmp_path):
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True); d, pics = EX.export_design("boy_school", 0, log=lambda *_: None); assert sorted(pics) == [0, 1, 2, 3, 4, 5]
     size = EX.write([d], tmp_path / "people.bytes"); a = EX.read(tmp_path / "people.bytes")
-    assert size == (tmp_path / "people.bytes").stat().st_size and a["version"] == EX.VERSION and a["walk"] == 8 and a["idle"] == 4
+    assert size == (tmp_path / "people.bytes").stat().st_size and a["version"] == EX.VERSION and a["walk"] == 8 and a["idle"] == 4 and a["run"] == 6 and a["fall"] == 2
     D = a["designs"][0]; assert D["id"] == "boy_school" and D["child"] and D["skin_tiles"] == [0, 1, 2] and D["cloth_tiles"] == [3, 4, 5]
     n0, n1, n2 = (len(l["tris"]) for l in D["lods"]); assert 2400 < n0 <= 4400 and 800 < n1 <= 1300 and 200 < n2 <= 450
+    assert [len(l["frames"]) for l in D["lods"]] == [20, 20, 12]
     for L in D["lods"]:
-        n = len(L["group"]); assert L["tris"].max() < n and set(np.unique(L["group"])) == {0, 1} and len(L["frames"]) == 12 and (L["uv"] >= 0).all() and (L["uv"] <= 1).all()
+        n = len(L["group"]); assert L["tris"].max() < n and set(np.unique(L["group"])) == {0, 1} and (L["uv"] >= 0).all() and (L["uv"] <= 1).all()
         for i, (p, q) in enumerate(L["frames"]):
             assert np.abs(p).max() < 2.0 and -0.06 < p[:, 1].min() < 0.06, (i, p[:, 1].min()); assert np.allclose(np.linalg.norm(q, axis=1), 1.0, atol=0.03)
             if i == 8: head = p[(L["group"] == 0) & (p[:, 1] > p[:, 1].max() - 0.25)]; assert head[:, 2].max() > 0.05                 # the figure faces +z

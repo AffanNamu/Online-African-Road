@@ -2,6 +2,15 @@
 
 The city is one route, `ng-kano-city`, generated from the master plan's own road graph (`docs/kano/city/city_plan.json`, KSA-1, 10 km x 10 km) by `tools/kano/make_city.py`. E1, F1 and Phase 1 are test environments, not the city. On the world map: Kano panel, DRIVE HERE, **Kano City** (first).
 
+## A bigger city (2026-12-28, after the owner's test on a phone: "Kano look like village the way it is for now")
+
+- **Taller and closer buildings.** Office blocks, hotels, flats and towers of the shared kits (`TALL`, `STOREY`, `CIVIC_BIG` in `tools/kano/make_city.py`) stand along the A2, the ring road and the radials in two rows, storey buildings with shops below on the other streets. About 1,640 buildings are 24 m or taller; the far ones are drawn from anywhere in the city (`skyline`, as in the other cities).
+- **The city begins at its entrance.** Eleven streets off the A2 with back streets between them (`a2_quarters`) reach from its first metres to the interchange.
+- **No empty corners.** `corners()` draws every road and every building strip on a 2 m grid and fills each stretch of roadside that is still free with the tallest kind of building that fits.
+- **Wider roads.** Neighbourhood streets 8.8 m of tarmac (6.6 before), collectors 10 m (8), each side of a divided road 8.6 m (7.6), the A2 three lanes each way (two). Every other city takes these profiles.
+- **Roundabouts.** 17 instead of 10: the radials now cross the middle ring at roundabouts. Five centrepieces take turns (`tools/kano/ring_islands.py`): a fountain, a flower hill, a golden crown, three talking drums, three pouring calabashes. The water of the fountain and the calabashes moves (`World/FountainWater.cs`, `NetCore/FountainJets.cs`). The other cities get up to eight each where two big streets cross with room around (`citygen.roundabouts`).
+- Still empty, by the owner's rule: everything inside the old wall and the D07 suburb. The numbers in the table below are those of 2026-11-16.
+
 ## Built (level 1 and 2; the WebGL build and drive run in CI)
 
 | Part | What | Size |

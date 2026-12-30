@@ -174,7 +174,9 @@ namespace ARO.NetCore
         public bool faceRoad = true;
         public bool fixedDensity;               // true = the quality tier's prop density does not thin this rule (street lights keep their regular spacing on every tier); a density of 0 still removes everything
         public float exclusionMargin = -1f;     // metres of clearance kept beyond the road formation; -1 = the engine default (PropScatter.ExclusionMargin, 3 m). Street lights stand close to the road and ask for less
+        public bool clearOfPoles;              // opt-in, with clearLength/clearDepth: also kept off the street lights, power poles and shelters placed before it (put this rule after theirs)
         public float clearLength, clearDepth;   // opt-in: a long prop (a row of parked cars) is kept off every road, island and plate at five points along its length (metres along the road), with half its depth added to the margin; 0 = the centre point only, as before
+        public bool hidesView;                  // opt-in: nothing of this rule stands in the circles of RouteSpec.openViews
         public bool allRoads;                   // opt-in (the Kano city): the rule also runs along every road of the network (E5 roads, junction side roads; not roundabout rings), over each road's whole length (sFrom/sTo are main-road stations). False = the main road only, as every route before it
     }
 
@@ -193,6 +195,7 @@ namespace ARO.NetCore
         public float densityScale = 1f;                 // multiplies the quality-tier traffic density on this route
         public float speedLimitScale = 1f;
         public string style = "";                       // how the computer drivers drive here: "calm" (also when empty), "brisk" or "hurried" (DrivingStyle, docs/DRIVING_STYLES.md)
+        public float[] smallMotorcycleArea = new float[0];     // corner points (x, z, x, z ...) of the area where only small electric motorcycles run (MotorcycleRule); empty: normal ones everywhere
         public string[] vehicleMix = new string[0];     // catalog vehicle ids / categories, informational until production traffic models exist
         public bool network;                            // traffic on every road and roundabout of the route (NetTrafficSim, docs/TRAFFIC_NETWORK_PROPOSAL.md); false = the single-corridor model on the main road, as always
     }
@@ -211,7 +214,7 @@ namespace ARO.NetCore
         public float detailAmplitude = 0.8f, detailWavelength = 60f;
         public float maxEmbankmentSlope = 0.5f;                 // rise/run of cut and fill slopes (0.5 = 1:2)
         public float minBlendDistance = 6f;
-        public string materialByZone = "";                      // reserved
+        public string materialByZone = "";                      // "" = the savanna ground; "coast" = worn concrete, tarmac and grey sand, "garden" = mown grass over red-brown earth (WorldMaterials)
     }
 
     [Serializable]
@@ -236,6 +239,20 @@ namespace ARO.NetCore
         public RingSpec[] rings;                // optional (E5, schemaVersion 3): roundabouts on the main road; null = none
         public FrontageRule[] frontage;         // optional (schemaVersion 3): blocks and lots of buildings along a road (Frontage.cs); null = none
         public FrontageMixSpec[] mixes;         // optional: lot lists that frontage rules share by id (FrontageRule.mixId, anchorsId) instead of each repeating its own (FrontageShared); null = none
+
+        public float areaMetres;                // optional: how far from the middle of a loaded area the next loading map comes up (AreaPlan); 0 = the default for a city network, none for a road
+        public int[] electricOnlyLand = new int[0];      // optional: numbers of `water.land` outlines where only small electric motorcycles may drive (MotorcycleRules.cs): Yola and Jimeta, south of the Benue bridge
+        public float walkwayPeople = 1.6f;      // optional: people walking on each 100 m of a street's walkway by day (Crowd.cs); a crowded city like Lagos has several times the usual number
+        public RunOnSpec[] runOn;               // optional: roads that run on past the place where a player leaves the map (RoadEnds.cs); null = none
+        public WaterSpec water;                 // optional: open water round the route's land (Water.cs); no land outlines = none
+        public float[] openViews = new float[0];   // optional circles x, z, radius before a landmark: a rule with `hidesView` (street trees) places nothing there, so the building can be seen from the road
+        public GreenerySpec greenery;           // optional: trees on the open ground between the buildings (Greenery.cs); no kinds = none
+        public HillSpec[] hills;                // optional: great rocks and hills that stand beyond the loaded ground (FarHills.cs); null = none
+        public WoodSpec[] woods;                // optional: woods on land no road reaches, drawn from afar (FarHills.cs); null = none
+        public FleetSpec[] fleets;              // optional: ships, boats and trains (Fleet.cs); null = none
+        public RailSpec[] rails;                // optional: railways on viaducts with their stations (Fleet.cs); null = none
+        public RoadTroubleSpec[] troubles;      // optional: broken stretches and road works (Fleet.cs); null = none
+        public SkylineSet[] skyline;            // optional: the tall buildings that are seen from far beyond the loaded chunks (Water.cs); null = none
 
         [NonSerialized] internal bool SharedResolved;   // FrontageShared.Resolve has run on this spec (not route data: neither serializer writes or reads it)
     }
