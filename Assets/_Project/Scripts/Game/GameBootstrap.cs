@@ -77,13 +77,15 @@ namespace ARO.Game
             var help = new GameObject("RoadsideHelp").AddComponent<RoadsideHelp>(); help.Init(drive);      // a broken, stuck or empty vehicle: the call for help, the recovery truck, the garage
             var flow = new GameObject("GameFlow").AddComponent<GameFlow>(); flow.Init(svc, drive, hud, bus);
 
+            var yard = new GameObject("YardTrucks").AddComponent<YardTrucks>();      // the other trucks of the depot
             if (haveModel)
             {   // open water and the far skyline (a route that has them), and the loading map between the areas of a city. On a test page the loading map is off for Kano (its tests are older than it) unless with ?area=1.
                 AreaLoader loader = null; WaterSheet.Create(route, worldMats); FarHills.Create(route, worldMats, tier.Name == "low" ? 0.35f : tier.Name == "medium" ? 0.65f : 1f); if (PropInstancer.Enabled) streamer.instancer.SetSkyline(ARO.NetCore.Railway.WithRails(route.Model.Spec), streamer.chunkSize, tier.Name == "low" ? 8 : tier.Name == "medium" ? 16 : 40);
                 if (PropInstancer.Enabled) streamer.instancer.SetFleets(route.Model.Spec.fleets, tier.Name == "low" ? 0.6f : tier.Name == "medium" ? 0.8f : 1f);     // ships, boats and trains
-                bool test = SmokeMode.Drive && route.Model.Water == null && !ARO.NetCore.HillGeometry.Any(route.Model.Spec) && !Application.absoluteURL.Contains("area=1");
+                bool test = SmokeMode.Drive && SmokeMode.Place == null && route.Model.Water == null && !ARO.NetCore.HillGeometry.Any(route.Model.Spec) && !Application.absoluteURL.Contains("area=1");
                 if (!test && !(SmokeMode.Drive && Application.absoluteURL.Contains("area=0"))) loader = AreaLoader.Create(drive, streamer, route, () => svc.Session.State == ARO.NetCore.SessionState.InSession, ARO.NetCore.DriveRegions.Get(route.Model.Spec.routeId).Name);
                 FountainWater.Create(route, tier.Name == "low" ? 110 : tier.Name == "medium" ? 200 : 320, tier.Name == "low" ? 90f : 150f);     // the running water of the roundabouts
+                if (loader != null) loader.Also = () => drive.Vehicle == null || yard.ReadyAt(drive.Vehicle.transform.position);
                 RoadEndWalls.Build(route); var gates = GateKeeper.Create(drive, route); if (gates != null) { gates.Blocked = flow.CannotTravel; gates.Go = flow.TravelTo; }           // the roads on to the next maps
                 if (GateKeeper.TravelCover.Up) { if (loader != null) loader.Ready += GateKeeper.TravelCover.Hide; else drive.VehicleSpawned += v => GateKeeper.TravelCover.Hide(); }
                 if (CityCam.TryParse(SmokeMode.Cams, out var camAt, out var camLook)) { var cc = new GameObject("CityCam").AddComponent<CityCam>(); cc.Drive = drive; cc.Loader = loader; cc.At = camAt; cc.Look = camLook; }
@@ -93,6 +95,7 @@ namespace ARO.Game
             var traffic = new GameObject("Traffic").AddComponent<TrafficManager>();
             traffic.route = route; traffic.bodyTemplate = truckBody; traffic.tier = tier;
             if (Application.absoluteURL != null && Application.absoluteURL.Contains("smoke=")) { var ms = System.Text.RegularExpressions.Regex.Match(Application.absoluteURL, "[?&]style=([a-z]+)"); if (ms.Success) ARO.Core.RuntimeSettings.TestDrivingStyle = ms.Groups[1].Value; ARO.Core.RuntimeSettings.TestSmallMotorcycles = Application.absoluteURL.Contains("ebikes=1"); }
+            yard.Init(haveModel ? route.Model : null, traffic);
             new GameObject("TrailerYard").AddComponent<TrailerYard>().Init(drive, traffic);      // the bodies of the long trucks: silent unless the player drives a head
             var desk = new GameObject("ContractDesk").AddComponent<ContractDesk>(); desk.Init(drive, svc, route);      // loads for other cities, from the depot of every map (docs/CONTRACTS.md)
             new GameObject("WarehouseStop").AddComponent<WarehouseStop>().Init(drive, svc, flow.AcceptHere);      // a head alone may take a job at any warehouse it stops at

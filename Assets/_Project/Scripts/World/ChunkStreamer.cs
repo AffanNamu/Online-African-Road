@@ -309,7 +309,7 @@ namespace ARO.World
             {
                 var mb = SiteGeometry.BuildChunk(plate, o.x, o.z, o.x + chunkSize, o.z + chunkSize, org);
                 if (mb.IsEmpty) continue;
-                Collision("SiteCollision_" + plate.Id, mb, RoadSub.Asphalt, RoadSub.Shoulder, RoadSub.Concrete, RoadSub.Kerb, RoadSub.KerbPainted, RoadSub.Sidewalk);
+                Collision("SiteCollision_" + plate.Id, mb, RoadSub.Asphalt, RoadSub.Shoulder, RoadSub.Concrete, RoadSub.Kerb, RoadSub.KerbPainted, RoadSub.Sidewalk, RoadSub.Drain);
                 Surface(mb);
             }
             if (m.Water != null)                 // the sea wall and the quay of this piece of shore; solid, so nobody drives into the lagoon

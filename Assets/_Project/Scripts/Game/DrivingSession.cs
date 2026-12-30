@@ -369,7 +369,7 @@ namespace ARO.Game
         async System.Threading.Tasks.Task LoadCargo()
         {
             _busy = true; Say("Loading cargo...");
-            var r = await JobServer.Start(AssignmentId, Vehicle.transform.position);   // server stamps started_at: the clock for delivery validation
+            var r = await JobServer.Load(AssignmentId, Vehicle.transform.position);   // server stamps started_at: the clock for delivery validation
             _busy = false;
             if (!r.Ok) { Say(r.UserMessage, 6f, ARO.NetCore.Severity.Error); _retryAt = Time.time + 5f; if (r.ErrorCode == "invalid_state") Phase = JobPhase.ToDestination; return; }
             Phase = JobPhase.ToDestination; _nextSample = Time.time + SampleInterval;
