@@ -153,11 +153,12 @@ jobs:
         with: { name: 'pictures-${{ matrix.race }}', path: 'race-*', if-no-files-found: warn }
 
   players:
-    name: Two players find each other for a race
+    name: Two players find each other for a race (${{ matrix.kind }})
     needs: build
     if: ${{ always() && !cancelled() && (needs.build.result == 'success' || contains(github.event.head_commit.message, '[test-build:')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { kind: [quick, together] } }
     permissions: { contents: read, actions: read }
     env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: postgres }
     steps:
@@ -178,12 +179,12 @@ jobs:
         run: |
           E2E_BUILD_DIR="$PWD/Builds/WebGL" tools/e2e/up.sh
           source /tmp/aro-e2e.env
-          node tools/webgl-rooms.js race-players quick
+          node tools/webgl-rooms.js race-players-${{ matrix.kind }} ${{ matrix.kind }}
       - if: failure()
         run: tail -n 60 /tmp/aro-e2e-postgrest.log /tmp/aro-e2e-shim.log || true
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: 'pictures-players', path: 'race-players*', if-no-files-found: warn }
+        with: { name: 'pictures-players-${{ matrix.kind }}', path: 'race-players*', if-no-files-found: warn }
 
   publish:
     name: Publish the pictures
