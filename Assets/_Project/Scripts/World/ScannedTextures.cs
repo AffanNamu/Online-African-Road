@@ -70,7 +70,7 @@ namespace ARO.World
             int w = src.width, h = src.height; var px = src.GetPixels32();
             var lut = new byte[256]; float k = Mathf.Clamp(tint, 0.3f, 2f);
             for (int i = 0; i < 256; i++) lut[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.LinearToGammaSpace(Mathf.GammaToLinearSpace(i / 255f) * k) * 255f), 0, 255);
-            if (half && w >= 4 && h >= 4)
+            if (half && w > 512 && h > 512)      // the page may already bring them at the size of a phone (tools/testpage/assemble.sh)
             {
                 int hw = w / 2, hh = h / 2; var q = new Color32[hw * hh];
                 for (int y = 0; y < hh; y++)

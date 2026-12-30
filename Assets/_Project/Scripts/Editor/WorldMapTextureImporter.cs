@@ -20,7 +20,7 @@ namespace ARO.Editor
             t.mipmapEnabled = true; t.filterMode = FilterMode.Trilinear; t.anisoLevel = 4; t.wrapMode = TextureWrapMode.Clamp;
             t.npotScale = TextureImporterNPOTScale.None; t.isReadable = false; t.streamingMipmaps = false;
             t.maxTextureSize = 2048; t.textureCompression = TextureImporterCompression.Compressed; t.crunchedCompression = false; t.compressionQuality = 75;
-            Platform(t, "WebGL", TextureImporterFormat.DXT1); Platform(t, "Android", TextureImporterFormat.ASTC_6x6); Platform(t, "iPhone", TextureImporterFormat.ASTC_6x6);
+            Platform(t, "WebGL", ContentTextureImporter.Phones ? TextureImporterFormat.ETC_RGB4Crunched : TextureImporterFormat.DXT1); Platform(t, "Android", TextureImporterFormat.ASTC_6x6); Platform(t, "iPhone", TextureImporterFormat.ASTC_6x6);
         }
 
         static void Platform(TextureImporter t, string name, TextureImporterFormat fmt) =>
