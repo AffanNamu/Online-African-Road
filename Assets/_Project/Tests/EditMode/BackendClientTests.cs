@@ -169,6 +169,8 @@ namespace ARO.Tests
             Assert.AreEqual("owned", sk.items.First(x => x.id == "midnight_black").state);
             var q = Parse<ServiceQuote>("get_vehicle_service_quote"); Assert.IsFalse(string.IsNullOrEmpty(q.vehicle_id)); Assert.GreaterOrEqual(q.fuel_capacity_l, q.fuel_l); Assert.AreEqual(2.0, q.fuel_price_per_l, 0.001); Assert.GreaterOrEqual(q.balance, 0L);
             Assert.AreEqual(q.repair_needed, q.repair_cost > 0);
+            Assert.IsTrue(q.wear_known); Assert.IsTrue(q.service_needed); Assert.AreEqual(80.0, q.oil_wear_pct, 0.001); Assert.AreEqual(q.service_cost, q.oil_cost + q.brakes_cost + q.tyres_cost); Assert.AreEqual(80f, q.Wear.Oil, 0.001f);
+            var sv = Parse<ServiceResult>("service_vehicle"); Assert.AreEqual(q.service_cost, sv.cost); Assert.AreEqual(0.0, sv.oil_wear_pct, 0.001); Assert.IsTrue(sv.wear_known);
         }
 
         [Test] public void ConvoyRulesNearbyPlayersServersAndSafetyRepliesParse()

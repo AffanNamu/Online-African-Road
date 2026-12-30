@@ -49,6 +49,7 @@ namespace ARO.Backend
     {
         public string id, definition_id, name, model, nickname, category, status, acquired_at;
         public bool selected; public double condition_pct, damage_pct, fuel_l, fuel_capacity_l, fuel_pct, mileage_km, top_speed_kmh;
+        public bool wear_known; public double oil_wear_pct, brakes_wear_pct, tyres_wear_pct;      // false on a server without the service (migration 20261231000001): the parts then count as new
         public int cargo_capacity_kg, passenger_capacity; public VehicleCustomization customization;
         public bool Exists => !string.IsNullOrEmpty(id);
     }
@@ -75,8 +76,13 @@ namespace ARO.Backend
     {
         public string vehicle_id, server_time; public double condition_pct, damage_pct, fuel_l, fuel_capacity_l, fuel_price_per_l, refuel_liters;
         public long balance, repair_cost, refuel_cost; public bool repair_needed, can_repair, can_refuel;
+        public bool wear_known, service_needed, can_service; public long service_cost, oil_cost, brakes_cost, tyres_cost; public double oil_wear_pct, brakes_wear_pct, tyres_wear_pct;
+        public ARO.NetCore.VehicleWear Wear => new ARO.NetCore.VehicleWear(oil_wear_pct, brakes_wear_pct, tyres_wear_pct);
+        public long CostOf(ARO.NetCore.WearPart p) => p == ARO.NetCore.WearPart.Oil ? oil_cost : p == ARO.NetCore.WearPart.Brakes ? brakes_cost : tyres_cost;
     }
     [Serializable] public class RepairResult { public long cost; }
+    /// <summary>service_vehicle's answer: what it cost and how worn the parts are now.</summary>
+    [Serializable] public class ServiceResult { public long cost, balance; public bool wear_known; public double oil_wear_pct, brakes_wear_pct, tyres_wear_pct; }
     /// <summary>buy_fuel's answer: the litres sold, their price and the tank level right after the pump (what the game shows).</summary>
     [Serializable] public class FuelPurchase { public double liters, fuel_l; public long cost; }
 

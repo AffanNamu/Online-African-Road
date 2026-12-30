@@ -196,7 +196,7 @@ namespace ARO.Game
         void Remember()
         {
             _backVehicle = null; var v = _drive.Vehicle; if (v == null || v.definition == null) return;
-            _backVehicle = new OwnedVehicleDto { id = _drive.VehicleId, definition_id = v.definition.id, fuel_l = v.fuelL, damage_pct = v.damagePct }; _backPos = v.transform.position; _backRot = Quaternion.Euler(0f, v.transform.eulerAngles.y, 0f);
+            _backVehicle = new OwnedVehicleDto { id = _drive.VehicleId, definition_id = v.definition.id, fuel_l = v.fuelL, damage_pct = v.damagePct, wear = v.Wear }; _backPos = v.transform.position; _backRot = Quaternion.Euler(0f, v.transform.eulerAngles.y, 0f);
         }
 
         // ------------------------------------------------------------------------------------------------------------------ the race

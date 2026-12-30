@@ -189,13 +189,28 @@ namespace ARO.Game
             // state (left)
             Ui.Label(_stage, "Condition", "SemiBold", 18, Soft, X + 28, Y + 70, 160, 24); Ui.Bar(_stage, X + 190, Y + 78, 330, 10, (float)(q.condition_pct / 100.0), cc); Ui.Label(_stage, q.condition_pct.ToString("0") + "%  " + VehicleRules.ConditionText(q.condition_pct), "SemiBold", 16, White, X + 540, Y + 70, 380, 24);
             Ui.Label(_stage, "Fuel", "SemiBold", 18, Soft, X + 28, Y + 110, 160, 24); Ui.Bar(_stage, X + 190, Y + 118, 330, 10, fp / 100f, fc); Ui.Label(_stage, $"{q.fuel_l:0} / {q.fuel_capacity_l:0} L", "SemiBold", 16, White, X + 540, Y + 110, 380, 24);
-            Ui.Label(_stage, "Your balance", "SemiBold", 18, Soft, X + 28, Y + 150, 160, 24); Ui.Label(_stage, GarageRules.Naira(q.balance), "Bold", 18, Lime, X + 190, Y + 150, 330, 24);
-            Ui.Label(_stage, "Engine, tyre and brake condition are not tracked yet: the game keeps one condition value per vehicle.", "Regular", 15, Muted, X + 28, Y + 196, 900, 24);
+            if (q.wear_known)
+            {   // what distance has worn, and a service of one part
+                var w = q.Wear; float ry = Y + 150;
+                foreach (var part in VehicleWear.All)
+                {
+                    var p = part; float worn = w.Of(p); Color wc = worn < VehicleWear.Feels ? Brand.Good : worn < VehicleWear.Due ? Gold : Brand.Bad;
+                    Ui.Label(_stage, VehicleWear.Name(p), "SemiBold", 18, Soft, X + 28, ry, 160, 24); Ui.Bar(_stage, X + 190, ry + 8, 330, 10, Mathf.Clamp01(1f - worn / 100f), wc); Ui.Label(_stage, VehicleWear.State(worn), "SemiBold", 16, White, X + 540, ry, 180, 24);
+                    if (worn >= 5f)
+                    {
+                        bool can = q.balance >= q.CostOf(p); Ui.Outlined(_stage, "PartBg", new Color(0.12f, 0.14f, 0.19f), can ? Gold : new Color(1, 1, 1, 0.15f), X + 726, ry - 6, 210, 34, 9, 1.4f); Ui.Label(_stage, "Change " + GarageRules.Naira(q.CostOf(p)), "Bold", 16, can ? Gold : Muted, X + 726, ry - 1, 210, 24, TextAnchor.UpperCenter);
+                        Ui.Click(_stage, "Btn_GarPart_" + VehicleWear.Key(p), X + 726, ry - 6, 210, 34, () => { if (_gBusy) return; if (can) _ = DoWear(v, VehicleWear.Key(p)); else Toast("Not enough money"); });
+                    }
+                    ry += 40;
+                }
+                Ui.Label(_stage, "Your balance", "SemiBold", 18, Soft, X + 28, ry, 160, 24); Ui.Label(_stage, GarageRules.Naira(q.balance), "Bold", 18, Lime, X + 190, ry, 330, 24);
+            }
+            else { Ui.Label(_stage, "Your balance", "SemiBold", 18, Soft, X + 28, Y + 150, 160, 24); Ui.Label(_stage, GarageRules.Naira(q.balance), "Bold", 18, Lime, X + 190, Y + 150, 330, 24); }
             // actions (right)
             float ax = X + W - 560; bool canR = q.repair_needed && q.can_repair, canF = q.refuel_liters > 0.05 && q.can_refuel;
             MaintBtn(ax, Y + 64, "Btn_GarRepair", GarageRules.RepairLabel(q.repair_needed, q.repair_cost), canR, q.repair_needed && !q.can_repair ? "Not enough money" : null, () => _ = DoService(v, true));
             MaintBtn(ax, Y + 134, "Btn_GarRefuel", GarageRules.RefuelLabel(q.refuel_liters, q.refuel_cost), canF, q.refuel_liters > 0.05 && !q.can_refuel ? "Not enough money" : null, () => _ = DoService(v, false));
-            MaintBtn(ax, Y + 204, "Btn_GarService", "Service", false, "There is no service system yet", () => Toast("There is no service system yet."));
+            MaintBtn(ax, Y + 204, "Btn_GarService", GarageRules.ServiceLabel(q.wear_known, q.service_needed, q.service_cost), q.wear_known && q.service_needed && q.can_service, !q.wear_known ? "Opens soon" : q.service_needed && !q.can_service ? "Not enough money" : null, () => _ = DoWear(v, "all"));
             if (_gBusy) Ui.Label(_stage, _gBusyText, "Bold", 18, Gold, ax, Y + 280, 520, 26, TextAnchor.UpperCenter);
         }
 
@@ -213,6 +228,16 @@ namespace ARO.Game
             Debug.Log($"[Garage] {(repair ? "repair" : "refuel")} ok={r.Ok} error={r.ErrorCode}"); _gBusy = false;
             if (r.Ok && repair && _drive != null && _drive.Vehicle != null && _drive.VehicleId == v.id) _drive.Vehicle.damagePct = 0f;      // the vehicle that waits on the road is whole again too
             Toast(r.Ok ? (repair ? "Repaired." : "Tank filled.") : (repair ? "Repair failed. " : "Refuel failed. ") + (r.UserMessage ?? "Try again."), 4f);
+            await _svc.Garage.LoadGarage(); await LoadQuote(); _ = RefreshSnapshot(); if (this == null) return; RefreshGarage();
+        }
+
+        /// <summary>New oil, brakes or tyres (or all that is worn): the server charges and answers; the vehicle that waits on the road gets its new parts too.</summary>
+        async Task DoWear(VehicleInfo v, string part)
+        {
+            _gBusy = true; _gBusyText = "In the workshop..."; Refill("GarBottom", BuildGarBottom);
+            var r = await _svc.Garage.Service(v.id, part); if (this == null) return; Debug.Log($"[Garage] service part={part} ok={r.Ok} error={r.ErrorCode}"); _gBusy = false;
+            if (r.Ok && _drive != null && _drive.Vehicle != null && _drive.VehicleId == v.id) { var n = r.Value; _drive.Vehicle.Wear = new VehicleWear(n.oil_wear_pct, n.brakes_wear_pct, n.tyres_wear_pct); }
+            Toast(r.Ok ? (part == "oil" ? "New oil is in." : part == "brakes" ? "New brakes are on." : part == "tyres" ? "New tyres are on." : "Service done.") : "Service failed. " + (r.UserMessage ?? "Try again."), 4f);
             await _svc.Garage.LoadGarage(); await LoadQuote(); _ = RefreshSnapshot(); if (this == null) return; RefreshGarage();
         }
 

@@ -47,6 +47,8 @@ namespace ARO.Backend
             ["skin_not_owned"] = "Buy that paint first.",
             ["tank_full"] = "The tank is already full.",
             ["invalid_reading"] = "The fuel gauge reading was not valid. Try again.",
+            ["nothing_to_service"] = "Oil, brakes and tyres are still as good as new.",
+            ["invalid_part"] = "The garage does not know this part.",
             ["nothing_to_repair"] = "There is nothing to repair.",
             ["route_not_found"] = "That route no longer exists.",
             ["not_at_stop"] = "Drive to the stop and come to a halt.",

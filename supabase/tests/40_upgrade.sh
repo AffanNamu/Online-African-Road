@@ -115,6 +115,7 @@ BAD=$(q -c "select count(*) from profiles where username !~ '^[a-z0-9_]{3,24}\$'
 DUP=$(q -c "select count(*) - count(distinct username) from profiles"); same "duplicate usernames" "0" "$DUP"
 same "collision resolved (driver_one + a suffixed twin)" "2" "$(q -c "select count(*) from profiles where username like 'driver_one%'")"
 same "unicode name gets a safe handle" "1" "$(q -c "select count(*) from profiles where display_name = 'Zoë Ünï' and username ~ '^[a-z0-9_]{3,24}\$'")"
+same "a vehicle that has already driven starts with new oil, brakes and tyres" "0.0/0.0/0.0" "$(q -c "select testkit.as_user('$LARRY', 'select (i->>''oil_wear_pct'') || ''/'' || (i->>''brakes_wear_pct'') || ''/'' || (i->>''tyres_wear_pct'') from (select list_my_vehicles()->''items''->0 as i) x')")"
 same "lifetime earnings backfilled from the ledger" "$LARRY_EARN" "$(q -c "select lifetime_earnings from profiles where id='$LARRY'")"
 same "players without earnings stay at 0" "0" "$(q -c "select sum(lifetime_earnings) from profiles where id <> '$LARRY'")"
 same "players from before onboarding are not asked to onboard again" "0" "$(q -c "select count(*) from profiles where onboarded_at is null")"

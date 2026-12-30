@@ -182,6 +182,7 @@ namespace ARO.NetCore
 
         /// <summary>Quote lines of the Maintenance section, all numbers from the server's quote.</summary>
         public static string RepairLabel(bool needed, long cost) => needed ? "Repair " + Naira(cost) : "Nothing to repair";
+        public static string ServiceLabel(bool known, bool needed, long cost) => !known ? "Service" : needed ? "Full service " + Naira(cost) : "No service needed";
         public static string RefuelLabel(double liters, long cost) => liters > 0.05 ? "Refuel " + liters.ToString("0") + " L " + Naira(cost) : "Tank full";
     }
 }

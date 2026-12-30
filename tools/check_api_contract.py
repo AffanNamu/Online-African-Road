@@ -129,7 +129,7 @@ def main():
     try:
         A, B, C, D, E, F, G = scenario()
         psql("select testkit.mk_job('CT-2', 1, 900)")
-        psql("update vehicle_ownership set damage_pct = 12, fuel_l = 60 where player_id = '%s'" % E)
+        psql("update vehicle_ownership set damage_pct = 12, fuel_l = 60, odometer_km = 200 where player_id = '%s'" % E)
         MSG = psql("select id from convoy_messages where body = 'Let us roll'"); PWC = psql("select id from convoys where name = 'Pw Convoy'")
         SESSION_A = psql("select id from game_sessions where player_id = '%s' limit 1" % A)
         calls = [  # (rpc label, user, sql, client class)
@@ -174,6 +174,7 @@ def main():
             ("list_vehicle_catalog", A, "select list_vehicle_catalog()::text", "CatalogList"),
             ("list_vehicle_skins", E, "select list_vehicle_skins((select id from vehicle_ownership where player_id = auth.uid() limit 1))::text", "SkinList"),
             ("get_vehicle_service_quote", E, "select get_vehicle_service_quote((select id from vehicle_ownership where player_id = auth.uid() limit 1))::text", "ServiceQuote"),
+            ("service_vehicle", E, "select service_vehicle((select id from vehicle_ownership where player_id = auth.uid() limit 1))::text", "ServiceResult"),
             ("get_vehicle_job_fit", A, "select get_vehicle_job_fit('truck_light_01')::text", "JobFitDto"),
             ("get_world_state", A, "select get_world_state()::text", "WorldState"),
             ("list_available_jobs", D, "select list_available_jobs()::text", "JobBoardPage"),

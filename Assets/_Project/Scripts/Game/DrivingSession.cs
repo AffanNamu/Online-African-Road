@@ -127,7 +127,7 @@ namespace ARO.Game
             Vehicle = TruckFactory.Create(def, (at ?? start) + Vector3.up * 1.5f, _spawnRot, _body, _wheel);
             if (Vehicle == null) { Say("Vehicle model failed to load.", 8f, ARO.NetCore.Severity.Error); return; }
             if (autoPath != null) { var ap = Vehicle.gameObject.AddComponent<SmokeAutopilot>(); ap.Init(Vehicle, autoPath, autoVehicle, _route); Vehicle.SetInput(ap); }
-            Vehicle.fuelL = (float)owned.fuel_l; Vehicle.damagePct = (float)owned.damage_pct;
+            Vehicle.fuelL = (float)owned.fuel_l; Vehicle.damagePct = (float)owned.damage_pct; Vehicle.Wear = SmokeMode.Wear ?? owned.wear; _wearTold = null;
             // Freeze the vehicle until the streamer has built the ground under it; otherwise it drops through the world.
             _holdRb = Vehicle.GetComponent<Rigidbody>(); _holdRb.constraints = RigidbodyConstraints.FreezeAll; _holdSince = Time.unscaledTime; _holding = true;
             _lastSafe = Vehicle.transform.position; _lastSafeRot = Vehicle.transform.rotation; _nextSafe = 0f;
@@ -178,7 +178,7 @@ namespace ARO.Game
             if (!Active || Vehicle == null) return;
             if (_holding) { TryRelease(); return; }
             if (_freezeAt > 0f && Time.unscaledTime >= _freezeAt) FreezeForScreenshots();
-            WatchVehicle();
+            WatchVehicle(); WatchWear();
             if (Job == null || _busy || Time.time < _retryAt) return;
 
             bool stopped = Vehicle.SpeedKmh < StopSpeedKmh;
@@ -325,6 +325,14 @@ namespace ARO.Game
             if (ARO.NetCore.RoadEnds.BackOnRoad(_route.Model, new ARO.NetCore.V3(pos.x, pos.y, pos.z), f.x, f.z, 2500f, out var p, out var way)) { at = new Vector3(p.X, p.Y, p.Z); rot = Quaternion.LookRotation(new Vector3(way.X, 0f, way.Z)); }
             _holdRb.linearVelocity = Vector3.zero; _holdRb.angularVelocity = Vector3.zero; Vehicle.transform.SetPositionAndRotation(at + Vector3.up * 1.4f, rot); _holdRb.position = at + Vector3.up * 1.4f; _holdRb.rotation = rot;
             _holdRb.constraints = RigidbodyConstraints.FreezeAll; _holdSince = Time.unscaledTime; _holding = true; _lastSafe = at; _lastSafeRot = rot; Debug.Log($"[Drive] out of the water at {pos}, back on the road at {at}");
+        }
+
+        ARO.NetCore.WearPart? _wearTold;
+        /// <summary>Says once a drive which part is due for a service, when the vehicle is moving or has just been taken out.</summary>
+        void WatchWear()
+        {
+            var due = Vehicle.Wear.DuePart; if (due == null || due == _wearTold || Vehicle.SpeedKmh < 15f) return; _wearTold = due; Say(ARO.NetCore.VehicleWear.Tell(due.Value), 9f, ARO.NetCore.Severity.Warning);
+            Debug.Log(System.FormattableString.Invariant($"[Wear] due={due} oil={Vehicle.Wear.Oil:0} brakes={Vehicle.Wear.Brakes:0} tyres={Vehicle.Wear.Tyres:0} grip={Vehicle.Wear.Grip(Vehicle.GripMultiplier):0.00} braking={Vehicle.Wear.Braking:0.00} power={Vehicle.Wear.Power:0.00}"));
         }
 
         /// <summary>Remember the last good spot; if the vehicle ever leaves the world, put it back instead of letting it fall forever.</summary>

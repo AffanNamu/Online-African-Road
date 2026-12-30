@@ -29,6 +29,8 @@ namespace ARO.Vehicles
         public float fuelL = 120f;
         public float damagePct;
         public float odometerKm;
+        /// <summary>Oil, brakes and tyres: worn by the distance driven, made new by a service in the Garage.</summary>
+        public ARO.NetCore.VehicleWear Wear;
 
         public int CurrentGear { get; private set; } = 1;   // -1 reverse, 0 neutral, 1.. forward
         public float Rpm { get; private set; }
@@ -167,7 +169,7 @@ namespace ARO.Vehicles
         {
             if (IsRemote || definition == null) return;
             var st = definition.stats;
-            if (!Mathf.Approximately(_appliedGrip, GripMultiplier)) ApplyGrip(GripMultiplier);
+            float grip = GripMultiplier * Wear.Grip(GripMultiplier); if (Mathf.Abs(_appliedGrip - grip) > 0.002f) ApplyGrip(grip);
             float vy = _rb.linearVelocity.y; SuspensionJolt = Mathf.Lerp(SuspensionJolt, Mathf.Clamp01(Mathf.Abs(vy - _lastVy) * 4f), 0.3f); _lastVy = vy;
             float forwardSpeed = Vector3.Dot(_rb.linearVelocity, transform.forward);
             SpeedKmh = Mathf.Abs(forwardSpeed) * 3.6f;
@@ -201,13 +203,13 @@ namespace ARO.Vehicles
             float rpmFactor = 1f - Mathf.Pow(Mathf.InverseLerp(definition.idleRpm, definition.maxRpm, Rpm), 3f) * 0.8f;
             bool limited = SpeedKmh >= EngineHealth.TopSpeed(damagePct, definition.maxSpeedKmh) && CurrentGear > 0;      // a badly hurt engine will not go fast
             float motor = (EngineOff || limited) ? 0f
-                : throttle * st.torqueNm * rpmFactor * gearRatio * st.finalDrive / Mathf.Max(driven, 1) * EngineHealth.Power(damagePct, Time.timeAsDouble);
+                : throttle * st.torqueNm * rpmFactor * gearRatio * st.finalDrive / Mathf.Max(driven, 1) * EngineHealth.Power(damagePct, Time.timeAsDouble) * Wear.Power;
             if (definition.tractionControl) motor *= Traction(throttle);
 
             // Steering reduces with speed so a truck does not flip at 100 km/h.
             BrakeLit = brake > 0.05f || _state.Handbrake;
             float steerAngle = _state.Steer * st.maxSteerDeg * Mathf.Lerp(1f, 0.25f, SpeedKmh / definition.maxSpeedKmh); if (steerAngle > SteerLimitDeg) steerAngle = SteerLimitDeg; else if (steerAngle < -SteerLimitDeg) steerAngle = -SteerLimitDeg;
-            float brakeTorque = brake * st.brakeTorqueNm * 0.5f;
+            float brakeTorque = brake * st.brakeTorqueNm * 0.5f * Wear.Braking;
             float handbrake = _state.Handbrake ? st.brakeTorqueNm : 0f;
 
             foreach (var a in axles)
@@ -221,7 +223,7 @@ namespace ARO.Vehicles
 
             // Fuel and odometer from distance actually travelled.
             float stepKm = Mathf.Abs(forwardSpeed) * Time.fixedDeltaTime / 1000f;
-            odometerKm += stepKm;
+            odometerKm += stepKm; Wear.Drive(stepKm);
             fuelL = Mathf.Max(0f, fuelL - stepKm * st.fuelBurnLPerKm * (0.5f + throttle * 0.5f));
         }
 

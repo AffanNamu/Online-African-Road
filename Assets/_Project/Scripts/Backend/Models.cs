@@ -33,6 +33,7 @@ namespace ARO.Backend
     [Serializable] public class OwnedVehicleDto
     {
         public string id, definition_id, name, status; public double fuel_l, damage_pct, odometer_km; public bool selected;
+        [NonSerialized] public ARO.NetCore.VehicleWear wear;
     }
     [Serializable] public class AssignmentDto { public string id, job_id, vehicle_id, status; }
 

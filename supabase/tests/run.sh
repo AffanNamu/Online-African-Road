@@ -38,4 +38,5 @@ run tests/54_pump_refuel.sql
 run tests/55_room_plan.sql
 run tests/56_races_and_garage.sql
 run tests/57_contracts.sql
+run tests/58_vehicle_service.sql
 if [ -z "${SKIP_CONCURRENCY:-}" ]; then bash tests/30_concurrency.sh; fi

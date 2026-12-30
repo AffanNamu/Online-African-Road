@@ -20,7 +20,7 @@ namespace ARO.NetCore
         public const float CheckSeconds = 1.5f, ReachSeconds = 0.30f, TurnSeconds = 0.24f, ReturnSeconds = 0.38f, LowFuelShare = 0.12f, DamageShare = 60f;
 
         /// <summary>What the vehicle is doing this frame.</summary>
-        public struct Input { public float SpeedKmh, Rpm, IdleRpm, MaxRpm, Throttle, FuelShare, DamagePct, Steer; public int Gear, Indicator; public bool Brake, Handbrake, Lights, HighBeam, Hazard, OutOfFuel, BlinkOn; }
+        public struct Input { public float SpeedKmh, Rpm, IdleRpm, MaxRpm, Throttle, FuelShare, DamagePct, Steer; public int Gear, Indicator; public bool Brake, Handbrake, Lights, HighBeam, Hazard, OutOfFuel, ServiceDue, BlinkOn; }
 
         public float Rpm { get; private set; }
         /// <summary>0 to 1 while the ring runs up and back after switching on, else -1.</summary>
@@ -65,7 +65,7 @@ namespace ARO.NetCore
             var s = DashSigns.None;
             if ((i.Hazard || i.Indicator < 0) && i.BlinkOn) s |= DashSigns.Left; if ((i.Hazard || i.Indicator > 0) && i.BlinkOn) s |= DashSigns.Right;
             if (i.Lights) s |= i.HighBeam ? DashSigns.HighBeam : DashSigns.LowBeam; if (i.Handbrake || Lever == LeverPlace.Park) s |= DashSigns.Handbrake;
-            if (i.FuelShare < LowFuelShare) s |= DashSigns.LowFuel; if (i.DamagePct >= DamageShare) s |= DashSigns.Damage; Signs = Check >= 0f ? DashSigns.All : s;
+            if (i.FuelShare < LowFuelShare) s |= DashSigns.LowFuel; if (i.DamagePct >= DamageShare || i.ServiceDue) s |= DashSigns.Damage; Signs = Check >= 0f ? DashSigns.All : s;
         }
 
         void Reach(float dt, bool free)

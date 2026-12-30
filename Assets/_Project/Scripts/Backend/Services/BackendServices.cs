@@ -220,6 +220,8 @@ namespace ARO.Backend
         public Task<Result<string>> ApplySkin(string vehicleId, string skinId) => Api.Rpc("apply_vehicle_skin", JsonArgs.Obj(("p_vehicle", vehicleId), ("p_skin", skinId)));
         public Task<Result<ServiceQuote>> Quote(string vehicleId) => Api.Call<ServiceQuote>("get_vehicle_service_quote", JsonArgs.Obj(("p_vehicle", vehicleId)));
         public Task<Result<string>> Repair(string vehicleId) => Api.Rpc("repair_vehicle", JsonArgs.Obj(("p_vehicle", vehicleId)));
+        /// <summary>A service of one part (VehicleWear.Key) or of every worn part ("all"). A purchase: never sent twice by the client.</summary>
+        public Task<Result<ServiceResult>> Service(string vehicleId, string part) => Api.Call<ServiceResult>("service_vehicle", JsonArgs.Obj(("p_vehicle", vehicleId), ("p_part", part)), idempotent: false);
         public Task<Result<string>> Refuel(string vehicleId) => Api.Rpc("buy_fuel", JsonArgs.Obj(("p_vehicle", vehicleId), ("p_liters", 9999)));
         /// <summary>
         /// Refuel at a pump (P1): a full tank, with the game's current fuel reading. The server uses the reading only when it is LOWER than its own level (claiming less only means paying for more) and
@@ -242,7 +244,7 @@ namespace ARO.Backend
         public static OwnedVehicleDto ToOwned(VehicleInfo v) => new OwnedVehicleDto
         {
             id = v.id, definition_id = v.definition_id, fuel_l = v.fuel_l, damage_pct = v.damage_pct, odometer_km = v.mileage_km,
-            name = v.name, status = v.status, selected = v.selected,
+            name = v.name, status = v.status, selected = v.selected, wear = new ARO.NetCore.VehicleWear(v.oil_wear_pct, v.brakes_wear_pct, v.tyres_wear_pct),
         };
     }
 

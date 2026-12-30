@@ -18,7 +18,7 @@ namespace ARO.Game
     /// </summary>
     public sealed class ContractDesk : MonoBehaviour, IJobDesk
     {
-        static ContractRun _run; static float _fuel = -1f, _damage = -1f; const string KeepKey = "aro.contract";
+        static ContractRun _run; static float _fuel = -1f, _damage = -1f; static VehicleWear _wear; const string KeepKey = "aro.contract";
         /// <summary>The contract on its way, or null. It lives on while the next map is loaded.</summary>
         public static ContractRun Run => _run;
         public static ContractDesk Current { get; private set; }
@@ -84,7 +84,7 @@ namespace ARO.Game
         /// <summary>The vehicle leaves this map by road (GateKeeper): what it carries and how it is goes along.</summary>
         public static void Leave(Gate g, VehicleController v)
         {
-            if (v == null) return; _damage = v.damagePct; _fuel = _run != null ? ContractRules.FuelAfter(v.fuelL, g.Link.km, v.definition != null && v.definition.stats != null ? v.definition.stats.fuelBurnLPerKm : 0.35f) : v.fuelL; if (_run != null) { _run.damageOnTheWay = _damage; Debug.Log(System.FormattableString.Invariant($"[Contract] on the road by {g.Link.id}: {g.Link.km:0} km, fuel {v.fuelL:0} -> {_fuel:0} l")); }
+            if (v == null) return; _damage = v.damagePct; _wear = v.Wear; _fuel = _run != null ? ContractRules.FuelAfter(v.fuelL, g.Link.km, v.definition != null && v.definition.stats != null ? v.definition.stats.fuelBurnLPerKm : 0.35f) : v.fuelL; if (_run != null) { _run.damageOnTheWay = _damage; Debug.Log(System.FormattableString.Invariant($"[Contract] on the road by {g.Link.id}: {g.Link.km:0} km, fuel {v.fuelL:0} -> {_fuel:0} l")); }
         }
 
         static bool _carried;
@@ -98,7 +98,7 @@ namespace ARO.Game
         void Spawned(VehicleController v)
         {
             Carry();
-            if (_damage >= 0f && v != null) { v.damagePct = Mathf.Max(v.damagePct, _damage); if (_fuel >= 0f) v.fuelL = Mathf.Min(_fuel, v.definition != null ? v.definition.fuelCapacityL : _fuel); } _damage = _fuel = -1f; if (_run == null || v == null) return;
+            if (_damage >= 0f && v != null) { v.damagePct = Mathf.Max(v.damagePct, _damage); v.Wear = _wear; if (_fuel >= 0f) v.fuelL = Mathf.Min(_fuel, v.definition != null ? v.definition.fuelCapacityL : _fuel); } _damage = _fuel = -1f; if (_run == null || v == null) return;
             var spec = v.definition != null ? VehicleCatalog.Find(v.definition.id) : null; if (spec == null || !spec.Head) return;      // in another vehicle the contract waits
             if (!_run.loaded && _run.contract.fromRoute != _here || !Target(_run.contract, out var to)) { _s.Say("Your contract waits in " + _run.contract.fromName + ".", 6f); return; }
             Depot(out var from); Begin(from, to, _run.loaded); if (_run.loaded && !Practice) _ = _svc.Contracts.EnterMap(_run.assignment, _here, v.transform.position);
