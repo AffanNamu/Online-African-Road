@@ -40,7 +40,7 @@ namespace ARO.NetCore
 
         public sealed class Person
         {
-            public CrowdAgent Agent; public Doing Doing; public float X, Y, Z, Yaw, VX, VZ, Time, Phase, Quick, Side, Impact, Tip; internal float Wait, DirX, DirZ, FromX, FromZ, FromYaw; internal int Seen; internal bool Walks;
+            public CrowdAgent Agent; public Doing Doing; public float X, Y, Z, Yaw, VX, VZ, Time, Phase, Quick, Side, Impact, Tip; internal float Wait, DirX, DirZ, FromX, FromZ, FromYaw; internal int Seen; internal bool Walks, Over;
         }
 
         readonly Dictionary<CrowdAgent, Person> _by = new Dictionary<CrowdAgent, Person>(); readonly Stack<Person> _free = new Stack<Person>(); readonly List<CrowdAgent> _drop = new List<CrowdAgent>(); int _turn;
@@ -76,7 +76,7 @@ namespace ARO.NetCore
                 if (p == null)
                 {
                     if (!Notice(pos.X, pos.Y, pos.Z, cars, out int c, out float side, out float t, out bool touch)) continue;
-                    p = _free.Count > 0 ? _free.Pop() : new Person(); p.Agent = a; p.X = pos.X; p.Y = pos.Y; p.Z = pos.Z; p.Yaw = yaw; p.VX = p.VZ = p.Phase = p.Tip = p.Impact = 0f; p.Quick = 0.5f + 0.5f * Rank(a); _by[a] = p; Start(p, cars[c], side, t, touch);
+                    p = _free.Count > 0 ? _free.Pop() : new Person(); p.Agent = a; p.X = pos.X; p.Y = pos.Y; p.Z = pos.Z; p.Yaw = yaw; p.VX = p.VZ = p.Phase = p.Tip = p.Impact = 0f; p.Quick = 0.5f + 0.5f * Rank(a); _by[a] = p; Start(p, cars[c], side, t, touch, cars);
                 }
                 p.Seen = _turn; p.Walks = frame < PeopleKit.WalkFrames; Move(p, dt, pos, yaw, cars);
             }
@@ -104,21 +104,37 @@ namespace ARO.NetCore
             return which >= 0;
         }
 
-        void Start(Person p, in CrowdThreat c, float side, float time, bool touch)
+        void Start(Person p, in CrowdThreat c, float side, float time, bool touch, List<CrowdThreat> cars)
         {
             if (touch) { Touch(p, c); return; }
-            Choose(p, c, side); To(p, Doing.Startled); p.Wait = Math.Min(0.10f + 0.28f * p.Quick, time * 0.25f);
+            Choose(p, c, side, time, cars); To(p, Doing.Startled); p.Wait = Math.Min(0.10f + 0.28f * p.Quick, time * 0.25f);
         }
         static void To(Person p, Doing d) { p.Doing = d; p.Time = 0f; }
 
         /// <summary>Which way to run: off the car's path on the nearer side, a little along with it; the other side when a wall is there, or when they stand in its middle and only the other side is off the road.</summary>
-        void Choose(Person p, in CrowdThreat c, float side)
+        void Choose(Person p, in CrowdThreat c, float side, float time, List<CrowdThreat> cars)
         {
             float s = c.Speed < 0f ? -1f : 1f; c.Local(p.X, p.Z, out _, out float ac); bool middle = Math.Abs(ac) < 0.35f * c.Half;
             if (OffRoad != null && middle) { c.World(0f, ac + side * 4f, out float ax, out float az); c.World(0f, ac - side * 4f, out float bx, out float bz); float ox = p.X - c.X, oz = p.Z - c.Z, al = ox * c.Fx + oz * c.Fz; if (!OffRoad(ax + c.Fx * al, az + c.Fz * al) && OffRoad(bx + c.Fx * al, bz + c.Fz * al)) side = -side; }
             Way(c, side, s, out float dx, out float dz);
             if (Free != null) { float here = Free(p.X, p.Y, p.Z, dx, dz, 4f); if (here < 1.8f) { Way(c, -side, s, out float ex, out float ez); if (middle && Free(p.X, p.Y, p.Z, ex, ez, 4f) > here + 0.5f) { side = -side; dx = ex; dz = ez; } else { dx = c.Fx * s * 0.9f + dx * 0.3f; dz = c.Fz * s * 0.9f + dz * 0.3f; float l = (float)Math.Sqrt(dx * dx + dz * dz); dx /= l; dz /= l; } } }
+            p.Over = false;
+            if (cars.Count > 1 && Meets(p, cars, c, dx, dz))
+            {   // they look both ways: not in front of a danfo in the other lane (seen in the game's own pictures, 2026-12-28). The other side, if there is time to get across and nothing comes there
+                Way(c, -side, s, out float ex, out float ez); if ((Math.Abs(ac) + c.Half + Radius + 0.2f) / Pace + 0.45f < time && (Free == null || Free(p.X, p.Y, p.Z, ex, ez, 4f) > 3f) && !Meets(p, cars, c, ex, ez)) { side = -side; dx = ex; dz = ez; p.Over = true; }
+            }
             p.Side = side; p.DirX = dx; p.DirZ = dz;
+        }
+        const float Pace = 4.2f;
+        /// <summary>Whether somebody who runs this way comes in front of another vehicle in the next two seconds: they run about three metres and stop to look.</summary>
+        static bool Meets(Person p, List<CrowdThreat> cars, in CrowdThreat from, float dx, float dz)
+        {
+            for (int i = 0; i < cars.Count; i++)
+            {
+                var k = cars[i]; if (k.X == from.X && k.Z == from.Z || Math.Abs(k.Speed) < 1.2f || Math.Abs(p.Y - k.Y) > 2.2f) continue; float ex = k.X - p.X, ez = k.Z - p.Z; if (ex * ex + ez * ez > 60f * 60f) continue;
+                for (float t = 0.25f; t <= 2f; t += 0.25f) { float go = Math.Min(3.4f, Math.Max(0f, t - 0.2f) * Pace); k.Local(p.X + dx * go, p.Z + dz * go, out float al, out float ac); al -= k.Speed * t; if (Math.Abs(ac) < k.Half + 0.5f && al < k.Front + 1.2f && al > -k.Rear - 0.6f) return true; }
+            }
+            return false;
         }
         static void Way(in CrowdThreat c, float side, float s, out float dx, out float dz) { const float along = 0.32f; float n = (float)Math.Sqrt(1f + along * along); dx = (c.Fz * side + c.Fx * s * along) / n; dz = (-c.Fx * side + c.Fz * s * along) / n; }
 
@@ -154,18 +170,18 @@ namespace ARO.NetCore
                     if (danger) Face(p, cars[c].X - p.X, cars[c].Z - p.Z, dt, 420f); Slow(p, dt, 9f); if (p.Time >= p.Wait) { To(p, Doing.Running); p.Phase = p.Side > 0f ? 0f : 0.5f; Ran++; }
                     break;
                 case Doing.Running:
-                    if (danger && time < SeeAhead && p.Time > 0.5f && side != p.Side) { cars[c].Local(p.X, p.Z, out _, out float ac); if (Math.Abs(ac) > 0.5f) Choose(p, cars[c], side); }      // the car has turned after them
+                    if (danger && time < SeeAhead && p.Time > 0.5f && side != p.Side && !p.Over) { cars[c].Local(p.X, p.Z, out _, out float ac); if (Math.Abs(ac) > 0.5f) Choose(p, cars[c], side, time, cars); }      // the car has turned after them
                     if (!danger && p.Time > 0.75f || p.Time > 4.5f) { To(p, Doing.Looking); p.Wait = 1.1f + 1.6f * p.Quick; break; }
                     p.VX += (p.DirX * top - p.VX) * Math.Min(1f, dt * 5.5f); p.VZ += (p.DirZ * top - p.VZ) * Math.Min(1f, dt * 5.5f); Face(p, p.VX, p.VZ, dt, 620f);
                     if (Free != null && ((_turn + (int)(p.Quick * 97f)) & 3) == 0 && Free(p.X, p.Y, p.Z, p.DirX, p.DirZ, 1.2f) < 0.6f) { p.VX = p.VZ = 0f; if (danger) { float x = p.DirX; p.DirX = p.DirZ; p.DirZ = -x; } else { To(p, Doing.Looking); p.Wait = 1.5f; } }
                     break;
                 case Doing.Looking:
-                    Slow(p, dt, 6f); if (danger) { Choose(p, cars[c], side); To(p, Doing.Startled); p.Wait = 0.06f; break; }
+                    Slow(p, dt, 6f); if (danger) { Choose(p, cars[c], side, time, cars); To(p, Doing.Startled); p.Wait = 0.06f; break; }
                     if (p.Time > 0.25f && Nearest(p, cars, out float nx, out float nz)) Face(p, nx - p.X, nz - p.Z, dt, 260f); if (p.Time > p.Wait) To(p, Doing.Returning);
                     break;
                 case Doing.Returning:
                 {
-                    if (danger && !touch) { Choose(p, cars[c], side); To(p, Doing.Startled); p.Wait = 0.1f + 0.2f * p.Quick; break; }
+                    if (danger && !touch) { Choose(p, cars[c], side, time, cars); To(p, Doing.Startled); p.Wait = 0.1f + 0.2f * p.Quick; break; }
                     float tx = plan.X, tz = plan.Z; bool blocked = Beyond(cars, plan.Y, ref tx, ref tz); if (blocked) { float wx = tx - p.X, wz = tz - p.Z; if (wx * wx + wz * wz < 0.09f) { Slow(p, dt, 6f); break; } }      // a car stands where they were: they wait beside it
                     Round(p, cars, ref tx, ref tz); float dx = tx - p.X, dz = tz - p.Z, d = (float)Math.Sqrt(dx * dx + dz * dz), gx = plan.X - p.X, gz = plan.Z - p.Z, gap = (float)Math.Sqrt(gx * gx + gz * gz);
                     if (!blocked && (gap < 0.35f || gap < 0.9f && p.Time > 20f)) { To(p, Doing.Joining); p.FromX = p.X - plan.X; p.FromZ = p.Z - plan.Z; p.FromYaw = Turn(planYaw, p.Yaw); break; }

@@ -135,12 +135,12 @@ namespace ARO.World
             return v * (n.surface == RoadSurface.Damaged ? 0.55f : n.surface == RoadSurface.Worn ? 0.85f : 1f);
         }
 
-        float _nextTrafficLog; readonly HashSet<int> _alive = new HashSet<int>(); long _spent; int _shown;
+        float _nextTrafficLog; readonly HashSet<int> _alive = new HashSet<int>(); long _spent, _drawn; int _shown, _steps;
         /// <summary>Metres the player's vehicle is longer than a single vehicle (a long truck with its body on): the drivers behind keep clear of its end.</summary>
         [System.NonSerialized] public float PlayerTail;
-        /// <summary>What the traffic costs the processor for each picture since the last time this was asked, in thousandths of a second (the test log).</summary>
-        float Cost() { float ms = _spent * 1000f / System.Diagnostics.Stopwatch.Frequency / Mathf.Max(1, Time.frameCount - _shown); _spent = 0; _shown = Time.frameCount; return ms; }
-        void FixedUpdate() { long t = System.Diagnostics.Stopwatch.GetTimestamp(); Tick(); _spent += System.Diagnostics.Stopwatch.GetTimestamp() - t; }
+        /// <summary>What the traffic costs the processor since the last time this was asked, in thousandths of a second (the test log): for each picture, and for each of the fifty steps of a second.</summary>
+        string Cost() { float k = 1000f / System.Diagnostics.Stopwatch.Frequency; string s = $"ms={_drawn * k / Mathf.Max(1, Time.frameCount - _shown):0.00} step={_spent * k / Mathf.Max(1, _steps):0.00}"; _spent = _drawn = 0; _steps = 0; _shown = Time.frameCount; return s; }
+        void FixedUpdate() { long t = System.Diagnostics.Stopwatch.GetTimestamp(); Tick(); _steps++; _spent += System.Diagnostics.Stopwatch.GetTimestamp() - t; }
         void Tick()
         {
             if (!_modelsReady) return;
@@ -149,7 +149,7 @@ namespace ARO.World
             if (Time.unscaledTime >= _nextTrafficLog && !string.IsNullOrEmpty(Application.absoluteURL) && Application.absoluteURL.Contains("smoke="))
             {   // smoke pages only: how many traffic bodies are alive and whether they carry the shared lit lamp materials (CI reads this)
                 _nextTrafficLog = Time.unscaledTime + 5f; int lamps = 0; foreach (var v in _views.Values) lamps += v.lamps;
-                Debug.Log($"[Traffic] active={_views.Count} pooled={_pooled} lampBoxes={lamps} lampMaterials={(StreetLightSystem.TrafficHead != null ? "ok" : "none")} glow={TrafficGlow.Burning} ms={Cost():0.00}");
+                Debug.Log($"[Traffic] active={_views.Count} pooled={_pooled} lampBoxes={lamps} lampMaterials={(StreetLightSystem.TrafficHead != null ? "ok" : "none")} glow={TrafficGlow.Burning} {Cost()}");
             }
             float ps = player != null ? route.Project(player.position, out _) : 0f;
             if (player != null)
@@ -176,7 +176,7 @@ namespace ARO.World
             if (Time.unscaledTime >= _nextNetLog && !string.IsNullOrEmpty(Application.absoluteURL) && Application.absoluteURL.Contains("smoke="))
             {   // smoke pages only: where the traffic is (the CI city drives read this)
                 _nextNetLog = Time.unscaledTime + 5f; var st = _net.Stats(); int lamps = 0; foreach (var v in _views.Values) lamps += v.lamps;
-                Debug.Log($"[Traffic] active={_views.Count} pooled={_pooled} lampBoxes={lamps} lampMaterials={(StreetLightSystem.TrafficHead != null ? "ok" : "none")} glow={TrafficGlow.Burning} ms={Cost():0.00}");
+                Debug.Log($"[Traffic] active={_views.Count} pooled={_pooled} lampBoxes={lamps} lampMaterials={(StreetLightSystem.TrafficHead != null ? "ok" : "none")} glow={TrafficGlow.Burning} {Cost()}");
                 Debug.Log($"[TrafficNet] agents={st.Agents} main={st.OnMain} roads={st.OnRoads} rings={st.OnRings} junctions={st.InJunctions} waiting={st.Waiting} target={_net.Target} cutins={_net.CutIns} squeezes={_net.Squeezes} stops={_net.PassengerStops} horns={_net.Horns}");
             }
             var alive = _alive; alive.Clear();
@@ -269,7 +269,7 @@ namespace ARO.World
         }
 
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
-        void Update() { long t = System.Diagnostics.Stopwatch.GetTimestamp(); Lamps(); _spent += System.Diagnostics.Stopwatch.GetTimestamp() - t; }
+        void Update() { long t = System.Diagnostics.Stopwatch.GetTimestamp(); Lamps(); _drawn += System.Diagnostics.Stopwatch.GetTimestamp() - t; }
         void Lamps()
         {   // the lamps of the traffic follow the street lights' level, as the lamp boxes did
             if (StreetLightSystem.TrafficHead != null && StreetLightSystem.TrafficTail != null) TrafficModelFactory.SetLamps(StreetLightSystem.TrafficHead.GetColor(EmissionId), StreetLightSystem.TrafficTail.GetColor(EmissionId));
