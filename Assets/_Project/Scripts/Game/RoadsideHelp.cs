@@ -51,6 +51,7 @@ namespace ARO.Game
             if (!_s.Active) { Show(false); if (_black > 0f) { _black = _blackTo = 0f; Shade(); } return; }
             if (Off) { if (_call.Stage != HelpStage.None) { EndScene(); _call.Reset(); _was = HelpStage.None; } Show(false); return; }
             float dt = Time.deltaTime; var t = _v.transform; bool ready = !_s.Holding; if (SmokeMode.Trouble != null && ready && _hurt >= 0f && (_hurt += dt) > 3f) { _hurt = -1f; Hurt(SmokeMode.Trouble); }
+            if (_rolled > 0f && (_rolled -= dt) <= 0f) Debug.Log($"[Help] turned over: up={t.up.y:0.00} height={t.position.y:0.00}");
             var trouble = ready && _call.Stage <= HelpStage.Offered ? _watch.Step(dt, t.position.x, t.position.z, _v.SpeedKmh, _v.Pedal, _v.HandbrakeOn, t.up.y, _v.fuelL, _v.damagePct, _pump != null && _pump.AtPump) : TroubleKind.None;
             bool finished = _call.Step(dt, trouble);
             if (_call.Stage != _was)
@@ -68,12 +69,13 @@ namespace ARO.Game
         float _auto = -1f, _hurt;
 
         /// <summary>Test pages only: brings the trouble about, so that pictures of it can be taken.</summary>
+        float _rolled;
         void Hurt(string how)
         {
             var look = _v.GetComponent<VehicleDamageLook>(); float w = 0.9f, l = _length / 2f; Debug.Log("[Help] test trouble: " + how);
             if (look != null && (how == "dead" || how == "crash")) { look.Dent(new Vector3(0.5f, 0.65f, l), new Vector3(-0.1f, 0f, -1f), 38f); look.Dent(new Vector3(w, 0.6f, 0.5f), Vector3.left, 16f); look.Dent(new Vector3(-0.6f, 0.6f, -l), Vector3.forward, 9f); }
             if (how == "dead") _v.damagePct = 100f; else if (how == "crash") _v.damagePct = 82f; else if (how == "fuel") _v.fuelL = 0f; else if (how == "stuck" && _rb != null) _rb.constraints = RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ;
-            else if (how == "roll") { _v.transform.SetPositionAndRotation(_v.transform.position + Vector3.up * 2.0f, _v.transform.rotation * Quaternion.Euler(0f, 0f, 178f)); if (look != null) look.Dent(new Vector3(w, 0.8f, 0.3f), Vector3.left, 22f); }
+            else if (how == "roll") { var to = _v.transform.position + Vector3.up * 2.3f; var on = _v.transform.rotation * Quaternion.Euler(0f, 0f, 178f); if (_rb != null) { _rb.linearVelocity = _rb.angularVelocity = Vector3.zero; _rb.position = to; _rb.rotation = on; _rb.WakeUp(); } _v.transform.SetPositionAndRotation(to, on); Physics.SyncTransforms(); _rolled = 3f; if (look != null) look.Dent(new Vector3(w, 0.8f, 0.3f), Vector3.left, 22f); }
         }
 
         void PlaceTruck(float share)

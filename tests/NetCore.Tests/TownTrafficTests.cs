@@ -48,6 +48,12 @@ public class TownTrafficTests
     }
 
     [Fact]
+    public void AStepOfTheTrafficIsCheap()
+    {   // it runs fifty times a second on a phone, where it takes four to six times as long as here
+        var (x, z) = Mid(); foreach (int cap in new[] { 20, 40 }) { var s = new NetTrafficSim(Net, new TrafficConfig { DensityPerKmPerDir = 7.2f, MaxAgents = cap }.Town()); for (int k = 0; k < 1500; k++) { s.SetPlayerPosition(x, z); s.Step(0.02f); } long mem = GC.GetAllocatedBytesForCurrentThread(); var w = System.Diagnostics.Stopwatch.StartNew(); for (int k = 0; k < 2000; k++) { s.SetPlayerPosition(x, z); s.Step(0.02f); foreach (var a in s.Agents) s.Pose(a, out _, out _); } double ms = w.Elapsed.TotalMilliseconds / 2000; long per = (GC.GetAllocatedBytesForCurrentThread() - mem) / 2000; _out.WriteLine($"{cap} vehicles: {ms:0.000} ms a step, {per} bytes"); Assert.True(ms < 1.5, $"{ms} ms"); }
+    }
+
+    [Fact]
     public void OkadasAreCommonInBothCities()
     {
         foreach (var st in new[] { DrivingStyle.Calm, DrivingStyle.Hurried }) { Assert.Equal(100, st.Cars + st.Taxis + st.Minibuses + st.Trucks + st.Motorcycles); var mix = Enumerable.Range(0, 100).GroupBy(st.PickTown).ToDictionary(g => g.Key, g => g.Count()); Assert.True(mix[TrafficKind.Motorcycle] >= 20, st.Name); Assert.True(mix[TrafficKind.Car] >= 25 && mix[TrafficKind.Truck] >= 5 && mix[TrafficKind.Minibus] >= 10 && mix[TrafficKind.Taxi] >= 10); }

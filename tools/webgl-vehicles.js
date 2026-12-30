@@ -74,7 +74,7 @@ function serve() {
   }
   if (!process.env.VEH_ONLY || process.env.VEH_ONLY === 'people') for (const [tag, hour] of [['day', 11], ['night', 20]]) jobs.push(async () => {      // the people of the street, close and in a group, then four of them from the side and behind (PeopleCam)
     const p = await open('car_saloon_01', 'people-' + tag, `&people=1&peoplecam=1&hour=${hour}&quality=medium&hold=1`);
-    for (let i = 1; i <= 6; i++) { const l = await p.waitFor(new RegExp(`\\[PeopleCam\\] shot ${i} `), i === 1 ? 240 : 40); if (i <= 2 || l) check(`people ${tag}: shot ${i}`, l, (l || '').slice(0, 160)); if (!l) break; await p.page.waitForTimeout(1500); await p.shot(`people-${tag}-${i}`); }
+    for (let i = 1; i <= 7; i++) { const l = await p.waitFor(new RegExp(`\\[PeopleCam\\] shot ${i} `), i === 1 ? 240 : 40); if (i <= 2 || l) check(`people ${tag}: shot ${i}`, l, (l || '').slice(0, 160)); if (!l) break; await p.page.waitForTimeout(1500); await p.shot(`people-${tag}-${i}`); }
     const r = p.logs.find(l => /\[Crowd\] real people:/.test(l)); check(`people ${tag}: the real people are drawn, in their own material`, r && /own material=True/.test(r), (r || p.logs.find(l => /real people/.test(l)) || 'no real people line').slice(0, 200));
     p.logs.filter(l => /\[Crowd\] agents/.test(l)).slice(-3).forEach(l => console.log('   ', l.slice(0, 200))); check(`people ${tag}: no exception`, !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();
   });
@@ -99,6 +99,6 @@ function serve() {
     check('traffic: no exception', !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();
   });
   let next = 0; await Promise.all([0].map(async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); console.log(`  (${Math.round((Date.now() - t00) / 1000)} s)`); } catch (e) { check('a scene ended early', false, String(e).slice(0, 300)); } } }));      // one page at a time: a frame of the software renderer takes a second or more, and a second page doubled it
-  fs.writeFileSync(`${prefix}-log.txt`, allLogs.filter(l => /\[(Vehicles|Camera|Light|Render|Review|Smoke|Perf|Drive|Sound|Help|Traffic|TrafficNet|Crowd|ReactCam)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 400)).slice(0, 1500).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
+  fs.writeFileSync(`${prefix}-log.txt`, allLogs.filter(l => /\[(Vehicles|Camera|Light|Render|Review|Smoke|Perf|Drive|Sound|Help|Traffic|TrafficNet|Crowd|ReactCam)\]|rror|xception|arning/.test(l)).map(l => l.slice(0, 400)).slice(0, 6000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   await browser.close(); server.close(); process.exit(results.every(r => r.ok) ? 0 : 1);
 })();

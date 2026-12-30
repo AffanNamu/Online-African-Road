@@ -79,6 +79,20 @@ public class CrowdMotionTests
     }
 
     [Fact]
+    public void TheyLookBothWaysBeforeTheyRun()
+    {   // a woman ran from the player's car straight in front of a danfo in the other lane (the game's own pictures, 2026-12-28)
+        foreach (float x in new[] { 0.3f, 0.6f, 0.8f }) foreach (float from in new[] { 14f, 20f, 26f })
+        {
+            var m = new CrowdMotion(); var a = Stands(x, 0f); float left = 0f; bool ran = false;
+            for (double t = 0; t < 9; t += Dt)
+            {
+                var danfo = Car(3.4f, from - (float)t * 11f, 11f); danfo.Fz = -1f; danfo.Fx = 0f; m.Step(Dt, See(t, a), new List<CrowdThreat> { Car(0f, -27f + (float)t * 12f, 12f), danfo }); var p = m.Of(a); if (p != null) { ran = true; left = Math.Min(left, p.X); }
+            }
+            Assert.True(ran); Assert.True(m.Pushes == 0, $"touched at {x}, danfo from {from}"); if (from is > 15f and < 25f) Assert.True(left < -1f, $"ran {left} at {x}");
+        }
+    }
+
+    [Fact]
     public void PassengersAndFarPeopleAreLeftAlone()
     {
         var m = new CrowdMotion(); var a = CrowdAgent.Walker(new[] { new V3(0, 0, 0), new V3(0, 0, 3) }, 1.2f, 0f); a.Once = true; a.Lead = 30; m.Step(Dt, See(0.5, a), new List<CrowdThreat> { Car(0f, -8f, 12f) }); Assert.Equal(0, m.Reacting);
