@@ -122,6 +122,7 @@ namespace ARO.Game
 
         void Keys(bool tablet)
         {
+            if (UnityEngine.Input.GetKeyDown(KeyCode.P)) { if (Big.IsOpen) Big.Close(); else Big.Open("people"); return; }
             if (UnityEngine.Input.GetKeyDown(KeyCode.M)) { if (Big.IsOpen) Big.Close(); else Big.Open("map"); return; } if (!tablet || Big.IsOpen) return;
             // a finger is read as a finger: it counts when it goes up, with the place where it came down, so that a press inside one slow frame is not lost
             int n = UnityEngine.Input.touchCount; if (n > 0) _fingers = Time.unscaledTime; for (int i = 0; i < n; i++) { var t = UnityEngine.Input.GetTouch(i); if (t.phase == TouchPhase.Ended && Hit(t.rawPosition) && Hit(t.position) && !Covered(t.rawPosition)) { Touched(); return; } }

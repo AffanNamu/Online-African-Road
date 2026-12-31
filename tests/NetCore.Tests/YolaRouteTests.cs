@@ -17,6 +17,15 @@ public class YolaRouteTests : CityDistrict<YolaRouteTests>
     }
 
     [Fact]
+    public void OnlySmallElectricMotorcyclesDriveInTownAndEveryKindPastTheBridge()
+    {   // owner, 27 December 2026; everything south of the river is the town, the bridge and the road to Mubi are open
+        var b = M.Spec.bridges.Single(q => q.id == "benue_bridge"); bool At(RoadCorridor c, float s) { var p = c.Spline.PositionAt(s); return MotorcycleRules.ElectricOnly(M.Spec, p.X, p.Z); }
+        for (float s = 0f; s < b.startS - 60f; s += 100f) Assert.False(At(M.Main, s), $"north of the river at {s:0}"); Assert.False(At(M.Main, 0.5f * (b.startS + b.endS)), "on the bridge");
+        for (float s = b.endS + 60f; s < M.Main.Length; s += 100f) Assert.True(At(M.Main, s), $"in town at {s:0}");
+        var kano = KanoE5RouteTests.Load("ng-kano-city"); Assert.False(MotorcycleRules.ElectricOnly(kano, 0f, 0f));
+    }
+
+    [Fact]
     public void TheGateStandsAcrossItsRoadWithTheCarriagewaysFree()
     {
         var g = M.Spec.props.Single(p => p.prop == "lmk_yola_gate_a"); var road = M.CorridorById(g.corridor); Assert.InRange(g.lateral, -0.5f, 0.5f); Assert.True(Math.Abs(g.yawDeg) < 3f || Math.Abs(Math.Abs(g.yawDeg) - 180f) < 3f); var sec = road.SectionAt(g.s);

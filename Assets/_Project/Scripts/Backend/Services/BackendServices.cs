@@ -85,7 +85,7 @@ namespace ARO.Backend
         public readonly HeartbeatClock Clock = new HeartbeatClock();
         public readonly Loadable<int> Online = new Loadable<int>();
         public string SessionId { get; private set; }
-        string _lastActivity, _lastRoute; double _lastSentAt = double.NegativeInfinity;
+        string _lastActivity, _lastRoute, _lastCity, _noCity; double _lastSentAt = double.NegativeInfinity;
         public PresenceService(SupabaseClient api) : base(api) { }
 
         /// <summary>True while the last answer from the server is inside the presence timeout.</summary>
@@ -94,8 +94,8 @@ namespace ARO.Backend
         public void Tick(string activity, string routeCode, string citySlug)
         {
             if (!Api.IsSignedIn) return;
-            double now = Now;
-            if (Clock.HasSession && (activity != _lastActivity || routeCode != _lastRoute) && now - _lastSentAt >= 5) Clock.Nudge(now);
+            double now = Now; if (citySlug != null && citySlug == _noCity) citySlug = null;      // this server does not know the city: the friends see "Driving"
+            if (Clock.HasSession && (activity != _lastActivity || routeCode != _lastRoute || citySlug != _lastCity) && now - _lastSentAt >= 5) Clock.Nudge(now);
             switch (Clock.Next(now))
             {
                 case PresenceAction.StartSession: Clock.Began(); _ = StartSession(activity, routeCode, citySlug); break;
@@ -115,9 +115,10 @@ namespace ARO.Backend
         async Task Beat(string activity, string route, string city, bool follow = false)
         {
             if (follow) Clock.Began();
-            _lastActivity = activity; _lastRoute = route; _lastSentAt = Now;
+            _lastActivity = activity; _lastRoute = route; _lastCity = city; _lastSentAt = Now;
             var r = await Api.Call<HeartbeatAck>("heartbeat", JsonArgs.Obj(("p_session", SessionId), ("p_activity", activity), ("p_route", route), ("p_city", city)), idempotent: false);
             if (r.Ok) { Clock.BeatAccepted(Now); Online.Succeed(r.Value.online_players, false, Now); return; }
+            if (r.ErrorCode == "unknown_city" && city != null) { _noCity = city; await Beat(activity, route, null, true); return; }
             bool gone = r.ErrorCode == "session_expired" || r.ErrorCode == "session_not_found";
             Clock.Failed(Now, gone);
             if (gone) SessionId = null;
@@ -244,6 +245,22 @@ namespace ARO.Backend
             id = v.id, definition_id = v.definition_id, fuel_l = v.fuel_l, damage_pct = v.damage_pct, odometer_km = v.mileage_km,
             name = v.name, status = v.status, selected = v.selected,
         };
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------- RaceService
+    /// <summary>The race garage, races, time trials and seasons. Anything that moves coins is never sent twice by the client (idempotent: false).</summary>
+    public sealed class RaceService : ServiceBase
+    {
+        public RaceService(SupabaseClient api) : base(api) { }
+        public Task<Result<RaceGarageDto>> Garage() => Api.Call<RaceGarageDto>("get_race_garage");
+        public Task<Result<string>> BuyVehicle(string definition) => Api.Rpc("buy_vehicle", JsonArgs.Obj(("p_definition", definition)));
+        public Task<Result<string>> BuyEngine(string vehicle, int stage) => Api.Rpc("buy_vehicle_engine", JsonArgs.Obj(("p_vehicle", vehicle), ("p_stage", stage)));
+        public Task<Result<string>> BuyStyle(string vehicle, string style) => Api.Rpc("buy_vehicle_style", JsonArgs.Obj(("p_vehicle", vehicle), ("p_style", style)));
+        public Task<Result<string>> Sell(string vehicle) => Api.Rpc("sell_vehicle", JsonArgs.Obj(("p_vehicle", vehicle)));
+        public Task<Result<RaceStartDto>> Start(string raceEvent, string vehicle) => Api.Call<RaceStartDto>("start_race", JsonArgs.Obj(("p_event", raceEvent), ("p_vehicle", vehicle)), idempotent: false);
+        public Task<Result<RaceFinishDto>> Finish(string run, double seconds, int place) => Api.Call<RaceFinishDto>("finish_race", JsonArgs.Obj(("p_run", run), ("p_seconds", System.Math.Round(seconds, 2)), ("p_place", place)), idempotent: false);
+        public Task<Result<RaceBoardDto>> Board(string engineClass, string season) => Api.Call<RaceBoardDto>("get_race_board", JsonArgs.Obj(("p_class", engineClass), ("p_season", season), ("p_limit", 10), ("p_offset", 0)));
+        public Task<Result<SeasonPrizesDto>> ClaimSeasons() => Api.Call<SeasonPrizesDto>("claim_season_prizes", "{}", idempotent: false);
     }
 
     // ---------------------------------------------------------------------------------------------------------------- WorldService

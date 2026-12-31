@@ -64,7 +64,7 @@ public class DrivingStyleTests
 
     [Fact] public void AHurriedCityIsLivelierThanACalmOne()
     {
-        var h = new[] { "a2", "street" }.Select(p => Drive(DrivingStyle.Hurried, p, 240f, 60)).ToList(); var c = Drive(DrivingStyle.Calm, "a2", 240f, 60);
+        var h = new[] { "a2", "street", "ring" }.Select(p => Drive(DrivingStyle.Hurried, p, 240f, 60)).ToList(); var c = Drive(DrivingStyle.Calm, "a2", 240f, 60);
         Assert.True(h.Sum(t => t.Sim.CutIns) > 5, "cars cut in"); Assert.True(h.Sum(t => t.Sim.Squeezes) > 5, "okadas squeeze past"); Assert.True(h.Sum(t => t.Sim.PassengerStops) > 5, "danfos stop");
         Assert.True(h.Sum(t => t.Sim.Horns) > 5, "horns"); Assert.True(h.Sum(t => t.Shouts + t.Hands) > 2, "hands and words"); Assert.True(h[0].Sim.Horns > c.Sim.Horns);
     }

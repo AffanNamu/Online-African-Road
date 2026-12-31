@@ -143,7 +143,7 @@ def route(c, main):
     r["propRules"] = [dict(keep["lights_arterial_median"], profiles="kano_arterial,yola_bridge"), dict(keep["lights_collector"]), dict(keep["lights_local"], presence=0.5), dict(keep["trees_collector"], prop=shade, spacingMin=44.0, spacingMax=80.0, side="both"), dict(keep["trees_arterial"], prop=shade, profiles="kano_arterial", offsetMin=1.0, offsetMax=2.6, spacingMin=40.0, spacingMax=70.0, presence=0.75),
           dict(park, clearDepth=1.8), dict(keep["shelters_arterial"], profiles="kano_arterial"),
           dict(keep["cars_parked"], id="poles", prop="lagos_power_pole_a", side="left", profiles="kano_local,kano_collector", faceRoad=False, yawJitterDeg=0.0, exclusionMargin=0.1, offsetMin=1.6, offsetMax=1.8, spacingMin=38.0, spacingMax=44.0, presence=0.9, clearLength=0.0, clearDepth=0.0),
-          dict(park, id="kekes", prop="kano_keke_rank_a", side="both", profiles="kano_collector,kano_arterial", offsetMin=1.1, offsetMax=1.25, spacingMin=60.0, spacingMax=120.0, presence=0.7, clearLength=9.0, clearDepth=2.1),
+          dict(park, id="kekes", prop="lagos_keke_row_a", side="both", profiles="kano_collector,kano_arterial", offsetMin=1.1, offsetMax=1.25, spacingMin=60.0, spacingMax=120.0, presence=0.7, clearLength=10.0, clearDepth=1.5),
           dict(park, id="traders", prop="lagos_street_traders_a", side="both", profiles="kano_collector", offsetMin=1.2, offsetMax=1.35, spacingMin=46.0, spacingMax=90.0, presence=0.6, clearLength=9.6, clearDepth=2.3), dict(park, id="kiosks", prop="lagos_kiosks_a", side="both", profiles="kano_local,kano_collector", offsetMin=1.15, offsetMax=1.3, spacingMin=38.0, spacingMax=80.0, presence=0.65, clearLength=9.3, clearDepth=2.2)]
     r["traffic"] = dict(densityScale=0.75, speedLimitScale=1.0, vehicleMix=["saloon_car", "minibus", "motorcycle", "tricycle_taxi", "truck"], network=True)
     put = lambda i, prop, e, n, yaw: AB.free(c, i, prop, P(e, n), yaw)
@@ -151,6 +151,7 @@ def route(c, main):
     run = lambda e: 1026200 - (e - 217300) * 3700 / 800                                                                                 # the runway's line, 3 km and 45 m wide, laid in pieces so that each is measured from a street of its own
     r["sites"] = [AB.plate(c, "prayer_ground", "Prayer ground", P(223870, 1019600), 0.0, 240.0, 190.0, "gravel")] + [AB.plate(c, "runway_%d" % k, "Runway", P(217330 + 52.0 * k, run(217330 + 52.0 * k)), 167.8, 45.0, 245.6, "asphalt") for k in range(8)] + [AB.plate(c, "apron", "Apron", P(217335, 1025480), 167.8, 110.0, 230.0, "concrete")]
     r["greenery"] = dict(kinds=[dict(prop=shade, weight=1.0, room=5.0), dict(prop=tree, weight=1.0, room=3.5), dict(prop="rg_ngn_tree_street_broadleaf_b", weight=1.0, room=3.0)], perHectare=11.0, patch=170.0, bare=0.48, margin=3.5, keepOff=[*P(214600, 1026250), 160.0, *P(223870, 1019600), 200.0] + [v for k in range(9) for v in (*P(217250 + 95 * k, run(217250 + 95 * k)), 260.0)])
+    r["electricOnlyLand"] = [1]                                                         # the land south of the Benue, Jimeta and Yola: only small electric motorcycles (owner, 27 December 2026; NetCore/MotorcycleRules.cs)
     return r
 
 

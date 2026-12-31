@@ -18,7 +18,7 @@ public class ServicePointsTests
     static PropDef Def(string id) => id != null && Defs.TryGetValue(id, out var d) ? d : null;
     static readonly string[] Stations = { "fuel_station", "kano_fuel_station_large_a", "kano_fuel_station_medium_a", "rg_ngn_fuel_station_small_a" };
     public static IEnumerable<object[]> StationIds => Stations.Select(s => new object[] { s });
-    public static IEnumerable<object[]> RoutesWithStations => new[] { "ng-kano-city-e1", "ng-kano-city-f1", "ng-kano-city-p1", "ng-kano-city", "ng-lagos-ibadan" }.Select(r => new object[] { r });
+    public static IEnumerable<object[]> RoutesWithStations => new[] { "ng-kano-city-e1", "ng-kano-city-f1", "ng-kano-city-p1", "ng-kano-city", "ng-lagos-ibadan", "ng-lagos-island", "ng-lagos-victoria", "ng-lagos-apapa", "ng-abuja-central", "ng-kaduna-city", "ng-lokoja-city", "ng-yola-city", "ng-mubi-city", "ng-jos-city", "ng-jalingo-city", "ng-portharcourt-city" }.Select(r => new object[] { r });
 
     static readonly Dictionary<string, RouteModel> Models = new Dictionary<string, RouteModel>();
     static RouteModel Model(string id)
@@ -55,7 +55,7 @@ public class ServicePointsTests
     public void OnlyTheDriveInPlacesReplaceTheirFootprintBox()
     {
         // the places where a drive begins are driven into as well: the depot's hall and yard, the home with its drive (2026-12-28, docs/START_PLACES.md)
-        var starts = new[] { "aro_depot_hall_a", "aro_depot_mast_a", "aro_depot_yard_a", "aro_home_a" };
+        var starts = new[] { "aro_depot_hall_a", "aro_depot_mast_a", "aro_depot_yard_a", "aro_home_a", "aro_forklift_a", "aro_pallet_stack_a" };
         var withBoxes = Defs.Values.Where(d => d.HasBoxes).Select(d => d.id).OrderBy(x => x).ToArray();
         Assert.Equal(Stations.Concat(starts).OrderBy(x => x).ToArray(), withBoxes);          // houses, shops and mosques keep one solid box: nobody drives into them
     }
@@ -160,7 +160,7 @@ public class ServicePointsTests
     [Theory, MemberData(nameof(RoutesWithStations))]
     public void TheFirstPumpAlongTheRoadIsFoundTheSameWayEveryTime(string route)
     {
-        var m = Model(route); float max = route == "ng-lagos-ibadan" ? 22000f : 4000f;
+        var m = Model(route); float max = route == "ng-lagos-ibadan" ? 22000f : route == "ng-lagos-island" ? 9000f : 4000f;
         Assert.True(ServicePoints.FirstPump(m, Def, 200f, max, out var a), route + ": no pump found");
         Assert.True(ServicePoints.FirstPump(RouteModel.Build(m.Spec), Def, 200f, max, out var b));
         Assert.Equal(a.Prop, b.Prop); Assert.Equal(a.Name, b.Name); Assert.Equal(a.Pos.X, b.Pos.X); Assert.Equal(a.Pos.Z, b.Pos.Z);

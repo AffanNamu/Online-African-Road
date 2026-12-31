@@ -107,6 +107,7 @@ def build():
     c.reserve((*P(250990, 863120), *P(251060, 863440))); c.reserve((*P(250880, 863170), *P(250990, 863300)))                          # the lawn of the old residence, the market hall's yard
     lm = lambda prop, street, e, n, side, back, tag, **k: c.landmark(prop, *[L(prop, 1.0, tag)[q] for q in ("widthM", "depthM")], street, P(e, n), side, back, tag, **k)
     lm("lmk_lokoja_lugard_house_a", "arc", 250560, 863430, 1, 12.0, "lugard_house"); lm("kano_hotel_a", "mk_b", 251690, 863255, 1, 7.0, "hotel_river"); lm("rg_ngs_church_parish_a", "arc", 251150, 864010, 1, 8.0, "old_church"); lm("rg_ngn_mosque_medium_a", "old_ns", 251470, 864250, 1, 7.0, "town_mosque")
+    for k, side in enumerate((1, -1)): c.landmark("kano_market_neighbourhood_a", 40.44, 30.58, "mk_b", P(251500, 863250), side, 5.0, "old_market_%d" % k)      # the market of the old town by the river (interpretation)
     c.fabric(STYLES); c.shore = shore; return c, main
 
 

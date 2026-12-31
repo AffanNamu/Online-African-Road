@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e5"))
 import make_city_routes as C
 import gen_e5_routes as E
+import ring_islands as RI
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = json.loads((ROOT / "docs" / "kano" / "city" / "city_plan.json").read_text())
@@ -36,11 +37,14 @@ ELL = {"ring": (3300.0, 3300.0), "middle": (2800.0, 2700.0), "inner": (2300.0, 2
 NODE = {n["id"]: tuple(n["xz"]) for n in PLAN["nodes"]}
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------ cross-sections
-e1 = json.loads((C.ROUTES / "ng-kano-city-e1.route.json").read_text())
+e1 = json.loads((C.ROOT / "tools" / "cities" / "routes" / "ng-kano-city-e1.route.json").read_text())
 PROF = {p["id"]: dict(p) for p in e1["profiles"]}                                 # kano_arterial (divided, planter median), kano_collector, kano_local, kano_service
-PROF["kano_expressway"] = E.prof("kano_expressway", 2, 3.65, 2.5, 1.2, median=4.0, inner_shoulder=0.6, cls="expressway", centre="none", median_style="planter")
+PROF["kano_expressway"] = E.prof("kano_expressway", 3, 3.65, 2.5, 1.2, median=4.0, inner_shoulder=0.6, cls="expressway", centre="none", median_style="planter")
 PROF["kano_ramp"] = E.prof("kano_ramp", 1, 4.2, 1.8, 1.2, 0.0, "none", 0.0, 0.0, "dashed", "yellow", cls="collector")          # the slip ramps of the A2 interchange (as F1's ramps)
 for k in ("ring_large", "ring_modern", "ring_landmark"): PROF[k] = E.P[k]
+# wider roads (owner, 27 December 2026: "the road, especially one-way road, it has to be little expand"): the neighbourhood streets go from 6.6 to 8.8 m of tarmac, the collectors from 8 to 10 m, each
+# side of a divided road from 7.6 to 8.6 m, and the A2 has three lanes each way instead of two. The test routes E1, F1 and P1 keep their own widths; every other city takes these profiles from this file.
+PROF["kano_local"].update(laneWidth=3.7, shoulderWidth=0.7); PROF["kano_collector"].update(laneWidth=4.0, shoulderWidth=1.0); PROF["kano_arterial"].update(laneWidth=3.7, shoulderWidth=1.0)
 E.P.update(PROF); E.G.update({k: E.geom(v) for k, v in PROF.items()})
 HW = {k: E.G[k]["paved"] for k in PROF}                                            # paved half width: where a joining road's end sits
 
@@ -142,13 +146,16 @@ A2_RING_DESIGN = dict(RING_DESIGN, radius=45.0)                                 
 KIT_LIGHT = {"highway_light": "aro_streetlight_double_median_a", "street_light": "aro_streetlight_arm_single_a",         # the transport kit's street lights (family C), with their night
              "street_light_village": "aro_streetlight_ornamental_a"}                                                      # light heads, instead of the code-built placeholder lamps
 DECK_Y = 17.8                                                                        # the A2 deck over the interchange roundabout (7.8 m over the ground, as F1)
-GATE_DESIGN = dict(design="modern", profile="ring_modern", radius=24.0, apron=2.0, island="planter", splitter=(14.0, 3.0), flare=0.0, mouth=1.9)
+GATE_DESIGN = dict(design="modern", profile="ring_modern", radius=27.0, apron=2.0, island="planter", splitter=(14.0, 3.0), flare=0.0, mouth=1.9)
 ESTATE_F = [0.18, 0.345, 0.51, 0.675]                                                # the estate's concentric streets between the middle ring (0) and the ring road (1): about 92 m apart, so
                                                                                      # two rows of compounds fit back to back, and the outer rows clear the shops of both rings
 JUNCTION_CLEAR = 58.0                                                                # buildings of a road keep this far (along it) from a junction on it: corner lots of two roads never meet
 CORNER_CLEAR = 20.0                                                                  # a shallower road's window round a junction: clear of the joining road's formation and mouth (see fabric)
 END_CLEAR = 52.0                                                                     # and this far from a joined or roundabout end
 EST_A0, EST_A1 = 45.0, 67.5                                                          # the estate lies between the 45 degree arterial and the 67.5 degree sub-radial
+
+
+def inner_radial(rid): return rid if rid == "radial_225" else rid.replace("radial_", "radin_")         # the part of a radial between the middle ring and the wall (225: the A2 is its outer part)
 
 
 def rout_of(design): return E.ring_dims(design["profile"], design["radius"])[1]
@@ -202,7 +209,7 @@ def build():
     mid_arcs = []
     for k in range(8):
         a0, a1 = 45.0 * k, 45.0 * (k + 1)
-        d0 = angle_at_distance("middle", a0, mid_r if a0 == 225.0 else HW["kano_arterial"] + 0.3, +1); d1 = angle_at_distance("middle", a1, mid_r if a1 == 225.0 else HW["kano_arterial"] + 0.3, -1)
+        d0 = angle_at_distance("middle", a0, mid_r, +1); d1 = angle_at_distance("middle", a1, mid_r, -1)                     # a roundabout at every radial
         arc = Arc("mid_%03d" % a0, "Middle ring (%d to %d degrees)" % (a0, a1), "middle", d0, d1, "kano_collector", [a0 + 22.5] + [b for b in outer_cross + inner_cross if a0 < b < a1])
         mid_arcs.append(arc)
 
@@ -214,9 +221,9 @@ def build():
         inner_arcs.append(Arc("wall_%03d" % a0, "Road along the old city wall (%d to %d degrees)" % (a0, a1), "inner", d0, d1, "kano_collector", [a0 + 45.0] + [b for b in inner_cross if a0 < b < a1]))
 
     # ---- radial arterials (ring road -> middle ring -> wall)
-    radials = []
+    radials = []; crossings = {}
     for k in range(8):
-        a = 45.0 * k; rr, g = ell("ring", a), ell("inner", a); u = ((g[0] - rr[0]) / dist(rr, g), (g[1] - rr[1]) / dist(rr, g)); ma = line_hits_ring(rr, g, "middle")
+        a = 45.0 * k; rr, g = ell("ring", a), ell("inner", a); u = ((g[0] - rr[0]) / dist(rr, g), (g[1] - rr[1]) / dist(rr, g)); ma = line_hits_ring(rr, g, "middle"); crossings[a] = ma
         joins = []
         if a in RING_RBT: start = add(rr, u, ring_r)
         else:
@@ -229,10 +236,10 @@ def build():
             mm = ell("middle", a); s0 = add(mm, u, mid_r)
             radials.append(straight(rid, "Radial arterial %d degrees (from the A2's middle ring roundabout)" % a, [s0, ((s0[0] + end[0]) / 2, (s0[1] + end[1]) / 2), end], "kano_arterial", [j for j in joins if j["end"] == "end"]))
             continue
-        radials.append(straight(rid, "Radial arterial %d degrees" % a, [start, ma, end], "kano_arterial", joins))
-        # the middle ring arcs end on this radial: the arc leaving counter-clockwise is on its right, the arc arriving on its left
-        L = dist(start, ma)
-        mid_arcs[k].joins.append(join("start", rid, L, +1)); mid_arcs[k - 1].joins.append(join("end", rid, L, -1))
+        # it meets the middle ring at a roundabout: its outer part ends there, its inner part (radin_...) goes on to the wall
+        m0, m1 = add(ma, u, -mid_r), add(ma, u, mid_r); half = lambda p, q: ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        radials.append(straight(rid, "Radial arterial %d degrees" % a, [start, half(start, m0), m0], "kano_arterial", [j for j in joins if j["end"] == "start"]))
+        radials.append(straight(inner_radial(rid), "Radial arterial %d degrees, inside the middle ring" % a, [m1, half(m1, end), end], "kano_arterial", [j for j in joins if j["end"] == "end"]))
 
     # ---- sub-radials (ring road at 22.5 + 45k -> middle ring)
     subs = []
@@ -261,6 +268,8 @@ def build():
     # ---- along the A2: D11 gateway services and D10 industrial and logistics roads
     rds, fr, st = a2_districts(ix["xz"][:4])
     est_roads += rds; est_frontage += fr; r["sites"] += st
+    rds, fr = a2_quarters(ix["xz"][:4])
+    est_roads += rds; est_frontage += fr
     # ---- beyond the ring road: the plan's peri-urban fringe (F-OUT) along roads leaving the city from the ring road roundabouts
     rds, fr = fringe(ring_r)
     est_roads += rds; est_frontage += fr
@@ -276,18 +285,19 @@ def build():
     for a, rid in RING_RBT.items():
         c = ell("ring", a); con = ends_at(all_roads, c, ring_r_at(a))
         if a == 225:                                                                  # trees of the island, none under the deck
-            props = [("t%d" % i, "tropical_tree", 28 * math.cos(math.radians(15 * i)), 28 * math.sin(math.radians(15 * i)), 0) for i in range(24)
-                     if abs(28 * math.cos(math.radians(15 * i)) * ix["R"][0] + 28 * math.sin(math.radians(15 * i)) * ix["R"][1]) > 18.0]
+            under = lambda x, z: abs(x * ix["R"][0] + z * ix["R"][1]) > 22.0
+            props = [q for q in RI.island(5, 45.0, piece=1, keep=under) if q[0] != "piece"] + [("bed%d" % i, "rbt_flowers_a", 29.0 * s * ix["R"][0], 29.0 * s * ix["R"][1], 0) for i, s in enumerate((-1, 1))]        # a flower hill either side of the deck
             rings.append(ring_spec(rid, "Ring Road A2 interchange roundabout (under the A2 flyover)", c, A2_RING_DESIGN, con, props))
             continue
-        props = [("t%d" % i, "tropical_tree", 16 * math.cos(math.radians(30 * i)), 16 * math.sin(math.radians(30 * i)), 0) for i in range(12)]
-        rings.append(ring_spec(rid, "Ring Road roundabout %d degrees" % a, c, RING_DESIGN, con, props))
+        rings.append(ring_spec(rid, "Ring Road roundabout %d degrees" % a, c, RING_DESIGN, con, RI.island({0: 2, 90: 0, 180: 4, 270: 3}[a], 30.0)))
     c = ell("middle", 225.0); con = ends_at(all_roads, c, mid_r) + [ROUTE_ID]
-    props = [("p%d" % i, "palm_tree", 9 * math.cos(math.radians(45 * i)), 9 * math.sin(math.radians(45 * i)), 0) for i in range(8)]
+    props = RI.island(0, 27.0)                                                         # the end of the main drive: the fountain
     rings.append(ring_spec("mid_a2", "Middle ring roundabout at the end of the A2", c, GATE_DESIGN, con, props))
+    for n, k in enumerate(k for k in range(8) if k != 5):
+        a = 45.0 * k; c = crossings[a]; rings.append(ring_spec("cross_%03d" % a, "Middle ring roundabout %d degrees" % a, c, GATE_DESIGN, ends_at(all_roads, c, mid_r), RI.island(n + 1, 27.0)))
     for a, rid in GATE_RBT.items():
         c = ell("inner", a); con = ends_at(all_roads, c, gate_r)
-        props = [("p%d" % i, "palm_tree", 9 * math.cos(math.radians(45 * i)), 9 * math.sin(math.radians(45 * i)), 0) for i in range(8)]
+        props = RI.island({0: 1, 90: 4, 180: 0, 270: 2}[a], 27.0)
         rings.append(ring_spec(rid, "Wall road roundabout %d degrees" % a, c, GATE_DESIGN, con, props))
     r["roads"] = all_roads; r["rings"] = rings
     r["profiles"] = [PROF[k] for k in sorted(PROF)]
@@ -372,7 +382,7 @@ def estate(ring_arc_at, mid_arcs, radials, subs, cross):
     p45, p67 = pts(rad45), pts(sub67)
     for i, f in enumerate(ESTATE_F):
         # the street meets the 45 degree arterial (between its start on the ring road and the middle ring) and the 67.5 degree sub-radial
-        x0 = seg_hit(p45[0], p45[1], f); x1 = seg_hit(p67[0], p67[1], f)
+        x0 = seg_hit(p45[0], p45[-1], f); x1 = seg_hit(p67[0], p67[1], f)
         d0 = bearing_at(None, x0, f); d1 = bearing_at(None, x1, f)
         d0 = angle_at_distance(None, d0, HW["kano_arterial"] + 0.3, +1, f); d1 = angle_at_distance(None, d1, HW["kano_collector"] + 0.3, -1, f)
         arc = Arc("d06_street_%d" % (i + 1), "Estate street %d (D06)" % (i + 1), None, d0, d1, "kano_local", cross["estate"], f=f)
@@ -545,7 +555,7 @@ def district(d, ring_arc_at, mid_arcs, inner_arcs, radials, subs):
     streets and cross streets, as the estate, with the district's own building mixes and, where it has one, a site plate (the bus terminal) at the end of a short road."""
     by_id = {x["id"]: x for x in radials + subs}
     if d.get("band", "outer") == "outer": by_id["radial_225"] = MAIN_PSEUDO                       # the A2 is the 225-degree arterial between the ring road and the middle ring
-    a, b = by_id[d["start"]], by_id[d["end"]]
+    side = inner_radial if d.get("band", "outer") == "inner" else (lambda i: i); a, b = by_id[side(d["start"])], by_id[side(d["end"])]
     pa = [(c["x"], c["z"]) for c in a["controlPoints"]]; pb = [(c["x"], c["z"]) for c in b["controlPoints"]]
     bear = district_bearings(d); streets, roads, sites, crosses = [], [], [], []
     site_br = (bear[len(bear) // 2 - 1] + bear[len(bear) // 2]) / 2 if d.get("site") else None      # the site road leaves a street half way between two cross streets
@@ -645,6 +655,36 @@ def a2_districts(a2pts):
     return roads, front, sites
 
 
+A2_STREETS = {+1: (240.0, 560.0, 880.0, 1420.0, 2000.0), -1: (240.0, 560.0, 880.0, 1200.0, 1520.0, 2300.0)}; A2_DEEP = 560.0; A2_BACK = (240.0, 470.0)          # stations of the new streets off the A2 (right, left), their length, the back streets' distance
+
+
+def a2_quarters(a2pts):
+    """The city begins at its entrance (owner, 27 December 2026: Kano "look like village"): streets off both sides of the A2 from its first metres to the interchange, between the roads of D10 and D11, joined by back
+    streets where nothing lies between them. Shops and storey buildings on the streets, houses among storey houses on the back streets, mosques between them."""
+    seg = []; acc = 0.0
+    for i in range(1, len(a2pts)): d = dist(a2pts[i - 1], a2pts[i]); seg.append((acc, d, a2pts[i - 1], a2pts[i])); acc += d
+    def at(sv):
+        s0, d, p, q = next(x for x in seg if sv <= x[0] + x[1]); t = (sv - s0) / d; u = ((q[0] - p[0]) / d, (q[1] - p[1]) / d); return add(p, u, sv - s0), u
+    roads, front = [], []; hc, hl = HW["kano_collector"], HW["kano_local"]; busy = STOREY + scaled_all(C.COMMERCIAL, 0.6) + scaled_all(TALL[:5], 0.3) + ROADSIDE
+    for side, stations in A2_STREETS.items():
+        ends = {}
+        for n, sv in enumerate(stations):
+            p, u = at(sv); nrm = (u[1] * side, -u[0] * side); p0 = add(p, nrm, HW["kano_expressway"]); rid = "a2q_%s%d" % ("r" if side > 0 else "l", n + 1)
+            roads.append(straight(rid, "Street off the A2", [add(p0, nrm, A2_DEEP * k / 4.0) for k in range(5)], "kano_collector", [join("start", ROUTE_ID, sv, side, 16.0)])); ends[n] = (rid, p0, nrm, sv)
+        cuts = {rid: [] for rid, *_ in ends.values()}
+        for n in range(len(stations) - 1):
+            if stations[n + 1] - stations[n] > 340.0: continue                                       # a road of D10 or D11 lies between
+            (r0, a, na, sa), (r1, b, nb, sb) = ends[n], ends[n + 1]
+            for k, off in enumerate(A2_BACK):
+                pa, pb = add(a, na, off), add(b, nb, off); v = ((pb[0] - pa[0]) / dist(pa, pb), (pb[1] - pa[1]) / dist(pa, pb)); pa, pb = add(pa, v, hc), add(pb, v, -hc); rid = "%s_back%d" % (r0, k + 1)
+                roads.append(straight(rid, "Back street", [pa, ((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2), pb], "kano_local", [join("start", r0, off, -side, 10.0), join("end", r1, off, side, 10.0)])); cuts[r0].append(off); cuts[r1].append(off)
+                front.append(C.rule("%s_front" % rid, C.MIDDLE, C.LOCAL_MOSQUES, 2, corridor=rid, s_from=60.0, s_to=dist(pa, pb) - 60.0, setback=(5.0, 7.0), gap=(1.0, 3.0), block=100.0, presence=0.95))
+        for rid, *_ in ends.values():
+            for k, (s0, s1) in enumerate(pieces(A2_DEEP, sorted(set(cuts[rid])), 110.0, 8.0, shortest=40.0)):         # clear of the two rows of the A2's own buildings
+                front.append(C.rule("%s_f%d" % (rid, k), busy, C.NEIGHBOURHOOD, 3, corridor=rid, s_from=round(s0, 1), s_to=round(s1, 1), setback=(5.0, 7.5), gap=(1.0, 3.5), block=110.0, presence=0.95))
+    return roads, front
+
+
 def seg_hit(p, q, f):
     """Where the segment p-q crosses the estate ellipse f."""
     a, b = 2800.0 + f * 500.0, 2700.0 + f * 600.0
@@ -669,6 +709,22 @@ C.COMMERCIAL = scaled(C.COMMERCIAL, market_shed=0.35, clinic=0.4)
 C.TRADITIONAL = scaled(C.TRADITIONAL, fuel_station=0.3)
 
 
+# ---- the big city's buildings (owner, 27 December 2026: "Kano look like village the way it is for now. If city is a city, you can see more buildings"): office blocks, hotels, flats and storey buildings
+# of the shared kits stand along every big road, storey buildings with shops below along the streets of the quarters. The kit's own sizes are read from its catalogue.
+CITYKIT = {q["id"]: q for q in json.loads((ROOT / "tools" / "cities" / "data" / "lagos_kit_catalog.json").read_text())["props"]}
+def K(prop, weight, tag): q = CITYKIT[prop]; return C.lot(prop, round(q["widthM"], 2), round(q["depthM"], 2), weight, tag)
+
+
+TALL = [K("lagos_office_mid_a", 1.2, "office_a"), K("lagos_office_mid_b", 1.2, "office_b"), C.L("kano_office_block_a", 1.3, "office"), C.L("kano_hotel_a", 0.8, "hotel"), K("kaduna_office_dark_a", 0.7, "office_dark"),
+        K("lagos_tower_crate_a", 0.5, "tower_crate"), K("lagos_tower_flats_a", 0.7, "tower_flats"), K("lagos_tower_rib_a", 0.35, "tower_rib"), K("lagos_tower_old_a", 0.3, "tower_old"), K("lagos_tower_blue_a", 0.3, "tower_blue")]
+STOREY = [K("lagos_tenement_%s" % c, w, "storey_" + c) for c, w in zip("abcdef", (0.8, 1.0, 0.7, 1.1, 0.8, 1.0))] + [K("lagos_market_house_a", 0.7, "market_house"), C.L("kano_midrise_apartments_a", 1.2, "apartments"), C.L("kano_shopping_parade_a", 0.9, "shopping_parade")]
+CIVIC_BIG = [C.L("kano_bank_a", 0.5, "bank"), C.L("kano_shopping_plaza_a", 0.35, "shopping_plaza"), C.L("kano_supermarket_a", 0.25, "supermarket"), C.L("kano_fastfood_a", 0.25, "fast_food"), C.L("kano_fuel_station_large_a", 0.2, "fuel_station"), C.L("kano_car_showroom_a", 0.2, "car_showroom")]
+STOREY_NARROW = [l for l in STOREY if l["widthM"] < 26.0]
+C.MIDDLE = C.MIDDLE + scaled_all(STOREY_NARROW, 0.55)                               # storey houses among the villas of the quarters
+C.COMMERCIAL = scaled(C.COMMERCIAL, hausa_compound=0.4, lowcost=0.4, market_shed=0.7) + scaled_all(STOREY, 0.75)
+SIDE_STREET = SIDE_STREET + scaled_all(STOREY_NARROW, 0.6)
+
+
 def pieces(length, cuts, start_clear=END_CLEAR, end_clear=END_CLEAR, shortest=70.0, window=JUNCTION_CLEAR):
     """The stretches of a road that get buildings: its length less its ends and a window round every junction on it."""
     out, s0 = [], start_clear
@@ -684,28 +740,93 @@ def fabric(roads, a2_len):
     rule = C.rule; out = []; cuts = {}
     for rd in ALL_ROADS:
         for j in rd["joins"]: cuts.setdefault(j["corridor"], []).append(j["s"])
-    style = {
-        "ring": (fewer_stations(C.COMMERCIAL + C.MIDDLE + C.MAJOR, 0.25) + scaled_all(C.LOCAL_MOSQUES[:1], 0.3) + KEKE, C.NEIGHBOURHOOD, 4, (10.0, 15.0), (2.0, 8.0), 150.0, 0.85, "both"),
-        "middle": (fewer_stations(C.MIDDLE + C.COMMERCIAL, 0.25) + ROADSIDE + scaled_all(C.LOCAL_MOSQUES[:1], 0.45) + KEKE, C.NEIGHBOURHOOD, 3, (5.0, 9.0), (1.5, 6.0), 130.0, 0.88, "both"),     # roadside mosques as ordinary lots: the ring's stretches between junctions are too short for anchors
-        "wall": (fewer_stations(C.COMMERCIAL, 0.2) + ROADSIDE + ROADSIDE + scaled_all(KEKE, 1.5), C.NEIGHBOURHOOD, 4, (5.0, 9.0), (1.5, 6.0), 120.0, 0.85, "right"),      # outside the wall only: nothing is built in the old city; the busiest roadside trade and keke ranks
-        "radial": (fewer_stations(C.MAJOR + C.COMMERCIAL, 0.3) + KEKE, C.GRAND, 3, (10.0, 15.0), (2.0, 8.0), 150.0, 0.9, "both"),
-        "sub": (C.MIDDLE, C.LOCAL_MOSQUES, 3, (5.0, 8.0), (1.5, 6.0), 110.0, 0.9, "both"),          # 5 m: parked cars at the kerb (family K)
-        "main": (fewer_stations(C.HIGHWAY, 0.4), C.GRAND, 4, (14.0, 22.0), (6.0, 18.0), 180.0, 0.6, "both"),
+    style = {                                                                          # mix, anchors, every, setback, gap, block, presence, side, rows of lots one behind the other
+        "ring": (TALL + scaled_all(STOREY, 0.8) + CIVIC_BIG + scaled_all(C.LOCAL_MOSQUES[:1], 0.3) + scaled_all(KEKE, 0.6), C.NEIGHBOURHOOD, 4, (8.0, 12.0), (1.5, 5.0), 160.0, 0.95, "both", 2),
+        "middle": (scaled_all(TALL[:5], 0.35) + STOREY + scaled_all(CIVIC_BIG, 0.5) + scaled_all(ROADSIDE, 0.6) + scaled_all(C.LOCAL_MOSQUES[:1], 0.45) + KEKE, C.NEIGHBOURHOOD, 3, (5.0, 8.0), (1.0, 4.0), 130.0, 0.95, "both", 1),     # roadside mosques as ordinary lots: the ring's stretches between junctions are too short for anchors
+        "wall": (STOREY + ROADSIDE + scaled_all(KEKE, 1.5), C.NEIGHBOURHOOD, 4, (5.0, 8.0), (1.0, 4.0), 120.0, 0.95, "right", 1),      # outside the wall only: nothing is built in the old city; the busiest roadside trade and keke ranks
+        "radial": (TALL + scaled_all(STOREY, 0.5) + CIVIC_BIG + scaled_all(KEKE, 0.6), C.GRAND, 3, (8.0, 12.0), (1.5, 5.0), 150.0, 0.95, "both", 2),
+        "sub": (STOREY + scaled_all(C.MIDDLE, 0.5) + scaled_all(TALL[:4], 0.3), C.LOCAL_MOSQUES, 3, (5.0, 8.0), (1.0, 4.0), 110.0, 0.95, "both", 1),          # 5 m: parked cars at the kerb (family K)
+        "main": (TALL + STOREY + CIVIC_BIG + [C.L("rg_ngn_factory_a", 0.2, "factory"), C.L("rg_ngn_wholesale_depot_a", 0.3, "wholesale")], C.GRAND, 4, (12.0, 16.0), (2.0, 7.0), 180.0, 0.95, "both", 2),
     }
     for item in roads:
         rid, length, kind = item[:3]; lo, hi = (item[3], item[4]) if len(item) > 3 else (0.0, length)
-        mix, anchors, every, setback, gap, block, presence, side = style[kind]
-        start = 200.0 if kind == "main" else END_CLEAR
+        mix, anchors, every, setback, gap, block, presence, side, rows = style[kind]
+        start = 40.0 if kind == "main" else 112.0 if kind == "radial" and lo == 0.0 and not rid.startswith("radin_") and rid != "radial_225" else END_CLEAR          # a radial leaves room for the ring road's two rows
         # Every road joining this one keeps its own buildings END_CLEAR (52 m) from this road's edge. When this road's deepest lot (setback + depth, with 4 m to spare) stays inside that,
         # the two roads' lots can never meet, and the window round the junction only has to clear the joining road itself: the corner building then stands at the corner, as in the
         # city, instead of a 116 m gap at every side street (the wall road lost most of its frontage to the side streets of the inner quarters before this).
         reach = setback[1] + max(l["depthM"] for l in mix + (anchors or [])) + 4.0
-        window = CORNER_CLEAR if reach <= END_CLEAR else JUNCTION_CLEAR
+        window = CORNER_CLEAR if reach <= END_CLEAR and rows == 1 else JUNCTION_CLEAR
         ps = [(max(a, lo + (END_CLEAR if lo > 0 else 0.0)), min(b, hi - (END_CLEAR if hi < length else 0.0))) for a, b in pieces(length, cuts.get(rid, []), start, END_CLEAR, window=window)]
         for n, (s0, s1) in enumerate([q for q in ps if q[1] - q[0] >= 70.0]):
             out.append(rule("fab_%s_%d" % (rid if rid != ROUTE_ID else ("a2" if kind == "main" else "a2in"), n), mix, anchors if (s1 - s0) > 1.5 * block else None, every if (s1 - s0) > 1.5 * block else 0,
-                            corridor=rid, side=side, s_from=round(s0, 1), s_to=round(s1, 1), setback=setback, gap=gap, block=block, presence=presence))
+                            corridor=rid, side=side, s_from=round(s0, 1), s_to=round(s1, 1), setback=setback, gap=gap, block=block, presence=presence, **(dict(rows=rows, rowGap=5.0) if rows > 1 else {})))
     return out
+
+
+CORNER_MIXES = ((TALL[:4] + [C.L("kano_midrise_apartments_a", 1.0, "apartments"), K("lagos_market_house_a", 0.6, "market_house")], (6.0, 8.0), 24.0), (STOREY_NARROW, (5.0, 6.5), 14.5),
+                ([l for l in C.COMMERCIAL if l["depthM"] < 10.0 and l["tag"] in ("shop_row", "phone_shops", "spare_parts", "pharmacy")], (5.0, 6.0), 9.0))          # (mix, setback, shortest stretch)
+
+
+def corners(r):
+    """Closes the gaps the first pass leaves (owner: "if city is a city, you can see more buildings"): the rules above keep every road's buildings a fixed distance from each junction, so that lots of two roads can
+    never meet, which leaves an open corner of about 50 m on every side of every junction. Here every road and every strip a rule may build on is drawn on a 2 m grid, and each stretch of roadside that is still free gets
+    the tallest kind of building that fits it."""
+    import numpy as np
+    X0, Z0, S, N = -6200.0, -6200.0, 2.0, 6200; occ = np.zeros((N, N), bool); lines = {}
+    def line(i, cps):
+        p = [np.array([(c["x"], c["z"]) for c in cps], float)][0]; d = np.hypot(*np.diff(p, axis=0).T); s = np.concatenate([[0.0], np.cumsum(d)]); q = np.arange(0.0, s[-1], S); xy = np.stack([np.interp(q, s, p[:, 0]), np.interp(q, s, p[:, 1])], 1)
+        k = np.clip(np.searchsorted(s, q, side="right") - 1, 0, len(d) - 1); t = (p[1:] - p[:-1])[k] / d[k][:, None]
+        if len(p) > 2: t = np.stack([np.convolve(np.pad(t[:, j], 6, mode="edge"), np.ones(13) / 13.0, mode="valid") for j in (0, 1)], 1); t /= np.hypot(*t.T)[:, None]
+        lines[i] = (q, xy, np.stack([t[:, 1], -t[:, 0]], 1), max(E.G[c["profile"]]["formation"] for c in cps))
+    def cells(xy, nrm, a, b):                                                                    # the cells of a strip between two laterals, one row per station
+        lat = np.arange(a, b + S / 2, S); P = xy[:, None, :] + nrm[:, None, :] * lat[None, :, None]; return np.clip(((P[..., 0] - X0) / S).astype(int), 0, N - 1), np.clip(((P[..., 1] - Z0) / S).astype(int), 0, N - 1)
+    def mark(i, j):
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1): occ[np.clip(i + a, 0, N - 1), np.clip(j + b, 0, N - 1)] = True
+    line(ROUTE_ID, r["controlPoints"])
+    for rd in r["roads"]: line(rd["id"], rd["controlPoints"])
+    for i, (q, xy, nrm, f) in lines.items(): mark(*cells(xy, nrm, -f + 1.0, f - 1.0))
+    def disc(x, z, rad):
+        i, j = np.meshgrid(np.arange(int((x - rad - X0) / S), int((x + rad - X0) / S) + 2), np.arange(int((z - rad - Z0) / S), int((z + rad - Z0) / S) + 2), indexing="ij"); k = (i * S + X0 - x) ** 2 + (j * S + Z0 - z) ** 2 < rad * rad; occ[np.clip(i[k], 0, N - 1), np.clip(j[k], 0, N - 1)] = True
+    for g in r["rings"]: disc(g["x"], g["z"], E.ring_dims(g["profile"], g["radius"])[1] * 0.92 + 4.0)
+    for rd in r["roads"]:                                                                       # the rounded mouths of the junctions, the approaches of the roundabouts
+        c = rd["controlPoints"]
+        for e, q in (("start", c[0]), ("end", c[-1])): disc(q["x"], q["z"], 11.0 if any(j["end"] == e for j in rd["joins"]) else 15.0)
+    for st in r["sites"]:
+        q, xy, nrm, f = lines[st["corridor"]]; n = nrm[-1]; d = np.array([-n[1], n[0]]); o = xy[-1] + d * (st["s"] - q[-1] + st["forward"]); u, v = [w.ravel() for w in np.meshgrid(np.arange(-st["widthM"] / 2 - 5.0, st["widthM"] / 2 + 5.0, S), np.arange(-st["depthM"] / 2 - 5.0, st["depthM"] / 2 + 5.0, S))]
+        P = o + n * u[:, None] + d * v[:, None]; mark(((P[:, 0] - X0) / S).astype(int), ((P[:, 1] - Z0) / S).astype(int))
+    for f in r["frontage"]:
+        q, xy, nrm, form = lines[f["corridor"] or ROUTE_ID]; to = f["sTo"] if f["sTo"] > f["sFrom"] else q[-1]; k = (q >= f["sFrom"]) & (q <= to); lots = f["mix"] + f["anchors"]; deep = max(l["depthM"] for l in lots); rows = f["rows"]
+        reach = f["setbackMax"] + deep + (rows - 1) * (max(l["depthM"] for l in lots) + f["rowGap"])
+        for side in (1, -1):
+            if f["side"] in ("both", "right" if side > 0 else "left"): mark(*cells(xy[k], nrm[k] * side, form, form + reach))
+    order = {i: n for n, i in enumerate(sorted(lines, key=lambda i: (0 if i == ROUTE_ID else 1 if i.startswith("ring_") else 2 if i.startswith(("radial", "radin")) else 3 if i.startswith(("mid_", "wall_", "sub_", "a2q_")) else 4, i)))}; big = ("ring_", "radial", "radin", "mid_", "a2q_", "sub_"); n = 0
+    decks = [(b["startS"] - 130.0, b["endS"] + 170.0) for b in r["bridges"]]
+    for i in sorted(lines, key=order.get):
+        if i.startswith(("a2ramp", "ramp", "fringe", "d10_", "d11_", "d08_")) or "ramp" in i: continue
+        q, xy, nrm, form = lines[i]; bend = np.zeros(len(q))
+        for side in (1, -1):
+            if i.startswith("wall_") and side < 0: continue                                       # nothing inside the wall
+            if len(q) < 12: continue
+            for tier, (mix, setback, need) in enumerate(CORNER_MIXES):
+                if tier == 0 and not (i == ROUTE_ID or i.startswith(big)): continue
+                deep = max(l["depthM"] for l in mix); I, J = cells(xy, nrm * side, form + setback[0], form + setback[1] + deep + 8.0); hit = occ[I, J]; free = ~hit[:, :-3].any(axis=1); at_ring = (q < 45.0) | (q > q[-1] - 45.0); free &= ~(at_ring & hit.any(axis=1))          # a leg is wider where it meets a roundabout: its lots stand further out
+                if i == ROUTE_ID:
+                    for a, b in decks: free &= (q < a) | (q > b)
+                k = 0
+                while k < len(q):
+                    if not free[k]: k += 1; continue
+                    e = k
+                    while e + 1 < len(q) and free[e + 1]: e += 1
+                    s0, s1 = float(q[k]) + 0.5, float(q[e]) - 0.5; nar = min(l["widthM"] for l in mix)
+                    if s1 - s0 >= max(need, nar + 0.6):
+                        sel = [l for l in mix if l["widthM"] <= s1 - s0 - 0.4]; w = (q >= s0 - 3.0) & (q <= s1 + 3.0)
+                        r["frontage"].append(C.rule("cn%d" % n, sel, None, 0, corridor=i, side="right" if side > 0 else "left", s_from=round(s0, 1), s_to=round(s1, 1), setback=setback, gap=(0.6, 2.5), block=round((s1 - s0 + 0.2) / math.ceil((s1 - s0) / 220.0), 1), presence=0.97, blockMargin=0.1)); n += 1
+                        mark(*cells(xy[w], nrm[w] * side, form, form + setback[1] + deep + (8.0 if s0 < 45.0 or s1 > q[-1] - 45.0 else 1.5)))
+                    k = e + 1
+    print("corner stretches filled:", n)
+    return r
 
 
 FRONTAGE_DEFAULTS = dict(zones="", profiles="", side="both", setbackMin=5.0, setbackMax=9.0, gapMin=1.5, gapMax=6.0, blockLength=120.0, blockMargin=3.0, presence=0.9, clearance=2.5,
@@ -738,7 +859,10 @@ def pack_mixes(r):
 
 
 def main():
-    r = compact(build()); p = C.ROOT / "tools" / "cities" / "routes" / (ROUTE_ID + ".route.json"); shipped = C.ROUTES / (ROUTE_ID + ".route.bytes")          # the readable file is kept here, the game ships it packed, like the other cities
+    r = corners(build()); sky = C.ROOT / "tools" / "cities" / "data" / "kano_skyline.json"                    # the tall buildings seen from far off, as in the other cities (docs/LAGOS_CITY.md: made from the route itself)
+    if sky.is_file(): r["skyline"] = [dict(q, at=[round(v, 1) if i % 4 == 1 else round(v) for i, v in enumerate(q["at"])]) for q in json.loads(sky.read_text())]
+    r["walkwayPeople"] = 4.0
+    r = compact(r); p = C.ROOT / "tools" / "cities" / "routes" / (ROUTE_ID + ".route.json"); shipped = C.ROUTES / (ROUTE_ID + ".route.bytes")          # the readable file is kept here, the game ships it packed, like the other cities
     text = json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n"          # compact
     if "--check" in sys.argv:
         ok = p.is_file() and p.read_text() == text and shipped.is_file() and gzip.decompress(shipped.read_bytes()) == text.encode(); print(("up to date: " if ok else "OUT OF DATE: ") + p.name); return 0 if ok else 1

@@ -21,5 +21,10 @@ out=$(DATABASE_URL="$URL" bash apply_one.sh "$M" 2>/dev/null); grep -q '^rows   
 [ "$(q -c "select to_regclass('admin_users') is null")" = t ] || fail "another change came along"
 q -f tests/41_convoy_lobby.sql >/dev/null 2>&1 || fail "the convoy lobby no longer works"; q -f tests/55_room_plan.sql >/dev/null 2>&1 || fail "the room plan does not work"
 DATABASE_URL="$URL" bash apply_one.sh "$M" | grep -q '^skip' || fail "applied twice"
+# the races and the garage on the 24 live ones, without the five that still wait: a player who has a lorry and coins keeps both
+R1=20261228000001_ledger_race_kinds.sql; R2=20261228000002_races_and_garage.sql; before=$(q -c "select md5(string_agg(t, ',' order by t)) from (select id::text || player_id || definition_id || fuel_l || damage_pct || odometer_km as t from vehicle_ownership union all select player_id::text || balance from player_wallets union all select id::text || amount || kind::text from transactions) x")
+for R in $R1 $R2; do out=$(DATABASE_URL="$URL" bash apply_one.sh "$R" 2>&1); grep -q '^rows   as before' <<<"$out" && grep -q '^DONE' <<<"$out" || fail "$R: $out"; done
+[ "$(q -c "select md5(string_agg(t, ',' order by t)) from (select id::text || player_id || definition_id || fuel_l || damage_pct || odometer_km as t from vehicle_ownership union all select player_id::text || balance from player_wallets union all select id::text || amount || kind::text from transactions) x")" = "$before" ] || fail "the garage touched what a player had"
+q -f tests/56_races_and_garage.sql >/tmp/r56.$$ 2>&1 || fail "the races and the garage do not work there: $(tail -3 /tmp/r56.$$)"; rm -f /tmp/r56.$$
 DATABASE_URL="$URL" bash apply.sh >/dev/null 2>&1 || fail "the others cannot follow"; [ "$(q -c 'select count(*) from _aro_migrations')" = "$(ls migrations/*.sql | wc -l)" ] || fail "not all followed"
-echo "APPLY-ONE TEST PASSED: the room plan alone on the 23 live migrations, a bad change leaves no trace, the others follow later"
+echo "APPLY-ONE TEST PASSED: the room plan alone on the 23 live migrations, a bad change leaves no trace, the races and the garage on top of it, the others follow later"

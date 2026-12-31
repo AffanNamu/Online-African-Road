@@ -1,6 +1,6 @@
 """The game's own songs, written for African Roads Online (docs/CAR_SCREEN.md, "Music"). Each function returns the finished sound as (2, n). The tunes are new; no recording and no known melody is used.
 Usage: python3 songs.py <out-dir> [song ...]       writes <song>.mp3 (needs numpy and ffmpeg) and manifest.json"""
-import json, os, subprocess, sys
+import hashlib, json, os, subprocess, sys
 import numpy as np
 from band import *
 
@@ -182,8 +182,10 @@ ARTIST = 'ARO Radio'
 
 def make(name, out):
     f, title = SONGS[name]; x = f(); path = os.path.join(out, name + '.mp3')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '112k', '-metadata', 'title=' + title, '-metadata', 'artist=' + ARTIST, path], input=x.T.astype('<f4').tobytes(), check=True)
-    s = x.shape[1] / SR; print(f'{name}: {s:.0f} s, {os.path.getsize(path) / 1e6:.2f} MB'); return dict(file=name + '.mp3', title=title, artist=ARTIST, licence='Made for African Roads Online (tools/music)', source='tools/music/songs.py', seconds=round(s))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '80k', '-metadata', 'title=' + title, '-metadata', 'artist=' + ARTIST, path], input=x.T.astype('<f4').tobytes(), check=True)
+    # players pay for their data: small files, and a name that changes with the sound, so that a browser may keep a song for good
+    final = name + '-' + hashlib.sha256(open(path, 'rb').read()).hexdigest()[:8] + '.mp3'; os.replace(path, os.path.join(out, final)); path = os.path.join(out, final)
+    s = x.shape[1] / SR; print(f'{name}: {s:.0f} s, {os.path.getsize(path) / 1e6:.2f} MB'); return dict(file=final, title=title, artist=ARTIST, licence='Made for African Roads Online (tools/music)', source='tools/music/songs.py', seconds=round(s))
 
 
 if __name__ == '__main__':

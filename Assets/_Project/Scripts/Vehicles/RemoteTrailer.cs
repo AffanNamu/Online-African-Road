@@ -16,6 +16,8 @@ namespace ARO.Vehicles
         public Bounds Ground { get; private set; }
         public float MassKg { get; private set; }
         public Vector3 Velocity { get; private set; }
+        /// <summary>Where it is in the physics now.</summary>
+        public Vector3 At => _rb.position; public Quaternion Turned => _rb.rotation;
 
         /// <summary>null when there is none, or this build has no file of it.</summary>
         public static RemoteTrailer Create(VehicleController head, byte body, sbyte bend)

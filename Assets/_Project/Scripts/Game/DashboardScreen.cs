@@ -13,7 +13,7 @@ namespace ARO.Game
     /// <summary>Callbacks the dashboard raises; GameFlow owns what they do.</summary>
     public sealed class DashboardActions
     {
-        public Action Jobs, Garage, Shop, Convoy, Bus, Profile, FreeDrive, Resume, SignOut, WorldMap;
+        public Action Jobs, Garage, Shop, Convoy, Bus, Profile, FreeDrive, Resume, SignOut, WorldMap, Races;
         /// <summary>Starts a bus run with the given bus (GameFlow loads the vehicle and hides the menus). Returns an error message, or null when the route has started.</summary>
         public Func<ARO.Backend.BusRouteDto, ARO.Backend.OwnedVehicleDto, Task<string>> StartBus;
         public Action<ARO.Backend.ConvoyInfo> ConvoyDrive;
@@ -300,7 +300,7 @@ namespace ARO.Game
                 ("ic_home", "Home", () => ShowPage(Page.Home), null), ("ic_jobs", "Jobs", OpenJobs, null), ("ic_people", "Multiplayer", OpenMultiplayer, null),
                 ("ic_bus", "Trucks & Buses", OpenVehicles, null), ("ic_wrench", "Garage", OpenGarage, null), ("ic_map", "Map", _act.WorldMap, null),
                 ("ic_people", "Friends", OpenFriends, null), ("ic_trophy", "Leaderboards", OpenLeaderboards, null),
-                ("ic_cart", "Store", null, "The store is coming soon."), ("ic_gear", "Settings", OpenSettings, null),
+                ("ic_steering", "Races", _act.Races, null), ("ic_gear", "Settings", OpenSettings, null),
             };
             for (int i = 0; i < items.Length; i++)
             {

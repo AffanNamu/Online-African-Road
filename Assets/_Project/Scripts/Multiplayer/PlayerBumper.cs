@@ -18,10 +18,10 @@ namespace ARO.Multiplayer
     }
 
     /// <summary>
-    /// Hits between the local player's car (and the body behind it) and the cars of the others: decides who can be hit, keeps each hit within what the two weights can do to each other, tells the other player's game, and
-    /// counts whoever rams on purpose. It sits on the player's own network avatar. Rules: ARO.NetCore.BumpRules; the text: docs/MULTIPLAYER.md. Damage, rescue and repair listen to <see cref="Hit"/>.
+    /// Hits between the local player's car (and the body behind it) and the cars of the others: decides who can be hit, plays each hit (CarCrash: found before it happens, and never more than what the two weights
+    /// do to each other; the physics engine takes no part in it), tells the other player's game, and counts whoever rams on purpose. It sits on the player's own network avatar. Rules: ARO.NetCore.BumpRules; the text: docs/MULTIPLAYER.md. Damage, rescue and repair listen to <see cref="Hit"/>.
     /// </summary>
-    [DefaultExecutionOrder(-50)]                 // before the car's own forces of this step
+    [DefaultExecutionOrder(70)]                  // after the other cars and the bodies behind them have been led to their places (RemoteBody, RemoteTrailer)
     public sealed class PlayerBumper : MonoBehaviour
     {
         sealed class Pair
@@ -35,7 +35,7 @@ namespace ARO.Multiplayer
         public static event Action<PlayerHit> Hit;
         public static PlayerBumper Mine { get; private set; }
 
-        NetworkVehicle _me; VehicleController _v; Rigidbody _rb; Bounds _box, _trailerBox; Trailer _trailer; Rigidbody _trailerRb; Vector3 _vWas, _wWas, _tvWas, _twWas, _posWas; bool _hasPos; float _arrived, _busyAt; readonly Dictionary<ulong, Pair> _pairs = new Dictionary<ulong, Pair>(); readonly RamWatch _rams = new RamWatch();
+        NetworkVehicle _me; VehicleController _v; Rigidbody _rb; Bounds _box, _trailerBox; Trailer _trailer; Rigidbody _trailerRb; Vector3 _vWas, _posWas; bool _hasPos; float _arrived, _busyAt; readonly Dictionary<ulong, Pair> _pairs = new Dictionary<ulong, Pair>(); readonly RamWatch _rams = new RamWatch();
         public BumpFlags Flags { get; private set; } = BumpFlags.Arriving;
         /// <summary>The player whose car this one may pass through now because it bars the road (0 with none).</summary>
         public ulong Passing { get; private set; }
@@ -45,28 +45,22 @@ namespace ARO.Multiplayer
         void Update()
         {
             if (!Trace || _rb == null || Time.time > _traceUntil || Time.time < _nextTrace) return; _nextTrace = Time.time + 0.1f;
-            foreach (var a in NetworkVehicle.Active) if (!a.IsMine && a.Body != null) Debug.Log(FormattableString.Invariant($"[Bump] t={NetClock.Now:F3} me={_rb.position.x:F2},{_rb.position.y:F2},{_rb.position.z:F2} v={_rb.linearVelocity.magnitude:F2} other={a.Body.Position.x:F2},{a.Body.Position.y:F2},{a.Body.Position.z:F2} v={a.Body.Velocity.magnitude:F2} gap={Of(a.OwnerClientId).Gap:F2} solid={(a.Body.Solid ? 1 : 0)} age={a.Motion.Value.Age:F2}"));
+            foreach (var a in NetworkVehicle.Active) if (!a.IsMine && a.Body != null) Debug.Log(FormattableString.Invariant($"[Bump] t={NetClock.LastStep:F3} me={_rb.position.x:F2},{_rb.position.y:F2},{_rb.position.z:F2} v={_rb.linearVelocity.magnitude:F2} other={a.Body.Position.x:F2},{a.Body.Position.y:F2},{a.Body.Position.z:F2} v={a.Body.Velocity.magnitude:F2} gap={Of(a.OwnerClientId).Gap:F2} solid={(a.Body.Solid ? 1 : 0)} age={a.Motion.Value.Age:F2}"));
         }
 
         public void Init(NetworkVehicle me) { _me = me; Mine = this; VehicleLayers.Set(); }
-        void OnDestroy() { if (Mine == this) Mine = null; if (_v != null) _v.DamageShare = null; }
-
-        static RemoteBody BodyOf(Collision c)
-        {
-            var g = c.rigidbody != null ? c.rigidbody.gameObject : c.gameObject; if (g.layer != VehicleLayers.Others && c.collider.gameObject.layer != VehicleLayers.Others) return null;
-            if (g.TryGetComponent(out RemoteBody b)) return b; return g.TryGetComponent(out RemotePart p) ? p.Body : null;
-        }
+        void OnDestroy() { if (Mine == this) Mine = null; }
 
         void Take(VehicleController v)
         {
-            if (_v != null) _v.DamageShare = null; _v = v; _hasPos = false; _arrived = Time.time; _busyAt = Time.time; _pairs.Clear(); _trailer = null; if (v == null) { _rb = null; return; }
-            _rb = v.GetComponent<Rigidbody>(); _box = VehicleLayers.BoxOf(v.gameObject); VehicleLayers.Put(v.gameObject, VehicleLayers.Mine); if (!v.TryGetComponent(out BumpFeeler f)) f = v.gameObject.AddComponent<BumpFeeler>(); f.Bumper = this; f.Trailer = false; v.DamageShare = Share;
+            _v = v; _hasPos = false; _arrived = Time.time; _busyAt = Time.time; _pairs.Clear(); _trailer = null; if (v == null) { _rb = null; return; }
+            _rb = v.GetComponent<Rigidbody>(); _box = VehicleLayers.BoxOf(v.gameObject); VehicleLayers.Put(v.gameObject, VehicleLayers.Mine);
         }
 
         void TakeTrailer(Trailer t)
         {
             if (_trailer != null) VehicleLayers.Put(_trailer.gameObject, 0); _trailer = t; _trailerRb = null; if (t == null) return;
-            _trailerRb = t.GetComponent<Rigidbody>(); _trailerBox = VehicleLayers.BoxOf(t.gameObject); VehicleLayers.Put(t.gameObject, VehicleLayers.Mine); if (!t.TryGetComponent(out BumpFeeler f)) f = t.gameObject.AddComponent<BumpFeeler>(); f.Bumper = this; f.Trailer = true; _arrived = Mathf.Max(_arrived, Time.time - BumpRules.ArrivalS + 1f);
+            _trailerRb = t.GetComponent<Rigidbody>(); _trailerBox = VehicleLayers.BoxOf(t.gameObject); VehicleLayers.Put(t.gameObject, VehicleLayers.Mine); _arrived = Mathf.Max(_arrived, Time.time - BumpRules.ArrivalS + 1f);
         }
 
         /// <summary>Every frame, also while the game stands still in a menu: what this car says about hits.</summary>
@@ -86,7 +80,7 @@ namespace ARO.Multiplayer
         {
             if (_v == null || _rb == null) return; var pos = _rb.position; float dt = Time.fixedDeltaTime;
             if (_hasPos && (pos - _posWas).magnitude > _rb.linearVelocity.magnitude * dt * 2f + 3f) _arrived = Time.time; _posWas = pos; _hasPos = true;                 // it was put somewhere else (back on the road, onto a grid)
-            _vWas = _rb.linearVelocity; _wWas = _rb.angularVelocity; if (_trailerRb != null) { _tvWas = _trailerRb.linearVelocity; _twWas = _trailerRb.angularVelocity; }
+            _vWas = _rb.linearVelocity;
             var mine = RemoteBody.Of(pos, _rb.rotation, _box); ulong passing = 0; float now = Time.fixedTime;
             foreach (var a in NetworkVehicle.Active)
             {
@@ -94,43 +88,41 @@ namespace ARO.Multiplayer
                 bool open = p.Stuck.Step(dt, now - p.Touch < 0.15f, _v.SpeedKmh, _v.Pedal > 0.2f, p.Gap); if (open) passing = a.OwnerClientId + 1; bool theyPass = a.Passing.Value == _me.OwnerClientId + 1;
                 p.Deep = p.Solid && p.Gap < -BumpRules.DeepM ? p.Deep + dt : 0f; bool solid = BumpPair.Solid(Flags, b.Flags, b.Fresh, open || theyPass || p.Deep > BumpRules.DeepS, p.Rams.Out(Time.timeAsDouble)); b.Want(solid, p.Gap); p.Solid = b.Solid;
                 if (p.Opens()) { Debug.Log($"[Bump] {a.PlayerNameText} bars the road: passing through"); NetVisualContext.Say(a.PlayerNameText + "'s car is in the way: you can drive through it now."); } if (p.ToldAt >= 0f && now >= p.ToldAt) Feel(a, b, p);
+                if (b.Solid) Crash(a, b, p, dt);
             }
             Passing = passing;
         }
 
-        /// <summary>How the two came together: the line from my car to the other, my speed along it, the other's against it.</summary>
-        void Line(Collision c, RemoteBody b, bool trailer, out Vector3 n, out float mine, out float theirs)
+        /// <summary>
+        /// The two cars, and the bodies behind them, may meet in this step: each pair of boxes that would touch before the next one is stopped at the touch and pushed as their weights say. My car really gets the push; the
+        /// other one is only moved as it is seen here, and its own driver's game does the same with its own car.
+        /// </summary>
+        void Crash(NetworkVehicle a, RemoteBody b, Pair p, float dt)
         {
-            n = Vector3.zero; for (int i = 0; i < c.contactCount; i++) n -= c.GetContact(i).normal; n.y = 0f; if (n.sqrMagnitude < 0.05f) { n = b.Position - (trailer ? _trailerRb.position : _rb.position); n.y = 0f; } n = n.sqrMagnitude > 1e-6f ? n.normalized : _v.transform.forward;
-            var other = c.rigidbody != null && c.rigidbody.gameObject != b.gameObject && b.Trailer != null ? b.Trailer.Velocity : b.Velocity; mine = Vector3.Dot(trailer ? _tvWas : _vWas, n); theirs = -Vector3.Dot(other, n);
+            if (p.Gap > 0.5f + (_rb.linearVelocity.magnitude + b.Velocity.magnitude + 4f) * dt) return;
+            for (int i = 0; i < 4; i++)
+            {
+                bool myBody = (i & 1) != 0, theirBody = (i & 2) != 0; var rb = myBody ? _trailerRb : _rb; if (rb == null || theirBody && b.Trailer == null) continue; var box = myBody ? _trailerBox : _box; if (Mathf.Abs(rb.position.y - b.Position.y) > 2.5f) continue;      // one is on a bridge above the other
+                var me = VehicleLayers.SlabOf(rb, box, MyKg); var other = b.AsSlab(theirBody); if (!CarCrash.Meet(me, other, dt, out var m)) continue;
+                var theirWas = other; b.Honest(ref other, m.Nx, m.Nz, out float px, out float pz); float mine = me.Vx * m.Nx + me.Vz * m.Nz, theirs = -(other.Vx * m.Nx + other.Vz * m.Nz), closing = BumpRules.Closing(mine, theirs); var was = me;
+                bool touch = CarCrash.Solve(ref me, ref other, m, dt, px, pz) > 0f; b.Give(theirBody, theirWas, other); if (!touch) continue; VehicleLayers.Give(rb, box, was, me); var dv = new Vector3(me.Vx - was.Vx, 0f, me.Vz - was.Vz);
+                if (_trailerRb != null) (myBody ? _rb : _trailerRb).linearVelocity += dv;                                    // truck and trailer hang together: the push goes through both
+                Touch(a, b, p, m, dv.magnitude, closing, BumpRules.Blame(mine, theirs), myBody, theirBody);
+            }
         }
 
-        /// <summary>The damage of a hit by another player's car: only my own part of the blame, and nothing when I hardly had one. Nobody pays for being rammed.</summary>
-        float Share(Collision c) { var b = BodyOf(c); if (b == null) return 1f; Line(c, b, false, out _, out float mine, out float theirs); float s = BumpRules.Blame(mine, theirs); return s < 0.3f ? 0f : s; }
-
-        internal void Touch(Collision c, bool enter, bool trailer)
+        void Touch(NetworkVehicle a, RemoteBody b, Pair p, in Meeting m, float dv, float closing, float blame, bool myBody, bool theirBody)
         {
-            var b = BodyOf(c); if (b == null || _rb == null || b.Owner == null || trailer && _trailerRb == null) return; Line(c, b, trailer, out var n, out float mine, out float theirs); float closing = BumpRules.Closing(mine, theirs), now = Time.fixedTime; var p = Of(b.Owner.OwnerClientId);
-            Keep(trailer ? _trailerRb : _rb, trailer ? _tvWas : _vWas, trailer ? _twWas : _wWas, n, theirs, MyKg, b.MassKg, closing); p.Touch = now; bool hit = enter && closing > 0.4f; b.Touched(hit);
-            if (closing > 0.4f && Trace) _traceUntil = Time.time + 4f; if (!enter || closing < 1f || now - p.Felt < 0.3f) return; p.Felt = now; p.ToldAt = -1f; var at = c.contactCount > 0 ? c.GetContact(0).point : _rb.position; float blame = BumpRules.Blame(mine, theirs);
-            b.Owner.TellHitRpc(_me.OwnerClientId, closing, n, at); if (!trailer && blame < 0.3f) Dent(_v, at, -n, closing, MyKg, b.MassKg); if (c.rigidbody != null && c.rigidbody.gameObject == b.gameObject) Dent(b.GetComponent<VehicleController>(), at, n, closing, b.MassKg, MyKg); Count(b.Owner, p, closing, blame, at, true);
+            float now = Time.fixedTime; bool enter = now - p.Touch > 0.15f; p.Touch = now; b.Touched(enter && closing > 0.4f); if (!enter || closing <= 0.4f) return; if (Trace) _traceUntil = Time.time + 4f; if (closing < 1f || now - p.Felt < 0.3f) return; p.Felt = now; p.ToldAt = -1f;
+            var n = new Vector3(m.Nx, 0f, m.Nz); var at = new Vector3(m.Px, _rb.position.y + 0.55f, m.Pz); if (Trace) Debug.Log(FormattableString.Invariant($"[Bump] edge gap={m.Gap:F2} n={m.Nx:F2},{m.Nz:F2} dv={dv:F1} step={Time.fixedDeltaTime:F3} mine={(myBody ? "body" : "car")} theirs={(theirBody ? "body" : "car")}"));
+            a.TellHitRpc(_me.OwnerClientId, closing, n, at); float pays = blame < 0.3f ? 0f : blame; if (!myBody) { if (pays > 0f) _v.Struck(CarCrash.Damage(dv) * pays, at, -n); else Dent(_v, at, -n, closing, MyKg, b.MassKg); }
+            if (!theirBody) Dent(b.GetComponent<VehicleController>(), at, n, closing, b.MassKg, MyKg); Count(a, p, closing, blame, at, true);
         }
 
         /// <summary>The metal gives way on both cars, whoever pays for it (the car of whoever drove into the other gets its mark with its damage, VehicleController.Hit).</summary>
         static void Dent(VehicleController v, Vector3 at, Vector3 way, float closing, float kg, float otherKg)
         {
             if (v == null || !v.TryGetComponent(out VehicleDamageLook look)) return; float percent = (closing * otherKg / Mathf.Max(1f, kg + otherKg) - 1.5f) * 5f; if (percent > 0f) look.Dent(v.transform.InverseTransformPoint(at), v.transform.InverseTransformDirection(way), percent);
-        }
-
-        /// <summary>No hit does more than two bodies of these weights can do to each other: no car is thrown into the air or spun like a top, whatever the physics made of two late pictures.</summary>
-        static void Keep(Rigidbody rb, Vector3 was, Vector3 spinWas, Vector3 n, float theirs, float myKg, float theirKg, float closing)
-        {
-            var v = rb.linearVelocity; var push = -n; float a = Vector3.Dot(was, push), b = Vector3.Dot(v, push), along = BumpRules.Along(a, b, theirs, closing, myKg, theirKg);
-            var side = v - push * b; side.y = 0f; var sideWas = was - push * a; sideWas.y = 0f; if (side.sqrMagnitude > sideWas.sqrMagnitude) side = sideWas + Vector3.ClampMagnitude(side - sideWas, 0.3f + 0.25f * closing);      // what only stops the car (a wall) is never too much
-            var to = push * along + side; to.y = Mathf.Clamp(v.y, was.y - BumpRules.MaxLiftMs, Mathf.Max(was.y, BumpRules.MaxLiftMs)); rb.linearVelocity = to;
-            // it may turn on the road, and only nod and lean a little
-            const float R = Mathf.Deg2Rad; var w = rb.angularVelocity; float most = Mathf.Max(Mathf.Abs(spinWas.y), BumpRules.MaxSpin(closing) * R), yaw = Mathf.Clamp(w.y, -most, most); var lean = new Vector3(w.x, 0f, w.z); var leanWas = new Vector3(spinWas.x, 0f, spinWas.z);
-            lean = Vector3.ClampMagnitude(leanWas + Vector3.ClampMagnitude(lean - leanWas, (6f + closing) * R), Mathf.Max(leanWas.magnitude, (20f + 1.5f * closing) * R)); rb.angularVelocity = new Vector3(lean.x, yaw, lean.z);
         }
 
         void Count(NetworkVehicle other, Pair p, float closing, float blame, Vector3 at, bool seen)
@@ -153,13 +145,5 @@ namespace ARO.Multiplayer
             p.ToldAt = -1f; if (Time.fixedTime - p.Felt < 0.6f || !p.Solid) return; float mine = -Vector3.Dot(_vWas, p.ToldDir), theirs = Vector3.Dot(b.Velocity, p.ToldDir); float dv = BumpRules.Told(p.Told, BumpRules.Closing(mine, theirs), Mathf.Max(0f, p.Gap), 0f, MyKg, b.MassKg); if (dv <= 0.05f) return;
             var at = _rb.worldCenterOfMass + Vector3.ClampMagnitude(p.ToldPoint - _rb.worldCenterOfMass, _box.extents.z); at.y = _rb.worldCenterOfMass.y; Dent(_v, at, p.ToldDir, p.Told, MyKg, b.MassKg); _rb.AddForceAtPosition(p.ToldDir * (dv * _rb.mass), at, ForceMode.Impulse); p.Felt = Time.fixedTime; b.Touched(true); Count(a, p, p.Told, BumpRules.Blame(mine, theirs), at, false);
         }
-    }
-
-    /// <summary>Hands the touches of the local car, or of the body behind it, to the PlayerBumper.</summary>
-    public sealed class BumpFeeler : MonoBehaviour
-    {
-        public PlayerBumper Bumper; public bool Trailer;
-        void OnCollisionEnter(Collision c) { if (Bumper != null) Bumper.Touch(c, true, Trailer); }
-        void OnCollisionStay(Collision c) { if (Bumper != null) Bumper.Touch(c, false, Trailer); }
     }
 }

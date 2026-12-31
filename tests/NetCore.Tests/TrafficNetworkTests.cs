@@ -17,8 +17,8 @@ public class TrafficNetworkTests
     readonly ITestOutputHelper _out; public TrafficNetworkTests(ITestOutputHelper o) { _out = o; }
     static readonly JsonSerializerOptions Opt = new JsonSerializerOptions { IncludeFields = true };
     internal static RouteSpec Load(string id) => JsonSerializer.Deserialize<RouteSpec>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, id + ".route.json")), Opt);
-    static RouteModel _city; static RouteModel City => _city ??= RouteModel.Build(Load("ng-kano-city"));
-    static TrafficNet _net; static TrafficNet Net => _net ??= TrafficNet.Build(City);
+    static readonly Lazy<RouteModel> _city = new Lazy<RouteModel>(() => RouteModel.Build(Load("ng-kano-city"))); internal static RouteModel City => _city.Value;      // lazy, not ??=: other classes ask for it at the same time, and two halves of a test then stood in two cities
+    static readonly Lazy<TrafficNet> _net = new Lazy<TrafficNet>(() => TrafficNet.Build(City)); internal static TrafficNet Net => _net.Value;
 
     /// <summary>Where the player stands in the long runs: on the A2 inside the city, in the middle-ring street grid and beside a roundabout of the ring road.</summary>
     static IEnumerable<(string name, float x, float z)> Spots()
@@ -124,7 +124,7 @@ public class TrafficNetworkTests
             else { Assert.NotNull(net.Lane(c.Id, 1)); Assert.NotNull(net.Lane(c.Id, -1)); }
         }
         foreach (var l in net.Lanes.Where(l => l.Kind == NetLaneKind.Road))
-            Assert.True(l.Out.Any(o => net.Lanes[o].FromU >= l.Length - 1e-3f), l + " has no way on at its end");                 // every lane leads somewhere (a turning round at a free end)
+            Assert.True(l.Out.Any(o => net.Lanes[o].FromU >= l.Length - (net.Lanes[o].Move == NetMove.UTurn ? TrafficNet.TurnRoom + 1e-3f : 1e-3f)), l + " has no way on at its end");                 // every lane leads somewhere (a turning round at a free end)
         foreach (var cn in net.Connectors)
         {
             var f = net.Lanes[cn.From]; var t = net.Lanes[cn.To];

@@ -171,5 +171,21 @@ WON=$(cat "$k1" "$k2" | grep -c '^BOUGHT:' || true)
 [ "$WON" = "1" ] && [ "$ROWS" = "1" ] && [ "$OWNED" = "1" ] && [ $((BEFORE-AFTER)) -eq 15000 ] || { echo "RACE 10 FAILED won=$WON rows=$ROWS owned=$OWNED delta=$((BEFORE-AFTER))"; cat "$k1" "$k2"; exit 1; }
 grep -q "skin_owned" "$k1" "$k2" || { echo "RACE 10: the second purchase did not get skin_owned"; cat "$k1" "$k2"; exit 1; }
 echo "race 10 (double skin purchase): charged and granted exactly once (-15000)"
+# --- RACES 11 to 13: a vehicle sold twice, an engine bought twice and a race finished twice at once: each once
+GB=$(q -c "select testkit.make_user('RaceGarage')")
+q -c "update player_wallets set balance = 200000 where player_id = '$GB'" >/dev/null
+q -c "set role authenticated; select set_config('request.jwt.claim.sub','$GB',false); select get_race_garage(); select buy_vehicle('car_saloon_01');" >/dev/null
+CAR=$(q -c "select id from vehicle_ownership where player_id='$GB' and definition_id='car_saloon_01'"); HATCH=$(q -c "select id from vehicle_ownership where player_id='$GB' and definition_id='car_hatch_01'")
+twice() {   # $1 what, $2 the call, $3 the error the second one gets, $4 the coins it moves
+  local a b before after won; a=$(mktemp); b=$(mktemp); before=$(q -c "select balance from player_wallets where player_id='$GB'")
+  for f in "$a" "$b"; do psql -X -q -At -d "$DB" -c "set role authenticated; select set_config('request.jwt.claim.sub','$GB',false);
+    begin; select pg_sleep(0.2); select 'DONE:' || $2::text; select pg_sleep(0.4); commit;" >"$f" 2>&1 & done; wait || true
+  after=$(q -c "select balance from player_wallets where player_id='$GB'"); won=$(cat "$a" "$b" | grep -c '^DONE:' || true)
+  [ "$won" = "1" ] && [ $((after-before)) -eq "$4" ] && grep -q "$3" "$a" "$b" || { echo "$1 FAILED won=$won delta=$((after-before))"; cat "$a" "$b"; exit 1; }; echo "$1: once ($4)"
+}
+twice "race 11 (double engine purchase)" "buy_vehicle_engine('$CAR', 1)" engine_fitted -2400
+twice "race 12 (double sale)" "sell_vehicle('$CAR')" vehicle_not_owned 15600
+RUN=$(q -c "set role authenticated; select set_config('request.jwt.claim.sub','$GB',false) is null; select start_race('danfo','$HATCH')->>'run_id';" | tail -1); q -c "update race_runs set started_at = now() - interval '2 minutes' where id='$RUN'" >/dev/null
+twice "race 13 (double finish)" "finish_race('$RUN', 51.2, 2)" race_finished 300
 q -c "drop table public._race" >/dev/null
 echo "CONCURRENCY TESTS PASSED"

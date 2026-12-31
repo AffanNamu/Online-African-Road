@@ -109,10 +109,11 @@ namespace ARO.Editor
             if (target == BuildTarget.WebGL) PlayerSettings.WebGL.decompressionFallback = true;
             // test builds (-functionNames file): the names of the functions in a file of their own (Build/*.symbols.json), so that a stand-still in a browser can be read
             if (target == BuildTarget.WebGL && Arg("-functionNames") == "file") PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.External;
+            if (target == BuildTarget.WebGL) SmallCode();      // every web build: players pay for their data, and what the checks drive is what players get
             bool phones = target == BuildTarget.WebGL && Environment.GetCommandLineArgs().Contains("-phoneTextures");
             if (phones)
             {   // docs/TOUCH_CONTROLS.md, "The memory of a phone": the game's memory has its size from the start (Safari copies the whole of it whenever it grows, in the middle of a drive), and grows in small steps after that
-                PlayerSettings.WebGL.initialMemorySize = PhoneMemoryMb; PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Linear; PlayerSettings.WebGL.linearMemoryGrowthStep = 32; PlayerSettings.WebGL.dataCaching = false; SmallCode();
+                PlayerSettings.WebGL.initialMemorySize = PhoneMemoryMb; PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Linear; PlayerSettings.WebGL.linearMemoryGrowthStep = 32; PlayerSettings.WebGL.dataCaching = false;
             }
             bool beside = target == BuildTarget.WebGL && (phones || _vehiclesBeside); if (beside) VehiclesOut();
             bool ok = Player(target, output, BuildOptions.None);

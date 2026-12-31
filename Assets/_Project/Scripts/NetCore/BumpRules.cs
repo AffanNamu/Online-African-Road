@@ -17,7 +17,6 @@ namespace ARO.NetCore
         public const float FreeS = 0.25f, ReturnS = 0.6f;
         /// <summary>How much two cars bounce, and the little more that a hit may add to a car's speed than two bodies of these weights could do to each other (m/s).</summary>
         public const float Bounce = 0.25f, SlackMs = 0.8f;
-        public const float MaxLiftMs = 0.6f;
         /// <summary>Deeper in each other than this (metres) for longer than that (seconds): something went wrong, the two pass through each other until they are apart.</summary>
         public const float DeepM = 0.9f, DeepS = 0.4f;
 
@@ -33,15 +32,6 @@ namespace ARO.NetCore
 
         /// <summary>The most that a hit may change my car's speed, m/s: what two bodies of these weights do to each other, with the little bounce of metal.</summary>
         public static float MaxPush(float myKg, float theirKg, float closing) => Math.Max(0f, closing) * (1f + Bounce) * theirKg / Math.Max(1f, myKg + theirKg) + SlackMs;
-
-        /// <summary>
-        /// My speed the way I am pushed, m/s, after one step of touching: never more than the push of MaxPush, and never (much) more than the other car's own speed that way. Touching lasts many steps, and without the
-        /// second limit a little too much in each of them adds up to a throw.
-        /// </summary>
-        public static float Along(float was, float now, float theirs, float closing, float myKg, float theirKg) => Math.Min(now, Math.Max(was, Math.Min(was + MaxPush(myKg, theirKg, closing), theirs + Bounce * Math.Max(0f, closing) + 0.6f)));
-
-        /// <summary>The most that a hit may turn my car, degrees a second.</summary>
-        public static float MaxSpin(float closing) => Math.Min(150f, 35f + 5f * Math.Max(0f, closing));
 
         /// <summary>
         /// A hit that only the other player's game saw (a car that just missed you here, there it did not). Your car feels it too, but never harder than what your own game thinks possible: a game that lies

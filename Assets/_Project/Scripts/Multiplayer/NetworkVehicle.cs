@@ -35,6 +35,45 @@ namespace ARO.Multiplayer
         /// <summary>The client id + 1 of the player whose car this one may pass through, because it bars the road (StuckWatch); 0 with none.</summary>
         public readonly NetworkVariable<ulong> Passing = new NetworkVariable<ulong>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        /// <summary>Where this player asks the others to come: x, z, and in y the number of the ask, which grows with each new one; y = 0: nowhere.</summary>
+        public readonly NetworkVariable<Vector3> Meet = new NetworkVariable<Vector3>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        /// <summary>The local player's own part of the session; null while there is none.</summary>
+        public static NetworkVehicle Mine { get { foreach (var a in Active) if (a.IsMine && a.IsSpawned) return a; return null; } }
+        /// <summary>Being asked, and asking, to become friends (ARO.NetCore.FriendAsk).</summary>
+        public readonly FriendAsk Friend = new FriendAsk();
+        /// <summary>The local player does not want to hear from this one: no words, no questions, no meeting places.</summary>
+        public bool Muted; readonly TalkGate _said = new TalkGate(), _heard = new TalkGate(), _asked = new TalkGate();
+        /// <summary>Somebody on this road said a word (the local player too).</summary>
+        public static event System.Action<NetworkVehicle, RoadTalk.Word> Heard;
+        /// <summary>Another player asks to be friends, answers, or the server has made the friendship.</summary>
+        public static event System.Action<NetworkVehicle, FriendWord> FriendNews;
+
+        /// <summary>Says a word to everybody on this road. False: too soon after the last ones, or nobody to say it to.</summary>
+        public bool Say(byte word)
+        {
+            var w = RoadTalk.Find(word); if (w == null || !IsOwner || !IsSpawned || !_said.Try(Time.unscaledTimeAsDouble)) return false; SayRpc(word); Heard?.Invoke(this, w); return true;
+        }
+        [Rpc(SendTo.NotOwner, RequireOwnership = true)]
+        void SayRpc(byte word)
+        {
+            var w = RoadTalk.Find(word); if (w == null || IsOwner || Muted || !_heard.Try(Time.unscaledTimeAsDouble)) return; if (_car != null) _car.Say(w.Text); Heard?.Invoke(this, w);
+        }
+
+        /// <summary>To one player only: the question to be friends or the answer. `id`: the local player's own number, with a question or a yes.</summary>
+        public void TellFriend(NetworkVehicle to, FriendWord what, string id)
+        {
+            if (to == null || !IsOwner || !IsSpawned || !to.IsSpawned) return; FriendRpc((byte)what, new FixedString64Bytes(id ?? ""), RpcTarget.Single(to.OwnerClientId, RpcTargetUse.Temp));
+        }
+        [Rpc(SendTo.SpecifiedInParams, RequireOwnership = true)]
+        void FriendRpc(byte what, FixedString64Bytes id, RpcParams to)
+        {
+            if (IsOwner || Muted || what == (byte)FriendWord.Ask && !_asked.Try(Time.unscaledTimeAsDouble)) return; double now = Time.unscaledTimeAsDouble; bool news = false; var w = (FriendWord)what;
+            if (w == FriendWord.Ask) news = Friend.AskedBy(id.ToString(), now); else if (w == FriendWord.Yes) news = Friend.Answered(true, id.ToString(), now); else if (w == FriendWord.No) news = Friend.Answered(false, null, now);
+            else if (w == FriendWord.Done && Friend.Now == FriendAsk.State.Yes) { Friend.Done(true); news = true; }
+            if (news) FriendNews?.Invoke(this, w);
+        }
+
         RemoteCar _car; float _nextSend, _nextMove; PlayerBumper _bumper; Rigidbody _rb; VehicleController _followed;
 
         public string Key => OwnerClientId.ToString();
@@ -86,7 +125,7 @@ namespace ARO.Multiplayer
 
         void OwnerTick()
         {
-            var v = NetVisualContext.LocalVehicle(); string id = v != null && v.definition != null ? v.definition.id : "";
+            NetClock.Mark(); var v = NetVisualContext.LocalVehicle(); string id = v != null && v.definition != null ? v.definition.id : "";
             if (v != null)
             {
                 transform.SetPositionAndRotation(v.transform.position, v.transform.rotation); if (v != _followed) { _rb = v.GetComponent<Rigidbody>(); _nextMove = 0f; }
@@ -107,7 +146,7 @@ namespace ARO.Multiplayer
             var t = _followed.transform; bool carried = _rb.isKinematic || _rb.constraints != RigidbodyConstraints.None || (_rb.position - t.position).sqrMagnitude > 9f; var at = carried ? t.position : _rb.position;
             var e = (carried ? t.rotation : _rb.rotation).eulerAngles; var m = new CarMotion { X = at.x, Y = at.y, Z = at.z, Yaw = e.y, Pitch = e.x, Roll = e.z };
             if (Time.timeScale > 0f && !carried) { var s = _rb.linearVelocity; m.Vx = s.x; m.Vy = s.y; m.Vz = s.z; m.YawRate = _rb.angularVelocity.y * Mathf.Rad2Deg; }      // in the menu the world stands still, and so does the car
-            var (body, bend) = NetVisualContext.LocalTrailerNet(); var n = NetMotion.From(m, NetClock.Now, body, bend, flags); if (!n.Known || Motion.Value.Known && n.SameAs(Motion.Value) && !m.Moving) return; Motion.Value = n;
+            var (body, bend) = NetVisualContext.LocalTrailerNet(); var n = NetMotion.From(m, carried ? NetClock.Now : NetClock.LastStep, body, bend, flags); if (!n.Known || Motion.Value.Known && n.SameAs(Motion.Value) && !m.Moving) return; Motion.Value = n;
         }
 
         /// <summary>Another player's game: its car hit this one, so fast, in this direction, at this place.</summary>

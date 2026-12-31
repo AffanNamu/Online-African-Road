@@ -16,8 +16,8 @@ create function pg_temp.say(k text, r uuid, route text, x numeric, z numeric) re
 create function pg_temp.enter(k text, r uuid, route text, x numeric, z numeric) returns jsonb language sql as $$ select testkit.as_user(pg_temp.u($1), format('select contract_enter_map(%L, %L, %s, %s)::text', $2, $3, $4, $5))::jsonb $$;
 
 -- ===== the way by road is the one the game finds
-select testkit.assert_eq('Kano to Lagos Island', (select o_maps || '|' || o_km || '|' || o_drive from _contract_way('ng-kano-city', 'ng-lagos-island')), '6|1012|103.8');
-select testkit.assert_eq('Kano to Yola', (select o_maps || '|' || o_km || '|' || o_drive from _contract_way('ng-kano-city', 'ng-yola-city')), '4|970|33.1');
+select testkit.assert_eq('Kano to Lagos Island', (select o_maps || '|' || o_km || '|' || o_drive from _contract_way('ng-kano-city', 'ng-lagos-island')), '6|1012|103.4');
+select testkit.assert_eq('Kano to Yola', (select o_maps || '|' || o_km || '|' || o_drive from _contract_way('ng-kano-city', 'ng-yola-city')), '4|970|33.5');
 select testkit.assert_eq('the pay of the game: Kano to Yola, 20 t in a container', _contract_pay(33.1, 970, 20000, false, false, false)::text, '6840');
 select testkit.assert_eq('late: nothing lost in time', _contract_share(-4, 100)::text, '1');
 select testkit.assert_eq('five minutes late: ten in a hundred', round(_contract_share(4.2, 100), 4)::text, '0.9000');
@@ -89,7 +89,7 @@ end $$;
 -- ===== late, at once, given up, flagged
 create function pg_temp.short(k text, minutes numeric) returns uuid language plpgsql as $$ declare c uuid; r uuid; begin      -- Kaduna to Kano, loaded and standing at the depot in Kano after `minutes`
   insert into contracts(from_route, to_route, cargo, kg, maps, drive_km, road_km, difficulty, min_level, pay, xp, fragile, special, urgent, minutes) values ('ng-kaduna-city', 'ng-kano-city', 'Containers', 15000, 2, 6, 230, 2, 1, 1000, 100, false, false, true, 30) returning id into c;
-  r := testkit.as_user(pg_temp.u(k), format('select accept_contract(%L, %L)', c, pg_temp.veh(k)))::uuid; perform testkit.as_user(pg_temp.u(k), format('select start_contract(%L, 2057, 3913)::text', r)); perform pg_temp.age(r, minutes * 30); perform pg_temp.say(k, r, 'ng-kaduna-city', 1030, 5480); perform pg_temp.enter(k, r, 'ng-kano-city', -4850, -4620); perform pg_temp.age(r, minutes * 30); perform pg_temp.say(k, r, 'ng-kano-city', -3519, -3845); return r; end $$;
+  r := testkit.as_user(pg_temp.u(k), format('select accept_contract(%L, %L)', c, pg_temp.veh(k)))::uuid; perform testkit.as_user(pg_temp.u(k), format('select start_contract(%L, 1085, 3266)::text', r)); perform pg_temp.age(r, minutes * 30); perform pg_temp.say(k, r, 'ng-kaduna-city', 1030, 5480); perform pg_temp.enter(k, r, 'ng-kano-city', -4850, -4620); perform pg_temp.age(r, minutes * 30); perform pg_temp.say(k, r, 'ng-kano-city', -3519, -3845); return r; end $$;
 select testkit.assert_eq('ten minutes late: a fifth less', testkit.as_user(pg_temp.u('B'), format('select complete_contract(%L, 0)->>''reward''', pg_temp.short('B', 39.5))), '800');
 select testkit.expect_error('authenticated', pg_temp.u('B'), format('select complete_contract(%L, 90)', pg_temp.short('B', 10)), 'vehicle_state_invalid');
 select testkit.as_user(pg_temp.u('B'), format('select abandon_contract(%L)::text', (select id from contract_runs where player_id = pg_temp.u('B') and status = 'in_progress')));

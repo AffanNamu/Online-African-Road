@@ -21,7 +21,7 @@ public class TrafficFleetTests
     [Fact]
     public void EveryModelIsSeenAndAStreetIsMixed()
     {
-        var seen = new HashSet<string>(); foreach (var k in Kinds) for (int id = 0; id < 400; id++) seen.Add(TrafficFleet.For(k, id, true).Model);
+        var seen = new HashSet<string>(); foreach (var k in Kinds) for (int id = 0; id < 400; id++) { seen.Add(TrafficFleet.For(k, id, true).Model); Assert.NotEqual("ebike_01", TrafficFleet.For(k, id, true).Model); seen.Add(TrafficFleet.For(k, id, true, true).Model); Assert.Equal(k == TrafficKind.Motorcycle, TrafficFleet.For(k, id, true, true).Model == "ebike_01"); }
         Assert.Equal(TrafficFleet.Models.OrderBy(x => x), seen.OrderBy(x => x));
         var ten = Enumerable.Range(1, 10).Select(i => TrafficFleet.For(TrafficKind.Car, i, true)).ToList(); Assert.True(ten.Select(l => (l.R, l.G, l.B)).Distinct().Count() >= 4, "ten cars in a row show at least four paints");
     }

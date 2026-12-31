@@ -17,7 +17,7 @@ const failed = [], check = (n, ok, d) => { if (!ok) failed.push(n); console.log(
     if (gates && ground) {
       await wait(/\[Area\] loading map \d+ was up/, 120); await page.waitForTimeout(2500); await page.mouse.click(512, 288); await page.keyboard.down('w'); await page.waitForTimeout(7000); await shoot('1-sign');
       const left = await wait(new RegExp(`\\[Gate\\] leaving by .* for ${t.to}`), 150); await page.waitForTimeout(300); if (left) await shoot('2-way'); await page.keyboard.up('w'); check(`${t.id}: the vehicle leaves the map at the end of the road`, left);
-      const from = logs.length, came = left && await wait(/\[Gate\] arrived from/, 240); check(`${t.id}: it comes in on the same road`, came && came.includes(' in ' + t.name), came || '');
+      const from = left ? logs.indexOf(left) : logs.length, came = left && await wait(/\[Gate\] arrived from/, 240); check(`${t.id}: it comes in on the same road`, came && came.includes(' in ' + t.name), came || '');
       if (came) {
         const again = await wait(/\[Drive\] ground ready/, 240, from); await wait(/\[Area\] loading map \d+ was up/, 120, from); await page.waitForTimeout(5000); await shoot('3-arrived'); check(`${t.id}: it stands on the ground there`, again);
         const mark = logs.length; await page.mouse.click(512, 288); await page.keyboard.down('w'); await page.waitForTimeout(16000); await shoot('4-on'); await page.keyboard.up('w');

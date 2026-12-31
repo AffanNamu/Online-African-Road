@@ -39,7 +39,7 @@ public class BumpTests
     [Fact] public void WeightDecidesWhoIsPushed()
     {
         float car = BumpRules.MaxPush(1400f, 40000f, 10f), truck = BumpRules.MaxPush(40000f, 1400f, 10f); Assert.InRange(car, 11f, 13.5f); Assert.InRange(truck, 0.8f, 1.5f);
-        Assert.Equal(BumpRules.SlackMs, BumpRules.MaxPush(1400f, 1400f, -4f)); Assert.True(BumpRules.MaxSpin(100f) <= 150f);
+        Assert.Equal(BumpRules.SlackMs, BumpRules.MaxPush(1400f, 1400f, -4f)); Assert.True(CarCrash.MostTurn * 57.3f <= 150f);
     }
 
     [Fact] public void AGameThatLiesCannotThrowYou()
@@ -73,9 +73,10 @@ public class BumpTests
     [Fact] public void TouchingForLongDoesNotAddUpToAThrow()
     {
         // the browser test of 2026-12-27: a sports car (1,480 kg) drove at 72 km/h into a standing one (2,100 kg); the little too much of every step had added up to 60 km/h upwards and sideways
-        float me = 0f, theirs = 20f; for (int i = 0; i < 100; i++) { me = BumpRules.Along(me, me + 5f, theirs, Math.Max(0f, theirs - me), 2100f, 1480f); theirs = Math.Max(8f, theirs - 4f); Assert.InRange(me, 0f, 13f); }
-        Assert.Equal(-3f, BumpRules.Along(2f, -3f, 0f, 0f, 1000f, 1000f));        // a wall behind me may stop me
-        Assert.Equal(15f, BumpRules.Along(15f, 16f, 2f, 0f, 1000f, 1000f), 3);                              // already faster than the other one: not pushed at all
+        var me = new Slab { HalfW = 0.95f, HalfL = 2.4f, Kg = 2100f, Z = 4.7f }; var they = new Slab { HalfW = 0.95f, HalfL = 2.2f, Kg = 1480f, Vz = 20f };
+        for (int i = 0; i < 100; i++) { if (CarCrash.Meet(me, they, 0.02f, out var m)) CarCrash.Solve(ref me, ref they, m, 0.02f); me.Z += me.Vz * 0.02f; they.Z += they.Vz * 0.02f; they.Vz = Math.Max(8f, they.Vz - 0.2f); Assert.InRange(me.Vz, 0f, 13f); }
+        var wall = new Slab { HalfW = 5f, HalfL = 5f, Kg = 1e7f }; var car = new Slab { HalfW = 0.95f, HalfL = 2.4f, Kg = 1000f, Z = 7.41f, Vz = -3f }; Assert.True(CarCrash.Meet(car, wall, 0.02f, out var w)); CarCrash.Solve(ref car, ref wall, w, 0.02f); Assert.InRange(car.Vz, -0.51f, 1f);      // a wall stops me
+        car.Vz = 15f; wall.Vz = 2f; Assert.False(CarCrash.Meet(car, wall, 0.02f, out w));                    // already faster than the other one: not pushed at all
     }
 
     [Fact] public void WhoHitsWhom()

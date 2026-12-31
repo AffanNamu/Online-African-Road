@@ -45,6 +45,7 @@ namespace ARO.NetCore
         public float kerbHeight = 0.12f;
         public float heightOffset;              // plate surface above (+) or below (-) the paved edge of the corridor at s, metres
         public bool dropRoadKerb = true;        // when the plate stands beside a kerbed road: the road's kerb drops along the plate (a driveway), the edge line is interrupted
+        public float slabM;                     // a concrete surface poured in slabs of about this size, with a dark joint between them; 0 = one surface
         public SiteEntranceSpec[] entrances = new SiteEntranceSpec[0];
         public SiteMarkSpec[] marks = new SiteMarkSpec[0];
         public SitePropSpec[] props = new SitePropSpec[0];
@@ -127,8 +128,9 @@ namespace ARO.NetCore
             V3 Rel(V3 w) => new V3(w.X - origin.X, w.Y - origin.Y, w.Z - origin.Z);
 
             // surface: cells of up to CellMetres, flat
+            if (p.Spec.slabM > 0f) Slabs(mb, p, Own, Rel);
             int nu = Math.Max(1, (int)Math.Ceiling(2f * p.HalfW / SitePlate.CellMetres)), nv = Math.Max(1, (int)Math.Ceiling(2f * p.HalfD / SitePlate.CellMetres));
-            for (int i = 0; i < nu; i++)
+            for (int i = 0; i < nu && p.Spec.slabM <= 0f; i++)
                 for (int j = 0; j < nv; j++)
                 {
                     float u0 = -p.HalfW + 2f * p.HalfW * i / nu, u1 = -p.HalfW + 2f * p.HalfW * (i + 1) / nu, v0 = -p.HalfD + 2f * p.HalfD * j / nv, v1 = -p.HalfD + 2f * p.HalfD * (j + 1) / nv;
@@ -139,6 +141,27 @@ namespace ARO.NetCore
             if (p.HasKerb) AddKerb(mb, p, Own, Rel);
             foreach (var mk in p.Spec.marks ?? new SiteMarkSpec[0]) AddMark(mb, p, mk, Own, Rel);
             return mb;
+        }
+
+        public const float JointWidth = 0.05f;
+        /// <summary>A yard as it is poured: slab beside slab, each with its own piece of the concrete picture, turned another way, so that the picture is never seen to repeat, and a dark joint round each.</summary>
+        static void Slabs(MeshBuffers mb, SitePlate p, Func<V3, bool> own, Func<V3, V3> rel)
+        {
+            int nu = Math.Max(1, (int)Math.Round(2f * p.HalfW / p.Spec.slabM)), nv = Math.Max(1, (int)Math.Round(2f * p.HalfD / p.Spec.slabM)); float su = 2f * p.HalfW / nu, sv = 2f * p.HalfD / nv, g = JointWidth * 0.5f;
+            void Quad(int sub, float a0, float b0, float a1, float b1, Func<float, float, V2> uv)
+            {
+                int k = mb.Add(rel(p.ToWorld(a0, b0)), uv(a0, b0)); mb.Add(rel(p.ToWorld(a0, b1)), uv(a0, b1)); mb.Add(rel(p.ToWorld(a1, b1)), uv(a1, b1)); mb.Add(rel(p.ToWorld(a1, b0)), uv(a1, b0)); mb.Tri(sub, k, k + 1, k + 2); mb.Tri(sub, k, k + 2, k + 3);
+            }
+            for (int i = 0; i < nu; i++)
+                for (int j = 0; j < nv; j++)
+                {
+                    float u0 = -p.HalfW + su * i, u1 = u0 + su, v0 = -p.HalfD + sv * j, v1 = v0 + sv; if (!own(p.ToWorld((u0 + u1) * 0.5f, (v0 + v1) * 0.5f))) continue;
+                    uint h = (uint)(i * 73856093 ^ j * 19349663 ^ 83492791) * 2654435761u; h ^= h >> 15; float ox = (h & 255) / 256f, oy = (h >> 8 & 255) / 256f; int turn = (int)(h >> 16 & 3); const float T = RoadGeometry.TileMetres;
+                    V2 Own(float u, float v) { float x = (u - u0) / T, y = (v - v0) / T; return turn == 0 ? new V2(ox + x, oy + y) : turn == 1 ? new V2(ox + y, oy - x) : turn == 2 ? new V2(ox - x, oy - y) : new V2(ox - y, oy + x); }
+                    V2 Flat(float u, float v) => new V2(u / T, v / T);
+                    Quad(p.TopSub, u0 + g, v0 + g, u1 - g, v1 - g, Own);
+                    Quad(RoadSub.Drain, u0, v0, u1, v0 + g, Flat); Quad(RoadSub.Drain, u0, v1 - g, u1, v1, Flat); Quad(RoadSub.Drain, u0, v0 + g, u0 + g, v1 - g, Flat); Quad(RoadSub.Drain, u1 - g, v0 + g, u1, v1 - g, Flat);
+                }
         }
 
         static void AddKerb(MeshBuffers mb, SitePlate p, Func<V3, bool> own, Func<V3, V3> rel)

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using ARO.NetCore;
+using ARO.Vehicles;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -9,7 +11,7 @@ namespace ARO.World
     /// <summary>
     /// P2 of docs/FUNCTIONAL_PLACES_PROPOSAL.md (approved by the owner on 2026-11-14): the people you can see. The crowd of the loaded chunks (CrowdPlanner, deterministic: every client sees the
     /// same people at the same places) plus the passengers of a bus stop are drawn as ONE mesh with ONE material (a small palette texture), rebuilt from pre-posed frames each frame: the nearest
-    /// people first, at most 60 (20 on the low tier), within 140 m, two levels of detail. People are visual only: no collider, nothing networked.
+    /// people first, at most 60 (20 on the low tier), within 140 m, two levels of detail. No collider, nothing networked; but they see the vehicles (CrowdMotion): they run out of the way, and whom a car touches is pushed aside.
     /// REAL PEOPLE (owner direction of 2026-11-15): when the realistic figures are staged (Resources/People/people.bytes and people_atlas.png, built from the CC0 MakeHuman base by
     /// tools/blender/people_kit; see docs/PEOPLE_AND_CROWDS.md), UseReal swaps every design for its real body, face and dress (one atlas texture, the same single mesh and material); the nearest
     /// people get the detailed level. Without the files, or if they do not hold every design, the code-built figures are drawn.
@@ -37,7 +39,19 @@ namespace ARO.World
         PeopleAsset _real; PeopleAsset.RealDesign[] _realOf;
         readonly List<CrowdAgent> _agents = new List<CrowdAgent>();
         readonly List<CrowdAgent> _transient = new List<CrowdAgent>(); double _transientUntil;
-        readonly List<Vector3> _v = new List<Vector3>(); readonly List<Vector3> _n = new List<Vector3>(); readonly List<Vector2> _uv = new List<Vector2>(); readonly List<int> _t = new List<int>(); readonly List<Color32> _c = new List<Color32>(); float _nextPose; bool _own;
+        /// <summary>One point of the drawn crowd, 24 bytes: place, normal (4 x snorm8), cloth shade (4 x unorm8), place in the atlas (2 x unorm16).</summary>
+        [StructLayout(LayoutKind.Sequential)] struct Point { public float X, Y, Z; public uint N, C, U; }
+        static readonly VertexAttributeDescriptor[] Layout = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.UNorm16, 2) };
+        const MeshUpdateFlags Plain = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
+        Point[] _pts = new Point[4096]; int[] _idx = new int[12288]; int _np, _ni, _capV, _capI; float _nextPose, _lastPose = -1f; bool _own;
+        readonly Dictionary<int, uint[]> _uvs = new Dictionary<int, uint[]>();
+
+        /// <summary>What the people make of the vehicles near them.</summary>
+        public readonly CrowdMotion Motion = new CrowdMotion(); readonly List<CrowdThreat> _cars = new List<CrowdThreat>(); TrafficManager _traffic; VehicleController[] _drivers = new VehicleController[0]; float _nextLook; readonly Dictionary<VehicleController, Vector4> _boxes = new Dictionary<VehicleController, Vector4>();
+        /// <summary>Test pages: people put somewhere on purpose (ReactCam).</summary>
+        public readonly List<CrowdAgent> Extra = new List<CrowdAgent>();
+        readonly System.Diagnostics.Stopwatch _watch = new System.Diagnostics.Stopwatch(); double _ms; int _poses;      // what posing and writing the crowd costs, for the log
+        static readonly RaycastHit[] Hits = new RaycastHit[6];
         readonly Dictionary<long, Vector3[]> _normals = new Dictionary<long, Vector3[]>();
         float _nextLog;
 
@@ -73,7 +87,7 @@ namespace ARO.World
                 of[i] = asset.Find(PeopleKit.Designs[i].Id);
                 if (of[i] == null) { Debug.LogWarning($"[Crowd] the real people lack '{PeopleKit.Designs[i].Id}': the code-built figures are drawn"); return false; }
             }
-            _real = asset; _realOf = of; _normals.Clear();
+            _real = asset; _realOf = of; _normals.Clear(); _uvs.Clear();
             _mat.mainTexture = atlas; if (_mat.HasProperty("_BaseMap")) _mat.SetTexture("_BaseMap", atlas);
             // Their own material (ARO/People): light for a phone, and a head lamp close by does not burn them yellow. Without it they keep the general one.
             var look = Resources.Load<Material>("VehicleLook/ARO_People");
@@ -95,7 +109,7 @@ namespace ARO.World
                 if (_real != null)
                 {
                     var D = _realOf[design]; int l = D.Lods.Length - 1; var L = D.Lods[l]; int fr = frame % _real.FrameCount; var uv = D.AtlasUv(l, skin, way);
-                    for (int i = 0; i < L.Pos[fr].Length; i++) { var n = L.Nrm[fr][i]; Vert(L.Pos[fr][i], new Vector3(n.X, n.Y, n.Z), uv[i]); } foreach (int t in L.Tris) ts.Add(b + t); continue;
+                    for (int i = 0; i < L.VertexCount; i++) { var n = L.Normal(fr, i); Vert(L.Point(fr, i), new Vector3(n.X, n.Y, n.Z), uv[i]); } foreach (int t in L.Tris) ts.Add(b + t); continue;
                 }
                 var pm = PeopleKit.Mesh(design, way, skin, 1); var f = PeopleKit.Frame(design, way, skin, 1, frame); var nn = Normals(design, 1, frame, f, pm); for (int i = 0; i < f.Length; i++) Vert(f[i], nn[i], pm.Uv[i]); foreach (int t in pm.Tris) ts.Add(b + t);
             }
@@ -120,51 +134,102 @@ namespace ARO.World
             if (_mesh == null || streamer == null) return;
             if (_real != null && Time.unscaledTime < _nextPose) return; _nextPose = Time.unscaledTime + 1f / PoseRate - 0.004f;
             var cam = eye != null ? eye : (Camera.main != null ? Camera.main.transform : null); if (cam == null) return;
-            double t = Clock; if (_transient.Count > 0 && t > _transientUntil) _transient.Clear();
-            _agents.Clear(); streamer.CollectCrowd(_agents); _agents.AddRange(_transient);
+            _watch.Restart(); double t = Clock; if (_transient.Count > 0 && t > _transientUntil) _transient.Clear();
+            _agents.Clear(); streamer.CollectCrowd(_agents); _agents.AddRange(_transient); _agents.AddRange(Extra);
             float hour = timeOfDay != null ? timeOfDay.hour : 12f, density = DensityOverride >= 0f ? DensityOverride : CrowdPlanner.Density(hour);
-            var p = cam.position; var vis = CrowdPlanner.Visible(_agents, t, new V3(p.x, p.y, p.z), MaxDistance, Cap, density, cam.forward.x, cam.forward.z);
+            var p = cam.position; var vis = CrowdPlanner.Visible(_agents, t, new V3(p.x, p.y, p.z), MaxDistance, Cap, density, cam.forward.x, cam.forward.z); React(vis, p);
             // The mesh is written relative to the chunk under the eye (the object sits there): the road is over 100 km long and a float is 8 mm coarse out there, which would make people shimmer.
             var org = new Vector3(Mathf.Floor(p.x / 200f) * 200f, 0f, Mathf.Floor(p.z / 200f) * 200f); transform.position = org;
-            _v.Clear(); _n.Clear(); _uv.Clear(); _t.Clear(); _c.Clear(); int tris = 0;
-            int near = 0; Shown.Clear();
+            _np = _ni = 0; int near = 0; Shown.Clear();
             foreach (var (a, pos, yaw, frame, dist) in vis)
             {
-                Shown.Add((new Vector3(pos.X, pos.Y, pos.Z), yaw, frame >= PeopleKit.WalkFrames));
-                if (_real != null)
-                {   // the realistic figure: posed frame, its own normals, the atlas tiles of this person's skin tone and colourway
-                    var D = _realOf[((a.Design % _realOf.Length) + _realOf.Length) % _realOf.Length]; int rl = near < Detailed && dist < RealLod0Within ? 0 : (dist < RealFarBeyond ? 1 : 2); if (rl == 0) near++;
-                    var L = D.Level(rl); int fr = ((frame % _real.FrameCount) + _real.FrameCount) % _real.FrameCount; var P = L.Pos[fr]; var N = L.Nrm[fr]; var U = D.AtlasUv(rl, a.Skin, a.Colourway);
-                    int who = CrowdLook.Of(a); CrowdLook.Cloth(who, out float cr, out float cg, out float cb); var cloth = new Color32((byte)(cr * 255f), (byte)(cg * 255f), (byte)(cb * 255f), 255); var skin = new Color32(255, 255, 255, 0); var G = L.Group;
-                    float tall = CrowdLook.Height(who, D.Child), mix = rl == 0 ? CrowdLook.Between(a, t, fr, out int nf) : NoMix(out nf); var P2 = L.Pos[nf]; var N2 = L.Nrm[nf];
-                    float rr = yaw * Mathf.Deg2Rad, rc = Mathf.Cos(rr), rs = Mathf.Sin(rr), rx = pos.X - org.x, ry = pos.Y, rz = pos.Z - org.z; int rb = _v.Count;
-                    for (int i = 0; i < P.Length; i++)
-                    {
-                        var q = P[i]; var k = N[i]; float qx = q.X, qy = q.Y, qz = q.Z, kx = k.X, ky = k.Y, kz = k.Z;
-                        if (mix > 0f) { var q2 = P2[i]; var k2 = N2[i]; qx += (q2.X - qx) * mix; qy += (q2.Y - qy) * mix; qz += (q2.Z - qz) * mix; kx += (k2.X - kx) * mix; ky += (k2.Y - ky) * mix; kz += (k2.Z - kz) * mix; }
-                        qx *= tall; qy *= tall; qz *= tall;
-                        _v.Add(new Vector3(rx + qx * rc + qz * rs, ry + qy, rz - qx * rs + qz * rc)); _n.Add(new Vector3(kx * rc + kz * rs, ky, -kx * rs + kz * rc)); _uv.Add(new Vector2(U[i].X, U[i].Y)); _c.Add(G[i] == 0 ? skin : cloth);
-                    }
-                    for (int i = 0; i < L.Tris.Length; i++) _t.Add(rb + L.Tris[i]);
-                    tris += L.TriangleCount; continue;
-                }
-                int lod = dist < Lod1Beyond ? 0 : 1;
-                var m = PeopleKit.Mesh(a.Design, a.Colourway, a.Skin, lod); var f = PeopleKit.Frame(a.Design, a.Colourway, a.Skin, lod, frame); var nrm = Normals(a.Design, lod, frame, f, m);
-                float r = yaw * Mathf.Deg2Rad, c = Mathf.Cos(r), sn = Mathf.Sin(r), ox = pos.X - org.x, oy = pos.Y, oz = pos.Z - org.z; int b = _v.Count;      // a turn about the vertical axis only
-                for (int i = 0; i < f.Length; i++)
-                {
-                    var q = f[i]; var k = nrm[i];
-                    _v.Add(new Vector3(ox + q.X * c + q.Z * sn, oy + q.Y, oz - q.X * sn + q.Z * c)); _n.Add(new Vector3(k.x * c + k.z * sn, k.y, -k.x * sn + k.z * c)); _uv.Add(new Vector2(m.Uv[i].X, m.Uv[i].Y));
-                }
-                for (int i = 0; i < m.Tris.Length; i++) _t.Add(b + m.Tris[i]);
-                tris += m.TriangleCount;
+                var who = Motion.Of(a); CrowdPose q; bool still = frame >= PeopleKit.WalkFrames;
+                if (who != null) { q = CrowdMotion.Pose(who, _real != null && _real.RunFrames > 0 ? _real.RunFrom : -1, _real != null ? _real.RunFrames : 0, _real != null && _real.FallFrames > 1 ? _real.FallFrom : -1, t); still = !q.Moving; }
+                else q = new CrowdPose { X = pos.X, Y = pos.Y, Z = pos.Z, Yaw = yaw, Frame = frame, Next = frame };
+                Shown.Add((new Vector3(q.X, q.Y, q.Z), q.Yaw, still));
+                if (_real != null) { int rl = near < Detailed && dist < RealLod0Within ? 0 : (dist < RealFarBeyond || who != null ? 1 : 2); if (rl == 0) near++; Figure(a, q, rl, who != null, t, org); }
+                else Simple(a, q, dist, org);
             }
-            _mesh.Clear(); _mesh.SetVertices(_v); _mesh.SetNormals(_n); _mesh.SetUVs(0, _uv); if (_c.Count == _v.Count) _mesh.SetColors(_c); _mesh.SetTriangles(_t, 0, false); _mesh.RecalculateBounds();
-            Visible = vis.Count; Triangles = tris;
-            if (Time.unscaledTime >= _nextLog) { _nextLog = Time.unscaledTime + 5f; Debug.Log($"[Crowd] agents={_agents.Count} visible={vis.Count} tris={tris} density={density:0.00} hour={hour:0.0} transient={_transient.Count} people={(_real != null ? "real" : "code-built")}"); }
+            Upload(p - org); _ms += _watch.Elapsed.TotalMilliseconds; _poses++;
+            Visible = vis.Count; Triangles = _ni / 3;
+            if (Time.unscaledTime >= _nextLog) { _nextLog = Time.unscaledTime + 5f; Debug.Log($"[Crowd] agents={_agents.Count} visible={vis.Count} tris={Triangles} density={density:0.00} hour={hour:0.0} transient={_transient.Count} people={(_real != null ? "real" : "code-built")} react={Motion.Reacting} ran={Motion.Ran} pushed={Motion.Pushes} ms={_ms / Mathf.Max(1, _poses):0.00}"); _ms = 0; _poses = 0; }
         }
 
-        static float NoMix(out int next) { next = 0; return 0f; }
+        /// <summary>The people near vehicles look at them; the player's vehicle feels whom it touched a little.</summary>
+        void React(List<(CrowdAgent agent, V3 pos, float yaw, int frame, float dist)> vis, Vector3 eyeAt)
+        {
+            float now = Time.time, dt = _lastPose < 0f ? 0f : now - _lastPose; _lastPose = now; if (dt <= 0f) return;
+            if (Time.unscaledTime >= _nextLook) { _nextLook = Time.unscaledTime + 1f; if (_traffic == null) _traffic = FindAnyObjectByType<TrafficManager>(); _drivers = FindObjectsByType<VehicleController>(FindObjectsSortMode.None); if (_boxes.Count > 40) _boxes.Clear(); }
+            if (Motion.Free == null) { Motion.Free = Free; Motion.Ground = (x, z, y) => streamer.route != null ? streamer.route.GroundY(x, z, y) : y; Motion.OffRoad = (x, z) => streamer.route == null || streamer.route.Model == null || CrowdPlanner.OffRoad(streamer.route.Model, x, z, 0.3f, plates: false); }
+            _cars.Clear(); if (_traffic != null) _traffic.Seen(eyeAt, 95f, _cars);
+            foreach (var v in _drivers)
+            {
+                if (v == null) continue; var tr = v.transform; var at = tr.position; if ((at - eyeAt).sqrMagnitude > 95f * 95f || tr.up.y < 0.4f) continue;
+                if (!_boxes.TryGetValue(v, out var box)) { float x = 0.8f, f = 1.8f, r = 1.8f; foreach (var c in v.GetComponents<BoxCollider>()) { x = Mathf.Max(x, Mathf.Abs(c.center.x) + c.size.x * 0.5f); f = Mathf.Max(f, c.center.z + c.size.z * 0.5f); r = Mathf.Max(r, c.size.z * 0.5f - c.center.z); } _boxes[v] = box = new Vector4(x, f, r, 0f); }
+                var d = tr.forward; float n = Mathf.Sqrt(d.x * d.x + d.z * d.z); if (n < 0.2f) continue; var rb = v.GetComponent<Rigidbody>(); bool own = !v.IsRemote; float speed = own && rb != null ? (rb.linearVelocity.x * d.x + rb.linearVelocity.z * d.z) / n : v.SpeedKmh / 3.6f * (v.CurrentGear < 0 ? -1f : 1f);
+                _cars.Add(new CrowdThreat { X = at.x, Y = streamer.route != null ? streamer.route.GroundY(at.x, at.z, at.y) : at.y, Z = at.z, Fx = d.x / n, Fz = d.z / n, Speed = speed, Turn = own && rb != null ? rb.angularVelocity.y : 0f, Half = box.x, Front = box.y, Rear = box.z, Player = own });
+            }
+            Motion.Step(dt, vis, _cars);
+            foreach (var h in Motion.Touches)
+            {   // a push costs the car a little of its speed, and is heard: a dull thud, never a crash
+                if (!h.Player) continue; foreach (var v in _drivers) if (v != null && !v.IsRemote) { var rb = v.GetComponent<Rigidbody>(); if (rb != null && !rb.isKinematic) rb.linearVelocity *= 1f - Mathf.Clamp(70f / Mathf.Max(400f, rb.mass), 0.005f, 0.09f); var s = v.GetComponent<EngineAudio>(); if (s != null) s.Thud(Mathf.Clamp01(h.Speed / 14f)); break; }
+                Debug.Log($"[Crowd] pushed aside at {h.Speed * 3.6f:0} km/h ({h.X:0.0}, {h.Z:0.0})");
+            }
+        }
+
+        /// <summary>How far a person can go that way before a wall, a fence, a tree or a vehicle.</summary>
+        static float Free(float x, float y, float z, float dx, float dz, float far)
+        {
+            int n = Physics.RaycastNonAlloc(new Vector3(x, y + 0.7f, z), new Vector3(dx, 0f, dz), Hits, far, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore); float best = far; for (int i = 0; i < n; i++) if (Hits[i].normal.y < 0.6f && Hits[i].distance < best) best = Hits[i].distance; return best;
+        }
+
+        static uint Pack(float x, float y, float z) { int a = (int)(x * 127f), b = (int)(y * 127f), c = (int)(z * 127f); return (uint)((byte)(sbyte)a | (byte)(sbyte)b << 8 | (byte)(sbyte)c << 16); }
+        static uint Shade(float r, float g, float b, uint a) => (uint)(r * 255f) | (uint)(g * 255f) << 8 | (uint)(b * 255f) << 16 | a << 24;
+        void Room(int v, int i) { if (_np + v > _pts.Length) Array.Resize(ref _pts, Mathf.Max(_np + v, _pts.Length * 2)); if (_ni + i > _idx.Length) Array.Resize(ref _idx, Mathf.Max(_ni + i, _idx.Length * 2)); }
+
+        uint[] Uv(int design, PeopleAsset.RealDesign D, int lod, int skin, int cw)
+        {
+            int key = ((design * 4 + lod) * 64 + (skin & 63)) * 64 + (cw & 63); if (_uvs.TryGetValue(key, out var r)) return r; var u = D.AtlasUv(lod, skin, cw); r = new uint[u.Length];
+            for (int i = 0; i < r.Length; i++) r[i] = (uint)Mathf.Clamp(Mathf.RoundToInt(u[i].X * 65535f), 0, 65535) | (uint)Mathf.Clamp(Mathf.RoundToInt(u[i].Y * 65535f), 0, 65535) << 16; _uvs[key] = r; return r;
+        }
+
+        /// <summary>A realistic figure: one or two posed frames, turned, leaned over where somebody goes down, in this person's shade and height.</summary>
+        void Figure(CrowdAgent a, in CrowdPose q, int lod, bool reacts, double t, Vector3 org)
+        {
+            int di = ((a.Design % _realOf.Length) + _realOf.Length) % _realOf.Length; var D = _realOf[di]; var L = D.Level(lod); int nv = L.VertexCount, f0 = q.Frame, f1 = q.Next; float mix = q.Mix;
+            if (!reacts) { f0 = ((f0 % _real.FrameCount) + _real.FrameCount) % _real.FrameCount; if (lod == 0) mix = CrowdLook.Between(a, t, f0, out f1); else mix = 0f; } if (f0 >= L.Frames || f1 >= L.Frames) { f0 = f1 = 0; mix = 0f; }
+            var P = L.Pos[f0]; var N = L.Nrm[f0]; var U = Uv(di, D, lod, a.Skin, a.Colourway); int who = CrowdLook.Of(a); CrowdLook.Cloth(who, out float cr, out float cg, out float cb); uint cloth = Shade(cr, cg, cb, 255), skin = 0x00FFFFFF; var G = L.Group;
+            float s = CrowdLook.Height(who, D.Child) * PeopleAsset.PosScale, yr = q.Yaw * Mathf.Deg2Rad, c = Mathf.Cos(yr), n = Mathf.Sin(yr), ox = q.X - org.x, oy = q.Y, oz = q.Z - org.z, n1 = (1f - mix) * PeopleAsset.NrmScale, n2 = mix * PeopleAsset.NrmScale, s1 = (1f - mix) * s, s2 = mix * s; Room(nv, L.Tris.Length); int b = _np; var o = _pts;
+            var P2 = mix > 0f ? L.Pos[f1] : null; var N2 = mix > 0f ? L.Nrm[f1] : null; float tip = q.Tip * Mathf.Deg2Rad, tc = Mathf.Cos(tip), ts = Mathf.Sin(tip); bool tips = q.Tip > 0.5f;
+            if (tips)
+            {   // leaned over, the figure rests on its hands (the lowest skin) or, half way, on its feet
+                float low = 0f; for (int i = 0, k = 0; i < nv; i++, k += 3) { if (G[i] != 0) continue; float y = P[k + 1] * s1, z = P[k + 2] * s1; if (P2 != null) { y += P2[k + 1] * s2; z += P2[k + 2] * s2; } float h = y * tc - z * ts; if (h < low) low = h; } oy -= low;
+            }
+            for (int i = 0, k = 0; i < nv; i++, k += 3)
+            {
+                float x, y, z, u, v, w; if (P2 == null) { x = P[k] * s; y = P[k + 1] * s; z = P[k + 2] * s; u = N[k] * n1; v = N[k + 1] * n1; w = N[k + 2] * n1; }
+                else { x = P[k] * s1 + P2[k] * s2; y = P[k + 1] * s1 + P2[k + 1] * s2; z = P[k + 2] * s1 + P2[k + 2] * s2; u = N[k] * n1 + N2[k] * n2; v = N[k + 1] * n1 + N2[k + 1] * n2; w = N[k + 2] * n1 + N2[k + 2] * n2; }
+                if (tips) { float y0 = y, v0 = v; y = y0 * tc - z * ts; z = z * tc + y0 * ts; v = v0 * tc - w * ts; w = w * tc + v0 * ts; }
+                ref var d = ref o[b + i]; d.X = ox + x * c + z * n; d.Y = oy + y; d.Z = oz - x * n + z * c; d.N = Pack(u * c + w * n, v, w * c - u * n); d.C = G[i] == 0 ? skin : cloth; d.U = U[i];
+            }
+            var T = L.Tris; var I = _idx; int e = _ni; for (int i = 0; i < T.Length; i++) I[e + i] = b + T[i]; _np += nv; _ni += T.Length;
+        }
+
+        /// <summary>The code-built figure, where the realistic ones are not in the build.</summary>
+        void Simple(CrowdAgent a, in CrowdPose q, float dist, Vector3 org)
+        {
+            int lod = dist < Lod1Beyond ? 0 : 1; var m = PeopleKit.Mesh(a.Design, a.Colourway, a.Skin, lod); var f = PeopleKit.Frame(a.Design, a.Colourway, a.Skin, lod, q.Frame); var nrm = Normals(a.Design, lod, q.Frame, f, m);
+            float r = q.Yaw * Mathf.Deg2Rad, c = Mathf.Cos(r), sn = Mathf.Sin(r), ox = q.X - org.x, oy = q.Y, oz = q.Z - org.z; Room(f.Length, m.Tris.Length); int b = _np;
+            for (int i = 0; i < f.Length; i++) { var g = f[i]; var k = nrm[i]; _pts[b + i] = new Point { X = ox + g.X * c + g.Z * sn, Y = oy + g.Y, Z = oz - g.X * sn + g.Z * c, N = Pack(k.x * c + k.z * sn, k.y, k.z * c - k.x * sn), C = 0xFFFFFFFF, U = (uint)Mathf.Clamp(Mathf.RoundToInt(m.Uv[i].X * 65535f), 0, 65535) | (uint)Mathf.Clamp(Mathf.RoundToInt(m.Uv[i].Y * 65535f), 0, 65535) << 16 }; }
+            for (int i = 0; i < m.Tris.Length; i++) _idx[_ni + i] = b + m.Tris[i]; _np += f.Length; _ni += m.Tris.Length;
+        }
+
+        void Upload(Vector3 mid)
+        {
+            if (_np > _capV) { _capV = _pts.Length; _mesh.SetVertexBufferParams(_capV, Layout); } if (_ni > _capI) { _capI = _idx.Length; _mesh.SetIndexBufferParams(_capI, IndexFormat.UInt32); }
+            var all = new Bounds(mid, new Vector3(2f * MaxDistance + 20f, 60f, 2f * MaxDistance + 20f)); if (_np > 0) { _mesh.SetVertexBufferData(_pts, 0, 0, _np, 0, Plain); _mesh.SetIndexBufferData(_idx, 0, 0, _ni, Plain); }
+            _mesh.subMeshCount = 1; _mesh.SetSubMesh(0, new SubMeshDescriptor(0, _ni) { firstVertex = 0, vertexCount = _np, bounds = all }, Plain); _mesh.bounds = all; _mr.enabled = _ni > 0;
+        }
 
         /// <summary>Smooth normals of a posed frame (computed once per design, level and frame: the colourway and the skin tone do not change the shape).</summary>
         Vector3[] Normals(int design, int lod, int frame, V3[] f, PersonMesh m)

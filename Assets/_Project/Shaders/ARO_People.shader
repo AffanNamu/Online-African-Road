@@ -64,6 +64,7 @@ Shader "ARO/People"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"      // LerpWhiteTo, which Shadows.hlsl uses and does not bring itself: without it this pass did not compile, and nothing drawn with this shader threw a shadow
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;

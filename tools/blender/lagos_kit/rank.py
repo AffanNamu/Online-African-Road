@@ -5,6 +5,7 @@ import math
 from kano_kit.geo import Part
 from aro_blender import materials as AM
 from transport_kit import surface as SB
+from transport_kit import family_k as FK
 from transport_kit.family_k import prism_y
 
 for _k, _c, _p in (("danfo_yellow", (0.86, 0.60, 0.06), SB._painted_metal), ("danfo_black", (0.05, 0.05, 0.05), SB._painted_metal), ("kiosk_blue", (0.12, 0.30, 0.52), SB._painted_metal), ("kiosk_green", (0.10, 0.38, 0.24), SB._painted_metal),
@@ -49,6 +50,14 @@ def danfo_rank_a(lod):
     p = Part("rank")
     for k, (x, rack) in enumerate(((-5.3, False), (0.05, True), (5.4, False))): danfo(p, x, lod, rack)
     return p
+
+
+def keke_row_a(lod):
+    """Three tricycle taxis waiting nose to tail along the kerb (the tricycle of family K): 1.4 m deep, so the walkway stays free, where the 12 x 9 m rank with its canopy needs a lot of its own."""
+    p = Part("keke_row")
+    for y in (-3.5, 0.0, 3.5): FK._keke(p, 0.0, y, max(lod, 1) if y else lod)                 # the one in the middle in full detail, the budget of a kerbside prop
+    for v in p.bm.verts: v.co.x, v.co.y = -v.co.y, v.co.x                                   # they are built facing the road (-Y); in a row they face along it (+X)
+    p.bm.normal_update(); return p
 
 
 def kiosks_a(lod):

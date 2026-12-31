@@ -1,3 +1,4 @@
+using ARO.NetCore;
 using ARO.Vehicles;
 using ARO.World;
 using UnityEngine;
@@ -8,12 +9,13 @@ namespace ARO.Game
     /// Test pages only (?smoke=drive&amp;people=1&amp;peoplecam=1): parks the camera in front of the people so the review pictures show them (the chase camera looks at the truck and rarely
     /// frames anyone). Once people are drawn it picks, among the 20 nearest, a standing person with the most others within 6 m, stops the follow camera, and takes two views: a close one
     /// (4.5 m in front of that person at eye height) and a group one (11 m away, a little higher). Each view is logged as "[PeopleCam] shot N ..." for the browser check to photograph.
+    /// With the player's vehicle known it first puts all ten of the street's people on the walkway ahead of it, five by five, and takes them from the front, then from behind.
     /// Four more shots follow: other people nearby, one after another, from the side and from behind, the camera going along with those who walk (so the pictures show the walk and the back of the clothes).
     /// It changes nothing else: the truck, the crowd and the world run as usual.
     /// </summary>
     public class PeopleCam : MonoBehaviour
     {
-        public CrowdRenderer crowd;
+        public CrowdRenderer crowd; public DrivingSession drive;
         float _seen = -1f, _next; int _shot; Vector3 _subject, _front, _centre; readonly System.Collections.Generic.List<Vector3> _done = new System.Collections.Generic.List<Vector3>();
         const int Shots = 6;
 
@@ -22,10 +24,27 @@ namespace ARO.Game
             if (crowd == null || crowd.Shown.Count == 0) return;
             if (_seen < 0f) { _seen = Time.unscaledTime; _next = _seen + 4f; return; }                  // let the chunks and the crowd settle first
             if (Time.unscaledTime < _next || _shot >= Shots) { if (_shot > 0) Hold(); return; }
-            if (_shot == 0) Pick(); else if (_shot >= 2 && !PickOther()) return;
-            _shot++; _next = Time.unscaledTime + 5f; Hold();
+            if (_shot < 4 && Group()) return; if (_shot == 0) Pick(); else if (_shot >= 2 && !PickOther()) return;
+            if (_posing) { _posing = false; crowd.Extra.Clear(); } _shot++; _next = Time.unscaledTime + 5f; Hold();
             Debug.Log($"[PeopleCam] shot {_shot} {(_shot == 1 ? "close" : _shot == 2 ? "group" : "along")}: subject at ({_subject.x:F1}, {_subject.z:F1}), {crowd.Shown.Count} people drawn, people={(crowd.Real ? "real" : "code-built")}");
         }
+
+        Vector3 _stand, _look, _side; bool _posed;
+        /// <summary>The ten people of the streets on the walkway ahead of the vehicle, looking at the camera: the first five, the other five, all from behind, then one from close by.</summary>
+        bool Group()
+        {
+            var v = drive != null ? drive.Vehicle : null; if (v == null || !crowd.Real) return false; if (drive.Holding) return true; var cam = Camera.main; if (cam == null) return false;
+            if (!_posed)
+            {
+                _posed = true; _look = v.transform.forward; _look.y = 0f; _look.Normalize(); _side = Vector3.Cross(Vector3.up, _look); _stand = v.transform.position + _side * 2.75f + _look * 13f; var follow = FindFirstObjectByType<FollowCamera>(); if (follow != null) follow.enabled = false;
+                for (int i = 0; i < 10; i++) { int row = i / 5, k = i % 5; var p = _stand + _look * (row * 9f + (k - 2) * 1.15f) + _side * (k % 2 == 0 ? 0.42f : -0.42f); float turn = (i * 37 % 61) - 30f; crowd.Extra.Add(new CrowdAgent { Design = i, Colourway = i % 3, Skin = i % 3, Rank = 0.05f * i, Offset = 0.7f * i, Source = "test", Spot = new V3(p.x, crowd.streamer.route != null ? crowd.streamer.route.GroundY(p.x, p.z, p.y) : p.y, p.z), Yaw = Quaternion.LookRotation(-_look).eulerAngles.y + turn }); }
+                _next = Time.unscaledTime + 3f; return true;
+            }
+            _shot++; _next = Time.unscaledTime + 5f; var at = _stand + _look * (_shot == 2 ? 9f : 0f); at.y = crowd.streamer.route != null ? crowd.streamer.route.GroundY(at.x, at.z, at.y) : at.y; _subject = at; if (_shot < 3) _done.Add(at);
+            cam.transform.position = _shot < 3 ? at - _look * 4.3f - _side * 3.1f + Vector3.up * 1.6f : _shot == 3 ? at + _look * 15f - _side * 2.4f + Vector3.up * 1.9f : at - _look * 4.6f - _side * 1.5f + Vector3.up * 1.6f; cam.transform.LookAt(at + (_shot == 3 ? _look * 6f : _shot == 4 ? -_look * 2.3f + _side * 0.3f : Vector3.zero) + Vector3.up * (_shot == 4 ? 1.35f : 0.9f)); _hold = (cam.transform.position, cam.transform.rotation); _posing = true;
+            Debug.Log($"[PeopleCam] shot {_shot} {(_shot < 3 ? "five of the ten" : _shot == 3 ? "all from behind" : "a face")}: people=real"); return true;
+        }
+        (Vector3 at, Quaternion rot) _hold; bool _posing;
 
         void Pick()
         {
@@ -58,7 +77,7 @@ namespace ARO.Game
 
         void Hold()
         {
-            var cam = Camera.main; if (cam == null) return;
+            var cam = Camera.main; if (cam == null) return; if (_posing) { cam.transform.SetPositionAndRotation(_hold.at, _hold.rot); return; }
             if (_shot > 2)
             {   // go along with the person: the one drawn nearest to where they just were
                 float bd = 4f; foreach (var o in crowd.Shown) { float q = (o.pos - _subject).sqrMagnitude; if (q < bd) { bd = q; _subject = o.pos; float r = o.yaw * Mathf.Deg2Rad; _front = new Vector3(Mathf.Sin(r), 0f, Mathf.Cos(r)); } }

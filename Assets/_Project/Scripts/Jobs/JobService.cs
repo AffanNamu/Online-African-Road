@@ -73,7 +73,7 @@ namespace ARO.Jobs
         static string Pos(Vector3 p) => $"\"p_x\":{p.x.ToString("F2", CultureInfo.InvariantCulture)},\"p_z\":{p.z.ToString("F2", CultureInfo.InvariantCulture)}";
 
         /// <summary>Load cargo. The server requires the reported position to be at the pickup and starts its own clock.</summary>
-        public Task<Result<string>> Start(string assignmentId, Vector3 pos) =>
+        public Task<Result<string>> Load(string assignmentId, Vector3 pos) =>
             _api.Rpc("start_job", $"{{\"p_assignment\":\"{assignmentId}\",{Pos(pos)}}}");
 
         /// <summary>One position sample. The server judges plausibility with ITS clock; rejected samples are silently ignored.</summary>

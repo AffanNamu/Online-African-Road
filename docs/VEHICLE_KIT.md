@@ -65,6 +65,8 @@ The format is written down at the top of `vehicle_kit/pack.py` and read by `ARO.
 ## The traffic
 A spec with `"traffic": true` also writes `<id>_traffic.bytes`: three lighter levels of detail of the same model, everything that does not move joined together. A spec with `"only_traffic": true` writes only that (the keke, the okada with its rider). `ARO.NetCore.TrafficFleet` says which model and paint an agent of the traffic wears, `TrafficModelFactory` draws it (one mesh per level, wheels of its own only in the nearest level), and `TrafficManager` moves it exactly as it moved the boxes. A model that is missing falls back to the box.
 
+The finest level (and the picture of a one-skin model) lies in a file of its own, `<id>_near.bytes`, and only the highest setting reads it: a phone downloads and keeps about 5 MB for the whole traffic instead of 11 (packed), and never touches the other file. In a build that keeps the vehicle files beside the game, read it with the same call as the others (`VehicleFiles.Read(id + "_near")`), and leave it out of what is fetched before the start.
+
 ## Checks
 `tests/NetCore.Tests/VehicleFileTests.cs` (format, figures, arms, car cameras), `CabinMotionTests.cs` (instruments, gear hand, traffic lamps, engine sounds), `tools/blender/tests/test_vehicle_kit.py` (build), `tools/webgl-vehicles.js` (the real game, with pictures). Binaries are never committed: CI builds the files from the specs.
 

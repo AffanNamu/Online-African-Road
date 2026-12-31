@@ -195,6 +195,7 @@ namespace ARO.NetCore
         public float densityScale = 1f;                 // multiplies the quality-tier traffic density on this route
         public float speedLimitScale = 1f;
         public string style = "";                       // how the computer drivers drive here: "calm" (also when empty), "brisk" or "hurried" (DrivingStyle, docs/DRIVING_STYLES.md)
+        public float[] smallMotorcycleArea = new float[0];     // corner points (x, z, x, z ...) of the area where only small electric motorcycles run (MotorcycleRule); empty: normal ones everywhere
         public string[] vehicleMix = new string[0];     // catalog vehicle ids / categories, informational until production traffic models exist
         public bool network;                            // traffic on every road and roundabout of the route (NetTrafficSim, docs/TRAFFIC_NETWORK_PROPOSAL.md); false = the single-corridor model on the main road, as always
     }
@@ -240,6 +241,7 @@ namespace ARO.NetCore
         public FrontageMixSpec[] mixes;         // optional: lot lists that frontage rules share by id (FrontageRule.mixId, anchorsId) instead of each repeating its own (FrontageShared); null = none
 
         public float areaMetres;                // optional: how far from the middle of a loaded area the next loading map comes up (AreaPlan); 0 = the default for a city network, none for a road
+        public int[] electricOnlyLand = new int[0];      // optional: numbers of `water.land` outlines where only small electric motorcycles may drive (MotorcycleRules.cs): Yola and Jimeta, south of the Benue bridge
         public float walkwayPeople = 1.6f;      // optional: people walking on each 100 m of a street's walkway by day (Crowd.cs); a crowded city like Lagos has several times the usual number
         public RunOnSpec[] runOn;               // optional: roads that run on past the place where a player leaves the map (RoadEnds.cs); null = none
         public WaterSpec water;                 // optional: open water round the route's land (Water.cs); no land outlines = none
