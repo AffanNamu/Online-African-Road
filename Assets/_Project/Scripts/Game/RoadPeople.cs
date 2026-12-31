@@ -194,12 +194,12 @@ namespace ARO.Game
             if (a == null) return; if (UnityEngine.Input.GetKeyDown(KeyCode.Y)) Close(true); else if (UnityEngine.Input.GetKeyDown(KeyCode.N)) Close(false);
         }
         void Close(bool yes) { var a = _shown; if (a == null) return; _asks.Remove(a); _shown = null; _card.SetActive(false); Debug.Log($"[People] card: {(yes ? a.Yes : a.No)}"); if (yes) a.Do?.Invoke(); else a.Leave?.Invoke(); }
-        void Write(Ask a) { _icon.sprite = Brand.Icon(a.Icon); CarGlance.Fit(_text, a.Text, 486f); CarGlance.Fit(_more, a.More ?? "", 486f); _yes.text = a.Yes; _no.text = a.No; }
+        void Write(Ask a) { _icon.sprite = Brand.Icon(a.Icon); CarGlance.Fit(_text, a.Text, 430f); CarGlance.Fit(_more, a.More ?? "", 430f); _yes.text = a.Yes; _no.text = a.No; }
 
         void Build()
         {
             var canvas = UIKit.CreateCanvas("RoadPeople", 22); _card = canvas.gameObject; var stage = UIKit.Box(canvas.transform, "Stage", Color.clear, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-960, -540), new Vector2(960, 540)); stage.GetComponent<Image>().raycastTarget = false; stage.gameObject.AddComponent<StageFitter>();
-            const float w = 960f, h = 132f; var c = Ui.Rounded(stage, "Ask", Back, 960f - w / 2f, 164, w, h, 34); c.raycastTarget = true; _icon = Ui.Icon(c.transform, "ic_people", Brand.Gold, 30, 36, 60); _text = Ui.Label(c.transform, "", "Bold", 32, Color.white, 112, 20, 486, 46, TextAnchor.MiddleLeft); _more = Ui.Label(c.transform, "", "Regular", 26, Mild, 112, 68, 486, 38, TextAnchor.MiddleLeft);
+            const float w = 900f, h = 132f; var c = Ui.Rounded(stage, "Ask", Back, 960f - w / 2f, 226, w, h, 34); c.raycastTarget = true; _icon = Ui.Icon(c.transform, "ic_people", Brand.Gold, 30, 36, 60); _text = Ui.Label(c.transform, "", "Bold", 32, Color.white, 112, 20, 430, 46, TextAnchor.MiddleLeft); _more = Ui.Label(c.transform, "", "Regular", 26, Mild, 112, 68, 430, 38, TextAnchor.MiddleLeft);
             var y = Ui.Rounded(c.transform, "Yes", Brand.Gold, w - 340, 20, 156, 92, 26); _yes = Ui.Label(y.transform, "", "ExtraBold", 32, Brand.Ink, 0, 0, 156, 92, TextAnchor.MiddleCenter); Ui.Click(y.transform, "Btn_PeopleYes", 0, 0, 156, 92, () => Close(true));
             var n = Ui.Rounded(c.transform, "No", Faint, w - 172, 20, 152, 92, 26); _no = Ui.Label(n.transform, "", "SemiBold", 29, Color.white, 0, 0, 152, 92, TextAnchor.MiddleCenter); Ui.Click(n.transform, "Btn_PeopleNo", 0, 0, 152, 92, () => Close(false));
         }
