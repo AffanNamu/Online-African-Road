@@ -17,6 +17,8 @@ jobs:
       - run: python3 tools/races/raceway.py --check
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 8.0.x }
+      - name: The game's own code reads without a mistake (seconds here, an hour in the build)
+        run: bash tools/semcheck/run.sh
       - run: dotnet test tests/NetCore.Tests -c Release
 
   turn:
