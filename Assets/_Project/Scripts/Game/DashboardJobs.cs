@@ -210,7 +210,7 @@ namespace ARO.Game
                     filtered ? "Clear filters" : "Refresh", "Btn_JobsEmptyAction", () => { _cat = null; _search = ""; _searchPending = ""; if (_searchField != null) _searchField.text = ""; Refill("JobsChips", BuildChips); _ = LoadBoard(true); });
                 return;
             }
-            var view = Ui.Box(_stage, "ListView", ListX, ListY, ListW, ListH); view.gameObject.AddComponent<RectMask2D>(); _listView = view;
+            var view = Ui.Box(_stage, "ListView", ListX, ListY, ListW, ListH); view.gameObject.AddComponent<RectMask2D>(); _listView = view; FingerScroll.On(view, d => SetScroll(_scroll + d));
             float contentH = _board.Count * RowPitch + (_board.Count < _boardTotal ? 44f : 0f) + 8f;
             _listContent = Ui.Box(view, "ListContent", 0, 0, ListW, contentH);
             for (int i = 0; i < _board.Count; i++) JobRow(_listContent, _board[i], 6, 6 + i * RowPitch, ListW - 22);

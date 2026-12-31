@@ -141,6 +141,13 @@ namespace ARO.Backend
     [Serializable] public class BlockedList { public BlockedPlayer[] items; public string server_time; }
     [Serializable] public class ChatPage { public ChatLine[] items; public string server_time; }
     [Serializable] public class ChatPosted { public long id; }
+    // Messages between friends (20270101000001): "mine" = written by the caller; nothing here names a third person
+    [Serializable] public class FriendLine { public long id; public bool mine; public string body, created_at; }
+    [Serializable] public class FriendLinePage { public FriendLine[] items; public long read_to; public string server_time; }
+    [Serializable] public class FriendLineSent { public long id; public string created_at; }
+    [Serializable] public class FriendChat { public string player_id; public int unread; }
+    [Serializable] public class FriendChatList { public FriendChat[] items; public string server_time; }
+    [Serializable] public class Received { public string status; }
     [Serializable] public class ActivePlayer { public string player_id, display_name, username, avatar_id, country_code, friend_status, vehicle, activity; public int level; public bool in_convoy; }
     [Serializable] public class ActivePlayerList { public int total; public ActivePlayer[] items; public string server_time; }
     [Serializable] public class ServerStatus { public int players_online, active_convoys, convoys_driving; public string server_time; }

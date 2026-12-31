@@ -113,14 +113,14 @@ namespace ARO.NetCore
 
         // ---------------------------------------------------------------- what can be done with a card
         /// <summary>The primary actions of a card in a friends or recent list. Disabled ones carry the reason; nothing is offered that the backend would refuse for a known reason.</summary>
-        public static List<ActionState> RowActions(PersonCard c, bool viewerInConvoy)
+        public static List<ActionState> RowActions(PersonCard c, bool viewerInConvoy, bool messages = false)
         {
             var l = new List<ActionState>();
             switch (c.Relation)
             {
                 case Relation.Friends:
                     l.Add(new ActionState { Action = FriendAction.InviteConvoy, Label = "Invite Convoy", Enabled = c.Online && viewerInConvoy, Reason = !viewerInConvoy ? "Join or create a convoy first, then invite your friends." : !c.Online ? c.Name + " is offline." : null });
-                    l.Add(new ActionState { Action = FriendAction.Message, Label = "Message", Enabled = false, Reason = "Messages are not available yet. Friends can be invited to a convoy and talk in its chat." });
+                    l.Add(new ActionState { Action = FriendAction.Message, Label = "Message", Enabled = messages, Reason = messages ? null : "Messages are not available yet. Friends can be invited to a convoy and talk in its chat." });
                     l.Add(new ActionState { Action = FriendAction.More, Label = "...", Enabled = true });
                     break;
                 case Relation.None: l.Add(new ActionState { Action = FriendAction.AddFriend, Label = "Add Friend", Enabled = true }); l.Add(new ActionState { Action = FriendAction.More, Label = "...", Enabled = true }); break;

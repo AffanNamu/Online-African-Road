@@ -644,8 +644,10 @@ const allErrors = [], allExc = [];
     let tg = c.targets();
     for (const k of ['Btn_FriTab_All', 'Btn_FriTab_Online', 'Btn_FriTab_Requests', 'Btn_FriTab_Recent', 'Btn_FriTab_Find', 'Fri_Search_Input', 'Btn_FriAdd', 'Btn_FriSort', 'Btn_FriProfile_browserfg', 'Btn_FriInvite_browserfg', 'Btn_FriMessage_browserfg', 'Btn_FriMore_browserfg', 'Btn_FriSideAccept_browserfr', 'Btn_FriSideDecline_browserfr', 'Btn_FriSideAdd_browserfe', 'Btn_FriMeProfile', 'Btn_FriSideViewRequests', 'Btn_FriSideViewRecent']) check(!!tg[k], `${k} is a clickable target on the Friends page`);
 
-    // presence from the server: the online friend shows what they are doing; Message does not pretend
-    m = c.logs.length; await c.click('Btn_FriMessage_browserfg'); check(!!(await c.waitLog(/\[Friends\] note: Messages are not available yet/, m, 30)), 'Message says it is not available yet instead of pretending');
+    // presence from the server: the online friend shows what they are doing
+    m = c.logs.length; await c.click('Btn_FriMessage_browserfg'); check(!!(await c.waitLog(/\[Friends\] chat opened with browserfg/, m, 30)), 'Message opens the conversation'); await c.settle();
+    await c.click('Fri_Chat_Input'); await sleep(500); await c.page.keyboard.type('On my way', { delay: 120 }); m = c.logs.length; await c.click('Btn_FriChatSend'); check(!!(await c.waitLog(/\[Friends\] message to browserfg ok=True/, m, 60)), 'the message is sent');
+    check(db(`select body from friend_messages where sender_id = '${fin.id}' and receiver_id = '${fg.id}'`) === 'On my way', 'and it is in the database'); await c.settle(); await c.page.screenshot({ path: `${prefix}-60b-friend-chat.png` }); await c.click('Btn_CloseDialog'); await c.settle();
     m = c.logs.length; await c.click('Btn_FriInvite_browserfg'); check(!!(await c.waitLog(/\[Friends\] note: Join or create a convoy first/, m, 30)), 'Invite Convoy explains that the player has to be in a convoy first');
     asUser(fin, `select create_convoy('Fin Run')`);                                               // now the player is in a convoy: the page notices at its next refresh
     m = c.logs.length; check(!!(await c.waitLog(/\[Friends\] convoy member=true/, m, 60)), 'the page refreshes by itself (every 15 s) and learns the player is in a convoy'); await c.settle();

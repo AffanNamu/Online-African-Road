@@ -105,7 +105,7 @@ namespace ARO.Game
             }
         }
 
-        void LoadFriendsPage(bool quiet) { _ = LoadFriendsList(quiet); _ = LoadFriendRequests(quiet); _ = LoadRecentList(quiet); _ = LoadMineForFriends(); }
+        void LoadFriendsPage(bool quiet) { _ = LoadFriendsList(quiet); _ = LoadFriendRequests(quiet); _ = LoadRecentList(quiet); _ = LoadMineForFriends(); _ = LoadFriendChats(); }
 
         /// <summary>Invite Convoy is only possible from a convoy, so the page asks the server whether the player is in one.</summary>
         async Task LoadMineForFriends()
@@ -145,7 +145,7 @@ namespace ARO.Game
             var fl = _svc.Friends.Friends.Value; if (fl != null && fl.items != null) foreach (var p in fl.items) Add(p);
             var rl = _svc.Friends.Recent.Value; if (rl != null && rl.items != null) foreach (var p in rl.items) Add(p);
             var rq = _svc.Friends.Requests.Value; if (rq != null) { if (rq.incoming != null) foreach (var i in rq.incoming) { Add(i.person); ago.Append(FriendsRules.AgoOf(i.created_at, now)).Append(';'); } if (rq.outgoing != null) foreach (var i in rq.outgoing) { Add(i.person); ago.Append(FriendsRules.AgoOf(i.created_at, now)).Append(';'); } }
-            return new[] { Sig(_svc.Friends.Friends), Sig(_svc.Friends.Requests), Sig(_svc.Friends.Recent), FrInConvoy().ToString(), Sig(_svc.Garage.Catalog), ago.ToString() };
+            return new[] { Sig(_svc.Friends.Friends), Sig(_svc.Friends.Requests), Sig(_svc.Friends.Recent), FrInConvoy().ToString(), Sig(_svc.Garage.Catalog), ago.ToString(), Sig(_svc.Friends.Chats) + _svc.Friends.CanWrite };
         }
 
         /// <summary>E2E mode only: which part of what the page shows changed, so a redraw that lands on a click can be explained.</summary>
@@ -364,7 +364,7 @@ namespace ARO.Game
             if (!string.IsNullOrEmpty(c.Vehicle)) { Ui.Icon(host, "ic_car", Soft, tx, y + 18, 20); var vn = Ui.Label(host, c.Vehicle, "Bold", 17, White, tx + 28, y + 16, tw - 28, 24); vn.resizeTextForBestFit = true; vn.resizeTextMinSize = 12; vn.resizeTextMaxSize = 17; vn.horizontalOverflow = HorizontalWrapMode.Wrap; vn.verticalOverflow = VerticalWrapMode.Truncate; }
             if (act.Length > 0) { Ui.Icon(host, recent ? "ic_clock" : "ic_pin", new Color(Gold.r, Gold.g, Gold.b, 0.9f), tx, y + (string.IsNullOrEmpty(c.Vehicle) ? 34 : 54), 20); var al = Ui.Label(host, act, "Regular", 16, new Color(0.84f, 0.86f, 0.9f), tx + 28, y + (string.IsNullOrEmpty(c.Vehicle) ? 32 : 52), tw - 28, 24); al.resizeTextForBestFit = true; al.resizeTextMinSize = 11; al.resizeTextMaxSize = 16; al.horizontalOverflow = HorizontalWrapMode.Wrap; al.verticalOverflow = VerticalWrapMode.Truncate; }
             // actions, right aligned
-            var acts = FriendsRules.RowActions(c, inConvoy); float rx = w - 14;
+            var acts = FriendsRules.RowActions(c, inConvoy, _svc.Friends.CanWrite); float rx = w - 14;
             for (int i = acts.Count - 1; i >= 0; i--)
             {
                 var a = acts[i]; float bw = a.Action == FriendAction.More ? 48 : a.Action == FriendAction.Message ? 124 : a.Action == FriendAction.InviteConvoy ? 156 : a.Action == FriendAction.RequestSent ? 144 : a.Action == FriendAction.AddFriend ? 136 : 112; rx -= bw; float by = y + (FrRowH - 44) / 2;
@@ -379,7 +379,7 @@ namespace ARO.Game
             switch (a.Action)
             {
                 case FriendAction.InviteConvoy: FriButton(host, "Btn_FriInvite_" + n, x, y, w, h, a.Label, Gold, Ink, () => { if (a.Enabled) _ = DoInvite(cp); else FriNote(a.Reason); }, a.Enabled, "ic_bus", 16); break;
-                case FriendAction.Message: FriButton(host, "Btn_FriMessage_" + n, x, y, w, h, a.Label, Color.clear, White, () => FriNote(a.Reason), false, "ic_chat", 16); break;
+                case FriendAction.Message: FriButton(host, "Btn_FriMessage_" + n, x, y, w, h, a.Label, Color.clear, White, () => { if (a.Enabled) OpenFriendChat(cp); else FriNote(a.Reason); }, a.Enabled, "ic_chat", 16); FriUnread(host, _svc.Friends.UnreadFrom(c.Id), x + w - 14, y - 9); break;
                 case FriendAction.More: Ui.Outlined(host, "MoreBg", new Color(0.05f, 0.055f, 0.075f, 0.9f), new Color(1, 1, 1, 0.28f), x, y, w, h, 11, 1.3f); Ui.Disc(host, "d", White, x + 12, y + 20, 5); Ui.Disc(host, "d", White, x + 21, y + 20, 5); Ui.Disc(host, "d", White, x + 30, y + 20, 5); Ui.Click(host, "Btn_FriMore_" + n, x, y, w, h, () => OpenPlayerMenu(cp)); break;
                 case FriendAction.AddFriend: FriButton(host, "Btn_FriAddFriend_" + n, x, y, w, h, a.Label, Gold, Ink, () => _ = DoAdd(cp), true, "ic_people", 15); break;
                 case FriendAction.RequestSent: FriButton(host, "Btn_FriSent_" + n, x, y, w, h, a.Label, Color.clear, White, () => FriNote(a.Reason), false, null, 15); break;
@@ -680,13 +680,14 @@ namespace ARO.Game
             }
             if (FrChurn > 0f) { if (_nextChurn <= 0f) _nextChurn = now + 8f; if (now > _nextChurn) { _nextChurn = now + FrChurn; RefreshFriends(); } }      // the first churn comes 8 s after the page opens, so the test can read the button positions first
             if (now > _nextFr) { _nextFr = now + FrPoll; if (_modal == null) LoadFriendsPage(true); }
+            FriendChatUpdate(now);
             // wheel scrolling
             float dy = 0f; Vector2 mp = Vector2.zero;
             try { dy = UnityEngine.Input.mouseScrollDelta.y; mp = UnityEngine.Input.mousePosition; } catch (InvalidOperationException) { }
-            if (dy != 0f && _modal == null)
+            if (dy != 0f && (_modal == null || _fcCard != null))
             {
                 _areas.RemoveAll(a => a.View == null);
-                foreach (var a in _areas) if (a.View.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(a.View, mp, null)) { ApplyScroll(a, a.Pos - dy * 60f); break; }
+                foreach (var a in _areas) if ((_fcCard == null || a.Name == "fri_chat") && a.View.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(a.View, mp, null)) { ApplyScroll(a, a.Pos - dy * 60f); break; }
             }
             if (_frArea != null && _frArea.View != null) FriRebuildRows(false);
             bool typing = _frSearchField != null && _frSearchField.isFocused;

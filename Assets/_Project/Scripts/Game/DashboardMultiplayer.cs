@@ -581,6 +581,7 @@ namespace ARO.Game
             var content = Ui.Box(view, "Content", 0, 0, w, Mathf.Max(contentH, 1f));
             var a = new ScrollArea { Name = name, View = view, Content = content, Height = h, ContentH = contentH, X = x, Y = y };
             a.Thumb = Ui.Rounded(_stage, name + "_Thumb", new Color(1, 1, 1, 0.3f), x + w - 5, y, 4, 40, 2);
+            FingerScroll.On(view, d => ApplyScroll(a, a.Pos + d));
             _areas.Add(a); return a;
         }
 

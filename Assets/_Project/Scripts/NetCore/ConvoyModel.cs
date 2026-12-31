@@ -133,17 +133,17 @@ namespace ARO.NetCore
         /// What may enter the UI from a chat line: no control characters, no angle brackets (the UI would read them as markup), collapsed spaces, bounded length.
         /// The server already applies the same rule; this is the second wall.
         /// </summary>
-        public static string Clean(string s)
+        public static string Clean(string s, int max = MaxLength)
         {
             if (string.IsNullOrEmpty(s)) return "";
-            var sb = new StringBuilder(Math.Min(s.Length, MaxLength + 8)); bool space = false;
+            var sb = new StringBuilder(Math.Min(s.Length, max + 8)); bool space = false;
             foreach (char c in s)
             {
                 if (c == '<' || c == '>') continue;
                 if (char.IsControl(c) || char.IsWhiteSpace(c)) { space = sb.Length > 0; continue; }
                 if (space) { sb.Append(' '); space = false; }
                 sb.Append(c);
-                if (sb.Length >= MaxLength) break;
+                if (sb.Length >= max) break;
             }
             return sb.ToString();
         }

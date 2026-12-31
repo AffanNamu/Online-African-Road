@@ -138,7 +138,7 @@ namespace ARO.Backend
             ["member_level_too_low"] = "A member of the convoy is below the level this route needs.",
             ["convoy_driving"] = "The convoy is already on the road.",
             ["not_in_convoy"] = "You are not in a convoy.",
-            ["invalid_message"] = "Messages must be 1 to 200 characters.",
+            ["invalid_message"] = "The message is empty or too long.",
             ["invalid_tags"] = "Pick up to three tags from the list.",
             ["invalid_tag"] = "That filter is not available.",
             ["invalid_search"] = "Search text can be up to 40 characters.",

@@ -69,3 +69,15 @@ Pure rules: `tests/NetCore.Tests/BumpTests.cs`, `CrashTests.cs`, `StreetTests.cs
 The step that changes everything is a **street server of our own** instead of a player's browser as host: it stays when players leave, and it sends each player only the 30 nearest cars, so a city can hold hundreds.
 Rough measurement (2026-12-23, one Node process, synthetic players, 10 updates a second, 20 bytes a car, 30 nearest cars each): 300 players 7% of one processor core and 5 KB/s a player; 1,000 players 48% of one core and 6 KB/s a player, 5.8 MB/s together. Real players and the encryption cost more; half of that is a safe first figure.
 Prices looked up on 2026-12-23: see the table in the owner's report of that day; sources Unity Gaming Services pricing (Relay: 50 average players free with 3 GiB each, then $0.16 a player and $0.09 per GiB in Europe and the US), Hetzner (CX23 5.49 EUR a month, 20 TB of traffic included).
+
+## Messages between friends (written, not live)
+
+`supabase/migrations/20270101000001_friend_messages.sql` is **prepared and tested, not applied**: applying it to the live database is the owner's decision (`supabase-apply.yml` with `only`). Until then `list_friend_chats` answers "Could not find the function", `FriendService.CanWrite` stays false and the Message button of the Friends page is disabled with its reason, as before.
+
+With it: a friend can be written to (300 characters), also while offline; the bell rings once for the unread lines of a friend and never tells what was written; "Read" appears under the last lines the friend has seen; a line can be reported (it is hidden from whoever reports it, and the report keeps the text); who is blocked or no longer a friend can neither write nor read. The last 200 lines of each pair are kept. The open window looks for new lines every 3 s while the friends write and every 15 s after two quiet minutes (`FriendChatRules.NextLook`), to save data.
+
+Tests: `supabase/tests/58_friend_messages.sql`, `FriendChatRulesTests`, and the part "messages between friends" of `tools/webgl-rooms.js` (two browsers).
+
+## Lists follow the finger
+
+The lists of the menu (friends, convoys, chat, jobs, vehicles, countries, bus stops) listened to the mouse wheel only. `FingerScroll` lets them be dragged, with a run-on after a swipe; a drag that begins on a button does not press it.

@@ -154,6 +154,22 @@ namespace ARO.Backend
         public Task<Result<string>> Remove(string playerId) => Api.Rpc("remove_friend", JsonArgs.Obj(("p_player", playerId)));
         /// <summary>Exact username lookup (the server does not list or prefix-search players, so nobody can be enumerated).</summary>
         public Task<Result<PersonDto>> Find(string username) => Api.Call<PersonDto>("find_player", JsonArgs.Obj(("p_username", username)), idempotent: true);
+        // ---- messages between friends
+        /// <summary>Unread lines per friend. A server that does not have the messages yet answers "Could not find the function": then the Message button stays off (CanWrite) and nobody asks again in this visit.</summary>
+        public readonly Loadable<FriendChatList> Chats = new Loadable<FriendChatList>();
+        public bool CanWrite { get; private set; }
+        bool _noChats;
+        public async Task<Result<FriendChatList>> LoadChats()
+        {
+            if (_noChats) return Result<FriendChatList>.Fail("not_here", "");
+            var r = await Track(Chats, () => Api.Call<FriendChatList>("list_friend_chats"), v => v.items == null || v.items.Length == 0);
+            if (r.Ok) CanWrite = true; else if (FriendChatRules.ServerHasNone(r.ErrorCode)) { _noChats = true; CanWrite = false; }
+            return r;
+        }
+        public int UnreadFrom(string playerId) { var l = Chats.Value; if (l != null && l.items != null) foreach (var c in l.items) if (c.player_id == playerId) return c.unread; return 0; }
+        public Task<Result<FriendLinePage>> Lines(string playerId, long after) => Api.Call<FriendLinePage>("list_friend_messages", JsonArgs.Obj(("p_player", playerId), ("p_after", after), ("p_limit", 50)));
+        public Task<Result<FriendLineSent>> Write(string playerId, string body) => Api.Call<FriendLineSent>("send_friend_message", JsonArgs.Obj(("p_player", playerId), ("p_body", body)), idempotent: false);
+        public Task<Result<Received>> ReportLine(long id, string reason) => Api.Call<Received>("report_friend_message", JsonArgs.Obj(("p_message", id), ("p_reason", reason)), idempotent: false);
         public Task<Result<PublicProfile>> PublicProfile(string playerId) => Api.Call<PublicProfile>("get_public_profile", JsonArgs.Obj(("p_player", playerId)), idempotent: true);
     }
 
