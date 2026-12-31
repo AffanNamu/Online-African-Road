@@ -137,38 +137,40 @@ namespace ARO.NetCore
         // ------------------------------------------------------------------ passengers
 
         /// <summary>A danfo that is going to stop for passengers (Standing false: the place is chosen, some way ahead) and the moment it stands there (Standing true). The game shows the people.</summary>
-        public struct PassengerCall { public int Agent, On, Off; public bool Standing; public V3 Door, Forward; /** <summary>Metres from the door to where people wait beside the road.</summary> */ public float ToKerb; }
+        public struct PassengerCall { public int Agent, On, Off; public bool Standing; /** <summary>A keke or a taxi: one or two people, and no conductor.</summary> */ public bool Small; public V3 Door, Forward; /** <summary>Metres from the door to where people wait beside the road.</summary> */ public float ToKerb; }
         public readonly Queue<PassengerCall> Calls = new Queue<PassengerCall>();   // read and emptied by the game; never more than 32 wait
         /// <summary>Whether people can stand at this place beside the road (the game knows the ground: not on a bridge, not in a ditch). Null: everywhere.</summary>
         public Func<V3, bool> Kerbside;
         /// <summary>Test pages: danfos stop this many times as often.</summary>
         public float StopOften = 1f;
+        /// <summary>A keke or a taxi stops for passengers less often than a danfo.</summary>
+        const float SmallShare = 0.45f;
         /// <summary>How long a stop takes until the last is out and the last is in, seconds.</summary>
         public static float StopSeconds(int on, int off, float toKerb) => 1.1f + 0.7f * off + (on > 0 ? 0.3f + 0.65f * (on - 1) + toKerb / 1.35f : toKerb / 1.25f + 0.8f);      // the last second is the conductor's
 
-        /// <summary>A danfo sees passengers some way ahead: it brakes there at the last moment, pulls to the kerb as far as there is room, stands until the people are out and in, and rushes off. Returns the braking it needs (0: none).</summary>
+        /// <summary>A danfo, a keke or a taxi sees passengers some way ahead: it brakes there at the last moment, pulls to the kerb as far as there is room, stands until the people are out and in, and rushes off. Returns the braking it needs (0: none).</summary>
         float Passengers(NetAgent a, float dt)
         {
-            if (a.Kind != TrafficKind.Minibus || Style.PassengerStopsPerMinute <= 0f) return 0f; var l = Net.Lanes[a.Lane];
+            bool small = a.Kind == TrafficKind.Taxi; if (a.Kind != TrafficKind.Minibus && !small || Style.PassengerStopsPerMinute <= 0f) return 0f; var l = Net.Lanes[a.Lane];
             if (a.Halt > 0f)
             {
                 float left = a.HaltAt - a.U; if (left < -6f) { a.Halt = 0f; a.Wanted = 0f; a.Called = false; return 0f; }
                 if (a.Speed < 0.3f && left < 3f)
                 {
                     if (a.Called) { a.Called = false; Call(a, true); }
-                    a.Halt -= dt; if (a.Halt <= 0f) { a.Halt = 0f; a.Rush = 4f; a.Wanted = 0f; if (Near(a) && _mood.NextDouble() < 0.5) Say(new Reaction(a.Id, ReactionKind.Shout, "Go, driver, go!")); }
+                    a.Halt -= dt; if (a.Halt <= 0f) { a.Halt = 0f; a.Rush = 4f; a.Wanted = 0f; if (!small && Near(a) && _mood.NextDouble() < 0.5) Say(new Reaction(a.Id, ReactionKind.Shout, "Go, driver, go!")); }
                 }
                 float need = a.Speed * a.Speed / (2f * Math.Max(0.25f, left)); if (need < Style.StopBrake * 0.85f && left > 3f) return 0f;      // not yet: it comes up at full speed
                 if (a.Wanted == 0f && Style.Weaves && left > 1f) { float kerb = a.Y + 0.6f; if (Room(a, kerb, null, 3f, 1f)) a.Wanted += 0.6f; }
                 return a.Speed < 0.1f && left < 1f ? 9f : need;
             }
             if (a.Rush > 0f) { a.Rush -= dt; return 0f; }
-            if (!Open(l) || a.Speed < 4f || a.Run < 40f || _mood.NextDouble() >= Style.PassengerStopsPerMinute * StopOften / 60f * dt) return 0f;
+            if (!Open(l) || a.Speed < 4f || a.Run < 40f || _mood.NextDouble() >= Style.PassengerStopsPerMinute * (small ? SmallShare : 1f) * StopOften / 60f * dt) return 0f;
             int n = TrafficNet.LaneCount(l.Corridor, l.Dir, l.S(a.U)); if (a.Y < LaneY(l, a.U, n - 1) - 0.6f) return 0f;                  // only from the lane at the kerb
             float brakes = a.Speed * a.Speed / (2f * Style.StopBrake) + 1f, at = a.U + brakes + 30f + 35f * (float)_mood.NextDouble(); if (!MayHalt(a, l, at) && !MayHalt(a, l, at = a.U + brakes)) return 0f;
-            a.On = _mood.Next(0, 4); a.Off = _mood.Next(a.On == 0 ? 1 : 0, 3); a.HaltAt = at; if (Kerbside != null) { var c = CallOf(a); if (!Kerbside(new V3(c.Door.X + c.Forward.Z * c.ToKerb, c.Door.Y, c.Door.Z - c.Forward.X * c.ToKerb))) return 0f; }
+            a.On = _mood.Next(0, small ? 3 : 4); a.Off = _mood.Next(a.On == 0 ? 1 : 0, small ? 2 : 3); a.HaltAt = at; if (Kerbside != null) { var c = CallOf(a); if (!Kerbside(new V3(c.Door.X + c.Forward.Z * c.ToKerb, c.Door.Y, c.Door.Z - c.Forward.X * c.ToKerb))) return 0f; }
             a.Halt = Math.Max(Style.StopShort + (Style.StopLong - Style.StopShort) * (float)_mood.NextDouble(), StopSeconds(a.On, a.Off, 3f)); PassengerStops++; a.Called = true; Call(a, false);
-            if (Near(a)) Say(new Reaction(a.Id, ReactionKind.Passengers, Style.Calls[_mood.Next(Style.Calls.Length)]));
+            if (!small && Near(a)) Say(new Reaction(a.Id, ReactionKind.Passengers, Style.Calls[_mood.Next(Style.Calls.Length)]));
             return 0f;
         }
 
@@ -185,7 +187,7 @@ namespace ARO.NetCore
         {
             var l = Net.Lanes[a.Lane]; float u = a.HaltAt - a.Len * 0.42f; Net.PoseOn(l, Math.Max(0f, u), a.Seed, out var p, out var f); float aside = a.Aside + (Style.Weaves && a.Wanted <= a.Aside ? 0.6f : 0f), out0 = aside + a.Width * 0.5f + 0.05f;
             int n = TrafficNet.LaneCount(l.Corridor, l.Dir, l.S(u)); float edge = LaneY(l, u, n - 1) - LaneY(l, u, a.Seed) + 2.4f;      // where the walkway begins, seen from the middle of its lane
-            return new PassengerCall { Agent = a.Id, On = a.On, Off = a.Off, Door = new V3(p.X + f.Z * out0, p.Y, p.Z - f.X * out0), Forward = f, ToKerb = Mathx.Clamp(edge - out0, 1.2f, 4f) };
+            return new PassengerCall { Small = a.Kind == TrafficKind.Taxi, Agent = a.Id, On = a.On, Off = a.Off, Door = new V3(p.X + f.Z * out0, p.Y, p.Z - f.X * out0), Forward = f, ToKerb = Mathx.Clamp(edge - out0, 1.2f, 4f) };
         }
 
         void Call(NetAgent a, bool standing) { if (!Near(a)) return; var c = CallOf(a); c.Standing = standing; if (standing) { Pose(a, out var p, out var f); float x = a.Width * 0.5f + 0.05f, z = a.Len * 0.08f; c.Forward = f; c.Door = new V3(p.X + f.Z * x + f.X * z, p.Y, p.Z - f.X * x + f.Z * z); } if (Calls.Count >= 32) Calls.Dequeue(); Calls.Enqueue(c); }

@@ -100,6 +100,7 @@ The owner (2026-12-27): people stood in one place, a car drove through them, "th
 * **Not there yet:** a man who sells, a conductor in the door of the danfo, a vulcaniser's stand.
 
 Every danfo has a conductor (`CrowdPlanner.Conductor`): he steps out before anybody else, stands beside the door, calls "Enter with your change o!" and gets in last; the danfo waits for him.
+Kekes and taxis stop for passengers too, less often, with one or two people and no conductor.
 
 ## 7. The tyre mender beside the road
 

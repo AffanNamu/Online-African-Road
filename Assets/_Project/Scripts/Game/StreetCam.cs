@@ -46,7 +46,7 @@ namespace ARO.Game
 
         void Stops(NetTrafficSim.PassengerCall c)
         {
-            if (_t >= 0f || _ready < 0f || Time.unscaledTime < _ready || !c.Standing || c.On + c.Off < 3) return; var cam = Camera.main; var at = new Vector3(c.Door.X, c.Door.Y, c.Door.Z); if (cam == null || (cam.transform.position - at).magnitude > 120f) return; _call = c; Begin(at, new Vector3(c.Forward.X, 0f, c.Forward.Z), $"a danfo stands, {c.Off} out and {c.On} in");
+            if (_t >= 0f || _ready < 0f || Time.unscaledTime < _ready || !c.Standing || c.Small || c.On + c.Off < 3) return; var cam = Camera.main; var at = new Vector3(c.Door.X, c.Door.Y, c.Door.Z); if (cam == null || (cam.transform.position - at).magnitude > 120f) return; _call = c; Begin(at, new Vector3(c.Forward.X, 0f, c.Forward.Z), $"a danfo stands, {c.Off} out and {c.On} in");
         }
 
         void Begin(Vector3 at, Vector3 fwd, string what)

@@ -15,13 +15,13 @@ public class DanfoStopTests
     public void TheDriverSeesThemAheadAndWaitsForTheLast()
     {
         var p = Net.Model.Main.Spline.PositionAt(2200f); var sim = new NetTrafficSim(Net, new TrafficConfig { Style = DrivingStyle.Hurried, MaxAgents = 60, Seed = 5, DensityPerKmPerDir = 9f, SpawnMin = 40f, SpawnAhead = 400f, DespawnRadius = 500f }); sim.SetPlayerPosition(p.X, p.Z);
-        var planned = new Dictionary<int, (float t, NetTrafficSim.PassengerCall c)>(); var standing = new Dictionary<int, (float until, V3 at)>(); int stood = 0, people = 0, unseen = 0; var ahead = new List<float>(); const float dt = 0.05f;
+        var planned = new Dictionary<int, (float t, NetTrafficSim.PassengerCall c)>(); var standing = new Dictionary<int, (float until, V3 at)>(); int stood = 0, small = 0, people = 0, unseen = 0; var ahead = new List<float>(); const float dt = 0.05f;
         for (int k = 0; k < 400 / dt; k++)
         {
             sim.Step(dt); float t = k * dt;
             while (sim.Calls.Count > 0)
             {
-                var c = sim.Calls.Dequeue(); var a = sim.Agents.First(x => x.Id == c.Agent); sim.Pose(a, out var pos, out _); Assert.InRange(c.On + c.Off, 1, 5); Assert.InRange(c.ToKerb, 1f, 4f);
+                var c = sim.Calls.Dequeue(); var a = sim.Agents.First(x => x.Id == c.Agent); sim.Pose(a, out var pos, out _); Assert.InRange(c.On + c.Off, 1, c.Small ? 3 : 5); Assert.Equal(a.Kind == TrafficKind.Taxi, c.Small); Assert.True(c.Small || a.Kind == TrafficKind.Minibus); if (c.Small && c.Standing) small++; Assert.InRange(c.ToKerb, 1f, 4f);
                 if (!c.Standing) { planned[c.Agent] = (t, c); float dx = c.Door.X - pos.X, dz = c.Door.Z - pos.Z; ahead.Add((float)Math.Sqrt(dx * dx + dz * dz)); continue; }
                 if (!planned.ContainsKey(c.Agent)) { unseen++; continue; } var (t0, was) = planned[c.Agent]; float d = Dist(was.Door, c.Door); Assert.True(d < 4f, $"it stands {d:0.0} m from where they wait"); stood++; people += c.On + c.Off;
                 standing[c.Agent] = (t + NetTrafficSim.StopSeconds(c.On, c.Off, 3f) - 0.2f, pos);
@@ -31,7 +31,7 @@ public class DanfoStopTests
                 var (until, at) = standing[id]; if (t > until) { standing.Remove(id); continue; } var a = sim.Agents.FirstOrDefault(x => x.Id == id); if (a == null) { standing.Remove(id); continue; } sim.Pose(a, out var now, out _); Assert.True(Dist(at, now) < 1.2f, "it drives off with somebody in the door");
             }
         }
-        _out.WriteLine($"{stood} stops near the player, {people} people, seen {ahead.Average():0} m ahead (least {ahead.Min():0})"); Assert.True(stood >= 4, $"only {stood} stops"); Assert.True(ahead.Average() > 20f); Assert.True(unseen <= stood / 2, $"{unseen} stops came without a word");
+        _out.WriteLine($"{stood} stops near the player, {people} people, seen {ahead.Average():0} m ahead (least {ahead.Min():0})"); _out.WriteLine($"{small} of them kekes and taxis"); Assert.InRange(small, 1, stood - 2); Assert.True(stood >= 4, $"only {stood} stops"); Assert.True(ahead.Average() > 20f); Assert.True(unseen <= stood / 2, $"{unseen} stops came without a word");
     }
     static float Dist(V3 a, V3 b) { float x = a.X - b.X, z = a.Z - b.Z; return (float)Math.Sqrt(x * x + z * z); }
 
