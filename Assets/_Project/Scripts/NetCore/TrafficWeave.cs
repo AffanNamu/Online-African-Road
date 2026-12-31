@@ -149,6 +149,8 @@ namespace ARO.NetCore
         public readonly Queue<PassengerCall> Calls = new Queue<PassengerCall>();   // read and emptied by the game; never more than 32 wait
         /// <summary>Whether people can stand at this place beside the road (the game knows the ground: not on a bridge, not in a ditch). Null: everywhere.</summary>
         public Func<V3, bool> Kerbside;
+        /// <summary>Test pages: danfos stop this many times as often.</summary>
+        public float StopOften = 1f;
         /// <summary>How long a stop takes until the last is out and the last is in, seconds.</summary>
         public static float StopSeconds(int on, int off, float toKerb) => 0.4f + 0.7f * off + (on > 0 ? 0.3f + 0.65f * (on - 1) + toKerb / 1.35f : 0.8f);
 
@@ -169,7 +171,7 @@ namespace ARO.NetCore
                 return a.Speed < 0.1f && left < 1f ? 9f : need;
             }
             if (a.Rush > 0f) { a.Rush -= dt; return 0f; }
-            if (!Open(l) || a.Speed < 4f || a.Run < 40f || _mood.NextDouble() >= Style.PassengerStopsPerMinute / 60f * dt) return 0f;
+            if (!Open(l) || a.Speed < 4f || a.Run < 40f || _mood.NextDouble() >= Style.PassengerStopsPerMinute * StopOften / 60f * dt) return 0f;
             int n = TrafficNet.LaneCount(l.Corridor, l.Dir, l.S(a.U)); if (a.Y < LaneY(l, a.U, n - 1) - 0.6f) return 0f;                  // only from the lane at the kerb
             float brakes = a.Speed * a.Speed / (2f * Style.StopBrake) + 1f, at = a.U + brakes + 30f + 35f * (float)_mood.NextDouble(); if (!MayHalt(a, l, at) && !MayHalt(a, l, at = a.U + brakes)) return 0f;
             a.On = _mood.Next(0, 4); a.Off = _mood.Next(a.On == 0 ? 1 : 0, 3); a.HaltAt = at; if (Kerbside != null) { var c = CallOf(a); if (!Kerbside(new V3(c.Door.X + c.Forward.Z * c.ToKerb, c.Door.Y, c.Door.Z - c.Forward.X * c.ToKerb))) return 0f; }

@@ -96,7 +96,7 @@ namespace ARO.Game
             new GameObject("TrailerYard").AddComponent<TrailerYard>().Init(drive, traffic);      // the bodies of the long trucks: silent unless the player drives a head
             var desk = new GameObject("ContractDesk").AddComponent<ContractDesk>(); desk.Init(drive, svc, route);      // loads for other cities, from the depot of every map (docs/CONTRACTS.md)
             new GameObject("WarehouseStop").AddComponent<WarehouseStop>().Init(drive, svc, flow.AcceptHere);      // a head alone may take a job at any warehouse it stops at
-            new GameObject("TrafficVoices").AddComponent<TrafficVoices>().Init(traffic);      // horns, hands and words of the computer drivers
+            var voices = new GameObject("TrafficVoices").AddComponent<TrafficVoices>(); voices.Init(traffic);      // horns, hands and words of the computer drivers
             if (streamer.instancer != null) new GameObject("ParkedCars").AddComponent<ParkedCars>().Init(streamer.instancer, traffic);      // the rows of parked cars near the player: the same models, nobody inside
             drive.VehicleSpawned += v => { traffic.player = v.transform; if (SmokeMode.Drive && (SmokeMode.StartMetres > 0f || SmokeMode.StartSite != null) || drive.StartSlot > 0) traffic.ClearAgents(); };   // a test truck placed part way along the route must not land on a car spawned for a player at s = 0
 
@@ -125,7 +125,8 @@ namespace ARO.Game
                 LoadRealPeople(crowd);
                 if (SmokeMode.PeopleCam) { var pc = crowd.gameObject.AddComponent<PeopleCam>(); pc.crowd = crowd; pc.drive = drive; }      // test pages: the camera frames the people for the review pictures
                 if (SmokeMode.React != null) { var rc = crowd.gameObject.AddComponent<ReactCam>(); rc.crowd = crowd; rc.drive = drive; }
-                if (traffic != null) traffic.PassengerStop += crowd.Danfo;      // danfos stop, and people get out and in
+                if (SmokeMode.Street != null) { var sc = crowd.gameObject.AddComponent<StreetCam>(); sc.crowd = crowd; sc.drive = drive; sc.traffic = traffic; }
+                if (traffic != null) traffic.PassengerStop += crowd.Danfo; crowd.Spoke += voices.SayAt;      // danfos stop, and people get out and in; street sellers call out what they have
                 bus.StopServed += v => { if (crowd != null && drive.Vehicle != null) { var vp = drive.Vehicle.transform.position; crowd.BusStop(drive.Vehicle.transform, 5.0f, v.boarded, v.alighted, route.GroundY(vp.x, vp.z)); } };
             }
             var race = new GameObject("RaceSession").AddComponent<RaceSession>(); race.Init(svc, drive, hud, bus, defs, truckBody, truckWheel, crowd, tier.Name == "low"); race.Room = race.gameObject.AddComponent<RoomRace>(); race.Room.Init(svc); race.Help = help; flow.Race = race;      // races on the race ground (docs/RACES.md); needs the crowd for its spectators

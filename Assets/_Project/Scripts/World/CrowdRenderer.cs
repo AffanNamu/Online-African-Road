@@ -129,8 +129,23 @@ namespace ARO.World
             Debug.Log($"[Crowd] bus stop: {alighted} alight, {boarded} board ({list.Count} people drawn) at ({door.x:F1}, {door.z:F1})");
         }
 
+        Hawkers _sellers; bool _sellersAsked; public Hawkers Sellers => _sellers;
+        /// <summary>A street seller calls out what she has: where, and the words.</summary>
+        public event System.Action<Vector3, string> Spoke;
+        void Sell(double t, Vector3 eyeAt, float density)
+        {
+            if (!_sellersAsked)
+            {
+                if (_traffic == null || _traffic.Lanes == null) return; _sellersAsked = true; if (!_traffic.Busy) return; var route = streamer.route; if (route == null || route.Model == null) return;
+                _sellers = new Hawkers(_traffic.Lanes, route.seed, (x, z, y) => route.GroundY(x, z, y), q => Mathf.Abs(route.GroundY(q.X, q.Z, q.Y) - q.Y) < 0.6f && CrowdPlanner.OffRoad(route.Model, q.X, q.Z, 0.15f, plates: false)); Debug.Log($"[Crowd] street sellers: {_sellers.Places.Count} places where the traffic waits");
+            }
+            if (_sellers == null) return; _sellers.Step(t, new V3(eyeAt.x, eyeAt.y, eyeAt.z), _cars, density); foreach (var s in _sellers.Sellers) _agents.Add(s.Agent);
+            while (_sellers.Words.Count > 0) { var w = _sellers.Words.Dequeue(); var p = w.Who.Agent.Spot; Spoke?.Invoke(new Vector3(p.X, p.Y, p.Z), w.Line); Debug.Log($"[Crowd] seller at ({p.X:F1}, {p.Z:F1}): {w.Line}"); }
+        }
+
         sealed class Stop { public List<CrowdAgent> People; public double Until; public Vector3 At; public bool Stands; }
         readonly Dictionary<int, Stop> _stops = new Dictionary<int, Stop>(); readonly List<int> _done = new List<int>(); public int DanfoStops { get; private set; }
+        double _lastClock; float _lastTime;
         const float Unseen = 38f;      // nobody appears nearer than this before the driver's eyes
 
         /// <summary>A danfo of the traffic stops (NetTrafficSim.Calls): people wait beside the road ahead of it, and when it stands they get out and in.</summary>
@@ -148,7 +163,8 @@ namespace ARO.World
 
         void Stops(double t, Vector3 eyeAt)
         {
-            if (_stops.Count == 0) return; _done.Clear();
+            double lag = (t - _lastClock) - (Time.time - _lastTime); _lastClock = t; _lastTime = Time.time; if (_stops.Count == 0) return; _done.Clear();
+            if (lag > 0.002) foreach (var s in _stops.Values) if (s.Stands) { s.Until += lag; foreach (var a in s.People) a.T0 += lag; }      // the game stood still or ran behind the clock: the danfo waits, so its people do too
             foreach (var kv in _stops) { var s = kv.Value; if (t > s.Until && (s.Stands || (s.At - eyeAt).sqrMagnitude > 60f * 60f)) _done.Add(kv.Key); else _agents.AddRange(s.People); }
             foreach (int k in _done) _stops.Remove(k);
         }
@@ -160,7 +176,7 @@ namespace ARO.World
             var cam = eye != null ? eye : (Camera.main != null ? Camera.main.transform : null); if (cam == null) return;
             _watch.Restart(); double t = Clock; if (_transient.Count > 0 && t > _transientUntil) _transient.Clear();
             _agents.Clear(); streamer.CollectCrowd(_agents); _agents.AddRange(_transient); _agents.AddRange(Extra); Stops(t, cam.position);
-            float hour = timeOfDay != null ? timeOfDay.hour : 12f, density = DensityOverride >= 0f ? DensityOverride : CrowdPlanner.Density(hour);
+            float hour = timeOfDay != null ? timeOfDay.hour : 12f, density = DensityOverride >= 0f ? DensityOverride : CrowdPlanner.Density(hour); Sell(t, cam.position, density);
             var p = cam.position; var vis = CrowdPlanner.Visible(_agents, t, new V3(p.x, p.y, p.z), MaxDistance, Cap, density, cam.forward.x, cam.forward.z); React(vis, p);
             // The mesh is written relative to the chunk under the eye (the object sits there): the road is over 100 km long and a float is 8 mm coarse out there, which would make people shimmer.
             var org = new Vector3(Mathf.Floor(p.x / 200f) * 200f, 0f, Mathf.Floor(p.z / 200f) * 200f); transform.position = org;

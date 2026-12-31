@@ -72,7 +72,7 @@ namespace ARO.NetCore
             _turn++;
             for (int i = 0; i < people.Count; i++)
             {
-                var (a, pos, yaw, frame, dist) = people[i]; _by.TryGetValue(a, out var p); if (p == null && (a.Once || dist > Reach || cars.Count == 0)) continue;
+                var (a, pos, yaw, frame, dist) = people[i]; _by.TryGetValue(a, out var p); if (p == null && (a.Once && !a.Wary || dist > Reach || cars.Count == 0)) continue;
                 if (p == null)
                 {
                     if (!Notice(pos.X, pos.Y, pos.Z, cars, out int c, out float side, out float t, out bool touch)) continue;

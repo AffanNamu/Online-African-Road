@@ -26,6 +26,9 @@ namespace ARO.World
         public int PooledCount => _pooled;
 
         /// <summary>A computer driver did something the player may hear or see (TrafficVoices): the reaction, the vehicle and its body.</summary>
+        /// <summary>The lanes the traffic drives on, and its style; null on a road without side roads (the street sellers stand where it waits).</summary>
+        public void StopOften(float times) { if (_net != null) _net.StopOften = times; }
+        public TrafficNet Lanes => _net?.Net; public bool Busy => _net != null && _net.Style.Weaves;
         /// <summary>A danfo is going to stop for passengers, and then stands there (the crowd shows the people).</summary>
         public event System.Action<NetTrafficSim.PassengerCall> PassengerStop;
         public event System.Action<Reaction, Transform, TrafficModelFactory.Body> Reacted;

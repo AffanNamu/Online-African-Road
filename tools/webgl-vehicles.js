@@ -78,6 +78,16 @@ function serve() {
     const r = p.logs.find(l => /\[Crowd\] real people:/.test(l)); check(`people ${tag}: the real people are drawn, in their own material`, r && /own material=True/.test(r), (r || p.logs.find(l => /real people/.test(l)) || 'no real people line').slice(0, 200));
     p.logs.filter(l => /\[Crowd\] agents/.test(l)).slice(-3).forEach(l => console.log('   ', l.slice(0, 200))); check(`people ${tag}: no exception`, !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();
   });
+  if (!process.env.VEH_ONLY || process.env.VEH_ONLY === 'street') for (const [what, n] of [['danfo', 6], ['seller', 3]]) jobs.push(async () => {      // a danfo that stops for passengers, and a street seller at the car's window (StreetCam)
+    const p = await open('car_saloon_01', 'street-' + what, `&people=1&street=${what}&style=hurried&hour=11&quality=medium`);
+    for (let i = 1; i <= n; i++) { const l = await p.waitFor(new RegExp(`\\[StreetCam\\] shot ${i} `), i === 1 ? 420 : 90); check(`street ${what}: shot ${i}`, l, (l || '').slice(0, 160)); if (!l) break; await p.page.waitForTimeout(1200); await p.shot(`street-${what}-${i}`); }
+    p.logs.filter(l => /\[Crowd\] (danfo stop|seller at|street sellers)|\[StreetCam\]/.test(l)).slice(-12).forEach(l => console.log('   ', l.slice(0, 200)));
+    const e = p.logs.find(l => /Exception/.test(l)) || p.errors[0]; check(`street ${what}: no exception`, !e, (e || '').slice(0, 300)); await p.page.close();
+  });
+  if (!process.env.VEH_ONLY || process.env.VEH_ONLY === 'street') jobs.push(async () => {      // a car with worn oil, brakes and tyres: the driver is told, the engine sign lights, and it still drives
+    const p = await open('car_saloon_01', 'worn', '&hour=11&quality=medium&wear=95,95,95'); await p.page.mouse.click(640, 200); await p.view('1', 'Cockpit'); await p.page.keyboard.down('w'); const l = await p.waitFor(/\[Wear\] due=/, 90); check('worn: the driver is told', l, (l || '').slice(0, 200)); await p.page.waitForTimeout(1500); await p.shot('worn-told'); await p.page.keyboard.up('w');
+    const e = p.logs.find(x => /Exception/.test(x)) || p.errors[0]; check('worn: no exception', !e, (e || '').slice(0, 300)); await p.page.close();
+  });
   if (!process.env.VEH_ONLY || process.env.VEH_ONLY === 'react') for (const [how, n] of [['run', 8], ['push', 9]]) jobs.push(async () => {      // a car comes at people on the road: they run; and one who steps out too late is pushed aside (ReactCam: the game stands still for every picture)
     const p = await open('car_saloon_01', 'react-' + how, `&people=1&react=${how}&hour=11&quality=medium`); let last = '';
     for (let i = 1; i <= n; i++) { const l = await p.waitFor(new RegExp(`\\[ReactCam\\] shot ${i} `), i === 1 ? 260 : 90); check(`react ${how}: shot ${i}`, l, (l || '').slice(0, 160)); if (!l) break; last = l; await p.page.waitForTimeout(700); await p.shot(`react-${how}-${i}`); }

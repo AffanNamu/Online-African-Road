@@ -63,6 +63,13 @@ namespace ARO.Game
             l.At = at; l.Height = height; l.Until = Time.time + Shown; l.Text.text = words; l.Rect.sizeDelta = new Vector2(Mathf.Clamp(l.Text.preferredWidth + 26f, 60f, 420f), 34f); l.Rect.gameObject.SetActive(true); Place(l);
         }
 
+        /// <summary>Somebody beside the road says a few words (the street sellers).</summary>
+        public void SayAt(Vector3 p, string words)
+        {
+            var cam = Camera.main; if (cam == null || Vector3.Distance(cam.transform.position, p) > Read * 0.6f) return; for (int i = 0; i < Lines; i++) if (_lines[i].At == null) { if (_spots[i] == null) { _spots[i] = new GameObject("Spot").transform; _spots[i].SetParent(transform, false); } _spots[i].position = p; Say(_spots[i], 1.95f, words); return; }
+        }
+        readonly Transform[] _spots = new Transform[Lines];
+
         void Gone(Transform at) { foreach (var l in _lines) if (l != null && l.At == at) { l.At = null; l.Rect.gameObject.SetActive(false); } for (int i = 0; i < Horns; i++) if (_from[i] == at) _from[i] = null; for (int i = _hands.Count - 1; i >= 0; i--) if (_hands[i].body.Go.transform == at) { _hands[i].body.Wave(false); _hands.RemoveAt(i); } }
 
         void Place(Line l)

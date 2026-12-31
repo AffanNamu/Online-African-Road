@@ -24,7 +24,7 @@ namespace ARO.Game
 
         void Begin(VehicleController v)
         {
-            _t = 0f; _push = SmokeMode.React == "push"; var tr = v.transform; _fwd = tr.forward; _fwd.y = 0f; _fwd.Normalize(); _right = Vector3.Cross(Vector3.up, _fwd); _speed = _push ? 9.5f : 12f; float far = _push ? 6.2f : 27f; _at = tr.position + _fwd * far;
+            _t = 0f; _push = SmokeMode.React == "push"; var tr = v.transform; _fwd = tr.forward; _fwd.y = 0f; _fwd.Normalize(); _right = Vector3.Cross(Vector3.up, _fwd); _speed = _push ? 9.5f : 12f; float far = _push ? 4.9f : 27f; _at = tr.position + _fwd * far;
             int[] looks = _push ? new[] { 2 } : new[] { 0, 7, 8 }; float[] side = _push ? new[] { 0.35f } : new[] { 0.5f, -0.7f, 0.1f }, ahead = _push ? new[] { 0f } : new[] { 0f, 1.6f, 3.2f };
             for (int i = 0; i < looks.Length; i++) { var p = _at + _right * side[i] + _fwd * ahead[i]; var a = new CrowdAgent { Design = looks[i], Colourway = i, Skin = i % 3, Rank = 0.1f * i, Offset = 0.3f * i, Source = "test", Spot = new V3(p.x, Ground(p), p.z), Yaw = Quaternion.LookRotation(i % 2 == 0 ? _right : -_right).eulerAngles.y }; crowd.Extra.Add(a); _who.Add(a); }
             var follow = FindFirstObjectByType<FollowCamera>(); if (follow != null) follow.enabled = false; Time.captureDeltaTime = StepS; Debug.Log($"[ReactCam] {(_push ? "push" : "run")}: {looks.Length} people {far:0} m before the car, {_speed * 3.6f:0} km/h");

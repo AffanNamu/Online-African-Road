@@ -86,3 +86,15 @@ The owner (2026-12-27): people stood in one place, a car drove through them, "th
 ## How crowded a city is (2026-12-27)
 
 `RouteSpec.walkwayPeople` is the number of people walking on each 100 m of a street's walkway by day: 1.6 where a route says nothing (Kano, the roads between cities), 6 on Lagos Island, 5 in Apapa, 2.8 to 4 in the other new cities (`PEOPLE` in `tools/cities/lagos.py`). Above 2, walkers keep to all of the walkway's width instead of its middle. The drawing budget (60 people, 20 on the low tier) is unchanged: when more are near, those behind the eye are left out first.
+
+## 6. Danfo passengers and street sellers (2026-12-31, owner's directive: local public transport, pedestrians and roadside activity)
+
+* **Danfos stop for people you can see** (`TrafficWeave.Passengers`, `CrowdPlanner.DanfoWaiting/DanfoStands`, `CrowdRenderer.Danfo`). The driver chooses the place some way ahead; there one to three people wait beside the
+  road (nobody appears nearer than 38 m before the driver's eyes). The danfo brakes at the last moment, pulls to the kerb, people get out first and in after, it waits for the last one and rushes off. Never on a bridge or
+  where the ground beside the road falls away.
+* **Street sellers where the traffic waits** (`NetCore/Hawkers.cs`): market women with a basin walk beside the line before a junction or a roundabout of a real road, at most six near the player, by day. When a vehicle
+  stands on the lane at the kerb, one comes to its window, says what she has and goes back when it drives or after a few seconds. The player's car and the computer's are the same to her. She runs from a car like
+  everybody. She sells nothing for coins.
+* **No download:** both use the people that are there.
+* **Test pages:** `?smoke=drive&people=1&street=danfo|seller` (`Game/StreetCam.cs`), `VEH_ONLY=street node tools/webgl-vehicles.js`. Tests: `DanfoStopTests`, `HawkerTests`.
+* **Not there yet:** a man who sells, a conductor in the door of the danfo, a vulcaniser's stand.

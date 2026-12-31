@@ -30,3 +30,9 @@ To look at a style on any map: `?smoke=drive&style=hurried`.
 - A driver turns round 13 m before a road ends, and stops when there is no ground ahead (a bridge without its end).
 - `NetCore/MotorcycleRule.cs`: inside Yola only the small electric motorcycle (`ebike_01`), past the bridge at Jimeta the normal ones. Another route names its own area in `traffic.smallMotorcycleArea` (x, z, x, z ...). `?ebikes=1` puts the rule on any map of a test page.
 - Cost on a phone: a far vehicle is one drawing (a rider or keke driver one more); the light around the lamps of all the traffic is one drawing (`TrafficGlow`); on the low setting only the lighter levels of the models are kept in memory. `[Traffic] ... glow= ms=` in the log of a test page.
+
+## A jam that never cleared (fixed 2026-12-31)
+
+Before a roundabout the road opens like a fan, several lines of vehicles stand beside each other and one vehicle at a time may enter. Three faults could lock it for good: a vehicle that had been given the box was overtaken by
+an okada and held it for ever (it now gives it back); a line could wait without end while others were luckier (who has stood much longer goes first); and vehicles on fanned-out lanes seemed to stand in each other's way
+(places across the road are now measured as if the road had not opened). `DrivingStyleTests.ABusyRoundaboutNeverLocksUp` drives six seeds of seven minutes each.

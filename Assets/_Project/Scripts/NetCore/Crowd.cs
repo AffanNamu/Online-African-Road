@@ -23,6 +23,8 @@ namespace ARO.NetCore
         public float Offset;
         /// <summary>Walks the path once, from T0 (boarding and alighting); invisible before T0 - Lead and after arriving.</summary>
         public bool Once; public double T0; public float Lead;
+        /// <summary>Runs from a car also while on a way of its own (a street seller among the vehicles); the passengers of a bus do not.</summary>
+        public bool Wary;
         /// <summary>Seconds a walker stands at each end of the path before going back (a look round, a word with somebody), turning round at the end of it.</summary>
         public float Pause;
         public bool Walks => Path != null && Path.Length >= 2;
