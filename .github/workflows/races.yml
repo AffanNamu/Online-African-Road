@@ -43,11 +43,49 @@ jobs:
           done
           echo "::error::the licence was never free"; exit 1
 
+  content:
+    name: The models of the game (kept between runs)
+    # Outside the licence queue: when the models change, making them takes about an hour, and nobody has to wait for that. Kept as soon as they are made, so a build that fails later does not lose them.
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    if: ${{ !contains(github.event.head_commit.message, '[test-build:') }}
+    outputs: { other: "${{ steps.keys.outputs.other }}", vehicles: "${{ steps.keys.outputs.vehicles }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: keys
+        run: |
+          echo "other=content-other-${{ hashFiles('tools/blender/**/*.py', 'tools/blender/**/*.json', 'tools/blender/*.sh', 'tools/blender/requirements.txt', '!tools/blender/vehicle_kit/**') }}" >> "$GITHUB_OUTPUT"
+          echo "vehicles=content-vehicles-${{ hashFiles('tools/blender/**/*.py', 'tools/blender/**/*.json', 'tools/blender/**/*.sh', 'tools/blender/requirements.txt') }}" >> "$GITHUB_OUTPUT"
+      - id: vehicles
+        uses: actions/cache/restore@v4
+        with: { path: Assets/ThirdParty/ARO/Resources/Vehicles, key: "${{ steps.keys.outputs.vehicles }}", lookup-only: true }
+      - id: other
+        uses: actions/cache/restore@v4
+        with: { path: /tmp/other.tar, key: "${{ steps.keys.outputs.other }}", lookup-only: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - if: steps.vehicles.outputs.cache-hit != 'true' || steps.other.outputs.cache-hit != 'true'
+        run: |
+          pip install --no-input -r tools/blender/requirements.txt
+          echo "ARO_MAKEHUMAN_DATA=$(tools/blender/people_kit/fetch_makehuman.sh "$RUNNER_TEMP/mpfb2" | tail -1)" >> "$GITHUB_ENV"      # the CC0 MakeHuman base data the driver is built on
+      - if: steps.other.outputs.cache-hit != 'true'
+        run: |
+          tools/blender/build_content.sh Assets/ThirdParty/ARO
+          tar -cf /tmp/other.tar --exclude=Assets/ThirdParty/ARO/Resources/Vehicles Assets/ThirdParty/ARO      # the vehicles, made in the same step, are kept apart: they change more often
+      - if: steps.other.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: /tmp/other.tar, key: "${{ steps.keys.outputs.other }}" }
+      - if: steps.vehicles.outputs.cache-hit != 'true' && steps.other.outputs.cache-hit == 'true'
+        run: PYTHONPATH=tools/blender python -m vehicle_kit.build --out Assets/ThirdParty/ARO/Resources/Vehicles
+      - if: steps.vehicles.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: Assets/ThirdParty/ARO/Resources/Vehicles, key: "${{ steps.keys.outputs.vehicles }}" }
+
   build:
     name: WebGL build
-    needs: [tests, turn]
+    needs: [tests, content, turn]
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150      # the first build without a kept Library folder imports every model anew
     if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
     concurrency: { group: unity-license, cancel-in-progress: false, queue: max }      # one Unity activation at a time, shared with ci.yml
     steps:
@@ -55,20 +93,11 @@ jobs:
         with: { lfs: true }
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
-      - name: The other content of the playable build (unchanged here, so it is kept between runs)
-        id: content
-        uses: actions/cache@v4
-        with:
-          path: Assets/ThirdParty/ARO
-          key: content-${{ hashFiles('tools/blender/**/*.py', 'tools/blender/**/*.json', 'tools/blender/*.sh', 'tools/blender/requirements.txt', '!tools/blender/vehicle_kit/**') }}
-      - run: pip install --no-input -r tools/blender/requirements.txt
-      - name: The CC0 MakeHuman base data the driver is built on
-        run: |
-          echo "ARO_MAKEHUMAN_DATA=$(tools/blender/people_kit/fetch_makehuman.sh "$RUNNER_TEMP/mpfb2" | tail -1)" >> "$GITHUB_ENV"
-      - if: steps.content.outputs.cache-hit != 'true'
-        run: tools/blender/build_content.sh Assets/ThirdParty/ARO
-      - name: The vehicle files
-        run: PYTHONPATH=tools/blender python -m vehicle_kit.build --out Assets/ThirdParty/ARO/Resources/Vehicles
+      - uses: actions/cache/restore@v4
+        with: { path: /tmp/other.tar, key: "${{ needs.content.outputs.other }}", fail-on-cache-miss: true }
+      - run: tar -xf /tmp/other.tar && rm /tmp/other.tar
+      - uses: actions/cache/restore@v4
+        with: { path: Assets/ThirdParty/ARO/Resources/Vehicles, key: "${{ needs.content.outputs.vehicles }}", fail-on-cache-miss: true }
       - name: Real scanned road textures
         run: python3 tools/textures/fetch_scanned.py || echo "::warning::scanned road textures not downloaded"
       # Unity 6 does not accept the Hub .ulf by itself in CI (run 26: 'com.unity.editor.headless was not found'; license debug run:
