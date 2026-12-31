@@ -183,7 +183,7 @@ namespace ARO.Game
         }
         void Show(bool on)
         {
-            if (_panel == null) return; on &= !CarScreen.Covers; if (_panel.activeSelf != on) _panel.SetActive(on);
+            if (_panel == null) return; on &= !CarScreen.Covers; if (on) TouchControls.Quiet(); if (_panel.activeSelf != on) _panel.SetActive(on);
             if (on && _up != CarScreen.Inside) { _up = CarScreen.Inside; _box.anchorMin = _box.anchorMax = _box.pivot = new Vector2(0.5f, _up ? 1f : 0f); _box.anchoredPosition = new Vector2(0f, _up ? -170f : 150f); LogPlace(); }      // from the driver's seat it hangs above the road, clear of the speed meter and the map
         }
         bool _up;

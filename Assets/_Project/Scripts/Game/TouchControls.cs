@@ -36,6 +36,11 @@ namespace ARO.Game
         /// <summary>Pixels in one point of this screen, and where the controls stand, for what other parts of the game put between them; null while there are none.</summary>
         public static float PixelsPerPoint { get; private set; } = 1f;
         public static TouchLayout Around { get; private set; }
+        /// <summary>One of the controls' own panels is open (settings, views): lines of others stay away.</summary>
+        public static bool PanelOpen { get; private set; }
+        /// <summary>Called each frame by whoever shows words in the middle of the screen, so that the word beside the steering does not lie on them.</summary>
+        public static void Quiet() => _quietTo = Time.unscaledTime + 0.25f;
+        static float _quietTo;
 
         public void Init(DrivingSession s, Hud hud, CarScreen car, Action menu)
         {
@@ -48,7 +53,7 @@ namespace ARO.Game
 
         void Build()
         {
-            _root = new GameObject("TouchCanvas", typeof(Canvas), typeof(GraphicRaycaster)); var c = _root.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 7; c.pixelPerfect = false;      // one unit = one pixel: the shapes are drawn at the size they are shown
+            _root = new GameObject("TouchCanvas", typeof(Canvas), typeof(GraphicRaycaster)); var c = _root.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = Order; c.pixelPerfect = false;      // one unit = one pixel: the shapes are drawn at the size they are shown
             var go = new GameObject("Shapes", typeof(RectTransform), typeof(CanvasRenderer), typeof(TouchMesh)); go.transform.SetParent(_root.transform, false); var rt = (RectTransform)go.transform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero; _mesh = go.GetComponent<TouchMesh>(); _mesh.Over = OverControl;
         }
 
@@ -76,7 +81,7 @@ namespace ARO.Game
             if (_s == null) return; int n = ReadFingers(); if (n > 0) _touchMode = true; else if (_touchMode && OtherDevice()) _touchMode = false;
             if (_s.Cam != null) RememberCamera(); bool want = _touchMode && _s.Active && _s.Vehicle != null && !(_car != null && _car.Big.IsOpen);      // the car's big screen covers the picture: hands off until it is closed
             if (want != _shown) Show(want); Save(false);
-            if (!_shown) { Around = null; return; }
+            PanelOpen = _shown && _deck.Panel != TouchPanel.None; if (!_shown) { Around = null; return; }
             if (Time.unscaledTime >= _nextScreen || Screen.width != _w || Screen.height != _h) ReadScreen(); Around = _deck.Layout;
             var veh = _s.Vehicle; var pump = _hud.Pump; if (_bodyOf != veh) { _bodyOf = veh; _body = veh.GetComponent<Rigidbody>(); _deck.Drive.Reverse = false; } var v = new TouchVehicle { ForwardSpeed = _body != null ? Vector3.Dot(_body.linearVelocity, veh.transform.forward) : 0f, Gear = veh.CurrentGear, Indicator = veh.Indicator, Lights = veh.LightsOn, HighBeam = veh.HighBeam, Hazard = veh.Hazard, AtPump = pump != null && pump.AtPump && !pump.Filling };
             if (_size.Portrait) { LetGo(); _brush.Begin(_atlas, 1f); TouchScene.TurnPhone(_size, _brush); Present(); return; }
@@ -90,7 +95,7 @@ namespace ARO.Game
             if (_deck.Learned && !_wasLearned) { _wasLearned = true; try { PlayerPrefs.SetInt(LearnedKey, 1); } catch (Exception) { } }
 
             var view = _s.Cam != null ? _s.Cam.View : CameraViews.Default; bool inside = view == CameraView.Cockpit || view == CameraView.DriverCabin; _speed = Mathf.Lerp(_speed, veh.SpeedKmh, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime)); bool mph = ARO.Core.RuntimeSettings.SpeedMph;
-            var look = new TouchScene.Look { Time = Time.unscaledTime, Inside = inside, ShowSpeed = !inside, SpeedLift = RaceSession.Now != null ? 26f : 0f, Speed = SettingsEffect.SpeedFor(_speed, mph), Unit = SettingsEffect.SpeedUnit(mph), Fuel = veh.definition != null ? veh.fuelL / Mathf.Max(1f, veh.definition.fuelCapacityL) : 1f, View = view, Offers = _offers };
+            var look = new TouchScene.Look { Time = Time.unscaledTime, Inside = inside, ShowSpeed = !inside, SpeedLift = RaceSession.Now != null ? 26f : 0f, Speed = SettingsEffect.SpeedFor(_speed, mph), Unit = SettingsEffect.SpeedUnit(mph), Fuel = veh.definition != null ? veh.fuelL / Mathf.Max(1f, veh.definition.fuelCapacityL) : 1f, View = view, Offers = _offers, Quiet = Time.unscaledTime < _quietTo };
             _brush.Begin(_atlas, _deck.Layout.Scale); TouchScene.Paint(_deck, v, look, _brush); Present(); if (SmokeMode.Drive) LogForTests(d);
             if (_deck.MenuPressed) { Debug.Log("[Touch] menu pressed"); _menu?.Invoke(); }
         }
@@ -125,16 +130,23 @@ namespace ARO.Game
             for (int i = 0; i < count; i++)
             {
                 var t = active[i]; if (!t.valid) continue; int id = t.touchId; bool known = false; for (int k = 0; k < _knownCount; k++) known |= _known[k] == id; bool ended = t.ended; var p = t.screenPosition;
-                _fingers[n] = new TouchFinger { Id = id, X = p.x / _px, Y = p.y / _px, Began = !known, Ended = ended, OnOther = !known && OverOther(p) }; _now[n++] = id;
+                _fingers[n] = new TouchFinger { Id = id, X = p.x / _px, Y = p.y / _px, Began = !known, Ended = ended, OnOther = !known && OverOther(p), Covered = _covered }; _now[n++] = id;
             }
+            _seenFirst = n; if (Touchscreen.current != null) foreach (var c in Touchscreen.current.touches)
+            {   // a thumb that goes from the gas to the brake within one slow picture is sometimes left out of the list above: it is on the screen all the same
+                if (n >= _fingers.Length || !c.isInProgress) continue; int id = c.touchId.ReadValue(); bool listed = false; for (int k = 0; k < n; k++) listed |= _now[k] == id; if (listed) continue; bool known = false; for (int k = 0; k < _knownCount; k++) known |= _known[k] == id; var p = c.position.ReadValue();
+                _fingers[n] = new TouchFinger { Id = id, X = p.x / _px, Y = p.y / _px, Began = !known, OnOther = !known && OverOther(p), Covered = _covered }; _now[n++] = id;
+            }
+            _seenAll = n;
             for (int i = 0; i < n; i++) _known[i] = _now[i]; _knownCount = n; return n;
         }
 
         /// <summary>The finger landed on a button of something else (the race's leave button, a message): that button gets it, not the steering.</summary>
         bool OverOther(Vector2 at)
         {
-            var es = EventSystem.current; if (es == null) return false; if (_pointer == null) _pointer = new PointerEventData(es); _pointer.position = at; _under.Clear(); es.RaycastAll(_pointer, _under); foreach (var u in _under) if (u.gameObject != _mesh.gameObject && (ExecuteEvents.GetEventHandler<IPointerClickHandler>(u.gameObject) != null || ExecuteEvents.GetEventHandler<IPointerDownHandler>(u.gameObject) != null || ExecuteEvents.GetEventHandler<IDragHandler>(u.gameObject) != null)) return true; return false;      // a word or a picture that does nothing stands in nobody's way
+            _covered = false; var es = EventSystem.current; if (es == null) return false; if (_pointer == null) _pointer = new PointerEventData(es); _pointer.position = at; _under.Clear(); es.RaycastAll(_pointer, _under); foreach (var u in _under) if (u.gameObject != _mesh.gameObject && (ExecuteEvents.GetEventHandler<IPointerClickHandler>(u.gameObject) != null || ExecuteEvents.GetEventHandler<IPointerDownHandler>(u.gameObject) != null || ExecuteEvents.GetEventHandler<IDragHandler>(u.gameObject) != null)) { _covered = u.sortingOrder > Order; return true; } return false;      // a word or a picture that does nothing stands in nobody's way
         }
+        bool _covered; const int Order = 7; int _seenFirst, _seenAll;
         bool OverControl(Vector2 screen)
         {
             var l = _deck.Layout; if (l == null || !_shown) return false; float x = screen.x / _px, y = screen.y / _px; if (_deck.Panel == TouchPanel.Setup || _deck.Panel == TouchPanel.Arrange || _deck.Panel == TouchPanel.Views && _deck.Sheet.Contains(x, y)) return true;
@@ -209,7 +221,7 @@ namespace ARO.Game
         void LogForTests(TouchDrive d)
         {
             if (Time.unscaledTime < _nextLog) return; _nextLog = Time.unscaledTime + 0.5f; var ic = CultureInfo.InvariantCulture; var v = _s.Vehicle;
-            Debug.Log(string.Format(ic, "[Touch] t={0:0.00} steer={1:0.00} gas={2:0.00} brake={3:0.00} hand={4} gear={5} lever={6} kmh={7:0.0} view={8} panel={9} orbit={10:0},{11:0},{12:0.00} horn={13} lights={14}{15} ind={16} hazard={17} wheel={18:0.0}", Time.time, d.Steer, d.Throttle, d.Brake, d.Handbrake, v.CurrentGear, _deck.Drive.Reverse ? "R" : "D", v.SpeedKmh, _s.Cam.View, _deck.Panel, _deck.Orbit[_s.Cam.View].Yaw, _deck.Orbit[_s.Cam.View].Pitch, _deck.Orbit[_s.Cam.View].Distance, v.HornActive, v.LightsOn, v.HighBeam ? "+high" : "", v.Indicator, v.Hazard, v.axles != null && v.axles.Length > 0 && v.axles[0].left != null ? v.axles[0].left.steerAngle : 0f));
+            Debug.Log(string.Format(ic, "[Touch] t={0:0.00} steer={1:0.00} gas={2:0.00} brake={3:0.00} hand={4} gear={5} lever={6} kmh={7:0.0} view={8} panel={9} orbit={10:0},{11:0},{12:0.00} horn={13} lights={14}{15} ind={16} hazard={17} wheel={18:0.0} fingers={19}/{20}", Time.time, d.Steer, d.Throttle, d.Brake, d.Handbrake, v.CurrentGear, _deck.Drive.Reverse ? "R" : "D", v.SpeedKmh, _s.Cam.View, _deck.Panel, _deck.Orbit[_s.Cam.View].Yaw, _deck.Orbit[_s.Cam.View].Pitch, _deck.Orbit[_s.Cam.View].Distance, v.HornActive, v.LightsOn, v.HighBeam ? "+high" : "", v.Indicator, v.Hazard, v.axles != null && v.axles.Length > 0 && v.axles[0].left != null ? v.axles[0].left.steerAngle : 0f, _seenFirst, _seenAll));
             int key = (int)_s.Cam.View * 8 + (int)_deck.Panel + (_logged ? 0 : 1000) + 64 * (int)_deck.Options.Style + (_deck.Options.Swapped ? 512 : 0); if (key == _placesFor || _s.Cam.IsBlending || !_s.Cam.HeadAtRest) return; _placesFor = key; _logged = true; var sb = new System.Text.StringBuilder("[Touch] places"); var l = _deck.Layout;
             for (int i = 1; i < TouchLayout.Count; i++) { var c = (TouchControl)i; if (l.Has(c)) sb.AppendFormat(ic, " {0}={1:0},{2:0},{3:0},{4:0}", c, l[c].X, l[c].Y, l[c].W, l[c].H); } if (l.CabinWheel.W > 0f) sb.AppendFormat(ic, " CabinWheel={0:0},{1:0},{2:0},{3:0}", l.CabinWheel.X, l.CabinWheel.Y, l.CabinWheel.W, l.CabinWheel.H); foreach (var q in _deck.Keys) sb.AppendFormat(ic, " key{0}={1:0},{2:0},{3:0},{4:0}", (int)q.Id, q.R.X, q.R.Y, q.R.W, q.R.H); Debug.Log(sb.ToString());
             if (_s.Cam.View != CameraView.Cockpit) return; var rig = v.GetComponent<ARO.Vehicles.VehicleRig>(); if (rig == null || rig.screen == null) return; var rend = rig.screen.Surface; if (rend != null) Debug.Log("[Touch] car screen at " + OnScreen(rend));

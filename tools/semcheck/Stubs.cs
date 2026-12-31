@@ -14,7 +14,7 @@ namespace UnityEngine.EventSystems
     public interface IBeginDragHandler : IEventSystemHandler { void OnBeginDrag(PointerEventData e); }
     public interface IEndDragHandler : IEventSystemHandler { void OnEndDrag(PointerEventData e); }
     public interface IScrollHandler : IEventSystemHandler { void OnScroll(PointerEventData e); }
-    public struct RaycastResult { public GameObject gameObject; }
+    public struct RaycastResult { public GameObject gameObject; public int sortingOrder; }
     public class EventSystem : MonoBehaviour { public static EventSystem current; public void RaycastAll(PointerEventData d, System.Collections.Generic.List<RaycastResult> r) { } public GameObject currentSelectedGameObject; public void SetSelectedGameObject(GameObject g) { } }
     public static class ExecuteEvents { public static GameObject GetEventHandler<T>(GameObject g) where T : IEventSystemHandler => null; }
     public class StandaloneInputModule : MonoBehaviour { }
@@ -73,7 +73,7 @@ namespace UnityEngine.InputSystem
     public class Accelerometer : InputDevice { public static Accelerometer current; public Vector3Control acceleration; }
     public static class InputSystem { public static void EnableDevice(InputDevice d) { } public static void DisableDevice(InputDevice d) { } }
 }
-namespace UnityEngine.InputSystem.Controls { public class TouchControl { public ButtonControl press; public Vector2Control position; } }
+namespace UnityEngine.InputSystem.Controls { public class TouchControl { public ButtonControl press; public Vector2Control position; public IntegerControl touchId; public bool isInProgress; } public class IntegerControl { public int ReadValue() => 0; } }
 namespace UnityEngine.InputSystem.Utilities
 {
     public struct ReadOnlyArray<T> : System.Collections.Generic.IEnumerable<T>

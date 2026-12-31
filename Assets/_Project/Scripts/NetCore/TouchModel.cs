@@ -249,6 +249,8 @@ namespace ARO.NetCore
         public bool Began, Ended;
         /// <summary>It came down on another button of the game (a menu, "leave race"): it may still press a control, but never starts the steering.</summary>
         public bool OnOther;
+        /// <summary>It came down on a button that lies above the controls (the list of a warehouse): that button has it alone, nothing beneath is pressed.</summary>
+        public bool Covered;
     }
 
     /// <summary>What the vehicle reports back.</summary>
@@ -361,7 +363,7 @@ namespace ARO.NetCore
                 if (i < 0)
                 {
                     if (!t.Began || _n >= MaxFingers) continue;                                                // a finger that was already down when the controls appeared does nothing
-                    var c = Layout.Hit(t.X, t.Y, v.AtPump); if (c == TouchControl.Steer && (t.OnOther && !Layout[TouchControl.Steer].Contains(t.X, t.Y, 8f * k) || Held(TouchControl.Steer))) c = TouchControl.None;
+                    var c = t.Covered ? TouchControl.None : Layout.Hit(t.X, t.Y, v.AtPump); if (c == TouchControl.Steer && (t.OnOther && !Layout[TouchControl.Steer].Contains(t.X, t.Y, 8f * k) || Held(TouchControl.Steer))) c = TouchControl.None;
                     i = _n++; _id[i] = t.Id; _on[i] = c; _hit[(int)c] = c != TouchControl.None; if (c == TouchControl.Steer) Grab(t.X, t.Y);
                 }
                 _seen[i] = !t.Ended; var on = _on[i];

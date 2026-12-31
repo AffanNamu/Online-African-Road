@@ -72,6 +72,8 @@ namespace ARO.NetCore
 
         public struct Look
         {
+            /// <summary>Other words stand in the middle (a body to connect, the list of a warehouse): the first-time word waits.</summary>
+            public bool Quiet;
             /// <summary>Seconds, for blinking and breathing.</summary>
             public float Time;
             /// <summary>The view is inside the car: everything is fainter, and the speed is on the car's own dials.</summary>
@@ -95,7 +97,7 @@ namespace ARO.NetCore
                 if (!arrange) { Button(deck, TouchControl.Menu, TouchIcon.Pause, false, b, rest, 99f); Button(deck, TouchControl.Camera, TouchIcon.Camera, deck.Panel == TouchPanel.Views, b, rest, 99f); Button(deck, TouchControl.Setup, TouchIcon.Sliders, false, b, rest, 99f); }
                 if (v.AtPump && !arrange) Refuel(deck, b);
                 if (look.ShowSpeed && !arrange) Speed(l, look, b);
-                if (!deck.Learned && deck.Panel == TouchPanel.None) FirstTime(deck, b);
+                if (!deck.Learned && deck.Panel == TouchPanel.None) FirstTime(deck, look.Quiet, b);
             }
             if (deck.Panel == TouchPanel.Views) Views(deck, look, b); else if (setup) Setup(deck, b); else if (arrange) Arrange(deck, b);
         }
@@ -169,10 +171,10 @@ namespace ARO.NetCore
             b.Box(TouchRect.At(bar.Left, bar.Bottom, bar.W * f, bar.H), 2f * k, false, ink, ink); b.Icon(TouchIcon.Fuel, bar.Left - 13f * k, bar.Y, ink, 0.56f); b.Word(Number((int)Math.Round(look.Speed)), x - 43f * k, y + 30f * k, 120f * k, 42f * k, White, true, 1); b.Word(look.Unit ?? "km/h", x + 47f * k, y + 22f * k, 60f * k, 13f * k, White.With(0.85f), false, -1);
         }
 
-        static void FirstTime(TouchDeck d, TouchBrush b)
+        static void FirstTime(TouchDeck d, bool quiet, TouchBrush b)
         {
             var l = d.Layout; float k = l.Scale; string how = d.Options.Style == SteerStyle.Slide ? "Slide to steer" : d.Options.Style == SteerStyle.Wheel ? "Turn to steer" : d.Options.Style == SteerStyle.Tilt ? "Tilt the phone to steer" : "Press to steer"; var s = l.Has(TouchControl.Steer) ? l[TouchControl.Steer] : l[TouchControl.SteerRight]; float side = l.Swapped ? -1f : 1f;
-            float w = d.Options.Style == SteerStyle.Tilt ? 176f * k : 124f * k; Tag(b, how, side > 0 ? s.Right + w * 0.5f + (d.Options.Style == SteerStyle.Tilt ? 38f : 10f) * k : s.Left - w * 0.5f - 10f * k, s.Y, w, k);
+            float w = d.Options.Style == SteerStyle.Tilt ? 176f * k : 124f * k; if (!quiet) Tag(b, how, side > 0 ? s.Right + w * 0.5f + (d.Options.Style == SteerStyle.Tilt ? 38f : 10f) * k : s.Left - w * 0.5f - 10f * k, s.Y, w, k);
             foreach (bool gas in Sides) { var p = l[gas ? TouchControl.Gas : TouchControl.Brake]; b.Word(gas ? "Go" : "Brake", p.X, p.Bottom + 15f * k, p.W, 12.5f * k, White, true); }
         }
         static void Tag(TouchBrush b, string text, float x, float y, float w, float k) { var r = new TouchRect(x, y, w, 28f * k); b.Box(r, 14f * k, false, White.With(0.94f), White.With(0.94f)); b.Word(text, x, y, w, 13f * k, Dark, true); }
