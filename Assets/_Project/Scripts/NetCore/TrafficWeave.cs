@@ -144,7 +144,7 @@ namespace ARO.NetCore
         /// <summary>Test pages: danfos stop this many times as often.</summary>
         public float StopOften = 1f;
         /// <summary>How long a stop takes until the last is out and the last is in, seconds.</summary>
-        public static float StopSeconds(int on, int off, float toKerb) => 0.4f + 0.7f * off + (on > 0 ? 0.3f + 0.65f * (on - 1) + toKerb / 1.35f : 0.8f);
+        public static float StopSeconds(int on, int off, float toKerb) => 1.1f + 0.7f * off + (on > 0 ? 0.3f + 0.65f * (on - 1) + toKerb / 1.35f : toKerb / 1.25f + 0.8f);      // the last second is the conductor's
 
         /// <summary>A danfo sees passengers some way ahead: it brakes there at the last moment, pulls to the kerb as far as there is room, stands until the people are out and in, and rushes off. Returns the braking it needs (0: none).</summary>
         float Passengers(NetAgent a, float dt)

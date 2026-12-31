@@ -473,6 +473,18 @@ namespace ARO.NetCore
             }
         }
 
+        /// <summary>
+        /// The danfo's conductor: out before anybody else, beside the door while they get out and in, and back in after the last one. `people` are the stop's passengers with their times (DanfoStands). The same man at every stop of one
+        /// danfo (`danfo` is its number). Two walks of one person: the second one shows him standing until it is his turn.
+        /// </summary>
+        public static CrowdAgent[] Conductor(IEnumerable<CrowdAgent> people, V3 door, V3 along, double t0, int danfo, Func<float, float, float> groundY = null)
+        {
+            var kerb = new V3(along.Z, 0f, -along.X); var spot = door + kerb * 0.85f + along * -1.05f; if (groundY != null) spot = new V3(spot.X, groundY(spot.X, spot.Z), spot.Z);
+            CrowdAgent Man(V3 a, V3 b) { var m = CrowdAgent.Walker(new[] { a, b }, 1.7f, 0f); m.Once = true; Dress(m, HI(danfo, 9, 5), "danfo:conductor"); m.Design = 2; m.Rank = 0f; return m; }
+            var outside = Man(door, spot); outside.T0 = t0 - 0.2; outside.Lead = 0f; double there = outside.T0 + outside.Length / outside.Speed; var back = Man(spot, door); double last = there; foreach (var p in people) last = Math.Max(last, p.Source == "danfo:board" ? p.T0 + p.Length / p.Speed - 0.35 : p.T0 + 0.9); back.T0 = Math.Max(there + 0.8, last);      // those who got out only have to be clear of the door
+            back.Lead = (float)(back.T0 - there); return new[] { outside, back };
+        }
+
         /// <summary>When the last of a bus stop's walkers is done (the animation's end).</summary>
         public static double EndOf(IEnumerable<CrowdAgent> agents) => agents.Where(a => a.Once).Select(a => a.T0 + a.Length / a.Speed).DefaultIfEmpty(0.0).Max();
     }

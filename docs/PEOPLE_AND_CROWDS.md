@@ -99,6 +99,8 @@ The owner (2026-12-27): people stood in one place, a car drove through them, "th
 * **Test pages:** `?smoke=drive&people=1&street=danfo|seller` (`Game/StreetCam.cs`), `VEH_ONLY=street node tools/webgl-vehicles.js`. Tests: `DanfoStopTests`, `HawkerTests`.
 * **Not there yet:** a man who sells, a conductor in the door of the danfo, a vulcaniser's stand.
 
+Every danfo has a conductor (`CrowdPlanner.Conductor`): he steps out before anybody else, stands beside the door, calls "Enter with your change o!" and gets in last; the danfo waits for him.
+
 ## 7. The tyre mender beside the road
 
 `NetCore/RoadsideStands.cs` puts the stand of a vulcaniser behind the walkway of a town's streets: on the wide roads every few hundred metres, here and there in a small street, always on free and level ground, looking to

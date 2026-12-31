@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using ARO.NetCore;
 using ARO.Vehicles;
@@ -158,7 +159,7 @@ namespace ARO.World
                 bool seen = d.magnitude < Unseen && Vector3.Dot(d, cam.forward) > -2f; s = new Stop { People = seen ? new List<CrowdAgent>() : CrowdPlanner.DanfoWaiting(c.Door, c.Forward, c.ToKerb, c.On, seed, ground), Until = Clock + 40.0, At = at }; _stops[c.Agent] = s; return;
             }
             if (s == null || s.Stands) _stops[c.Agent] = s = new Stop { People = new List<CrowdAgent>() }; s.Stands = true; s.At = at; DanfoStops++; float y = ground != null ? ground(c.Door.X, c.Door.Z) : c.Door.Y;
-            CrowdPlanner.DanfoStands(s.People, new V3(c.Door.X, y, c.Door.Z), c.Forward, c.ToKerb, c.Off, Clock + 0.3, seed, ground); s.Until = CrowdPlanner.EndOf(s.People) + 0.5; Debug.Log($"[Crowd] danfo stop: {c.Off} out, {s.People.Count - c.Off} in at ({at.x:F1}, {at.z:F1}), {d.magnitude:F0} m away");
+            CrowdPlanner.DanfoStands(s.People, new V3(c.Door.X, y, c.Door.Z), c.Forward, c.ToKerb, c.Off, Clock + 0.3, seed, ground); int into = s.People.Count - c.Off; s.People.AddRange(CrowdPlanner.Conductor(s.People.ToList(), new V3(c.Door.X, y, c.Door.Z), c.Forward, Clock + 0.3, c.Agent, ground)); if (into > 0) Spoke?.Invoke(at, "Enter with your change o!"); s.Until = CrowdPlanner.EndOf(s.People) + 0.5; Debug.Log($"[Crowd] danfo stop: {c.Off} out, {into} in at ({at.x:F1}, {at.z:F1}), {d.magnitude:F0} m away");
         }
 
         void Stops(double t, Vector3 eyeAt)

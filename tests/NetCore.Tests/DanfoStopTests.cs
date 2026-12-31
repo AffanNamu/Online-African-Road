@@ -46,4 +46,16 @@ public class DanfoStopTests
         double lastOut = w.Skip(3).Max(a => a.T0), firstIn = w.Take(3).Min(a => a.T0); Assert.True(firstIn > lastOut); foreach (var a in w.Take(3)) { a.At(a.T0 + a.Length / a.Speed - 0.01, out var p, out _, out _); Assert.True(Dist(p, door) < 0.1f); Assert.False(a.At(end + 1, out _, out _, out _)); }
         Assert.True(w.Skip(3).All(a => { a.At(a.T0 + a.Length / a.Speed - 0.01, out var p, out _, out _); return p.X > 103f; }), "those who got out end on the walkway");
     }
+
+    [Theory] [InlineData(3, 2)] [InlineData(0, 1)] [InlineData(1, 0)]
+    public void TheConductorIsOutFirstAndInLastAndTheDanfoWaitsForHim(int on, int off)
+    {
+        var door = new V3(100f, 0f, 50f); var along = new V3(0f, 0f, 1f); var w = CrowdPlanner.DanfoWaiting(door, along, 2.5f, on, 77); CrowdPlanner.DanfoStands(w, door, along, 2.5f, off, 1000.0, 77); var two = CrowdPlanner.Conductor(w, door, along, 1000.0, 12); Assert.Equal(2, two.Length);
+        Assert.Equal((two[0].Design, two[0].Skin, two[0].Colourway), (two[1].Design, two[1].Skin, two[1].Colourway)); Assert.False(two[0].Child); double done = two[1].T0 + two[1].Length / two[1].Speed; V3? last = null;
+        for (double t = 999.9; t < done; t += 0.02)
+        {   // one man, always there, never two, and he does not jump
+            bool a = two[0].At(t, out var p, out _, out _), b = two[1].At(t, out var q, out _, out _); Assert.True(a != b, $"at {t - 1000:0.00}: {a} {b}"); var now = a ? p : q; if (last != null) Assert.True(Dist(now, last.Value) < 0.08f); last = now;
+        }
+        foreach (var a in w.Take(on)) Assert.True(done > a.T0 + a.Length / a.Speed, "he is the last one in"); float need = NetTrafficSim.StopSeconds(on, off, 3f); Assert.True(done - 1000.0 <= need + 0.35, $"in after {done - 1000.0:0.0} s, the danfo waits {need:0.0}");
+    }
 }
