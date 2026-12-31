@@ -98,7 +98,7 @@ def build():
     lm("lmk_abuja_national_mosque_a", RID, 334085, 1001745, -1, 8.0, "national_mosque"); lm("lmk_abuja_christian_centre_a", RID, 334480, 1001090, -1, 9.0, "christian_centre"); lm("lmk_abuja_millennium_tower_a", "mid", 334330, 1001345, -1, 7.0, "millennium_tower")
     lm("abuja_tower_quad_a", RID, 333610, 1001440, -1, 12.0, "quad_towers"); lm("lagos_tower_luxe_a", RID, 332300, 1000650, -1, 10.0, "tower_luxe"); lm("lagos_tower_blue_a", RID, 332900, 1001000, 1, 10.0, "tower_blue")
     for k, (street, e, n, side) in enumerate((("we", 331070, 1002490, 1), ("we", 331070, 1002490, -1), ("wa", 330820, 1002710, -1))): c.landmark("kano_market_neighbourhood_a", 40.44, 30.58, street, P(e, n), side, 5.0, "wuse_market_%d" % k)      # Wuse Market, Abuja's best known: three halls where its streets meet (interpretation)
-    c.fabric(STYLES)
+    c.fabric(STYLES); c.infill(STYLES, "garki")
     return c, main
 
 

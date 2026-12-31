@@ -98,7 +98,7 @@ def build():
     c.landmark("lagos_tower_step_a", *SIZE["lagos_tower_step_a"], "marina_in", (90, -1340), -1, 6.0, "tower_step"); c.landmark("lagos_tower_luxe_a", *SIZE["lagos_tower_luxe_a"], "campbell", (700, -960), 1, 5.0, "tower_luxe")
     c.landmark("rg_ngs_church_hall_a", *SIZE["rg_ngs_church_hall_a"], "igbosere", (1000, -620), -1, 5.0, "church_hall"); c.landmark("rg_ngs_church_parish_a", *SIZE["rg_ngs_church_parish_a"], "tokunbo", (640, -330), -1, 4.0, "church_parish")
     c.reserve((700, -1330, 890, -1000))                                                                 # Tafawa Balewa Square: open ground until its stands and gates are built (phase 2)
-    c.fabric(STYLES)
+    c.fabric(STYLES); c.infill(STYLES, "oldmix")
     return c, main
 
 

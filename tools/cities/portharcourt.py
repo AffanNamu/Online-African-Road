@@ -114,7 +114,7 @@ def build():
     lm("abuja_ministry_a", "azikiwe", 279850, 527980, 1, 12.0, "secretariat"); lm("lagos_tower_rib_a", "azikiwe", 280080, 527760, 1, 10.0, "point_block"); lm("kano_government_offices_a", "azikiwe", 280290, 527650, -1, 10.0, "government_house"); lm("rg_ngs_church_hall_a", "aggrey", 280850, 526645, 1, 6.0, "cathedral"); lm("kano_market_neighbourhood_a", "aggrey", 281650, 526640, -1, 5.0, "town_market")
     lm("kano_market_neighbourhood_a", "ikwerre", 277760, 530230, 1, 5.0, "mile_one_market"); lm("kano_motor_park_a", "ikwerre", 277080, 531100, -1, 6.0, "motor_park"); lm("kano_hospital_general_a", "gra_a", 279680, 528560, -1, 9.0, "hospital"); lm("kano_hotel_a", RID, 279290, 532100, -1, 8.0, "hotel"); lm("kano_supermarket_a", RID, 278990, 533300, 1, 8.0, "supermarket"); lm("rg_ngs_church_hall_a", RID, 281300, 535260, 1, 8.0, "church_hall"); lm("kano_motor_park_a", RID, 286000, 537180, -1, 6.0, "motor_park_e")
     c.landmark("port_silos_a", *SIZE["port_silos_a"], RID, P(279300, 527200), -1, 10.0, "silos"); c.landmark("port_tanks_a", *SIZE["port_tanks_a"], "harbour_road", P(279150, 526000), 1, 9.0, "tanks_a"); c.landmark("port_tanks_a", *SIZE["port_tanks_a"], RID, P(278800, 526100), -1, 9.0, "tanks_b")
-    c.fabric(STYLES); return c, main
+    c.fabric(STYLES); c.infill(STYLES, "town"); return c, main
 
 
 OPEN = [(279260, 528880, 280180, 529420), (278480, 529560, 278780, 529760), (281150, 535550, 281560, 536100)]                 # the golf course, Isaac Boro Park, the pleasure park
@@ -138,6 +138,7 @@ def route(c, main):
         {"from": "Rumuokwurusi", "to": "The port and the river road", "status": "planned", "worldMapRouteId": "abuja-port-harcourt", "realRoadKm": round(mc.length / 1000, 1), "gameLengthKm": round(mc.length / 1000, 2), "networkKm": round(sum(s.curve.length for s in c.streets) / 1000, 1), "elevationSource": "design (near-flat ground)", "notes": "docs/PORT_HARCOURT_CITY.md. " + DATA["source"]},
         DATA, "portharcourt_skyline.json", lambda s: "kano_arterial", lambda s: "industrial" if g0 < s < g1 else "urban", [],
         [dict(id="wp_rumuokwurusi", name="Rumuokwurusi", kind="district", s=0.0), way("wp_airforce", "Air Force junction", 280750, 535000), way("wp_garrison", "Garrison", 279300, 531980), way("wp_park", "Isaac Boro Park", 278460, 529730), dict(id="wp_port", name="The port", kind="district", s=round(g0 + 80, 1)), way("wp_river", "River road", 278815, 525650)], ZONES)
+    r["terrain"]["materialByZone"] = "garden"      # the delta is green: grass over red-brown earth, not the sand and worn concrete of Lagos
     q = next(k for k in r["propRules"] if k["id"] == "lights_bridge2"); r["propRules"].append(dict(q, id="lights_port", profiles="port_yard", spacingMin=52.0, spacingMax=52.0));
     HB.furnish(c, r, PORT, FLEETS, WATER_Y, main); sx, sz = P(*STADIUM)
     r["props"] += [q for q in (AB.free(c, "stand_%s" % k, "kaduna_grandstand_a", (sx + dx, sz), yaw) for k, dx, yaw in (("w", -62.0, 90.0), ("e", 62.0, -90.0))) if q]

@@ -116,7 +116,7 @@ def build():
     lm = lambda prop, street, e, n, side, back, tag, **k: c.landmark(prop, *[L(prop, 1.0, tag)[q] for q in ("widthM", "depthM")], street, P(e, n), side, back, tag, **k)
     lm("lmk_kaduna_sultan_bello_mosque_a", RID, 329800, 1167560, -1, 9.0, "sultan_bello_mosque"); lm("abuja_ministry_a", RID, 328140, 1164250, -1, 10.0, "ministry_block"); lm("lagos_tower_crate_a", RID, 328190, 1163800, 1, 9.0, "tower_crate"); lm("lagos_tower_old_a", "market_way", 329150, 1164150, -1, 9.0, "tower_old"); lm("kano_hotel_a", "independence", 329435, 1165560, 1, 9.0, "hotel_square")
     for k, (e, n, side) in enumerate(((328660, 1162795, 1), (329080, 1162800, -1))): c.landmark("kano_market_neighbourhood_a", 40.44, 30.58, "mk_a", P(e, n), side, 5.0, "central_market_%d" % k)      # the central market, east of Ahmadu Bello Way (interpretation)
-    c.fabric(STYLES); c.shore = shore; return c, main
+    c.fabric(STYLES); c.infill(STYLES, "town"); c.shore = shore; return c, main
 
 
 ZONES = [("barnawa", (-600, -8800, 4300, -6500), 74.0, 0.6, ["kano_duplex_a", "aro_villa_2storey_hip_a"] * 3 + ["kano_midrise_apartments_a"]), ("kakuri", (-3600, -8800, -900, -6500), 80.0, 0.5, ["kano_midrise_apartments_a", "kano_duplex_a", "lagos_office_mid_a"]), ("east bank", (4700, -5200, 7000, 300), 78.0, 0.5, ["kano_duplex_a", "aro_villa_2storey_hip_a"] * 2 + ["kano_midrise_apartments_a"]),

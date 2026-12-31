@@ -77,7 +77,7 @@ def build():
     c.landmark("rg_ngs_church_hall_a", *SIZE["rg_ngs_church_hall_a"], "lekki_x", (7700, -2455), 1, 6.0, "church_hall"); c.landmark("rg_ngs_church_parish_a", *SIZE["rg_ngs_church_parish_a"], "awolowo", (2600, -1900), -1, 5.0, "church_parish")
     c.landmark("lagos_tower_glass_twin_a", *SIZE["lagos_tower_glass_twin_a"], "odeku", (2300, -3190), 1, 6.0, "tower_glass"); c.landmark("lagos_tower_luxe_a", *SIZE["lagos_tower_luxe_a"], "bourdillon2", (5500, -950), 1, 6.0, "tower_luxe")
     c.reserve((2700, -1330, 3650, -900))                                                               # the golf course and the park beside it: green ground
-    c.fabric(STYLES); return c, main
+    c.fabric(STYLES); c.infill(STYLES, "homes"); return c, main
 
 
 ZONES = [("eko atlantic", (1500, -4950, 5200, -4250), 150.0, 0.5, LG.T("luxe", "glass_twin", "blue", "white")), ("lagos island", (-1300, -1900, 1500, 300), 85.0, 0.75, LG.T("rib", "band", "black", "blue", "white", "old") + ["lagos_office_mid_a", "lagos_tenement_a", "lagos_tenement_d"] * 3),
