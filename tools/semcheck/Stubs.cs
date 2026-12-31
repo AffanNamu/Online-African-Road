@@ -123,7 +123,7 @@ namespace ARO.Multiplayer
     {
         public const int MaxPlayers = 8; public ARO.NetCore.SessionState State; public string Message, Code; public bool IsHost, IsStreet, NetworkAlive;
         public event System.Action<ARO.NetCore.SessionState, string> StateChanged;
-        public System.Threading.Tasks.Task<string> CreateAsync(string n) => null; public System.Threading.Tasks.Task<bool> JoinByCodeAsync(string c) => null; public System.Threading.Tasks.Task<bool> JoinStreetAsync(string s) => null; public System.Threading.Tasks.Task LeaveAsync() => null; public void Trace() { }
+        public System.Threading.Tasks.Task<string> CreateAsync(string n) => null; public System.Threading.Tasks.Task<bool> JoinByCodeAsync(string c) => null; public System.Threading.Tasks.Task<bool> JoinStreetAsync(string s) => null; public System.Threading.Tasks.Task LeaveAsync() => null; public void Trace() { } public System.Threading.Tasks.Task<System.Collections.Generic.List<(string name, int players)>> StreetsAsync() => null;
     }
 }
 namespace ARO.World

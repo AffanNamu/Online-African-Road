@@ -109,9 +109,10 @@ namespace ARO.Game
             }
             if (_kind == n) { foreach (var a in NetworkVehicle.Active) if (row < 5 && !a.IsMine && a.Shown != null) { var who = a; var p = a.transform.position; Line(a.PlayerNameText.Replace('<', ' '), NavWords.Metres(Straight(new Vector2(p.x, p.z))) + " away  \u00b7  " + _s.Nav.RoadAt(p.x, p.z, "on the road"), () => { _s.Nav.Meet(who); Turn("map"); _s.Mode = CarScreen.Look.Whole; }); } return; }
             if (_kind == city)
-            {   // six fit; more of them come in fives, with a key to the next ones
+            {   if (RoadPeople.Now != null) RoadPeople.Now.LoadCities();
+                  // six fit; more of them come in fives, with a key to the next ones
                 int five = cities.Count > 6 ? 5 : 6, pages = Mathf.Max(1, (cities.Count + five - 1) / five); if (_cityPage >= pages) _cityPage = 0;
-                for (int i = _cityPage * five; i < cities.Count && row < five; i++) { var q = cities[i]; var c = q; Line(c.Name, Mathf.RoundToInt(c.Km) + " km  \u00b7  " + c.By, () => { if (!_s.Nav.GoToCity(q.Route)) return; Turn("map"); _s.Mode = CarScreen.Look.Whole; }); }
+                for (int i = _cityPage * five; i < cities.Count && row < five; i++) { var q = cities[i]; var c = q; int there = RoadPeople.PlayersIn(c.Route); Line(c.Name, Mathf.RoundToInt(c.Km) + " km  \u00b7  " + (there > 0 ? RoadPeople.Drivers(there) : c.By), () => { if (!_s.Nav.GoToCity(q.Route)) return; Turn("map"); _s.Mode = CarScreen.Look.Whole; }); }
                 if (pages > 1) { var m = Ui.Rounded(_page, "More", Row, lx, 146 + 5 * pitch, lw, tall, 26); Ui.Label(m.transform, _cityPage + 1 < pages ? "More cities" : "The nearest again", "Bold", 32, Brand.Gold, 28, 0, lw - 200, tall, TextAnchor.MiddleLeft); Ui.Label(m.transform, (_cityPage + 1) + " of " + pages, "Regular", 26, Mild, lw - 172, 0, 144, tall, TextAnchor.MiddleRight); Ui.Click(m.transform, "Btn_CarCities", 0, 0, lw, tall, () => { _cityPage++; Turn("places"); }); }
                 return;
             }

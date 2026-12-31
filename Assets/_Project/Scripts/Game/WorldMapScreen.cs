@@ -456,11 +456,11 @@ namespace ARO.Game
             var regions = DriveRegions.InCity(c.id).ToList();
             if (regions.Count > 0 && _act.DriveRegion != null)
             {   // owner decision 2026-11-14: Kano in the player's route selection (free drive in the city until the server has Kano jobs and a bus route)
-                y = Section(p, "DRIVE HERE", y + 10);
+                y = Section(p, "DRIVE HERE", y + 10); if (RoadPeople.Now != null) RoadPeople.Now.LoadCities();
                 foreach (var reg in regions)
                 {
                     bool here = DriveRegionStore.Current.RouteId == reg.RouteId; string rid = reg.RouteId;
-                    y = Para(p, reg.Name + (here ? "  ·  loaded now" : ""), 17, White, W, y, "SemiBold");
+                    int there = RoadPeople.PlayersIn(rid); y = Para(p, reg.Name + (here ? "  ·  loaded now" : "") + (there > 0 ? "  ·  " + RoadPeople.Drivers(there) : ""), 17, White, W, y, "SemiBold");
                     y = Para(p, reg.Note + (reg.Jobs ? "" : " Jobs, bus routes and convoys here come with the server's Kano data."), 15, Muted, W, y);
                     y = Btn(p, "Btn_Drive_" + rid.Replace('-', '_'), here ? "Drive" : "Drive " + reg.Name, W, y + 2, true, true, () => _act.DriveRegion(rid));
                 }

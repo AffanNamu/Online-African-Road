@@ -11,6 +11,12 @@ public class RoadTalkTests
         Assert.Equal(RoadTalk.Words.Length, RoadTalk.Words.Select(w => w.Id).Distinct().Count()); foreach (var w in RoadTalk.Words) { Assert.InRange(w.Text.Length, 3, 16); Assert.Equal(w, RoadTalk.Find(w.Id)); Assert.True(w.Icon.StartsWith("ic_")); } Assert.Null(RoadTalk.Find(0)); Assert.Null(RoadTalk.Find(200));
     }
 
+    [Fact] public void ThePlayersOfEveryCityAreCounted()
+    {
+        string K(string r, string room = null) => StreetRules.Key(r, room); var l = new[] { (K("ng-kano-city"), 8), (K("ng-kano-city"), 2), (K("ng-jos-city"), 1), (K("ng-jos-city", "abc"), 5), ("p1:ng-jos-city", 4), ("Ada's race", 3), (null, 2), (K("ng-yola-city"), 0), ($"p{StreetRules.Protocol}:", 3) };
+        var d = StreetRules.Where(l); Assert.Equal(2, d.Count); Assert.Equal(10, d["ng-kano-city"]); Assert.Equal(1, d["ng-jos-city"]); var t = StreetRules.Where(l, "abc"); Assert.Equal(1, t.Count); Assert.Equal(5, t["ng-jos-city"]); Assert.Equal(0, StreetRules.Where(null).Count);
+    }
+
     [Fact] public void NobodyFloodsTheRoad()
     {
         var g = new TalkGate(); Assert.True(g.Try(10)); Assert.False(g.Try(11)); Assert.True(g.Try(11.6)); double t = 13.2; int n = 2; for (int i = 0; i < 50; i++, t += 0.3) if (g.Try(t)) n++; Assert.Equal(6, n); Assert.True(g.Try(41));

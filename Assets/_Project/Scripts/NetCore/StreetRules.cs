@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 namespace ARO.NetCore
@@ -22,6 +23,18 @@ namespace ARO.NetCore
         {
             if (string.IsNullOrEmpty(routeId) || !Regex.IsMatch(routeId, "^[a-z0-9-]{3,60}$")) return null;
             return $"p{Protocol}:{routeId}" + (string.IsNullOrEmpty(room) ? "" : ":test-" + room);
+        }
+
+        /// <summary>How many players drive in each world, from the names (keys) of the open streets. Streets of another game version, of test pages (or of another test) and whatever else has a name do not count.</summary>
+        public static Dictionary<string, int> Where(IEnumerable<(string name, int players)> streets, string room = null)
+        {
+            var d = new Dictionary<string, int>(); string head = $"p{Protocol}:", tail = string.IsNullOrEmpty(room) ? "" : ":test-" + room; if (streets == null) return d;
+            foreach (var (name, players) in streets)
+            {
+                if (name == null || players < 1 || !name.StartsWith(head, StringComparison.Ordinal) || !name.EndsWith(tail, StringComparison.Ordinal) || name.Length <= head.Length + tail.Length) continue; string id = name.Substring(head.Length, name.Length - head.Length - tail.Length); if (Key(id) == null) continue;
+                d.TryGetValue(id, out int n); d[id] = n + Math.Min(players, PlayersPerStreet);
+            }
+            return d;
         }
 
         /// <summary>Should this player be on a street now? They drive, they are signed in, and no convoy (which has a session of its own) has first call.</summary>

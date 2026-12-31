@@ -69,6 +69,16 @@ namespace ARO.Multiplayer
             return MultiplayerService.Instance.MatchmakeSessionAsync(find, make);
         });
 
+        /// <summary>The open streets and how many players each one has, as the online service lists them (its public list: names and numbers, nobody's identity). Null when it could not be asked.</summary>
+        public async Task<List<(string name, int players)>> StreetsAsync()
+        {
+            try
+            {
+                await EnsureServices(); var r = await MultiplayerService.Instance.QuerySessionsAsync(new QuerySessionsOptions { Count = 100 }); var l = new List<(string, int)>(); foreach (var s in r.Sessions) l.Add((s.Name, s.MaxPlayers - s.AvailableSlots)); return l;
+            }
+            catch (Exception e) { Debug.LogWarning("[Session] the list of streets did not come: " + e.Message); return null; }
+        }
+
         /// <summary>Set when the caller has given up: a session that is created after that is left again, never kept.</summary>
         sealed class Gate { public bool Abandoned; }
         Gate _attempt; Task _work;

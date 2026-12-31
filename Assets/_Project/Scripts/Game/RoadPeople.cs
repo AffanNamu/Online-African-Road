@@ -157,6 +157,26 @@ namespace ARO.Game
             string id = _svc.Convoys.CurrentConvoyId; _asks.Clear(); Put(new Ask { Icon = "ic_road", Text = "The convoy drives on to " + gate.There.name, More = Mathf.RoundToInt(gate.Link.km) + " km  \u00b7  you come along in a few seconds", Yes = "Come", No = "Stay", Do = () => { if (Follow != null) Follow(gate, id); }, Leave = () => { if (StayBehind != null) StayBehind(); }, Until = Time.unscaledTime + 10f, Else = true });
         }
 
+        // ------------------------------------------------------------------ where players drive now
+        static Dictionary<string, int> _cities = new Dictionary<string, int>(); static float _citiesAt = -99f; bool _citiesLoading; public static int CitiesVersion { get; private set; }
+        /// <summary>Players who drive in this world now, as far as the last look says.</summary>
+        public static int PlayersIn(string route) => route != null && _cities.TryGetValue(route, out int n) ? n : 0;
+        /// <summary>Asks the online service where players drive; at most every 30 seconds and only for a page that shows it.</summary>
+        public async void LoadCities()
+        {
+            if (_citiesLoading || Time.unscaledTime - _citiesAt < 30f || !(SignedIn && !BackendOverride.PageIsLoopback(Application.absoluteURL) || SmokeMode.NetRoom != null)) return; _citiesLoading = true; _citiesAt = Time.unscaledTime;
+            try { var l = await _svc.Session.StreetsAsync(); if (l == null) return; var d = StreetRules.Where(l, SmokeMode.NetRoom); bool same = d.Count == _cities.Count; if (same) foreach (var kv in d) if (PlayersIn(kv.Key) != kv.Value) same = false; _cities = d; if (!same) CitiesVersion++; var sb = new System.Text.StringBuilder("[People] players drive in"); foreach (var kv in d) sb.Append(' ').Append(kv.Key).Append('=').Append(kv.Value); Debug.Log(sb.ToString()); }
+            finally { _citiesLoading = false; }
+        }
+        /// <summary>The other worlds with players in them, the fullest first, and the road there (null: no road leads there).</summary>
+        public List<(DriveRegion where, int players, CarNav.CityGoal? way)> Busy()
+        {
+            var l = new List<(DriveRegion, int, CarNav.CityGoal?)>(); string here = _route != null ? _route.routeId : null; var ways = _nav != null ? _nav.Cities() : new List<CarNav.CityGoal>();
+            foreach (var kv in _cities) { if (kv.Key == here || !DriveRegions.Known(kv.Key)) continue; CarNav.CityGoal? way = null; foreach (var c in ways) if (c.Route == kv.Key) way = c; l.Add((DriveRegions.Get(kv.Key), kv.Value, way)); }
+            l.Sort((a, b) => b.Item2.CompareTo(a.Item2)); return l;
+        }
+        public static string Drivers(int n) => n == 1 ? "1 player drives there" : n + " players drive there";
+
         // ------------------------------------------------------------------ the friends, wherever they are
         PersonDto[] _friends = new PersonDto[0]; float _friendsAt = -99f; string _friendsText = ""; bool _friendsLoading; public int FriendsVersion { get; private set; } public bool FriendsKnown { get; private set; } public PersonDto[] Friends => _friends; public bool SignedIn => _svc.Api.IsSignedIn; public bool InConvoy => _svc.Convoys.CurrentConvoyId != null;
         readonly HashSet<string> _invited = new HashSet<string>(); public bool Invited(string id) => _invited.Contains(id);
