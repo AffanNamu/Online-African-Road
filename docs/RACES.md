@@ -54,7 +54,7 @@ It is brought up to date with every physics step; read it as often as the screen
 
 Still open for convoys: one shared start time (each device counts down for itself today), smoothing between two messages, more than four racers (a second row works in the rules, not yet checked on screen), and a check by the server of which engine a player really owns.
 
-## The player's account: garage, races, time trials and seasons (prepared and tested, NOT applied; the live database waits for the owner's yes)
+## The player's account: garage, races, time trials and seasons (in the live database since 30 December 2026, on the owner's yes)
 
 Two migrations: `20261228000001_ledger_race_kinds.sql` and `20261228000002_races_and_garage.sql`. They add columns and tables and never remove or rewrite anything a player has. The game works before and after them: `RaceBank` asks the server for the garage once; a server without the functions answers "could not find the function", and then the test purse of the device is used as before.
 
@@ -78,7 +78,7 @@ All figures (prices, engines, rivals, least times) stand in the migration betwee
 
 **The way in.** "Races" in the main menu takes the player to the race ground (it replaced "Store", which only said "coming soon"); the race menu opens there by itself, and "Back to" returns to the place they came from.
 
-**Race real players.** The button in the race menu (`DashboardScreen.FindQuickRace`, rules in `QuickRace`) joins an open convoy that waits for a race, the fullest first, and is ready at once; when nobody waits it opens one for four that others can find. It uses the convoy functions that are live already, needs no database change, and pays no coins.
+**Race real players.** The button in the race menu (`DashboardScreen.FindQuickRace`, rules in `QuickRace`) joins an open convoy that waits for a race, the fullest first, and is ready at once; when nobody waits it opens one for four that others can find. Two players who press at the same moment both open one; so whoever waits alone looks again (every 8 s, after two minutes every 30 s) and one of the two moves over (`QuickRace.Move`). With two or more drivers who are ready the race starts by itself after 20 s (5 s with a full grid) and brings everybody onto the road; the leader can start sooner, and anybody can leave, as in any convoy. It uses the convoy functions that are live already, needs no database change, and pays no coins. Tried by two browsers on a throw-away database: `tools/webgl-rooms.js … quick` (one waits, one finds) and `together` (both at once).
 
 Still open: results of convoy races on the server.
 
