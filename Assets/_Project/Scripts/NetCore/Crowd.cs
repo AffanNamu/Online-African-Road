@@ -27,6 +27,8 @@ namespace ARO.NetCore
         public bool Wary;
         /// <summary>Seconds a walker stands at each end of the path before going back (a look round, a word with somebody), turning round at the end of it.</summary>
         public float Pause;
+        /// <summary>The tyre mender's stand this person works at (RoadsideStands); null for everybody else.</summary>
+        public RoadsideStand Stand;
         public bool Walks => Path != null && Path.Length >= 2;
         public float Length => Along == null || Along.Length == 0 ? 0f : Along[Along.Length - 1];
         public V3 Anchor => Walks ? Path[0] : Spot;
@@ -104,14 +106,19 @@ namespace ARO.NetCore
         /// <summary>Every person anchored in the chunk [minX, maxX) x [minZ, maxZ), from the chunk's placed props and the route's walkways.</summary>
         public static List<CrowdAgent> PlaceChunk(RouteModel m, IList<PropInstance> instances, Func<string, PropDef> lookup, float minX, float minZ, float maxX, float maxZ)
         {
-            var res = new List<CrowdAgent>(); int seed = m.Spec.seed; List<Lot> lots = null; bool Strolls(V3 p, V3 to, PropInstance own, bool past) { float e = past ? 20f : 16f; if (to.X < minX + e || to.X > maxX - e || to.Z < minZ + e || to.Z > maxZ - e) return false; if (lots == null) lots = Lots(instances, lookup); foreach (var l in lots) if ((l.X != own.Pos.X || l.Z != own.Pos.Z) && (l.Holds(to.X, to.Z, 0f) || l.Holds(to.X, to.Z, 0.35f) && !l.Holds(p.X, p.Z, 0.35f))) return false; return true; }
+            var res = new List<CrowdAgent>(); int seed = m.Spec.seed; List<Lot> lots = null; var stands = RoadsideStands.PlaceChunk(m, instances, lookup, minX, minZ, maxX, maxZ); bool Strolls(V3 p, V3 to, PropInstance own, bool past) { float e = past ? 20f : 16f; if (to.X < minX + e || to.X > maxX - e || to.Z < minZ + e || to.Z > maxZ - e) return false; if (lots == null) { lots = Lots(instances, lookup); foreach (var q in stands) { double r = q.YawDeg * Math.PI / 180.0; lots.Add(new Lot { X = q.At.X, Z = q.At.Z, S = (float)Math.Sin(r), C = (float)Math.Cos(r), W = RoadsideStand.Width * 0.5f, D = RoadsideStand.Depth * 0.5f }); } } foreach (var l in lots) if ((l.X != own.Pos.X || l.Z != own.Pos.Z) && (l.Holds(to.X, to.Z, 0f) || l.Holds(to.X, to.Z, 0.35f) && !l.Holds(p.X, p.Z, 0.35f))) return false; return true; }
             foreach (var inst in instances)
             {
                 var d = lookup(inst.Prop); if (d == null) continue;
                 int h = Hash(seed, inst.Prop, inst.Pos.X, inst.Pos.Z);
                 FromProp(m, d, inst, h, res, Strolls);
             }
-            KeepOut(res, PropBatcher.BoxColliders(instances, lookup));
+            var solid = PropBatcher.BoxColliders(instances, lookup); foreach (var q in stands) solid.Add(new BoxCollider3 { Centre = new V3(q.At.X, q.At.Y + 1f, q.At.Z), Size = new V3(RoadsideStand.Width, 2f, RoadsideStand.Depth), YawDeg = q.YawDeg, Prop = RoadsideStand.Model });
+            KeepOut(res, solid);
+            foreach (var q in stands)
+            {   // the tyre mender behind his bench: a man in working clothes, never a child; he goes home later than most
+                int h = HI(seed, (int)Math.Round(q.At.X * 10f), (int)Math.Round(q.At.Z * 10f)); var at = q.Man; var man = new CrowdAgent { Spot = new V3(at.X, m.GroundHeight(at.X, at.Z, at.Y), at.Z), Yaw = q.YawDeg + U(h, 21) * 50f - 25f, Offset = U(h, 22) * 4f, Stand = q }; Dress(man, h, "stand:tyres"); man.Design = U(h, 23) < 0.6f ? 2 : 0; man.Rank *= 0.55f; res.Add(man);
+            }
             foreach (var ws in Starts(m))
             {   // where every walker of the route starts is worked out once: measuring every path of the city again for every chunk took three quarters of a chunk's planning time (2026-12-23)
                 if (ws.X < minX || ws.X >= maxX || ws.Z < minZ || ws.Z >= maxZ) continue;

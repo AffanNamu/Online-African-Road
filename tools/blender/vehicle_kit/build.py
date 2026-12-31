@@ -161,7 +161,7 @@ def traffic_file(path, veh, first=1, whole=False):
         else: bare = lambda d: d
         if "driver" in by and (l < 2 or first == 0): out.append(dict(node="driver", role="driver", lod=l, data=clustered(stacked([at(n, 0)["data"] for n in ("driver", "driver_head") if n in by]), (0.018, 0.055, 0.10)[l])))      # apart, so a parked car can stand empty; a rider out in the open is seen from afar too
         if l == 0 and "wave" in veh: out.append(dict(node="driver_hand", role="driver", lod=0, data=clustered(stacked(veh["wave"]), 0.02)))      # the same driver with a hand out of the window: shown in place of the other for a moment
-        if l < 2: near += [bare(moved(at(n, 0))) for n in ("left", "right", "reverse") if n in by]
+        if l < 2: near += [bare(moved(at(n, 0))) for n in ("left", "right", "reverse", "sign") if n in by]
         if l == 0 and "steering" in by: near += [bare(clustered(moved(at("steering", 0)), 0.02))]
         out.append(dict(node="body", role="body", lod=l, data=stacked(near), skin=skinned))
     for l in range(2):
@@ -281,7 +281,7 @@ def build_traffic_only(vid, spec, parts, out, ao_samples):
             meshes.append(dict(node=node, role=role, lod=l, pivot=K.to_game(pivot), data=K.buffers(c, pivot)))
     for (role, key), o in ob.items():
         if role == "body": add("body", "body", o, ratios=spec["lods"])
-        elif role in ("glass", "head", "brake"): add(role, role, o)
+        elif role in ("glass", "head", "brake", "sign"): add(role, role, o)      # "sign": painted words, which stay readable: no level of them is thinned out
     for i, w in enumerate(spec["wheels"]):
         o = ob[("wheel", w["node"])]; v = verts([o]); lo, hi = v.min(0), v.max(0); hub = (lo + hi) / 2; wheels.append(dict(left=hub[0] > 0, steer=w["steer"], drive=w["drive"], hub=K.to_game(hub), radius=float(hi[2] - lo[2]) / 2, width=float(hi[0] - lo[0]))); add(f"wheel_{i}", "wheel", o, tuple(hub), spec.get("wheel_lods", (1.0, 0.35, 0.12)))
     images = []

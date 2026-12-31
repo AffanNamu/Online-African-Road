@@ -117,8 +117,8 @@ namespace ARO.Game
         /// <summary>Test pages with a room (?raceauto=1): the player takes a car and drives the room's race by themselves.</summary>
         public static bool RoomRaceAuto => E2E && NightLighting.QueryValue(Url, "raceauto") == "1";
         /// <summary>"?smoke=drive&people=1&react=run|push": people are put on the road before the moving car, and the picture stops at every moment of what follows (ReactCam). Null when absent.</summary>
-        /// <summary>`&street=danfo|seller` on a people page: the camera waits for a danfo that stops for passengers, or stands with the player's car where a street seller comes to its window (StreetCam).</summary>
-        public static string Street { get { if (!People) return null; var v = NightLighting.QueryValue(Url, "street"); return v == "danfo" || v == "seller" ? v : null; } }
+        /// <summary>`&street=danfo|seller|tyres` on a people page: the camera waits for a danfo that stops for passengers, or stands with the player's car where a street seller comes to its window (StreetCam).</summary>
+        public static string Street { get { if (!People) return null; var v = NightLighting.QueryValue(Url, "street"); return v == "danfo" || v == "seller" || v == "tyres" ? v : null; } }
         public static string React { get { if (!People) return null; var v = NightLighting.QueryValue(Url, "react"); return v == "run" || v == "push" ? v : null; } }
         /// <summary>The page is a loopback test page that asked for a scripted sign-in on a throw-away backend.</summary>
         public static bool E2E => BackendOverride.PageIsLoopback(Url) && !string.IsNullOrEmpty(BackendOverride.Query(Url, "autologin"));

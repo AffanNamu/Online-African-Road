@@ -25,7 +25,7 @@ namespace ARO.Game
         public BusSession Bus;
         /// <summary>Optional: refuel at a pump (P1). The HUD shows its line and a Refuel button (touch and mouse) while the vehicle stands at a pump.</summary>
         public PumpStop Pump; public System.Action OpenPeople;
-        Text _pumpLine; GameObject _refuelBtn; bool _refuelLogged;
+        Text _pumpLine, _refuelWord; GameObject _refuelBtn; bool _refuelLogged;
         Text _jobTitle;
         Text _unit, _speed, _gear, _job1, _job2, _jobReward, _wallet, _convoy, _indicators, _prompt;
         Image _arc, _fuelFill, _dmgFill, _progress; RectTransform _needle; GameObject _root, _jobCard, _convoyPanel;
@@ -141,7 +141,7 @@ namespace ARO.Game
             var img = go.GetComponent<Image>(); img.sprite = UIGfx.Glass; img.type = Image.Type.Sliced; img.color = new Color(0.10f, 0.42f, 0.20f, 0.88f);
             var b = go.GetComponent<Button>(); b.targetGraphic = img;
             b.onClick.AddListener(() => { Debug.Log("[Hud] refuel button clicked"); if (Pump != null) Pump.Request(); });
-            UIKit.Label(go.transform, "REFUEL", 24, UIKit.TextCol, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            _refuelWord = UIKit.Label(go.transform, "REFUEL", 24, UIKit.TextCol, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             _refuelBtn = go; go.SetActive(false);
         }
 
@@ -278,7 +278,7 @@ namespace ARO.Game
             if (Pump != null)
             {
                 _pumpLine.text = Pump.Line;
-                bool show = Pump.AtPump && !Pump.Filling && !_touch; if (_refuelBtn.activeSelf != show) _refuelBtn.SetActive(show);
+                bool show = Pump.Offers && !_touch; if (show) _refuelWord.text = Pump.Word.ToUpperInvariant(); if (_refuelBtn.activeSelf != show) _refuelBtn.SetActive(show);
                 if (show && !_refuelLogged)
                 {   // where the button is, for the browser test (fractions of the screen, origin top-left)
                     _refuelLogged = true; var k = new Vector3[4]; ((RectTransform)_refuelBtn.transform).GetWorldCorners(k);   // overlay canvas: world == screen pixels

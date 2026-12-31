@@ -20,7 +20,7 @@ public class PeopleTests
     static RouteModel Model(string id) { lock (Models) { if (!Models.TryGetValue(id, out var m)) Models[id] = m = RouteModel.Build(JsonSerializer.Deserialize<RouteSpec>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, id + ".route.json")), Opt)); return m; } }
     public static IEnumerable<object[]> Routes => new[] { "ng-kano-city-e1", "ng-kano-city-f1", "ng-kano-city-p1", "ng-kano-city", "ng-lagos-ibadan" }.Select(r => new object[] { r });
 
-    static IEnumerable<(float x0, float z0)> Chunks(RouteModel m, float pad = 300f)
+    internal static IEnumerable<(float x0, float z0)> Chunks(RouteModel m, float pad = 300f)
     {
         const float size = 200f; float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
         foreach (var c in m.AllCorridors) { minX = Math.Min(minX, c.RingX.Min()); maxX = Math.Max(maxX, c.RingX.Max()); minZ = Math.Min(minZ, c.RingZ.Min()); maxZ = Math.Max(maxZ, c.RingZ.Max()); }
@@ -262,7 +262,7 @@ public class PeopleTests
     {
         var m = Model(route); Assert.Equal(per100, m.Spec.walkwayPeople); var st = CrowdPlanner.Stretches(m); float km = st.Sum(x => x.Length) / 1000f; Assert.InRange(st.Sum(x => x.Walkers) / (km * 10f), per100 * 0.9f, per100 * 1.15f);
         var p = m.Main.Spline.PositionAt(m.Main.Spline.Length * 0.8f); float x0 = (float)Math.Floor(p.X / 200f) * 200f, z0 = (float)Math.Floor(p.Z / 200f) * 200f; var crowd = new List<CrowdAgent>();
-        for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) crowd.AddRange(CrowdPlanner.PlaceChunk(m, new List<PropInstance>(), _ => null, x0 + i * 200f, z0 + k * 200f, x0 + i * 200f + 200f, z0 + k * 200f + 200f));
+        for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) crowd.AddRange(CrowdPlanner.PlaceChunk(m, new List<PropInstance>(), _ => null, x0 + i * 200f, z0 + k * 200f, x0 + i * 200f + 200f, z0 + k * 200f + 200f).Where(a => a.Stand == null));      // the walkers: the tyre mender stands at his bench
         Assert.True(crowd.Count > 40, crowd.Count + " walkers"); foreach (var a in crowd) foreach (var q in a.Path) Assert.True(CrowdPlanner.OffRoad(m, q.X, q.Z, 0.05f), "off the walkway");
         Assert.True(crowd.Select(a => { var c = m.AllCorridors.First(k => (k.Id ?? "main") == a.Source.Split(':')[1]); c.Spline.Nearest(a.Path[0].X, a.Path[0].Z, 60f, out _, out float lat, out _); return (int)(Math.Abs(lat) * 10f); }).Distinct().Count() > 8, "single file");
         var eye = crowd[crowd.Count / 2].Anchor; var all = CrowdPlanner.Visible(crowd, 50.0, eye, 140f, 1000, 1f); var few = CrowdPlanner.Visible(crowd, 50.0, eye, 140f, 20, 1f, 0f, 1f);

@@ -252,7 +252,7 @@ namespace ARO.NetCore
     }
 
     /// <summary>What the vehicle reports back.</summary>
-    public struct TouchVehicle { public float ForwardSpeed /* m/s, negative backwards */; public int Gear, Indicator; public bool Lights, HighBeam, Hazard, AtPump; }
+    public struct TouchVehicle { public float ForwardSpeed /* m/s, negative backwards */; public int Gear, Indicator; public bool Lights, HighBeam, Hazard, AtPump; /* what the button at a pump or a tyre mender's stand says; null: Refuel */ public string Offer; }
 
     /// <summary>What the driver wants, ready for the vehicle's input.</summary>
     public struct TouchDrive { public float Steer, Throttle, Brake; public bool Handbrake, Horn, LightsPressed, HighBeamPressed, LeftPressed, RightPressed, HazardPressed, CameraPressed, MenuPressed, SetupPressed, RefuelPressed; }

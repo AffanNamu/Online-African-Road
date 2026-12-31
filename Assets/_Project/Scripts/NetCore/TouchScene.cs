@@ -93,7 +93,7 @@ namespace ARO.NetCore
                 Button(deck, TouchControl.IndicatorLeft, TouchIcon.ArrowLeft, (v.Indicator < 0 || v.Hazard) && blink, b, rest, 14f); Button(deck, TouchControl.Hazard, TouchIcon.Hazard, v.Hazard && blink, b, rest, 14f); Button(deck, TouchControl.IndicatorRight, TouchIcon.ArrowRight, (v.Indicator > 0 || v.Hazard) && blink, b, rest, 14f);
                 if (deck.Options.Style != SteerStyle.Wheel) Button(deck, TouchControl.Horn, TouchIcon.Horn, false, b, rest, 99f); Button(deck, TouchControl.Lights, v.HighBeam ? TouchIcon.LampHigh : TouchIcon.LampLow, v.Lights, b, rest, 99f); Button(deck, TouchControl.Handbrake, TouchIcon.Handbrake, false, b, rest, 99f);
                 if (!arrange) { Button(deck, TouchControl.Menu, TouchIcon.Pause, false, b, rest, 99f); Button(deck, TouchControl.Camera, TouchIcon.Camera, deck.Panel == TouchPanel.Views, b, rest, 99f); Button(deck, TouchControl.Setup, TouchIcon.Sliders, false, b, rest, 99f); }
-                if (v.AtPump && !arrange) Refuel(deck, b);
+                if (v.AtPump && !arrange) Refuel(deck, b, v.Offer);
                 if (look.ShowSpeed && !arrange) Speed(l, look, b);
                 if (!deck.Learned && deck.Panel == TouchPanel.None) FirstTime(deck, b);
             }
@@ -161,7 +161,7 @@ namespace ARO.NetCore
         static readonly bool[] Sides = { true, false };
         static void Bar(TouchBrush b, float from, float to, float y, float h) { float x0 = Math.Min(from, to), x1 = Math.Max(from, to); if (x1 - x0 > 1f) b.Box(new TouchRect((x0 + x1) * 0.5f, y, x1 - x0, h), h * 0.5f, false, Gold.With(0.9f), Gold.With(0.9f)); }
 
-        static void Refuel(TouchDeck d, TouchBrush b) { var r = d.Layout[TouchControl.Refuel]; float k = d.Layout.Scale; b.Box(r, r.H * 0.5f, false, Gold.With(0.96f), TouchInk.Mix(Gold, White, 0.15f).With(0.98f)); b.Icon(TouchIcon.Fuel, r.Left + 30f * k, r.Y, Dark, 0.95f); b.Word("Refuel", r.X + 14f * k, r.Y, r.W - 60f * k, 17f * k, Dark, true); }
+        static void Refuel(TouchDeck d, TouchBrush b, string offer) { bool tyres = offer != null && offer != "Refuel"; var r = d.Layout[TouchControl.Refuel]; float k = d.Layout.Scale; b.Box(r, r.H * 0.5f, false, Gold.With(0.96f), TouchInk.Mix(Gold, White, 0.15f).With(0.98f)); if (!tyres) b.Icon(TouchIcon.Fuel, r.Left + 30f * k, r.Y, Dark, 0.95f); b.Word(offer ?? "Refuel", tyres ? r.X : r.X + 14f * k, r.Y, tyres ? r.W - 16f * k : r.W - 60f * k, 17f * k, Dark, true); }
 
         static void Speed(TouchLayout l, Look look, TouchBrush b)
         {

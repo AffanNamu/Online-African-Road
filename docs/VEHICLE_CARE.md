@@ -28,3 +28,5 @@ Kilometres in free driving are not counted by the server (as with damage), so th
 ## Looking at it
 
 `?smoke=drive&vehicle=car_saloon_01&wear=95,95,95` starts a test drive with worn parts (oil, brakes, tyres, per cent).
+
+**On the road.** Tyres can also be changed at a tyre mender's stand beside the street (docs/PEOPLE_AND_CROWDS.md, section 7): stop at it, press F or the button. It is `service_vehicle` with the part `tyres` and costs the same.

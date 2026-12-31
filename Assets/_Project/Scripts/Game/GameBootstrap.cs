@@ -101,6 +101,7 @@ namespace ARO.Game
             var desk = new GameObject("ContractDesk").AddComponent<ContractDesk>(); desk.Init(drive, svc, route);      // loads for other cities, from the depot of every map (docs/CONTRACTS.md)
             new GameObject("WarehouseStop").AddComponent<WarehouseStop>().Init(drive, svc, flow.AcceptHere);      // a head alone may take a job at any warehouse it stops at
             var voices = new GameObject("TrafficVoices").AddComponent<TrafficVoices>(); voices.Init(traffic);      // horns, hands and words of the computer drivers
+            var stands = new GameObject("RoadsideStands").AddComponent<StandRenderer>(); stands.Init(streamer, traffic); pump.Tyres = stands.gameObject.AddComponent<TyreStop>(); pump.Tyres.Init(drive, svc, stands);      // the tyre menders beside the streets
             if (streamer.instancer != null) new GameObject("ParkedCars").AddComponent<ParkedCars>().Init(streamer.instancer, traffic);      // the rows of parked cars near the player: the same models, nobody inside
             drive.VehicleSpawned += v => { traffic.player = v.transform; if (SmokeMode.Drive && (SmokeMode.StartMetres > 0f || SmokeMode.StartSite != null) || drive.StartSlot > 0) traffic.ClearAgents(); };   // a test truck placed part way along the route must not land on a car spawned for a player at s = 0
 

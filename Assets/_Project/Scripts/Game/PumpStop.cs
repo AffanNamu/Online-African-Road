@@ -21,7 +21,12 @@ namespace ARO.Game
         public ServicePoint Pump { get; private set; }
         public bool Filling => _filling;
         /// <summary>What the HUD shows about the pump ("" when not at one).</summary>
-        public string Line { get; private set; } = "";
+        public string Line { get => _line.Length > 0 || Tyres == null ? _line : Tyres.Line; private set => _line = value; } string _line = "";
+        /// <summary>The tyre mender's stand, which shares the line and the button: never both at once, a pump comes first.</summary>
+        public TyreStop Tyres;
+        /// <summary>The button is there: fuel at a pump, or new tyres at a stand; Word is what it says.</summary>
+        public bool Offers => AtPump && !Filling || !AtPump && Tyres != null && Tyres.Offers;
+        public string Word => !AtPump && Tyres != null && Tyres.Offers ? "New tyres" : "Refuel";
 
         double _price = -1, _capacity = -1; float _nextQuote, _next; bool _quoting, _buying, _filling;
         float _t0, _secs; double _from, _to, _litres; long _cost; VehicleController _fillVehicle;
@@ -83,6 +88,7 @@ namespace ARO.Game
             if (v == null || !_s.Active || _filling || _buying) return;
             if (!AtPump)
             {
+                if (Tyres != null && Tyres.Offers) { Tyres.Request(); return; }
                 if (_s.Streamer != null && _s.Streamer.PumpAt(v.transform.position, 0f, out _)) _s.Say("Stop at the pump first.", 3f);
                 return;
             }

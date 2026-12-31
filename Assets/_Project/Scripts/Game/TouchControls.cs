@@ -78,7 +78,7 @@ namespace ARO.Game
             if (want != _shown) Show(want); Save(false);
             if (!_shown) { Around = null; return; }
             if (Time.unscaledTime >= _nextScreen || Screen.width != _w || Screen.height != _h) ReadScreen(); Around = _deck.Layout;
-            var veh = _s.Vehicle; var pump = _hud.Pump; if (_bodyOf != veh) { _bodyOf = veh; _body = veh.GetComponent<Rigidbody>(); _deck.Drive.Reverse = false; } var v = new TouchVehicle { ForwardSpeed = _body != null ? Vector3.Dot(_body.linearVelocity, veh.transform.forward) : 0f, Gear = veh.CurrentGear, Indicator = veh.Indicator, Lights = veh.LightsOn, HighBeam = veh.HighBeam, Hazard = veh.Hazard, AtPump = pump != null && pump.AtPump && !pump.Filling };
+            var veh = _s.Vehicle; var pump = _hud.Pump; if (_bodyOf != veh) { _bodyOf = veh; _body = veh.GetComponent<Rigidbody>(); _deck.Drive.Reverse = false; } var v = new TouchVehicle { ForwardSpeed = _body != null ? Vector3.Dot(_body.linearVelocity, veh.transform.forward) : 0f, Gear = veh.CurrentGear, Indicator = veh.Indicator, Lights = veh.LightsOn, HighBeam = veh.HighBeam, Hazard = veh.Hazard, AtPump = pump != null && pump.Offers, Offer = pump != null ? pump.Word : null };
             if (_size.Portrait) { LetGo(); _brush.Begin(_atlas, 1f); TouchScene.TurnPhone(_size, _brush); Present(); return; }
 
             _deck.Layout.CabinWheel = _deck.Options.Style == SteerStyle.Wheel && _s.Cam != null && _s.Cam.View == CameraView.Cockpit && !_s.Cam.IsBlending ? CabinWheel() : default;
