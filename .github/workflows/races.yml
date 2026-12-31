@@ -2,15 +2,17 @@ name: Races (quick build and pictures)
 # The races on their own branch: the .NET tests, one WebGL build, and pictures of real races in it (branch ci-races). Not a replacement for CI: ci.yml runs in full, started by hand, before anything is merged.
 on:
   workflow_dispatch:
+    inputs: { build: { description: 'Run id of a finished build: only the two-player race is tried, on that build', required: false, default: '' } }
   push:
     branches: ['work/races']
     paths-ignore: ['docs/**', '**/*.md']
 
-concurrency: { group: races, cancel-in-progress: true }
+concurrency: { group: "races${{ inputs.build }}", cancel-in-progress: true }
 
 jobs:
   tests:
     name: Rules and routes (.NET tests)
+    if: ${{ !inputs.build }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +25,7 @@ jobs:
 
   turn:
     name: Queue behind every other build
-    if: ${{ !contains(github.event.head_commit.message, '[test-build:') }}      # "[test-build:<run id>]": only a browser test changed, so it runs on the build that run already made
+    if: ${{ !inputs.build && !contains(github.event.head_commit.message, '[test-build:') }}      # "[test-build:<run id>]": only a browser test changed, so it runs on the build that run already made
     # A run that joins the queue of the unity-license group cancels the one already waiting there. So this waits outside the queue until nobody is waiting in it, behind the waiting jobs that came earlier (the same step as vehicles.yml).
     runs-on: ubuntu-latest
     timeout-minutes: 355
@@ -50,7 +52,7 @@ jobs:
     # Outside the licence queue: when the models change, making them takes about an hour, and nobody has to wait for that. Kept as soon as they are made, so a build that fails later does not lose them.
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    if: ${{ !contains(github.event.head_commit.message, '[test-build:') }}
+    if: ${{ !inputs.build && !contains(github.event.head_commit.message, '[test-build:') }}
     outputs: { other: "${{ steps.keys.outputs.other }}", vehicles: "${{ steps.keys.outputs.vehicles }}" }
     steps:
       - uses: actions/checkout@v4
@@ -186,7 +188,7 @@ jobs:
   players:
     name: Two players find each other for a race (${{ matrix.kind }})
     needs: build
-    if: ${{ always() && !cancelled() && (needs.build.result == 'success' || contains(github.event.head_commit.message, '[test-build:')) }}
+    if: ${{ always() && !cancelled() && (needs.build.result == 'success' || inputs.build || contains(github.event.head_commit.message, '[test-build:')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy: { fail-fast: false, matrix: { kind: [quick, together] } }
@@ -195,7 +197,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: from
-        env: { MSG: '${{ github.event.head_commit.message }}' }
+        env: { MSG: "${{ inputs.build && format('[test-build:{0}]', inputs.build) || github.event.head_commit.message }}" }
         run: echo "run=$(printf '%s' "$MSG" | grep -oE '\[test-build:[0-9]+\]' | grep -oE '[0-9]+' | head -1)" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with: { name: webgl-build, path: Builds/WebGL, run-id: "${{ steps.from.outputs.run || github.run_id }}", github-token: "${{ github.token }}" }
