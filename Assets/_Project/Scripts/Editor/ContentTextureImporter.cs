@@ -17,7 +17,11 @@ namespace ARO.Editor
         void OnPreprocessTexture()
         {
             var t = (TextureImporter)assetImporter;
-            if (Phones && assetPath.StartsWith(Menu, StringComparison.Ordinal) && assetPath.EndsWith(".jpg", StringComparison.Ordinal)) { t.textureCompression = TextureImporterCompression.Compressed; t.crunchedCompression = true; t.compressionQuality = 80; return; }      // the large pictures of the menus
+            if (Phones && assetPath.StartsWith(Menu, StringComparison.Ordinal) && assetPath.EndsWith(".jpg", StringComparison.Ordinal))
+            {   // the large pictures of the menus: said for this platform by name, because the general setting was not taken for them (run 52860569228: 341 KB each, not crunched)
+                t.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "WebGL", overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.ETC_RGB4Crunched, textureCompression = TextureImporterCompression.Compressed, crunchedCompression = true, compressionQuality = 80 });
+                return;
+            }
             if (!assetPath.StartsWith(Folder, StringComparison.Ordinal)) return;
             if (assetPath.EndsWith("_Normal.png", StringComparison.Ordinal)) { int side = PngSide(assetPath); if (side >= 512) t.maxTextureSize = side / 2; if (Phones) { t.textureCompression = TextureImporterCompression.Compressed; t.crunchedCompression = true; t.compressionQuality = 80; } return; }
             if (t.textureType != TextureImporterType.Default || t.textureCompression == TextureImporterCompression.Uncompressed) return;
@@ -25,6 +29,9 @@ namespace ARO.Editor
             bool crunch = EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL;
             t.crunchedCompression = crunch; if (crunch) t.compressionQuality = 70;
         }
+
+        /// <summary>The shapes of the buildings for phones: stored with fewer digits (Low, well under a centimetre on a house), a good part of the download.</summary>
+        void OnPreprocessModel() { if (Phones && assetPath.StartsWith(Folder, StringComparison.Ordinal)) ((ModelImporter)assetImporter).meshCompression = ModelImporterMeshCompression.Low; }
 
         /// <summary>The longer side of a PNG file, from its header (0 when it is none).</summary>
         static int PngSide(string path)
@@ -43,7 +50,10 @@ namespace ARO.Editor
             AssetDatabase.StartAssetEditing();
             try { foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/ThirdParty", "Assets/_Project/Resources/WorldMap", "Assets/_Project/Resources/UI" })) { AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate); n++; } }
             finally { AssetDatabase.StopAssetEditing(); }
-            Console.WriteLine($"[ARO] {n} pictures imported again for phones");
+            int shapes = 0; AssetDatabase.StartAssetEditing();
+            try { foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { "Assets/ThirdParty" })) { AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate); shapes++; } }
+            finally { AssetDatabase.StopAssetEditing(); }
+            Console.WriteLine($"[ARO] {shapes} models and {n} pictures imported again for phones");
         }
     }
 }
