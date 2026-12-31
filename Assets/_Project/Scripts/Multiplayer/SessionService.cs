@@ -33,9 +33,15 @@ namespace ARO.Multiplayer
 
         public SessionService() { _life.StateChanged += s => StateChanged?.Invoke(s, _life.LastMessage); }
 
+        Task _signing;
+        /// <summary>One sign-in at a time: a street and the list of streets may ask for it in the same moment.</summary>
         async Task EnsureServices()
         {
-            if (_initialised && AuthenticationService.Instance.IsSignedIn) return;
+            if (_initialised && AuthenticationService.Instance.IsSignedIn) return; if (_signing == null || _signing.IsCompleted) _signing = SignIn(); await _signing;
+        }
+
+        async Task SignIn()
+        {
             if (UnityServices.State != ServicesInitializationState.Initialized) await UnityServices.InitializeAsync();
             // UGS identity is anonymous and only used for Relay/session membership. Game identity + economy stay in Supabase.
             if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
