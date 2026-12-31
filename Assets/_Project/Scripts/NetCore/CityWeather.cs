@@ -25,7 +25,7 @@ namespace ARO.NetCore
             if (string.IsNullOrEmpty(routeId)) return null;
             if (routeId.StartsWith("ng-lagos", StringComparison.Ordinal)) return Coast;
             if (routeId.StartsWith("ng-portharcourt", StringComparison.Ordinal)) return Delta;
-            if (routeId.StartsWith("ng-abuja", StringComparison.Ordinal) || routeId.StartsWith("ng-lokoja", StringComparison.Ordinal)) return Middle;
+            if (routeId.StartsWith("ng-abuja", StringComparison.Ordinal) || routeId.StartsWith("ng-ibadan", StringComparison.Ordinal) || routeId.StartsWith("ng-lokoja", StringComparison.Ordinal)) return Middle;
             if (routeId.StartsWith("ng-jos", StringComparison.Ordinal)) return Plateau;
             foreach (var n in new[] { "ng-kano", "ng-kaduna", "ng-yola", "ng-mubi", "ng-jalingo" }) if (routeId.StartsWith(n, StringComparison.Ordinal)) return North;
             return null;

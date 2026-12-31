@@ -219,7 +219,7 @@ def backdrop(rings, zones):
     return [dict(prop=k, beyond=True, at=v) for k, v in sorted(out.items())]
 
 
-PEOPLE = {"ng-lagos-island": 6.0, "ng-lagos-apapa": 5.0, "ng-lagos-victoria": 4.0, "ng-kaduna-city": 4.0, "ng-jos-city": 4.0, "ng-mubi-city": 4.0, "ng-yola-city": 3.5, "ng-jalingo-city": 3.5, "ng-lokoja-city": 3.5, "ng-abuja-central": 2.8, "ng-portharcourt-city": 5.0}         # people on each 100 m of walkway (RouteSpec.walkwayPeople; 1.6 where a route says nothing)
+PEOPLE = {"ng-lagos-island": 6.0, "ng-lagos-apapa": 5.0, "ng-lagos-victoria": 4.0, "ng-kaduna-city": 4.0, "ng-jos-city": 4.0, "ng-ibadan-city": 5.0, "ng-mubi-city": 4.0, "ng-yola-city": 3.5, "ng-jalingo-city": 3.5, "ng-lokoja-city": 3.5, "ng-abuja-central": 2.8, "ng-portharcourt-city": 5.0}         # people on each 100 m of walkway (RouteSpec.walkwayPeople; 1.6 where a route says nothing)
 
 
 def save(c, m, make):

@@ -11,7 +11,7 @@ public class CityWeatherTests
 
     [Fact] public void EveryCityHasAClimateAndAnUnknownRoadStaysClear()
     {
-        foreach (var id in new[] { "ng-lagos-island", "ng-lagos-victoria", "ng-lagos-apapa", "ng-abuja-central", "ng-kaduna-city", "ng-lokoja-city", "ng-yola-city", "ng-mubi-city", "ng-jos-city", "ng-jalingo-city", "ng-portharcourt-city", "ng-kano-city" })
+        foreach (var id in new[] { "ng-lagos-island", "ng-lagos-victoria", "ng-lagos-apapa", "ng-abuja-central", "ng-kaduna-city", "ng-lokoja-city", "ng-yola-city", "ng-mubi-city", "ng-jos-city", "ng-ibadan-city", "ng-jalingo-city", "ng-portharcourt-city", "ng-kano-city" })
             Assert.NotNull(CityWeather.Of(id));
         var s = CityWeather.At("some-other-road", T(7, 5)); Assert.True(s.Rain == 0f && s.Cloud == 0f && s.Dust == 0f); Assert.Null(CityWeather.Of(null));
     }

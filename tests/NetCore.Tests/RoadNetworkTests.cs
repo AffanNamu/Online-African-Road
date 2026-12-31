@@ -23,7 +23,7 @@ public class RoadNetworkTests
     public void LagosAndKanoAreJoinedThroughLokojaAbujaAndKaduna()
     {
         var n = new RoadNetwork(Data()); var way = n.Way("ng-lagos-victoria", "ng-kano-city");
-        Assert.Equal(new[] { "ng-lagos-island", "ng-lagos-ibadan", "ng-lokoja-city", "ng-abuja-central", "ng-kaduna-city", "ng-kano-city" }, way.Select(g => g.There.route)); Assert.InRange(way.Sum(g => g.Link.km), 900f, 1150f);
+        Assert.Equal(new[] { "ng-lagos-island", "ng-lagos-ibadan", "ng-ibadan-city", "ng-lokoja-city", "ng-abuja-central", "ng-kaduna-city", "ng-kano-city" }, way.Select(g => g.There.route)); Assert.InRange(way.Sum(g => g.Link.km), 900f, 1150f);
         var back = n.Way("ng-kano-city", "ng-lagos-victoria"); Assert.Equal(way.Select(g => g.Link.id).Reverse(), back.Select(g => g.Link.id)); Assert.Empty(n.Way("ng-abuja-central", "ng-abuja-central")); Assert.Null(n.Way("ng-abuja-central", "ng-kano-city-e1"));
     }
 

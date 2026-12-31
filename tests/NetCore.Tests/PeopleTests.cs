@@ -175,7 +175,7 @@ public class PeopleTests
             }
     }
 
-    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-apapa")] [InlineData("ng-lagos-victoria")] [InlineData("ng-abuja-central")] [InlineData("ng-kaduna-city")] [InlineData("ng-lokoja-city")] [InlineData("ng-yola-city")] [InlineData("ng-mubi-city")] [InlineData("ng-jos-city")] [InlineData("ng-jalingo-city")] [InlineData("ng-portharcourt-city")]
+    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-apapa")] [InlineData("ng-lagos-victoria")] [InlineData("ng-abuja-central")] [InlineData("ng-kaduna-city")] [InlineData("ng-lokoja-city")] [InlineData("ng-yola-city")] [InlineData("ng-mubi-city")] [InlineData("ng-jos-city")] [InlineData("ng-ibadan-city")] [InlineData("ng-jalingo-city")] [InlineData("ng-portharcourt-city")]
     public void AlmostNobodyOfTheNewCitiesStandsInAPropOrOnARoad(string route)
     {   // people are planned chunk by chunk, so the odd one still meets a prop of the next chunk: at most one in three hundred (before 29 December 2026 it was one in seven in Jos, where tricycles stood on the walkways)
         var m = Model(route); var (agents, props) = Everything(m); int bad = 0; int Cell(float v) => (int)Math.Floor(v / 25f);
