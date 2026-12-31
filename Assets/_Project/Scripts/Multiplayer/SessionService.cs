@@ -154,6 +154,9 @@ namespace ARO.Multiplayer
         /// <summary>The live connection itself, whatever the session record says: a host whose browser closed leaves the record behind for a while.</summary>
         public bool NetworkAlive { get { var nm = NetworkManager.Singleton; return nm != null && nm.IsListening && (nm.IsServer || nm.IsConnectedClient); } }
 
+        /// <summary>How many others hang on this player's game; -1 when somebody else carries the session.</summary>
+        public int Guests { get { var nm = NetworkManager.Singleton; return nm != null && nm.IsListening && nm.IsServer ? nm.ConnectedClientsIds.Count - 1 : -1; } }
+
         bool _traced;
         /// <summary>Test pages: the network's own words about the connection, so a failed meeting can be explained from the log.</summary>
         public void Trace()

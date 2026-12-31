@@ -353,7 +353,8 @@ namespace ARO.Game
             _busy = true; if (_dash != null && c.is_leader && !c.Driving) _dash.SetStarting(true); bool onTheRoad = false;
             try
             {
-                await StreetOnline.StandDown();                          // the room has a live session of its own
+                bool others = c.Driving && c.activity != RoomPlan.Race && c.members != null && System.Array.Exists(c.members, m => m.connected && (_svc.Profile == null || m.player_id != _svc.Profile.id));
+                if (!StreetOnline.ConvoyDrivesOn) await StreetOnline.StandDown();      // the room has a live session of its own
                 if (c.is_leader && !c.Driving)
                 {
                     Toast("Starting...");
@@ -361,18 +362,20 @@ namespace ARO.Game
                     if (!r.Ok) { Toast(r.UserMessage, 7f, NoticeLevel.Bad); if (_dash != null) _dash.ReloadMultiplayer(); return; }
                 }
                 else if (c.is_leader)
-                {   // rejoining: the leader hosts the live session; if it is gone the drive cannot continue, so the room goes back to the lobby
-                    if (_svc.Session.State != ARO.NetCore.SessionState.InSession)
+                {   // rejoining: the leader's game carried the live session. The others have driven on on the convoy's own street; with nobody there the room goes back to the lobby
+                    if (others) { if (_svc.Session.State != ARO.NetCore.SessionState.InSession && !StreetOnline.ConvoyDrivesOn) StreetOnline.JoinConvoyStreet(c.id); }
+                    else if (_svc.Session.State != ARO.NetCore.SessionState.InSession)
                     {
                         await _svc.Convoys.EndDriving();
                         Toast("The live session ended, so the convoy is back in the lobby. Start again when everyone is ready.", 7f, NoticeLevel.Bad); if (_dash != null) _dash.ReloadMultiplayer(); return;
                     }
                 }
-                else if (_svc.Session.State != ARO.NetCore.SessionState.InSession)
+                else if (_svc.Session.State != ARO.NetCore.SessionState.InSession && !StreetOnline.ConvoyDrivesOn)
                 {
                     Toast("Joining...");
                     var j = await _svc.Convoys.JoinLiveSession(c.id);
-                    if (!j.Ok) { Toast(j.UserMessage, 7f, NoticeLevel.Bad); return; }
+                    if (!j.Ok && others && j.ErrorCode == "session_failed") StreetOnline.JoinConvoyStreet(c.id);      // the leader's game has gone, the others are still on the road
+                    else if (!j.Ok) { Toast(j.UserMessage, 7f, NoticeLevel.Bad); return; }
                 }
                 onTheRoad = true;
             }
@@ -441,8 +444,8 @@ namespace ARO.Game
             if (!SmokeMode.Drive) DriveRegionStore.Choose(target.RouteId);
             Debug.Log("[Route] switching to " + target.Name + " (" + target.RouteId + "): reloading the world");
             Toast("Loading " + target.Name + "...", 30f);
+            await StreetOnline.StandDown(stay: true);                         // say goodbye to the players of this world before it goes (first: a convoy must not look for its own street now)
             if (_svc.Session.State != ARO.NetCore.SessionState.Offline && !_svc.Session.IsStreet) await _svc.Session.LeaveAsync();
-            await StreetOnline.StandDown(stay: true);                         // say goodbye to the players of this world before it goes
             if (!SmokeMode.Drive) _ = _svc.Presence.EndSession();
             Time.timeScale = 1f;                                              // static too: a paused drive must not leave the reloaded world frozen
             var nm = Unity.Netcode.NetworkManager.Singleton;                  // it keeps itself across scene loads; with no live session the reloaded scene's own one takes over

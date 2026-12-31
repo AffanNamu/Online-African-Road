@@ -13,8 +13,8 @@ async function signup(name) {
   const email = name.toLowerCase() + '@e2e.test', password = 'pw-' + name + '-123'; const r = await fetch(BASE + '/auth/v1/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password, data: { display_name: name } }) });
   const j = await r.json(); if (r.status !== 200) throw new Error('signup ' + name + ': ' + JSON.stringify(j)); db(`update profiles set onboarded_at = now() where id = '${j.user.id}'`); return { name, email, password, id: j.user.id };
 }
-async function player(name) {
-  const u = await signup(name), browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] }); open.push(browser);
+async function player(name, known) {
+  const u = known || await signup(name), browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] }); open.push(browser);
   const page = await browser.newPage({ viewport: { width: 1024, height: 576 } }); page.setDefaultTimeout(120000); const logs = [], stamps = [], errors = [];
   page.on('console', m => { logs.push(m.text()); stamps.push(Date.now()); say(`${name} ${m.text()}`); }); page.on('pageerror', e => { errors.push(String(e)); say(`${name} PAGEERROR ${e}`); });
   page.on('response', async r => { const k = r.url(); if (k.includes('127.0.0.1') && r.status() < 400 || k.endsWith('.data') || k.endsWith('.wasm')) return; let b = ''; if (r.status() >= 400) try { b = (await r.text()).slice(0, 200); } catch (e) { } say(`${name} HTTP ${r.status()} ${r.request().method()} ${k.split('?')[0]} ${b}`); });
@@ -102,6 +102,14 @@ async function invited(leader, name) {
   await leader.page.setViewportSize({ width: 1024, height: 576 }); const f0 = leader.logs.length; await people(leader); await press(leader, PAGE[0] + 780, PAGE[1] + 75, null); const f = await leader.wait(new RegExp(`\\[People\\] friends online=\\d+ .*${name}: Driving in \\w+`), 45, f0) || leader.logs.find(x => new RegExp(`friends online=\\d+ .*${name}: Driving in`).test(x)); check(`${leader.name} sees where ${name} drives`, f, f || leader.logs.filter(x => /friends online/.test(x)).pop()); await sleep(4000); await leader.shot('drive-16-friends-online');
   if (l) { const o = await press(p, ...CARD_YES, /\[Multiplayer\] convoys state=/, 20); check('Open leads to the convoys', o, o || p.logs.filter(x => /\[(People|Multiplayer|Game)\]/.test(x)).slice(-2).join(' | ')); await sleep(5000); await p.shot('drive-15-the-convoys'); } check(`${name}: no exception`, !p.errors.length && !p.logs.some(x => /Exception|NullReference/.test(x) && !/\[Session\]/.test(x)), p.logs.find(x => /Exception/.test(x)));
 }
+/** The leader's browser closes in the middle of the drive. The convoy goes on on its own street, and the leader finds the friend there on coming back. */
+async function leaderGone(r) {
+  console.log("--- the leader's game goes and comes back"); const n = r.b.logs.length, pos = p => { const l = [...p.logs].reverse().find(x => /\[Online\] at=\d+ self/.test(x)), m = /pos=\((-?[\d.]+),/.exec(l || ''); return m && +m[1]; }, x0 = pos(r.b); await r.a.browser.close();
+  const own = await r.b.wait(/\[Online\] the convoy's session has ended: it drives on/, 90, n); check('the friend is not thrown out: the convoy drives on', own, own); const street = await r.b.wait(/\[Online\] on street p\d+:[a-z0-9-]+:c-[0-9a-f]+ as/, 90, n); check('on a street of its own', street, street); check('the friend is still where they were', Math.abs(pos(r.b) - x0) < 60, `${x0} -> ${pos(r.b)}`);
+  check('the server still has the convoy on the road', db(`select phase from convoys where leader_id = '${r.a.id}' and disbanded_at is null`) === 'driving'); await r.b.shot('job-6-the-convoy-drives-on'); const m = r.b.logs.length; const a = r.a = await player(r.a.name, r.a); a.mark = 0;
+  await a.click('Nav_Multiplayer', /\[Multiplayer\] convoys state=/, 60); check('the leader comes back onto the road', await a.click('Btn_LobbyJoinRoad', /\[Room\] on the road/, 90, 2)); await a.page.setViewportSize({ width: 720, height: 405 });
+  r.b.mark = m; const [sa, sb] = await Promise.all([seen(a, r.b.name), seen(r.b, a.name)]); check('the leader sees the friend again', sa, sa); check('and the friend sees the leader', sb, sb); await sleep(6000); await Promise.all([a.shot('job-7-the-leader-is-back'), r.b.shot('job-7-the-friend')]);
+}
 /** Two friends write to each other in the menu; the list follows a finger; one who is not looking has a number on the button. */
 async function letters() {
   console.log('--- messages between friends'); const [a, b] = await Promise.all([player('Amina'), player('Kelechi')]); db(`insert into friendships(requester_id, addressee_id, status, responded_at) values ('${a.id}', '${b.id}', 'accepted', now())`);
@@ -125,7 +133,7 @@ const over = async r => { for (const p of [r.a, r.b]) check(`${p.name}: no excep
       db(`select testkit.mk_job('RM-1', 1, 700)`); db(`update jobs set cargo_type = 'Cement Bags' where code = 'RM-1'`);
       const r = await room('job', 'Musa', 'Ada', async a => { await a.click('Btn_Plan_job', /\[Multiplayer\] plan jobs ok=True/); await sleep(2000); await a.shot('job-1b-choose-job'); check('the leader chose a job', await a.click('Btn_PlanJob_RM1', /\[Multiplayer\] plan=job .* ok=True/)); });
       check('both have the one job', await until(() => db(`select count(*) from job_assignments a join jobs j on j.id = a.job_id where j.code = 'RM-1' and a.status in ('accepted','in_progress')`) === '2', 60), db(`select string_agg(p.display_name || ':' || a.status, ', ') from job_assignments a join profiles p on p.id = a.player_id join jobs j on j.id = a.job_id where j.code = 'RM-1'`));
-      await sleep(6000); await Promise.all([r.a.shot('job-4-musa-on-the-road'), r.b.shot('job-4-ada-on-the-road')]); await drive(r.a, r.b, 20); await r.b.shot('job-5-ada-sees-musa-go'); await over(r);
+      await sleep(6000); await Promise.all([r.a.shot('job-4-musa-on-the-road'), r.b.shot('job-4-ada-on-the-road')]); await drive(r.a, r.b, 20); await r.b.shot('job-5-ada-sees-musa-go'); await leaderGone(r); await over(r);
     }
     if (want('drive')) {
       const r = await room('drive', 'Bola', 'Chidi', async a => { check('the leader chose Kano', await a.click('Btn_PlanPick_ngkanocity', /\[Multiplayer\] plan=drive place=ng-kano-city .* ok=True/)); }, 'ng-kano-city');

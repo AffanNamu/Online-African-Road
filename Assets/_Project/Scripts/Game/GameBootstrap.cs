@@ -67,7 +67,9 @@ namespace ARO.Game
             NetVisualContext.LocalName = () => svc.Profile != null ? svc.Profile.display_name : SmokeMode.NetName ?? "Driver";
             NetVisualContext.LocalId = () => svc.Profile != null ? svc.Profile.id : RoadPeople.TestId;
             NetVisualContext.LocalLook = () => ARO.NetCore.DriverLook.For(svc.Profile != null ? svc.Profile.id : SmokeMode.NetName);
-            NetVisualContext.InConvoy = () => !svc.Session.IsStreet; NetVisualContext.Say = m => drive.Say(m, 6f, ARO.NetCore.Severity.Warning);
+            NetVisualContext.InConvoy = () => !svc.Session.IsStreet || StreetOnline.ConvoyDrivesOn;
+            NetVisualContext.Leads = v => { var c = svc.Convoys.Mine.Value != null ? svc.Convoys.Mine.Value.convoy : null; if (!StreetOnline.ConvoyDrivesOn || c == null || c.members == null) return !StreetOnline.ConvoyDrivesOn && v.OwnerClientId == Unity.Netcode.NetworkManager.ServerClientId; foreach (var m in c.members) if (m.is_leader) return string.Equals(m.display_name, v.PlayerNameText, System.StringComparison.OrdinalIgnoreCase); return false; };
+            NetVisualContext.Say = m => drive.Say(m, 6f, ARO.NetCore.Severity.Warning);
             NetVisualContext.LocalTrailer = () => TrailerYard.Current != null ? TrailerYard.Current.On : null; NetVisualContext.LocalTrailerNet = () => TrailerYard.Current != null ? (TrailerYard.Current.NetBody, TrailerYard.Current.NetBend) : ((byte)0, (sbyte)0);
             drive.VehicleSpawned += v => DriverDresser.Dress(v.gameObject, NetVisualContext.LocalLook());      // the player's own arms wear what the others see
             new GameObject("StreetOnline").AddComponent<StreetOnline>().Init(svc, drive);      // real players on the same road (docs/MULTIPLAYER.md)

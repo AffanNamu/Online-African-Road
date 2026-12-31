@@ -104,7 +104,7 @@ namespace Unity.Netcode
     public struct BufferSerializer<T> where T : IReaderWriter { public void SerializeValue<V>(ref V v) where V : unmanaged { } }
     public interface INetworkSerializable { void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter; }
     public struct NetworkTime { public double Time => 0; }
-    public class NetworkManager : UnityEngine.MonoBehaviour { public static NetworkManager Singleton => null; public const ulong ServerClientId = 0; public NetworkTime ServerTime => default; public NetworkTime LocalTime => default; public bool IsServer, IsHost, IsListening, IsConnectedClient, ShutdownInProgress; public ulong LocalClientId; public void Shutdown(bool discard = false) { } }
+    public class NetworkManager : UnityEngine.MonoBehaviour { public static NetworkManager Singleton => null; public const ulong ServerClientId = 0; public System.Collections.Generic.IReadOnlyList<ulong> ConnectedClientsIds => null; public NetworkTime ServerTime => default; public NetworkTime LocalTime => default; public bool IsServer, IsHost, IsListening, IsConnectedClient, ShutdownInProgress; public ulong LocalClientId; public void Shutdown(bool discard = false) { } }
     public class NetworkObject : UnityEngine.MonoBehaviour { }
     public class NetworkBehaviour : UnityEngine.MonoBehaviour { public bool IsOwner, IsServer, IsHost, IsClient, IsSpawned; public RpcTarget RpcTarget => null; public ulong OwnerClientId; public virtual void OnNetworkSpawn() { } public virtual void OnNetworkDespawn() { } public virtual void OnDestroy() { } }
     public enum NetworkVariableReadPermission { Everyone, Owner } public enum NetworkVariableWritePermission { Server, Owner }

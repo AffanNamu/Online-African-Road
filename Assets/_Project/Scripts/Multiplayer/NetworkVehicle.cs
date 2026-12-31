@@ -64,7 +64,7 @@ namespace ARO.Multiplayer
         public void TellJourney(string link) { if (IsOwner && IsSpawned) JourneyRpc(new FixedString64Bytes(link ?? "")); }
         public static event System.Action<NetworkVehicle, string> Journey;
         [Rpc(SendTo.NotOwner, RequireOwnership = true)]
-        void JourneyRpc(FixedString64Bytes link) { if (!IsOwner && NetVisualContext.InConvoy() && OwnerClientId == NetworkManager.ServerClientId) Journey?.Invoke(this, link.ToString()); }      // the leader's game hosts the convoy
+        void JourneyRpc(FixedString64Bytes link) { if (!IsOwner && NetVisualContext.InConvoy() && NetVisualContext.Leads(this)) Journey?.Invoke(this, link.ToString()); }
 
         /// <summary>To one player only: the question to be friends or the answer. `id`: the local player's own number, with a question or a yes.</summary>
         public void TellFriend(NetworkVehicle to, FriendWord what, string id)

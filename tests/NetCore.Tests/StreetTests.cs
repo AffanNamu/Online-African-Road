@@ -51,6 +51,29 @@ public class StreetTests
         return (col, par, new[] { true, true, true, false, false, false, false, false });
     }
 
+    // ---- a convoy outlives its leader's game
+    const string Cv = "4b1f0c22-9d1e-4b7a-8f00-aa55cc77ee99";
+    [Fact] public void A_convoys_own_street_is_its_own_and_is_not_counted_among_the_open_ones()
+    {
+        var k = StreetRules.ConvoyKey("ng-kano-city", Cv); Assert.Equal(StreetRules.Key("ng-kano-city") + ":c-4b1f0c229d1e4b7a8f00aa55cc77ee99", k); Assert.NotEqual(k, StreetRules.ConvoyKey("ng-kano-city", "5" + Cv.Substring(1)));
+        Assert.Null(StreetRules.ConvoyKey("ng-kano-city", null)); Assert.Null(StreetRules.ConvoyKey("ng-kano-city", "abc")); Assert.Null(StreetRules.ConvoyKey(null, Cv));
+        Assert.Empty(StreetRules.Where(new[] { (k, 4) }));
+    }
+
+    [Fact] public void When_the_leaders_game_goes_the_convoy_drives_on()
+    {
+        var l = new ConvoyLine(); Assert.False(l.Step(Cv, true, true, false, 0)); Assert.False(l.Step(Cv, true, false, false, 10)); Assert.False(l.On);      // trying to come back is not gone
+        Assert.False(l.Step(Cv, true, false, true, 20)); Assert.False(l.Step(Cv, true, false, true, 22)); Assert.True(l.Step(Cv, true, false, true, 23.1)); Assert.True(l.On); Assert.False(l.Step(Cv, true, false, true, 24)); Assert.True(l.On);
+    }
+
+    [Fact] public void Who_has_not_joined_the_drive_yet_is_not_lost() { var l = new ConvoyLine(); for (int t = 0; t < 60; t++) Assert.False(l.Step(Cv, true, false, true, t)); Assert.False(l.On); }
+    [Fact] public void Back_in_the_lobby_or_out_of_the_convoy_it_ends()
+    {
+        var l = new ConvoyLine(); l.Begin(Cv); Assert.False(l.Step(Cv, true, false, true, 0)); Assert.True(l.On); l.Step(Cv, false, false, true, 1); Assert.False(l.On);
+        l.Begin(Cv); l.Step(null, false, false, true, 2); Assert.False(l.On); l.Begin(Cv); l.Step("another", true, false, true, 3); Assert.False(l.On);
+    }
+    [Fact] public void One_look_back_and_then_it_begins_again() { var l = new ConvoyLine(); l.Begin(Cv); l.LookBack(); Assert.False(l.On); Assert.False(l.Step(Cv, true, false, true, 5)); Assert.True(l.Step(Cv, true, false, true, 9)); }
+
     [Fact] public void Look_zero_changes_nothing()
     { var (c, p, a) = Person(); var before = (byte[])c.Clone(); Assert.Equal(0, DriverLook.Dress(c, p, a, 0)); Assert.Equal(before, c); Assert.Equal(0, DriverLook.For(null)); Assert.Equal(0, DriverLook.For("")); }
 

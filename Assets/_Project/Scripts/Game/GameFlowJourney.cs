@@ -22,8 +22,8 @@ namespace ARO.Game
         public string CannotLeaveByRoad()
         {
             if (SmokeMode.Drive || _svc.Convoys.CurrentConvoyId == null) return CannotTravel(); if (!_svc.Api.RememberSession || _drive.Job != null && !(_drive.Desk is ContractDesk) || _bus.Active) return CannotTravel();
-            var c = _svc.Convoys.Mine.Value != null ? _svc.Convoys.Mine.Value.convoy : null; if (c == null || !c.Driving || c.activity != RoomPlan.Drive || _svc.Session.IsStreet || _svc.Session.State != SessionState.InSession) return CannotTravel();
-            return c.is_leader ? null : "Your convoy's leader drives out first.";
+            var c = _svc.Convoys.Mine.Value != null ? _svc.Convoys.Mine.Value.convoy : null; if (c == null || !c.Driving || c.activity != RoomPlan.Drive || _svc.Session.IsStreet && !StreetOnline.ConvoyDrivesOn || _svc.Session.State != SessionState.InSession) return CannotTravel();
+            return c.is_leader ? null : StreetOnline.ConvoyDrivesOn ? "Your convoy's leader is away. Leave the convoy to drive out alone." : "Your convoy's leader drives out first.";
         }
 
         /// <summary>The leader has driven out: the server gets the next place, the others are told, and the world changes.</summary>

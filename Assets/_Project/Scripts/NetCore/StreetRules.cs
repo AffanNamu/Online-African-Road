@@ -25,6 +25,12 @@ namespace ARO.NetCore
             return $"p{Protocol}:{routeId}" + (string.IsNullOrEmpty(room) ? "" : ":test-" + room);
         }
 
+        /// <summary>The street a convoy keeps for itself when its leader's game has gone (ConvoyLine): only its members know the number, and it is not counted among the open streets.</summary>
+        public static string ConvoyKey(string routeId, string convoyId)
+        {
+            string k = Key(routeId), c = Regex.Replace(convoyId ?? "", "[^a-zA-Z0-9]", "").ToLowerInvariant(); return k == null || c.Length < 12 ? null : k + ":c-" + c;
+        }
+
         /// <summary>How many players drive in each world, from the names (keys) of the open streets. Streets of another game version, of test pages (or of another test) and whatever else has a name do not count.</summary>
         public static Dictionary<string, int> Where(IEnumerable<(string name, int players)> streets, string room = null)
         {
@@ -67,6 +73,38 @@ namespace ARO.NetCore
             if (_since < 0) { _since = now; return false; }
             return now - _since > (_worked ? Silent : Opening);
         }
+    }
+
+    /// <summary>
+    /// A convoy outlives its leader's game. The leader's browser carries the live drive; when it closes (a phone call, an empty battery) every member loses the line. The convoy itself is still on the
+    /// server, driving, so its members meet again on a street of their own (StreetRules.ConvoyKey) and the leader finds them there on coming back. A race is over instead: its clock went with the host.
+    /// </summary>
+    public sealed class ConvoyLine
+    {
+        public const double Wait = 3.0;
+        string _convoy; bool _was; double _lost = -1;
+        /// <summary>The convoy drives on on its own street.</summary>
+        public bool On { get; private set; }
+
+        /// <param name="convoy">the player's convoy, null without one</param>
+        /// <param name="driving">the server says it is on the road, and not in a race</param>
+        /// <param name="alive">the player is in the convoy's own live session and the line works</param>
+        /// <param name="gone">that session has ended or its line is dead (not: is trying to come back)</param>
+        /// <returns>true in the moment it begins</returns>
+        public bool Step(string convoy, bool driving, bool alive, bool gone, double now)
+        {
+            if (convoy != _convoy || !driving) { _convoy = convoy; Reset(); }
+            if (convoy == null || !driving || On) return false;
+            if (alive) { _was = true; _lost = -1; return false; }
+            if (!_was || !gone) { _lost = -1; return false; }              // who has not joined the drive yet is not lost
+            if (_lost < 0) _lost = now; if (now - _lost < Wait) return false; On = true; return true;
+        }
+
+        /// <summary>The player comes to a convoy on the road whose leader's session is gone.</summary>
+        public void Begin(string convoy) { _convoy = convoy; On = true; }
+        /// <summary>One look back at the leader's session: perhaps only this player had lost it. If that line is dead as well, Step begins again.</summary>
+        public void LookBack() { On = false; _was = true; _lost = -1; }
+        void Reset() { On = _was = false; _lost = -1; }
     }
 
     /// <summary>When to look for a street again after a failure: 5, 10, 20 ... at most 120 seconds, and at once after a street that worked has ended.</summary>

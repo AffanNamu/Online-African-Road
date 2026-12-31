@@ -19,6 +19,8 @@ namespace ARO.Multiplayer
         public static Func<byte> LocalLook = () => 0;
         /// <summary>The live session belongs to a convoy (not to a street where players just meet).</summary>
         public static Func<bool> InConvoy = () => true;
+        /// <summary>This player leads the local player's convoy: the leader's game carries the live session, and where that has gone (the convoy's own street) the server's list of members says who it is.</summary>
+        public static Func<NetworkVehicle, bool> Leads = v => v.OwnerClientId == Unity.Netcode.NetworkManager.ServerClientId;
         /// <summary>The body behind the local player's truck (null: none) and what to tell the others about it (ARO.NetCore.TrailerNet).</summary>
         public static Func<Trailer> LocalTrailer = () => null;
         public static Func<(byte body, sbyte bend)> LocalTrailerNet = () => (0, 0);
