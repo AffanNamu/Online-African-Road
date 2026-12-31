@@ -462,6 +462,7 @@ const allErrors = [], allExc = [];
   db(`select _apply_transaction('${gabe.id}', 'BONUS', 100000, 'fund:' || gen_random_uuid())`);
   db(`insert into vehicle_ownership(player_id, definition_id, fuel_l) values ('${gabe.id}', 'bus_city_01', 180)`);
   db(`update vehicle_ownership set damage_pct = 30, fuel_l = 10 where player_id = '${gabe.id}' and definition_id = 'truck_light_01'`);
+  db(`update vehicle_ownership set odometer_km = 560, oil_at_km = 340, brakes_at_km = 260, tyres_at_km = 200 where player_id = '${gabe.id}' and definition_id = 'truck_light_01'`);      // oil 88 %, brakes 75 %, tyres 60 % worn
   await open(gabe, '', async c => {
     check(!!(await c.waitLog(/\[Dashboard\] built for BrowserGabe/, 0, 150)), 'Garage: the dashboard opens for the new player');
     await c.settle(); let m = c.logs.length; await c.click('Nav_Garage');
@@ -525,6 +526,12 @@ const allErrors = [], allExc = [];
     check(db(`select damage_pct from vehicle_ownership where player_id = '${gabe.id}' and definition_id = 'truck_light_01'`) === '0' && +db(`select balance from player_wallets where player_id = '${gabe.id}'`) === bal1 - 300, 'the vehicle is repaired and exactly the quote was charged');
     await c.settle(); check(!!(await c.clickUntil('Btn_GarRefuel', /\[Garage\] refuel ok=True/, 25, 3)), 'Refuel: the server accepted');
     check(+db(`select fuel_l from vehicle_ownership where player_id = '${gabe.id}' and definition_id = 'truck_light_01'`) === +db(`select fuel_capacity_l from vehicle_definitions where id = 'truck_light_01'`), 'the tank is full in the database');
+    // new tyres alone, then everything else that is worn (docs/VEHICLE_CARE.md): the database charges its own prices
+    const worn = () => db(`select string_agg(part || ':' || wear_pct::int, ',' order by part) from vehicle_ownership v, _vehicle_parts(v) where v.player_id = '${gabe.id}' and v.definition_id = 'truck_light_01'`), wallet = () => +db(`select balance from player_wallets where player_id = '${gabe.id}'`);
+    check(worn() === 'brakes:75,oil:88,tyres:60', 'the truck has worn oil, brakes and tyres', worn()); const tyres = +db(`select price from vehicle_ownership v, _vehicle_parts(v) where v.player_id = '${gabe.id}' and v.definition_id = 'truck_light_01' and part = 'tyres'`), rest = +db(`select sum(price) from vehicle_ownership v, _vehicle_parts(v) where v.player_id = '${gabe.id}' and v.definition_id = 'truck_light_01' and part <> 'tyres'`);
+    await c.settle(); let bal2 = wallet(); check(!!(await c.clickUntil('Btn_GarPart_tyres', /\[Garage\] service part=tyres ok=True/, 25, 3)), 'New tyres: the server accepted'); check(worn() === 'brakes:75,oil:88,tyres:0' && wallet() === bal2 - tyres, `only the tyres are new, for exactly their price (${tyres})`, worn());
+    await c.settle(); bal2 = wallet(); check(!!(await c.clickUntil('Btn_GarService', /\[Garage\] service part=all ok=True/, 25, 3)), 'Full service: the server accepted'); check(worn() === 'brakes:0,oil:0,tyres:0' && wallet() === bal2 - rest, `the full service charges only what was still worn (${rest})`, worn());
+    await c.settle(); await c.page.screenshot({ path: `${prefix}-37b-garage-serviced.png` });
 
     // inspect another vehicle and make it the active one
     m = c.logs.length; await c.click('Btn_GarVeh_bus_city_01');
