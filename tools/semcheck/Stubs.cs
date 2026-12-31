@@ -95,6 +95,7 @@ namespace UnityEngine
 namespace Unity.Collections
 {
     public struct FixedString32Bytes : System.IEquatable<FixedString32Bytes> { public FixedString32Bytes(string s) { } public bool Equals(FixedString32Bytes o) => true; }
+    public struct FixedString64Bytes : System.IEquatable<FixedString64Bytes> { public FixedString64Bytes(string s) { } public bool Equals(FixedString64Bytes o) => true; }
 }
 namespace Unity.Netcode
 {
@@ -105,14 +106,15 @@ namespace Unity.Netcode
     public struct NetworkTime { public double Time => 0; }
     public class NetworkManager : UnityEngine.MonoBehaviour { public static NetworkManager Singleton => null; public NetworkTime ServerTime => default; public NetworkTime LocalTime => default; public bool IsServer, IsHost, IsListening, IsConnectedClient, ShutdownInProgress; public ulong LocalClientId; public void Shutdown(bool discard = false) { } }
     public class NetworkObject : UnityEngine.MonoBehaviour { }
-    public class NetworkBehaviour : UnityEngine.MonoBehaviour { public bool IsOwner, IsServer, IsHost, IsClient, IsSpawned; public ulong OwnerClientId; public virtual void OnNetworkSpawn() { } public virtual void OnNetworkDespawn() { } public virtual void OnDestroy() { } }
+    public class NetworkBehaviour : UnityEngine.MonoBehaviour { public bool IsOwner, IsServer, IsHost, IsClient, IsSpawned; public ulong OwnerClientId; public RpcTarget RpcTarget; public virtual void OnNetworkSpawn() { } public virtual void OnNetworkDespawn() { } public virtual void OnDestroy() { } }
     public enum NetworkVariableReadPermission { Everyone, Owner } public enum NetworkVariableWritePermission { Server, Owner }
     public class NetworkVariable<T>
     {
         public NetworkVariable(T v = default, NetworkVariableReadPermission r = default, NetworkVariableWritePermission w = default) { }
         public T Value; public delegate void Changed(T was, T now); public event Changed OnValueChanged;
     }
-    public enum SendTo { Owner, Server, Everyone, NotOwner } public class RpcAttribute : System.Attribute { public RpcAttribute(SendTo t) { } }
+    public enum SendTo { Owner, Server, Everyone, NotOwner, SpecifiedInParams } public class RpcAttribute : System.Attribute { public bool RequireOwnership; public RpcAttribute(SendTo t) { } }
+    public enum RpcTargetUse { Temp, Persistent } public class BaseRpcTarget { } public struct RpcParams { public static implicit operator RpcParams(BaseRpcTarget t) => default; } public class RpcTarget { public BaseRpcTarget Single(ulong id, RpcTargetUse use) => null; }
 }
 namespace ARO.Multiplayer
 {

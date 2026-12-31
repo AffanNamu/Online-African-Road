@@ -9,9 +9,10 @@ The output is plain route JSON (schemaVersion 3). The generator exists so the nu
 deck's pier gaps over the ring carriageway) are computed, not typed. Run: python3 tools/e5/gen_e5_routes.py   (writes Assets/_Project/Resources/Routes/*.route.json)
 Both routes are ENGINE TESTS on fictional layouts. They are not Kano, not survey data, and nothing in them is approved for production.
 """
-import json, math, os
+import gzip, json, math, os
 
 ROUTES = os.path.join(os.path.dirname(__file__), '..', '..', 'Assets', '_Project', 'Resources', 'Routes')
+MASTER = os.path.join(os.path.dirname(__file__), '..', 'cities', 'routes')
 CAMBER = 0.02
 
 
@@ -225,10 +226,11 @@ def build_f1():
 
 
 def main():
-    for route in (build_roundabouts(), build_f1()):
-        path = os.path.normpath(os.path.join(ROUTES, route['routeId'] + '.route.json'))
+    for route, packed in ((build_roundabouts(), True), (build_f1(), False)):
+        path = os.path.normpath(os.path.join(MASTER if packed else ROUTES, route['routeId'] + '.route.json'))
         with open(path, 'w', newline='\n') as f:
             json.dump(route, f, indent=1); f.write('\n')
+        if packed: open(os.path.join(ROUTES, route['routeId'] + '.route.bytes'), 'wb').write(gzip.compress(open(path, 'rb').read(), 9, mtime=0))          # the game ships it packed (NetCore/PackedText.cs)
         print('wrote', path, len(json.dumps(route)), 'bytes')
     for d in DESIGNS:
         rc, rout = ring_dims(d['profile'], d['radius'])

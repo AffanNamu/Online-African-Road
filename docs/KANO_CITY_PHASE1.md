@@ -4,7 +4,7 @@
 
 The owner sent the **Kano City World Design Reference** board on 2026-11-16 (registered as R-041, `docs/kano/REFERENCE_REGISTER.md`): a 10 km x 10 km map of 11 districts round a ring road with arterials and roundabouts, and a panel for the look of each part of the city. The old city, Kurmi market and Dala Hill are marked **Pending** on the board itself. This is the first drivable piece of that city.
 
-**State:** level 1 (implemented: `tools/kano/make_city_p1.py` writes `Resources/Routes/ng-kano-city-p1.route.json`) and level 2 (the game's own route builder and network checks, and every city test of E1 and F1 now also run on Phase 1; 1,479 .NET tests pass). Level 3 (WebGL build and drive) waits for CI. **Nothing is approved.**
+**State:** level 1 (implemented: `tools/kano/make_city_p1.py` writes `tools/cities/routes/ng-kano-city-p1.route.json` and the packed copy the game ships, `Resources/Routes/ng-kano-city-p1.route.bytes`) and level 2 (the game's own route builder and network checks, and every city test of E1 and F1 now also run on Phase 1; 1,479 .NET tests pass). Level 3 (WebGL build and drive) waits for CI. **Nothing is approved.**
 
 ## 1. What you drive
 
@@ -53,6 +53,6 @@ Choose it on the world map: Kano panel, **DRIVE HERE**, "Kano City (Phase 1)" (l
 ## 4. Where it is
 
 * Generator: `tools/kano/make_city_p1.py` (reuses `tools/kano/make_city_routes.py` mixes and `tools/e5/gen_e5_routes.py` cross-section maths and roundabout designs). `--check` reports whether the committed route is up to date.
-* Route: `Assets/_Project/Resources/Routes/ng-kano-city-p1.route.json`; in the world map `NetCore/DriveRegions.cs`.
+* Route: `tools/cities/routes/ng-kano-city-p1.route.json` (packed in `Assets/_Project/Resources/Routes/`); in the world map `NetCore/DriveRegions.cs`.
 * Tests: `FrontageTests`, `PeopleTests`, `ServicePointsTests` run every city check on Phase 1 too (no overlap, nothing on a road, nobody on a carriageway, every pump off the road, the mix varied, a golden digest); `DriveRegionsTests`.
 * CI: a drive on Phase 1 (`webgl-drive-p1-*`) and the pump and people pictures on Phase 1 (`webgl-pump-ng-kano-city-p1*`) in the playable build.

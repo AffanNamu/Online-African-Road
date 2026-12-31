@@ -13,7 +13,7 @@ north-west, from the board's gateway (south-east) towards its centre. What it is
 primitive runs all its lanes one way and is meant for roundabouts); the expressway flyover of the board stands on the separate F1 route; the old city, Kurmi market and Dala Hill stay
 pending (no authentic references, as the board itself says). Positions are the board's intent, not survey. Run: python3 tools/kano/make_city_p1.py
 """
-import json, math, sys
+import gzip, json, math, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e5"))
@@ -26,7 +26,7 @@ U = (math.cos(math.radians(HEADING)), math.sin(math.radians(HEADING)))
 Y = 10.0
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- cross-sections
-e1 = json.loads((C.ROUTES / "ng-kano-city-e1.route.json").read_text())
+e1 = json.loads((C.ROOT / "tools" / "cities" / "routes" / "ng-kano-city-e1.route.json").read_text())
 PROF = {p["id"]: p for p in e1["profiles"]}                                       # kano_arterial (divided, planter median), kano_collector, kano_local, kano_service
 for k in ("ring_landmark", "ring_modern", "ring_large", "ring_commercial"): PROF[k] = E.P[k]
 E.P.update(PROF); E.G.update({k: E.geom(v) for k, v in PROF.items()})
@@ -135,11 +135,11 @@ def build():
 
 
 def main():
-    r = build(); p = C.ROUTES / (ROUTE_ID + ".route.json")
+    r = build(); p = C.ROOT / "tools" / "cities" / "routes" / (ROUTE_ID + ".route.json"); shipped = C.ROUTES / (ROUTE_ID + ".route.bytes")          # the readable file is kept here, the game ships it packed, like the cities
     text = json.dumps(r, separators=(",", ":"), ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
-        ok = p.is_file() and p.read_text() == text; print(("up to date: " if ok else "OUT OF DATE: ") + str(p.name)); return 0 if ok else 1
-    p.write_text(text); print("wrote", p, round(len(text) / 1024), "KB,", r["meta"]["gameLengthKm"], "km of road,", len(r["rings"]), "roundabouts,", len(r["frontage"]), "district rules")
+        ok = p.is_file() and p.read_text() == text and shipped.is_file() and gzip.decompress(shipped.read_bytes()) == text.encode(); print(("up to date: " if ok else "OUT OF DATE: ") + str(p.name)); return 0 if ok else 1
+    p.write_text(text); shipped.write_bytes(gzip.compress(text.encode(), 9, mtime=0)); print("wrote", p, round(len(text) / 1024), "KB,", r["meta"]["gameLengthKm"], "km of road,", len(r["rings"]), "roundabouts,", len(r["frontage"]), "district rules")
     return 0
 
 

@@ -6,11 +6,12 @@
 
 Both are ENGINE TEST ROUTES reached only by ?smoke=drive&route=...; the production Lagos to Ibadan route and the original E1 and E5 test routes are not touched (their golden digests stay).
 The frontage engine is Assets/_Project/Scripts/NetCore/Frontage.cs. Run from the repository root:  python3 tools/kano/make_city_routes.py   (writes the two route files and merges the catalogue entries; --check writes nothing and fails if a file would change)."""
-import json, sys
+import gzip, json, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ROUTES = ROOT / "Assets" / "_Project" / "Resources" / "Routes"
+MASTER = ROOT / "tools" / "cities" / "routes"          # the readable files of the routes the game ships packed
 CATALOG = ROOT / "Assets" / "_Project" / "Resources" / "Props" / "prop_catalog.json"
 TK = ROOT / "docs" / "kano" / "TRANSPORT_KIT_catalog.json"
 
@@ -174,7 +175,7 @@ def dump(o): return json.dumps(o, separators=(",", ":"), ensure_ascii=False) + "
 
 def main():
     check = "--check" in sys.argv; files = {}
-    files[ROUTES / "ng-kano-city-e1.route.json"] = dump(city_e1()); files[ROUTES / "ng-kano-city-f1.route.json"] = dump(city_f1())
+    files[MASTER / "ng-kano-city-e1.route.json"] = dump(city_e1()); files[MASTER / "ng-kano-city-f1.route.json"] = dump(city_f1())
     cat = json.loads(CATALOG.read_text()); have = {p["id"]: p for p in cat["props"]}
     for e in catalog_entries(): have[e["id"]] = e
     order = [p["id"] for p in cat["props"]] + sorted(k for k in have if k not in {p["id"] for p in cat["props"]}); cat["props"] = [have[k] for k in order]
@@ -184,7 +185,9 @@ def main():
     bad = [str(p.relative_to(ROOT)) for p, t in files.items() if (p.read_text() if p.exists() else "") != t]
     if check:
         print("up to date" if not bad else "would change: " + ", ".join(bad)); return 1 if bad else 0
-    for p, t in files.items(): p.write_text(t)
+    for p, t in files.items():
+        p.write_text(t)
+        if p.parent == MASTER: (ROUTES / p.name.replace(".json", ".bytes")).write_bytes(gzip.compress(t.encode(), 9, mtime=0))          # what the game ships
     print("wrote", ", ".join(str(p.relative_to(ROOT)) for p in files), "| catalogue entries:", len(catalog_entries())); return 0
 
 
