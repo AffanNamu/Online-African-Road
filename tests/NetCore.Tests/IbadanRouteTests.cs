@@ -11,7 +11,7 @@ public class IbadanRouteTests : CityDistrict<IbadanRouteTests>
     [Fact]
     public void TheCityHasItsTowerMarketsMosqueCathedralStadiumAndUniversity()
     {
-        Assert.Equal(1, Placed(k => k == "lagos_tower_white_a")); Assert.Equal(1, Placed(k => k == "lmk_lagos_central_mosque_a")); Assert.Equal(1, Placed(k => k == "lmk_lagos_cathedral_marina_a")); Assert.InRange(Placed(k => k == "kano_market_neighbourhood_a"), 5, 6); Assert.InRange(Placed(k => k == "kano_university_faculty_a"), 6, 7);
+        Assert.Equal(1, Placed(k => k == "lmk_ibadan_cream_tower_a")); Assert.Equal(1, Placed(k => k == "lmk_ibadan_hill_hall_a")); Assert.Equal(1, Placed(k => k == "lmk_lagos_central_mosque_a")); Assert.Equal(1, Placed(k => k == "lmk_lagos_cathedral_marina_a")); Assert.InRange(Placed(k => k == "kano_market_neighbourhood_a"), 5, 6); Assert.InRange(Placed(k => k == "kano_university_faculty_a"), 6, 7);
         Assert.Equal(9, M.Spec.props.Count(p => p.prop == "abuja_stadium_bay_a")); int church = Placed(k => k.Contains("church") || k.Contains("chapel")), mosque = Placed(k => k.Contains("mosque")); Assert.True(church >= 80 && mosque >= 80, church + " churches, " + mosque + " mosques");       // both faiths build all over the real city
     }
 

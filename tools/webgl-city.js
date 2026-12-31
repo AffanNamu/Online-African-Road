@@ -55,6 +55,9 @@ const PAGES = [
   { id: 'jaltown', route: 'ng-jalingo-city', start: 7500, hour: '16', bumper: true, cams: [['town', -1572, 13.2, 2059, 58, -3], ['street', -1357, 13.2, 2188, 60, -3]] },
   { id: 'phport', route: 'ng-portharcourt-city', start: 16900, hour: '10', bumper: true, cams: [['quay', -1330, 34, -3420, 32, 7], ['landing', -1480, 14, -4350, 20, -4]] },
   { id: 'phtown', route: 'ng-portharcourt-city', start: 13900, hour: '16', bumper: true, cams: [['park', -1300, 40, -520, 40, 9], ['street', -1530, 13.2, -293, 148, -3]] },
+  { id: 'ibtower', route: 'ng-ibadan-city', start: 11480, hour: '16', bumper: true, cams: [['tower', -454, 13.2, -638, 42, -10], ['dugbe', -550, 70, -801, 30, 6]] },
+  { id: 'ibhall', route: 'ng-ibadan-city', corridor: 'mapo_road_0', start: 1540, hour: '9', bumper: true, cams: [['hall', 861, 14, -1869, 58, 2], ['above', 852, 55, -1983, 25, 10]] },
+  { id: 'ibold', route: 'ng-ibadan-city', corridor: 'mapo_road_0', start: 1050, hour: '10', bumper: true, cams: [['street', 839, 13.2, -2303, 3, -3], ['roofs', 836, 70.0, -2303, -32, 12]] },
   { id: 'night', start: 8648, hour: 'night', bumper: true, cams: [['aerial', -700, 90, -1420, 62, 10]] },
 ];
 const results = [], check = (n, ok, d) => { results.push({ name: n, ok: !!ok, detail: d }); console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}${d ? ' (' + d + ')' : ''}`); };

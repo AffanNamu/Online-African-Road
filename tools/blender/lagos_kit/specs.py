@@ -1,7 +1,7 @@
 """The Lagos kit's asset table (ids: rg_ngs_ = southern Nigeria, lagos_ = city specific, lmk_lagos_ = landmark). They are kept in a table of their own (_R), apart from the transport kit's."""
 from __future__ import annotations
 from transport_kit import registry as _REG
-from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D, abuja_street as AS, lokoja as K2, yola as YO, port as PO, rail as RL, cattle as CT, garden as GD, roundabout as RB        # noqa: F401  (patterns registers the facades and colours)
+from . import patterns, towers as T, streets as S, worship as W, bridge as B, traders as TR, rank as K, abuja as A, kaduna as D, abuja_street as AS, lokoja as K2, yola as YO, port as PO, rail as RL, cattle as CT, garden as GD, roundabout as RB, ibadan as IB        # noqa: F401  (patterns registers the facades and colours)
 from aro_blender import materials as AM
 from transport_kit import surface as SB
 AM.LIBRARY.setdefault("roof_tile_charcoal_l", ((0.16, 0.17, 0.18), 0.7, 0.0, 0.0, "surface bake only: charcoal roofing")); SB.PATTERN["roof_tile_charcoal_l"] = SB._roof_tile
@@ -121,7 +121,11 @@ _P = [  # the port and the city railway (docs/LAGOS_PORT_AND_RAIL.md); everythin
 ]
 _PG = {q[0]: q[6] for q in _P}; _AFLOAT = {"ship", "boat", "train", "road_damage", "road_works", "machine"}
 for _i, _f, _b, _n, _t, _s, _g in _P: spec(_i, "buildings" if _g == "ship" or _i == "port_boat_barge_a" or _i == "port_boat_tug_a" else "props" if _g in _AFLOAT else "buildings", _f, _b, _n, target=_t, surface=_s, version=1); _R[_i]["tall"] = False
-for _i, _f, _b, _n, _t, _s, _g in _A + _D + _K + _Y: spec(_i, "buildings", _f, _b, _n, target=_t, surface=_s, version=1); _R[_i]["tall"] = _g == "tower"
+_I = [  # Ibadan (docs/IBADAN_CITY.md)
+    ("lmk_ibadan_hill_hall_a", IB.mapo_hall_a, [(-27.0, -14.0, 0.0, 27.0, 20.0, 3.8), (-19.0, -9.6, 3.8, 19.0, 15.0, 13.0)], "the white hall on the hill of the old town, own interpretation of its description: six great columns and a gable on two green terraces, a broad flight of steps", [55, 42, 18], SZ, "monument"),
+    ("lmk_ibadan_cream_tower_a", IB.cream_tower_a, [(-15.0, -6.0, 0.0, 15.0, 11.0, 103.0), (-18.0, -12.0, 0.0, 18.0, -6.0, 6.0)], "the tall office tower at Dugbe, own interpretation of its description: 26 cream storeys with close ribs, a round room and a mast on the roof", [36, 25, 121], SZ, "tower"),
+]
+for _i, _f, _b, _n, _t, _s, _g in _A + _D + _K + _Y + _I: spec(_i, "buildings", _f, _b, _n, target=_t, surface=_s, version=1); _R[_i]["tall"] = _g == "tower"
 
 from transport_kit import common as _C
 for _id, _sp in _R.items():
@@ -129,6 +133,7 @@ for _id, _sp in _R.items():
     if _id.startswith(("abuja_", "lmk_abuja_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC", A.REF, tags=(next((a[6] for a in _A if a[0] == _id), "street"),)); continue
     if _id.startswith(("kaduna_", "lmk_kaduna_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC", D.REF, tags=(next((a[6] for a in _D if a[0] == _id), "street"),)); continue
     if _id.startswith(("lokoja_", "lmk_lokoja_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "REGIONAL", K2.REF, tags=(next((a[6] for a in _K if a[0] == _id), "river"),)); continue
+    if _id.startswith("lmk_ibadan_"): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK", IB.REF, tags=(next(a[6] for a in _I if a[0] == _id),)); continue
     if _id.startswith(("yola_", "lmk_yola_")): _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "REGIONAL", YO.REF, tags=(next(a[6] for a in _Y if a[0] == _id),)); continue
     if _id.startswith(("lagos_", "lmk_lagos_", "rg_ngs_")):
         _sp["bake_rules"] = 2; _C.extra(_id, "L", "LANDMARK" if _id.startswith("lmk_") else "CITY_SPECIFIC" if _id.startswith("lagos_") else "REGIONAL", ["LAG-01", "LAG-07"], tags=tuple(t for t in (["tower"] if "tower" in _id else ["church"] if "church" in _id or "chapel" in _id or "cathedral" in _id else ["mosque"] if "mosque" in _id else ["shops"] if "tenement" in _id or "market" in _id else ["office"])))
@@ -148,4 +153,4 @@ def _roofed(far, near):
 
 for _id, _sp in _R.items():
     if _id.startswith(("lagos_tower_", "lagos_office_mid_", "kaduna_office_")): _sp["lods"][2] = _roofed(_sp["lods"][2], _sp["lods"][0])
-IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_", "kaduna_", "lmk_kaduna_", "lokoja_", "lmk_lokoja_", "yola_", "lmk_yola_", "mubi_", "rbt_", "port_", "works_"))]
+IDS = [i for i in _R if i.startswith(("lagos_", "lmk_lagos_", "rg_ngs_", "abuja_", "lmk_abuja_", "kaduna_", "lmk_kaduna_", "lokoja_", "lmk_lokoja_", "yola_", "lmk_yola_", "mubi_", "lmk_ibadan_", "rbt_", "port_", "works_"))]
