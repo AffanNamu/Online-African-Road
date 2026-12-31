@@ -55,6 +55,9 @@ namespace ARO.Multiplayer
             return r;
         }
 
+        /// <summary>The leader's live session stands and can be joined.</summary>
+        public async Task<bool> HasLiveSession(string convoyId) { var c = await _api.Rpc("get_convoy_session_code", JsonArgs.Obj(("p_convoy", convoyId)), idempotent: true); string code = c.Ok ? c.Value.Trim('"') : null; return !string.IsNullOrEmpty(code) && code != "null"; }
+
         /// <summary>Member: fetch the code the server releases to members only, and join the live session.</summary>
         public async Task<Result<bool>> JoinLiveSession(string convoyId)
         {

@@ -69,11 +69,11 @@ namespace ARO.NetCore
         public Gate Gate; public V3 At, Out; public float Half;             // where the road leaves the map (its end, or before it where the road runs on: RoadEnds), the way out of the map (level, length 1), half the width of the road's formation
         public V3 ArriveAt, ArriveFacing;
 
-        /// <summary>Null when the map does not have that road (a test map, an older layout).</summary>
-        public static GatePlace Of(RouteModel m, Gate g)
+        /// <summary>Null when the map does not have that road (a test map, an older layout). `further`: this many metres deeper into the map is the place to arrive (a convoy comes in as a row).</summary>
+        public static GatePlace Of(RouteModel m, Gate g, float further = 0f)
         {
             var c = string.IsNullOrEmpty(g.Here.corridor) ? m.Main : m.CorridorById(g.Here.corridor); if (c == null || c.Length < ArriveMetres + 20f) return null; bool start = g.Here.end == "start"; float on = Math.Min(RoadEnds.RunOn(m.Spec, g.Here.corridor, start), c.Length - ArriveMetres - 20f);
-            c.Spline.FrameAt(start ? on : c.Length - on, out var p, out var f, out _); var o = Level(start ? f * -1f : f); float s = start ? on + ArriveMetres : c.Length - on - ArriveMetres;
+            c.Spline.FrameAt(start ? on : c.Length - on, out var p, out var f, out _); var o = Level(start ? f * -1f : f); float deep = Math.Min(ArriveMetres + Math.Max(0f, further), c.Length - on - 20f), s = start ? on + deep : c.Length - on - deep;
             c.Spline.FrameAt(s, out var q, out var h, out _); var into = Level(start ? h : h * -1f); var sec = c.SectionAt(s); float lane = 2f; foreach (var x in sec.LaneCentres.OrderBy(v => v)) if (x > 0.1f) { lane = x; break; }
             var right = new V3(into.Z, 0f, -into.X); return new GatePlace { Gate = g, At = p, Out = o, Half = c.MaxFormationHalf, ArriveAt = q + right * lane, ArriveFacing = into };
         }

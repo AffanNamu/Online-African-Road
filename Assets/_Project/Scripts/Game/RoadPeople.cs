@@ -20,11 +20,11 @@ namespace ARO.Game
         /// <summary>Test pages without a sign-in: a number made from the test driver's name. No server ever sees it.</summary>
         public static string TestId { get { var n = SmokeMode.NetName; if (n == null) return null; using (var h = System.Security.Cryptography.MD5.Create()) return new Guid(h.ComputeHash(System.Text.Encoding.UTF8.GetBytes(n))).ToString(); } }
 
-        GameServices _svc; DrivingSession _drive; RouteDefinition _route; CarNav _nav; public Action OpenConvoys;
+        GameServices _svc; DrivingSession _drive; RouteDefinition _route; CarNav _nav; public Action OpenConvoys; public Action<Gate, string> Follow; public Action StayBehind;
         // the meeting place
         NetworkVehicle _who; MeetPlace _place; string _name = ""; readonly Dictionary<ulong, float> _seen = new Dictionary<ulong, float>(); readonly HashSet<ulong> _there = new HashSet<ulong>(); static float _number; float _nextScan; bool _allSaid;
         // the card with a question
-        sealed class Ask { public string Icon, Text, More, Yes, No; public Action Do, Leave; public Func<bool> Holds; public float Until; }
+        sealed class Ask { public string Icon, Text, More, Yes, No; public Action Do, Leave; public Func<bool> Holds; public float Until; /** true: no answer is a yes */ public bool Else; }
         readonly List<Ask> _asks = new List<Ask>(); Ask _shown; GameObject _card; Text _text, _more, _yes, _no; Image _icon;
         // the sign in the world
         GameObject _sign; TextMesh _signText; Transform _pin;
@@ -33,9 +33,9 @@ namespace ARO.Game
 
         public void Init(GameServices svc, DrivingSession drive, RouteDefinition route, CarNav nav)
         {
-            Now = this; _svc = svc; _drive = drive; _route = route; _nav = nav; NetworkVehicle.Heard += Heard; NetworkVehicle.FriendNews += News;
+            Now = this; _svc = svc; _drive = drive; _route = route; _nav = nav; NetworkVehicle.Heard += Heard; NetworkVehicle.FriendNews += News; NetworkVehicle.Journey += Journey;
         }
-        void OnDestroy() { if (Now == this) Now = null; NetworkVehicle.Heard -= Heard; NetworkVehicle.FriendNews -= News; if (_sign != null) Destroy(_sign); }
+        void OnDestroy() { if (Now == this) Now = null; NetworkVehicle.Heard -= Heard; NetworkVehicle.FriendNews -= News; NetworkVehicle.Journey -= Journey; if (_sign != null) Destroy(_sign); }
 
         static double Clock => Time.unscaledTimeAsDouble;
         public static string NameOf(NetworkVehicle a) => a == null ? "A driver" : a.PlayerNameText.Replace('<', ' ');
@@ -149,6 +149,14 @@ namespace ARO.Game
             var r = await _svc.Friends.Send(id); bool had = !r.Ok && r.ErrorCode == "already_friends"; Debug.Log($"[People] friend request ok={r.Ok} {(r.Ok ? r.Value.status : r.ErrorCode)}"); if (!r.Ok && !had && r.ErrorCode != "request_pending") { Say(r.UserMessage, Severity.Warning); return (false, false); } return (true, had || r.Ok && r.Value.status == "accepted");
         }
 
+        // ------------------------------------------------------------------ the convoy drives on to another city
+        /// <summary>The leader has driven out of this map. Who says nothing comes along: that is what a convoy is.</summary>
+        void Journey(NetworkVehicle leader, string link)
+        {
+            if (_route == null || _route.Model == null) return; Gate gate = null; foreach (var g in GateKeeper.Network.GatesOf(_route.Model.Spec.routeId)) if (g.Link.id == link) gate = g; if (gate == null) { Debug.LogWarning("[People] the convoy leaves by a road this map does not have: " + link); return; }
+            string id = _svc.Convoys.CurrentConvoyId; _asks.Clear(); Put(new Ask { Icon = "ic_road", Text = "The convoy drives on to " + gate.There.name, More = Mathf.RoundToInt(gate.Link.km) + " km  \u00b7  you come along in a few seconds", Yes = "Come", No = "Stay", Do = () => { if (Follow != null) Follow(gate, id); }, Leave = () => { if (StayBehind != null) StayBehind(); }, Until = Time.unscaledTime + 10f, Else = true });
+        }
+
         // ------------------------------------------------------------------ the friends, wherever they are
         PersonDto[] _friends = new PersonDto[0]; float _friendsAt = -99f; string _friendsText = ""; bool _friendsLoading; public int FriendsVersion { get; private set; } public bool FriendsKnown { get; private set; } public PersonDto[] Friends => _friends; public bool SignedIn => _svc.Api.IsSignedIn; public bool InConvoy => _svc.Convoys.CurrentConvoyId != null;
         readonly HashSet<string> _invited = new HashSet<string>(); public bool Invited(string id) => _invited.Contains(id);
@@ -189,7 +197,7 @@ namespace ARO.Game
         void Update()
         {
             if (Time.unscaledTime >= _nextScan) { _nextScan = Time.unscaledTime + 0.25f; Scan(); if (_drive.Active) Invites(); }
-            for (int i = _asks.Count - 1; i >= 0; i--) if (Time.unscaledTime > _asks[i].Until || _asks[i].Holds != null && !_asks[i].Holds()) _asks.RemoveAt(i);
+            for (int i = _asks.Count - 1; i >= 0; i--) if (_asks[i].Else && Time.unscaledTime > _asks[i].Until) { var e = _asks[i]; _asks.RemoveAt(i); if (_shown == e) { _shown = null; if (_card != null) _card.SetActive(false); } e.Do(); return; } else if (Time.unscaledTime > _asks[i].Until || _asks[i].Holds != null && !_asks[i].Holds()) _asks.RemoveAt(i);
             var a = _drive.Active && _asks.Count > 0 ? _asks[0] : null; if (a != _shown) { _shown = a; if (a != null && _card == null) Build(); if (_card != null) _card.SetActive(a != null); if (a != null) Write(a); }
             if (a == null) return; if (UnityEngine.Input.GetKeyDown(KeyCode.Y)) Close(true); else if (UnityEngine.Input.GetKeyDown(KeyCode.N)) Close(false);
         }

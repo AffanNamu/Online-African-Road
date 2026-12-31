@@ -42,6 +42,14 @@ Players on the same street, in a convoy or in a race have a People page on the c
 - **Convoy invitations** come while driving as the same small card (Open / Later). They are read only when the bell's count grows.
 - Keys: P opens and closes the page, Y and N answer the card. `StreetRules.Protocol` is 4: older builds stay among themselves.
 
+## A convoy goes on to the next city (2027-01-01)
+The leader of a convoy that just drives may leave the map by any road (`GameFlowJourney`, `GateKeeper`). A member cannot: the sign says that the leader drives out first.
+1. The leader's game asks the server: `end_convoy_drive`, then `set_room_plan(drive, <next map>)`. If that fails nobody goes anywhere.
+2. It tells the others (`NetworkVehicle.JourneyRpc`, taken only from the host). They see "The convoy drives on to Kaduna" with Come / Stay; no answer within 10 seconds means Come. Stay leaves the convoy.
+3. Everybody loads the next map behind the travel cover, which says who is still awaited. Members say they are ready, the leader starts the drive (`start_convoy_drive`) with a new live session, and all come in by the same road in a row, 22 m apart, the leader in front.
+4. After 150 seconds without everybody the leader gets the convoy page and can start by hand.
+No change of the database. A shared job or a race stays in its map.
+
 ## Test
 `tools/webgl-online.js` (workflow `online.yml`, results on the branch `ci-online`): two separate browsers join a street of their own through the real service, look at each other, one drives past the other, the positions are compared, the traffic on the wire is measured, the host leaves and the other finds a street again. Test pages: `?smoke=drive&net=<word>&name=<name>[&netcam=1]`, on loopback pages only. Every other loopback page stays off the streets, so the browser tests of the rest of the game never meet a real player.
 `tools/webgl-rooms.js` (job `rooms` of the same workflow, results on the branch `ci-rooms`): two players on a throw-away database make a room, plan, get ready, start and play: a job, a drive in Kano, a race.

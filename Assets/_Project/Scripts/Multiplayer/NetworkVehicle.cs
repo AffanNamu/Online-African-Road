@@ -60,6 +60,12 @@ namespace ARO.Multiplayer
             var w = RoadTalk.Find(word); if (w == null || IsOwner || Muted || !_heard.Try(Time.unscaledTimeAsDouble)) return; if (_car != null) _car.Say(w.Text); Heard?.Invoke(this, w);
         }
 
+        /// <summary>The convoy's leader drives out of this map by this road: everybody else hears it and comes along (GameFlow.LeadConvoy).</summary>
+        public void TellJourney(string link) { if (IsOwner && IsSpawned) JourneyRpc(new FixedString64Bytes(link ?? "")); }
+        public static event System.Action<NetworkVehicle, string> Journey;
+        [Rpc(SendTo.NotOwner, RequireOwnership = true)]
+        void JourneyRpc(FixedString64Bytes link) { if (!IsOwner && NetVisualContext.InConvoy() && OwnerClientId == NetworkManager.ServerClientId) Journey?.Invoke(this, link.ToString()); }      // the leader's game hosts the convoy
+
         /// <summary>To one player only: the question to be friends or the answer. `id`: the local player's own number, with a question or a yes.</summary>
         public void TellFriend(NetworkVehicle to, FriendWord what, string id)
         {

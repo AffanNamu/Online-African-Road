@@ -25,6 +25,7 @@ namespace ARO.Game
                 else { RenderingRig.Scale = _scale; foreach (var w in _was) if (w.Key != null) w.Key.cullingMask = w.Value; _was.Clear(); foreach (var c in _sheets) if (c != null) c.enabled = true; _sheets.Clear(); }
                 Debug.Log($"[Eyes] {(_shut ? "shut" : "open")} frames={_frames / Mathf.Max(0.1f, Time.realtimeSinceStartup - _t0):F1}/s"); _frames = 0; _t0 = Time.realtimeSinceStartup;
             }
+            if (k.f10Key.wasPressedThisFrame && SmokeMode.E2E) { var g = FindFirstObjectByType<GateKeeper>(); if (g != null) g.TestLeave(); }
             if (k.f8Key.wasPressedThisFrame) { _side = !_side; _dir = Vector3.zero; Debug.Log("[Eyes] side " + _side); }
         }
 

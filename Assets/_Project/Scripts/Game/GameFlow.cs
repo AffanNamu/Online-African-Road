@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace ARO.Game
 {
     /// <summary>Menu/screen state machine: Login -> Menu -> JobBoard / Garage / Profile -> Driving.</summary>
-    public class GameFlow : MonoBehaviour
+    public partial class GameFlow : MonoBehaviour
     {
         enum Screen { Login, Menu, Jobs, Garage, Profile, Convoy, Bus, Shop }
 
@@ -177,7 +177,7 @@ namespace ARO.Game
 
         void ShowLogin(string info)
         {
-            GateKeeper.TravelCover.Hide();
+            GateKeeper.TravelCover.Release(); GateKeeper.TravelCover.Hide();
             if (_panel != null) Destroy(_panel.gameObject);
             if (_login != null) Destroy(_login.gameObject);
             if (_dash != null) Destroy(_dash.gameObject);
@@ -399,10 +399,11 @@ namespace ARO.Game
         /// <summary>After a reload for a room: ask the server what the room is now and go on. False when there is nothing to go on with.</summary>
         async Task<bool> ContinueRoom()
         {
-            string id = _roomAfterLoad; _roomAfterLoad = null; if (id == null || _svc.Profile == null) return false;
+            string id = _roomAfterLoad; _roomAfterLoad = null; bool journey = _journey; _journey = false; if (!journey || id == null) GateKeeper.TravelCover.Release(); if (id == null || _svc.Profile == null) return false;
             var r = await _svc.Convoys.LoadMine(); var c = r.Ok && r.Value.convoy != null && r.Value.convoy.Exists ? r.Value.convoy : null;
             Debug.Log($"[Room] world ready, room {(c != null && c.id == id ? c.phase : "gone")}");
-            if (c == null || c.id != id) { Toast("The convoy is not there any more.", 6f, NoticeLevel.Bad); return true; }
+            if (c == null || c.id != id) { GateKeeper.TravelCover.Release(); GateKeeper.TravelCover.Hide(); Toast("The convoy is not there any more.", 6f, NoticeLevel.Bad); return true; }
+            if (journey) { await GoOnTogether(c); return true; }
             if (!c.is_leader && !c.Driving) { if (_dash != null) _dash.OpenMultiplayer(); return true; }      // the leader went back to the lobby meanwhile
             await ConvoyDriveFlow(c); return true;
         }
@@ -430,7 +431,7 @@ namespace ARO.Game
         }
 
         /// <summary>By road into the next map (GateKeeper): the same change of the world as on the world map, only the car comes in by the road it left on.</summary>
-        public void TravelTo(ARO.NetCore.Gate gate) { if (SmokeMode.Drive) SmokeMode.Travelled = gate.There.route; _ = ReloadWorld(DriveRegions.Get(gate.There.route), null); }
+        public void TravelTo(ARO.NetCore.Gate gate) { if (_svc.Convoys.CurrentConvoyId != null) { LeadConvoy(gate); return; } if (SmokeMode.Drive) SmokeMode.Travelled = gate.There.route; _ = ReloadWorld(DriveRegions.Get(gate.There.route), null); }
 
         /// <summary>Loads another world (every world system is built for one route); the saved session signs the player straight back in. With a room, the room's drive goes on there; without one, free drive.</summary>
         async Task ReloadWorld(DriveRegion target, string room)

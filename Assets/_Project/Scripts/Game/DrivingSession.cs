@@ -76,7 +76,7 @@ namespace ARO.Game
         {
             if (Vehicle != null) Destroy(Vehicle.gameObject);
             if (!_defs.TryGetValue(owned.definition_id, out var def)) { Say("Unknown vehicle model: " + owned.definition_id, 8f, ARO.NetCore.Severity.Error); return; }
-            if (at == null && GateKeeper.TakeArrival(_route.Model, out var gateAt, out var gateFacing)) { at = gateAt; facing = gateFacing; }      // the car came here by road from another map
+            if (at == null && GateKeeper.TakeArrival(_route.Model, out var gateAt, out var gateFacing, InRow ? StartSlot * ARO.NetCore.RoomPlan.SlotGapM : 0f)) { at = gateAt; facing = gateFacing; }      // the car came here by road from another map
             else if (at == null && _route.Model != null && LastPlace.Take(_route.Model.Spec.routeId, def.id, out var lastAt, out var lastFacing)) { at = lastAt; facing = lastFacing; Say("You are back where you were.", 6f); }      // test pages: the phone loaded the page again
             else if (at == null && Place(def, out var placeAt, out var placeFacing)) { at = placeAt; facing = placeFacing; }      // a truck in its warehouse, a car at its home
             InRow = false;

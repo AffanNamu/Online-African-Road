@@ -86,6 +86,15 @@ async function social(a, b, label) {
   await b.page.keyboard.press('F9', { delay: 1500 }); const g0 = gap(); n = b.logs.length; await b.page.keyboard.down('w'); let near = null; for (let i = 0; i < 120 && !(near = b.logs.slice(n).find(l => /You are at the meeting place/.test(l))); i++) await sleep(250); await b.page.keyboard.up('w'); await b.page.keyboard.down('Space'); await sleep(4000);
   check(`${b.name} arrives at the meeting place`, near, `from ${g0.toFixed(0)} m away to ${gap().toFixed(0)} m`); const all = [await a.wait(/\[People\] there=2 of 2/, 10), await b.wait(/\[People\] there=2 of 2/, 10)]; check('both games count both of them there', all[0] && all[1], all.join(' | ')); await b.page.keyboard.press('F9', { delay: 1500 }); await sleep(6000); await Promise.all([a.shot(`${label}-13-together-${a.name.toLowerCase()}`), b.shot(`${label}-13-together-${b.name.toLowerCase()}`)]); await b.page.keyboard.up('Space');
 }
+/** The leader drives out of the city: the convoy goes on together in the next one. */
+async function journey(a, b) {
+  console.log('--- the convoy goes on to the next city'); for (const p of [a, b]) { await p.page.setViewportSize({ width: 1024, height: 576 }); p.mark = p.logs.length; } await a.page.keyboard.press('F10', { delay: 1500 });
+  const lead = await a.wait(/\[Journey\] the leader goes on to (\S+)/, 20, a.mark); check('the leader drives out of Kano', lead, lead || a.logs.slice(a.mark).filter(l => /\[Gate\]/.test(l)).pop()); if (!lead) return; const to = /goes on to (\S+)/.exec(lead)[1];
+  const card = await b.wait(/\[People\] asks: The convoy drives on to/, 30, b.mark); check('the friend hears where the convoy goes', card, card); await sleep(1200); await b.shot('drive-20-the-convoy-goes-on'); const along = await b.wait(/\[Journey\] coming along to/, 40, b.mark); check('and comes along', along, along);
+  await sleep(4000); await b.shot('drive-21-travelling'); const there = await Promise.all([a, b].map(p => p.wait(/\[Journey\] together again/, 240, p.mark))); check('both go on together in the next city', there[0] && there[1], there.join(' | ') + ' ' + [a, b].map(p => p.logs.slice(p.mark).filter(l => /\[Journey\]/.test(l)).pop()).join(' | '));
+  const road = await Promise.all([a, b].map(p => p.wait(/\[Gate\] arrived from/, 120, p.mark))); check('both came in by the road', road[0] && road[1], road.join(' | ')); check('the server has the convoy there, on the road', db(`select place || ' ' || phase from convoys where leader_id = '${a.id}' and disbanded_at is null`) === `${to} driving`, db(`select place || ' ' || phase from convoys where leader_id = '${a.id}'`));
+  const s = await Promise.all([seen(a, b.name), seen(b, a.name)]); check('they see each other there', s[0] && s[1], s.join(' | ')); await sleep(15000); await Promise.all([a.shot('drive-22-in-the-next-city-leader'), b.shot('drive-22-in-the-next-city-friend')]);
+}
 /** A friend who drives alone is invited to the convoy: the question comes while they drive. */
 async function invited(leader, name) {
   console.log('--- an invitation while driving'); const p = await player(name); await p.click('Btn_RoutesMap', /\[WorldMap\] opened/, 40); const far = await p.click('City_abuja', /\[WorldMap\] selected city=abuja/, 30, 2); if (!far) await p.click('City_kano', /\[WorldMap\] selected city=kano/, 30); await p.click(far ? 'Btn_Drive_ng_abuja_central' : 'Btn_Drive_ng_kano_city', null); const on = await p.wait(/\[Drive\] ground ready/, 240); check(`${name} drives alone`, on, on); if (!on) return; await sleep(5000);
@@ -107,7 +116,7 @@ const over = async r => { for (const p of [r.a, r.b]) check(`${p.name}: no excep
     }
     if (want('drive')) {
       const r = await room('drive', 'Bola', 'Chidi', async a => { check('the leader chose Kano', await a.click('Btn_PlanPick_ngkanocity', /\[Multiplayer\] plan=drive place=ng-kano-city .* ok=True/)); }, 'ng-kano-city');
-      await sleep(6000); await Promise.all([r.a.shot('drive-4-bola'), r.b.shot('drive-4-chidi')]); await drive(r.a, r.b, 15); await social(r.a, r.b, 'drive'); await r.b.browser.close(); await invited(r.a, 'Dayo'); await over(r);
+      await sleep(6000); await Promise.all([r.a.shot('drive-4-bola'), r.b.shot('drive-4-chidi')]); await drive(r.a, r.b, 15); await social(r.a, r.b, 'drive'); await journey(r.a, r.b); await r.b.browser.close(); await invited(r.a, 'Dayo'); await over(r);
     }
     if (want('race')) {
       const r = await room('race', 'Emeka', 'Zainab', async a => { await a.click('Btn_Plan_race', null); await sleep(2000); await a.shot('race-1b-choose-race'); check('the leader chose a race', await a.click('Btn_PlanPick_street', /\[Multiplayer\] plan=race place=ng-kano-raceway race=street .* ok=True/)); }, 'ng-kano-raceway');
@@ -134,7 +143,7 @@ const over = async r => { for (const p of [r.a, r.b]) check(`${p.name}: no excep
       for (const p of [a, b]) await p.page.keyboard.press('F9', { delay: 1500 }); await sleep(6000); await Promise.all([a.shot('quick-4-result-tunde'), b.shot('quick-4-result-halima')]); await over({ a, b });
     }
   } catch (e) { check('the test ran to its end', false, String(e).slice(0, 400)); }
-  const keep = all.filter(l => /\[(Online|Session|Room|RoomRace|QuickRace|Race|Multiplayer|Route|Drive|Perf|Smoke|Bump|Eyes|People|CarScreen|CarNav)\]|HTTP|PAGEERROR|CLICK|TARGET \w+:|rror|xception|arning/.test(l)).map(l => l.slice(0, 420)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 6000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
+  const keep = all.filter(l => /\[(Online|Session|Room|RoomRace|QuickRace|Race|Multiplayer|Route|Drive|Perf|Smoke|Bump|Eyes|People|CarScreen|CarNav|Journey|Gate|Start)\]|HTTP|PAGEERROR|CLICK|TARGET \w+:|rror|xception|arning/.test(l)).map(l => l.slice(0, 420)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 6000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   if (results.some(r => !r.ok)) { console.log('--- what the games said'); keep.filter(l => !/ at=\d|\[Perf\]|\[Drive\] t=/.test(l)).slice(-160).forEach(l => console.log(l.slice(0, 300))); }
   for (const b of open) await b.close().catch(() => { }); process.exit(results.length && results.every(r => r.ok) ? 0 : 1);
 })();
