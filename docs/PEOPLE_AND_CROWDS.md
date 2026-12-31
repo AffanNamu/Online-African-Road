@@ -104,7 +104,7 @@ Every danfo has a conductor (`CrowdPlanner.Conductor`): he steps out before anyb
 ## 7. The tyre mender beside the road
 
 `NetCore/RoadsideStands.cs` puts the stand of a vulcaniser behind the walkway of a town's streets: on the wide roads every few hundred metres, here and there in a small street, always on free and level ground, looking to
-the road. It follows from the map alone (every player sees the same ones) and moves no prop of the map: 184 in Kano, 206 in Yola, 40 on Lagos Island when it was written. The man behind the bench is one of the crowd
+the road. It follows from the map alone (every player sees the same ones) and moves no prop of the map: 319 in Kano, 354 in Yola, 67 on Lagos Island when it was written. The man behind the bench is one of the crowd
 (`CrowdAgent.Stand`), so he goes home at night; walkers and shop customers keep clear of the stand. `World/StandRenderer.cs` draws the near ones with the traffic's own material from one model
 (`tools/blender/vehicle_kit/stand.py`, about 0.1 MB to download, fetched when the first stand comes near). A car that stops beside one can buy new tyres there (`Game/TyreStop.cs`): the same request to the server as the
 Garage's button (docs/VEHICLE_CARE.md), on the same button as at a fuel pump; a server without the vehicle care offers nothing. Test page: `?smoke=drive&people=1&street=tyres`.

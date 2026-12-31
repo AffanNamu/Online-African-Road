@@ -31,7 +31,7 @@ namespace ARO.NetCore
         static List<Wish> Wishes(RouteModel m) => _wishes.GetValue(m, model =>
         {
             var l = new List<Wish>(); foreach (var st in CrowdPlanner.Stretches(model))
-                for (float a = Every * Mathx.Hash01(model.Spec.seed ^ st.Key, (int)st.S0, 211); a < st.Length; a += Every) { if (st.Length < 40f) break; bool wide = st.C.SectionAt(st.S0 + a).PavedHalfWidth >= 6f; if (Mathx.Hash01(model.Spec.seed ^ st.Key, (int)(st.S0 + a), 223) > (wide ? 0.60f : 0.10f)) continue;      // most of them on the wide roads, where the vehicles are
+                for (float a = Every * Mathx.Hash01(model.Spec.seed ^ st.Key, (int)st.S0, 211); a < st.Length; a += Every) { if (st.Length < 40f) break; bool wide = st.C.SectionAt(st.S0 + a).PavedHalfWidth >= 6f; if (Mathx.Hash01(model.Spec.seed ^ st.Key, (int)(st.S0 + a), 223) > (wide ? 0.85f : 0.20f)) continue;      // most of them on the wide roads, where the vehicles are
                     var p = st.Slice(a, a, 4f); if (p.Length > 0) l.Add(new Wish { On = st, A = a, X = p[0].X, Z = p[0].Z }); }
             return l;
         });

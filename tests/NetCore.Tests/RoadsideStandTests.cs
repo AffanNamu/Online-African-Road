@@ -12,7 +12,7 @@ public class RoadsideStandTests
     static readonly Dictionary<string, PropDef> Defs = Fx.LoadCatalog().props.ToDictionary(p => p.id);
     static PropDef Def(string id) => Defs.TryGetValue(id, out var d) ? d : null;
 
-    [Theory] [InlineData("ng-kano-city", 30, 400)] [InlineData("ng-lagos-island", 10, 120)] [InlineData("ng-yola-city", 30, 400)]
+    [Theory] [InlineData("ng-kano-city", 60, 600)] [InlineData("ng-lagos-island", 20, 160)] [InlineData("ng-yola-city", 60, 600)]
     public void TheyStandOnFreeGroundBesideTheRoad(string route, int least, int most)
     {
         var m = RouteModel.Build(TrafficNetworkTests.Load(route)); var stands = new List<RoadsideStand>(); var people = new List<CrowdAgent>(); var props = new List<PropInstance>(); int men = 0;
