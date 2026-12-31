@@ -15,37 +15,37 @@
  {
   "n": "the right thumb drives the car",
   "ok": true,
-  "d": "[Touch] t=10.02 steer=0.00 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=25.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+  "d": "[Touch] t=9.43 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=37.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
  },
  {
   "n": "the left thumb steers at the same time",
   "ok": true,
-  "d": "[Touch] t=19.51 steer=0.27 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=112.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=6.4\n"
+  "d": "[Touch] t=18.51 steer=0.36 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=110.7 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=6.4\n"
  },
  {
   "n": "and the other way",
   "ok": true,
-  "d": "[Touch] t=29.62 steer=-0.45 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=60.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=-13.1\n"
+  "d": "[Touch] t=26.69 steer=-0.45 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=41.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=-7.7\n"
  },
  {
   "n": "the brake stops it",
   "ok": true,
-  "d": "[Touch] t=40.10 steer=0.00 gas=0.00 brake=0.00 hand=True gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+  "d": "[Touch] t=39.58 steer=0.00 gas=0.00 brake=0.00 hand=True gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
  },
  {
   "n": "and holds it, without going into reverse",
   "ok": true,
-  "d": "[Touch] t=42.64 steer=0.00 gas=0.00 brake=0.00 hand=True gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+  "d": "[Touch] t=40.95 steer=0.00 gas=0.00 brake=0.00 hand=True gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
  },
  {
   "n": "the lever goes to R",
   "ok": true,
-  "d": "[Touch] t=45.27 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+  "d": "[Touch] t=44.91 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
  },
  {
   "n": "in R the gas goes back",
-  "ok": true,
-  "d": "[Touch] t=47.01 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=4.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+  "ok": false,
+  "d": "[Touch] t=65.33 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
  },
  {
   "n": "and the brake stops it there too",
@@ -94,7 +94,7 @@
  {
   "n": "no control covers the car's own screen (a corner of 5% at most on the smallest phone)",
   "ok": true,
-  "d": "none 0.0%; screen at 599,130 163 x 93; [Touch] head turn=5.0 wider=2\n"
+  "d": "none 0.0%; screen at 598,131 162 x 93; [Touch] head turn=5.0 wider=2\n"
  },
  {
   "n": "the menu button reaches the menu",
