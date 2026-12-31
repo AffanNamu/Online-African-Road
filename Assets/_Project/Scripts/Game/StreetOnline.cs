@@ -1,4 +1,3 @@
-using System.Text;
 using System.Threading.Tasks;
 using ARO.Multiplayer;
 using ARO.NetCore;
@@ -25,18 +24,6 @@ namespace ARO.Game
 
         /// <summary>Other players on this street who sit in a vehicle.</summary>
         public static int Others { get { if (_it == null || !_it._svc.Session.IsStreet) return 0; int n = 0; foreach (var a in NetworkVehicle.Active) if (!a.IsMine && a.Shown != null) n++; return n; } }
-
-        /// <summary>The little panel in the drive: who is on the road here and how far away.</summary>
-        public static string PanelText(Vector3 from)
-        {
-            var sb = new StringBuilder(); sb.Append("ON THIS ROAD  (").Append(Others + 1).Append(")\n");
-            foreach (var a in NetworkVehicle.Active)
-            {
-                if (a.IsMine || a.Shown == null) continue; float d = Vector3.Distance(from, a.transform.position);
-                sb.Append(a.PlayerNameText.Replace('<', ' ')).Append("  ").Append(d >= 1000f ? (d / 1000f).ToString("0.0") + " km" : Mathf.RoundToInt(d) + " m").Append('\n');
-            }
-            return sb.Append("<color=#f9b521>Touch to talk or meet</color>").ToString();
-        }
 
         /// <summary>Leave the street now (a convoy starts, another world loads, sign-out). With `stay` it does not look for another one.</summary>
         public static async Task StandDown(bool stay = false)

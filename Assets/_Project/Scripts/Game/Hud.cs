@@ -27,7 +27,7 @@ namespace ARO.Game
         public PumpStop Pump; public System.Action OpenPeople;
         Text _pumpLine; GameObject _refuelBtn; bool _refuelLogged;
         Text _jobTitle;
-        Text _unit, _speed, _gear, _job1, _job2, _jobReward, _wallet, _convoy, _indicators, _prompt;
+        Text _unit, _speed, _gear, _job1, _job2, _jobReward, _wallet, _indicators, _prompt;
         Image _arc, _fuelFill, _dmgFill, _progress; RectTransform _needle; GameObject _root, _jobCard, _convoyPanel;
         Text[] _toast = new Text[3]; Image[] _toastBg = new Image[3];
         Text _camName; Button _camBtn; int _camShown = -1; bool _camLogged;
@@ -149,7 +149,9 @@ namespace ARO.Game
         {
             var panel = UIGfx.Panel(t, "Convoy", Glass, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-300, -170), new Vector2(-28, 60));
             _convoyPanel = panel.gameObject; var open = _convoyPanel.AddComponent<Button>(); open.transition = Selectable.Transition.None; open.targetGraphic = panel; panel.raycastTarget = true; open.onClick.AddListener(() => { if (OpenPeople != null) OpenPeople(); });      // a touch on the list opens the People page: talk, meet, make friends
-            _convoy = UIKit.Label(panel.transform, "", 20, UIKit.TextCol, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, new Vector2(18, 14), new Vector2(-18, -14));
+            _crewRt = panel.rectTransform; _crewRt.offsetMin = new Vector2(-346, -170); var p = panel.transform; _crewHead = Ui.Label(p, "", "Bold", 24, Brand.Gold, 20, 10, 150, 34, TextAnchor.MiddleLeft); _crewState = Ui.Label(p, "", "SemiBold", 20, Brand.Muted, 150, 10, 148, 34, TextAnchor.MiddleRight);
+            for (int i = 0; i < CrewRows; i++) { float y = 48 + i * 38; var row = new CrewRow { Go = Ui.Box(p, "Driver" + i, 0, y, 318, 38).gameObject }; row.Crown = Ui.Icon(row.Go.transform, "ic_crown", Brand.Gold, 20, 8, 22); row.Name = Ui.Label(row.Go.transform, "", "SemiBold", 24, Color.white, 20, 0, 180, 38, TextAnchor.MiddleLeft); row.Far = Ui.Label(row.Go.transform, "", "Regular", 22, Brand.Muted, 178, 0, 120, 38, TextAnchor.MiddleRight); _crew[i] = row; }
+            _crewHint = Ui.Label(p, "Touch to talk or meet", "Regular", 21, Brand.Muted, 20, 0, 280, 34, TextAnchor.MiddleLeft);
         }
 
         void BuildToasts(Transform t)
@@ -300,34 +302,40 @@ namespace ARO.Game
             bool live = NetworkVehicle.Players.Count > 0;
             int near = hasInfo || live ? 0 : StreetOnline.Others;
             Show(_convoyPanel, hasInfo || live || near > 0 && !_inside);      // the others of a street are on the map of the tablet
-            if (near > 0 && _inside) return; if (near > 0) { _convoy.text = StreetOnline.PanelText(_s != null && _s.Vehicle != null ? _s.Vehicle.transform.position : Vector3.zero); return; }
+            if (near > 0 && _inside || Time.unscaledTime < _nextCrew) return; _nextCrew = Time.unscaledTime + 0.25f; _lines.Clear(); var at = _s != null && _s.Vehicle != null ? _s.Vehicle.transform.position : Vector3.zero;
+            if (near > 0) { foreach (var a in NetworkVehicle.Active) if (!a.IsMine && a.Shown != null) _lines.Add(LineOf(a.PlayerNameText, a.transform.position, at, false)); _lines.Sort((a, b) => a.Metres.CompareTo(b.Metres)); DrawCrew("On this road", (near + 1) + " drivers", Brand.Muted); return; }
             if (!hasInfo && !live) return;
-            var sb = new System.Text.StringBuilder();
+            var avatars = new System.Collections.Generic.Dictionary<string, (double x, double z)>(System.StringComparer.OrdinalIgnoreCase); string mine = null;
+            foreach (var a in NetworkVehicle.Active) { string n = a.PlayerNameText; if (string.IsNullOrEmpty(n)) continue; avatars[n] = (a.transform.position.x, a.transform.position.z); if (a.IsMine) mine = n; }
             if (!hasInfo)
             {   // a live session without server data (e.g. the convoy call failed): show only what the session itself can say
-                sb.Append($"CONVOY  ({NetworkVehicle.Players.Count})\n"); var ldr = NetworkVehicle.Players.Leader;
-                foreach (var m in NetworkVehicle.Players.Members) sb.Append(m.Name).Append(m == ldr ? "  leader\n" : "\n");
-                _convoy.text = sb.ToString(); return;
+                var ldr = NetworkVehicle.Players.Leader; foreach (var m in NetworkVehicle.Players.Members) _lines.Add(LineOf(m.Name, avatars, at, m == ldr, mine, true)); DrawCrew("Convoy", NetworkVehicle.Players.Count + " drivers", Brand.Muted); return;
             }
-            var avatars = new System.Collections.Generic.Dictionary<string, (double x, double z)>(System.StringComparer.OrdinalIgnoreCase);
-            foreach (var a in NetworkVehicle.Active) { string n = a.PlayerNameText; if (!string.IsNullOrEmpty(n)) avatars[n] = (a.transform.position.x, a.transform.position.z); }
             var rows = LiveRoster.Build(info.members.Select(m => (m.display_name, m.is_leader, m.connected)), avatars, null, info.phase);
             var ui = ConvoyStates.Derive(new ConvoyFacts { InConvoy = true, Phase = info.phase, Session = _svc.Session.State, AnyMemberReady = false });
-            string state = ConvoyStates.Label(ui); string col = ui == ConvoyUiState.Reconnecting ? "#f66" : ui == ConvoyUiState.InSession ? "#5ecb7c" : "#f9b521";
-            sb.Append($"CONVOY  <color={col}>{state}</color>\n");
-            var spline = _s != null && _s.Route != null && _s.Route.Model != null ? _s.Route.Model.Main.Spline : null; float length = spline != null ? _s.Route.Model.Main.Length : 0f;
-            foreach (var r in rows)
-            {
-                string detail = "";
-                if (r.Present)
-                {
-                    if (r.DistanceToLeaderM.HasValue) detail += "  " + (r.DistanceToLeaderM.Value >= 1000 ? (r.DistanceToLeaderM.Value / 1000.0).ToString("0.0") + " km" : Mathf.RoundToInt((float)r.DistanceToLeaderM.Value) + " m");
-                    if (spline != null && avatars.TryGetValue(r.Name, out var pos) && spline.Nearest((float)pos.x, (float)pos.z, 400f, out float sAlong, out float lat, out float dist) && length > 1f) detail += "  " + Mathf.RoundToInt(sAlong / length * 100f) + "%";
-                }
-                sb.Append(r.Name).Append(r.IsLeader ? "  leader" : "").Append(r.Present ? detail : "  <color=#f66>disconnected</color>").Append('\n');
-            }
-            _convoy.text = sb.ToString();
+            foreach (var r in rows) _lines.Add(LineOf(r.Name, avatars, at, r.IsLeader, mine, r.Present)); DrawCrew("Convoy", ConvoyStates.Label(ui), ui == ConvoyUiState.Reconnecting ? Brand.Bad : ui == ConvoyUiState.InSession ? Brand.Good : Brand.Gold);
         }
+
+        // ---- the list itself: at most five drivers, the nearest or the convoy's order; the whole list is on the People page
+        const int CrewRows = 5; sealed class CrewRow { public GameObject Go; public Image Crown; public Text Name, Far; } struct CrewLine { public string Name, Far; public float Metres; public bool Leader, Gone, Me; }
+        readonly CrewRow[] _crew = new CrewRow[CrewRows]; readonly System.Collections.Generic.List<CrewLine> _lines = new System.Collections.Generic.List<CrewLine>(); RectTransform _crewRt; Text _crewHead, _crewState, _crewHint; float _nextCrew;
+        static CrewLine LineOf(string name, Vector3 p, Vector3 from, bool leader) { float m = new Vector2(p.x - from.x, p.z - from.z).magnitude; return new CrewLine { Name = (name ?? "").Replace('<', ' '), Metres = m, Far = NavWords.Metres(m), Leader = leader }; }
+        static CrewLine LineOf(string name, System.Collections.Generic.Dictionary<string, (double x, double z)> avatars, Vector3 from, bool leader, string mine, bool present)
+        {
+            if (mine != null && string.Equals(name, mine, System.StringComparison.OrdinalIgnoreCase)) return new CrewLine { Name = "You", Far = "", Leader = leader, Me = true };
+            if (!present || !avatars.TryGetValue(name ?? "", out var p)) return new CrewLine { Name = (name ?? "").Replace('<', ' '), Far = "Not here", Leader = leader, Gone = true }; return LineOf(name, new Vector3((float)p.x, 0f, (float)p.z), from, leader);
+        }
+        void DrawCrew(string head, string state, Color stateColor)
+        {
+            Put(_crewHead, head); Put(_crewState, state); _crewState.color = stateColor; int more = _lines.Count - CrewRows, n = Mathf.Min(_lines.Count, CrewRows);
+            for (int i = 0; i < CrewRows; i++)
+            {
+                var row = _crew[i]; bool on = i < n; Show(row.Go, on); if (!on) continue; var l = _lines[i]; if (row.Crown.enabled != l.Leader) row.Crown.enabled = l.Leader; float x = l.Leader ? 48 : 20; var rt = row.Name.rectTransform; if (Mathf.Abs(rt.anchoredPosition.x - x) > 0.5f) rt.anchoredPosition = new Vector2(x, rt.anchoredPosition.y);
+                CarGlance.Fit(row.Name, l.Name, 200f - x); row.Name.color = l.Gone ? Brand.Muted : l.Me ? Brand.Gold : Color.white; Put(row.Far, l.Far); row.Far.color = l.Gone ? Brand.Bad : Brand.Muted;
+            }
+            Put(_crewHint, more > 0 ? "and " + more + " more: touch to see all" : "Touch to talk or meet"); float y = 48 + n * 38 + 2; var h = _crewHint.rectTransform; h.anchoredPosition = new Vector2(h.anchoredPosition.x, -y); float tall = y + 40f, top = _crewRt.offsetMax.y; if (Mathf.Abs(_crewRt.offsetMin.y - (top - tall)) > 0.5f) _crewRt.offsetMin = new Vector2(_crewRt.offsetMin.x, top - tall);
+        }
+        static void Put(Text t, string s) { if (t.text != s) t.text = s; }
 
         void DrawToasts()
         {
