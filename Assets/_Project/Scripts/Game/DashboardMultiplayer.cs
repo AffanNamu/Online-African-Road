@@ -78,8 +78,8 @@ namespace ARO.Game
         void BuildMpTop()
         {
             Ui.Icon(_stage, "ic_people", Gold, 322, 138, 56);
-            var t = Ui.Label(_stage, "Multiplayer", "ExtraBold", 52, White, 396, 128, 600, 64); Ui.Drop(t, 0.5f);
-            Ui.Label(_stage, "Drive together, join convoys, meet other drivers and explore Africa as a community.", "Regular", 20, new Color(0.84f, 0.86f, 0.9f), 396, 186, 1000, 28);
+            var t = Ui.Label(_stage, "Multiplayer", "ExtraBold", 46, White, 396, 122, 600, 56); Ui.Drop(t, 0.5f);
+            Ui.Label(_stage, "Drive together, join convoys, meet other drivers and explore Africa as a community.", "Regular", 20, new Color(0.84f, 0.86f, 0.9f), 396, 174, 1000, 28);
             const float sx = 1542, sy = 134, sw = 355, sh = 50;
             Ui.Outlined(_stage, "MpSearchBox", new Color(0.05f, 0.055f, 0.075f, 0.92f), new Color(1, 1, 1, 0.16f), sx, sy, sw, sh, 14);
             var c = new Color(0.82f, 0.84f, 0.88f);
@@ -391,14 +391,14 @@ namespace ARO.Game
         {
             const float X = 1442, Y = 263, W = 455, H = 481;
             Ui.Outlined(_stage, "YourConvoyPanel", PanelFill, PanelLine, X, Y, W, H, 20);
-            Ui.Label(_stage, "Your Convoy", "Bold", 26, White, X + 20, Y + 12, 240, 34);
+            Ui.Label(_stage, "Your Convoy", "Bold", 24, White, X + 20, Y + 13, 180, 32);
             _areas.RemoveAll(a => a.Name == "mp_members" || a.View == null);
             if (_mpMineState == LoadState.Idle || _mpMineState == LoadState.Loading) { Ui.Label(_stage, "Loading your convoy...", "Regular", 18, Muted, X + 22, Y + 70, 380, 26); return; }
             if (_mpMineState == LoadState.Unavailable) { Ui.Label(_stage, "Your convoy is unavailable.", "SemiBold", 19, Brand.Bad, X + 22, Y + 70, 400, 26); Ui.Paragraph(_stage, _mpMineErr ?? "Please try again.", "Regular", 16, Soft, X + 22, Y + 100, 400, 44); Ui.Rounded(_stage, "RetryBg", Gold, X + 22, Y + 160, 150, 40, 10); Ui.Label(_stage, "Try again", "Bold", 17, Ink, X + 22, Y + 168, 150, 24, TextAnchor.UpperCenter); Ui.Click(_stage, "Btn_RetryMine", X + 22, Y + 160, 150, 40, () => _ = LoadMine()); return; }
             if (_mpMine == null) { BuildNoConvoy(X, Y, W, H); return; }
             var c = _mpMine; bool leader = c.is_leader, driving = c.Driving;
             var ui = MpState(); Color sc = StateColor(ui);
-            Ui.Disc(_stage, "PhaseDot", sc, X + 190, Y + 22, 12); Ui.Label(_stage, ConvoyStates.Label(ui), "SemiBold", 17, sc, X + 208, Y + 17, 150, 24);
+            Ui.Disc(_stage, "PhaseDot", sc, X + 200, Y + 23, 12); Ui.Label(_stage, ConvoyStates.Label(ui), "SemiBold", 17, sc, X + 219, Y + 17, 130, 24);
             Ui.Label(_stage, c.member_count + "/" + c.capacity, "SemiBold", 18, White, X + W - 112, Y + 17, 60, 24, TextAnchor.UpperRight);
             Ui.Rounded(_stage, "GearBg", new Color(1, 1, 1, 0.10f), X + W - 46, Y + 12, 32, 32, 9); Ui.Icon(_stage, "ic_gear", White, X + W - 42, Y + 16, 24);
             Ui.Click(_stage, "Btn_ConvoyManage", X + W - 46, Y + 12, 32, 32, OpenManageDialog);

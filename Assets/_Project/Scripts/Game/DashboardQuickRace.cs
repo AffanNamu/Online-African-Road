@@ -12,7 +12,15 @@ namespace ARO.Game
     {
         string _quick, _quickRace; float _quickSince, _quickLook, _quickGo; bool _quickSaid;      // the convoy a quick race is in: it starts by itself, and brings its players onto the road by itself
         static QuickRace.Open[] Waiting(OpenConvoyList l) => (l.items ?? new OpenConvoy[0]).Select(c => new QuickRace.Open { Id = c.id, Activity = c.activity, Place = c.place, Race = c.race, Phase = c.phase, Members = c.member_count, Capacity = c.capacity, Joinable = c.joinable, Password = c.has_password }).ToArray();
-        void QuickIn(string race) { _quick = _mpMine != null ? _mpMine.id : null; _quickRace = race; _quickSince = Time.unscaledTime; _quickLook = Time.unscaledTime + QuickRace.LookEvery(0f); _quickGo = -1f; _quickSaid = false; }
+        void QuickIn(string race) { _quick = _mpMine != null ? _mpMine.id : null; _quickRace = race; _quickSince = Time.unscaledTime; _quickLook = Time.unscaledTime + QuickRace.LookEvery(0f); _quickGo = -1f; _quickSaid = false; Refill("MpMain", BuildMpMain); }
+        /// <summary>In the lobby of a quick race: what happens next, so that nobody wonders what to press.</summary>
+        void BuildQuickNote(float X, float Y, float W, int rows)
+        {
+            var c = _mpMine; if (_quick == null || c == null || c.id != _quick || c.Driving || rows > 5) return; const float h = 96; float y = Y + 568; bool alone = c.member_count < 2;
+            Ui.Outlined(_stage, "QuickNote", new Color(0.13f, 0.10f, 0.03f, 0.95f), new Color(Gold.r, Gold.g, Gold.b, 0.55f), X + 20, y, W - 40, h, 16, 1.4f); Ui.Icon(_stage, "ic_gauge", Gold, X + 44, y + 26, 44);
+            Ui.Label(_stage, alone ? "Looking for another driver" : c.member_count + " drivers are in", "Bold", 24, White, X + 110, y + 16, 700, 32);
+            Ui.Label(_stage, alone ? "The race starts by itself when somebody joins. You can invite a friend too." : "The race starts by itself when everybody is ready, and takes you to the start line.", "Regular", 17, Soft, X + 110, y + 52, 900, 26);
+        }
 
         /// <summary>Called while the Multiplayer page is open. Alone: look again for others. With company: a short countdown, then the race. The leader can start sooner with the button, and everybody can leave, as in any convoy.</summary>
         void QuickTick(float now)

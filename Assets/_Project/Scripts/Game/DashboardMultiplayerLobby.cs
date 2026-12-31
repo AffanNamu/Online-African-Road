@@ -114,11 +114,11 @@ namespace ARO.Game
             Ui.Icon(_stage, c.activity == RoomPlan.Job ? "ic_box" : c.activity == RoomPlan.Race ? "ic_gauge" : "ic_road", Gold, X + 40, Y + 126, 44);
             Ui.Label(_stage, plan.kind, "SemiBold", 13, Gold, X + 100, Y + 114, 240, 18);
             var pt = Ui.Label(_stage, plan.title, "ExtraBold", 28, hasPlan ? White : Muted, X + 100, Y + 132, 620, 40); pt.horizontalOverflow = HorizontalWrapMode.Wrap; pt.verticalOverflow = VerticalWrapMode.Truncate; pt.resizeTextForBestFit = true; pt.resizeTextMinSize = 15; pt.resizeTextMaxSize = 28;
-            if (plan.a != null) Ui.Label(_stage, plan.a, "Bold", 20, White, X + 740, Y + 116, 200, 28); if (plan.b != null) Ui.Label(_stage, plan.b, "SemiBold", 17, Gold, X + 740, Y + 146, 210, 26);
+            if (plan.a != null) Ui.Label(_stage, plan.a, "Bold", 20, White, X + 740, Y + (plan.b != null ? 116 : 137), 200, 28); if (plan.b != null) Ui.Label(_stage, plan.b, "SemiBold", 17, Gold, X + 740, Y + 146, 210, 26);
             if (leader && !driving) { Ui.Outlined(_stage, "RouteChange", new Color(0.05f, 0.055f, 0.075f, 0.9f), new Color(1, 1, 1, 0.22f), X + W - 164, Y + 134, 124, 36, 9, 1.2f); Ui.Label(_stage, hasPlan ? "Change" : "Choose", "SemiBold", 16, White, X + W - 164, Y + 142, 124, 24, TextAnchor.UpperCenter); Ui.Click(_stage, "Btn_LobbyRoute", X + W - 164, Y + 134, 124, 36, OpenPlanDialog); }
             // members table
             const float ty = 214;
-            string[] cols = { "Player", "Level", "Truck", "State", "Connection", "Voice" }; float[] cxs = { 74, 372, 450, 690, 850, 990 };
+            string[] cols = { "Player", "Level", "Vehicle", "State", "Connection", "Voice" }; float[] cxs = { 74, 372, 450, 690, 850, 990 };
             for (int i = 0; i < cols.Length; i++) Ui.Label(_stage, cols[i], "SemiBold", 14, Muted, X + cxs[i], Y + ty, 140, 20);
             const float rowH = 56; var invited = c.invited ?? new InvitedDto[0]; int rows = c.members.Length + invited.Length;
             var area = MakeScroll("mp_main_lobby", X + 12, Y + ty + 26, W - 24, 380, rows * rowH + 6);
@@ -132,10 +132,10 @@ namespace ARO.Game
                 var v = Ui.Label(host, m.vehicle ?? "-", "Regular", 15, Soft, cxs[2] - 8, y + 14, 220, 24); v.horizontalOverflow = HorizontalWrapMode.Wrap; v.verticalOverflow = VerticalWrapMode.Truncate; v.resizeTextForBestFit = true; v.resizeTextMinSize = 11; v.resizeTextMaxSize = 15;
                 Ui.Label(host, m.is_leader && ms == MemberUiState.Ready ? "Leader" : ConvoyStates.Label(ms), "Bold", 16, m.is_leader && ms == MemberUiState.Ready ? White : MemberColor(ms), cxs[3] - 8, y + 14, 150, 24);
                 Ui.Disc(host, "ConnDot", m.connected ? Brand.Good : Brand.Bad, cxs[4] - 8, y + 20, 11);
-                string conn = !m.connected ? "Offline" : me && _mpPing >= 0 ? "Online · " + Mathf.RoundToInt((float)_mpPing) + " ms" : "Online";
+                string conn = !m.connected ? "Offline" : me && _mpPing >= 0 ? "Online · " + (_mpPing < 1000 ? Mathf.RoundToInt((float)_mpPing) + " ms" : (_mpPing / 1000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s") : "Online";
                 Ui.Label(host, conn, "Regular", 15, m.connected ? Soft : Brand.Bad, cxs[4] + 10, y + 14, 140, 24);
                 var vs = me ? _voice.Local : _voice.StateOf(m.player_id);
-                Ui.Label(host, VoiceText.Label(vs), "Regular", 14, vs == VoiceState.Unavailable ? Muted : Brand.Good, cxs[5] - 8, y + 15, 100, 22);
+                if (!leader || me || driving) Ui.Label(host, VoiceText.Label(vs), "Regular", 14, vs == VoiceState.Unavailable ? Muted : Brand.Good, cxs[5] - 8, y + 15, 100, 22);
                 if (leader && !me && !driving)
                 {
                     Ui.Outlined(host, "LdBg", new Color(0.05f, 0.055f, 0.075f, 0.9f), new Color(1, 1, 1, 0.2f), W - 150, y + 10, 52, 30, 8, 1.2f); Ui.Label(host, "Lead", "SemiBold", 13, White, W - 150, y + 16, 52, 20, TextAnchor.UpperCenter);
@@ -152,7 +152,7 @@ namespace ARO.Game
                 Ui.Label(host, invited[k].display_name, "Bold", 18, new Color(1, 1, 1, 0.7f), cxs[0] + 4, y + 13, 240, 26); Ui.Label(host, invited[k].level.ToString(), "SemiBold", 17, Soft, cxs[1] - 8, y + 14, 60, 24);
                 Ui.Label(host, ConvoyStates.Label(MemberUiState.Invited), "Bold", 16, MemberColor(MemberUiState.Invited), cxs[3] - 8, y + 14, 150, 24); Ui.Label(host, "Waiting for an answer", "Regular", 14, Muted, cxs[4] + 10, y + 15, 200, 22);
             }
-            RestoreScroll(area);
+            RestoreScroll(area); BuildQuickNote(X, Y, W, rows);
             // controls
             var gate = MpStartCheck(); const float by = 692;
             if (driving)
