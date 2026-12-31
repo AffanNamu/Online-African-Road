@@ -154,6 +154,10 @@ public class RaceShopTests
         QuickRace.Open O(string id, string race, int n, string phase = "lobby", bool ok = true, bool pw = false, string activity = "race", string place = "x", int cap = 4) => new QuickRace.Open { Id = id, Race = race, Members = n, Capacity = cap, Phase = phase, Joinable = ok, Password = pw, Activity = activity, Place = place };
         Assert.Null(QuickRace.Pick(null, "city", "x")); Assert.Null(QuickRace.Pick(new[] { O("a", "city", 1, "driving"), O("b", "city", 1, ok: false), O("c", "city", 1, pw: true), O("d", null, 1, activity: "drive"), O("e", "city", 4), O("f", "city", 5, cap: 8), O("g", "city", 1, place: "y"), O("h", "trial", 1) }, "city", "x"));
         Assert.Equal("c", QuickRace.Pick(new[] { O("a", "kings", 3), O("b", "city", 1), O("c", "city", 2) }, "city", "x")); Assert.Equal("a", QuickRace.Pick(new[] { O("a", "kings", 3), O("b", "street", 1) }, "city", "x"));
+        // two who opened a race at the same moment: exactly one of them moves; company wins over the smaller id; a race under way or full moves nobody
+        var two = new[] { O("a", "city", 1), O("b", "city", 1) }; Assert.Null(QuickRace.Move(two, "city", "x", "a")); Assert.Equal("a", QuickRace.Move(two, "city", "x", "b")); Assert.Null(QuickRace.Move(null, "city", "x", "a"));
+        Assert.Equal("z", QuickRace.Move(new[] { O("a", "city", 1), O("m", "city", 1), O("z", "city", 2) }, "city", "x", "m")); Assert.Null(QuickRace.Move(new[] { O("a", "city", 2, "driving"), O("b", "city", 4), O("m", "city", 1) }, "city", "x", "m"));
+        Assert.True(QuickRace.StartsIn(4) < QuickRace.StartsIn(2)); Assert.True(QuickRace.LookEvery(0f) < QuickRace.LookEvery(200f));
         Assert.Equal("Kano cup with Ada", QuickRace.Name(RaceEvents.Find("city"), " Ada ")); Assert.True(QuickRace.Name(RaceEvents.Find("kings"), new string('a', 60)).Length <= 32);
     }
 

@@ -403,6 +403,16 @@ namespace ARO.NetCore
 
         float Dist(NetAgent a) { var p = Net.CentrePoint(Net.Lanes[a.Lane], a.U - a.Len * 0.5f); float dx = p.X - _px, dz = p.Z - _pz; return (float)Math.Sqrt(dx * dx + dz * dz); }
 
+        /// <summary>The vehicle in a's way whose rear end is the nearest. Not simply the next one of the queue: that goes by the front bumpers, and a motorcycle that squeezed in beside a minibus has its
+        /// front behind the minibus's and its rear ahead of it, so whoever came after them looked at the motorcycle and drove into the minibus.</summary>
+        NetAgent NextInTheWay(NetAgent a, List<NetAgent> here, int i)
+        {
+            NetAgent l = null; float rear = float.PositiveInfinity;
+            for (int k = i + 1; k < here.Count; k++) { var b = here[k]; float r = b.U - b.LenOnLane; if (r < rear && InTheWay(a, b)) { l = b; rear = r; } else if (l != null && b.U - LongestM > rear) break; }
+            return l;
+        }
+        const float LongestM = 25f;      // no vehicle of the traffic is longer
+
         /// <summary>Bumper-to-bumper gap to whatever is ahead of agent a (same lane, a vehicle about to merge into it, the lanes of its plan, its yield line) and that obstacle's speed.</summary>
         float Leader(NetAgent a, out float lv)
         {
@@ -411,7 +421,7 @@ namespace ARO.NetCore
             if (here != null && here.Count > 1)
             {
                 int i = here.IndexOf(a);
-                NetAgent l = Nearest(a, here, i); if (l == null && lane.IsLoop) l = here[0];
+                NetAgent l = NextInTheWay(a, here, i); if (l == null && lane.IsLoop) l = here[0];
                 if (l != null && l != a) { float g = TrafficNet.Ahead(lane, a.U, l.U - l.LenOnLane); if (lane.IsLoop && g > lane.Length - l.LenOnLane - 0.5f) g = 0.01f; if (g < best) { best = g; lv = l.Speed; a.Lead = l; } }
             }
             foreach (int ci in lane.In)                               // a vehicle on a connector that will arrive ahead of a
@@ -527,7 +537,7 @@ namespace ARO.NetCore
                 {
                     var a = list[i]; if (a.External) continue;
                     a.Speed = Math.Max(0f, a.Speed + acc[index[a]] * dt); float move = a.Speed * dt;
-                    NetAgent l = Nearest(a, list, i); if (l == null && lane.IsLoop && list.Count > 1) l = list[0];
+                    NetAgent l = NextInTheWay(a, list, i); if (l == null && lane.IsLoop && list.Count > 1) l = list[0];
                     if (l != null && l != a)
                     {
                         float g = TrafficNet.Ahead(lane, a.U, l.U - l.LenOnLane); if (lane.IsLoop && g > lane.Length - l.LenOnLane - 0.5f) g = 0f;

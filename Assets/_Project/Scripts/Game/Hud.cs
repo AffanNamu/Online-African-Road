@@ -24,7 +24,7 @@ namespace ARO.Game
         /// <summary>Optional: when a bus run is active the job card shows the route instead.</summary>
         public BusSession Bus;
         /// <summary>Optional: refuel at a pump (P1). The HUD shows its line and a Refuel button (touch and mouse) while the vehicle stands at a pump.</summary>
-        public PumpStop Pump;
+        public PumpStop Pump; public System.Action OpenPeople;
         Text _pumpLine; GameObject _refuelBtn; bool _refuelLogged;
         Text _jobTitle;
         Text _unit, _speed, _gear, _job1, _job2, _jobReward, _wallet, _convoy, _indicators, _prompt;
@@ -148,7 +148,7 @@ namespace ARO.Game
         void BuildConvoy(Transform t)
         {
             var panel = UIGfx.Panel(t, "Convoy", Glass, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-300, -170), new Vector2(-28, 60));
-            _convoyPanel = panel.gameObject;
+            _convoyPanel = panel.gameObject; var open = _convoyPanel.AddComponent<Button>(); open.transition = Selectable.Transition.None; open.targetGraphic = panel; panel.raycastTarget = true; open.onClick.AddListener(() => { if (OpenPeople != null) OpenPeople(); });      // a touch on the list opens the People page: talk, meet, make friends
             _convoy = UIKit.Label(panel.transform, "", 20, UIKit.TextCol, TextAnchor.UpperLeft, Vector2.zero, Vector2.one, new Vector2(18, 14), new Vector2(-18, -14));
         }
 

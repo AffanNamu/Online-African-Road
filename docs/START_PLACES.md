@@ -9,6 +9,16 @@ Owner directive of 2026-12-27: a truck should first be seen in a warehouse, a no
 - The bodies of the long trucks wait in four bays beside the hall (`StartPlaces.Bay`, used by `TrailerYard`).
 - The models: `tools/blender/transport_kit/places.py` (hall, yard, mast, home).
 
+## The yard at work (2026-12-30)
+
+Owner, 2026-12-29: a truck should stand in a proper yard with warehouses, other trucks and forklifts, light to download and good to look at.
+
+- The ground is poured in 5 m slabs with dark joints (`SitePlateSpec.slabM`), each with its own piece of the concrete picture: no new picture, no visible repeat.
+- `StartPlaces.Parked`: an Aro Titan 440 with its container, a Titan 560 alone, a box truck in the third bay, a small truck in the corner. `World/YardTrucks.cs` draws them from the street versions of the vehicles (`"yard": true` in a vehicle's spec writes a small one: the two Titans and the container are 1.0 MB together, packed).
+- Forklifts, wrapped goods, trees, a guard, a driver and loaders are models the game already had.
+- The loading map covers every start and goes away when the hall and the trucks stand (`Game/AreaLoader.cs`): nobody sees an empty yard first.
+- `Nothing_in_the_depot_stands_in_the_way` checks every spot, the way out and the room to back up to a body.
+
 ## A new city
 
     cd tests/NetCore.Tests && ARO_WRITE_START_PLACES=1 dotnet test --filter Find_the_places
@@ -17,4 +27,4 @@ fills in the worlds that have no line yet: it looks at straight, level plots wit
 
 ## Looking at it
 
-Test pages start on the road as before; `?smoke=drive&place=depot` or `&place=home` starts at the place.
+Test pages start on the road as before, without a loading map; `?smoke=drive&place=depot` or `&place=home` starts at the place.

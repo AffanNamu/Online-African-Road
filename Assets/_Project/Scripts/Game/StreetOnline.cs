@@ -35,7 +35,7 @@ namespace ARO.Game
                 if (a.IsMine || a.Shown == null) continue; float d = Vector3.Distance(from, a.transform.position);
                 sb.Append(a.PlayerNameText.Replace('<', ' ')).Append("  ").Append(d >= 1000f ? (d / 1000f).ToString("0.0") + " km" : Mathf.RoundToInt(d) + " m").Append('\n');
             }
-            return sb.ToString();
+            return sb.Append("<color=#f9b521>Touch to talk or meet</color>").ToString();
         }
 
         /// <summary>Leave the street now (a convoy starts, another world loads, sign-out). With `stay` it does not look for another one.</summary>

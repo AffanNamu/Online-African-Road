@@ -13,6 +13,8 @@ namespace ARO.Multiplayer
         /// <summary>The local player's physics vehicle (null while in menus / before spawning).</summary>
         public static Func<VehicleController> LocalVehicle = () => null;
         public static Func<string> LocalName = () => "Driver";
+        /// <summary>The local player's own number on the server; null for somebody who is not signed in. It is given to another player only when this player asks to be friends or says yes to it.</summary>
+        public static Func<string> LocalId = () => null;
         /// <summary>The local player's driver look (ARO.NetCore.DriverLook).</summary>
         public static Func<byte> LocalLook = () => 0;
         /// <summary>The live session belongs to a convoy (not to a street where players just meet).</summary>

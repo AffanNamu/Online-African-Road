@@ -85,7 +85,7 @@ namespace ARO.Backend
         public readonly HeartbeatClock Clock = new HeartbeatClock();
         public readonly Loadable<int> Online = new Loadable<int>();
         public string SessionId { get; private set; }
-        string _lastActivity, _lastRoute; double _lastSentAt = double.NegativeInfinity;
+        string _lastActivity, _lastRoute, _lastCity, _noCity; double _lastSentAt = double.NegativeInfinity;
         public PresenceService(SupabaseClient api) : base(api) { }
 
         /// <summary>True while the last answer from the server is inside the presence timeout.</summary>
@@ -94,8 +94,8 @@ namespace ARO.Backend
         public void Tick(string activity, string routeCode, string citySlug)
         {
             if (!Api.IsSignedIn) return;
-            double now = Now;
-            if (Clock.HasSession && (activity != _lastActivity || routeCode != _lastRoute) && now - _lastSentAt >= 5) Clock.Nudge(now);
+            double now = Now; if (citySlug != null && citySlug == _noCity) citySlug = null;      // this server does not know the city: the friends see "Driving"
+            if (Clock.HasSession && (activity != _lastActivity || routeCode != _lastRoute || citySlug != _lastCity) && now - _lastSentAt >= 5) Clock.Nudge(now);
             switch (Clock.Next(now))
             {
                 case PresenceAction.StartSession: Clock.Began(); _ = StartSession(activity, routeCode, citySlug); break;
@@ -115,9 +115,10 @@ namespace ARO.Backend
         async Task Beat(string activity, string route, string city, bool follow = false)
         {
             if (follow) Clock.Began();
-            _lastActivity = activity; _lastRoute = route; _lastSentAt = Now;
+            _lastActivity = activity; _lastRoute = route; _lastCity = city; _lastSentAt = Now;
             var r = await Api.Call<HeartbeatAck>("heartbeat", JsonArgs.Obj(("p_session", SessionId), ("p_activity", activity), ("p_route", route), ("p_city", city)), idempotent: false);
             if (r.Ok) { Clock.BeatAccepted(Now); Online.Succeed(r.Value.online_players, false, Now); return; }
+            if (r.ErrorCode == "unknown_city" && city != null) { _noCity = city; await Beat(activity, route, null, true); return; }
             bool gone = r.ErrorCode == "session_expired" || r.ErrorCode == "session_not_found";
             Clock.Failed(Now, gone);
             if (gone) SessionId = null;

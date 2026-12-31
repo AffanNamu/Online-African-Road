@@ -111,7 +111,7 @@ namespace ARO.Game
         public static string NetName { get { if (NetRoom == null) return null; var v = NightLighting.QueryValue(Url, "name"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[A-Za-z]{2,16}$") ? v : null; } }
         /// <summary>"&goto=hospital:2": a test page drives to the second nearest hospital (a PlaceKind of the map); "&screen=map|places|music|car" opens the car's big screen at that page (docs/CAR_SCREEN.md). Null when absent.</summary>
         public static string GoTo { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "goto"); return !string.IsNullOrEmpty(v) && System.Text.RegularExpressions.Regex.IsMatch(v, "^[a-z]{3,12}(:[a-z0-9]{1,12})?$") ? v : null; } }
-        public static string ScreenPage { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "screen"); return v == "map" || v == "places" || v == "cities" || v == "music" || v == "car" ? v : null; } }
+        public static string ScreenPage { get { if (!Drive) return null; var v = NightLighting.QueryValue(Url, "screen"); return v == "map" || v == "places" || v == "cities" || v == "music" || v == "people" || v == "car" ? v : null; } }
         /// <summary>"&netcam=1": once another player is there the camera looks at THEIR car, then at their driver (review pictures; see OnlineReviewCam).</summary>
         public static bool NetCam => NetRoom != null && Url.Contains("netcam=1");
         /// <summary>Test pages with a room (?raceauto=1): the player takes a car and drives the room's race by themselves.</summary>

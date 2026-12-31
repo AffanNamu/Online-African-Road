@@ -53,14 +53,6 @@ namespace ARO.NetCore
             return Overlap(a.BandLow, a.BandHigh, b, a.Width) || TurnsAcross(b);
         }
 
-        /// <summary>The vehicle in a's way whose tail is nearest: with several lines beside each other that is not always the one whose nose comes next (a long truck beside a short car). `at`: a's place in the list, sorted by the nose.</summary>
-        NetAgent Nearest(NetAgent a, List<NetAgent> list, int at)
-        {
-            NetAgent l = null; bool lines = Style.Weaves && Open(Net.Lanes[a.Lane]);
-            for (int k = at + 1; k < list.Count; k++) if (InTheWay(a, list[k])) { if (!lines) return list[k]; if (l == null || list[k].U - list[k].LenOnLane < l.U - l.LenOnLane) l = list[k]; }
-            return l;
-        }
-
         /// <summary>About to turn off from the wrong side of the road: it will cross whoever comes up beside it.</summary>
         bool TurnsAcross(NetAgent b)
         {

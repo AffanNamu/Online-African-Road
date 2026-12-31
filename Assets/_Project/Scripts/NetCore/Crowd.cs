@@ -214,6 +214,10 @@ namespace ARO.NetCore
                 return;
             }
             if (Has(d, "rail_station")) { Station(d, inst, h, res); return; }
+            if (d.id == "aro_depot_yard_a")
+            {   // the depot at work: the guard by his hut, a driver by his truck, two loaders by the goods
+                Idle(L(-2.2f, 24.3f), 60f, 0, "depot:guard"); Idle(L(16.9f, 8.2f), -100f, 1, "depot:driver"); Idle(L(20.3f, -3.4f), 80f, 2, "depot:loader"); Idle(L(-12.7f, -6.4f), 60f, 3, "depot:loader"); return;
+            }
             if (d.id == "port_trucks_parked_a") { for (int k = 0; k < 3; k++) if (U(h, 3 + k) < 0.7f) Idle(L(-w * 0.5f - 1.2f - U(h, 60 + k), (k - 1) * 4.2f + U(h, 70 + k)), k == 1 ? 180f : 0f, k, "port:driver"); return; }     // drivers waiting in front of their cabs
             if (d.id == "port_shed_a" || d.id == "port_gate_a")
             {   // the port's own people: loaders at the doors of a shed, a guard and a clerk at the gate
@@ -235,7 +239,7 @@ namespace ARO.NetCore
             {   // in front of the lot, between its edge and the road: chatting in pairs, facing each other or the street
                 float x = (U(h, 60 + k) - 0.5f) * Math.Max(1f, w - 2f), z = dep * 0.5f + 1.0f + U(h, 70 + k) * 1.2f;
                 float yaw = k % 2 == 0 ? 90f + U(h, 80 + k) * 40f : -90f - U(h, 80 + k) * 40f;
-                string src = mosque ? "mosque" : busy ? "front" : "gate"; if (U(h, 90 + k) < 0.93f && Stroll(x, z, k, src)) continue; Idle(L(x, z), yaw, k, src);
+                string src = mosque ? "mosque" : busy ? "front" : "gate"; if (U(h, 90 + k) < 0.97f && Stroll(x, z, k, src)) continue; Idle(L(x, z), yaw, k, src);
             }
             if (busy && w >= 10f && U(h, 5) < 0.6f)
             {   // someone walking along the frontage

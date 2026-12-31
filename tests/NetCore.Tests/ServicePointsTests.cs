@@ -55,7 +55,7 @@ public class ServicePointsTests
     public void OnlyTheDriveInPlacesReplaceTheirFootprintBox()
     {
         // the places where a drive begins are driven into as well: the depot's hall and yard, the home with its drive (2026-12-28, docs/START_PLACES.md)
-        var starts = new[] { "aro_depot_hall_a", "aro_depot_mast_a", "aro_depot_yard_a", "aro_home_a" };
+        var starts = new[] { "aro_depot_hall_a", "aro_depot_mast_a", "aro_depot_yard_a", "aro_home_a", "aro_forklift_a", "aro_pallet_stack_a" };
         var withBoxes = Defs.Values.Where(d => d.HasBoxes).Select(d => d.id).OrderBy(x => x).ToArray();
         Assert.Equal(Stations.Concat(starts).OrderBy(x => x).ToArray(), withBoxes);          // houses, shops and mosques keep one solid box: nobody drives into them
     }

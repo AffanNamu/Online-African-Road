@@ -3,10 +3,10 @@ name: Touch controls (quick build and pictures)
 on:
   workflow_dispatch:
   push:
-    branches: ['work/touch-controls']
+    branches: ['work/touch-controls', 'work/touch-light']
     paths-ignore: ['docs/**', '**/*.md', 'tools/testpage/**', '.github/workflows/testpage.yml', '.github/workflows/testpage-live.yml', '.github/workflows/testpage-memory.yml', '.github/workflows/touch.yml']
 
-concurrency: { group: touch-controls, cancel-in-progress: true }
+concurrency: { group: 'touch-${{ github.ref_name }}', cancel-in-progress: true }
 
 jobs:
   tests:

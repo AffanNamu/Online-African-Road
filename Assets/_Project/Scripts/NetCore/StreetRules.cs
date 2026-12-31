@@ -10,7 +10,7 @@ namespace ARO.NetCore
     public static class StreetRules
     {
         /// <summary>Raise it whenever what players send each other changes: two game versions that do not understand each other then never meet.</summary>
-        public const int Protocol = 3;
+        public const int Protocol = 4;
         /// <summary>Players on one street. One player's browser passes every car on to all the others, so the number is what a phone connection can upload, not what the road can hold.</summary>
         public const int PlayersPerStreet = 8;
         public const int TicksPerSecond = 15;

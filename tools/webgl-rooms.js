@@ -1,5 +1,5 @@
 // Players make a room of their own and play in it together: the REAL WebGL build, a REAL throw-away backend (tools/e2e/up.sh) and the real online service, one browser for each player.
-// Usage: source /tmp/aro-e2e.env && node tools/webgl-rooms.js [prefix] [job|drive|race ...]      Nothing of the live game is touched: the database is made for this run, and the sessions are private.
+// Usage: source /tmp/aro-e2e.env && node tools/webgl-rooms.js [prefix] [job|drive|race|quick|together ...]      Nothing of the live game is touched: the database is made for this run, and the sessions are private.
 // Everything a player does is clicked; what comes of it is read from the database and from what each player's own game says it sees. Whether it LOOKS right is for a person to judge from the pictures.
 const fs = require('fs'), { execFileSync } = require('child_process'); const { chromium } = require('playwright');
 const BASE = process.env.E2E_URL, ANON = process.env.E2E_ANON_KEY, DB_URL = process.env.E2E_DB_URL; if (!BASE || !ANON || !DB_URL) { console.error('source /tmp/aro-e2e.env first (tools/e2e/up.sh)'); process.exit(2); }
@@ -51,9 +51,47 @@ async function room(label, leaderName, friendName, plan, place) {
   for (const p of [a, b]) await p.page.setViewportSize({ width: 720, height: 405 });
   const [sa, sb] = await Promise.all([seen(a, friendName), seen(b, leaderName)]); check(`${leaderName} sees ${friendName}`, sa, sa); check(`${friendName} sees ${leaderName}`, sb, sb); return { a, b, convoy };
 }
+/** "RACE REAL PLAYERS", pressed in the race menu on the race ground, as a player does. Returns what the game says came of it. */
+async function quick(p) {
+  check(`${p.name} opens Races`, await p.click('Nav_Races', /\[Drive\] ground ready/, 240, 2)); await sleep(9000); await p.shot(`quick-${p.name.toLowerCase()}-1-menu`); const from = p.logs.length;
+  for (let k = 0; k < 6; k++) {      // the button's place on the 1920x1080 stage; the race menu does not write its buttons to the log
+    const b = await p.page.locator('#unity-canvas').boundingBox(); await p.page.mouse.move(b.x + 0.615 * b.width, b.y + 0.1417 * b.height); await sleep(400); await p.page.mouse.down(); await sleep(500); await p.page.mouse.up(); say(`${p.name} CLICK race real players`);
+    if (await p.wait(/\[Multiplayer\] convoys state=/, 20, from)) break;
+  }
+  return p.wait(/\[QuickRace\] (joined|opened ok=\w+)/, 60, from);
+}
 async function drive(p, other, secs) {      // the leader drives off; the friend watches
   await p.page.mouse.click(360, 200); await p.page.keyboard.down('w'); await sleep(secs * 1000); await p.page.keyboard.up('w'); const re = new RegExp(`sees ${p.name} in \\w+ pos=\\((-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+)\\)`);
   const track = other.logs.slice(other.mark).map(l => re.exec(l)).filter(Boolean).map(m => [+m[1], +m[3]]); const far = track.length ? Math.hypot(track[track.length - 1][0] - track[0][0], track[track.length - 1][1] - track[0][1]) : 0; check(`${other.name} saw ${p.name} drive`, far > 10, `${far.toFixed(0)} m`);
+}
+// ---- talking, meeting and making friends on the road (the People page of the car's screen, RoadPeople)
+/** Presses a place of the 1920 x 1080 stage. A slow page misses a short press, so it is held a little, and pressed again while `re` does not turn up in the log. */
+async function press(p, x, y, re, secs = 12, tries = 3) {
+  for (let i = 0; i < tries; i++) { const n = p.logs.length, b = await p.page.locator('#unity-canvas').boundingBox(); await p.page.mouse.move(b.x + x / 1920 * b.width, b.y + y / 1080 * b.height); await sleep(400); await p.page.mouse.down(); await sleep(400); await p.page.mouse.up(); if (!re) return true; const l = await p.wait(re, secs, n); if (l) return l; } return null;
+}
+const PAGE = [330, 70], CARD_YES = [1178, 230], WORD1 = [PAGE[0] + 1019, PAGE[1] + 330], MEET = [PAGE[0] + 1145, PAGE[1] + 190], FRIEND1 = [PAGE[0] + 617, PAGE[1] + 198], SHUT = [245, 896];
+const people = async p => { for (let i = 0; i < 3; i++) { const n = p.logs.length; await p.page.keyboard.press('p', { delay: 1200 }); if (await p.wait(/\[CarScreen\] open people/, 10, n)) return true; } return false; };
+async function social(a, b, label) {
+  console.log(`--- ${label}: talking, meeting, friends`); for (const p of [a, b]) await p.page.setViewportSize({ width: 1024, height: 576 }); check('the People page opens', await people(a)); await sleep(4000); await a.shot(`${label}-6-people-page`);
+  let n = b.logs.length; check(`${a.name} says hello`, await press(a, ...WORD1, /\[People\] says: You: Hello!/)); const heard = await b.wait(new RegExp(`\\[People\\] says: ${a.name}: Hello!`), 15, n); check(`${b.name} hears it`, heard, heard); await b.shot(`${label}-7-the-word-over-the-car`);
+  n = b.logs.length; const asked = await press(a, ...FRIEND1, new RegExp(`\\[People\\] says: You ask ${b.name} to be friends`)); check(`${a.name} asks ${b.name} to be friends`, asked, asked); const card = await b.wait(new RegExp(`\\[People\\] asks: ${a.name} wants to be your friend`), 15, n); check(`${b.name} is asked`, card, card); await sleep(1500); await b.shot(`${label}-8-friend-question`);
+  check('before the yes the server knows nothing', db(`select count(*) from friendships where '${a.id}' in (requester_id, addressee_id) and '${b.id}' in (requester_id, addressee_id)`) === '0'); const m = a.logs.length; check(`${b.name} says yes`, await press(b, ...CARD_YES, /\[People\] card: Yes/));
+  const both = [await a.wait(new RegExp(`You and ${b.name} are friends now`), 30, m), await b.wait(new RegExp(`You and ${a.name} are friends now`), 30, n)]; check('both hear that they are friends', both[0] && both[1], both.join(' | ')); check('and on the server they are', await until(() => db(`select count(*) from friendships where status = 'accepted' and '${a.id}' in (requester_id, addressee_id) and '${b.id}' in (requester_id, addressee_id)`) === '1', 15));
+  await sleep(2500); await a.shot(`${label}-9-friends-now`);
+  n = b.logs.length; const meet = await press(a, ...MEET, /\[People\] meeting by/); check(`${a.name} asks everybody to come`, meet, meet); const place = await b.wait(new RegExp(`\\[People\\] meeting by ${a.name} at .*`), 15, n); check(`${b.name} has the same place`, place && meet && /\((-?\d+,-?\d+)\)/.exec(place)[1] === /\((-?\d+,-?\d+)\)/.exec(meet)[1], place);
+  const q = await b.wait(new RegExp(`\\[People\\] asks: ${a.name} wants to meet you`), 5, n); check(`${b.name} is asked to come`, q, q || b.logs.slice(n).find(l => /\[People\]/.test(l))); await sleep(1500); await b.shot(`${label}-10-meeting-question`); if (q) { const go = await press(b, ...CARD_YES, /\[CarNav\] the player goes to/); check(`${b.name} goes there, and the car's map knows the way`, go, go); }
+  await press(a, ...SHUT, /\[CarScreen\] closed/); await sleep(3000); await b.shot(`${label}-11-on-the-way`); await people(b); await sleep(3000); await b.shot(`${label}-12-meeting-card`); await press(b, ...SHUT, /\[CarScreen\] closed/);
+  // the friend drives there: the same street, straight on; with the cameras shut, so that the game runs at full speed
+  for (const p of [a, b]) await p.page.setViewportSize({ width: 720, height: 405 }); const pos = l => { const x = /pos=\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)/.exec(l || ''); return x && [+x[1], +x[3]]; }, last = (p, re) => pos([...p.logs].reverse().find(l => re.test(l))), gap = () => { const s = last(b, /\[Online\] at=\d+ self/), o = last(b, new RegExp(`sees ${a.name} in`)); return s && o ? Math.hypot(s[0] - o[0], s[1] - o[1]) : 1e9; };
+  await b.page.keyboard.press('F9', { delay: 1500 }); const g0 = gap(); n = b.logs.length; await b.page.keyboard.down('w'); let near = null; for (let i = 0; i < 120 && !(near = b.logs.slice(n).find(l => /You are at the meeting place/.test(l))); i++) await sleep(250); await b.page.keyboard.up('w'); await b.page.keyboard.down('Space'); await sleep(4000);
+  check(`${b.name} arrives at the meeting place`, near, `from ${g0.toFixed(0)} m away to ${gap().toFixed(0)} m`); const all = [await a.wait(/\[People\] there=2 of 2/, 10), await b.wait(/\[People\] there=2 of 2/, 10)]; check('both games count both of them there', all[0] && all[1], all.join(' | ')); await b.page.keyboard.press('F9', { delay: 1500 }); await sleep(6000); await Promise.all([a.shot(`${label}-13-together-${a.name.toLowerCase()}`), b.shot(`${label}-13-together-${b.name.toLowerCase()}`)]); await b.page.keyboard.up('Space');
+}
+/** A friend who drives alone is invited to the convoy: the question comes while they drive. */
+async function invited(leader, name) {
+  console.log('--- an invitation while driving'); const p = await player(name); await p.click('Btn_RoutesMap', /\[WorldMap\] opened/, 40); const far = await p.click('City_abuja', /\[WorldMap\] selected city=abuja/, 30, 2); if (!far) await p.click('City_kano', /\[WorldMap\] selected city=kano/, 30); await p.click(far ? 'Btn_Drive_ng_abuja_central' : 'Btn_Drive_ng_kano_city', null); const on = await p.wait(/\[Drive\] ground ready/, 240); check(`${name} drives alone`, on, on); if (!on) return; await sleep(5000);
+  db(`insert into friendships(requester_id, addressee_id, status, responded_at) values ('${leader.id}', '${p.id}', 'accepted', now())`); db(`begin; select set_config('request.jwt.claim.sub', '${leader.id}', true); select invite_friend_to_convoy('${p.id}'); commit`); const l = await p.wait(new RegExp(`\\[People\\] asks: ${leader.name} invites you to a convoy`), 80); check(`${name} sees the invitation while driving`, l, l); await sleep(1500); await p.shot('drive-14-invited-while-driving');
+  await leader.page.setViewportSize({ width: 1024, height: 576 }); const f0 = leader.logs.length; await people(leader); await press(leader, PAGE[0] + 780, PAGE[1] + 75, null); const f = await leader.wait(new RegExp(`\\[People\\] friends online=\\d+ .*${name}: Driving in \\w+`), 45, f0) || leader.logs.find(x => new RegExp(`friends online=\\d+ .*${name}: Driving in`).test(x)); check(`${leader.name} sees where ${name} drives`, f, f || leader.logs.filter(x => /friends online/.test(x)).pop()); await sleep(4000); await leader.shot('drive-16-friends-online');
+  if (l) { const o = await press(p, ...CARD_YES, /\[Multiplayer\] convoys state=/, 20); check('Open leads to the convoys', o, o); await sleep(5000); await p.shot('drive-15-the-convoys'); } check(`${name}: no exception`, !p.errors.length && !p.logs.some(x => /Exception|NullReference/.test(x) && !/\[Session\]/.test(x)), p.logs.find(x => /Exception/.test(x)));
 }
 const over = async r => { for (const p of [r.a, r.b]) check(`${p.name}: no exception`, !p.errors.length && !p.logs.some(l => /Exception|NullReference/.test(l) && !/\[Session\]/.test(l)), p.errors[0] || p.logs.find(l => /Exception/.test(l))); await Promise.all([r.a.browser.close(), r.b.browser.close()]); };
 
@@ -69,7 +107,7 @@ const over = async r => { for (const p of [r.a, r.b]) check(`${p.name}: no excep
     }
     if (want('drive')) {
       const r = await room('drive', 'Bola', 'Chidi', async a => { check('the leader chose Kano', await a.click('Btn_PlanPick_ngkanocity', /\[Multiplayer\] plan=drive place=ng-kano-city .* ok=True/)); }, 'ng-kano-city');
-      await sleep(6000); await Promise.all([r.a.shot('drive-4-bola'), r.b.shot('drive-4-chidi')]); await drive(r.a, r.b, 15); await over(r);
+      await sleep(6000); await Promise.all([r.a.shot('drive-4-bola'), r.b.shot('drive-4-chidi')]); await drive(r.a, r.b, 15); await social(r.a, r.b, 'drive'); await invited(r.a, 'Dayo'); await over(r);
     }
     if (want('race')) {
       const r = await room('race', 'Emeka', 'Zainab', async a => { await a.click('Btn_Plan_race', null); await sleep(2000); await a.shot('race-1b-choose-race'); check('the leader chose a race', await a.click('Btn_PlanPick_street', /\[Multiplayer\] plan=race place=ng-kano-raceway race=street .* ok=True/)); }, 'ng-kano-raceway');
@@ -82,8 +120,25 @@ const over = async r => { for (const p of [r.a, r.b]) check(`${p.name}: no excep
       await sleep(6000); await Promise.all([r.a.shot('race-5-emeka'), r.b.shot('race-5-zainab')]); for (const p of [r.a, r.b]) await p.page.keyboard.press('F9', { delay: 1500 });
       const fin = await Promise.all([r.a, r.b].map(p => p.wait(/\[RoomRace\] home after/, 420))); check('both finish', fin[0] && fin[1], fin.join(' | ')); check('each hears when the other was home', await r.a.wait(/\[RoomRace\] Zainab is home after/, 60) && await r.b.wait(/\[RoomRace\] Emeka is home after/, 60)); for (const p of [r.a, r.b]) await p.page.keyboard.press('F9', { delay: 1500 }); await sleep(6000); await Promise.all([r.a.shot('race-6-result-emeka'), r.b.shot('race-6-result-zainab')]); await over(r);
     }
+    // only by name: a build older than "Race real players" does not have the button. quick: one waits, the other finds them. together: both press at the same moment, so both open a race, and one of them has to move.
+    for (const kind of ['quick', 'together'].filter(k => which.includes(k))) {
+      console.log(`--- ${kind}`); const [an, bn] = kind === 'quick' ? ['Tunde', 'Halima'] : ['Sani', 'Ngozi'], [a, b] = await Promise.all([player(an), player(bn)]), low = p => `${kind}-${p.name.toLowerCase()}`;
+      if (kind === 'quick') {
+        const one = await quick(a); check('nobody waits, so the first player opens a race', /opened ok=True/.test(one || ''), one); await sleep(4000); await a.shot(`${low(a)}-2-waits`);
+        const two = await quick(b); check('the second player finds it, joins and is ready', /joined/.test(two || ''), two);
+      } else { const both = await Promise.all([quick(a), quick(b)]); check('both have a race', both[0] && both[1], both.join(' | ')); }
+      const company = `select count(*) from convoy_members m join convoys c on c.id = m.convoy_id where c.disbanded_at is null and c.activity = 'race' and m.player_id in ('${a.id}','${b.id}') group by c.id order by 1 desc limit 1`;
+      check('both are in one convoy for one race', await until(() => db(company) === '2', 90), db(company)); await sleep(3500); await Promise.all([a.shot(`${low(a)}-3-together`), b.shot(`${low(b)}-3-together`)]);
+      const starts = await until(() => [a, b].map(p => p.logs.find(l => /\[QuickRace\] starts with 2/.test(l))).find(Boolean), 90); check('it starts by itself', starts, starts);
+      const road = await Promise.all([a, b].map(p => p.wait(/\[Room\] on the road/, 240))); check('both come onto the road by themselves', road[0] && road[1], road.join(' | ')); for (const p of [a, b]) await p.page.setViewportSize({ width: 720, height: 405 });
+      const go = await Promise.all([a, b].map(async p => { const l = await p.wait(/\[Race\] grid ready, 2 players/, 240); await p.page.keyboard.press('F9', { delay: 1500 }); return l; })); check('both are on the grid of one race', go[0] && go[1], go.join(' | '));
+      if (!go[0] || !go[1]) { await Promise.all([a, b].map(p => p.shot(`${low(p)}-4-no-grid`))); await over({ a, b }); continue; }      // nothing more can come of it
+      const said = (await Promise.all([a, b].map(p => p.wait(/\[Race\] go t=[\d.]+ shared=[\d.]+/, 90)))).map(l => l && +/shared=([\d.]+)/.exec(l)[1]); check('the signal is the same for both', said[0] && said[1] && Math.abs(said[0] - said[1]) < 1, `${Math.abs(said[0] - said[1]).toFixed(2)} s apart`);
+      const fin = await Promise.all([a, b].map(p => p.wait(/\[RoomRace\] home after/, 420))); check('both finish', fin[0] && fin[1], fin.join(' | ')); check('each hears when the other was home', await a.wait(new RegExp(`\\[RoomRace\\] ${bn} is home after`), 60) && await b.wait(new RegExp(`\\[RoomRace\\] ${an} is home after`), 60));
+      for (const p of [a, b]) { await p.page.keyboard.press('F9', { delay: 1500 }); await p.page.setViewportSize({ width: 1024, height: 576 }); } await sleep(7000); await Promise.all([a, b].map(p => p.shot(`${low(p)}-4-result`))); await over({ a, b });
+    }
   } catch (e) { check('the test ran to its end', false, String(e).slice(0, 400)); }
-  const keep = all.filter(l => /\[(Online|Session|Room|RoomRace|Race|Multiplayer|Route|Drive|Perf|Smoke|Bump|Eyes)\]|HTTP|PAGEERROR|CLICK|TARGET \w+:|rror|xception|arning/.test(l)).map(l => l.slice(0, 420)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 6000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
+  const keep = all.filter(l => /\[(Online|Session|Room|RoomRace|QuickRace|Race|Multiplayer|Route|Drive|Perf|Smoke|Bump|Eyes|People|CarScreen|CarNav)\]|HTTP|PAGEERROR|CLICK|TARGET \w+:|rror|xception|arning/.test(l)).map(l => l.slice(0, 420)); fs.writeFileSync(`${prefix}-log.txt`, keep.slice(0, 6000).join('\n')); fs.writeFileSync(`${prefix}-report.json`, JSON.stringify(results, null, 1));
   if (results.some(r => !r.ok)) { console.log('--- what the games said'); keep.filter(l => !/ at=\d|\[Perf\]|\[Drive\] t=/.test(l)).slice(-160).forEach(l => console.log(l.slice(0, 300))); }
   for (const b of open) await b.close().catch(() => { }); process.exit(results.length && results.every(r => r.ok) ? 0 : 1);
 })();

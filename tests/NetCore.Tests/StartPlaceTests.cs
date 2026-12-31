@@ -174,4 +174,34 @@ public class StartPlaceTests
         var spec = Fx.Straight(); Assert.Equal(0, StartPlaces.AddTo(spec, File1)); Assert.True(spec.sites == null || spec.sites.Length == 0); Assert.Empty(StartPlaces.Spots(RouteModel.Build(spec), "home")); Assert.False(StartPlaces.Bay(RouteModel.Build(spec), 0).Found);
         var bad = new StartPlacesFile { places = new[] { new StartPlaceSpec { route = spec.routeId, kind = "depot", s = 500f, half = 1f } } }; Assert.Equal(1, StartPlaces.AddTo(spec, bad)); Assert.Throws<ArgumentException>(() => RouteModel.Build(spec)); StartPlaces.RemoveFrom(spec); Assert.NotNull(RouteModel.Build(spec));
     }
+
+    /// <summary>The depot is full of things (parked trucks, forklifts, goods, trees), and none of them stands where a vehicle starts, on a way out, in the gate, in a bay or where a head backs up to one.</summary>
+    [Fact]
+    public void Nothing_in_the_depot_stands_in_the_way()
+    {
+        var spec = Load("ng-kano-city"); StartPlaces.AddTo(spec, File1); var m = RouteModel.Build(spec); var plate = StartPlaces.PlateOf(m, StartPlaces.Depot); var defs = Fx.LoadCatalog().props.ToDictionary(p => p.id);
+        var things = new List<(string name, V2 at, float yaw, float hw, float hd, float ou, float ov)>();
+        foreach (var t in StartPlaces.Parked) { var (w, len) = t.Model == "aro_titan_560" ? (2.6f, 10.1f) : t.Model == "aro_titan_440" ? (2.6f, 6.4f) : t.Model == "truck_medium_01" ? (2.6f, 9.6f) : (2.4f, 7.2f); things.Add((t.Model, new V2(t.U, t.V), t.YawDeg, w / 2, len / 2, 0f, 0f)); if (t.Body != null) things.Add((t.Body, new V2(t.U, t.V + 9.0f), 0f, 1.28f, 6.4f, 0f, 0f)); }
+        foreach (var p in plate.Spec.props) { var d = defs[p.prop]; if (d.category == "vegetation") { things.Add((p.id, new V2(p.x, p.z), 0f, 0.4f, 0.4f, 0f, 0f)); continue; } foreach (var b in d.boxes ?? new BoxSpec[0]) if (b.y0 < 4f) things.Add((p.id, new V2(p.x, p.z), p.yawDeg, (b.x1 - b.x0) / 2, (b.z1 - b.z0) / 2, (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)); }
+        bool Hits((string name, V2 at, float yaw, float hw, float hd, float ou, float ov) t, float u, float v, float grow) { double a = t.yaw * Math.PI / 180; float du = u - t.at.X, dv = v - t.at.Y; float x = (float)(du * Math.Cos(a) - dv * Math.Sin(a)) - t.ou, y = (float)(du * Math.Sin(a) + dv * Math.Cos(a)) - t.ov; return Math.Abs(x) < t.hw + grow && Math.Abs(y) < t.hd + grow; }
+        void Free(string what, float u, float v, float room, string but = null) { foreach (var t in things) if (t.name != but) Assert.False(Hits(t, u, v, room), $"{t.name} stands {what} at u={u:F1} v={v:F1}"); }
+        int n = StartPlaces.Spots(m, StartPlaces.Depot).Count;
+        for (int k = 0; k < n; k++)
+        {
+            var s = StartPlaces.Spots(m, StartPlaces.Depot)[k]; plate.ToLocal(s.X, s.Z, out float u, out float v); for (float d = -3.6f; d <= 3.6f; d += 0.6f) Free("on spot " + k, u, v + d, 1.45f);
+            for (int j = 0; j < k; j++) { var q = StartPlaces.Spots(m, StartPlaces.Depot)[j]; plate.ToLocal(q.X, q.Z, out float u2, out float v2); Assert.True(Math.Abs(u - u2) > 3f || Math.Abs(v - v2) > 8f, $"spots {j} and {k}"); }
+            if (k < 2) foreach (var w in StartPlaces.WayOut(m, StartPlaces.Depot, k)) { plate.ToLocal(w.X, w.Z, out float a, out float b); if (b < plate.HalfD) Free("on the way out of spot " + k, a, b, 1.3f); }
+        }
+        for (int i = 0; i < StartPlaces.Bays; i++) { var b = StartPlaces.Bay(m, i); plate.ToLocal(b.X, b.Z, out float u, out float v); for (float d = -11.5f; d <= 14f; d += 0.6f) Free("in bay " + i, u, v + d, 1.3f); }
+        for (int i = 0; i < things.Count; i++) for (int j = 0; j < i; j++) if (things[i].name != things[j].name && !(things[i].name == "hall" || things[j].name == "hall") && things[i].hd > 1f && Hits(things[j], things[i].at.X, things[i].at.Y, 0.3f)) Assert.Fail(things[i].name + " stands in " + things[j].name);
+    }
+
+    /// <summary>The slabs of a yard cover it whole, once, with their joints, and no two neighbours show the same piece of the picture.</summary>
+    [Fact]
+    public void A_yard_is_poured_in_slabs()
+    {
+        var spec = Load("ng-kano-city"); StartPlaces.AddTo(spec, File1); var m = RouteModel.Build(spec); var plate = StartPlaces.PlateOf(m, StartPlaces.Depot); var mb = SiteGeometry.BuildChunk(plate, -1e6f, -1e6f, 1e6f, 1e6f, new V3(plate.Cx, 0f, plate.Cz));
+        double Area(int sub) { double a = 0; var t = mb.Triangles[sub]; for (int i = 0; i < t.Count; i += 3) { var c = MeshBuffers.Cross(mb.Vertices[t[i + 1]] - mb.Vertices[t[i]], mb.Vertices[t[i + 2]] - mb.Vertices[t[i]]); Assert.True(c.Y > 0f); a += c.Y * 0.5; } return a; }
+        double top = Area(RoadSub.Concrete), joint = Area(RoadSub.Drain); Assert.InRange(top + joint, 3599.0, 3601.0); Assert.InRange(joint, 40, 100); Assert.True(mb.Triangles[RoadSub.Concrete].Select(i => mb.Uvs[i]).Distinct().Count() > 144 * 3); Assert.True(mb.TriangleCount < 1800, mb.TriangleCount.ToString());
+    }
 }

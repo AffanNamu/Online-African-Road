@@ -17,8 +17,8 @@ public class TrafficNetworkTests
     readonly ITestOutputHelper _out; public TrafficNetworkTests(ITestOutputHelper o) { _out = o; }
     static readonly JsonSerializerOptions Opt = new JsonSerializerOptions { IncludeFields = true };
     internal static RouteSpec Load(string id) => JsonSerializer.Deserialize<RouteSpec>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, id + ".route.json")), Opt);
-    static RouteModel _city; internal static RouteModel City => _city ??= RouteModel.Build(Load("ng-kano-city"));
-    static TrafficNet _net; internal static TrafficNet Net => _net ??= TrafficNet.Build(City);
+    static readonly Lazy<RouteModel> _city = new Lazy<RouteModel>(() => RouteModel.Build(Load("ng-kano-city"))); internal static RouteModel City => _city.Value;      // lazy, not ??=: other classes ask for it at the same time, and two halves of a test then stood in two cities
+    static readonly Lazy<TrafficNet> _net = new Lazy<TrafficNet>(() => TrafficNet.Build(City)); internal static TrafficNet Net => _net.Value;
 
     /// <summary>Where the player stands in the long runs: on the A2 inside the city, in the middle-ring street grid and beside a roundabout of the ring road.</summary>
     static IEnumerable<(string name, float x, float z)> Spots()

@@ -82,7 +82,7 @@ namespace ARO.Game
         }
 
         // ---------------------------------------------------------------- what the driver sees: a line on the left, and the list when standing there
-        sealed class Box { public CanvasGroup Group; public float At; }
+        sealed class Box { public CanvasGroup Group; public float At; public int Hold; }
         sealed class Row { public Image Back, Edge; public Text Cargo, Needs, Pay; }
         Canvas _canvas; Box _row, _card; Text _rowTitle, _rowName, _go, _title, _sub, _take; Image _takeBack; readonly Row[] _rows = new Row[Warehouses.ShownJobs];
         static readonly Color Dark = new Color(0.035f, 0.035f, 0.04f, 0.92f), Soft = new Color(1f, 1f, 1f, 0.62f);
@@ -92,30 +92,31 @@ namespace ARO.Game
             var img = UIGfx.Panel(_canvas.transform, name, Dark, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -bottom), new Vector2(520f, -top)); t = img.transform; var g = img.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0f; g.blocksRaycasts = g.interactable = false; UIGfx.Panel(t, "Edge", Brand.Gold, Vector2.zero, new Vector2(0f, 1f), new Vector2(12f, 16f), new Vector2(16f, -16f), true); return new Box { Group = g };
         }
 
-        static Image Hit(Transform p, string name, Vector2 oMin, Vector2 oMax, Color c, Action click)
+        static Image Hit(Transform p, string name, Vector2 oMin, Vector2 oMax, Color c, Action click, bool pill = false)
         {
-            var i = UIGfx.Panel(p, name, c, new Vector2(0f, 1f), new Vector2(0f, 1f), oMin, oMax); i.raycastTarget = true; var b = i.gameObject.AddComponent<Button>(); b.targetGraphic = i; b.transition = Selectable.Transition.None; b.onClick.AddListener(() => click()); return i;
+            var i = UIGfx.Panel(p, name, c, new Vector2(0f, 1f), new Vector2(0f, 1f), oMin, oMax, pill); i.raycastTarget = true; var b = i.gameObject.AddComponent<Button>(); b.targetGraphic = i; b.transition = Selectable.Transition.None; b.onClick.AddListener(() => click()); return i;
         }
 
         void Build()
         {
             _canvas = UIKit.CreateCanvas("WarehouseHud", 10); _canvas.transform.SetParent(transform, false); Vector2 a = new Vector2(0f, 1f);
             _row = Make("NextWarehouse", 232f, 324f, out var r); _rowTitle = UIKit.Label(r, "WAREHOUSE NEARBY", 15, Brand.Gold, TextAnchor.UpperLeft, a, a, new Vector2(30f, -36f), new Vector2(370f, -14f)); _rowName = UIKit.Label(r, "", 21, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(30f, -76f), new Vector2(376f, -38f)); _rowName.horizontalOverflow = HorizontalWrapMode.Wrap; _rowName.resizeTextForBestFit = true; _rowName.resizeTextMinSize = 14; _rowName.resizeTextMaxSize = 21;
-            var go = Hit(r, "Btn_WarehouseGo", new Vector2(384f, -74f), new Vector2(476f, -18f), Brand.Gold, Guide); _go = UIKit.Label(go.transform, "GO", 22, Brand.Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); _go.fontStyle = FontStyle.Bold;
+            var go = Hit(r, "Btn_WarehouseGo", new Vector2(384f, -74f), new Vector2(476f, -18f), Brand.Gold, Guide, true); _go = UIKit.Label(go.transform, "GO", 22, Brand.Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); _go.fontStyle = FontStyle.Bold;
             var line = Hit(r, "Btn_WarehouseLine", new Vector2(0f, -92f), new Vector2(492f, 0f), new Color(1f, 1f, 1f, 0f), () => { if (_phone || _later) Guide(); }); line.transform.SetAsFirstSibling();
             _card = Make("Warehouse", 232f, 778f, out var c); _title = UIKit.Label(c, "", 26, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(30f, -50f), new Vector2(360f, -14f)); _title.horizontalOverflow = HorizontalWrapMode.Wrap; _title.resizeTextForBestFit = true; _title.resizeTextMinSize = 16; _title.resizeTextMaxSize = 26; _title.fontStyle = FontStyle.Bold; _sub = UIKit.Label(c, "", 17, Brand.Gold, TextAnchor.UpperLeft, a, a, new Vector2(30f, -78f), new Vector2(476f, -52f));
             for (int i = 0; i < _rows.Length; i++)
             {
                 int k = i; float y = -90f - i * 116f; var back = Hit(c, "Btn_WarehouseJob" + (i + 1), new Vector2(28f, y - 106f), new Vector2(476f, y), new Color(1f, 1f, 1f, 0.06f), () => { _pick = k; Write(); }); var t = back.transform;
-                _rows[i] = new Row { Back = back, Edge = UIGfx.Panel(t, "Mark", Brand.Gold, Vector2.zero, new Vector2(0f, 1f), new Vector2(8f, 14f), new Vector2(12f, -14f), true), Cargo = UIKit.Label(t, "", 23, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(26f, -44f), new Vector2(300f, -12f)), Needs = UIKit.Label(t, "", 17, Soft, TextAnchor.UpperLeft, a, a, new Vector2(26f, -98f), new Vector2(330f, -46f)), Pay = UIKit.Label(t, "", 23, Brand.Gold, TextAnchor.UpperRight, a, a, new Vector2(290f, -44f), new Vector2(434f, -12f)) }; _rows[i].Pay.fontStyle = FontStyle.Bold;
+                _rows[i] = new Row { Back = back, Edge = UIGfx.Panel(t, "Mark", Brand.Gold, Vector2.zero, new Vector2(0f, 1f), new Vector2(8f, 14f), new Vector2(12f, -14f), true), Cargo = UIKit.Label(t, "", 23, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(26f, -44f), new Vector2(262f, -12f)), Needs = UIKit.Label(t, "", 17, Soft, TextAnchor.UpperLeft, a, a, new Vector2(26f, -98f), new Vector2(330f, -46f)), Pay = UIKit.Label(t, "", 23, Brand.Gold, TextAnchor.UpperRight, a, a, new Vector2(250f, -44f), new Vector2(434f, -12f)) }; _rows[i].Pay.fontStyle = FontStyle.Bold;
             }
             var close = Hit(c, "Btn_WarehouseLater", new Vector2(372f, -80f), new Vector2(476f, -10f), new Color(1f, 1f, 1f, 0.10f), () => { _later = true; Write(); }); _close = UIKit.Label(close.transform, "LATER", 19, Color.white, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            _takeBack = Hit(c, "Btn_WarehouseTake", new Vector2(28f, -528f), new Vector2(476f, -446f), Brand.Gold, () => _ = Take()); _take = UIKit.Label(_takeBack.transform, "", 24, Brand.Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); _take.fontStyle = FontStyle.Bold; _canvas.enabled = false;
+            _takeBack = Hit(c, "Btn_WarehouseTake", new Vector2(28f, -528f), new Vector2(476f, -446f), Brand.Gold, () => _ = Take(), true); _take = UIKit.Label(_takeBack.transform, "", 24, Brand.Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); _take.fontStyle = FontStyle.Bold; _canvas.enabled = false;
         }
 
         void Fade(Box b, bool on)
         {
-            if (b == null) return; b.At = Mathf.MoveTowards(b.At, on ? 1f : 0f, Time.unscaledDeltaTime * 5f); b.Group.alpha = b.At; b.Group.blocksRaycasts = b.Group.interactable = on; bool any = _row.At > 0f || _card.At > 0f; if (_canvas.enabled != any) _canvas.enabled = any;
+            if (b == null) return; b.At = Mathf.MoveTowards(b.At, on ? 1f : 0f, Time.unscaledDeltaTime * 5f); b.Group.alpha = b.At; b.Group.interactable = on; if (on) b.Hold = 4; else if (b.Hold > 0) b.Hold--; b.Group.blocksRaycasts = on || b.Hold > 0 || b.At > 0f;      // a panel that has just been closed still takes the end of that touch: what lies under it is not pressed as well
+            bool any = _row.At > 0f || _card.At > 0f; if (_canvas.enabled != any) _canvas.enabled = any;
         }
 
         /// <summary>On a phone the list stands in the middle and as large as a finger needs, the line clear of the controls (NetCore/HitchPanel.cs, WarehousePanel); with keys both stand on the left.</summary>
@@ -127,20 +128,22 @@ namespace ARO.Game
             Debug.Log(System.FormattableString.Invariant($"[Touch] warehouse row={r.Left:0},{l.Screen.H - r.Top:0},{r.W:0},{r.H:0} card={c.Left:0},{l.Screen.H - c.Top:0},{c.W:0},{c.H:0}"));
         }
 
+        static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
+
         /// <summary>Texts are only written when they say something new.</summary>
         void Write()
         {
             string now; if (_at != null && _later) now = "later|" + _at.Name; else if (_at != null) now = $"{_at.Name}|{_at.Jobs.Count}|{_pick}|{_busy}|{_at.Jobs[0].Index}"; else if (_near.Count > 0) { var w = _near[Mathf.Min(_guide ? _choice : 0, _near.Count - 1)]; now = $"{w.Name}|{Warehouses.Away(w.AwayM)}|{Side(w)}|{_guide}"; } else now = ""; if (now == _shown) return; _shown = now;
-            if (_at != null && _later) { _rowTitle.text = "LOADS WAIT HERE"; _rowName.text = _at.Name; _go.text = "OPEN"; return; }
+            if (_at != null && _later) { _rowTitle.text = "LOADS WAIT HERE"; _rowName.text = Cap(_at.Name); _go.text = "OPEN"; return; }
             if (_at == null)
             {
-                if (_near.Count == 0) return; var w = _near[Mathf.Min(_guide ? _choice : 0, _near.Count - 1)]; _rowTitle.text = (_guide ? "GOING TO   " : "WAREHOUSE NEARBY   ") + w.Jobs.Count + (w.Jobs.Count == 1 ? " JOB" : " JOBS"); _rowName.text = $"{w.Name}, {Warehouses.Away(w.AwayM)} {Side(w)}"; _go.text = _guide && _near.Count > 1 ? "NEXT" : "GO"; return;
+                if (_near.Count == 0) return; var w = _near[Mathf.Min(_guide ? _choice : 0, _near.Count - 1)]; _rowTitle.text = (_guide ? "GOING TO   " : "WAREHOUSE NEARBY   ") + w.Jobs.Count + (w.Jobs.Count == 1 ? " JOB" : " JOBS"); _rowName.text = $"{Cap(w.Name)}, {Warehouses.Away(w.AwayM)} {Side(w)}"; _go.text = _guide && _near.Count > 1 ? "NEXT" : "GO"; return;
             }
-            _title.text = _at.Name; _sub.text = _at.Jobs.Count == 1 ? "1 JOB WAITS HERE" : _at.Jobs.Count + " JOBS WAIT HERE"; if (_pick >= _at.Jobs.Count) _pick = 0;
+            _title.text = Cap(_at.Name); _sub.text = _at.Jobs.Count == 1 ? "1 JOB WAITS HERE" : _at.Jobs.Count + " JOBS WAIT HERE"; if (_pick >= _at.Jobs.Count) _pick = 0;
             for (int i = 0; i < _rows.Length; i++)
             {
                 bool on = i < _at.Jobs.Count; var r = _rows[i]; if (r.Back.gameObject.activeSelf != on) r.Back.gameObject.SetActive(on); if (!on) continue; var j = _at.Jobs[i]; var body = TrailerCatalog.ForCargo(j.Cargo, j.Image, out _); r.Back.color = new Color(1f, 1f, 1f, i == _pick ? 0.14f : 0.06f); r.Edge.enabled = i == _pick;
-                r.Cargo.text = j.Cargo; r.Pay.text = j.Reward.ToString("N0", System.Globalization.CultureInfo.InvariantCulture); r.Needs.text = $"To {j.To}, {j.Km.ToString(j.Km >= 20 ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture)} km\nNeeds: {body.Name.ToLowerInvariant()}" + (j.Note != null ? ", " + j.Note : "");
+                r.Cargo.text = j.Cargo; r.Pay.text = j.Reward.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " coins"; r.Needs.text = $"To {j.To}, {j.Km.ToString(j.Km >= 20 ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture)} km\nNeeds: {body.Name.ToLowerInvariant()}" + (j.Note != null ? ", " + j.Note : "");
             }
             _take.text = _busy ? "ASKING" : Application.isMobilePlatform ? "TAKE THIS JOB" : "TAKE THIS JOB   G"; _takeBack.color = _busy ? new Color(1f, 1f, 1f, 0.35f) : Brand.Gold;
         }
