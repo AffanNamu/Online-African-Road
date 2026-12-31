@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEngine;
 
 namespace ARO.Editor
 {
@@ -28,6 +29,7 @@ namespace ARO.Editor
             if (EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL) t.maxTextureSize = Phones ? PhoneSize : 2048;      // the data file of phones: a building on a phone's screen never shows more than 1024 points of its picture, and the big ones were the larger half of the download
             bool crunch = EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL;
             t.crunchedCompression = crunch; if (crunch) t.compressionQuality = 70;
+            if (Phones && Opaque(assetPath)) t.alphaSource = TextureImporterAlphaSource.None;      // half the memory (and less to download) for a picture nothing shows through
         }
 
         /// <summary>The shapes of the buildings for phones: stored with fewer digits (Low, well under a centimetre on a house), a good part of the download.</summary>
@@ -38,6 +40,14 @@ namespace ARO.Editor
         {
             var b = new byte[24]; using (var f = File.OpenRead(path)) if (f.Read(b, 0, 24) < 24 || b[1] != 'P' || b[2] != 'N' || b[3] != 'G') return 0;
             int At(int i) => b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]; return Math.Max(At(16), At(20));
+        }
+
+        /// <summary>A PNG that has the fourth channel but uses it nowhere (every point is solid). ETC2 keeps such a picture at twice the size of one without that channel.</summary>
+        static bool Opaque(string path)
+        {
+            if (!path.EndsWith(".png", StringComparison.Ordinal)) return false; var t = new Texture2D(2, 2);
+            try { if (!t.LoadImage(File.ReadAllBytes(path))) return false; foreach (var c in t.GetPixels32()) if (c.a < 255) return false; return true; }
+            finally { UnityEngine.Object.DestroyImmediate(t); }
         }
 
         /// <summary>True from ForPhones() on, until the editor closes.</summary>
