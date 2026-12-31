@@ -609,6 +609,7 @@ namespace ARO.Game
                 if (q != _mpSearch) { _mpSearch = q; if (_mpTab == MpTab.Convoys) _ = LoadConvoys(); else if (_mpTab == MpTab.Players) _ = LoadPlayers(); else if (_mpTab == MpTab.Friends) Refill("MpMain", BuildMpMain); }
             }
             if (now > _nextMine) { _nextMine = now + 3f; _ = LoadMine(true); }
+            QuickTick(now);
             if (now > _nextChat) { _nextChat = now + 2.5f; if (_mpMine != null) _ = LoadChat(false); }
             if (now > _nextLists) { _nextLists = now + 15f; if (_mpTab == MpTab.Convoys) { _ = LoadConvoys(true); _ = LoadNearby(true); _ = LoadStatus(); } else if (_mpTab == MpTab.Players) _ = LoadPlayers(true); else if (_mpTab == MpTab.Servers) _ = LoadServers(true); }
             float dy = 0f; Vector2 mp = Vector2.zero;

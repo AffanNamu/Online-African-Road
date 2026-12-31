@@ -213,7 +213,7 @@ public class FleetTests
 /// <summary>The packed route files the game ships (PackedText.cs) against the readable ones.</summary>
 public class PackedTextTests
 {
-    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")] [InlineData("ng-lagos-apapa")] [InlineData("ng-abuja-central")] [InlineData("ng-kaduna-city")] [InlineData("ng-lokoja-city")] [InlineData("ng-portharcourt-city")]
+    [Theory] [InlineData("ng-lagos-island")] [InlineData("ng-lagos-victoria")] [InlineData("ng-lagos-apapa")] [InlineData("ng-kano-city-e1")] [InlineData("ng-kano-city-f1")] [InlineData("ng-kano-city-p1")] [InlineData("ng-kano-e5-roundabouts")] [InlineData("ng-abuja-central")] [InlineData("ng-kaduna-city")] [InlineData("ng-lokoja-city")] [InlineData("ng-portharcourt-city")]
     public void TheShippedFileIsTheReadableOne(string id)
     {
         string F(string ext) => Path.Combine(AppContext.BaseDirectory, id + ".route" + ext); var packed = File.ReadAllBytes(F(".bytes")); Assert.True(PackedText.IsPacked(packed)); Assert.Equal(File.ReadAllText(F(".json")), PackedText.Read(packed));

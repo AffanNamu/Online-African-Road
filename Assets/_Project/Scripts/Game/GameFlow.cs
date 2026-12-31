@@ -394,6 +394,10 @@ namespace ARO.Game
                 if (taken) return;                                          // AcceptJob has put the player in the right vehicle; when it could not, it has said why and the player drives along
             }
             HideMenus();
+            if (c.activity == RoomPlan.Race && _drive.Vehicle != null)
+            {   // already on the race ground (the usual case after "Race real players"): to a place of one's own in the row, and the race page opens again, now for this convoy
+                if (_race != null) _race.RoomCame(); var own = System.Array.Find(_svc.Vehicles, v => v.id == _drive.VehicleId) ?? FirstTruckOrAny(); if (own != null) _drive.Enter(own);
+            }
             if (_drive.Vehicle != null) Resume(); else StartDrive(null);
         }
 

@@ -112,6 +112,9 @@ namespace ARO.Game
             var t = RaceTracks.All[0]; if (GoToRegion == null) return; PlayerPrefs.SetString(BackKey, _drive.Route.Model.Spec.routeId); PlayerPrefs.Save(); _drive.Say("Going to " + t.Name + "...", 6f); GoToRegion(t.RouteId);
         }
 
+        /// <summary>The player's convoy is on the road for a race while the player stands on the race ground already: whatever was open here ends, and the page of the convoy's race opens as on arriving.</summary>
+        public void RoomCame() { if (Active) Leave(); _shop.Close(); _board.Close(); _menu.Close(); _offered = false; Debug.Log("[Race] the convoy's race opens"); }
+
         /// <summary>"Races" in the main menu: to the race ground, where the race menu opens by itself. The place the player leaves is kept for the way back.</summary>
         public void Visit()
         {

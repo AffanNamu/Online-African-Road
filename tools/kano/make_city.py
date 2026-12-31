@@ -37,7 +37,7 @@ ELL = {"ring": (3300.0, 3300.0), "middle": (2800.0, 2700.0), "inner": (2300.0, 2
 NODE = {n["id"]: tuple(n["xz"]) for n in PLAN["nodes"]}
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------ cross-sections
-e1 = json.loads((C.ROUTES / "ng-kano-city-e1.route.json").read_text())
+e1 = json.loads((C.ROOT / "tools" / "cities" / "routes" / "ng-kano-city-e1.route.json").read_text())
 PROF = {p["id"]: dict(p) for p in e1["profiles"]}                                 # kano_arterial (divided, planter median), kano_collector, kano_local, kano_service
 PROF["kano_expressway"] = E.prof("kano_expressway", 3, 3.65, 2.5, 1.2, median=4.0, inner_shoulder=0.6, cls="expressway", centre="none", median_style="planter")
 PROF["kano_ramp"] = E.prof("kano_ramp", 1, 4.2, 1.8, 1.2, 0.0, "none", 0.0, 0.0, "dashed", "yellow", cls="collector")          # the slip ramps of the A2 interchange (as F1's ramps)
