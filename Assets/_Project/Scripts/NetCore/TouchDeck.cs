@@ -140,6 +140,7 @@ namespace ARO.NetCore
 
         int Owner(TouchFinger t, TouchVehicle v, int slot, CameraView now)
         {
+            if (t.Covered) return OwnNothing;
             if (Panel != TouchPanel.None)
             {
                 var k = KeyAt(t.X, t.Y);

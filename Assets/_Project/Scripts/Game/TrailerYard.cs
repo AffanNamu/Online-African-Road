@@ -205,7 +205,7 @@ namespace ARO.Game
             _metres = UIKit.Label(b.transform, "", 26, Brand.Ink, TextAnchor.MiddleCenter, new Vector2(0f, 0.28f), Vector2.one, Vector2.zero, Vector2.zero); _metres.fontStyle = FontStyle.Bold; _key = UIKit.Label(b.transform, "", 15, Brand.Ink, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(1f, 0.36f), new Vector2(0f, 6f), Vector2.zero);
         }
 
-        void Show(bool on) { if (_group == null) return; _shown = Mathf.MoveTowards(_shown, on ? 1f : 0f, Time.unscaledDeltaTime * 5f); _group.alpha = _shown; _group.blocksRaycasts = _group.interactable = on; if (_canvas.enabled != _shown > 0f) _canvas.enabled = _shown > 0f; }
+        void Show(bool on) { if (_group == null) return; if (on) TouchControls.Quiet(); _shown = Mathf.MoveTowards(_shown, on ? 1f : 0f, Time.unscaledDeltaTime * 5f); _group.alpha = _shown; _group.blocksRaycasts = _group.interactable = on; if (_canvas.enabled != _shown > 0f) _canvas.enabled = _shown > 0f; }
 
         /// <summary>With the controls of a phone on the screen the words and the button stand between them, as large as a finger needs (NetCore/HitchPanel.cs); with keys they stand at the bottom.</summary>
         void Fit()

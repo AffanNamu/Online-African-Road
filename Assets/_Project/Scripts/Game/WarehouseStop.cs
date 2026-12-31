@@ -63,7 +63,7 @@ namespace ARO.Game
                 _next = Time.unscaledTime + 0.25f; var p = _v.transform.position; _near = Warehouses.Near(_list, p.x, p.z); var was = _at; _at = _near.Count > 0 && _near[0].AwayM < Warehouses.StopM && _v.SpeedKmh < Warehouses.StopKmh ? _near[0] : was != null && _near.Count > 0 && _near[0].Name == was.Name && _near[0].AwayM < Warehouses.StopM * 1.4f && _v.SpeedKmh < 12f ? _near[0] : null;
                 if (_at != null && was == null) { _pick = 0; if (_guide) { _guide = false; _s.ClearMarker(); } if (!_loggedAt) { _loggedAt = true; Debug.Log($"[Warehouse] at {_at.Name}: {_at.Jobs.Count} jobs"); } } if (_at == null) _loggedAt = false; Write();
             }
-            if (_at == null) _later = false; Fit(); Fade(_row, (_at == null || _later) && _near.Count > 0); Fade(_card, _at != null && !_later);
+            if (_at == null) _later = false; Fit(); bool list = _at != null && !_later, line = !list && _near.Count > 0 && !TouchControls.PanelOpen; Fade(_row, line); Fade(_card, list); if (list || line) TouchControls.Quiet();
         }
 
         /// <summary>G at a warehouse takes the marked job, as long as no body stands behind or is on (then G is the body's).</summary>
@@ -94,7 +94,8 @@ namespace ARO.Game
 
         static Image Hit(Transform p, string name, Vector2 oMin, Vector2 oMax, Color c, Action click, bool pill = false)
         {
-            var i = UIGfx.Panel(p, name, c, new Vector2(0f, 1f), new Vector2(0f, 1f), oMin, oMax, pill); i.raycastTarget = true; var b = i.gameObject.AddComponent<Button>(); b.targetGraphic = i; b.transition = Selectable.Transition.None; b.onClick.AddListener(() => click()); return i;
+            var i = UIGfx.Panel(p, name, c, new Vector2(0f, 1f), new Vector2(0f, 1f), oMin, oMax, pill); i.raycastTarget = true; var b = i.gameObject.AddComponent<Button>(); b.targetGraphic = i;      // (born in a closed panel a button takes the grey of a switched-off one and would keep it: white again)
+             b.transition = Selectable.Transition.None; i.canvasRenderer.SetColor(Color.white); b.onClick.AddListener(() => click()); return i;
         }
 
         void Build()
@@ -103,7 +104,8 @@ namespace ARO.Game
             _row = Make("NextWarehouse", 232f, 324f, out var r); _rowTitle = UIKit.Label(r, "WAREHOUSE NEARBY", 15, Brand.Gold, TextAnchor.UpperLeft, a, a, new Vector2(30f, -36f), new Vector2(370f, -14f)); _rowName = UIKit.Label(r, "", 21, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(30f, -76f), new Vector2(376f, -38f)); _rowName.horizontalOverflow = HorizontalWrapMode.Wrap; _rowName.resizeTextForBestFit = true; _rowName.resizeTextMinSize = 14; _rowName.resizeTextMaxSize = 21;
             var go = Hit(r, "Btn_WarehouseGo", new Vector2(384f, -74f), new Vector2(476f, -18f), Brand.Gold, Guide, true); _go = UIKit.Label(go.transform, "GO", 22, Brand.Ink, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero); _go.fontStyle = FontStyle.Bold;
             var line = Hit(r, "Btn_WarehouseLine", new Vector2(0f, -92f), new Vector2(492f, 0f), new Color(1f, 1f, 1f, 0f), () => { if (_phone || _later) Guide(); }); line.transform.SetAsFirstSibling();
-            _card = Make("Warehouse", 232f, 778f, out var c); _title = UIKit.Label(c, "", 26, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(30f, -50f), new Vector2(360f, -14f)); _title.horizontalOverflow = HorizontalWrapMode.Wrap; _title.resizeTextForBestFit = true; _title.resizeTextMinSize = 16; _title.resizeTextMaxSize = 26; _title.fontStyle = FontStyle.Bold; _sub = UIKit.Label(c, "", 17, Brand.Gold, TextAnchor.UpperLeft, a, a, new Vector2(30f, -78f), new Vector2(476f, -52f));
+            _card = Make("Warehouse", 232f, 778f, out var c); Hit(c, "Back", new Vector2(0f, -546f), new Vector2(492f, 0f), new Color(1f, 1f, 1f, 0f), () => { });      // a finger between two lines of the list presses nothing beneath it
+            _title = UIKit.Label(c, "", 26, Color.white, TextAnchor.UpperLeft, a, a, new Vector2(30f, -50f), new Vector2(360f, -14f)); _title.horizontalOverflow = HorizontalWrapMode.Wrap; _title.resizeTextForBestFit = true; _title.resizeTextMinSize = 16; _title.resizeTextMaxSize = 26; _title.fontStyle = FontStyle.Bold; _sub = UIKit.Label(c, "", 17, Brand.Gold, TextAnchor.UpperLeft, a, a, new Vector2(30f, -78f), new Vector2(476f, -52f));
             for (int i = 0; i < _rows.Length; i++)
             {
                 int k = i; float y = -90f - i * 116f; var back = Hit(c, "Btn_WarehouseJob" + (i + 1), new Vector2(28f, y - 106f), new Vector2(476f, y), new Color(1f, 1f, 1f, 0.06f), () => { _pick = k; Write(); }); var t = back.transform;

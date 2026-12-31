@@ -144,6 +144,16 @@ namespace NetCore.Tests
         [Fact]
         public void ATouchOnAnotherButtonOfTheGameNeverSteers() { var d = Deck(); var f = F(1, 220f, 200f, true); f.OnOther = true; Hold(d, 3, Still, f); Assert.False(d.Drive.Steering); }
 
+        [Fact]
+        public void AFingerOnAPanelAboveTheControlsPressesNothingBeneath()
+        {
+            foreach (var c in new[] { TouchControl.Setup, TouchControl.Menu, TouchControl.Camera, TouchControl.Gas, TouchControl.GearReverse })
+            {
+                var d = Deck(); var at = d.Layout[c]; var f = F(1, at, true); f.OnOther = f.Covered = true; var r = d.Step(new[] { f }, 1, 0.05f, Still, View()); Assert.Equal(TouchPanel.None, d.Panel); Assert.False(d.MenuPressed || r.MenuPressed || d.Drive.Reverse); f.Began = false; Assert.Equal(0f, Hold(d, 10, Still, f).Throttle);
+                f.Began = true; f.Id = 2; f.Covered = false; d.Step(new[] { f }, 1, 0.05f, Still, View()); if (c == TouchControl.Setup) Assert.Equal(TouchPanel.Setup, d.Panel); if (c == TouchControl.GearReverse) Assert.True(d.Drive.Reverse);
+            }
+        }
+
         // ---------------------------------------------------------------- the lever, against the rules of VehicleController.FixedUpdate
         sealed class Car
         {
