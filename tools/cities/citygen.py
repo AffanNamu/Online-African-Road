@@ -42,6 +42,7 @@ class Curve:
     def crossings(self, o):
         """Stations (self, other) where two curves cross."""
         out = []
+        if self.x.max() < o.x.min() or o.x.max() < self.x.min() or self.z.max() < o.z.min() or o.z.max() < self.z.min(): return out      # their boxes do not touch
         ax, az = self.x[:-1, None], self.z[:-1, None]; rx, rz = np.diff(self.x)[:, None], np.diff(self.z)[:, None]; cx, cz = o.x[None, :-1], o.z[None, :-1]; sx, sz = np.diff(o.x)[None, :], np.diff(o.z)[None, :]
         den = rx * sz - rz * sx
         with np.errstate(divide="ignore", invalid="ignore"): t = ((cx - ax) * sz - (cz - az) * sx) / den; u = ((cx - ax) * rz - (cz - az) * rx) / den
@@ -223,6 +224,11 @@ class City:
 
     def reserve(self, poly_x0z0x1z1): x0, z0, x1, z1 = poly_x0z0x1z1; gx, gz = np.meshgrid(np.arange(x0, x1, 1.5), np.arange(z0, z1, 1.5)); self._mark(gx, gz, 4)
 
+    def _strips(self, st, ss, side, near, far):
+        """_strip for many stations at once: one row of points per station (the same points, twenty times faster)."""
+        c = st.curve; ss = np.asarray(ss, float); at = lambda q: (np.interp(q, c.s, c.x), np.interp(q, c.s, c.z)); x, z = at(ss); (ax, az), (bx, bz) = at(np.maximum(0.0, ss - 2.0)), at(np.minimum(c.length, ss + 2.0)); l = np.hypot(bx - ax, bz - az)
+        rx, rz = (bz - az) / l * side, -(bx - ax) / l * side; o = np.arange(near, far, 1.6)[None, :]; return x[:, None] + rx[:, None] * o, z[:, None] + rz[:, None] * o
+
     def _strip(self, st, s, side, near, far):
         (x, z), (dx, dz) = st.curve.at(s), st.curve.dir(s); rx, rz = dz * side, -dx * side; o = np.arange(near, far, 1.6); return x + rx * o, z + rz * o
 
@@ -271,26 +277,37 @@ class City:
                 for style in (key if isinstance(key, (list, tuple)) else [key]):
                     if not style: continue
                     style, stretch = (style[0], style[1:]) if isinstance(style, tuple) else (style, None)     # ("ikoyi", from, to): this style only between two stations
-                    for rows in range(styles[style].get("rows", 1), 0, -1): self._line(st, side, style, styles[style], shortest, rows, stretch)
+                    deep = styles[style].get("rows", 1)
+                    for rows in range(min(4, deep + 1) if deep > 1 else 1, 0, -1): self._line(st, side, style, styles[style], shortest, rows, stretch)
+
+    def infill(self, styles, name, shortest=24.0):
+        """Fills what is still open along every street with the houses of one style: the gaps between the named stretches, and the sides that have no style (owner, 27 December 2026: a city shows buildings, not open ground). Reserved ground (parks, lawns, yards) stays open."""
+        q = dict(styles[name], anchors=None); q["margin"] = q.get("margin", 1.0) + 3.0      # a little further from the neighbours: these stretches end where another one begins
+        for st in self.streets:
+            if st.profile == "kano_expressway": continue
+            for side in (1, -1):
+                for rows in (2, 1): self._line(st, side, name, q, shortest, rows)
 
     def _line(self, st, side, name, q, shortest, rows=1, stretch=None):
         f = self.geo[st.profile]["formation"]; lots = q["mix"] + (q.get("anchors") or []); depth = max(l["depthM"] for l in lots); far = f + q["setback"][1] + depth * rows + 3.0 * (rows - 1) + 1.5; near = f + 3.3; L = st.curve.length
-        grid = np.arange(0.0, L + 0.1, 2.0); ok = np.array([abs(st.curve.height(s) - Y) < 0.6 and self._free(*self._strip(st, s, side, near, far)).all() for s in grid]); i = 0; n = 0
+        grid = np.arange(0.0, L + 0.1, 2.0); ok = (np.abs(np.interp(grid, st.curve.s, st.curve.y) - Y) < 0.6) & self._free(*self._strips(st, grid, side, near, far)).all(axis=1); i = 0; n = 0
         if stretch: ok &= (grid >= stretch[0]) & (grid <= stretch[1])
-        bend = np.zeros(len(grid))
-        for k, s in enumerate(grid):                                                                     # inside a tight bend the lots of neighbouring stretches would turn into each other
-            a, b = st.curve.dir(max(0.0, s - 14.0)), st.curve.dir(min(L, s + 14.0)); t = a[0] * b[1] - a[1] * b[0]; bend[k] = max(0.0, t * -side / 28.0)
-            if t * -side > 0 and abs(t) > 28.0 / (far * 2.0 + 30.0): ok[max(0, k - 5):k + 6] = False
+        d = lambda q: np.array([np.interp(np.minimum(L, q + 2.0), st.curve.s, v) - np.interp(np.maximum(0.0, q - 2.0), st.curve.s, v) for v in (st.curve.x, st.curve.z)]); a, b = d(np.maximum(0.0, grid - 14.0)), d(np.minimum(L, grid + 14.0)); a, b = a / np.hypot(*a), b / np.hypot(*b)
+        t = a[0] * b[1] - a[1] * b[0]; bend = np.maximum(0.0, t * -side / 28.0)
+        for k in np.flatnonzero((t * -side > 0) & (np.abs(t) > 28.0 / (far * 2.0 + 30.0))): ok[max(0, k - 5):k + 6] = False                                     # inside a tight bend the lots of neighbouring stretches would turn into each other
         need = max(shortest, min(l["widthM"] for l in q["mix"]) + 4.0)
         while i < len(grid):
             if not ok[i]: i += 1; continue
             j = i
             while j + 1 < len(grid) and ok[j + 1]: j += 1
-            s0, s1 = grid[i] + 1.0, grid[j] - 1.0
+            trim = 1.0 if rows < 3 else 5.0      # the back rows of two deep stretches on either side of a bend come towards each other: their ends stay further apart
+            s0, s1 = grid[i] + trim, grid[j] - trim
+            if rows > max(2, q.get("rows", 1)) and float(bend[max(0, i - 40):j + 41].max()) > 0.0022: i = j + 1; continue      # the extra row only on straight streets: round a bend the back rows of two stretches would meet
             if s1 - s0 >= need:
-                for s in np.arange(s0, s1, 1.5): self._mark(*self._strip(st, s, side, f, far - 1.0), 6)
+                over = 12.0 if rows > 1 else 0.0      # the back rows reach past the end of their stretch where the road bends: that ground is theirs too
+                self._mark(*self._strips(st, np.arange(max(0.0, s0 - over), min(L, s1 + over), 1.5), side, f, far - 1.0), 6)
                 anch = q.get("anchors") if s1 - s0 > 1.3 * q["block"] else None
-                turn = round(max(0.0, 1.4 * float(bend[i:j + 1].max()) * depth * max(l["widthM"] for l in q["mix"]) - q["gap"][0]), 1)      # on the inside of a bend the backs of wide lots lean towards each other: they stand further apart there
+                turn = round(min(38.0 - q["gap"][1], max(0.0, 1.7 * (0.5 + 0.5 * rows) * float(bend[i:j + 1].max()) * depth * max(l["widthM"] for l in q["mix"]) - q["gap"][0])), 1)      # on the inside of a bend the backs of wide lots lean towards each other: they stand further apart there
                 r = dict(id="fr%d" % len(self.rules), corridor=self.id if st.main else st.id, side="right" if side > 0 else "left", sFrom=round(s0, 1), sTo=round(s1, 1), setbackMin=q["setback"][0], setbackMax=q["setback"][1], gapMin=q["gap"][0] + turn, gapMax=q["gap"][1] + turn, blockLength=float(q["block"]), blockMargin=round(q.get("margin", 1.0) + 11.0 * far * float(bend[i:j + 1].max()), 1), presence=q["presence"], clearance=min(2.5, q["setback"][0] - 0.5), fixedDensity=bool(q.get("fixed")), maxHeightRange=1.6, yawJitterDeg=q.get("jitter", 0.8), mix=q["mix"])
                 if rows > 1: r["rows"] = rows; r["rowGap"] = 3.0
                 if anch: r["anchors"] = anch; r["anchorEveryBlocks"] = q["every"]

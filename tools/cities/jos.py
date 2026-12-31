@@ -107,7 +107,7 @@ def build():
     lm("kaduna_office_dark_a", RID, 8020, 16870, -1, 7.0, "secretariat"); lm("kano_motor_park_a", RID, 8200, 21710, -1, 7.0, "motor_park"); lm("kano_motor_park_a", RID, 5440, 8900, -1, 7.0, "motor_park_s"); lm("kano_hospital_general_a", RID, 8120, 19620, -1, 10.0, "teaching_hospital"); lm("kano_hotel_a", RID, 7893, 13893, -1, 9.0, "hotel")
     for i, (street, e, n, side) in enumerate((("uni_1", 7070, 21250, 1), ("uni_2", 6640, 21700, 1), ("uni_2", 7300, 21920, 1), ("uni_3", 7630, 22100, -1))): lm("kano_university_faculty_a", street, e, n, side, 9.0, "university_%d" % i)
     lm("abuja_ministry_b", "gra_ew4", 7600, 15785, 1, 12.0, "ministry"); lm("rg_ngs_church_hall_a", RID, 6200, 12350, 1, 8.0, "church_hall_s")
-    c.fabric(STYLES); return c, main
+    c.fabric(STYLES); c.infill(STYLES, "town"); return c, main
 
 
 OPEN = [(7130, 15880, 7860, 16290), (5080, 15760, 5420, 16260), (5150, 19930, 5230, 20190), (6380, 19420, 6460, 19690), (8000, 10580, 9600, 11020)]                 # the museum's ground, the wooded ground, the stadium's side, the school ground, the old airfield

@@ -108,7 +108,7 @@ def build():
     lm = lambda prop, street, e, n, side, back, tag, **k: c.landmark(prop, *[L(prop, 1.0, tag)[q] for q in ("widthM", "depthM")], street, P(e, n), side, back, tag, **k)
     lm("lmk_lokoja_lugard_house_a", "arc", 250560, 863430, 1, 12.0, "lugard_house"); lm("kano_hotel_a", "mk_b", 251690, 863255, 1, 7.0, "hotel_river"); lm("rg_ngs_church_parish_a", "arc", 251150, 864010, 1, 8.0, "old_church"); lm("rg_ngn_mosque_medium_a", "old_ns", 251470, 864250, 1, 7.0, "town_mosque")
     for k, side in enumerate((1, -1)): c.landmark("kano_market_neighbourhood_a", 40.44, 30.58, "mk_b", P(251500, 863250), side, 5.0, "old_market_%d" % k)      # the market of the old town by the river (interpretation)
-    c.fabric(STYLES); c.shore = shore; return c, main
+    c.fabric(STYLES); c.infill(STYLES, "town"); c.shore = shore; return c, main
 
 
 ZONES = [("west town", (-6800, -2200, -4600, 3000), 84.0, 0.5, ["lokoja_bungalow_rust_a"] * 3 + ["lokoja_storey_rust_a", "kano_duplex_a"]), ("new town", (-6200, 5000, -4600, 8200), 84.0, 0.5, ["lokoja_bungalow_rust_a"] * 2 + ["aro_villa_2storey_hip_a", "kano_duplex_a"]), ("ganaja village", (-1900, -9800, 450, -7900), 84.0, 0.55, ["lokoja_bungalow_rust_a"] * 3 + ["lokoja_storey_rust_a"])]

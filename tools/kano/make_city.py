@@ -837,6 +837,7 @@ def compact(r):
     """Leaves out of every frontage rule the fields that equal the engine's own defaults (the game and the tests fill them back from NetCore.FrontageRule): the city must stay inside the
     Resources budget (1.5 MB per file, 6 MB in all). The lots are exactly the same."""
     for f in r["frontage"]:
+        f["fixedDensity"] = True      # the buildings of the city stand on every quality setting: without this a phone left out every second one, and Kano "looked like a village" (owner, 27 December 2026)
         for k, v in FRONTAGE_DEFAULTS.items():
             if k in f and f[k] == v: del f[k]
     return pack_mixes(r)

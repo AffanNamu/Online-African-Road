@@ -119,7 +119,7 @@ def build():
     lm("lmk_yola_central_mosque_a", "y_ew3", 224190, 1018920, 1, 8.0, "central_mosque"); lm("yola_palace_gate_a", "y_ew3", 224190, 1018920, -1, 12.0, "lamido_palace")
     lm("kano_market_neighbourhood_a", "j_ns1", 218740, 1026450, 1, 5.0, "jimeta_market"); lm("kano_market_neighbourhood_a", "j_ns1", 218740, 1026150, 1, 5.0, "jimeta_market_b"); lm("kano_motor_park_a", RID, 219000, 1025540, -1, 6.0, "motor_park"); lm("kano_government_offices_a", "airport_road", 217175, 1025560, 1, 9.0, "air_terminal"); lm("rg_ngn_warehouse_hall_a", "airport_road", 217215, 1025250, 1, 9.0, "hangar"); lm("kano_hotel_a", RID, 220440, 1023400, 1, 8.0, "hotel"); lm("abuja_ministry_b", RID, 220440, 1022450, -1, 12.0, "secretariat")
     lm("kano_university_faculty_a", "ys_school", 225050, 1016700, -1, 9.0, "college"); lm("rg_ngs_church_hall_a", "sw_ew3", 219400, 1023050, 1, 7.0, "church_hall"); lm("kano_mosque_grand_a", "j_ns", 220070, 1026500, 1, 7.0, "jimeta_mosque")
-    c.fabric(STYLES); c.shore = shore; return c, main
+    c.fabric(STYLES); c.infill(STYLES, "town"); c.shore = shore; return c, main
 
 
 ZONES = [("north bank town", (2200, 8800, 5400, 10600), 84.0, 0.5, ["lokoja_bungalow_rust_a", "rg_ngn_bungalow_a", "rg_ngn_house_block_corrugated_a"]), ("west", (-9400, -600, -7300, 4600), 84.0, 0.5, ["lokoja_bungalow_rust_a", "rg_ngn_bungalow_a", "kano_duplex_a"]), ("south", (1600, -10400, 3800, -8500), 84.0, 0.5, ["rg_ngn_hausa_compound_a", "lokoja_bungalow_rust_a"])]

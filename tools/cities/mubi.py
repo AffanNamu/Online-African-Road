@@ -86,7 +86,7 @@ def build():
     lm("kano_mosque_grand_a", "o_ew1", 310100, 1135885, -1, 7.0, "central_mosque"); lm("yola_palace_gate_a", "o_ew1", 310430, 1135860, 1, 10.0, "emir_palace")
     lm("kano_market_neighbourhood_a", "q_ew2", 309250, 1135690, -1, 5.0, "main_market"); lm("kano_market_neighbourhood_a", "q_ew2", 309620, 1135665, -1, 5.0, "main_market_b"); lm("kano_motor_park_a", RID, 308720, 1134250, -1, 6.0, "motor_park"); lm("kano_university_faculty_a", "u_ns1", 311310, 1137330, 1, 9.0, "university"); lm("kano_university_faculty_a", "u_ew1", 312480, 1136945, -1, 9.0, "polytechnic")
     lm("kano_hospital_general_a", "x_ew1", 312480, 1135065, 1, 8.0, "general_hospital"); lm("abuja_ministry_b", "border_road", 312560, 1135720, -1, 12.0, "secretariat"); lm("kano_hotel_a", RID, 310300, 1137520, -1, 8.0, "hotel"); lm("rg_ngs_church_hall_a", "x_ew1", 311780, 1135520, 1, 7.0, "church_hall")
-    c.fabric(STYLES); c.shore = shore; return c, main
+    c.fabric(STYLES); c.infill(STYLES, "town"); c.shore = shore; return c, main
 
 
 ZONES = [("north villages", (300, 5200, 1500, 6300), 80.0, 0.4, ["rg_ngn_hausa_compound_a", "rg_ngn_house_mudbrick_a"]), ("east village", (6300, 1200, 7200, 2400), 80.0, 0.4, ["rg_ngn_hausa_compound_a", "rg_ngn_house_mudbrick_a", "lokoja_bungalow_rust_a"])]
