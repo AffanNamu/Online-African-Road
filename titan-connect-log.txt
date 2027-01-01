@@ -1,0 +1,1881 @@
+ EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_ed
+GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multivie
+[Smoke] driving the test corridor ng-kano-city
+
+[Light] sky=clouds (ARO/SkyClouds)
+
+[Light] cloud sky detail=low
+
+[Touch] controls off
+
+[Touch] ready style=Wheel mobile=True touchscreen=True
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Smoke] drive scenario: skipping sign-in
+
+[Vehicles] aro_titan_560 read from its vehicle file: 46 meshes, triangles 250187/119898/65202/41100, 8274 KB
+
+[Trailer] aro_titan_560 can pull a body
+
+[Touch] controls on
+
+[Touch] screen 1688x780 = 844x390 points, insets 47,47,0,21, shapes 1024x1024 drawn in 37 ms
+
+[Touch] t=0.02 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] places Steer=99,100,150,150 Gas=787,86,66,122 Brake=713,73,62,96 GearReverse=716,180,50,42 GearDrive=766,180,50,42 Handbrake=766,236,50,50 Horn=99,100,46,46 Lights=211,50,50,50 IndicatorLeft=78,206,50,42 Hazard=133,206,50,42 IndicatorRight=188,206,50,42 Menu=465,356,44,44 Camera=569,356,44,4
+[Light] beam=Off lights=2 highBeamLamps=0
+
+[Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.40 on=False
+
+[Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.40 on=False
+
+[Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=0.02
+
+[Drive] ground ready after 4.0s at y=9.67; vehicle released
+
+[Vehicles] trailer_box_01 read from its vehicle file: 38 meshes, triangles 99124/58561/21671/7537, 4356 KB
+
+[Trailer] near trailer_box_01 back=8.0 side=0.00 angle=0
+
+[Touch] hitch words=348,112,300,64 button=576,112,140,56
+
+[Trailer] t=0.4 reversing back=8.00 side=0.00 angle=0.0 ready=False kmh=0.0
+
+[Perf] tier=low visibleTris=229686 drawEstimate=18 visibleRenderers=18 chunks=25 textures=115 textureMB=32.8 heapMB=70.4 avgFrameMs=2033.3 engineDraws=39 engineTris=252409 setPass=14 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=0 propTris=0 props=0 pending=170 buildMs=8 worstStageMs=
+[Touch] t=0.51 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] places Steer=99,100,150,150 Gas=787,86,66,122 Brake=713,73,62,96 GearReverse=716,180,50,42 GearDrive=766,180,50,42 Handbrake=766,236,50,50 Horn=99,100,46,46 Lights=211,50,50,50 IndicatorLeft=78,206,50,42 Hazard=133,206,50,42 IndicatorRight=188,206,50,42 Menu=465,356,44,44 Camera=569,356,44,4
+[Drive] t=0.5 pos=(1418.7,11.37,1674.8) kmh=0.0 dist=0.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Touch] t=1.31 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=1.3 pos=(1418.7,9.98,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=1.3 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=1.65 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=1.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=2.0 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=2.0 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Touch] t=2.31 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=2.65 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=2.6 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=2.6 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Touch] t=2.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Perf] tier=low visibleTris=285130 drawEstimate=37 visibleRenderers=23 chunks=25 textures=114 textureMB=32.8 heapMB=56.6 avgFrameMs=290.9 engineDraws=72 engineTris=312959 setPass=19 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=20076 propTris=0 props=0 pending=156 buildMs=142 worstSta
+[Perf] draws by owner: instanced buildings 0, Roads 15, ARO Titan/wheel 6, Traffic/far 3, ARO Titan/head 1, ARO Titan/right 1, ARO Titan/reverse 1, ARO Titan/brake 1, ARO Titan/screen 1, Container/load_box 1, ARO Titan/display 1, ARO Titan/hoses 1, ARO Titan/selector 1, ARO Titan/left 1, ARO Titan/s
+[Perf] BUDGET EXCEEDED: triangles 285130 > 250000 (budget mobile)
+
+[Touch] t=3.31 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=3.3 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=3.3 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Touch] t=3.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=3.8 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=3.8 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=4.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=4.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=4.5 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=4.5 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Perf] tier=low visibleTris=290264 drawEstimate=47 visibleRenderers=25 chunks=25 textures=114 textureMB=32.8 heapMB=57.7 avgFrameMs=945.2 engineDraws=82 engineTris=318093 setPass=19 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=30204 propTris=0 props=0 pending=151 buildMs=189 worstSta
+[Perf] draws by owner: instanced buildings 0, Roads 25, ARO Titan/wheel 6, Traffic/far 3, ARO Titan/head 1, ARO Titan/right 1, ARO Titan/reverse 1, ARO Titan/brake 1, ARO Titan/screen 1, Container/load_box 1, ARO Titan/display 1, ARO Titan/hoses 1, ARO Titan/selector 1, ARO Titan/left 1, ARO Titan/s
+[Perf] BUDGET EXCEEDED: triangles 290264 > 250000 (budget mobile)
+
+[Touch] t=4.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=5.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=5.2 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=5.2 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Touch] t=5.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=5.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=6.0 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=6.0 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=6.31 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=6.64 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=6.6 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=6.6 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Perf] tier=low visibleTris=293302 drawEstimate=50 visibleRenderers=26 chunks=25 textures=114 textureMB=32.8 heapMB=60.6 avgFrameMs=631.3 engineDraws=85 engineTris=321131 setPass=19 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=38496 propTris=0 props=0 pending=144 buildMs=234 worstSta
+[Perf] draws by owner: instanced buildings 0, Roads 28, ARO Titan/wheel 6, Traffic/far 3, ARO Titan/head 1, ARO Titan/right 1, ARO Titan/reverse 1, ARO Titan/brake 1, ARO Titan/screen 1, Container/load_box 1, ARO Titan/display 1, ARO Titan/hoses 1, ARO Titan/selector 1, ARO Titan/left 1, ARO Titan/s
+[Perf] BUDGET EXCEEDED: triangles 293302 > 250000 (budget mobile)
+
+[Touch] t=6.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=7.52 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=7.5 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=7.5 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Touch] t=7.85 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=8.19 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=8.2 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=8.2 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=8.68 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Perf] tier=low visibleTris=298324 drawEstimate=56 visibleRenderers=28 chunks=25 textures=114 textureMB=32.8 heapMB=60.4 avgFrameMs=526.8 engineDraws=91 engineTris=326119 setPass=19 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=52298 propTris=0 props=0 pending=136 buildMs=296 worstSta
+[Perf] draws by owner: instanced buildings 0, Roads 34, ARO Titan/wheel 6, Traffic/far 3, ARO Titan/head 1, ARO Titan/right 1, ARO Titan/reverse 1, ARO Titan/brake 1, ARO Titan/screen 1, Container/load_box 1, ARO Titan/display 1, ARO Titan/hoses 1, ARO Titan/selector 1, ARO Titan/left 1, ARO Titan/s
+[Perf] BUDGET EXCEEDED: triangles 298324 > 250000 (budget mobile)
+
+[Drive] t=9.0 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=9.0 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Touch] t=9.35 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=9.68 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] cost 2.383 ms a frame
+
+[Drive] t=9.7 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=9.7 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Touch] t=10.01 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=10.3 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=10.3 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Touch] t=10.68 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=11.01 steer=0.00 gas=0.00 brake=0.50 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=11.0 pos=(1418.7,9.96,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=11.0 reversing back=8.00 side=-0.02 angle=0.0 ready=False kmh=0.0
+
+[Perf] tier=low visibleTris=298508 drawEstimate=59 visibleRenderers=29 chunks=25 textures=114 textureMB=32.8 heapMB=63.0 avgFrameMs=612.9 engineDraws=97 engineTris=343515 setPass=22 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=61548 propTris=0 props=0 pending=128 buildMs=345 worstSta
+[Perf] draws by owner: instanced buildings 0, Roads 37, ARO Titan/wheel 6, Traffic/far 3, ARO Titan/head 1, ARO Titan/right 1, ARO Titan/reverse 1, ARO Titan/brake 1, ARO Titan/screen 1, Container/load_box 1, ARO Titan/display 1, ARO Titan/hoses 1, ARO Titan/selector 1, ARO Titan/left 1, ARO Titan/s
+[Perf] BUDGET EXCEEDED: triangles 298508 > 250000 (budget mobile)
+
+[Touch] t=11.35 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=4.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=11.68 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=9.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=11.7 pos=(1419.5,9.96,1674.3) kmh=9.0 dist=1.5 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=11.7 reversing back=7.05 side=-0.02 angle=0.0 ready=False kmh=9.0
+
+[Touch] t=12.11 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=7.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=12.44 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=7.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=12.4 pos=(1420.9,9.96,1673.4) kmh=7.0 dist=2.8 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=12.4 reversing back=5.38 side=-0.03 angle=0.0 ready=False kmh=7.0
+
+[Touch] t=12.77 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=6.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=13.11 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=5.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=13.1 pos=(1421.9,9.96,1672.8) kmh=5.9 dist=4.0 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=13.1 reversing back=4.19 side=-0.03 angle=0.0 ready=False kmh=5.9
+
+[Perf] tier=low visibleTris=404662 drawEstimate=133 visibleRenderers=44 chunks=25 textures=162 textureMB=32.8 heapMB=64.4 avgFrameMs=791.7 engineDraws=214 engineTris=470420 setPass=57 instancedBuildings=15 instancedDraws=40 terrainTris=960 roadTris=71396 propTris=0 props=19 pending=48 buildMs=2185 w
+[Perf] draws by owner: instanced buildings 40, Roads 54, Traffic/far 12, Container/wheel 6, ARO Titan/wheel 4, Crowd 1, ARO Titan/LampGlow 1, ARO Titan/glass 1, Terrain 1, ARO Titan/left 1, ARO Titan/hoses 1, Container/load_box 1, ARO Titan/brake 1, ARO Titan/body 1, Container/brake 1
+
+[Perf] BUDGET EXCEEDED: triangles 404662 > 250000 (budget mobile)
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=13.64 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=5.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=13.98 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=4.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=14.0 pos=(1423.0,9.96,1672.1) kmh=4.6 dist=5.2 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=14.0 reversing back=2.94 side=-0.04 angle=0.0 ready=False kmh=4.6
+
+[Touch] t=14.31 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=4.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=14.64 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=3.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=14.6 pos=(1423.6,9.96,1671.7) kmh=3.6 dist=5.9 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=14.6 reversing back=2.17 side=-0.04 angle=0.0 ready=False kmh=3.6
+
+[Touch] t=14.98 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=3.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=15.0 pos=(1423.9,9.96,1671.5) kmh=3.3 dist=6.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=15.0 reversing back=1.84 side=-0.04 angle=0.0 ready=False kmh=3.3
+
+[Touch] t=15.31 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=3.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=15.3 pos=(1424.1,9.96,1671.3) kmh=3.2 dist=6.6 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=15.3 reversing back=1.53 side=-0.05 angle=-0.1 ready=False kmh=3.2
+
+[Perf] tier=low visibleTris=411518 drawEstimate=151 visibleRenderers=46 chunks=25 textures=240 textureMB=32.8 heapMB=68.2 avgFrameMs=584.9 engineDraws=250 engineTris=483455 setPass=62 instancedBuildings=27 instancedDraws=58 terrainTris=4792 roadTris=71396 propTris=0 props=115 pending=40 buildMs=2463
+[Perf] BUDGET EXCEEDED: triangles 411518 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 151 > 150 (budget mobile)
+
+[Touch] t=15.98 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=2.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=16.0 pos=(1424.6,9.96,1671.0) kmh=2.8 dist=7.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=16.0 reversing back=1.01 side=-0.05 angle=-0.1 ready=False kmh=2.8
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=16.64 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=2.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=16.6 pos=(1424.9,9.96,1670.8) kmh=2.1 dist=7.5 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] button CONNECT x=0.682 y=0.714
+
+[Trailer] t=16.6 reversing back=0.57 side=-0.05 angle=-0.1 ready=True kmh=2.1
+
+[Perf] tier=low visibleTris=414310 drawEstimate=159 visibleRenderers=49 chunks=25 textures=258 textureMB=32.8 heapMB=70.8 avgFrameMs=1000.0 engineDraws=262 engineTris=483370 setPass=63 instancedBuildings=29 instancedDraws=62 terrainTris=6674 roadTris=71396 propTris=600 props=156 pending=36 buildMs=2
+[Perf] BUDGET EXCEEDED: triangles 414310 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 159 > 150 (budget mobile)
+
+[Touch] t=16.98 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=1.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=17.0 pos=(1425.1,9.96,1670.7) kmh=1.9 dist=7.7 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=17.0 reversing back=0.38 side=-0.06 angle=-0.1 ready=True kmh=1.9
+
+[Touch] t=17.31 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=1.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=17.64 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=1.7 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=17.6 pos=(1425.4,9.96,1670.5) kmh=1.7 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=17.6 reversing back=0.06 side=-0.06 angle=-0.1 ready=True kmh=1.7
+
+[Touch] t=17.98 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=0.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=18.0 pos=(1425.4,9.96,1670.5) kmh=0.6 dist=8.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=18.0 reversing back=-0.01 side=-0.06 angle=-0.1 ready=True kmh=0.6
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=416314 drawEstimate=157 visibleRenderers=49 chunks=25 textures=264 textureMB=32.8 heapMB=67.8 avgFrameMs=1000.3 engineDraws=258 engineTris=492950 setPass=63 instancedBuildings=30 instancedDraws=60 terrainTris=8594 roadTris=71396 propTris=600 props=201 pending=32 buildMs=2
+[Perf] BUDGET EXCEEDED: triangles 416314 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 157 > 150 (budget mobile)
+
+[Touch] t=18.31 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=0.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=18.64 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=0.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=18.6 pos=(1425.5,9.96,1670.4) kmh=0.5 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=18.6 reversing back=-0.10 side=-0.06 angle=-0.1 ready=True kmh=0.5
+
+[Touch] t=19.24 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=0.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=19.2 pos=(1425.6,9.96,1670.4) kmh=0.5 dist=8.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=19.2 reversing back=-0.18 side=-0.07 angle=-0.1 ready=True kmh=0.5
+
+[Touch] t=19.65 steer=0.00 gas=0.00 brake=0.10 hand=False gear=-1 lever=R kmh=0.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=19.6 pos=(1425.6,9.96,1670.4) kmh=0.6 dist=8.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=19.6 reversing back=-0.24 side=-0.07 angle=-0.1 ready=True kmh=0.6
+
+[Perf] tier=low visibleTris=426879 drawEstimate=168 visibleRenderers=53 chunks=25 textures=287 textureMB=32.8 heapMB=73.1 avgFrameMs=833.2 engineDraws=264 engineTris=479648 setPass=57 instancedBuildings=32 instancedDraws=62 terrainTris=9712 roadTris=71396 propTris=1060 props=300 pending=24 buildMs=3
+[Perf] BUDGET EXCEEDED: triangles 426879 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 168 > 150 (budget mobile)
+
+[Touch] t=19.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=20.0 pos=(1425.6,9.96,1670.4) kmh=0.1 dist=8.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=20.0 reversing back=-0.25 side=-0.07 angle=-0.1 ready=True kmh=0.1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=20.31 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=20.3 pos=(1425.6,9.96,1670.4) kmh=0.1 dist=8.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=20.3 reversing back=-0.24 side=-0.07 angle=-0.1 ready=True kmh=0.1
+
+[Touch] t=20.65 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=20.6 pos=(1425.6,9.96,1670.4) kmh=0.0 dist=8.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=20.6 reversing back=-0.24 side=-0.07 angle=-0.1 ready=True kmh=0.0
+
+[Touch] t=20.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=21.0 pos=(1425.6,9.96,1670.4) kmh=0.0 dist=8.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=21.0 reversing back=-0.23 side=-0.08 angle=-0.1 ready=True kmh=0.0
+
+[Perf] tier=low visibleTris=426356 drawEstimate=168 visibleRenderers=55 chunks=25 textures=287 textureMB=32.8 heapMB=71.5 avgFrameMs=1261.8 engineDraws=273 engineTris=512188 setPass=66 instancedBuildings=32 instancedDraws=62 terrainTris=10832 roadTris=71396 propTris=1520 props=386 pending=16 buildMs
+[Perf] BUDGET EXCEEDED: triangles 426356 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 168 > 150 (budget mobile)
+
+[Touch] t=21.31 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=21.65 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=21.6 pos=(1425.6,9.96,1670.4) kmh=0.0 dist=8.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=21.6 reversing back=-0.21 side=-0.08 angle=-0.1 ready=True kmh=0.0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=21.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] cost 1.625 ms a frame
+
+[Touch] t=22.31 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=22.3 pos=(1425.6,9.96,1670.4) kmh=0.2 dist=8.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=22.3 reversing back=-0.19 side=-0.08 angle=-0.1 ready=True kmh=0.2
+
+[Touch] t=22.65 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=22.6 pos=(1425.6,9.96,1670.4) kmh=0.0 dist=8.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=22.6 reversing back=-0.18 side=-0.08 angle=-0.1 ready=True kmh=0.0
+
+[Perf] tier=low visibleTris=421800 drawEstimate=168 visibleRenderers=55 chunks=25 textures=287 textureMB=32.8 heapMB=67.0 avgFrameMs=1127.6 engineDraws=275 engineTris=509877 setPass=68 instancedBuildings=32 instancedDraws=62 terrainTris=11672 roadTris=71396 propTris=1520 props=435 pending=10 buildMs
+[Perf] BUDGET EXCEEDED: triangles 421800 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 168 > 150 (budget mobile)
+
+[Touch] t=22.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=23.0 pos=(1425.6,9.96,1670.4) kmh=0.0 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=23.0 reversing back=-0.17 side=-0.08 angle=-0.2 ready=True kmh=0.0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=422538 drawEstimate=171 visibleRenderers=57 chunks=25 textures=287 textureMB=32.8 heapMB=68.5 avgFrameMs=4167.0 engineDraws=278 engineTris=511389 setPass=68 instancedBuildings=32 instancedDraws=62 terrainTris=11950 roadTris=71396 propTris=1980 props=458 pending=8 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 422538 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 171 > 150 (budget mobile)
+
+[Touch] t=23.31 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=23.3 pos=(1425.6,9.96,1670.4) kmh=0.1 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=23.3 reversing back=-0.17 side=-0.08 angle=-0.2 ready=True kmh=0.1
+
+[Touch] t=23.65 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=23.6 pos=(1425.6,9.96,1670.4) kmh=0.0 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=23.6 reversing back=-0.16 side=-0.08 angle=-0.2 ready=True kmh=0.0
+
+[Touch] t=23.98 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=24.0 pos=(1425.6,9.96,1670.4) kmh=0.1 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=24.0 reversing back=-0.15 side=-0.08 angle=-0.2 ready=True kmh=0.1
+
+[Perf] tier=low visibleTris=422538 drawEstimate=171 visibleRenderers=57 chunks=25 textures=287 textureMB=32.8 heapMB=71.1 avgFrameMs=1420.0 engineDraws=278 engineTris=508752 setPass=68 instancedBuildings=32 instancedDraws=62 terrainTris=12510 roadTris=71396 propTris=1980 props=480 pending=4 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 422538 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 171 > 150 (budget mobile)
+
+[Touch] t=24.31 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=24.3 pos=(1425.6,9.96,1670.4) kmh=0.1 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=24.3 reversing back=-0.14 side=-0.08 angle=-0.2 ready=True kmh=0.1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=24.76 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=24.8 pos=(1425.5,9.96,1670.4) kmh=0.0 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=24.8 reversing back=-0.13 side=-0.08 angle=-0.2 ready=True kmh=0.0
+
+[Touch] t=25.25 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=25.3 pos=(1425.5,9.96,1670.4) kmh=0.1 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=25.3 reversing back=-0.11 side=-0.08 angle=-0.3 ready=True kmh=0.1
+
+[Perf] tier=low visibleTris=423098 drawEstimate=173 visibleRenderers=59 chunks=25 textures=295 textureMB=32.8 heapMB=65.9 avgFrameMs=882.2 engineDraws=280 engineTris=505487 setPass=68 instancedBuildings=32 instancedDraws=62 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 423098 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 173 > 150 (budget mobile)
+
+[Touch] t=25.58 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=25.6 pos=(1425.5,9.96,1670.4) kmh=0.1 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=25.6 reversing back=-0.10 side=-0.08 angle=-0.3 ready=True kmh=0.1
+
+[Touch] t=25.92 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=25.9 pos=(1425.5,9.96,1670.4) kmh=0.2 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=25.9 reversing back=-0.09 side=-0.08 angle=-0.3 ready=True kmh=0.2
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=26.25 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=26.3 pos=(1425.5,9.96,1670.5) kmh=0.0 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=26.3 reversing back=-0.08 side=-0.08 angle=-0.3 ready=True kmh=0.0
+
+[Perf] tier=low visibleTris=423098 drawEstimate=173 visibleRenderers=59 chunks=25 textures=295 textureMB=32.8 heapMB=66.2 avgFrameMs=1428.0 engineDraws=269 engineTris=478050 setPass=57 instancedBuildings=32 instancedDraws=62 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 423098 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 173 > 150 (budget mobile)
+
+[Touch] t=26.58 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=26.6 pos=(1425.5,9.96,1670.5) kmh=0.2 dist=8.2 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=26.6 reversing back=-0.07 side=-0.08 angle=-0.3 ready=True kmh=0.2
+
+[Touch] t=26.92 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=26.9 pos=(1425.5,9.96,1670.5) kmh=0.2 dist=8.1 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=26.9 reversing back=-0.07 side=-0.08 angle=-0.3 ready=True kmh=0.2
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=423098 drawEstimate=173 visibleRenderers=59 chunks=25 textures=295 textureMB=32.8 heapMB=66.3 avgFrameMs=2158.0 engineDraws=269 engineTris=480488 setPass=57 instancedBuildings=32 instancedDraws=62 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 423098 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 173 > 150 (budget mobile)
+
+[Touch] t=27.25 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=27.3 pos=(1425.5,9.96,1670.5) kmh=0.1 dist=8.1 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=27.3 reversing back=-0.06 side=-0.08 angle=-0.3 ready=True kmh=0.1
+
+[Touch] t=27.58 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=27.6 pos=(1425.5,9.96,1670.5) kmh=0.2 dist=8.1 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=27.6 reversing back=-0.05 side=-0.08 angle=-0.3 ready=True kmh=0.2
+
+[Touch] t=27.92 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=27.9 pos=(1425.5,9.96,1670.5) kmh=0.1 dist=8.1 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=27.9 reversing back=-0.04 side=-0.08 angle=-0.3 ready=True kmh=0.1
+
+[Perf] tier=low visibleTris=423098 drawEstimate=173 visibleRenderers=59 chunks=25 textures=295 textureMB=32.8 heapMB=66.6 avgFrameMs=1398.7 engineDraws=269 engineTris=478936 setPass=57 instancedBuildings=32 instancedDraws=62 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 423098 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 173 > 150 (budget mobile)
+
+[Touch] t=28.25 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=28.3 pos=(1425.5,9.96,1670.5) kmh=0.1 dist=8.1 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=28.3 reversing back=-0.03 side=-0.08 angle=-0.4 ready=True kmh=0.1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=28.58 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=28.6 pos=(1425.5,9.96,1670.5) kmh=0.1 dist=8.1 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=28.6 reversing back=-0.02 side=-0.08 angle=-0.4 ready=True kmh=0.1
+
+[Touch] t=29.05 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=29.0 pos=(1425.4,9.96,1670.5) kmh=0.1 dist=8.1 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=29.0 reversing back=0.00 side=-0.08 angle=-0.4 ready=True kmh=0.1
+
+[Perf] tier=low visibleTris=423098 drawEstimate=173 visibleRenderers=59 chunks=25 textures=295 textureMB=32.8 heapMB=66.9 avgFrameMs=1067.3 engineDraws=269 engineTris=478955 setPass=57 instancedBuildings=32 instancedDraws=62 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 423098 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 173 > 150 (budget mobile)
+
+[Touch] t=29.38 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=29.4 pos=(1425.4,9.96,1670.5) kmh=0.1 dist=8.1 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=29.4 reversing back=0.01 side=-0.08 angle=-0.4 ready=True kmh=0.1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=29.71 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=29.7 pos=(1425.4,9.96,1670.5) kmh=0.1 dist=8.1 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=29.7 reversing back=0.02 side=-0.08 angle=-0.4 ready=True kmh=0.1
+
+[Touch] t=30.05 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=423098 drawEstimate=173 visibleRenderers=59 chunks=25 textures=295 textureMB=32.8 heapMB=67.3 avgFrameMs=1381.3 engineDraws=280 engineTris=510374 setPass=68 instancedBuildings=32 instancedDraws=62 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 423098 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 173 > 150 (budget mobile)
+
+[Touch] t=30.43 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=30.4 pos=(1425.4,9.96,1670.5) kmh=0.2 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=30.4 Coupling trailer_box_01 kg=27200 legs=0.00 bend=-0.4 nod=0.0 lean=0.0 gap=0.065 kmh=0.2 gear=-1
+
+[Touch] t=30.76 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=30.8 pos=(1425.4,9.96,1670.5) kmh=0.0 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=30.8 Coupling trailer_box_01 kg=27200 legs=0.00 bend=-0.4 nod=0.0 lean=0.0 gap=0.017 kmh=0.0 gear=-1
+
+[Trailer] coupled trailer_box_01 to aro_titan_560 total=27200 kg pin=8316 kg bend=-0.5
+
+[Touch] t=31.10 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=31.1 pos=(1425.4,9.96,1670.5) kmh=0.0 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=31.1 Coupled trailer_box_01 kg=27200 legs=0.03 bend=-0.5 nod=0.0 lean=-0.2 gap=0.000 kmh=0.0 gear=-1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=417818 drawEstimate=172 visibleRenderers=58 chunks=25 textures=295 textureMB=32.8 heapMB=67.7 avgFrameMs=843.6 engineDraws=269 engineTris=479708 setPass=57 instancedBuildings=32 instancedDraws=62 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 417818 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 172 > 150 (budget mobile)
+
+[Touch] t=31.43 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=31.4 pos=(1425.4,9.95,1670.5) kmh=0.1 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=31.4 Coupled trailer_box_01 kg=27200 legs=0.16 bend=-0.7 nod=0.0 lean=-1.5 gap=0.000 kmh=0.1 gear=-1
+
+[Touch] t=31.76 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=31.8 pos=(1425.4,9.95,1670.5) kmh=0.0 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=31.8 Coupled trailer_box_01 kg=27200 legs=0.29 bend=-0.7 nod=0.1 lean=-1.5 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=32.10 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=32.1 pos=(1425.4,9.95,1670.6) kmh=0.1 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=32.1 Coupled trailer_box_01 kg=27200 legs=0.42 bend=-0.7 nod=0.2 lean=-1.2 gap=0.000 kmh=0.1 gear=-1
+
+[Perf] tier=low visibleTris=418302 drawEstimate=174 visibleRenderers=60 chunks=25 textures=295 textureMB=32.8 heapMB=68.1 avgFrameMs=1412.3 engineDraws=270 engineTris=471676 setPass=58 instancedBuildings=32 instancedDraws=62 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 418302 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 174 > 150 (budget mobile)
+
+[Touch] t=32.43 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=32.4 pos=(1425.4,9.94,1670.6) kmh=0.0 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=32.4 Coupled trailer_box_01 kg=27200 legs=0.55 bend=-0.7 nod=0.2 lean=-1.2 gap=0.000 kmh=0.0 gear=-1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=32.76 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=32.8 pos=(1425.4,9.94,1670.6) kmh=0.1 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=32.8 Coupled trailer_box_01 kg=27200 legs=0.68 bend=-0.7 nod=0.3 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Perf] tier=low visibleTris=418302 drawEstimate=174 visibleRenderers=60 chunks=25 textures=295 textureMB=32.8 heapMB=68.3 avgFrameMs=2018.5 engineDraws=270 engineTris=472419 setPass=58 instancedBuildings=32 instancedDraws=62 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 418302 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 174 > 150 (budget mobile)
+
+[Touch] t=33.10 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=33.1 pos=(1425.4,9.93,1670.6) kmh=0.1 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=33.1 Coupled trailer_box_01 kg=27200 legs=0.80 bend=-0.7 nod=0.4 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Touch] t=33.43 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=33.4 pos=(1425.4,9.93,1670.6) kmh=0.1 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=33.4 Coupled trailer_box_01 kg=27200 legs=0.93 bend=-0.6 nod=0.4 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Touch] t=33.76 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=33.8 pos=(1425.4,9.93,1670.6) kmh=0.1 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=33.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.6 nod=0.5 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=411190 drawEstimate=174 visibleRenderers=58 chunks=25 textures=295 textureMB=32.8 heapMB=68.7 avgFrameMs=1391.0 engineDraws=279 engineTris=453855 setPass=57 instancedBuildings=32 instancedDraws=62 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 411190 > 250000 (budget mobile)
+
+[Perf] BUDGET EXCEEDED: draw calls 174 > 150 (budget mobile)
+
+[Touch] t=34.10 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] cost 1.578 ms a frame
+
+[Drive] t=34.1 pos=(1425.4,9.93,1670.6) kmh=0.0 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=34.1 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.6 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=34.43 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=34.4 pos=(1425.4,9.93,1670.6) kmh=0.0 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=34.4 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.6 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=34.86 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=34.9 pos=(1425.4,9.93,1670.6) kmh=0.1 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=34.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.6 nod=0.5 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Perf] tier=low visibleTris=397766 drawEstimate=136 visibleRenderers=55 chunks=25 textures=295 textureMB=32.8 heapMB=69.4 avgFrameMs=1005.0 engineDraws=226 engineTris=452983 setPass=52 instancedBuildings=28 instancedDraws=49 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 397766 > 250000 (budget mobile)
+
+[Touch] t=35.19 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=35.2 pos=(1425.4,9.93,1670.6) kmh=0.1 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=35.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.6 nod=0.5 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=35.53 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=35.5 pos=(1425.4,9.93,1670.6) kmh=0.0 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=35.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.6 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=35.86 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=35.9 pos=(1425.4,9.93,1670.6) kmh=0.0 dist=8.0 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=35.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.5 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=36.19 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=36.2 pos=(1425.4,9.93,1670.6) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=36.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.5 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Perf] tier=low visibleTris=397071 drawEstimate=137 visibleRenderers=55 chunks=25 textures=295 textureMB=32.8 heapMB=69.9 avgFrameMs=1145.8 engineDraws=226 engineTris=451632 setPass=54 instancedBuildings=28 instancedDraws=50 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 397071 > 250000 (budget mobile)
+
+[Touch] t=36.53 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=36.5 pos=(1425.3,9.93,1670.6) kmh=0.1 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=36.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.5 nod=0.5 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Touch] t=36.86 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=36.9 pos=(1425.3,9.93,1670.6) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=36.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.5 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=37.33 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=37.3 pos=(1425.3,9.93,1670.6) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=37.3 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.5 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=37.67 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=37.7 pos=(1425.3,9.93,1670.6) kmh=0.1 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=37.7 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.5 nod=0.5 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Perf] tier=low visibleTris=396083 drawEstimate=129 visibleRenderers=55 chunks=25 textures=295 textureMB=32.8 heapMB=70.4 avgFrameMs=977.0 engineDraws=221 engineTris=481795 setPass=59 instancedBuildings=28 instancedDraws=42 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 396083 > 250000 (budget mobile)
+
+[Touch] t=38.00 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=38.0 pos=(1425.3,9.93,1670.6) kmh=0.1 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=38.0 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.4 nod=0.5 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Touch] t=38.33 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=38.3 pos=(1425.3,9.93,1670.6) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=38.3 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.4 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=396083 drawEstimate=129 visibleRenderers=55 chunks=25 textures=295 textureMB=32.8 heapMB=70.6 avgFrameMs=2041.0 engineDraws=210 engineTris=451137 setPass=48 instancedBuildings=28 instancedDraws=42 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 396083 > 250000 (budget mobile)
+
+[Touch] t=38.67 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=38.7 pos=(1425.3,9.93,1670.6) kmh=0.1 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=38.7 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.4 nod=0.5 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Touch] t=39.00 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=39.0 pos=(1425.3,9.93,1670.6) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=39.0 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.4 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=39.33 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=39.3 pos=(1425.3,9.93,1670.6) kmh=0.1 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=39.3 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.4 nod=0.5 lean=-1.3 gap=0.000 kmh=0.1 gear=-1
+
+[Perf] tier=low visibleTris=395971 drawEstimate=129 visibleRenderers=55 chunks=25 textures=295 textureMB=32.8 heapMB=71.0 avgFrameMs=1392.7 engineDraws=210 engineTris=444515 setPass=48 instancedBuildings=28 instancedDraws=42 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 395971 > 250000 (budget mobile)
+
+[Touch] t=39.67 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=40.00 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=40.0 pos=(1425.3,9.93,1670.7) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=40.0 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.4 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=40.33 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=40.3 pos=(1425.3,9.93,1670.7) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=40.3 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.4 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=40.67 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=40.7 pos=(1425.3,9.93,1670.7) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=40.7 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.4 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=41.13 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Perf] tier=low visibleTris=395971 drawEstimate=129 visibleRenderers=55 chunks=25 textures=295 textureMB=32.8 heapMB=71.7 avgFrameMs=657.7 engineDraws=210 engineTris=444481 setPass=48 instancedBuildings=28 instancedDraws=42 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 395971 > 250000 (budget mobile)
+
+[Touch] t=41.46 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=41.5 pos=(1425.3,9.93,1670.7) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=41.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.3 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=41.79 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=41.8 pos=(1425.3,9.93,1670.7) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=41.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.3 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=42.30 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=42.63 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=42.6 pos=(1425.3,9.93,1670.7) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=304 cam=RearChase
+
+[Trailer] t=42.6 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.3 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Perf] tier=low visibleTris=395971 drawEstimate=129 visibleRenderers=55 chunks=25 textures=295 textureMB=32.8 heapMB=66.4 avgFrameMs=829.8 engineDraws=221 engineTris=475040 setPass=59 instancedBuildings=28 instancedDraws=42 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 395971 > 250000 (budget mobile)
+
+[Touch] t=42.97 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=43.0 pos=(1425.3,9.93,1670.7) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=43.0 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Touch] t=43.53 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=43.91 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=43.9 pos=(1425.3,9.93,1670.7) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=43.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=44.25 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=44.73 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=44.7 pos=(1425.3,9.92,1670.7) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=44.7 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Perf] tier=low visibleTris=395780 drawEstimate=129 visibleRenderers=55 chunks=25 textures=295 textureMB=32.8 heapMB=66.8 avgFrameMs=566.9 engineDraws=210 engineTris=443223 setPass=48 instancedBuildings=28 instancedDraws=42 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 395780 > 250000 (budget mobile)
+
+[Touch] t=45.06 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=45.40 steer=0.00 gas=0.00 brake=0.00 hand=False gear=-1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] cost 1.535 ms a frame
+
+[Drive] t=45.4 pos=(1425.3,9.92,1670.7) kmh=0.0 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=45.4 Coupled trailer_box_01 kg=27200 legs=1.00 bend=-0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=-1
+
+[Drive] throttle on t=45.52
+
+[Touch] t=45.85 steer=0.00 gas=0.61 brake=0.00 hand=False gear=1 lever=D kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=45.9 pos=(1425.3,9.92,1670.7) kmh=0.1 dist=7.9 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=45.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.0 nod=0.5 lean=-1.3 gap=0.000 kmh=0.1 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=46.19 steer=0.00 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=0.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=46.52 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=1.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=46.5 pos=(1425.2,9.93,1670.8) kmh=1.4 dist=7.7 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=46.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.0 nod=0.5 lean=-1.3 gap=0.000 kmh=1.4 gear=2
+
+[Perf] tier=low visibleTris=395736 drawEstimate=127 visibleRenderers=53 chunks=25 textures=295 textureMB=32.8 heapMB=67.3 avgFrameMs=593.6 engineDraws=219 engineTris=476320 setPass=56 instancedBuildings=28 instancedDraws=42 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 395736 > 250000 (budget mobile)
+
+[Touch] t=46.85 steer=0.00 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=2.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=47.19 steer=0.00 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=3.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=47.2 pos=(1424.9,9.93,1671.0) kmh=3.2 dist=7.3 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=47.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=3.2 gear=1
+
+[Touch] t=47.52 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=4.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=47.85 steer=0.00 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=5.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=47.9 pos=(1424.2,9.93,1671.5) kmh=5.1 dist=6.5 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=47.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=5.1 gear=1
+
+[Touch] t=48.19 steer=0.00 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=6.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=401548 drawEstimate=130 visibleRenderers=54 chunks=25 textures=295 textureMB=32.8 heapMB=67.8 avgFrameMs=828.6 engineDraws=220 engineTris=482106 setPass=57 instancedBuildings=28 instancedDraws=42 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 401548 > 250000 (budget mobile)
+
+[Touch] t=48.52 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=7.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=48.5 pos=(1423.2,9.93,1672.1) kmh=7.1 dist=5.4 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=48.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=7.1 gear=2
+
+[Touch] t=48.85 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=8.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=49.19 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=9.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=49.2 pos=(1422.0,9.93,1672.9) kmh=9.3 dist=3.9 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=49.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=9.3 gear=3
+
+[Touch] t=49.52 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=10.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=49.85 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=11.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=49.9 pos=(1420.3,9.92,1674.0) kmh=11.8 dist=2.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=49.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=11.8 gear=4
+
+[Touch] t=50.19 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=13.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=50.52 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=15.7 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=50.5 pos=(1418.2,9.93,1675.4) kmh=15.7 dist=1.4 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=50.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=15.7 gear=4
+
+[Perf] tier=low visibleTris=270716 drawEstimate=134 visibleRenderers=50 chunks=25 textures=295 textureMB=32.8 heapMB=68.6 avgFrameMs=600.1 engineDraws=232 engineTris=348842 setPass=60 instancedBuildings=29 instancedDraws=50 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 270716 > 250000 (budget mobile)
+
+[Touch] t=50.85 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=17.7 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=51.19 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=18.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=51.2 pos=(1415.5,9.93,1677.2) kmh=18.4 dist=4.2 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=51.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=18.4 gear=4
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=51.52 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=18.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=51.85 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=18.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=51.9 pos=(1412.6,9.93,1679.1) kmh=18.6 dist=7.5 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=51.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=18.6 gear=3
+
+[Touch] t=52.19 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=18.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=52.52 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=18.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=52.5 pos=(1409.7,9.93,1681.0) kmh=18.5 dist=10.9 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=52.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=18.5 gear=4
+
+[Perf] tier=low visibleTris=271368 drawEstimate=131 visibleRenderers=50 chunks=25 textures=295 textureMB=32.8 heapMB=69.3 avgFrameMs=670.0 engineDraws=229 engineTris=358674 setPass=64 instancedBuildings=29 instancedDraws=47 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 271368 > 250000 (budget mobile)
+
+[Touch] t=52.85 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=53.19 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=18.7 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=53.2 pos=(1406.8,9.93,1682.8) kmh=18.7 dist=14.4 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=53.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=18.7 gear=4
+
+[Touch] t=53.52 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=53.85 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=53.9 pos=(1403.9,9.92,1684.8) kmh=19.1 dist=17.9 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=53.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=4
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=54.32 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=54.65 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=54.7 pos=(1400.3,9.93,1687.0) kmh=19.1 dist=22.1 ground=9.96 fuel=1020.0 chunks=25 yaw=303 cam=RearChase
+
+[Trailer] t=54.7 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=3
+
+[Perf] tier=low visibleTris=266908 drawEstimate=140 visibleRenderers=49 chunks=25 textures=295 textureMB=32.8 heapMB=70.2 avgFrameMs=576.6 engineDraws=244 engineTris=351570 setPass=67 instancedBuildings=30 instancedDraws=59 terrainTris=13070 roadTris=71396 propTris=1980 props=543 pending=0 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 266908 > 250000 (budget mobile)
+
+[Touch] t=54.98 steer=0.00 gas=1.00 brake=0.00 hand=False gear=5 lever=D kmh=19.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=55.32 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=55.3 pos=(1397.3,9.93,1689.0) kmh=19.3 dist=25.7 ground=9.96 fuel=1020.0 chunks=30 yaw=303 cam=RearChase
+
+[Trailer] t=55.3 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=3
+
+[Touch] t=55.65 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=19.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=56.02 steer=0.00 gas=0.10 brake=0.00 hand=False gear=3 lever=D kmh=19.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=56.0 pos=(1394.2,9.93,1691.0) kmh=19.5 dist=29.4 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=56.0 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.5 gear=3
+
+[Touch] t=56.35 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=56.74 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=56.7 pos=(1390.9,9.93,1693.1) kmh=19.3 dist=33.3 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=56.7 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=282433 drawEstimate=148 visibleRenderers=52 chunks=30 textures=295 textureMB=32.8 heapMB=68.1 avgFrameMs=536.3 engineDraws=233 engineTris=341856 setPass=54 instancedBuildings=30 instancedDraws=53 terrainTris=13350 roadTris=79632 propTris=1980 props=543 pending=31 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 282433 > 250000 (budget mobile)
+
+[Touch] t=57.08 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=57.41 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] cost 1.360 ms a frame
+
+[Drive] t=57.4 pos=(1387.8,9.93,1695.0) kmh=19.4 dist=36.9 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=57.4 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.4 gear=1
+
+[Touch] t=57.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=58.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=58.2 pos=(1384.4,9.93,1697.2) kmh=19.3 dist=41.0 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=58.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Touch] t=58.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=58.5 pos=(1382.8,9.93,1698.2) kmh=19.4 dist=42.8 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=58.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.4 gear=1
+
+[Touch] t=58.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=280791 drawEstimate=143 visibleRenderers=54 chunks=30 textures=303 textureMB=32.8 heapMB=74.0 avgFrameMs=618.9 engineDraws=244 engineTris=381617 setPass=67 instancedBuildings=28 instancedDraws=50 terrainTris=12382 roadTris=79632 propTris=1656 props=609 pending=15 buildMs=
+[Perf] BUDGET EXCEEDED: triangles 280791 > 250000 (budget mobile)
+
+[Touch] t=59.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=59.2 pos=(1379.8,9.92,1700.1) kmh=19.6 dist=46.4 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=59.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.6 gear=1
+
+[Touch] t=59.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=59.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=59.8 pos=(1376.8,9.93,1702.0) kmh=19.2 dist=50.0 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=59.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=60.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=60.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=60.5 pos=(1373.7,9.92,1703.9) kmh=19.4 dist=53.6 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=60.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.4 gear=1
+
+[Touch] t=60.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=61.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=61.2 pos=(1370.7,9.92,1705.8) kmh=19.4 dist=57.2 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=61.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.4 gear=1
+
+[Perf] tier=low visibleTris=277518 drawEstimate=142 visibleRenderers=54 chunks=30 textures=303 textureMB=32.8 heapMB=67.6 avgFrameMs=642.3 engineDraws=241 engineTris=374388 setPass=67 instancedBuildings=26 instancedDraws=49 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 277518 > 250000 (budget mobile)
+
+[Touch] t=61.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=61.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=61.8 pos=(1367.6,9.93,1707.7) kmh=19.5 dist=60.8 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=61.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.5 gear=1
+
+[Touch] t=62.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=62.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=62.5 pos=(1364.6,9.93,1709.6) kmh=19.3 dist=64.3 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=62.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Touch] t=62.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=63.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=63.2 pos=(1361.5,9.93,1711.5) kmh=19.4 dist=67.9 ground=9.96 fuel=1020.0 chunks=30 yaw=302 cam=RearChase
+
+[Trailer] t=63.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.4 gear=1
+
+[Touch] t=63.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=265290 drawEstimate=129 visibleRenderers=52 chunks=30 textures=303 textureMB=32.8 heapMB=68.3 avgFrameMs=593.6 engineDraws=217 engineTris=352640 setPass=61 instancedBuildings=23 instancedDraws=41 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 265290 > 250000 (budget mobile)
+
+[Touch] t=63.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=63.8 pos=(1358.5,9.93,1713.4) kmh=19.3 dist=71.5 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=63.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Touch] t=64.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=64.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=64.5 pos=(1355.4,9.93,1715.3) kmh=19.4 dist=75.1 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=64.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.4 gear=1
+
+[Touch] t=64.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=65.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=65.2 pos=(1352.4,9.93,1717.1) kmh=19.5 dist=78.7 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=65.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.5 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=65.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=65.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=65.8 pos=(1349.3,9.93,1719.0) kmh=19.4 dist=82.3 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=65.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.4 gear=1
+
+[Touch] t=66.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=262367 drawEstimate=120 visibleRenderers=49 chunks=30 textures=303 textureMB=32.8 heapMB=69.3 avgFrameMs=546.0 engineDraws=210 engineTris=338540 setPass=62 instancedBuildings=20 instancedDraws=43 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 262367 > 250000 (budget mobile)
+
+[Touch] t=66.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=66.5 pos=(1346.3,9.93,1720.9) kmh=19.3 dist=85.8 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=66.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Touch] t=66.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=67.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=67.2 pos=(1343.2,9.93,1722.7) kmh=19.2 dist=89.4 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=67.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=67.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=67.8 pos=(1340.2,9.93,1724.6) kmh=19.3 dist=93.0 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=67.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Touch] t=68.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=68.5 pos=(1337.1,9.93,1726.4) kmh=19.3 dist=96.6 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=68.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=68.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.5 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=260153 drawEstimate=119 visibleRenderers=49 chunks=30 textures=303 textureMB=32.8 heapMB=70.2 avgFrameMs=530.5 engineDraws=208 engineTris=330925 setPass=59 instancedBuildings=16 instancedDraws=42 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 260153 > 250000 (budget mobile)
+
+[Touch] t=69.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=69.2 pos=(1334.0,9.94,1728.3) kmh=19.3 dist=100.1 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=69.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Touch] t=69.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=69.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=69.8 pos=(1331.0,9.94,1730.1) kmh=19.2 dist=103.7 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=69.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=70.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] cost 1.518 ms a frame
+
+[Drive] t=70.5 pos=(1327.9,9.93,1731.9) kmh=19.1 dist=107.3 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=70.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=70.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=71.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=71.2 pos=(1324.9,9.96,1733.8) kmh=19.3 dist=110.8 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=71.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.0 nod=0.2 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Touch] t=71.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=260482 drawEstimate=117 visibleRenderers=48 chunks=30 textures=303 textureMB=32.8 heapMB=71.3 avgFrameMs=540.8 engineDraws=205 engineTris=334801 setPass=59 instancedBuildings=19 instancedDraws=41 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 260482 > 250000 (budget mobile)
+
+[Touch] t=71.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=71.8 pos=(1321.8,9.92,1735.6) kmh=19.4 dist=114.4 ground=9.96 fuel=1020.0 chunks=30 yaw=301 cam=RearChase
+
+[Trailer] t=71.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.3 nod=0.5 lean=-1.2 gap=0.000 kmh=19.4 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=72.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=72.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=72.5 pos=(1318.7,9.93,1737.4) kmh=19.1 dist=117.9 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=72.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.3 nod=0.6 lean=0.0 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=72.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=73.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=73.2 pos=(1315.7,9.93,1739.2) kmh=19.4 dist=121.5 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=73.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.4 nod=0.5 lean=-0.7 gap=0.000 kmh=19.4 gear=1
+
+[Touch] t=73.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=73.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=73.8 pos=(1312.6,9.92,1741.0) kmh=19.4 dist=125.1 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=73.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.4 gap=0.000 kmh=19.4 gear=1
+
+[Touch] t=74.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=260695 drawEstimate=117 visibleRenderers=48 chunks=30 textures=303 textureMB=32.8 heapMB=72.3 avgFrameMs=547.3 engineDraws=206 engineTris=336105 setPass=60 instancedBuildings=20 instancedDraws=41 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 260695 > 250000 (budget mobile)
+
+[Touch] t=74.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=74.5 pos=(1309.5,9.92,1742.8) kmh=19.3 dist=128.6 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=74.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Touch] t=74.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=75.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=75.2 pos=(1306.4,9.92,1744.6) kmh=19.2 dist=132.2 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=75.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=75.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=75.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=75.8 pos=(1303.3,9.93,1746.4) kmh=19.1 dist=135.8 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=75.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=76.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=76.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=76.5 pos=(1300.3,9.93,1748.2) kmh=19.1 dist=139.3 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=76.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=76.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=262968 drawEstimate=121 visibleRenderers=48 chunks=30 textures=303 textureMB=32.8 heapMB=67.1 avgFrameMs=559.5 engineDraws=219 engineTris=343720 setPass=61 instancedBuildings=24 instancedDraws=45 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 262968 > 250000 (budget mobile)
+
+[Touch] t=77.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=77.2 pos=(1297.2,9.93,1750.0) kmh=19.4 dist=142.9 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=77.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.4 gear=1
+
+[Touch] t=77.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=77.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=77.8 pos=(1294.1,9.93,1751.8) kmh=19.1 dist=146.5 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=77.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=78.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=78.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=78.5 pos=(1291.0,9.93,1753.6) kmh=19.1 dist=150.0 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=78.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=78.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=79.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=79.2 pos=(1287.9,9.93,1755.3) kmh=19.3 dist=153.6 ground=9.96 fuel=1020.0 chunks=30 yaw=300 cam=RearChase
+
+[Trailer] t=79.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Perf] tier=low visibleTris=264473 drawEstimate=110 visibleRenderers=48 chunks=30 textures=303 textureMB=32.8 heapMB=67.6 avgFrameMs=591.0 engineDraws=197 engineTris=349983 setPass=59 instancedBuildings=23 instancedDraws=34 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 264473 > 250000 (budget mobile)
+
+[Touch] t=79.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=79.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=79.8 pos=(1284.8,9.93,1757.1) kmh=19.3 dist=157.1 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=79.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Touch] t=80.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=80.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=80.5 pos=(1281.7,9.93,1758.8) kmh=19.2 dist=160.7 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=80.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=80.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=81.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=81.2 pos=(1278.6,9.93,1760.6) kmh=19.1 dist=164.3 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=81.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=81.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=262815 drawEstimate=113 visibleRenderers=48 chunks=30 textures=303 textureMB=32.8 heapMB=68.4 avgFrameMs=646.4 engineDraws=203 engineTris=352679 setPass=58 instancedBuildings=25 instancedDraws=37 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 262815 > 250000 (budget mobile)
+
+[Touch] t=81.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=81.8 pos=(1275.5,9.93,1762.3) kmh=19.2 dist=167.8 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=81.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=82.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=82.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=82.5 pos=(1272.4,9.92,1764.1) kmh=19.1 dist=171.4 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=82.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=82.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=83.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=83.2 pos=(1269.3,9.92,1765.8) kmh=19.3 dist=174.9 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=83.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Touch] t=83.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=83.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] cost 1.595 ms a frame
+
+[Drive] t=83.8 pos=(1266.2,9.92,1767.6) kmh=19.2 dist=178.5 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=83.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=261243 drawEstimate=116 visibleRenderers=48 chunks=30 textures=303 textureMB=32.8 heapMB=69.2 avgFrameMs=603.9 engineDraws=209 engineTris=351037 setPass=58 instancedBuildings=27 instancedDraws=40 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 261243 > 250000 (budget mobile)
+
+[Touch] t=84.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=84.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=84.5 pos=(1263.1,9.92,1769.3) kmh=19.2 dist=182.0 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=84.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=84.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=85.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=85.2 pos=(1260.0,9.92,1771.0) kmh=19.2 dist=185.6 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=85.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=85.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=85.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=85.8 pos=(1256.9,9.92,1772.7) kmh=19.2 dist=189.1 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=85.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=86.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=261756 drawEstimate=117 visibleRenderers=48 chunks=30 textures=303 textureMB=32.8 heapMB=70.1 avgFrameMs=580.3 engineDraws=211 engineTris=345041 setPass=59 instancedBuildings=28 instancedDraws=41 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 261756 > 250000 (budget mobile)
+
+[Touch] t=86.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=86.5 pos=(1253.8,9.93,1774.4) kmh=19.2 dist=192.7 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=86.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=86.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=87.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=87.2 pos=(1250.7,9.93,1776.1) kmh=19.1 dist=196.2 ground=9.96 fuel=1020.0 chunks=30 yaw=299 cam=RearChase
+
+[Trailer] t=87.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=87.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=87.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=87.8 pos=(1247.6,9.93,1777.9) kmh=19.1 dist=199.8 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=87.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=88.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=88.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=88.5 pos=(1244.4,9.93,1779.5) kmh=19.1 dist=203.3 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=88.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=88.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=264258 drawEstimate=118 visibleRenderers=48 chunks=30 textures=303 textureMB=32.8 heapMB=71.2 avgFrameMs=569.0 engineDraws=213 engineTris=352259 setPass=61 instancedBuildings=29 instancedDraws=42 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 264258 > 250000 (budget mobile)
+
+[Touch] t=89.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=89.2 pos=(1241.3,9.93,1781.2) kmh=19.2 dist=206.9 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=89.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=89.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=89.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=89.8 pos=(1238.2,9.93,1782.9) kmh=19.0 dist=210.4 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=89.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.0 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=90.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=90.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=90.5 pos=(1235.1,9.93,1784.6) kmh=19.1 dist=213.9 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=90.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=90.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=91.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=91.2 pos=(1232.0,9.93,1786.3) kmh=19.2 dist=217.5 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=91.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Perf] tier=low visibleTris=264545 drawEstimate=117 visibleRenderers=47 chunks=30 textures=303 textureMB=32.8 heapMB=72.2 avgFrameMs=621.9 engineDraws=217 engineTris=357645 setPass=62 instancedBuildings=30 instancedDraws=42 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 264545 > 250000 (budget mobile)
+
+[Touch] t=91.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=91.87 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=91.9 pos=(1228.7,9.93,1788.1) kmh=19.1 dist=221.2 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=91.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=92.20 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=92.54 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=92.5 pos=(1225.6,9.93,1789.7) kmh=19.2 dist=224.8 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=92.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=92.87 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=93.20 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=93.2 pos=(1222.4,9.92,1791.4) kmh=19.3 dist=228.3 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=93.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=1
+
+[Perf] tier=low visibleTris=269543 drawEstimate=122 visibleRenderers=47 chunks=30 textures=303 textureMB=32.8 heapMB=73.2 avgFrameMs=729.3 engineDraws=226 engineTris=367054 setPass=62 instancedBuildings=27 instancedDraws=45 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 269543 > 250000 (budget mobile)
+
+[Touch] t=93.54 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=93.87 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=93.9 pos=(1219.3,9.93,1793.1) kmh=19.2 dist=231.8 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=93.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=94.20 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=94.2 pos=(1217.8,9.93,1793.9) kmh=19.1 dist=233.6 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=94.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=94.54 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=94.96 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=95.0 pos=(1214.2,9.93,1795.8) kmh=19.1 dist=237.6 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=95.0 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=95.29 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Perf] tier=low visibleTris=275745 drawEstimate=116 visibleRenderers=48 chunks=30 textures=303 textureMB=32.8 heapMB=67.5 avgFrameMs=573.1 engineDraws=211 engineTris=373473 setPass=60 instancedBuildings=22 instancedDraws=36 terrainTris=14068 roadTris=79632 propTris=736 props=609 pending=0 buildMs=46
+[Perf] BUDGET EXCEEDED: triangles 275745 > 250000 (budget mobile)
+
+[Touch] t=95.63 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=95.6 pos=(1211.1,9.93,1797.5) kmh=19.1 dist=241.1 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=95.6 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=95.96 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=96.29 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=96.3 pos=(1208.0,9.92,1799.1) kmh=19.0 dist=244.7 ground=9.96 fuel=1020.0 chunks=30 yaw=298 cam=RearChase
+
+[Trailer] t=96.3 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.0 gear=1
+
+[Touch] cost 1.475 ms a frame
+
+[Touch] t=96.66 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=96.7 pos=(1206.2,9.93,1800.0) kmh=19.2 dist=246.6 ground=9.96 fuel=1020.0 chunks=35 yaw=298 cam=RearChase
+
+[Trailer] t=96.7 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=96.99 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=97.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=97.5 pos=(1202.3,9.93,1802.1) kmh=19.1 dist=251.1 ground=9.96 fuel=1020.0 chunks=35 yaw=298 cam=RearChase
+
+[Trailer] t=97.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=277716 drawEstimate=117 visibleRenderers=49 chunks=35 textures=303 textureMB=32.8 heapMB=71.9 avgFrameMs=526.9 engineDraws=194 engineTris=339256 setPass=44 instancedBuildings=21 instancedDraws=32 terrainTris=14068 roadTris=88948 propTris=736 props=609 pending=43 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 277716 > 250000 (budget mobile)
+
+[Touch] t=97.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=98.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=98.2 pos=(1199.1,9.93,1803.8) kmh=19.0 dist=254.6 ground=9.96 fuel=1020.0 chunks=35 yaw=297 cam=RearChase
+
+[Trailer] t=98.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.0 gear=1
+
+[Touch] t=98.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=98.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=98.8 pos=(1196.0,9.92,1805.4) kmh=19.2 dist=258.2 ground=9.96 fuel=1020.0 chunks=35 yaw=297 cam=RearChase
+
+[Trailer] t=98.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.3 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=99.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=99.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=99.5 pos=(1192.9,9.92,1807.0) kmh=19.2 dist=261.7 ground=9.96 fuel=1020.0 chunks=35 yaw=297 cam=RearChase
+
+[Trailer] t=99.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.3 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=99.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Perf] tier=low visibleTris=282780 drawEstimate=124 visibleRenderers=50 chunks=35 textures=303 textureMB=32.8 heapMB=70.2 avgFrameMs=578.0 engineDraws=210 engineTris=375085 setPass=57 instancedBuildings=20 instancedDraws=30 terrainTris=13112 roadTris=82978 propTris=736 props=458 pending=73 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 282780 > 250000 (budget mobile)
+
+[Touch] t=100.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=100.2 pos=(1189.7,9.93,1808.6) kmh=19.1 dist=265.2 ground=9.96 fuel=1020.0 chunks=35 yaw=297 cam=RearChase
+
+[Trailer] t=100.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=100.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=100.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=100.8 pos=(1186.6,9.93,1810.2) kmh=19.2 dist=268.7 ground=9.96 fuel=1020.0 chunks=35 yaw=297 cam=RearChase
+
+[Trailer] t=100.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=101.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=101.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=101.5 pos=(1183.4,9.93,1811.8) kmh=19.2 dist=272.3 ground=9.96 fuel=1020.0 chunks=35 yaw=297 cam=RearChase
+
+[Trailer] t=101.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Touch] t=101.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=102.17 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=102.2 pos=(1180.3,9.93,1813.4) kmh=18.9 dist=275.8 ground=9.96 fuel=1020.0 chunks=35 yaw=297 cam=RearChase
+
+[Trailer] t=102.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=18.9 gear=1
+
+[Perf] tier=low visibleTris=268515 drawEstimate=120 visibleRenderers=49 chunks=35 textures=303 textureMB=32.8 heapMB=67.3 avgFrameMs=580.1 engineDraws=202 engineTris=352931 setPass=54 instancedBuildings=19 instancedDraws=29 terrainTris=13112 roadTris=90228 propTris=736 props=458 pending=65 buildMs=4
+[Perf] BUDGET EXCEEDED: triangles 268515 > 250000 (budget mobile)
+
+[Touch] t=102.50 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.7 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=102.84 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=102.8 pos=(1177.2,9.92,1815.0) kmh=18.9 dist=279.3 ground=9.96 fuel=1020.0 chunks=35 yaw=297 cam=RearChase
+
+[Trailer] t=102.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.3 nod=0.5 lean=-1.3 gap=0.000 kmh=18.9 gear=1
+
+[Touch] t=103.26 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=103.3 pos=(1175.2,9.93,1816.0) kmh=18.9 dist=281.5 ground=9.96 fuel=1020.0 chunks=35 yaw=297 cam=RearChase
+
+[Trailer] t=103.3 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=18.9 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=103.59 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=103.92 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=103.9 pos=(1172.1,9.95,1817.6) kmh=18.9 dist=285.0 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=103.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.2 lean=-1.3 gap=0.000 kmh=18.9 gear=1
+
+[Touch] t=104.26 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Perf] tier=low visibleTris=259873 drawEstimate=119 visibleRenderers=49 chunks=35 textures=319 textureMB=32.8 heapMB=74.4 avgFrameMs=637.1 engineDraws=201 engineTris=334431 setPass=56 instancedBuildings=18 instancedDraws=30 terrainTris=13566 roadTris=90228 propTris=736 props=649 pending=39 buildMs=5
+[Perf] BUDGET EXCEEDED: triangles 259873 > 250000 (budget mobile)
+
+[Touch] t=104.59 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=104.6 pos=(1168.9,9.93,1819.2) kmh=19.1 dist=288.5 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=104.6 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.2 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=104.92 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=105.26 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=105.3 pos=(1165.8,9.93,1820.8) kmh=19.0 dist=292.0 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=105.3 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.6 lean=-0.2 gap=0.000 kmh=19.0 gear=1
+
+[Touch] t=105.59 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=105.92 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=105.9 pos=(1162.6,9.93,1822.3) kmh=19.2 dist=295.6 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=105.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.3 nod=0.5 lean=-0.7 gap=0.000 kmh=19.2 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=106.26 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=106.59 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=106.6 pos=(1159.4,9.93,1823.9) kmh=19.0 dist=299.1 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=106.6 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.4 gap=0.000 kmh=19.0 gear=1
+
+[Perf] tier=low visibleTris=264419 drawEstimate=122 visibleRenderers=52 chunks=35 textures=333 textureMB=32.8 heapMB=74.5 avgFrameMs=627.0 engineDraws=201 engineTris=336104 setPass=59 instancedBuildings=19 instancedDraws=32 terrainTris=14140 roadTris=90228 propTris=276 props=710 pending=22 buildMs=5
+[Perf] BUDGET EXCEEDED: triangles 264419 > 250000 (budget mobile)
+
+[Touch] t=106.92 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=107.36 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=107.4 pos=(1155.8,9.93,1825.7) kmh=19.0 dist=303.1 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=107.4 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.0 gear=1
+
+[Touch] t=107.83 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=108.16 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=108.2 pos=(1152.0,9.92,1827.6) kmh=18.9 dist=307.4 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=108.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=18.9 gear=1
+
+[Touch] cost 1.290 ms a frame
+
+[Touch] t=108.53 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=108.5 pos=(1150.2,9.93,1828.5) kmh=19.2 dist=309.3 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=108.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.2 gear=1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Perf] tier=low visibleTris=264592 drawEstimate=124 visibleRenderers=54 chunks=35 textures=345 textureMB=32.8 heapMB=70.6 avgFrameMs=588.6 engineDraws=189 engineTris=295128 setPass=45 instancedBuildings=17 instancedDraws=32 terrainTris=15204 roadTris=90228 propTris=276 props=724 pending=5 buildMs=52
+[Perf] BUDGET EXCEEDED: triangles 264592 > 250000 (budget mobile)
+
+[Touch] t=109.19 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=109.2 pos=(1147.1,9.92,1830.0) kmh=19.1 dist=312.8 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=109.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.3 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=109.53 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=109.86 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=109.9 pos=(1143.9,9.92,1831.6) kmh=18.8 dist=316.4 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=109.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.3 nod=0.5 lean=-1.3 gap=0.000 kmh=18.8 gear=1
+
+[Touch] t=110.19 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=110.53 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=110.5 pos=(1140.7,9.93,1833.1) kmh=19.0 dist=319.9 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=110.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.0 gear=1
+
+[Touch] t=110.86 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Perf] tier=low visibleTris=262428 drawEstimate=121 visibleRenderers=54 chunks=35 textures=345 textureMB=32.8 heapMB=71.3 avgFrameMs=613.6 engineDraws=197 engineTris=326468 setPass=59 instancedBuildings=17 instancedDraws=29 terrainTris=15028 roadTris=90228 propTris=0 props=724 pending=0 buildMs=5267
+[Perf] BUDGET EXCEEDED: triangles 262428 > 250000 (budget mobile)
+
+[Touch] t=111.19 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=111.2 pos=(1137.6,9.93,1834.6) kmh=18.9 dist=323.4 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=111.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=18.9 gear=1
+
+[Touch] t=111.53 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=111.86 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=111.9 pos=(1134.4,9.92,1836.2) kmh=19.0 dist=326.9 ground=9.96 fuel=1020.0 chunks=35 yaw=296 cam=RearChase
+
+[Trailer] t=111.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.0 gear=1
+
+[Touch] t=112.19 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=112.53 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=112.5 pos=(1131.2,9.93,1837.7) kmh=19.0 dist=330.4 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=112.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.0 gear=1
+
+[Touch] t=112.86 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=112.9 pos=(1129.6,9.93,1838.5) kmh=19.0 dist=332.2 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=112.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.0 gear=1
+
+[Touch] t=113.19 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Perf] tier=low visibleTris=273928 drawEstimate=129 visibleRenderers=56 chunks=35 textures=345 textureMB=32.8 heapMB=72.2 avgFrameMs=583.6 engineDraws=207 engineTris=337618 setPass=61 instancedBuildings=17 instancedDraws=31 terrainTris=15028 roadTris=90228 propTris=0 props=724 pending=0 buildMs=5267
+[Perf] BUDGET EXCEEDED: triangles 273928 > 250000 (budget mobile)
+
+[Touch] t=113.53 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=113.5 pos=(1126.5,9.93,1840.0) kmh=18.9 dist=335.7 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=113.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=18.9 gear=1
+
+[Touch] t=113.86 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=113.9 pos=(1124.9,9.92,1840.7) kmh=18.9 dist=337.4 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=113.9 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=18.9 gear=1
+
+[Touch] t=114.19 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=114.62 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=114.6 pos=(1121.2,9.93,1842.5) kmh=19.1 dist=341.5 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=114.6 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=1
+
+[Touch] t=115.03 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Touch] t=115.36 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=D kmh=18.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=0/0
+
+[Drive] t=115.4 pos=(1117.7,9.93,1844.1) kmh=18.8 dist=345.4 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=115.4 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=18.8 gear=1
+
+[Perf] tier=low visibleTris=274003 drawEstimate=138 visibleRenderers=56 chunks=35 textures=345 textureMB=32.8 heapMB=73.1 avgFrameMs=583.8 engineDraws=225 engineTris=340018 setPass=62 instancedBuildings=20 instancedDraws=40 terrainTris=15028 roadTris=90228 propTris=0 props=724 pending=0 buildMs=5267
+[Perf] BUDGET EXCEEDED: triangles 274003 > 250000 (budget mobile)
+
+[Touch] t=115.70 steer=0.00 gas=0.50 brake=0.00 hand=False gear=1 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] throttle on t=115.70
+
+[Touch] t=116.03 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=116.0 pos=(1114.5,9.93,1845.7) kmh=19.3 dist=348.9 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=116.0 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.3 gear=4
+
+[Touch] t=116.36 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=116.7 pos=(1111.3,9.93,1847.2) kmh=19.0 dist=352.4 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=116.7 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.0 gear=4
+
+[Touch] t=117.03 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=19.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=117.49 steer=0.00 gas=1.00 brake=0.00 hand=False gear=5 lever=D kmh=19.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=117.5 pos=(1107.5,9.93,1848.9) kmh=19.1 dist=356.6 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=117.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.1 gear=5
+
+[Touch] t=118.15 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=272738 drawEstimate=141 visibleRenderers=55 chunks=35 textures=345 textureMB=32.8 heapMB=74.3 avgFrameMs=480.9 engineDraws=231 engineTris=345994 setPass=65 instancedBuildings=19 instancedDraws=44 terrainTris=15028 roadTris=90228 propTris=0 props=724 pending=0 buildMs=5267
+[Perf] BUDGET EXCEEDED: triangles 272738 > 250000 (budget mobile)
+
+[Touch] t=118.49 steer=0.00 gas=1.00 brake=0.00 hand=False gear=5 lever=D kmh=19.4 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=118.5 pos=(1102.7,9.92,1851.2) kmh=19.4 dist=361.9 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=118.5 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.4 gear=5
+
+[Touch] t=118.82 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=19.3 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=119.15 steer=0.00 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=19.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=119.2 pos=(1099.5,9.93,1852.7) kmh=19.6 dist=365.5 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=119.2 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.1 nod=0.5 lean=-1.3 gap=0.000 kmh=19.6 gear=1
+
+[Touch] t=119.49 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=19.6 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=119.82 steer=0.00 gas=1.00 brake=0.00 hand=False gear=3 lever=D kmh=19.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=119.8 pos=(1096.2,9.93,1854.3) kmh=19.8 dist=369.1 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=119.8 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.8 gear=3
+
+[Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 g
+[Touch] t=120.15 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=19.7 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Perf] tier=low visibleTris=273370 drawEstimate=143 visibleRenderers=55 chunks=35 textures=345 textureMB=32.8 heapMB=68.0 avgFrameMs=679.8 engineDraws=235 engineTris=350392 setPass=65 instancedBuildings=21 instancedDraws=46 terrainTris=15028 roadTris=90228 propTris=0 props=724 pending=0 buildMs=5267
+[Perf] BUDGET EXCEEDED: triangles 273370 > 250000 (budget mobile)
+
+[Touch] t=120.58 steer=0.00 gas=1.00 brake=0.00 hand=False gear=4 lever=D kmh=19.8 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] cost 1.258 ms a frame
+
+[Drive] t=120.6 pos=(1092.4,9.93,1856.0) kmh=19.8 dist=373.2 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=120.6 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.8 gear=4
+
+[Touch] t=120.95 steer=0.00 gas=1.00 brake=0.00 hand=False gear=5 lever=D kmh=20.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Touch] t=121.29 steer=0.00 gas=1.00 brake=0.00 hand=False gear=5 lever=D kmh=19.7 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1
+
+[Drive] t=121.3 pos=(1088.9,9.93,1857.7) kmh=19.7 dist=377.1 ground=9.96 fuel=1020.0 chunks=35 yaw=295 cam=RearChase
+
+[Trailer] t=121.3 Coupled trailer_box_01 kg=27200 legs=1.00 bend=0.2 nod=0.5 lean=-1.3 gap=0.000 kmh=19.7 gear=5
+
+[Touch] t=121.68 steer=0.00 gas=1.00 brake=0.00 hand=False gear=2 lever=D kmh=19.9 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0 fingers=1/1

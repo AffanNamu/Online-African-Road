@@ -1,0 +1,1260 @@
+start titan  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES
+start titan GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_text
+start titan [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+start titan [Area] ng-lagos-ibadan: loading map at the start
+
+start titan [Gate] 2 roads lead out: Lagos Island at (0, 0), Lokoja at (39500, 22800)
+
+start titan [Light] sky=clouds (ARO/SkyClouds)
+
+start titan [Light] cloud sky detail=full
+
+start titan [Traffic] model car_saloon_01: triangles 77411/27438/5919, 2429 KB
+
+start titan [Light] grade postExposure=0.000 night=False hour=9.00
+
+start titan [Traffic] model aro_titan_560: triangles 38941/15393/8505, 1345 KB
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Smoke] drive scenario: skipping sign-in
+
+start titan [Start] aro_titan_560 stands at the depot (1521.1, 8.02, -454.2) facing 30
+
+start titan [Vehicles] aro_titan_560 read from its vehicle file: 46 meshes, triangles 250187/119898/65202/41100, 8274 KB
+
+start titan [Trailer] aro_titan_560 can pull a body
+
+start titan [Camera] bound vehicle=ARO Titan 560 category=Truck view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+
+start titan [Traffic] model aro_titan_440: triangles 34095/14812/9105, 1186 KB
+
+start titan [Traffic] model trailer_box_01: triangles 21671/7537/6799, 904 KB
+
+start titan [Light] beam=Off lights=2 highBeamLamps=0
+
+start titan [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=10.41 on=False
+
+start titan [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=10.41 on=False
+
+start titan [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=0.02
+
+start titan [Traffic] model car_hatch_01: triangles 75323/26455/5658, 2353 KB
+
+start titan [Traffic] model truck_medium_01: triangles 85208/30183/6756, 2761 KB
+
+start titan [Traffic] model van_family_01: triangles 83682/29177/6271, 2623 KB
+
+start titan [Traffic] model truck_light_01: triangles 79546/27935/6002, 2653 KB
+
+start titan [Traffic] model suv_family_01: triangles 77898/27483/5860, 2447 KB
+
+start titan [Traffic] model pickup_01: triangles 76753/27040/5812, 2391 KB
+
+start titan [Traffic] model car_lux_01: triangles 78785/27804/5985, 2451 KB
+
+start titan [Perf] tier=medium visibleTris=14228 drawEstimate=9 visibleRenderers=0 chunks=49 textures=145 textureMB=21.5 heapMB=42.4 avgFrameMs=915.1 engineDraws=10 engineTris=104 setPass=3 instancedBuildings=11 instancedDraws=9 terrainTris=6524 roadTris=9077 propTris=1478 props=31 pending=99 buildMs=233 worstStageMs=30
+
+start titan [Traffic] model keke_01: triangles 39700/13491/3870, 1261 KB
+
+start titan [Traffic] model okada_01: triangles 39398/12816/3730, 1181 KB
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Traffic] model van_danfo_01: triangles 52339/17466/3576, 1709 KB
+
+start titan [Area] prepared 137 new chunks (137 planned) within 1120 m in 2.9 s: planning 0.1 s, 19 models 0.3 s, building 2.6 s
+
+start titan [Traffic] model suv_sahel_01: triangles 82477/29020/6376, 2609 KB
+
+start titan [Area] loading map 1 was up for 6.6 s (start of the drive)
+
+start titan [Drive] ground ready after 0.0s at y=8.02; vehicle released
+
+start titan [Vehicles] trailer_box_01 read from its vehicle file: 38 meshes, triangles 99124/58561/21671/7537, 4356 KB
+
+start titan [Trailer] trailer_box_01 waits at (1489.4,8.02,-446.2) yaw=30 away=33
+
+start titan [Drive] t=2.7 pos=(1521.1,9.46,-454.2) kmh=0.0 dist=0.0 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Vehicles] trailer_tank_01 read from its vehicle file: 34 meshes, triangles 114585/43881/18856/6217, 4287 KB
+
+start titan [Trailer] trailer_tank_01 waits at (1493.1,8.02,-448.4) yaw=30 away=29
+
+start titan [Traffic] model bus_city_01: triangles 65162/22310/5462, 2254 KB
+
+start titan [Vehicles] trailer_flat_01 read from its vehicle file: 46 meshes, triangles 253002/91902/33429/10389, 8591 KB
+
+start titan [Trailer] trailer_flat_01 waits at (1496.9,8.02,-450.5) yaw=30 away=24
+
+start titan [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
+
+start titan [Vehicles] trailer_open_01 read from its vehicle file: 38 meshes, triangles 250504/89327/30793/10232, 7706 KB
+
+start titan [Trailer] trailer_open_01 waits at (1500.6,8.02,-452.7) yaw=30 away=21
+
+start titan [Drive] t=3.7 pos=(1521.1,8.03,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=381742 drawEstimate=131 visibleRenderers=70 chunks=49 textures=144 textureMB=21.5 heapMB=73.1 avgFrameMs=357.0 engineDraws=219 engineTris=465859 setPass=37 instancedBuildings=11 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] smoke hold: vehicle frozen at (1521.1,8.01,-454.2) yaw=30 upright=1.00 tries=0 for reproducible screenshots
+
+start titan [Drive] t=4.1 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=10 pooled=0 lampBoxes=40 lampMaterials=ok
+
+start titan [Drive] t=4.8 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=5.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=379378 drawEstimate=131 visibleRenderers=70 chunks=49 textures=144 textureMB=21.5 heapMB=73.3 avgFrameMs=833.3 engineDraws=219 engineTris=458767 setPass=37 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Review] shot 0 yaw=14 height=7 distance=34
+
+start titan [Drive] t=5.8 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=6.1 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=11 pooled=0 lampBoxes=44 lampMaterials=ok
+
+start titan [Drive] t=6.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=474877 drawEstimate=128 visibleRenderers=97 chunks=49 textures=144 textureMB=21.5 heapMB=73.5 avgFrameMs=1000.0 engineDraws=177 engineTris=520594 setPass=31 instancedBuildings=8 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=7.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=7.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=7.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=12 pooled=0 lampBoxes=48 lampMaterials=ok
+
+start titan [Drive] t=8.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=474877 drawEstimate=128 visibleRenderers=97 chunks=49 textures=144 textureMB=21.5 heapMB=73.8 avgFrameMs=833.3 engineDraws=177 engineTris=520594 setPass=31 instancedBuildings=8 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=8.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=9.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=9.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=474877 drawEstimate=128 visibleRenderers=97 chunks=49 textures=144 textureMB=21.5 heapMB=74.0 avgFrameMs=1000.0 engineDraws=177 engineTris=520594 setPass=31 instancedBuildings=8 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=12 pooled=0 lampBoxes=48 lampMaterials=ok
+
+start titan [Drive] t=10.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=10.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=11.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=474877 drawEstimate=128 visibleRenderers=97 chunks=49 textures=144 textureMB=21.5 heapMB=74.2 avgFrameMs=1000.0 engineDraws=177 engineTris=520594 setPass=31 instancedBuildings=8 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=12 pooled=0 lampBoxes=48 lampMaterials=ok
+
+start titan [Drive] t=11.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=12.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=12.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=474877 drawEstimate=128 visibleRenderers=97 chunks=49 textures=144 textureMB=21.5 heapMB=74.4 avgFrameMs=1000.0 engineDraws=177 engineTris=520594 setPass=31 instancedBuildings=8 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=12.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=13.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=12 pooled=0 lampBoxes=48 lampMaterials=ok
+
+start titan [Drive] t=13.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=13.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=474877 drawEstimate=128 visibleRenderers=97 chunks=49 textures=144 textureMB=21.5 heapMB=74.7 avgFrameMs=1319.3 engineDraws=177 engineTris=520594 setPass=31 instancedBuildings=8 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=14.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=13 pooled=0 lampBoxes=52 lampMaterials=ok
+
+start titan [Drive] t=14.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=14.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=474877 drawEstimate=128 visibleRenderers=97 chunks=49 textures=144 textureMB=21.5 heapMB=74.9 avgFrameMs=1599.3 engineDraws=177 engineTris=520594 setPass=31 instancedBuildings=8 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=15.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=15.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+start titan [Drive] t=15.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=474877 drawEstimate=128 visibleRenderers=97 chunks=49 textures=144 textureMB=21.5 heapMB=75.1 avgFrameMs=2113.7 engineDraws=177 engineTris=520594 setPass=31 instancedBuildings=8 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=16.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=16.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+start titan [Drive] t=16.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=474877 drawEstimate=128 visibleRenderers=97 chunks=49 textures=144 textureMB=21.5 heapMB=75.3 avgFrameMs=2144.7 engineDraws=177 engineTris=520594 setPass=31 instancedBuildings=8 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=17.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Review] shot 1 yaw=-40 height=26 distance=60
+
+start titan [Drive] t=17.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+start titan [Drive] t=17.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=353301 drawEstimate=137 visibleRenderers=91 chunks=49 textures=144 textureMB=21.5 heapMB=75.5 avgFrameMs=1624.7 engineDraws=204 engineTris=428827 setPass=32 instancedBuildings=13 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=18.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=18.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=18.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=353301 drawEstimate=137 visibleRenderers=91 chunks=49 textures=144 textureMB=21.5 heapMB=75.7 avgFrameMs=1602.7 engineDraws=204 engineTris=428827 setPass=32 instancedBuildings=13 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+start titan [Drive] t=19.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=19.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=353301 drawEstimate=137 visibleRenderers=91 chunks=49 textures=144 textureMB=21.5 heapMB=75.9 avgFrameMs=1489.3 engineDraws=204 engineTris=428827 setPass=32 instancedBuildings=13 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=20.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+start titan [Drive] t=20.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=21.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=353301 drawEstimate=137 visibleRenderers=91 chunks=49 textures=144 textureMB=21.5 heapMB=76.2 avgFrameMs=1298.8 engineDraws=204 engineTris=428827 setPass=32 instancedBuildings=13 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=21.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+start titan [Drive] t=21.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=22.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=353301 drawEstimate=137 visibleRenderers=91 chunks=49 textures=144 textureMB=21.5 heapMB=76.4 avgFrameMs=1629.0 engineDraws=204 engineTris=428827 setPass=32 instancedBuildings=13 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=22.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+start titan [Drive] t=22.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=23.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=353301 drawEstimate=137 visibleRenderers=91 chunks=49 textures=144 textureMB=21.5 heapMB=76.6 avgFrameMs=1614.7 engineDraws=204 engineTris=428827 setPass=32 instancedBuildings=13 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=23.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+start titan [Drive] t=23.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=24.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=353301 drawEstimate=137 visibleRenderers=91 chunks=49 textures=144 textureMB=21.5 heapMB=76.8 avgFrameMs=1658.3 engineDraws=204 engineTris=428827 setPass=32 instancedBuildings=13 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=24.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=24.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=25.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=353301 drawEstimate=137 visibleRenderers=91 chunks=49 textures=144 textureMB=21.5 heapMB=77.0 avgFrameMs=1553.0 engineDraws=204 engineTris=428827 setPass=32 instancedBuildings=13 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=25.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=25.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=26.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=353301 drawEstimate=137 visibleRenderers=91 chunks=49 textures=144 textureMB=21.5 heapMB=77.2 avgFrameMs=1449.3 engineDraws=204 engineTris=428827 setPass=32 instancedBuildings=13 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=26.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=26.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=27.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=353301 drawEstimate=137 visibleRenderers=91 chunks=49 textures=144 textureMB=21.5 heapMB=77.5 avgFrameMs=1381.3 engineDraws=204 engineTris=428827 setPass=32 instancedBuildings=13 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Review] shot 2 yaw=176 height=7 distance=13
+
+start titan [Drive] t=27.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=27.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=28.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=394196 drawEstimate=121 visibleRenderers=64 chunks=49 textures=144 textureMB=21.5 heapMB=77.7 avgFrameMs=1355.0 engineDraws=189 engineTris=458183 setPass=31 instancedBuildings=6 instancedDraws=6 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=28.3 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=28.6 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=29.0 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=394196 drawEstimate=121 visibleRenderers=64 chunks=49 textures=144 textureMB=21.5 heapMB=77.9 avgFrameMs=7499.0 engineDraws=190 engineTris=458199 setPass=32 instancedBuildings=6 instancedDraws=6 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=29.4 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=29.7 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=30.4 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=391658 drawEstimate=117 visibleRenderers=60 chunks=49 textures=144 textureMB=21.5 heapMB=78.2 avgFrameMs=626.6 engineDraws=180 engineTris=430745 setPass=31 instancedBuildings=6 instancedDraws=6 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=30.7 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=31.1 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=31.8 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=391658 drawEstimate=117 visibleRenderers=60 chunks=49 textures=144 textureMB=21.5 heapMB=78.4 avgFrameMs=800.2 engineDraws=180 engineTris=430745 setPass=31 instancedBuildings=6 instancedDraws=6 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=32.4 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=32.8 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=33.4 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=366758 drawEstimate=112 visibleRenderers=59 chunks=49 textures=144 textureMB=21.5 heapMB=78.8 avgFrameMs=999.8 engineDraws=180 engineTris=430745 setPass=31 instancedBuildings=6 instancedDraws=6 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=33.8 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=34.4 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=34.8 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=366758 drawEstimate=112 visibleRenderers=59 chunks=49 textures=144 textureMB=21.5 heapMB=79.0 avgFrameMs=1000.0 engineDraws=180 engineTris=430745 setPass=31 instancedBuildings=6 instancedDraws=6 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=35.1 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Review] shot 3 yaw=-150 height=9 distance=24
+
+start titan [Drive] t=35.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=35.8 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=36.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=438786 drawEstimate=121 visibleRenderers=66 chunks=49 textures=144 textureMB=21.5 heapMB=79.3 avgFrameMs=800.0 engineDraws=202 engineTris=514944 setPass=35 instancedBuildings=10 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=36.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=36.8 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=37.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
+
+start titan [Perf] tier=medium visibleTris=438786 drawEstimate=121 visibleRenderers=66 chunks=49 textures=144 textureMB=21.5 heapMB=79.6 avgFrameMs=1000.0 engineDraws=202 engineTris=514944 setPass=35 instancedBuildings=10 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=37.8 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=38.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=38.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=432867 drawEstimate=118 visibleRenderers=65 chunks=49 textures=144 textureMB=21.5 heapMB=79.8 avgFrameMs=1412.0 engineDraws=199 engineTris=509025 setPass=34 instancedBuildings=10 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=38.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=39.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=39.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=466224 drawEstimate=130 visibleRenderers=71 chunks=49 textures=144 textureMB=21.5 heapMB=80.0 avgFrameMs=2068.3 engineDraws=211 engineTris=542382 setPass=35 instancedBuildings=10 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=39.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=40.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=40.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=466224 drawEstimate=130 visibleRenderers=71 chunks=49 textures=144 textureMB=21.5 heapMB=80.2 avgFrameMs=1552.7 engineDraws=211 engineTris=542382 setPass=35 instancedBuildings=10 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=40.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=41.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=41.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=466240 drawEstimate=131 visibleRenderers=72 chunks=49 textures=144 textureMB=21.5 heapMB=73.2 avgFrameMs=1496.3 engineDraws=212 engineTris=542398 setPass=36 instancedBuildings=10 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=41.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=42.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=42.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=42.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=466224 drawEstimate=130 visibleRenderers=71 chunks=49 textures=144 textureMB=21.5 heapMB=73.3 avgFrameMs=1314.3 engineDraws=211 engineTris=542382 setPass=35 instancedBuildings=10 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=43.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=43.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=43.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=466224 drawEstimate=130 visibleRenderers=71 chunks=49 textures=144 textureMB=21.5 heapMB=73.4 avgFrameMs=1643.0 engineDraws=211 engineTris=542382 setPass=35 instancedBuildings=10 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=16 pooled=1 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=44.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=44.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=44.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=466240 drawEstimate=131 visibleRenderers=72 chunks=49 textures=144 textureMB=21.5 heapMB=73.5 avgFrameMs=1644.3 engineDraws=212 engineTris=542398 setPass=36 instancedBuildings=10 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=45.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=1 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=45.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=466240 drawEstimate=131 visibleRenderers=72 chunks=49 textures=144 textureMB=21.5 heapMB=73.7 avgFrameMs=2399.0 engineDraws=212 engineTris=542398 setPass=36 instancedBuildings=10 instancedDraws=8 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Review] shot 4 yaw=160 height=14 distance=40
+
+start titan [Drive] t=45.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=46.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=46.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=46.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=587655 drawEstimate=140 visibleRenderers=77 chunks=49 textures=144 textureMB=21.5 heapMB=73.8 avgFrameMs=1020.8 engineDraws=198 engineTris=600755 setPass=33 instancedBuildings=15 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=15 pooled=2 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=47.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=47.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=47.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=587655 drawEstimate=140 visibleRenderers=77 chunks=49 textures=144 textureMB=21.5 heapMB=74.0 avgFrameMs=1390.0 engineDraws=198 engineTris=600755 setPass=33 instancedBuildings=15 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=15 pooled=2 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=48.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=48.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=48.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=587671 drawEstimate=141 visibleRenderers=78 chunks=49 textures=144 textureMB=21.5 heapMB=74.2 avgFrameMs=1628.7 engineDraws=202 engineTris=606690 setPass=34 instancedBuildings=15 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=49.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=49.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=49.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Perf] tier=medium visibleTris=587671 drawEstimate=141 visibleRenderers=78 chunks=49 textures=144 textureMB=21.5 heapMB=74.4 avgFrameMs=1575.7 engineDraws=202 engineTris=606690 setPass=34 instancedBuildings=15 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=50.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=50.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=609190 drawEstimate=147 visibleRenderers=82 chunks=49 textures=144 textureMB=21.5 heapMB=74.5 avgFrameMs=2379.0 engineDraws=208 engineTris=628209 setPass=34 instancedBuildings=15 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=50.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=51.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=51.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=609190 drawEstimate=147 visibleRenderers=82 chunks=49 textures=144 textureMB=21.5 heapMB=74.7 avgFrameMs=2121.3 engineDraws=208 engineTris=628209 setPass=34 instancedBuildings=15 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=51.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=52.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=52.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=634473 drawEstimate=152 visibleRenderers=83 chunks=49 textures=144 textureMB=21.5 heapMB=74.9 avgFrameMs=1700.3 engineDraws=208 engineTris=628209 setPass=34 instancedBuildings=15 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=52.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=53.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=53.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=634473 drawEstimate=152 visibleRenderers=83 chunks=49 textures=144 textureMB=21.5 heapMB=75.1 avgFrameMs=1619.7 engineDraws=208 engineTris=628209 setPass=34 instancedBuildings=15 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=53.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=54.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=54.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=634473 drawEstimate=152 visibleRenderers=83 chunks=49 textures=144 textureMB=21.5 heapMB=75.3 avgFrameMs=1392.0 engineDraws=208 engineTris=628209 setPass=34 instancedBuildings=15 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=54.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=55.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=55.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=435393 drawEstimate=144 visibleRenderers=75 chunks=49 textures=144 textureMB=21.5 heapMB=75.5 avgFrameMs=1840.3 engineDraws=227 engineTris=525554 setPass=38 instancedBuildings=15 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=15 pooled=3 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=55.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=56.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=56.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=439771 drawEstimate=154 visibleRenderers=83 chunks=49 textures=144 textureMB=21.5 heapMB=75.7 avgFrameMs=1812.7 engineDraws=239 engineTris=509556 setPass=38 instancedBuildings=8 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=15 pooled=3 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=56.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=57.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=57.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=419436 drawEstimate=150 visibleRenderers=81 chunks=49 textures=144 textureMB=21.5 heapMB=75.9 avgFrameMs=1789.7 engineDraws=235 engineTris=489221 setPass=38 instancedBuildings=8 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=15 pooled=3 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=57.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=58.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=58.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=419436 drawEstimate=150 visibleRenderers=81 chunks=49 textures=144 textureMB=21.5 heapMB=76.1 avgFrameMs=1861.0 engineDraws=235 engineTris=489221 setPass=38 instancedBuildings=8 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=16 pooled=3 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=58.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=59.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=59.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=420558 drawEstimate=151 visibleRenderers=82 chunks=49 textures=144 textureMB=21.5 heapMB=76.3 avgFrameMs=1862.3 engineDraws=236 engineTris=492547 setPass=38 instancedBuildings=9 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Traffic] active=16 pooled=3 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=59.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Drive] t=60.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Traffic] active=16 pooled=3 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=60.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=421352 drawEstimate=151 visibleRenderers=82 chunks=49 textures=144 textureMB=21.5 heapMB=76.5 avgFrameMs=2458.3 engineDraws=239 engineTris=500741 setPass=38 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=60.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=61.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=3 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=61.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=421352 drawEstimate=151 visibleRenderers=82 chunks=49 textures=144 textureMB=21.5 heapMB=76.7 avgFrameMs=1861.3 engineDraws=239 engineTris=500741 setPass=38 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=61.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=62.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=3 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=62.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=421352 drawEstimate=151 visibleRenderers=82 chunks=49 textures=144 textureMB=21.5 heapMB=76.9 avgFrameMs=1763.3 engineDraws=239 engineTris=500741 setPass=38 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=62.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=63.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=16 pooled=3 lampBoxes=64 lampMaterials=ok
+
+start titan [Drive] t=63.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=421352 drawEstimate=151 visibleRenderers=82 chunks=49 textures=144 textureMB=21.5 heapMB=77.1 avgFrameMs=1718.7 engineDraws=239 engineTris=500741 setPass=38 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=63.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Traffic] active=15 pooled=4 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=64.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=427010 drawEstimate=154 visibleRenderers=83 chunks=49 textures=144 textureMB=21.5 heapMB=77.3 avgFrameMs=2482.0 engineDraws=239 engineTris=500741 setPass=38 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=64.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=64.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=15 pooled=4 lampBoxes=60 lampMaterials=ok
+
+start titan [Drive] t=65.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=427010 drawEstimate=154 visibleRenderers=83 chunks=49 textures=144 textureMB=21.5 heapMB=77.5 avgFrameMs=2224.3 engineDraws=239 engineTris=500741 setPass=38 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+start titan [Drive] t=65.5 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.
+start titan [Drive] t=65.9 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Traffic] active=14 pooled=5 lampBoxes=56 lampMaterials=ok
+
+start titan [Drive] t=66.2 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+start titan [Perf] tier=medium visibleTris=427010 drawEstimate=154 visibleRenderers=83 chunks=49 textures=144 textureMB=21.5 heapMB=77.7 avgFrameMs=2116.3 engineDraws=239 engineTris=500741 setPass=38 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=448 worstStageMs=32
+
+titan-bays  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES_
+titan-bays GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_textu
+titan-bays [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+titan-bays [Area] ng-lagos-ibadan: loading map at the start
+
+titan-bays [Gate] 2 roads lead out: Lagos Island at (0, 0), Lokoja at (39500, 22800)
+
+titan-bays [Light] sky=clouds (ARO/SkyClouds)
+
+titan-bays [Light] cloud sky detail=full
+
+titan-bays [Traffic] model car_saloon_01: triangles 77411/27438/5919, 2429 KB
+
+titan-bays [Light] grade postExposure=0.000 night=False hour=9.00
+
+titan-bays [Traffic] model aro_titan_560: triangles 38941/15393/8505, 1345 KB
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Smoke] drive scenario: skipping sign-in
+
+titan-bays [Start] aro_titan_480 stands at the depot (1521.1, 8.02, -454.2) facing 30
+
+titan-bays [Vehicles] aro_titan_480 read from its vehicle file: 46 meshes, triangles 223273/108848/60193/37076, 7378 KB
+
+titan-bays [Trailer] aro_titan_480 can pull a body
+
+titan-bays [Camera] bound vehicle=ARO Titan 480 category=Truck view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+
+titan-bays [Traffic] model aro_titan_440: triangles 34095/14812/9105, 1186 KB
+
+titan-bays [Traffic] model trailer_box_01: triangles 21671/7537/6799, 904 KB
+
+titan-bays [Light] beam=Off lights=2 highBeamLamps=0
+
+titan-bays [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=10.20 on=False
+
+titan-bays [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=10.20 on=False
+
+titan-bays [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=0.02
+
+titan-bays [Hud] camera button x=0.698 y=0.061 screen=1280x720
+
+titan-bays [Traffic] model car_hatch_01: triangles 75323/26455/5658, 2353 KB
+
+titan-bays [Traffic] model truck_medium_01: triangles 85208/30183/6756, 2761 KB
+
+titan-bays [Traffic] model van_family_01: triangles 83682/29177/6271, 2623 KB
+
+titan-bays [Traffic] model truck_light_01: triangles 79546/27935/6002, 2653 KB
+
+titan-bays [Traffic] model suv_family_01: triangles 77898/27483/5860, 2447 KB
+
+titan-bays [Traffic] model pickup_01: triangles 76753/27040/5812, 2391 KB
+
+titan-bays [Traffic] model car_lux_01: triangles 78785/27804/5985, 2451 KB
+
+titan-bays [Traffic] model keke_01: triangles 39700/13491/3870, 1261 KB
+
+titan-bays [Traffic] model okada_01: triangles 39398/12816/3730, 1181 KB
+
+titan-bays [Area] prepared 137 new chunks (137 planned) within 1120 m in 1.3 s: planning 0.0 s, 19 models 0.1 s, building 1.2 s
+
+titan-bays [Perf] tier=medium visibleTris=354790 drawEstimate=131 visibleRenderers=70 chunks=49 textures=146 textureMB=26.3 heapMB=42.6 avgFrameMs=686.9 engineDraws=256 engineTris=441357 setPass=49 instancedBuildings=11 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Traffic] model van_danfo_01: triangles 52339/17466/3576, 1709 KB
+
+titan-bays [Traffic] model suv_sahel_01: triangles 82477/29020/6376, 2609 KB
+
+titan-bays [Area] loading map 1 was up for 4.2 s (start of the drive)
+
+titan-bays [Drive] ground ready after 0.9s at y=8.02; vehicle released
+
+titan-bays [Vehicles] trailer_box_01 read from its vehicle file: 38 meshes, triangles 99124/58561/21671/7537, 4356 KB
+
+titan-bays [Trailer] trailer_box_01 waits at (1489.4,8.02,-446.2) yaw=30 away=33
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=2.5 pos=(1521.1,9.21,-454.2) kmh=0.0 dist=0.2 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Vehicles] trailer_tank_01 read from its vehicle file: 34 meshes, triangles 114585/43881/18856/6217, 4287 KB
+
+titan-bays [Trailer] trailer_tank_01 waits at (1493.1,8.02,-448.4) yaw=30 away=29
+
+titan-bays [Vehicles] trailer_flat_01 read from its vehicle file: 46 meshes, triangles 253002/91902/33429/10389, 8591 KB
+
+titan-bays [Trailer] trailer_flat_01 waits at (1496.9,8.02,-450.5) yaw=30 away=24
+
+titan-bays [Traffic] model bus_city_01: triangles 65162/22310/5462, 2254 KB
+
+titan-bays [Drive] t=3.1 pos=(1521.1,7.98,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Vehicles] trailer_open_01 read from its vehicle file: 38 meshes, triangles 250504/89327/30793/10232, 7706 KB
+
+titan-bays [Trailer] trailer_open_01 waits at (1500.6,8.02,-452.7) yaw=30 away=21
+
+titan-bays [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
+
+titan-bays [Drive] t=3.8 pos=(1521.1,8.01,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=352426 drawEstimate=131 visibleRenderers=70 chunks=49 textures=145 textureMB=26.3 heapMB=72.0 avgFrameMs=516.7 engineDraws=242 engineTris=432391 setPass=48 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=4.1 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Traffic] active=10 pooled=0 lampBoxes=40 lampMaterials=ok
+
+titan-bays [Drive] t=4.8 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=5.4 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=352426 drawEstimate=131 visibleRenderers=70 chunks=49 textures=145 textureMB=26.3 heapMB=72.2 avgFrameMs=1035.0 engineDraws=242 engineTris=432391 setPass=48 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=5.8 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=6.2 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Traffic] active=11 pooled=0 lampBoxes=44 lampMaterials=ok
+
+titan-bays [Drive] t=6.5 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=7.2 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=352426 drawEstimate=131 visibleRenderers=70 chunks=49 textures=145 textureMB=26.3 heapMB=72.4 avgFrameMs=833.3 engineDraws=242 engineTris=432391 setPass=48 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=7.5 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Traffic] active=12 pooled=0 lampBoxes=48 lampMaterials=ok
+
+titan-bays [Drive] t=8.2 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=8.5 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=352426 drawEstimate=131 visibleRenderers=70 chunks=49 textures=145 textureMB=26.3 heapMB=72.5 avgFrameMs=1000.0 engineDraws=242 engineTris=432391 setPass=48 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=9.2 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Traffic] active=12 pooled=0 lampBoxes=48 lampMaterials=ok
+
+titan-bays [Drive] t=9.8 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=352426 drawEstimate=131 visibleRenderers=70 chunks=49 textures=145 textureMB=26.3 heapMB=72.7 avgFrameMs=1000.3 engineDraws=242 engineTris=432391 setPass=48 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=10.5 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=10.8 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Traffic] active=12 pooled=0 lampBoxes=48 lampMaterials=ok
+
+titan-bays [Drive] t=11.5 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=352426 drawEstimate=131 visibleRenderers=70 chunks=49 textures=145 textureMB=26.3 heapMB=72.9 avgFrameMs=1000.0 engineDraws=242 engineTris=432391 setPass=48 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=11.8 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=12.2 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Traffic] active=12 pooled=0 lampBoxes=48 lampMaterials=ok
+
+titan-bays [Drive] t=12.5 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Perf] tier=medium visibleTris=352426 drawEstimate=131 visibleRenderers=70 chunks=49 textures=145 textureMB=26.3 heapMB=73.1 avgFrameMs=1739.7 engineDraws=242 engineTris=432391 setPass=48 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=12.8 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=13.2 pos=(1521.1,8.02,-454.2) kmh=0.0 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] throttle on t=13.28
+
+titan-bays [Traffic] active=12 pooled=0 lampBoxes=48 lampMaterials=ok
+
+titan-bays [Drive] t=13.6 pos=(1521.2,8.02,-454.0) kmh=5.3 dist=1.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Perf] tier=medium visibleTris=352426 drawEstimate=131 visibleRenderers=70 chunks=49 textures=145 textureMB=26.3 heapMB=73.3 avgFrameMs=1264.5 engineDraws=242 engineTris=432391 setPass=48 instancedBuildings=10 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=14.0 pos=(1521.7,8.02,-453.2) kmh=14.0 dist=1.8 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=14.3 pos=(1522.5,8.02,-451.8) kmh=19.9 dist=3.2 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Traffic] active=13 pooled=0 lampBoxes=52 lampMaterials=ok
+
+titan-bays [Drive] t=14.6 pos=(1523.5,8.02,-450.1) kmh=22.4 dist=5.0 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=349823 drawEstimate=129 visibleRenderers=68 chunks=49 textures=145 textureMB=26.3 heapMB=73.4 avgFrameMs=1574.0 engineDraws=241 engineTris=430732 setPass=49 instancedBuildings=9 instancedDraws=9 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=15.0 pos=(1524.6,8.02,-448.2) kmh=23.9 dist=7.1 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=15.3 pos=(1525.7,8.02,-446.2) kmh=26.1 dist=9.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=15.6 pos=(1527.0,8.02,-444.0) kmh=27.7 dist=11.9 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+titan-bays [Drive] t=16.3 pos=(1529.7,8.02,-439.4) kmh=30.7 dist=17.2 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=319864 drawEstimate=118 visibleRenderers=62 chunks=49 textures=145 textureMB=26.3 heapMB=74.0 avgFrameMs=1035.4 engineDraws=226 engineTris=404981 setPass=48 instancedBuildings=7 instancedDraws=7 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=16.6 pos=(1531.1,8.02,-436.9) kmh=32.4 dist=20.1 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=17.0 pos=(1532.6,8.02,-434.2) kmh=33.4 dist=23.2 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+titan-bays [Drive] t=17.3 pos=(1534.2,8.02,-431.4) kmh=35.9 dist=26.4 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=312545 drawEstimate=107 visibleRenderers=52 chunks=49 textures=145 textureMB=26.3 heapMB=74.1 avgFrameMs=2157.0 engineDraws=217 engineTris=383551 setPass=43 instancedBuildings=6 instancedDraws=6 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=17.6 pos=(1535.9,8.02,-428.5) kmh=37.3 dist=29.7 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=18.0 pos=(1537.7,8.02,-425.5) kmh=38.6 dist=33.3 ground=8.02 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=272011 drawEstimate=91 visibleRenderers=42 chunks=49 textures=145 textureMB=26.3 heapMB=74.3 avgFrameMs=2176.0 engineDraws=201 engineTris=345165 setPass=42 instancedBuildings=6 instancedDraws=6 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+titan-bays [Drive] t=18.3 pos=(1539.5,8.04,-422.3) kmh=40.9 dist=37.0 ground=8.04 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=18.6 pos=(1541.5,8.12,-418.9) kmh=42.4 dist=40.8 ground=8.12 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=19.0 pos=(1543.5,8.17,-415.4) kmh=44.7 dist=44.9 ground=8.20 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Perf] tier=medium visibleTris=249862 drawEstimate=84 visibleRenderers=40 chunks=49 textures=145 textureMB=26.3 heapMB=74.5 avgFrameMs=1777.0 engineDraws=187 engineTris=324478 setPass=39 instancedBuildings=4 instancedDraws=5 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=0 buildMs=402 worstStageMs=22
+
+titan-bays [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+titan-bays [Drive] t=19.3 pos=(1545.6,8.12,-411.8) kmh=46.6 dist=49.1 ground=8.12 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=19.6 pos=(1547.8,7.97,-407.9) kmh=48.9 dist=53.5 ground=8.00 fuel=1020.0 chunks=49 yaw=30 cam=RearChase
+
+titan-bays [Drive] t=20.3 pos=(1552.5,6.74,-399.8) kmh=54.0 dist=62.9 ground=6.76 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=235297 drawEstimate=73 visibleRenderers=38 chunks=56 textures=145 textureMB=26.3 heapMB=74.7 avgFrameMs=1167.3 engineDraws=168 engineTris=305372 setPass=32 instancedBuildings=1 instancedDraws=1 terrainTris=52928 roadTris=11905 propTris=13362 props=270 pending=51 buildMs=402 worstStageMs=22
+
+titan-bays [Drive] t=20.6 pos=(1554.9,6.72,-395.4) kmh=54.5 dist=67.9 ground=6.72 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+titan-bays [Drive] t=21.0 pos=(1557.4,6.67,-390.9) kmh=55.8 dist=73.0 ground=6.67 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=21.3 pos=(1560.0,6.63,-386.3) kmh=58.9 dist=78.4 ground=6.63 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=22.0 pos=(1565.4,6.56,-376.5) kmh=61.4 dist=89.5 ground=6.56 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=228711 drawEstimate=60 visibleRenderers=38 chunks=56 textures=145 textureMB=26.3 heapMB=76.3 avgFrameMs=1000.0 engineDraws=138 engineTris=284062 setPass=31 instancedBuildings=0 instancedDraws=0 terrainTris=53488 roadTris=11905 propTris=13362 props=270 pending=43 buildMs=426 worstStageMs=22
+
+titan-bays [Drive] t=22.3 pos=(1568.3,6.55,-371.4) kmh=64.2 dist=95.4 ground=6.55 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+titan-bays [Drive] t=22.6 pos=(1571.2,6.56,-366.2) kmh=65.7 dist=101.3 ground=6.56 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=23.0 pos=(1574.1,6.58,-360.9) kmh=66.4 dist=107.5 ground=6.58 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=23.3 pos=(1577.2,6.62,-355.4) kmh=69.1 dist=113.7 ground=6.62 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=225587 drawEstimate=61 visibleRenderers=39 chunks=56 textures=145 textureMB=26.3 heapMB=79.1 avgFrameMs=1000.0 engineDraws=109 engineTris=273118 setPass=29 instancedBuildings=0 instancedDraws=0 terrainTris=49768 roadTris=11905 propTris=13338 props=270 pending=25 buildMs=450 worstStageMs=22
+
+titan-bays [Drive] t=23.6 pos=(1580.3,6.65,-349.7) kmh=70.8 dist=120.2 ground=6.65 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Traffic] active=14 pooled=0 lampBoxes=56 lampMaterials=ok
+
+titan-bays [Drive] t=24.3 pos=(1586.9,6.74,-338.0) kmh=74.3 dist=133.6 ground=6.74 fuel=1020.0 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=24.6 pos=(1590.2,6.81,-332.0) kmh=75.9 dist=140.5 ground=6.80 fuel=1019.9 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=222396 drawEstimate=35 visibleRenderers=35 chunks=56 textures=145 textureMB=26.3 heapMB=72.5 avgFrameMs=1000.0 engineDraws=69 engineTris=265095 setPass=24 instancedBuildings=0 instancedDraws=0 terrainTris=52168 roadTris=11905 propTris=13338 props=270 pending=9 buildMs=480 worstStageMs=22
+
+titan-bays [Drive] t=25.0 pos=(1593.7,6.87,-325.8) kmh=77.0 dist=147.6 ground=6.87 fuel=1019.9 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=25.3 pos=(1597.2,6.95,-319.4) kmh=79.2 dist=154.8 ground=6.94 fuel=1019.9 chunks=56 yaw=29 cam=RearChase
+
+titan-bays [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+titan-bays [Drive] t=26.0 pos=(1604.5,7.09,-306.4) kmh=82.0 dist=169.8 ground=7.09 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Perf] tier=medium visibleTris=223756 drawEstimate=35 visibleRenderers=35 chunks=63 textures=145 textureMB=26.3 heapMB=73.3 avgFrameMs=1000.0 engineDraws=70 engineTris=266455 setPass=27 instancedBuildings=0 instancedDraws=0 terrainTris=54888 roadTris=11905 propTris=13338 props=270 pending=51 buildMs=492 worstStageMs=22
+
+titan-bays [Drive] t=26.3 pos=(1608.3,7.15,-299.7) kmh=84.0 dist=177.5 ground=7.15 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=27.0 pos=(1616.0,7.23,-285.9) kmh=86.8 dist=193.3 ground=7.23 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=27.3 pos=(1619.9,7.25,-278.8) kmh=88.7 dist=201.4 ground=7.25 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=223756 drawEstimate=35 visibleRenderers=35 chunks=63 textures=145 textureMB=26.3 heapMB=73.9 avgFrameMs=1000.0 engineDraws=70 engineTris=269975 setPass=25 instancedBuildings=0 instancedDraws=0 terrainTris=55168 roadTris=11905 propTris=13338 props=270 pending=47 buildMs=509 worstStageMs=22
+
+titan-bays [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+titan-bays [Drive] t=27.6 pos=(1624.0,7.28,-271.6) kmh=90.1 dist=209.7 ground=7.28 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=28.0 pos=(1628.1,7.31,-264.2) kmh=91.4 dist=218.1 ground=7.31 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=28.3 pos=(1632.3,7.35,-256.7) kmh=93.0 dist=226.6 ground=7.35 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=28.8 pos=(1638.2,7.39,-246.0) kmh=94.9 dist=238.9 ground=7.39 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=224036 drawEstimate=36 visibleRenderers=36 chunks=63 textures=145 textureMB=26.3 heapMB=78.9 avgFrameMs=1000.0 engineDraws=71 engineTris=267893 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=54288 roadTris=13469 propTris=13786 props=319 pending=31 buildMs=544 worstStageMs=22
+
+titan-bays [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+titan-bays [Drive] t=29.1 pos=(1642.6,7.39,-238.3) kmh=96.3 dist=247.8 ground=7.39 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=29.4 pos=(1647.0,7.38,-230.5) kmh=97.8 dist=256.8 ground=7.37 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=30.1 pos=(1656.0,7.32,-214.4) kmh=100.6 dist=275.1 ground=7.31 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=30.4 pos=(1660.5,7.29,-206.2) kmh=102.0 dist=284.5 ground=7.29 fuel=1019.9 chunks=63 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=223174 drawEstimate=35 visibleRenderers=35 chunks=63 textures=145 textureMB=26.3 heapMB=72.5 avgFrameMs=1000.0 engineDraws=71 engineTris=267033 setPass=27 instancedBuildings=0 instancedDraws=0 terrainTris=52408 roadTris=13469 propTris=12696 props=319 pending=17 buildMs=574 worstStageMs=22
+
+titan-bays [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+titan-bays [Drive] t=30.8 pos=(1665.2,7.30,-198.0) kmh=103.3 dist=294.0 ground=7.29 fuel=1019.9 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=31.1 pos=(1669.9,7.33,-189.5) kmh=104.6 dist=303.7 ground=7.33 fuel=1019.9 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=31.8 pos=(1679.5,7.51,-172.4) kmh=107.0 dist=323.3 ground=7.51 fuel=1019.9 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=106287 drawEstimate=31 visibleRenderers=31 chunks=70 textures=145 textureMB=26.3 heapMB=73.7 avgFrameMs=1000.0 engineDraws=65 engineTris=149186 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=54968 roadTris=13469 propTris=12696 props=319 pending=55 buildMs=600 worstStageMs=22
+
+titan-bays [Drive] t=32.1 pos=(1684.4,7.60,-163.7) kmh=108.2 dist=333.2 ground=7.60 fuel=1019.9 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Traffic] active=15 pooled=0 lampBoxes=60 lampMaterials=ok
+
+titan-bays [Drive] t=32.4 pos=(1689.3,7.68,-154.9) kmh=109.4 dist=343.3 ground=7.68 fuel=1019.9 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=32.8 pos=(1694.3,7.73,-146.1) kmh=110.6 dist=353.5 ground=7.73 fuel=1019.9 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=33.1 pos=(1699.3,7.77,-137.1) kmh=111.8 dist=363.8 ground=7.77 fuel=1019.9 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=98487 drawEstimate=33 visibleRenderers=33 chunks=70 textures=145 textureMB=26.3 heapMB=77.0 avgFrameMs=1000.0 engineDraws=65 engineTris=135306 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=55964 roadTris=13469 propTris=12696 props=319 pending=29 buildMs=615 worstStageMs=22
+
+titan-bays [Drive] t=33.8 pos=(1709.5,7.81,-118.8) kmh=114.2 dist=384.8 ground=7.81 fuel=1019.9 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
+
+titan-bays [Drive] t=34.1 pos=(1714.7,7.80,-109.5) kmh=115.5 dist=395.4 ground=7.80 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Perf] tier=medium visibleTris=101047 drawEstimate=33 visibleRenderers=33 chunks=70 textures=145 textureMB=26.3 heapMB=78.8 avgFrameMs=1000.0 engineDraws=65 engineTris=137866 setPass=24 instancedBuildings=0 instancedDraws=0 terrainTris=50932 roadTris=13469 propTris=7344 props=319 pending=15 buildMs=634 worstStageMs=22
+
+titan-bays [Drive] t=34.8 pos=(1725.2,7.79,-90.6) kmh=117.9 dist=417.0 ground=7.79 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=35.1 pos=(1730.6,7.81,-81.0) kmh=119.1 dist=428.0 ground=7.81 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=35.4 pos=(1736.0,7.85,-71.3) kmh=120.1 dist=439.1 ground=7.85 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
+
+titan-bays [Drive] t=36.1 pos=(1746.8,7.91,-51.9) kmh=120.1 dist=461.3 ground=7.91 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Perf] tier=medium visibleTris=105087 drawEstimate=31 visibleRenderers=31 chunks=70 textures=145 textureMB=26.3 heapMB=80.8 avgFrameMs=1000.0 engineDraws=67 engineTris=155026 setPass=26 instancedBuildings=0 instancedDraws=0 terrainTris=59452 roadTris=13469 propTris=7344 props=319 pending=0 buildMs=653 worstStageMs=22
+
+titan-bays [Drive] t=36.4 pos=(1752.2,7.92,-42.2) kmh=120.1 dist=472.4 ground=7.92 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=36.8 pos=(1757.6,7.92,-32.5) kmh=120.0 dist=483.5 ground=7.93 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=37.1 pos=(1763.0,7.92,-22.8) kmh=120.0 dist=494.7 ground=7.92 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=37.5 pos=(1769.0,7.92,-12.1) kmh=120.0 dist=506.9 ground=7.92 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=103167 drawEstimate=29 visibleRenderers=29 chunks=70 textures=145 textureMB=26.3 heapMB=81.0 avgFrameMs=800.0 engineDraws=63 engineTris=150578 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=59452 roadTris=13469 propTris=7344 props=319 pending=0 buildMs=653 worstStageMs=22
+
+titan-bays [Traffic] active=16 pooled=0 lampBoxes=64 lampMaterials=ok
+
+titan-bays [Drive] t=37.8 pos=(1774.4,7.91,-2.4) kmh=120.1 dist=518.0 ground=7.91 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=38.5 pos=(1785.3,7.92,17.0) kmh=120.1 dist=540.3 ground=7.92 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=38.8 pos=(1790.7,7.97,26.7) kmh=120.0 dist=551.4 ground=7.97 fuel=1019.8 chunks=70 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=103167 drawEstimate=29 visibleRenderers=29 chunks=70 textures=145 textureMB=26.3 heapMB=73.9 avgFrameMs=1000.0 engineDraws=66 engineTris=154066 setPass=25 instancedBuildings=0 instancedDraws=0 terrainTris=57492 roadTris=13469 propTris=7344 props=319 pending=49 buildMs=661 worstStageMs=22
+
+titan-bays [Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
+
+titan-bays [Drive] t=39.5 pos=(1801.6,8.15,46.1) kmh=120.1 dist=573.6 ground=8.15 fuel=1019.8 chunks=77 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=40.1 pos=(1812.3,8.28,65.2) kmh=113.0 dist=595.5 ground=8.28 fuel=1019.8 chunks=77 yaw=29 cam=RearChase
+
+titan-bays [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=True tailLevel=1.0 lights=False t=40.12
+
+titan-bays [Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
+
+titan-bays [Drive] t=40.5 pos=(1817.2,8.30,74.0) kmh=105.4 dist=605.6 ground=8.30 fuel=1019.8 chunks=77 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Perf] tier=medium visibleTris=96987 drawEstimate=31 visibleRenderers=31 chunks=77 textures=145 textureMB=26.3 heapMB=77.5 avgFrameMs=1965.2 engineDraws=64 engineTris=137326 setPass=25 instancedBuildings=0 instancedDraws=0 terrainTris=59172 roadTris=13469 propTris=7344 props=319 pending=77 buildMs=687 worstStageMs=22
+
+titan-bays [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=40.49
+
+titan-bays [Drive] t=40.8 pos=(1822.7,8.30,83.8) kmh=104.6 dist=616.8 ground=8.31 fuel=1019.8 chunks=77 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=41.7 pos=(1834.8,8.11,105.4) kmh=104.8 dist=641.6 ground=8.12 fuel=1019.8 chunks=77 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=42.0 pos=(1839.5,8.01,113.9) kmh=104.8 dist=651.3 ground=8.01 fuel=1019.8 chunks=77 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=103047 drawEstimate=31 visibleRenderers=31 chunks=77 textures=145 textureMB=26.3 heapMB=72.5 avgFrameMs=596.3 engineDraws=67 engineTris=150426 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=55018 roadTris=13469 propTris=3884 props=319 pending=49 buildMs=727 worstStageMs=22
+
+titan-bays [Traffic] active=15 pooled=1 lampBoxes=60 lampMaterials=ok
+
+titan-bays [Drive] t=42.7 pos=(1849.3,7.88,131.5) kmh=105.0 dist=671.4 ground=7.88 fuel=1019.8 chunks=77 yaw=29 cam=RearChase
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=43.1 pos=(1854.1,7.86,140.0) kmh=105.0 dist=681.2 ground=7.86 fuel=1019.8 chunks=77 yaw=29 cam=RearChase
+
+titan-bays [Drive] t=43.7 pos=(1863.6,7.85,156.9) kmh=104.9 dist=700.6 ground=7.85 fuel=1019.8 chunks=77 yaw=29 cam=RearChase
+
+titan-bays [Perf] tier=medium visibleTris=103727 drawEstimate=31 visibleRenderers=31 chunks=77 textures=145 textureMB=26.3 heapMB=77.7 avgFrameMs=741.8 engineDraws=66 engineTris=150146 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=56312 roadTris=13469 propTris=3216 props=319 pending=15 buildMs=752 worstStageMs=22
+
+titan-bays [Traffic] active=16 pooled=1 lampBoxes=64 lampMaterials=ok
+
+titan-bays [Drive] t=44.4 pos=(1873.1,7.95,173.9) kmh=104.8 dist=720.0 ground=7.95 fuel=1019.8 chunks=77 yaw=29 cam=RearChase
+
+titan-bays [Camera] view=Left number=5 name=Left side source=input available=8/8 main=True cameras=1
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=45.1 pos=(1882.5,8.08,190.8) kmh=104.6 dist=739.4 ground=8.08 fuel=1019.7 chunks=77 yaw=29 cam=Left
+
+titan-bays [Drive] t=45.7 pos=(1892.0,8.14,207.7) kmh=104.5 dist=758.8 ground=8.14 fuel=1019.7 chunks=76 yaw=29 cam=Left
+
+titan-bays [Perf] tier=medium visibleTris=227374 drawEstimate=36 visibleRenderers=36 chunks=76 textures=145 textureMB=26.3 heapMB=79.9 avgFrameMs=755.3 engineDraws=70 engineTris=270279 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=59352 roadTris=11465 propTris=2684 props=253 pending=51 buildMs=766 worstStageMs=22
+
+titan-bays [Drive] t=46.4 pos=(1901.4,8.16,224.6) kmh=104.4 dist=778.1 ground=8.16 fuel=1019.7 chunks=76 yaw=29 cam=Left
+
+titan-bays [Traffic] active=15 pooled=2 lampBoxes=60 lampMaterials=ok
+
+titan-bays [Drive] t=47.1 pos=(1910.9,8.17,241.4) kmh=104.4 dist=797.4 ground=8.17 fuel=1019.7 chunks=76 yaw=29 cam=Left
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=47.7 pos=(1920.3,8.22,258.3) kmh=104.3 dist=816.8 ground=8.23 fuel=1019.7 chunks=76 yaw=29 cam=Left
+
+titan-bays [Perf] tier=medium visibleTris=224134 drawEstimate=36 visibleRenderers=36 chunks=76 textures=145 textureMB=26.3 heapMB=73.8 avgFrameMs=714.2 engineDraws=71 engineTris=267999 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=60634 roadTris=11465 propTris=2684 props=253 pending=31 buildMs=792 worstStageMs=22
+
+titan-bays [Drive] t=48.4 pos=(1929.7,8.29,275.2) kmh=104.2 dist=836.1 ground=8.29 fuel=1019.7 chunks=76 yaw=29 cam=Left
+
+titan-bays [Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
+
+titan-bays [Drive] t=49.1 pos=(1939.1,8.34,292.0) kmh=104.1 dist=855.4 ground=8.34 fuel=1019.7 chunks=76 yaw=29 cam=Left
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Perf] tier=medium visibleTris=225734 drawEstimate=35 visibleRenderers=35 chunks=76 textures=145 textureMB=26.3 heapMB=75.8 avgFrameMs=905.2 engineDraws=69 engineTris=268639 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=57914 roadTris=11465 propTris=2382 props=253 pending=11 buildMs=825 worstStageMs=22
+
+titan-bays [Drive] t=49.7 pos=(1948.5,8.44,308.8) kmh=103.9 dist=874.6 ground=8.44 fuel=1019.7 chunks=76 yaw=29 cam=Left
+
+titan-bays [Camera] view=Right number=6 name=Right side source=input available=8/8 main=True cameras=1
+
+titan-bays [Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
+
+titan-bays [Drive] t=50.4 pos=(1957.9,8.54,325.6) kmh=103.8 dist=893.8 ground=8.54 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Drive] t=50.7 pos=(1962.6,8.58,334.0) kmh=103.7 dist=903.4 ground=8.58 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Perf] tier=medium visibleTris=223574 drawEstimate=34 visibleRenderers=34 chunks=76 textures=145 textureMB=26.3 heapMB=76.7 avgFrameMs=1025.8 engineDraws=69 engineTris=270001 setPass=25 instancedBuildings=0 instancedDraws=0 terrainTris=61314 roadTris=11465 propTris=2382 props=253 pending=0 buildMs=833 worstStageMs=22
+
+titan-bays [Drive] t=51.1 pos=(1967.2,8.60,342.4) kmh=103.7 dist=913.0 ground=8.60 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=51.7 pos=(1976.6,8.61,359.1) kmh=103.6 dist=932.2 ground=8.61 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
+
+titan-bays [Drive] t=52.4 pos=(1986.0,8.62,375.9) kmh=103.6 dist=951.4 ground=8.62 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Perf] tier=medium visibleTris=226814 drawEstimate=34 visibleRenderers=34 chunks=76 textures=145 textureMB=26.3 heapMB=76.9 avgFrameMs=974.4 engineDraws=70 engineTris=276761 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=61314 roadTris=11465 propTris=2382 props=253 pending=0 buildMs=833 worstStageMs=22
+
+titan-bays [Drive] t=52.7 pos=(1990.6,8.64,384.2) kmh=103.5 dist=961.0 ground=8.64 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Drive] t=53.1 pos=(1995.3,8.67,392.6) kmh=103.5 dist=970.6 ground=8.67 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=53.7 pos=(2004.7,8.73,409.3) kmh=103.4 dist=989.7 ground=8.73 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Traffic] active=16 pooled=2 lampBoxes=64 lampMaterials=ok
+
+titan-bays [Perf] tier=medium visibleTris=223294 drawEstimate=33 visibleRenderers=33 chunks=76 textures=145 textureMB=26.3 heapMB=78.5 avgFrameMs=989.4 engineDraws=68 engineTris=269721 setPass=23 instancedBuildings=0 instancedDraws=0 terrainTris=57674 roadTris=7605 propTris=1338 props=159 pending=86 buildMs=840 worstStageMs=22
+
+titan-bays [Drive] t=54.4 pos=(2014.0,8.74,426.0) kmh=103.3 dist=1008.9 ground=8.74 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Drive] t=54.7 pos=(2018.7,8.76,434.3) kmh=103.3 dist=1018.4 ground=8.76 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Drive] t=55.1 pos=(2023.3,8.81,442.7) kmh=103.2 dist=1028.0 ground=8.81 fuel=1019.7 chunks=76 yaw=29 cam=Right
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Camera] view=Overhead number=7 name=Overhead source=input available=8/8 main=True cameras=1
+
+titan-bays [Drive] t=55.4 pos=(2028.0,8.87,451.0) kmh=103.1 dist=1037.5 ground=8.88 fuel=1019.7 chunks=76 yaw=29 cam=Overhead
+
+titan-bays [Perf] tier=medium visibleTris=215574 drawEstimate=31 visibleRenderers=31 chunks=76 textures=145 textureMB=26.3 heapMB=79.9 avgFrameMs=1071.0 engineDraws=64 engineTris=254959 setPass=25 instancedBuildings=0 instancedDraws=0 terrainTris=58234 roadTris=7605 propTris=1338 props=159 pending=79 buildMs=857 worstStageMs=22
+
+titan-bays [Traffic] active=15 pooled=3 lampBoxes=60 lampMaterials=ok
+
+titan-bays [Drive] t=56.1 pos=(2037.3,9.01,467.7) kmh=102.9 dist=1056.6 ground=9.01 fuel=1019.7 chunks=76 yaw=29 cam=Overhead
+
+titan-bays [Drive] t=56.7 pos=(2046.6,9.06,484.3) kmh=102.8 dist=1075.6 ground=9.06 fuel=1019.7 chunks=76 yaw=29 cam=Overhead
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Drive] t=57.4 pos=(2055.9,9.01,500.9) kmh=102.8 dist=1094.7 ground=9.02 fuel=1019.7 chunks=76 yaw=29 cam=Overhead
+
+titan-bays [Perf] tier=medium visibleTris=95767 drawEstimate=19 visibleRenderers=19 chunks=76 textures=145 textureMB=26.3 heapMB=74.4 avgFrameMs=830.3 engineDraws=52 engineTris=132592 setPass=21 instancedBuildings=0 instancedDraws=0 terrainTris=54834 roadTris=7605 propTris=1338 props=159 pending=37 buildMs=881 worstStageMs=22
+
+titan-bays [Traffic] active=16 pooled=3 lampBoxes=64 lampMaterials=ok
+
+titan-bays [Drive] t=58.1 pos=(2065.2,8.79,517.5) kmh=103.0 dist=1113.7 ground=8.79 fuel=1019.7 chunks=76 yaw=29 cam=Overhead
+
+titan-bays [Drive] t=58.5 pos=(2071.5,8.60,528.9) kmh=103.2 dist=1126.8 ground=8.60 fuel=1019.7 chunks=76 yaw=29 cam=Overhead
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7
+titan-bays [Perf] tier=medium visibleTris=94807 drawEstimate=18 visibleRenderers=18 chunks=76 textures=145 textureMB=26.3 heapMB=76.7 avgFrameMs=803.6 engineDraws=51 engineTris=131632 setPass=21 instancedBuildings=0 instancedDraws=0 terrainTris=52794 roadTris=7605 propTris=1338 props=159 pending=15 buildMs=913 worstStageMs=22
+
+titan-bays [Drive] t=59.2 pos=(2080.8,8.44,545.7) kmh=103.4 dist=1145.9 ground=8.43 fuel=1019.7 chunks=76 yaw=29 cam=Overhead
+
+titan-bays [Traffic] active=16 pooled=3 lampBoxes=64 lampMaterials=ok
+
+titan-bays [Drive] t=59.5 pos=(2085.5,8.41,554.0) kmh=103.4 dist=1155.5 ground=8.42 fuel=1019.7 chunks=76 yaw=29 cam=Overhead
+
+titan-bays [Drive] t=60.4 pos=(2097.6,8.39,575.7) kmh=103.4 dist=1180.3 ground=8.39 fuel=1019.7 chunks=76 yaw=29 cam=Overhead
+
+titan-bays [Perf] tier=medium visibleTris=97367 drawEstimate=18 visibleRenderers=18 chunks=76 textures=145 textureMB=26.3 heapMB=78.7 avgFrameMs=800.0 engineDraws=51 engineTris=136752 setPass=21 instancedBuildings=0 instancedDraws=0 terrainTris=61314 roadTris=7605 propTris=1338 props=159 pending=1 buildMs=937 worstStageMs=22
+
+titan-bays [Drive] t=61.0 pos=(2106.9,8.26,592.4) kmh=103.5 dist=1199.4 ground=8.25 fuel=1019.7 chunks=76 yaw=29 cam=Overhead
+
+titan-bays [Light] hour=10.000 source=url night=False elev=0.866 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.967 skyTint=(0.450,0.500,0.600) fogColor=(0.7

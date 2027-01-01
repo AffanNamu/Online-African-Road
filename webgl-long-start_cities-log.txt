@@ -1,0 +1,868 @@
+start kano-city  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed
+start kano-city GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_
+start kano-city [Smoke] driving the test corridor ng-kano-city
+
+start kano-city [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+start kano-city [Area] ng-kano-city is driven in areas: loading map every 1500 m from the middle of an area
+
+start kano-city [Gate] 1 roads lead out: Kaduna at (-4900, -4700)
+
+start kano-city [Light] sky=clouds (ARO/SkyClouds)
+
+start kano-city [Light] cloud sky detail=full
+
+start kano-city [Traffic] model car_saloon_01: triangles 77411/27438/5919, 2429 KB
+
+start kano-city [Light] grade postExposure=0.000 night=False hour=9.00
+
+start kano-city [Traffic] model aro_titan_560: triangles 38941/15393/8505, 1345 KB
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Smoke] drive scenario: skipping sign-in
+
+start kano-city [Start] car_hatch_01 stands at the home (-1313.4, 9.92, -2564.7) facing -153
+
+start kano-city [Vehicles] car_hatch_01 read from its vehicle file: 34 meshes, triangles 187100/90465/49661/33639, 5904 KB
+
+start kano-city [Camera] bound vehicle=Tarmac Hatch category=Car view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+
+start kano-city [Light] grade postExposure=0.029 night=False hour=17.00
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Perf] tier=medium visibleTris=166562 drawEstimate=16 visibleRenderers=16 chunks=49 textures=116 textureMB=21.5 heapMB=43.9 avgFrameMs=4002.5 engineDraws=143 engineTris=189100 setPass=124 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=0 propTris=0 props=0 pending=355 buildMs=0 worstStageMs=0
+
+start kano-city [Light] beam=Off lights=2 highBeamLamps=0
+
+start kano-city [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.09 on=False
+
+start kano-city [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.09 on=False
+
+start kano-city [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=0.02
+
+start kano-city [Traffic] model car_hatch_01: triangles 75323/26455/5658, 2353 KB
+
+start kano-city [Traffic] model van_family_01: triangles 83682/29177/6271, 2623 KB
+
+start kano-city [Traffic] model suv_family_01: triangles 77898/27483/5860, 2447 KB
+
+start kano-city [Perf] tier=medium visibleTris=0 drawEstimate=0 visibleRenderers=0 chunks=49 textures=116 textureMB=21.5 heapMB=49.7 avgFrameMs=1333.3 engineDraws=10 engineTris=90 setPass=3 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=2912 propTris=0 props=0 pending=297 buildMs=41 worstStageMs=24
+
+start kano-city [Traffic] model pickup_01: triangles 76753/27040/5812, 2391 KB
+
+start kano-city [Traffic] model car_lux_01: triangles 78785/27804/5985, 2451 KB
+
+start kano-city [Traffic] model keke_01: triangles 39700/13491/3870, 1261 KB
+
+start kano-city [Traffic] model okada_01: triangles 39398/12816/3730, 1181 KB
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Traffic] model van_danfo_01: triangles 52339/17466/3576, 1709 KB
+
+start kano-city [Traffic] model suv_sahel_01: triangles 82477/29020/6376, 2609 KB
+
+start kano-city [Traffic] model truck_light_01: triangles 79546/27935/6002, 2653 KB
+
+start kano-city [Traffic] model truck_medium_01: triangles 85208/30183/6756, 2761 KB
+
+start kano-city [Traffic] model bus_city_01: triangles 65162/22310/5462, 2254 KB
+
+start kano-city [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
+
+start kano-city [Perf] tier=medium visibleTris=0 drawEstimate=0 visibleRenderers=0 chunks=49 textures=139 textureMB=13.5 heapMB=50.1 avgFrameMs=242.0 engineDraws=10 engineTris=96 setPass=3 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=31154 propTris=0 props=0 pending=280 buildMs=199 worstStageMs=24
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start kano-city [Perf] tier=medium visibleTris=50720 drawEstimate=75 visibleRenderers=0 chunks=49 textures=495 textureMB=13.5 heapMB=57.2 avgFrameMs=175.3 engineDraws=10 engineTris=96 setPass=3 instancedBuildings=82 instancedDraws=75 terrainTris=46202 roadTris=74278 propTris=0 props=857 pending=65 buildMs=1755 worstStageMs=72
+
+start kano-city [Area] prepared 421 new chunks (421 planned) within 2200 m in 12.9 s: planning 7.3 s, 77 models 1.6 s, building 3.9 s
+
+start kano-city [Area] loading map 1 was up for 20.0 s (start of the drive)
+
+start kano-city [Drive] ground ready after 0.1s at y=9.92; vehicle released
+
+start kano-city [Drive] t=10.9 pos=(-1313.4,11.40,-2564.7) kmh=0.0 dist=0.1 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Drive] t=11.5 pos=(-1313.4,9.82,-2564.7) kmh=0.0 dist=1.5 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Perf] tier=medium visibleTris=343472 drawEstimate=258 visibleRenderers=59 chunks=49 textures=496 textureMB=21.5 heapMB=59.5 avgFrameMs=237.7 engineDraws=462 engineTris=540372 setPass=66 instancedBuildings=86 instancedDraws=79 terrainTris=52624 roadTris=129499 propTris=0 props=1356 pending=0 buildMs=2501 worstStageMs=72
+
+start kano-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start kano-city [Drive] smoke hold: vehicle frozen at (-1313.4,9.91,-2564.7) yaw=207 upright=1.00 tries=0 for reproducible screenshots
+
+start kano-city [Drive] t=12.2 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Drive] t=12.8 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Drive] t=13.2 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Perf] tier=medium visibleTris=344233 drawEstimate=257 visibleRenderers=59 chunks=49 textures=496 textureMB=21.5 heapMB=56.8 avgFrameMs=1154.8 engineDraws=459 engineTris=539264 setPass=65 instancedBuildings=85 instancedDraws=78 terrainTris=52624 roadTris=129499 propTris=0 props=1356 pending=0 buildMs=2501 worstStageMs=72
+
+start kano-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start kano-city [Drive] t=13.8 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Review] shot 0 yaw=20 height=12 distance=20
+
+start kano-city [Drive] t=14.2 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Perf] tier=medium visibleTris=314939 drawEstimate=223 visibleRenderers=54 chunks=49 textures=496 textureMB=21.5 heapMB=61.2 avgFrameMs=1468.0 engineDraws=416 engineTris=500150 setPass=67 instancedBuildings=85 instancedDraws=78 terrainTris=52624 roadTris=129499 propTris=0 props=1356 pending=0 buildMs=2501 worstStageMs=72
+
+start kano-city [Drive] t=14.5 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start kano-city [Drive] t=14.8 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Drive] t=15.2 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Perf] tier=medium visibleTris=336566 drawEstimate=209 visibleRenderers=54 chunks=49 textures=496 textureMB=21.5 heapMB=59.1 avgFrameMs=1679.0 engineDraws=374 engineTris=564590 setPass=58 instancedBuildings=76 instancedDraws=64 terrainTris=52624 roadTris=129499 propTris=0 props=1356 pending=0 buildMs=2501 worstStageMs=72
+
+start kano-city [Drive] t=15.5 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Drive] t=15.8 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start kano-city [Drive] t=16.5 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Perf] tier=medium visibleTris=336566 drawEstimate=209 visibleRenderers=54 chunks=49 textures=496 textureMB=21.5 heapMB=60.5 avgFrameMs=1240.5 engineDraws=374 engineTris=564590 setPass=58 instancedBuildings=76 instancedDraws=64 terrainTris=52624 roadTris=129499 propTris=0 props=1356 pending=0 buildMs=2501 worstStageMs=72
+
+start kano-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start kano-city [Drive] t=16.8 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Drive] t=17.2 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Perf] tier=medium visibleTris=336566 drawEstimate=209 visibleRenderers=54 chunks=49 textures=496 textureMB=21.5 heapMB=61.0 avgFrameMs=2298.5 engineDraws=374 engineTris=564590 setPass=58 instancedBuildings=76 instancedDraws=64 terrainTris=52624 roadTris=129499 propTris=0 props=1356 pending=0 buildMs=2501 worstStageMs=72
+
+start kano-city [Drive] t=17.5 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Drive] t=18.2 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start kano-city [Drive] t=18.5 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Perf] tier=medium visibleTris=331104 drawEstimate=206 visibleRenderers=53 chunks=49 textures=496 textureMB=21.5 heapMB=63.0 avgFrameMs=1220.5 engineDraws=371 engineTris=559199 setPass=58 instancedBuildings=76 instancedDraws=64 terrainTris=52624 roadTris=129499 propTris=0 props=1356 pending=0 buildMs=2501 worstStageMs=72
+
+start kano-city [Drive] t=18.8 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start kano-city [Drive] t=19.2 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Perf] tier=medium visibleTris=331104 drawEstimate=206 visibleRenderers=53 chunks=49 textures=496 textureMB=21.5 heapMB=63.5 avgFrameMs=3161.0 engineDraws=371 engineTris=559200 setPass=58 instancedBuildings=76 instancedDraws=64 terrainTris=52624 roadTris=129499 propTris=0 props=1356 pending=0 buildMs=2501 worstStageMs=72
+
+start kano-city [Drive] t=19.5 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Drive] t=19.8 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start kano-city [Drive] t=20.2 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Perf] tier=medium visibleTris=331104 drawEstimate=206 visibleRenderers=53 chunks=49 textures=496 textureMB=21.5 heapMB=64.6 avgFrameMs=1639.7 engineDraws=371 engineTris=558795 setPass=58 instancedBuildings=76 instancedDraws=64 terrainTris=52624 roadTris=129499 propTris=0 props=1356 pending=0 buildMs=2501 worstStageMs=72
+
+start kano-city [Drive] t=20.5 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Light] hour=17.000 source=url night=False elev=0.259 sun=on sunIntensity=0.977 sunColor=(1.000,0.939,0.843) sky=clouds skyExposure=1.250 ambientSky=(0.320,0.370,0.477) ambientEquator=(0.372,0.352,0.320) ambientGround=(0.170,0.146,0.116) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.240 postExposure=0.029 atmosphere=1.316 skyTint=(0.460,0.499,0.588) fogColor
+start kano-city [Drive] t=20.8 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Drive] t=21.2 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start kano-city [Perf] tier=medium visibleTris=331104 drawEstimate=206 visibleRenderers=53 chunks=49 textures=496 textureMB=21.5 heapMB=65.8 avgFrameMs=1591.3 engineDraws=371 engineTris=558376 setPass=58 instancedBuildings=76 instancedDraws=64 terrainTris=52624 roadTris=129499 propTris=0 props=1356 pending=0 buildMs=2501 worstStageMs=72
+
+start kano-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start kano-city [Drive] t=21.5 pos=(-1313.4,9.91,-2564.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=207 cam=RearChase
+
+start lagos-victoria  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_in
+start lagos-victoria GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compre
+start lagos-victoria [Smoke] driving the test corridor ng-lagos-victoria
+
+start lagos-victoria [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+start lagos-victoria [Area] ng-lagos-victoria is driven in areas: loading map every 1500 m from the middle of an area
+
+start lagos-victoria [Gate] 2 roads lead out: Lagos Island at (1190, -300), Port Harcourt at (8700, -1262)
+
+start lagos-victoria [Light] sky=clouds (ARO/SkyClouds)
+
+start lagos-victoria [Light] cloud sky detail=full
+
+start lagos-victoria [Traffic] model car_saloon_01: triangles 77411/27438/5919, 2429 KB
+
+start lagos-victoria [Light] grade postExposure=0.000 night=False hour=9.00
+
+start lagos-victoria [Traffic] model aro_titan_560: triangles 38941/15393/8505, 1345 KB
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Smoke] drive scenario: skipping sign-in
+
+start lagos-victoria [Start] car_saloon_01 stands at the home (7892.1, 9.92, -1479.7) facing -1
+
+start lagos-victoria [Vehicles] car_saloon_01 read from its vehicle file: 34 meshes, triangles 193141/92933/50645/34005, 6120 KB
+
+start lagos-victoria [Camera] bound vehicle=Zuma Saloon category=Car view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+
+start lagos-victoria [Traffic] model aro_titan_440: triangles 34095/14812/9105, 1186 KB
+
+start lagos-victoria [Traffic] model trailer_box_01: triangles 21671/7537/6799, 904 KB
+
+start lagos-victoria [Light] beam=Off lights=2 highBeamLamps=0
+
+start lagos-victoria [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.05 on=False
+
+start lagos-victoria [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.05 on=False
+
+start lagos-victoria [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=0.02
+
+start lagos-victoria [Traffic] model car_hatch_01: triangles 75323/26455/5658, 2353 KB
+
+start lagos-victoria [Traffic] model truck_medium_01: triangles 85208/30183/6756, 2761 KB
+
+start lagos-victoria [Perf] tier=medium visibleTris=182804 drawEstimate=21 visibleRenderers=17 chunks=56 textures=261 textureMB=21.5 heapMB=55.3 avgFrameMs=2111.7 engineDraws=35 engineTris=205152 setPass=17 instancedBuildings=0 instancedDraws=4 terrainTris=0 roadTris=0 propTris=0 props=0 pending=234 buildMs=11 worstStageMs=11
+
+start lagos-victoria [Traffic] model van_family_01: triangles 83682/29177/6271, 2623 KB
+
+start lagos-victoria [Traffic] model truck_light_01: triangles 79546/27935/6002, 2653 KB
+
+start lagos-victoria [Traffic] model suv_family_01: triangles 77898/27483/5860, 2447 KB
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Traffic] model pickup_01: triangles 76753/27040/5812, 2391 KB
+
+start lagos-victoria [Traffic] model car_lux_01: triangles 78785/27804/5985, 2451 KB
+
+start lagos-victoria [Traffic] model keke_01: triangles 39700/13491/3870, 1261 KB
+
+start lagos-victoria [Traffic] model okada_01: triangles 39398/12816/3730, 1181 KB
+
+start lagos-victoria [Traffic] model van_danfo_01: triangles 52339/17466/3576, 1709 KB
+
+start lagos-victoria [Traffic] model suv_sahel_01: triangles 82477/29020/6376, 2609 KB
+
+start lagos-victoria [Perf] tier=medium visibleTris=1100 drawEstimate=4 visibleRenderers=0 chunks=56 textures=260 textureMB=21.5 heapMB=41.1 avgFrameMs=522.4 engineDraws=10 engineTris=124 setPass=3 instancedBuildings=0 instancedDraws=4 terrainTris=0 roadTris=13447 propTris=0 props=0 pending=226 buildMs=101 worstStageMs=22
+
+start lagos-victoria [Traffic] model bus_city_01: triangles 65162/22310/5462, 2254 KB
+
+start lagos-victoria [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Area] prepared 421 new chunks (421 planned) within 2200 m in 7.5 s: planning 5.3 s, 43 models 0.4 s, building 1.7 s
+
+start lagos-victoria [Perf] tier=medium visibleTris=300222 drawEstimate=129 visibleRenderers=46 chunks=56 textures=416 textureMB=21.5 heapMB=50.5 avgFrameMs=186.1 engineDraws=246 engineTris=423446 setPass=53 instancedBuildings=49 instancedDraws=38 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Area] loading map 1 was up for 12.7 s (start of the drive)
+
+start lagos-victoria [Drive] ground ready after 0.1s at y=9.92; vehicle released
+
+start lagos-victoria [Drive] t=7.0 pos=(7892.1,11.39,-1479.7) kmh=0.0 dist=0.1 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Drive] t=7.6 pos=(7892.1,9.81,-1479.7) kmh=0.0 dist=1.5 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=8.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Drive] smoke hold: vehicle frozen at (7892.1,9.91,-1479.7) yaw=359 upright=1.00 tries=0 for reproducible screenshots
+
+start lagos-victoria [Drive] t=8.6 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Perf] tier=medium visibleTris=302559 drawEstimate=136 visibleRenderers=47 chunks=56 textures=416 textureMB=21.5 heapMB=50.8 avgFrameMs=369.9 engineDraws=245 engineTris=422010 setPass=52 instancedBuildings=49 instancedDraws=38 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Drive] t=9.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=9.6 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Drive] t=9.9 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Perf] tier=medium visibleTris=300222 drawEstimate=129 visibleRenderers=46 chunks=56 textures=416 textureMB=21.5 heapMB=51.2 avgFrameMs=1097.0 engineDraws=238 engineTris=425994 setPass=52 instancedBuildings=49 instancedDraws=38 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Review] shot 0 yaw=20 height=12 distance=20
+
+start lagos-victoria [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=10.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Drive] t=10.6 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Perf] tier=medium visibleTris=505795 drawEstimate=199 visibleRenderers=56 chunks=56 textures=416 textureMB=21.5 heapMB=52.7 avgFrameMs=2762.0 engineDraws=298 engineTris=911058 setPass=56 instancedBuildings=146 instancedDraws=46 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Drive] t=10.9 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=11.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Drive] t=11.6 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Perf] tier=medium visibleTris=505795 drawEstimate=199 visibleRenderers=56 chunks=56 textures=416 textureMB=21.5 heapMB=54.2 avgFrameMs=1363.0 engineDraws=298 engineTris=912544 setPass=56 instancedBuildings=146 instancedDraws=46 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Drive] t=12.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=12.6 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Perf] tier=medium visibleTris=505795 drawEstimate=199 visibleRenderers=56 chunks=56 textures=416 textureMB=21.5 heapMB=49.6 avgFrameMs=1828.3 engineDraws=298 engineTris=913320 setPass=56 instancedBuildings=146 instancedDraws=46 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Drive] t=12.9 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Drive] t=13.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Perf] tier=medium visibleTris=505795 drawEstimate=199 visibleRenderers=56 chunks=56 textures=416 textureMB=21.5 heapMB=50.3 avgFrameMs=1504.7 engineDraws=298 engineTris=911407 setPass=56 instancedBuildings=146 instancedDraws=46 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=13.9 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Drive] t=14.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Perf] tier=medium visibleTris=505795 drawEstimate=199 visibleRenderers=56 chunks=56 textures=416 textureMB=21.5 heapMB=50.7 avgFrameMs=2270.0 engineDraws=298 engineTris=911459 setPass=56 instancedBuildings=146 instancedDraws=46 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=14.6 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Drive] t=14.9 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Perf] tier=medium visibleTris=505795 drawEstimate=199 visibleRenderers=56 chunks=56 textures=416 textureMB=21.5 heapMB=51.9 avgFrameMs=2095.0 engineDraws=298 engineTris=910718 setPass=56 instancedBuildings=146 instancedDraws=46 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=15.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Drive] t=15.9 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Perf] tier=medium visibleTris=505795 drawEstimate=199 visibleRenderers=56 chunks=56 textures=416 textureMB=21.5 heapMB=53.3 avgFrameMs=1585.0 engineDraws=298 engineTris=905983 setPass=56 instancedBuildings=146 instancedDraws=46 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Drive] t=16.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=16.6 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Perf] tier=medium visibleTris=505795 drawEstimate=199 visibleRenderers=56 chunks=56 textures=416 textureMB=21.5 heapMB=53.9 avgFrameMs=2247.0 engineDraws=298 engineTris=904431 setPass=56 instancedBuildings=146 instancedDraws=46 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Drive] t=16.9 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=17.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Perf] tier=medium visibleTris=505795 drawEstimate=199 visibleRenderers=56 chunks=56 textures=416 textureMB=21.5 heapMB=55.2 avgFrameMs=3586.0 engineDraws=298 engineTris=905204 setPass=56 instancedBuildings=146 instancedDraws=46 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Drive] t=17.6 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Drive] t=17.9 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Perf] tier=medium visibleTris=446907 drawEstimate=129 visibleRenderers=41 chunks=56 textures=416 textureMB=21.5 heapMB=49.7 avgFrameMs=2271.0 engineDraws=232 engineTris=848660 setPass=54 instancedBuildings=146 instancedDraws=46 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Traffic] active=40 pooled=1 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=18.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Drive] t=18.6 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Perf] tier=medium visibleTris=297112 drawEstimate=112 visibleRenderers=43 chunks=56 textures=416 textureMB=21.5 heapMB=50.4 avgFrameMs=2409.5 engineDraws=187 engineTris=406855 setPass=42 instancedBuildings=42 instancedDraws=26 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Traffic] active=40 pooled=1 lampBoxes=160 lampMaterials=ok
+
+start lagos-victoria [Drive] t=18.9 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Drive] t=19.2 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start lagos-victoria [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogC
+start lagos-victoria [Perf] tier=medium visibleTris=295519 drawEstimate=117 visibleRenderers=45 chunks=56 textures=416 textureMB=21.5 heapMB=51.0 avgFrameMs=2300.5 engineDraws=198 engineTris=400234 setPass=42 instancedBuildings=44 instancedDraws=28 terrainTris=53628 roadTris=103059 propTris=0 props=1770 pending=0 buildMs=1151 worstStageMs=39
+
+start lagos-victoria [Drive] t=19.6 pos=(7892.1,9.91,-1479.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=56 yaw=359 cam=RearChase
+
+start yola-city  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed
+start yola-city GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_
+start yola-city [Smoke] driving the test corridor ng-yola-city
+
+start yola-city [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+start yola-city [Area] ng-yola-city is driven in areas: loading map every 1500 m from the middle of an area
+
+start yola-city [Gate] 3 roads lead out: Jos at (-7000, 3250), Jalingo at (-4700, -2500), Mubi at (3480, 8300)
+
+start yola-city [Light] sky=clouds (ARO/SkyClouds)
+
+start yola-city [Light] cloud sky detail=full
+
+start yola-city [Traffic] model car_saloon_01: triangles 77411/27438/5919, 2429 KB
+
+start yola-city [Light] grade postExposure=0.000 night=False hour=9.00
+
+start yola-city [Traffic] model aro_titan_560: triangles 38941/15393/8505, 1345 KB
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Smoke] drive scenario: skipping sign-in
+
+start yola-city [Start] truck_medium_01 stands at the depot (3324.5, 9.92, 7154.7) facing -172
+
+start yola-city [Vehicles] truck_medium_01 read from its vehicle file: 42 meshes, triangles 214528/100515/53387/35014, 6917 KB
+
+start yola-city [Camera] bound vehicle=Harmattan 6x2 Medium Truck category=Truck view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+
+start yola-city [Traffic] model aro_titan_440: triangles 34095/14812/9105, 1186 KB
+
+start yola-city [Traffic] model trailer_box_01: triangles 21671/7537/6799, 904 KB
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Perf] tier=medium visibleTris=275146 drawEstimate=41 visibleRenderers=31 chunks=49 textures=231 textureMB=21.5 heapMB=57.6 avgFrameMs=3883.0 engineDraws=189 engineTris=297709 setPass=148 instancedBuildings=0 instancedDraws=6 terrainTris=0 roadTris=0 propTris=0 props=0 pending=171 buildMs=0 worstStageMs=0
+
+start yola-city [Light] beam=Off lights=2 highBeamLamps=0
+
+start yola-city [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.11 on=False
+
+start yola-city [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.11 on=False
+
+start yola-city [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=0.02
+
+start yola-city [Traffic] model car_hatch_01: triangles 75323/26455/5658, 2353 KB
+
+start yola-city [Traffic] model truck_medium_01: triangles 85208/30183/6756, 2761 KB
+
+start yola-city [Traffic] model van_family_01: triangles 83682/29177/6271, 2623 KB
+
+start yola-city [Traffic] model truck_light_01: triangles 79546/27935/6002, 2653 KB
+
+start yola-city [Traffic] model suv_family_01: triangles 77898/27483/5860, 2447 KB
+
+start yola-city [Traffic] model pickup_01: triangles 76753/27040/5812, 2391 KB
+
+start yola-city [Perf] tier=medium visibleTris=25148 drawEstimate=10 visibleRenderers=0 chunks=49 textures=231 textureMB=21.5 heapMB=49.4 avgFrameMs=1090.5 engineDraws=10 engineTris=82 setPass=3 instancedBuildings=0 instancedDraws=10 terrainTris=0 roadTris=5633 propTris=0 props=0 pending=167 buildMs=48 worstStageMs=30
+
+start yola-city [Traffic] model car_lux_01: triangles 78785/27804/5985, 2451 KB
+
+start yola-city [Traffic] model keke_01: triangles 39700/13491/3870, 1261 KB
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Traffic] model okada_01: triangles 39398/12816/3730, 1181 KB
+
+start yola-city [Traffic] model van_danfo_01: triangles 52339/17466/3576, 1709 KB
+
+start yola-city [Traffic] model suv_sahel_01: triangles 82477/29020/6376, 2609 KB
+
+start yola-city [Traffic] model bus_city_01: triangles 65162/22310/5462, 2254 KB
+
+start yola-city [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
+
+start yola-city [Perf] tier=medium visibleTris=25062 drawEstimate=10 visibleRenderers=0 chunks=49 textures=229 textureMB=13.5 heapMB=50.0 avgFrameMs=223.3 engineDraws=10 engineTris=88 setPass=3 instancedBuildings=0 instancedDraws=10 terrainTris=0 roadTris=19495 propTris=0 props=0 pending=148 buildMs=182 worstStageMs=30
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Area] prepared 421 new chunks (421 planned) within 2200 m in 10.6 s: planning 8.8 s, 30 models 0.2 s, building 1.6 s
+
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Area] loading map 1 was up for 17.7 s (start of the drive)
+
+start yola-city [Drive] ground ready after 0.1s at y=9.92; vehicle released
+
+start yola-city [Drive] t=8.9 pos=(3324.5,11.39,7154.7) kmh=0.0 dist=0.1 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=524955 drawEstimate=262 visibleRenderers=89 chunks=49 textures=332 textureMB=21.5 heapMB=55.2 avgFrameMs=146.0 engineDraws=458 engineTris=733216 setPass=86 instancedBuildings=108 instancedDraws=81 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Drive] t=9.5 pos=(3324.5,9.75,7154.7) kmh=0.0 dist=1.6 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Drive] smoke hold: still landing (0.02 m above the road, vertical speed 0.38 m/s); waiting, 1
+
+start yola-city [Drive] t=9.8 pos=(3324.5,9.93,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] smoke hold: vehicle frozen at (3324.5,9.90,7154.7) yaw=188 upright=1.00 tries=0 for reproducible screenshots
+
+start yola-city [Drive] t=10.5 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=524945 drawEstimate=262 visibleRenderers=89 chunks=49 textures=332 textureMB=21.5 heapMB=53.6 avgFrameMs=1203.0 engineDraws=450 engineTris=733118 setPass=85 instancedBuildings=108 instancedDraws=81 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Drive] t=10.8 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Drive] t=11.1 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=11.5 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=524945 drawEstimate=262 visibleRenderers=89 chunks=49 textures=332 textureMB=21.5 heapMB=53.9 avgFrameMs=2205.7 engineDraws=450 engineTris=733522 setPass=85 instancedBuildings=108 instancedDraws=81 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Review] shot 0 yaw=16 height=10 distance=40
+
+start yola-city [Drive] t=11.8 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Drive] t=12.1 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=472467 drawEstimate=205 visibleRenderers=66 chunks=49 textures=332 textureMB=21.5 heapMB=58.0 avgFrameMs=2191.5 engineDraws=357 engineTris=640745 setPass=70 instancedBuildings=83 instancedDraws=66 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=12.5 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Drive] t=12.8 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=13.1 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=472467 drawEstimate=205 visibleRenderers=66 chunks=49 textures=332 textureMB=21.5 heapMB=59.1 avgFrameMs=2035.3 engineDraws=357 engineTris=640745 setPass=72 instancedBuildings=83 instancedDraws=66 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Drive] t=13.5 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=13.8 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=472467 drawEstimate=205 visibleRenderers=66 chunks=49 textures=332 textureMB=21.5 heapMB=56.1 avgFrameMs=2554.0 engineDraws=357 engineTris=639977 setPass=72 instancedBuildings=83 instancedDraws=66 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Drive] t=14.1 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Drive] t=14.5 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=14.8 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=468737 drawEstimate=201 visibleRenderers=65 chunks=49 textures=332 textureMB=21.5 heapMB=55.5 avgFrameMs=1738.7 engineDraws=353 engineTris=636617 setPass=70 instancedBuildings=83 instancedDraws=66 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Drive] t=15.1 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=15.5 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Perf] tier=medium visibleTris=467900 drawEstimate=201 visibleRenderers=65 chunks=49 textures=332 textureMB=21.5 heapMB=59.8 avgFrameMs=2498.5 engineDraws=353 engineTris=635780 setPass=70 instancedBuildings=83 instancedDraws=66 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=15.8 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=467900 drawEstimate=201 visibleRenderers=65 chunks=49 textures=332 textureMB=21.5 heapMB=55.6 avgFrameMs=4834.0 engineDraws=353 engineTris=635375 setPass=70 instancedBuildings=83 instancedDraws=66 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Drive] t=16.1 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Drive] t=16.5 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=16.8 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=467900 drawEstimate=201 visibleRenderers=65 chunks=49 textures=332 textureMB=21.5 heapMB=59.9 avgFrameMs=1913.0 engineDraws=353 engineTris=635740 setPass=70 instancedBuildings=83 instancedDraws=66 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Drive] t=17.1 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Drive] t=17.5 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=467900 drawEstimate=201 visibleRenderers=65 chunks=49 textures=332 textureMB=21.5 heapMB=58.0 avgFrameMs=2298.5 engineDraws=353 engineTris=636562 setPass=70 instancedBuildings=83 instancedDraws=66 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=17.8 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Drive] t=18.1 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Perf] tier=medium visibleTris=467900 drawEstimate=201 visibleRenderers=65 chunks=49 textures=332 textureMB=21.5 heapMB=56.2 avgFrameMs=2156.5 engineDraws=353 engineTris=635832 setPass=70 instancedBuildings=83 instancedDraws=66 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=18.5 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=503428 drawEstimate=242 visibleRenderers=83 chunks=49 textures=332 textureMB=21.5 heapMB=57.1 avgFrameMs=4253.0 engineDraws=410 engineTris=706803 setPass=77 instancedBuildings=83 instancedDraws=66 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Drive] t=18.8 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start yola-city [Drive] t=19.1 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=521293 drawEstimate=258 visibleRenderers=85 chunks=49 textures=332 textureMB=21.5 heapMB=62.0 avgFrameMs=3138.5 engineDraws=448 engineTris=734173 setPass=85 instancedBuildings=88 instancedDraws=83 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Drive] t=19.5 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Light] hour=16.000 source=url night=False elev=0.500 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.150 skyTint=(0.450,0.500,0.600) fogColor
+start yola-city [Drive] t=19.8 pos=(3324.5,9.90,7154.7) kmh=0.0 dist=1.4 ground=9.92 fuel=120.0 chunks=49 yaw=188 cam=RearChase
+
+start yola-city [Perf] tier=medium visibleTris=518531 drawEstimate=265 visibleRenderers=87 chunks=49 textures=332 textureMB=21.5 heapMB=57.6 avgFrameMs=2124.5 engineDraws=465 engineTris=722894 setPass=86 instancedBuildings=97 instancedDraws=88 terrainTris=52236 roadTris=55011 propTris=0 props=1785 pending=0 buildMs=1102 worstStageMs=62
+
+start yola-city [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_index
+start lagos-apapa GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compresse
+start lagos-apapa [Smoke] driving the test corridor ng-lagos-apapa
+
+start lagos-apapa [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+start lagos-apapa [Area] ng-lagos-apapa is driven in areas: loading map every 1500 m from the middle of an area
+
+start lagos-apapa [Gate] 1 roads lead out: Lagos Island at (-1049, -368)
+
+start lagos-apapa [Light] sky=clouds (ARO/SkyClouds)
+
+start lagos-apapa [Light] cloud sky detail=full
+
+start lagos-apapa [Traffic] model car_saloon_01: triangles 77411/27438/5919, 2429 KB
+
+start lagos-apapa [Light] grade postExposure=0.000 night=False hour=9.00
+
+start lagos-apapa [Traffic] model aro_titan_560: triangles 38941/15393/8505, 1345 KB
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Light] lamps auto on=True hour=19.500 lampFactor=1.000
+
+start lagos-apapa [Smoke] drive scenario: skipping sign-in
+
+start lagos-apapa [Start] aro_titan_620 stands at the depot (-431.5, 9.90, -2137.2) facing 23
+
+start lagos-apapa [Vehicles] aro_titan_620 read from its vehicle file: 46 meshes, triangles 249324/119540/65344/41734, 8234 KB
+
+start lagos-apapa [Trailer] aro_titan_620 can pull a body
+
+start lagos-apapa [Camera] bound vehicle=ARO Titan 620 category=Truck view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+
+start lagos-apapa [Traffic] model aro_titan_440: triangles 34095/14812/9105, 1186 KB
+
+start lagos-apapa [Traffic] model trailer_box_01: triangles 21671/7537/6799, 904 KB
+
+start lagos-apapa [Light] beam=Low lights=2 highBeamLamps=0
+
+start lagos-apapa [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.48 on=False
+
+start lagos-apapa [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.48 on=False
+
+start lagos-apapa [Light] headlights on=True lights=2 type=Spot angle=55 range=100 intensity=240.0 enabled=True pixelLightCount=2
+
+start lagos-apapa [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.2 lights=True t=0.02
+
+start lagos-apapa [Traffic] model car_hatch_01: triangles 75323/26455/5658, 2353 KB
+
+start lagos-apapa [Traffic] model truck_medium_01: triangles 85208/30183/6756, 2761 KB
+
+start lagos-apapa [Perf] tier=medium visibleTris=286501 drawEstimate=69 visibleRenderers=40 chunks=49 textures=401 textureMB=13.5 heapMB=58.6 avgFrameMs=2116.7 engineDraws=91 engineTris=310467 setPass=38 instancedBuildings=0 instancedDraws=22 terrainTris=0 roadTris=0 propTris=0 props=0 pending=173 buildMs=11 worstStageMs=11
+
+start lagos-apapa [Traffic] model van_family_01: triangles 83682/29177/6271, 2623 KB
+
+start lagos-apapa [Traffic] model truck_light_01: triangles 79546/27935/6002, 2653 KB
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Traffic] model suv_family_01: triangles 77898/27483/5860, 2447 KB
+
+start lagos-apapa [Traffic] model pickup_01: triangles 76753/27040/5812, 2391 KB
+
+start lagos-apapa [Traffic] model car_lux_01: triangles 78785/27804/5985, 2451 KB
+
+start lagos-apapa [Traffic] model keke_01: triangles 39700/13491/3870, 1261 KB
+
+start lagos-apapa [Traffic] model okada_01: triangles 39398/12816/3730, 1181 KB
+
+start lagos-apapa [Traffic] model van_danfo_01: triangles 52339/17466/3576, 1709 KB
+
+start lagos-apapa [Traffic] model suv_sahel_01: triangles 82477/29020/6376, 2609 KB
+
+start lagos-apapa [Perf] tier=medium visibleTris=15208 drawEstimate=22 visibleRenderers=0 chunks=49 textures=400 textureMB=13.5 heapMB=43.4 avgFrameMs=491.8 engineDraws=10 engineTris=110 setPass=3 instancedBuildings=0 instancedDraws=22 terrainTris=0 roadTris=14515 propTris=0 props=0 pending=164 buildMs=115 worstStageMs=30
+
+start lagos-apapa [Traffic] model bus_city_01: triangles 65162/22310/5462, 2254 KB
+
+start lagos-apapa [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Perf] tier=medium visibleTris=35036 drawEstimate=38 visibleRenderers=0 chunks=49 textures=654 textureMB=13.5 heapMB=49.2 avgFrameMs=184.5 engineDraws=10 engineTris=110 setPass=3 instancedBuildings=18 instancedDraws=38 terrainTris=38346 roadTris=54249 propTris=0 props=733 pending=74 buildMs=1007 worstStageMs=67
+
+start lagos-apapa [Area] prepared 421 new chunks (421 planned) within 2200 m in 8.7 s: planning 6.2 s, 57 models 0.8 s, building 1.8 s
+
+start lagos-apapa [Area] loading map 1 was up for 13.8 s (start of the drive)
+
+start lagos-apapa [Drive] ground ready after 0.1s at y=9.90; vehicle released
+
+start lagos-apapa [Drive] t=8.2 pos=(-431.5,11.39,-2137.2) kmh=0.0 dist=0.1 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=8.8 pos=(-431.5,9.76,-2137.2) kmh=0.0 dist=1.5 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Drive] smoke hold: vehicle frozen at (-431.5,9.93,-2137.2) yaw=23 upright=1.00 tries=0 for reproducible screenshots
+
+start lagos-apapa [Perf] tier=medium visibleTris=409225 drawEstimate=151 visibleRenderers=76 chunks=49 textures=654 textureMB=13.5 heapMB=51.5 avgFrameMs=247.7 engineDraws=163 engineTris=428529 setPass=52 instancedBuildings=18 instancedDraws=38 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Drive] t=9.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Drive] t=9.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=10.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=409199 drawEstimate=151 visibleRenderers=76 chunks=49 textures=654 textureMB=13.5 heapMB=50.5 avgFrameMs=1000.0 engineDraws=163 engineTris=428503 setPass=52 instancedBuildings=18 instancedDraws=38 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Review] shot 0 yaw=16 height=10 distance=40
+
+start lagos-apapa [Drive] t=10.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Drive] t=11.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=497515 drawEstimate=231 visibleRenderers=77 chunks=49 textures=654 textureMB=13.5 heapMB=53.1 avgFrameMs=1472.7 engineDraws=236 engineTris=519182 setPass=43 instancedBuildings=207 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=11.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Drive] t=12.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=497515 drawEstimate=231 visibleRenderers=77 chunks=49 textures=654 textureMB=13.5 heapMB=49.2 avgFrameMs=2539.0 engineDraws=236 engineTris=519182 setPass=43 instancedBuildings=207 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=12.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Drive] t=12.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=501385 drawEstimate=235 visibleRenderers=78 chunks=49 textures=654 textureMB=13.5 heapMB=49.8 avgFrameMs=2581.5 engineDraws=240 engineTris=523052 setPass=43 instancedBuildings=207 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=13.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Drive] t=13.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=501385 drawEstimate=235 visibleRenderers=78 chunks=49 textures=654 textureMB=13.5 heapMB=51.5 avgFrameMs=2171.0 engineDraws=240 engineTris=523469 setPass=43 instancedBuildings=207 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Drive] t=14.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=14.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Drive] t=14.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=501385 drawEstimate=235 visibleRenderers=78 chunks=49 textures=654 textureMB=13.5 heapMB=52.7 avgFrameMs=1517.5 engineDraws=240 engineTris=523469 setPass=43 instancedBuildings=207 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=15.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Drive] t=15.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=501385 drawEstimate=235 visibleRenderers=78 chunks=49 textures=654 textureMB=13.5 heapMB=53.8 avgFrameMs=2498.0 engineDraws=240 engineTris=523833 setPass=43 instancedBuildings=207 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=15.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Drive] t=16.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=507043 drawEstimate=238 visibleRenderers=79 chunks=49 textures=654 textureMB=13.5 heapMB=54.6 avgFrameMs=2554.0 engineDraws=243 engineTris=529491 setPass=43 instancedBuildings=207 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=16.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Perf] tier=medium visibleTris=507043 drawEstimate=238 visibleRenderers=79 chunks=49 textures=654 textureMB=13.5 heapMB=49.1 avgFrameMs=4887.0 engineDraws=243 engineTris=529491 setPass=43 instancedBuildings=207 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Drive] t=17.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=17.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Perf] tier=medium visibleTris=507043 drawEstimate=238 visibleRenderers=79 chunks=49 textures=654 textureMB=13.5 heapMB=49.5 avgFrameMs=1666.0 engineDraws=243 engineTris=529491 setPass=43 instancedBuildings=207 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Drive] t=18.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Drive] t=18.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Drive] t=18.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=397692 drawEstimate=136 visibleRenderers=73 chunks=49 textures=654 textureMB=13.5 heapMB=50.0 avgFrameMs=1551.3 engineDraws=146 engineTris=417360 setPass=49 instancedBuildings=11 instancedDraws=32 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=19.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Perf] tier=medium visibleTris=398830 drawEstimate=138 visibleRenderers=73 chunks=49 textures=654 textureMB=13.5 heapMB=50.2 avgFrameMs=4486.0 engineDraws=148 engineTris=418498 setPass=49 instancedBuildings=12 instancedDraws=34 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Drive] t=19.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Drive] t=19.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=402367 drawEstimate=140 visibleRenderers=75 chunks=49 textures=654 textureMB=13.5 heapMB=50.6 avgFrameMs=2342.0 engineDraws=152 engineTris=421671 setPass=49 instancedBuildings=13 instancedDraws=34 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=20.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Perf] tier=medium visibleTris=402651 drawEstimate=141 visibleRenderers=75 chunks=49 textures=654 textureMB=13.5 heapMB=50.7 avgFrameMs=4829.0 engineDraws=153 engineTris=421955 setPass=50 instancedBuildings=14 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Drive] t=20.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Drive] t=20.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=402765 drawEstimate=141 visibleRenderers=75 chunks=49 textures=654 textureMB=13.5 heapMB=51.1 avgFrameMs=2306.0 engineDraws=153 engineTris=422069 setPass=50 instancedBuildings=14 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=21.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Drive] t=21.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=403665 drawEstimate=141 visibleRenderers=75 chunks=49 textures=654 textureMB=13.5 heapMB=51.4 avgFrameMs=3429.5 engineDraws=153 engineTris=422599 setPass=50 instancedBuildings=15 instancedDraws=35 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+start lagos-apapa [Drive] t=21.7 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Light] hour=19.500 source=url night=True elev=-0.383 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.209 skyTint=(0.450,0.500,0.600) fogCol
+start lagos-apapa [Drive] t=22.0 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Perf] tier=medium visibleTris=406287 drawEstimate=147 visibleRenderers=76 chunks=49 textures=654 textureMB=13.5 heapMB=51.8 avgFrameMs=2308.0 engineDraws=159 engineTris=425591 setPass=48 instancedBuildings=16 instancedDraws=34 terrainTris=49738 roadTris=76515 propTris=0 props=1089 pending=0 buildMs=1286 worstStageMs=67
+
+start lagos-apapa [Drive] t=22.4 pos=(-431.5,9.93,-2137.2) kmh=0.0 dist=1.4 ground=9.90 fuel=1020.0 chunks=49 yaw=23 cam=RearChase
+
+start lagos-apapa [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok

@@ -1,0 +1,689 @@
+40-cement  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers_indexed OES_s
+40-cement GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_compressed_textur
+40-cement [Smoke] driving the test corridor ng-kano-city
+
+40-cement [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+40-cement [Gate] 1 roads lead out: Kaduna at (-4900, -4700)
+
+40-cement [Light] sky=clouds (ARO/SkyClouds)
+
+40-cement [Light] cloud sky detail=full
+
+40-cement [Traffic] model car_saloon_01: triangles 77411/27438/5919, 2429 KB
+
+40-cement [Light] grade postExposure=0.000 night=False hour=9.00
+
+40-cement [Traffic] model aro_titan_560: triangles 38941/15393/8505, 1345 KB
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Smoke] drive scenario: skipping sign-in
+
+40-cement [Vehicles] aro_titan_40 read from its vehicle file: 38 meshes, triangles 196890/100264/58463/37726, 6438 KB
+
+40-cement [Trailer] aro_titan_40 can pull a body
+
+40-cement [Camera] bound vehicle=ARO Titan 40 category=Truck view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+
+40-cement [Perf] tier=medium visibleTris=176352 drawEstimate=16 visibleRenderers=16 chunks=49 textures=113 textureMB=20.5 heapMB=46.0 avgFrameMs=3018.5 engineDraws=174 engineTris=198878 setPass=161 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=0 propTris=0 props=0 pending=348 buildMs=0 worstStageMs=0
+
+40-cement [Light] beam=Off lights=2 highBeamLamps=0
+
+40-cement [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.18 on=False
+
+40-cement [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.18 on=False
+
+40-cement [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=0.02
+
+40-cement [Traffic] model car_hatch_01: triangles 75323/26455/5658, 2353 KB
+
+40-cement [Drive] ground ready after 4.4s at y=9.67; vehicle released
+
+40-cement [Vehicles] trailer_flat_01 read from its vehicle file: 46 meshes, triangles 253002/91902/33429/10389, 8591 KB
+
+40-cement [Trailer] coupled trailer_flat_01 to aro_titan_40 total=33800 kg pin=10334 kg bend=0.0
+
+40-cement [Trailer] t=0.4 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=0.0 nod=0.0 lean=0.0 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] model van_family_01: triangles 83682/29177/6271, 2623 KB
+
+40-cement [Drive] t=0.7 pos=(1418.7,10.03,1674.9) kmh=1.3 dist=1.0 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Traffic] model suv_family_01: triangles 77898/27483/5860, 2447 KB
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Traffic] model pickup_01: triangles 76753/27040/5812, 2391 KB
+
+40-cement [Traffic] model car_lux_01: triangles 78785/27804/5985, 2451 KB
+
+40-cement [Trailer] t=1.2 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=0.1 nod=0.4 lean=-1.4 gap=0.000 kmh=0.3 gear=1
+
+40-cement [Traffic] model keke_01: triangles 39700/13491/3870, 1261 KB
+
+40-cement [Traffic] model okada_01: triangles 39398/12816/3730, 1181 KB
+
+40-cement [Traffic] model van_danfo_01: triangles 52339/17466/3576, 1709 KB
+
+40-cement [Drive] t=1.8 pos=(1418.6,9.92,1674.9) kmh=0.4 dist=1.2 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=1.8 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=0.2 nod=0.5 lean=-1.2 gap=0.000 kmh=0.4 gear=1
+
+40-cement [Traffic] model suv_sahel_01: triangles 82477/29020/6376, 2609 KB
+
+40-cement [Drive] smoke hold: pose snapped to the spawn point (moved 0.16 m, turned 0.1 deg)
+
+40-cement [Drive] smoke hold: vehicle frozen at (1418.7,9.92,1674.8) yaw=303 upright=1.00 tries=0 for reproducible screenshots
+
+40-cement [Drive] t=2.2 pos=(1418.7,9.92,1674.8) kmh=0.4 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=2.2 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=0.2 nod=0.5 lean=-1.2 gap=0.165 kmh=0.4 gear=1
+
+40-cement [Perf] tier=medium visibleTris=309562 drawEstimate=41 visibleRenderers=31 chunks=49 textures=112 textureMB=20.5 heapMB=56.0 avgFrameMs=457.9 engineDraws=64 engineTris=337954 setPass=15 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=10212 propTris=0 props=0 pending=284 buildMs=88 worstStageMs=20
+
+40-cement [Traffic] model truck_light_01: triangles 79546/27935/6002, 2653 KB
+
+40-cement [Traffic] model truck_medium_01: triangles 85208/30183/6756, 2761 KB
+
+40-cement [Drive] t=2.8 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=2.8 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=0.0 nod=0.5 lean=-1.2 gap=0.001 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Traffic] model bus_city_01: triangles 65162/22310/5462, 2254 KB
+
+40-cement [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok
+
+40-cement [Drive] t=3.4 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=3.4 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=0.0 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=312710 drawEstimate=47 visibleRenderers=32 chunks=49 textures=112 textureMB=20.5 heapMB=59.0 avgFrameMs=1220.0 engineDraws=82 engineTris=347398 setPass=14 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=17004 propTris=0 props=0 pending=280 buildMs=131 worstStageMs=25
+
+40-cement [Review] shot 0 yaw=34 height=7 distance=20
+
+40-cement [Drive] t=4.1 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=4.1 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.1 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=4.6 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=4.6 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.1 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=4.9 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=4.9 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.1 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=333868 drawEstimate=74 visibleRenderers=37 chunks=49 textures=112 textureMB=20.5 heapMB=58.6 avgFrameMs=730.2 engineDraws=117 engineTris=371394 setPass=14 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=25210 propTris=0 props=0 pending=274 buildMs=169 worstStageMs=25
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=5.6 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=5.6 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.1 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=5.9 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=5.9 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.1 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=6.6 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=6.6 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.1 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=333868 drawEstimate=74 visibleRenderers=37 chunks=49 textures=112 textureMB=20.5 heapMB=59.7 avgFrameMs=1154.5 engineDraws=117 engineTris=371394 setPass=14 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=34138 propTris=0 props=0 pending=270 buildMs=207 worstStageMs=25
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=7.1 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=7.1 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.2 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=7.8 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=7.8 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.2 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=335188 drawEstimate=81 visibleRenderers=38 chunks=49 textures=112 textureMB=20.5 heapMB=60.5 avgFrameMs=1000.0 engineDraws=124 engineTris=372714 setPass=14 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=38496 propTris=0 props=0 pending=266 buildMs=233 worstStageMs=25
+
+40-cement [Drive] t=8.1 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=8.1 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.2 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=8.4 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=8.4 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.2 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=9.1 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=9.1 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.2 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=9.4 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=9.4 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.2 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=335188 drawEstimate=81 visibleRenderers=38 chunks=49 textures=112 textureMB=20.5 heapMB=63.7 avgFrameMs=1000.0 engineDraws=124 engineTris=372714 setPass=14 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=40652 propTris=0 props=0 pending=261 buildMs=274 worstStageMs=25
+
+40-cement [Drive] t=9.8 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=9.8 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.2 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=10.4 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=10.4 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.3 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=10.8 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=10.8 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.3 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=340650 drawEstimate=84 visibleRenderers=39 chunks=49 textures=112 textureMB=20.5 heapMB=63.1 avgFrameMs=1000.0 engineDraws=127 engineTris=378176 setPass=14 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=48584 propTris=0 props=0 pending=257 buildMs=328 worstStageMs=25
+
+40-cement [Drive] t=11.1 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=11.1 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.3 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=11.8 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=11.8 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.3 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Perf] tier=medium visibleTris=348160 drawEstimate=104 visibleRenderers=41 chunks=49 textures=112 textureMB=20.5 heapMB=67.2 avgFrameMs=1000.0 engineDraws=147 engineTris=385686 setPass=14 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=56094 propTris=0 props=0 pending=253 buildMs=377 worstStageMs=25
+
+40-cement [Drive] t=12.4 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=12.4 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.3 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=13.1 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=13.1 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.3 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=13.4 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=13.4 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.3 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=348160 drawEstimate=104 visibleRenderers=41 chunks=49 textures=112 textureMB=20.5 heapMB=61.9 avgFrameMs=1000.0 engineDraws=147 engineTris=385686 setPass=16 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=63832 propTris=0 props=0 pending=249 buildMs=419 worstStageMs=25
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=13.8 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=13.8 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.3 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=14.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=14.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.4 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=14.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=14.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.4 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=350412 drawEstimate=110 visibleRenderers=42 chunks=49 textures=112 textureMB=20.5 heapMB=66.0 avgFrameMs=1000.0 engineDraws=153 engineTris=387938 setPass=16 instancedBuildings=0 instancedDraws=0 terrainTris=0 roadTris=71396 propTris=0 props=0 pending=245 buildMs=477 worstStageMs=29
+
+40-cement [Drive] t=15.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=15.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.4 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=15.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=15.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.4 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=399893 drawEstimate=148 visibleRenderers=44 chunks=49 textures=192 textureMB=20.5 heapMB=64.6 avgFrameMs=9672.5 engineDraws=261 engineTris=487459 setPass=51 instancedBuildings=14 instancedDraws=36 terrainTris=3466 roadTris=71396 propTris=0 props=25 pending=114 buildMs=16963 worstStageMs=16443
+
+40-cement [Review] shot 1 yaw=150 height=9 distance=20
+
+40-cement [Drive] t=15.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=15.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.4 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=16.1 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=16.1 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.4 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=16.5 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=16.5 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.4 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=414052 drawEstimate=110 visibleRenderers=48 chunks=49 textures=228 textureMB=20.5 heapMB=68.7 avgFrameMs=861.6 engineDraws=166 engineTris=476743 setPass=31 instancedBuildings=4 instancedDraws=10 terrainTris=13758 roadTris=71396 propTris=0 props=94 pending=109 buildMs=17194 worstStageMs=16443
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=16.8 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=16.8 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.4 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=17.2 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=17.2 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.4 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=17.5 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=17.5 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.5 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=462958 drawEstimate=151 visibleRenderers=49 chunks=49 textures=270 textureMB=20.5 heapMB=71.4 avgFrameMs=2611.7 engineDraws=289 engineTris=620503 setPass=59 instancedBuildings=35 instancedDraws=50 terrainTris=17182 roadTris=71396 propTris=0 props=156 pending=106 buildMs=19684 worstStageMs=16443
+
+40-cement [Drive] t=17.8 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=17.8 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.5 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=18.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=18.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.5 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=18.6 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=18.6 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.5 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=462958 drawEstimate=151 visibleRenderers=49 chunks=49 textures=288 textureMB=20.5 heapMB=67.7 avgFrameMs=1128.0 engineDraws=289 engineTris=619329 setPass=59 instancedBuildings=35 instancedDraws=50 terrainTris=23858 roadTris=71396 propTris=800 props=211 pending=102 buildMs=19890 worstStageMs=16443
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=18.9 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=18.9 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.5 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=19.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=19.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.5 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=467850 drawEstimate=153 visibleRenderers=50 chunks=49 textures=294 textureMB=20.5 heapMB=69.7 avgFrameMs=2203.0 engineDraws=293 engineTris=629946 setPass=60 instancedBuildings=37 instancedDraws=51 terrainTris=27298 roadTris=71396 propTris=800 props=244 pending=100 buildMs=19994 worstStageMs=16443
+
+40-cement [Drive] t=19.6 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=19.6 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.5 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=19.9 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=19.9 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.5 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=20.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=20.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.5 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=20.6 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=20.6 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.5 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=471976 drawEstimate=156 visibleRenderers=51 chunks=49 textures=310 textureMB=20.5 heapMB=66.1 avgFrameMs=1589.0 engineDraws=301 engineTris=640043 setPass=60 instancedBuildings=42 instancedDraws=53 terrainTris=31618 roadTris=71396 propTris=1352 props=291 pending=96 buildMs=20813 worstStageMs=16443
+
+40-cement [Drive] t=20.9 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=20.9 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.6 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=21.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=21.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.6 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=21.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=21.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.6 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=465705 drawEstimate=153 visibleRenderers=50 chunks=49 textures=310 textureMB=20.5 heapMB=68.6 avgFrameMs=1309.5 engineDraws=298 engineTris=633772 setPass=60 instancedBuildings=42 instancedDraws=53 terrainTris=33534 roadTris=71396 propTris=1352 props=355 pending=92 buildMs=20910 worstStageMs=16443
+
+40-cement [Drive] t=22.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=22.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.6 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=22.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=22.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.6 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=22.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=22.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.6 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=473931 drawEstimate=164 visibleRenderers=52 chunks=49 textures=317 textureMB=20.5 heapMB=70.2 avgFrameMs=1347.7 engineDraws=327 engineTris=654610 setPass=64 instancedBuildings=56 instancedDraws=62 terrainTris=35454 roadTris=71396 propTris=1352 props=390 pending=89 buildMs=21185 worstStageMs=16443
+
+40-cement [Drive] t=23.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=23.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.6 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=23.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=23.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.6 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=23.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=23.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.6 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=482409 drawEstimate=172 visibleRenderers=53 chunks=49 textures=317 textureMB=20.5 heapMB=66.7 avgFrameMs=1653.0 engineDraws=345 engineTris=666532 setPass=66 instancedBuildings=64 instancedDraws=67 terrainTris=36414 roadTris=71396 propTris=1352 props=415 pending=86 buildMs=21232 worstStageMs=16443
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=24.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=24.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.7 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=24.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=24.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.7 nod=0.5 lean=-1.2 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=483582 drawEstimate=175 visibleRenderers=54 chunks=49 textures=317 textureMB=20.5 heapMB=68.3 avgFrameMs=1414.7 engineDraws=352 engineTris=667022 setPass=70 instancedBuildings=65 instancedDraws=69 terrainTris=38328 roadTris=71396 propTris=1352 props=417 pending=83 buildMs=21254 worstStageMs=16443
+
+40-cement [Review] shot 2 yaw=90 height=3 distance=21
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=25.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=25.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.7 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=25.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=25.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.7 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=25.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=25.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.7 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=381548 drawEstimate=107 visibleRenderers=42 chunks=49 textures=317 textureMB=20.5 heapMB=71.1 avgFrameMs=1835.0 engineDraws=244 engineTris=485166 setPass=58 instancedBuildings=32 instancedDraws=41 terrainTris=39278 roadTris=71396 propTris=1352 props=505 pending=80 buildMs=21381 worstStageMs=16443
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=26.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=26.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.7 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=26.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=26.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.7 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=26.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=26.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.7 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=381548 drawEstimate=107 visibleRenderers=42 chunks=49 textures=325 textureMB=20.5 heapMB=65.8 avgFrameMs=1749.7 engineDraws=244 engineTris=481979 setPass=58 instancedBuildings=32 instancedDraws=41 terrainTris=41126 roadTris=71396 propTris=1904 props=534 pending=77 buildMs=21433 worstStageMs=16443
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=27.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=27.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.8 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=27.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=27.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.8 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=27.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=27.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.8 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=381548 drawEstimate=107 visibleRenderers=42 chunks=49 textures=334 textureMB=20.5 heapMB=68.7 avgFrameMs=1934.0 engineDraws=244 engineTris=479156 setPass=58 instancedBuildings=32 instancedDraws=41 terrainTris=42078 roadTris=71396 propTris=2456 props=610 pending=74 buildMs=21718 worstStageMs=16443
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=28.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=28.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.8 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=28.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=28.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.8 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=28.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=28.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.8 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=381548 drawEstimate=107 visibleRenderers=42 chunks=49 textures=334 textureMB=20.5 heapMB=70.4 avgFrameMs=1399.3 engineDraws=244 engineTris=479530 setPass=58 instancedBuildings=32 instancedDraws=41 terrainTris=43994 roadTris=71396 propTris=2456 props=638 pending=71 buildMs=21768 worstStageMs=16443
+
+40-cement [Drive] t=29.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=29.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.8 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=29.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=29.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.8 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=29.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=29.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.9 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=30.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=30.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.9 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=382508 drawEstimate=108 visibleRenderers=43 chunks=49 textures=334 textureMB=20.5 heapMB=67.3 avgFrameMs=1272.0 engineDraws=245 engineTris=480941 setPass=58 instancedBuildings=32 instancedDraws=41 terrainTris=45912 roadTris=71396 propTris=2456 props=727 pending=66 buildMs=21962 worstStageMs=16443
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=30.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=30.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.9 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=30.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=30.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.9 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=382508 drawEstimate=108 visibleRenderers=43 chunks=49 textures=334 textureMB=20.5 heapMB=70.2 avgFrameMs=2283.5 engineDraws=245 engineTris=487181 setPass=58 instancedBuildings=32 instancedDraws=41 terrainTris=46192 roadTris=76676 propTris=2456 props=782 pending=63 buildMs=22048 worstStageMs=16443
+
+40-cement [Drive] t=31.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=31.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.9 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=31.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=31.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.9 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=382788 drawEstimate=109 visibleRenderers=44 chunks=49 textures=334 textureMB=20.5 heapMB=73.1 avgFrameMs=2200.0 engineDraws=246 engineTris=485177 setPass=58 instancedBuildings=32 instancedDraws=41 terrainTris=46472 roadTris=81618 propTris=2456 props=782 pending=60 buildMs=22064 worstStageMs=16443
+
+40-cement [Drive] t=31.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=31.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.9 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=32.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=32.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.9 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=382788 drawEstimate=109 visibleRenderers=44 chunks=49 textures=334 textureMB=20.5 heapMB=67.6 avgFrameMs=2206.5 engineDraws=246 engineTris=484811 setPass=58 instancedBuildings=32 instancedDraws=41 terrainTris=46748 roadTris=81618 propTris=2456 props=824 pending=58 buildMs=22122 worstStageMs=16443
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=32.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=32.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-0.9 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=32.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=32.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.0 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=33.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=33.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.0 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=382788 drawEstimate=109 visibleRenderers=44 chunks=49 textures=334 textureMB=20.5 heapMB=72.1 avgFrameMs=1470.3 engineDraws=246 engineTris=491816 setPass=58 instancedBuildings=32 instancedDraws=41 terrainTris=47028 roadTris=89462 propTris=2456 props=841 pending=54 buildMs=22160 worstStageMs=16443
+
+40-cement [Drive] t=33.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=33.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.0 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Review] shot 3 yaw=-22 height=4 distance=15
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=33.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=33.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.0 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=34.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=34.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.0 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=495462 drawEstimate=261 visibleRenderers=66 chunks=49 textures=334 textureMB=20.5 heapMB=68.7 avgFrameMs=1504.7 engineDraws=482 engineTris=680352 setPass=70 instancedBuildings=68 instancedDraws=90 terrainTris=47586 roadTris=89462 propTris=2456 props=895 pending=50 buildMs=22221 worstStageMs=16443
+
+40-cement [Drive] t=34.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=34.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.0 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=34.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=34.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.0 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=35.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=35.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.0 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=501180 drawEstimate=271 visibleRenderers=67 chunks=49 textures=334 textureMB=20.5 heapMB=72.8 avgFrameMs=1501.0 engineDraws=492 engineTris=688707 setPass=72 instancedBuildings=68 instancedDraws=90 terrainTris=47866 roadTris=96352 propTris=2456 props=906 pending=46 buildMs=22262 worstStageMs=16443
+
+40-cement [Drive] t=35.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=35.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=35.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=35.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Drive] t=36.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=36.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Perf] tier=medium visibleTris=501458 drawEstimate=272 visibleRenderers=68 chunks=49 textures=334 textureMB=20.5 heapMB=67.0 avgFrameMs=1511.3 engineDraws=493 engineTris=692038 setPass=72 instancedBuildings=68 instancedDraws=90 terrainTris=48424 roadTris=101282 propTris=2456 props=944 pending=42 buildMs=22306 worstStageMs=16443
+
+40-cement [Traffic] active=40 pooled=0 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=36.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=36.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=36.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=36.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=37.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=37.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=501458 drawEstimate=272 visibleRenderers=68 chunks=49 textures=334 textureMB=20.5 heapMB=72.2 avgFrameMs=1511.3 engineDraws=493 engineTris=688985 setPass=72 instancedBuildings=68 instancedDraws=90 terrainTris=48704 roadTris=104206 propTris=2456 props=996 pending=38 buildMs=22359 worstStageMs=16443
+
+40-cement [Drive] t=37.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=37.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=1 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=37.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=37.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=1 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=38.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=38.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.1 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=504368 drawEstimate=280 visibleRenderers=70 chunks=49 textures=334 textureMB=20.5 heapMB=69.2 avgFrameMs=2681.3 engineDraws=501 engineTris=694937 setPass=72 instancedBuildings=68 instancedDraws=90 terrainTris=49264 roadTris=106836 propTris=2456 props=1059 pending=33 buildMs=22435 worstStageMs=16443
+
+40-cement [Drive] t=38.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=38.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.2 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=38.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=38.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.2 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=1 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=39.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=39.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.2 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=504368 drawEstimate=280 visibleRenderers=70 chunks=49 textures=334 textureMB=20.5 heapMB=73.6 avgFrameMs=2694.0 engineDraws=501 engineTris=691141 setPass=72 instancedBuildings=68 instancedDraws=90 terrainTris=49544 roadTris=113480 propTris=2456 props=1093 pending=29 buildMs=22524 worstStageMs=16443
+
+40-cement [Traffic] active=40 pooled=1 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=39.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=39.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.2 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=504368 drawEstimate=280 visibleRenderers=70 chunks=49 textures=342 textureMB=20.5 heapMB=69.1 avgFrameMs=4086.0 engineDraws=501 engineTris=690737 setPass=72 instancedBuildings=68 instancedDraws=90 terrainTris=49824 roadTris=113480 propTris=2456 props=1140 pending=27 buildMs=24356 worstStageMs=16443
+
+40-cement [Drive] t=40.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=40.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.2 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=1 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=40.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=40.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.2 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=507512 drawEstimate=288 visibleRenderers=72 chunks=49 textures=348 textureMB=20.5 heapMB=72.2 avgFrameMs=2716.0 engineDraws=509 engineTris=698161 setPass=72 instancedBuildings=68 instancedDraws=90 terrainTris=50104 roadTris=116344 propTris=2456 props=1172 pending=24 buildMs=24404 worstStageMs=16443
+
+40-cement [Drive] t=40.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=40.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.2 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=1 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=41.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=41.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.3 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=514669 drawEstimate=223 visibleRenderers=66 chunks=49 textures=348 textureMB=20.5 heapMB=68.3 avgFrameMs=4007.5 engineDraws=407 engineTris=703692 setPass=70 instancedBuildings=76 instancedDraws=74 terrainTris=50384 roadTris=119380 propTris=2456 props=1172 pending=21 buildMs=24416 worstStageMs=16443
+
+40-cement [Drive] t=41.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=41.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.3 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Drive] t=41.7 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=41.7 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.3 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Traffic] active=40 pooled=1 lampBoxes=160 lampMaterials=ok
+
+40-cement [Drive] t=42.0 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=42.0 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.3 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
+
+40-cement [Light] hour=9.000 source=url night=False elev=0.707 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=1.046 skyTint=(0.450,0.500,0.600) fogColor=(0.720
+40-cement [Perf] tier=medium visibleTris=486742 drawEstimate=224 visibleRenderers=65 chunks=49 textures=348 textureMB=20.5 heapMB=74.0 avgFrameMs=1803.0 engineDraws=422 engineTris=651086 setPass=74 instancedBuildings=82 instancedDraws=77 terrainTris=50944 roadTris=123672 propTris=2456 props=1206 pending=16 buildMs=24476 worstStageMs=16443
+
+40-cement [Drive] t=42.3 pos=(1418.7,9.92,1674.8) kmh=0.0 dist=1.1 ground=9.96 fuel=510.0 chunks=49 yaw=303 cam=RearChase
+
+40-cement [Trailer] t=42.3 Coupled trailer_flat_01 kg=33800 legs=1.00 bend=-1.3 nod=0.5 lean=-1.3 gap=0.000 kmh=0.0 gear=1
