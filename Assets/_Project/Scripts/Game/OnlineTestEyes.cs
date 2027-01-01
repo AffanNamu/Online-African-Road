@@ -15,9 +15,12 @@ namespace ARO.Game
     {
         bool _shut, _side; float _scale = 1f; readonly System.Collections.Generic.List<Canvas> _sheets = new System.Collections.Generic.List<Canvas>(); readonly System.Collections.Generic.Dictionary<Camera, int> _was = new System.Collections.Generic.Dictionary<Camera, int>(); int _frames; float _t0; Vector3 _dir;
         void Start() => PlayerBumper.Trace = true;
+        VehicleController _car;
+        void Hurt(Vector3 at, Vector3 way, float add) { if (_car == null) return; string near = ""; foreach (var c in Physics.OverlapSphere(_car.transform.TransformPoint(at), 0.6f)) if (!c.transform.IsChildOf(_car.transform)) near += c.name + " "; Debug.Log($"[Bump] damage +{add:F1} now {_car.damagePct:F0} at {at.x:F1},{at.y:F1},{at.z:F1} way {way.x:F1},{way.y:F1},{way.z:F1} speed {_car.SpeedKmh:F0} near: {near}"); }
 
         void Update()
         {
+            var now = NetVisualContext.LocalVehicle(); if (now != _car) { if (_car != null) _car.Hit -= Hurt; _car = now; if (_car != null) _car.Hit += Hurt; }
             var k = Keyboard.current; if (k == null) return; _frames++;
             if (k.f9Key.wasPressedThisFrame)
             {

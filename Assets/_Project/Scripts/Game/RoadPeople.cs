@@ -107,7 +107,7 @@ namespace ARO.Game
             {
                 _sign = new GameObject("MeetingSign"); var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); var pin = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(pin.GetComponent<Collider>()); pin.transform.SetParent(_sign.transform, false); _pin = pin.transform; _pin.localPosition = new Vector3(0f, 1.1f, 0f); _pin.localScale = Vector3.one * 2f;
                 var r = pin.GetComponent<MeshRenderer>(); r.sharedMaterial = new Material(font.material) { mainTexture = CarIcons.Get("pin").texture, color = Blue }; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
-                var go = new GameObject("Text"); go.transform.SetParent(_sign.transform, false); go.transform.localPosition = new Vector3(0f, -0.15f, 0f); _signText = go.AddComponent<TextMesh>(); _signText.font = font; go.GetComponent<MeshRenderer>().sharedMaterial = font.material; _signText.fontSize = 48; _signText.characterSize = 0.075f; _signText.anchor = TextAnchor.UpperCenter; _signText.alignment = TextAlignment.Center; _signText.color = Color.white;
+                var go = new GameObject("Text"); go.transform.SetParent(_sign.transform, false); go.transform.localPosition = new Vector3(0f, -0.15f, 0f); _signText = go.AddComponent<TextMesh>(); _signText.font = font; go.GetComponent<MeshRenderer>().sharedMaterial = font.material; _signText.fontSize = 48; _signText.characterSize = 0.1f; _signText.anchor = TextAnchor.UpperCenter; _signText.alignment = TextAlignment.Center; _signText.color = Color.white;
             }
             _sign.transform.position = new Vector3(x, y, z); _sign.SetActive(true);
         }
@@ -207,7 +207,7 @@ namespace ARO.Game
             try
             {
                 var r = await _svc.Convoys.Invites(); if (!r.Ok || r.Value.items == null) return;
-                foreach (var i in r.Value.items) if (_shownInvites.Add(i.invite_id)) { string id = i.invite_id; Put(new Ask { Icon = "ic_people", Text = (i.from != null && !string.IsNullOrEmpty(i.from.display_name) ? i.from.display_name.Replace('<', ' ') : "A friend") + " invites you to a convoy", More = (i.convoy_name ?? "").Replace('<', ' '), Yes = "Open", No = "Later", Do = () => { if (OpenConvoys != null) OpenConvoys(); }, Until = Time.unscaledTime + 30f }); }
+                foreach (var i in r.Value.items) if (_shownInvites.Add(i.invite_id)) { string id = i.invite_id; Put(new Ask { Icon = "ic_people", Text = (i.from != null && !string.IsNullOrEmpty(i.from.display_name) ? i.from.display_name.Replace('<', ' ') : "A friend") + " invites you to a convoy", More = (i.convoy_name ?? "").Replace('<', ' '), Yes = "Open", No = "Later", Do = () => { if (OpenConvoys != null) OpenConvoys(); }, Until = Time.unscaledTime + 45f }); }
             }
             finally { _loading = false; }
         }
