@@ -69,7 +69,7 @@ public class VehicleFileTests
     {
         var dir = Environment.GetEnvironmentVariable("ARO_VEHICLE_FILES"); if (string.IsNullOrEmpty(dir)) return;
         var files = System.IO.Directory.GetFiles(dir, "*.bytes"); Assert.NotEmpty(files);
-        foreach (var f in files) { VehicleAsset a = null; var e = Record.Exception(() => a = VehicleAsset.Parse(System.IO.File.ReadAllBytes(f))); Assert.True(e == null, System.IO.Path.GetFileName(f) + ": " + e?.Message); Assert.True(a.TrianglesAt(0) > 1000, f); }
+        foreach (var f in files) { VehicleAsset a = null; var e = Record.Exception(() => a = VehicleAsset.Parse(System.IO.File.ReadAllBytes(f))); Assert.True(e == null, System.IO.Path.GetFileName(f) + ": " + e?.Message); Assert.True(Math.Max(a.TrianglesAt(0), a.TrianglesAt(1)) > 1000, f); }      // the light file of a stand has nothing finer than level 1
     }
     [Fact] public void Every_truncation_is_refused_and_never_crashes()
     {
