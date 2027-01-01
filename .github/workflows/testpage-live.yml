@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node tools/testpage/live-parts.js "$(head -1 tools/testpage/live.txt)"
       - run: node tools/testpage/check.js "$(head -1 tools/testpage/live.txt)"
       - name: Publish the check's pictures
         if: always()
