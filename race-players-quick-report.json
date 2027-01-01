@@ -1,0 +1,70 @@
+[
+ {
+  "n": "Halima is in the menu",
+  "ok": true
+ },
+ {
+  "n": "Tunde is in the menu",
+  "ok": true
+ },
+ {
+  "n": "Tunde opens Races",
+  "ok": true
+ },
+ {
+  "n": "nobody waits, so the first player opens a race",
+  "ok": true,
+  "d": "[QuickRace] opened ok=True\n"
+ },
+ {
+  "n": "Halima opens Races",
+  "ok": true
+ },
+ {
+  "n": "the second player finds it, joins and is ready",
+  "ok": true,
+  "d": "[QuickRace] joined\n"
+ },
+ {
+  "n": "both are in one convoy for one race",
+  "ok": true,
+  "d": "2"
+ },
+ {
+  "n": "it starts by itself",
+  "ok": true,
+  "d": "[QuickRace] starts with 2\n"
+ },
+ {
+  "n": "both come onto the road by themselves",
+  "ok": true,
+  "d": "[Room] on the road: race place 1 in the row, host\n | [Room] on the road: race place 2 in the row, guest\n"
+ },
+ {
+  "n": "both are on the grid of one race",
+  "ok": true,
+  "d": "[Race] grid ready, 2 players\n | [Race] grid ready, 2 players\n"
+ },
+ {
+  "n": "the signal is the same for both",
+  "ok": true,
+  "d": "0.55 s apart"
+ },
+ {
+  "n": "both finish",
+  "ok": true,
+  "d": "[RoomRace] home after 147.44\n | [RoomRace] home after 147.91\n"
+ },
+ {
+  "n": "each hears when the other was home",
+  "ok": true
+ },
+ {
+  "n": "Tunde: no exception",
+  "ok": true
+ },
+ {
+  "n": "Halima: no exception",
+  "ok": true
+ }
+]
