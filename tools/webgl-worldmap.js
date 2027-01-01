@@ -43,7 +43,7 @@ const ASPECT = 1672 / 941;
   check(!!opened, 'the world map opened from the fixture scenario');
   if (!opened) { await finish(); return; }
   check(/artwork=1672x944 content=1672x941/.test(opened), `artwork loaded at its real size (${(/artwork=\S+ content=\S+/.exec(opened) || [''])[0]})`);
-  check(/cities=28 routes=17/.test(opened), 'validated data: 28 cities, 17 routes');
+  check(/cities=28 routes=18/.test(opened), 'validated data: 28 cities, 18 routes');
   await sleep(5000); await page.screenshot({ path: `${prefix}-0-landscape.png` });
   let s = lastState();
   check(!!s && Math.abs(s.aspect - ASPECT) < 0.004, `aspect ratio preserved on screen: ${s ? s.aspect : 'n/a'} (artwork ${ASPECT.toFixed(4)}), artwork ${s && s.art}`);

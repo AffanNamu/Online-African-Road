@@ -386,6 +386,12 @@ const allErrors = [], allExc = [];
     v = await c.waitLog(/\[Vehicles\] view tab=trucks .* shown=(\d+)/, m, 60); check(!!v && +/shown=(\d+)/.exec(v)[1] === truckDefsDb, `Trucks tab shows the ${truckDefsDb} trucks`, v);
 
     // an announced model: visible with its real data, never buyable
+    // with eleven trucks its card stands in the third row, below the edge of the page: the list is rolled down first. The game then reports the places again
+    const card = c.targets()['Btn_Veh_aro_titan_480'];
+    if (card && card.y > 0.95) {
+      const box = await c.page.locator('#unity-canvas').boundingBox(); await c.page.mouse.move(box.x + card.x * box.width, box.y + 0.8 * box.height);
+      for (let i = 0; i < 12; i++) { await c.page.mouse.wheel(0, 300); await sleep(200); } await sleep(5000); await c.page.screenshot({ path: `${prefix}-20c-trucks-rolled.png` });
+    }
     m = c.logs.length; await c.click('Btn_Veh_aro_titan_480');
     const pan = await c.waitLog(/\[Vehicles\] panel id=aro_titan_480 state=coming_soon action=ComingSoon enabled=False/, m, 60);
     check(!!pan, 'the flagship ARO TITAN 480 is shown as coming soon and its action is disabled', pan);
