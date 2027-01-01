@@ -588,7 +588,7 @@ namespace ARO.Game
 
         void ApplyScroll(ScrollArea a, float v)
         {
-            a.Pos = Mathf.Clamp(v, 0f, a.Max); _scrollPos[a.Name] = a.Pos;
+            a.Pos = Mathf.Clamp(v, 0f, a.Max); _scrollPos[a.Name] = a.Pos; MarkTargetsDirty();          // test pages: the browser tests read the places of the cards again after a list was rolled
             if (a.Content != null) a.Content.anchoredPosition = new Vector2(0, a.Pos);
             if (a.Thumb != null)
             {

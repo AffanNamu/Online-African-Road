@@ -166,7 +166,7 @@ namespace ARO.Vehicles
             r.sharedMaterials = ms; r.shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off; r.receiveShadows = true; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; return r;
         }
 
-        /// <summary>`quality` 0 low, 1 medium, 2 high: the lighter settings start at the second level of detail and change to the last one sooner. `empty` leaves the driver out: a parked car.</summary>
+        /// <summary>`quality` 0 low, 1 medium, 2 high: the lighter settings start at the second level of detail and change to the last one sooner. `empty` leaves the driver out: a parked car, and on the low setting only the one right beside the player is drawn fine (a depot holds fourteen of them).</summary>
         public static Body Create(Model m, Color? paint, int quality, Transform parent, bool empty = false)
         {
             var go = new GameObject("Traffic_" + m.Id); go.transform.SetParent(parent, false); var mat = PaintOf(m, paint ?? m.Paint1); bool fine = quality >= 2 && m.NearBody != null; var wheels = new Transform[m.Wheels.Count]; bool hand = m.HandBody != null && !empty; var near = new Renderer[1 + wheels.Length + (hand ? 1 : 0)];
@@ -175,7 +175,7 @@ namespace ARO.Vehicles
             if (hand) { near[near.Length - 1] = Draw(go.transform, "hand", Vector3.zero, m.HandBody, one, mat, false); near[near.Length - 1].enabled = false; }
             var far = Draw(go.transform, "far", Vector3.zero, m.Levels[2], m.Parts[2], mat, quality > 0, empty); LOD[] levels;
             if (fine) { var mid = Draw(go.transform, "mid", Vector3.zero, m.Levels[1], m.Parts[1], mat, true, empty); levels = new[] { new LOD(0.20f, near), new LOD(0.07f, new[] { mid }), new LOD(0.005f, new[] { far }) }; }
-            else levels = new[] { new LOD(quality == 0 ? 0.12f : 0.08f, near), new LOD(0.006f, new[] { far }) };
+            else levels = new[] { new LOD(quality == 0 ? empty ? 0.45f : 0.12f : 0.08f, near), new LOD(0.006f, new[] { far }) };
             var g = go.AddComponent<LODGroup>(); g.SetLODs(levels); g.fadeMode = LODFadeMode.None; g.RecalculateBounds();
             var b = new Body { Go = go, Model = m, Wheels = wheels, Bodies = near, Lamps = 4, Hand = hand ? near[near.Length - 1] : null };
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (Array.IndexOf(r.sharedMaterials, _tail) >= 0) b.Tails.Add(r);

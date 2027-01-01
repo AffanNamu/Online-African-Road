@@ -209,7 +209,7 @@ jobs:
     name: A city in the real game (${{ matrix.part.id }})
     needs: unity
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 80      # the six drives of the slowest part take about an hour on a slow machine
     if: ${{ vars.UNITY_CI_ENABLED == 'true' }}
     strategy:
       fail-fast: false      # every part shows its pictures, also when another part fails

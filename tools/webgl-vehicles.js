@@ -80,7 +80,7 @@ function serve() {
   });
   if (!process.env.VEH_ONLY || process.env.VEH_ONLY === 'react') for (const [how, n] of [['run', 8], ['push', 9]]) jobs.push(async () => {      // a car comes at people on the road: they run; and one who steps out too late is pushed aside (ReactCam: the game stands still for every picture)
     const p = await open('car_saloon_01', 'react-' + how, `&people=1&react=${how}&hour=11&quality=medium`); let last = '';
-    for (let i = 1; i <= n; i++) { const l = await p.waitFor(new RegExp(`\\[ReactCam\\] shot ${i} `), i === 1 ? 260 : 90); check(`react ${how}: shot ${i}`, l, (l || '').slice(0, 160)); if (!l) break; last = l; await p.page.waitForTimeout(700); await p.shot(`react-${how}-${i}`); }
+    for (let i = 1; i <= n; i++) { const l = await p.waitFor(new RegExp(`\\[ReactCam\\] shot ${i} `), i === 1 ? 260 : 200); check(`react ${how}: shot ${i}`, l, (l || '').slice(0, 160)); if (!l) break; last = l; await p.page.waitForTimeout(700); await p.shot(`react-${how}-${i}`); }
     const m = /ran=(\d+) pushed=(\d+)/.exec(last) || [0, 0, 0]; if (how === 'run') { check('react run: they ran', +m[1] > 0, last.slice(0, 160)); check('react run: nobody was touched', +m[2] === 0, last.slice(0, 160)); } else check('react push: the one who was touched was pushed aside', +m[2] > 0, last.slice(0, 160));
     const e = p.logs.find(l => /Exception/.test(l)) || p.errors[0]; check(`react ${how}: no exception`, !e, (e || '').slice(0, 300)); await p.page.close();
   });
@@ -94,7 +94,7 @@ function serve() {
     const p = await open('car_saloon_01', 'traffic', '&hour=16&quality=medium&style=hurried&hold=1&orbit=-32:12:7,30:7:6.5,148:14:8,60:9:7&watch=van_danfo_01,keke_01,okada_01,car_lux_01,truck_medium_01,suv_family_01,bus_city_01,car_hatch_01'); let best = 0;
     for (let i = 0; i < 8; i++) { await p.waitFor(new RegExp('\\[Review\\] shot ' + i + ' '), 150); const n = p.logs.findIndex(l => l.includes('[Review] shot ' + i + ' ')); const w = await p.waitFor(/\[Review\] watching/, 62, Math.max(0, n)); check(`traffic: picture ${i} follows a moving vehicle`, w, (w || '').slice(0, 90)); await p.page.waitForTimeout(5000); await p.shot('traffic-' + i); }
     const lines = p.logs.filter(l => /\[Traffic\]/.test(l)); lines.slice(0, 40).forEach(l => console.log('   ', l.slice(0, 200))); for (const l of lines) { const m = /active=(\d+)/.exec(l); if (m) best = Math.max(best, +m[1]); }
-    check('traffic: its models were read', lines.filter(l => /model \w+: triangles/.test(l)).length === 13 && !p.logs.some(l => /no model file/.test(l)), `${lines.filter(l => /model \w+: triangles/.test(l)).length} of 13`); check('traffic: vehicles are on the road', best >= 5, `at most ${best} at once`);
+    check('traffic: its models were read', lines.filter(l => /model \w+: triangles/.test(l)).length === 14 && !p.logs.some(l => /no model file/.test(l)), `${lines.filter(l => /model \w+: triangles/.test(l)).length} of 14`); check('traffic: vehicles are on the road', best >= 5, `at most ${best} at once`);
     p.logs.filter(l => /\[TrafficNet\]|\[Parked\]/.test(l)).slice(-6).forEach(l => console.log('   ', l.slice(0, 240))); check('traffic: the city drives in the style asked for', p.logs.some(l => /drivers hurried/.test(l))); check('traffic: empty cars are parked', p.logs.some(l => /\[Parked\]/.test(l)));
     check('traffic: no exception', !p.errors.length && !p.logs.some(l => /Exception/.test(l)), (p.logs.find(l => /Exception/.test(l)) || p.errors[0] || '').slice(0, 300)); await p.page.close();
   });

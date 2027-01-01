@@ -85,6 +85,7 @@ namespace ARO.Game
             float sStart = at == null ? SmokeMode.StartMetres : -1f;      // test pages only: start part way along the route (?smoke=drive&start=metres)
             if (at == null && sStart <= 0f && _route.Model != null) { var race = ARO.NetCore.RaceTracks.ForRoute(_route.Model.Spec.routeId); if (race != null) sStart = race.StartS - 60f; }      // the race ground: on the strip before the start line, not on the road's bare edge
             if (at == null && sStart <= 0f && _route.Model != null) sStart = ARO.NetCore.RoadEnds.DriveStart(_route.Model.Spec, _route.Model.Length);          // a map cut out of a longer road starts well inside, never on the cut end
+            if (at == null && sStart <= 0f && _route.Model != null && _route.Model.Length > 200f) sStart = 30f;          // never on the road's bare edge: a long truck's back wheels hang over it and it cannot pull itself up
             if (at == null && SmokeMode.StartMetres <= 0f && StartSlot > 0) sStart = Mathf.Max(0f, sStart) + StartSlot * ARO.NetCore.RoomPlan.SlotGapM;      // a convoy starts in a row
             float lateralOffset = -1f;
             if (sStart > 0f && _route.Model != null)
