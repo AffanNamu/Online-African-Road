@@ -460,7 +460,7 @@ namespace ARO.Game
                 foreach (var reg in regions)
                 {
                     bool here = DriveRegionStore.Current.RouteId == reg.RouteId; string rid = reg.RouteId;
-                    int there = RoadPeople.PlayersIn(rid); y = Para(p, reg.Name + (here ? "  ·  loaded now" : "") + (there > 0 ? "  ·  " + RoadPeople.Drivers(there) : ""), 17, White, W, y, "SemiBold");
+                    int there = RoadPeople.PlayersIn(rid); y = Para(p, reg.Name + (here ? "  ·  loaded now" : "") + (there > 0 ? "  ·  " + RoadPeople.Drivers(there) : "") + RoadPeople.MeetNote(rid), 17, White, W, y, "SemiBold");
                     y = Para(p, reg.Note + (reg.Jobs ? "" : " Jobs, bus routes and convoys here come with the server's Kano data."), 15, Muted, W, y);
                     y = Btn(p, "Btn_Drive_" + rid.Replace('-', '_'), here ? "Drive" : "Drive " + reg.Name, W, y + 2, true, true, () => _act.DriveRegion(rid));
                 }

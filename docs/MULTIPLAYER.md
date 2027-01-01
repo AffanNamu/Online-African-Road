@@ -81,3 +81,9 @@ Tests: `supabase/tests/58_friend_messages.sql`, `FriendChatRulesTests`, and the 
 ## Lists follow the finger
 
 The lists of the menu (friends, convoys, chat, jobs, vehicles, countries, bus stops) listened to the mouse wheel only. `FingerScroll` lets them be dragged, with a run-on after a swipe; a drag that begins on a button does not press it.
+
+## The car meet
+
+Every evening from 20:00 to 21:00 in West Africa (19:00 UTC) drivers gather in the warehouse yard of one city, another one each day (`CarMeet`: Abuja, Kano, Victoria Island, Jos, Port Harcourt, Kaduna, Yola). Real players are spread over many cities and hours; one place and one hour bring them together. Every game works it out from the date, so no server is asked and nothing is stored, and nothing claims that anybody is there: the sign over the yard counts the real cars.
+
+Half an hour before it begins, whoever drives is asked once ("Car meet in Kano", Go / Drive there / Not now; not in a convoy). The pin stands on the maps, the People page and the world map's cities say when the next one is, on the clock of the player's device. At most 8 see each other (one street). Test pages have none, except with `&meet=1`.

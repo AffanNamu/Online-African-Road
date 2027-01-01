@@ -13,7 +13,7 @@ namespace ARO.Game
     /// Talking, meeting and making friends on the road (docs/MULTIPLAYER.md, "Talking and meeting on the road"). It carries what the players on the same road, in a convoy or in a race tell each other: a word, a place to meet, the
     /// question to be friends. Questions stand on a small card at the top with two large buttons, so that nobody has to look for a page while driving. The People page of the car's screen (CarScreenBigPeople) is where the player speaks.
     /// </summary>
-    public sealed class RoadPeople : MonoBehaviour
+    public sealed partial class RoadPeople : MonoBehaviour
     {
         public static readonly Color Blue = new Color(0.36f, 0.82f, 0.95f); static readonly Color Back = new Color(0.035f, 0.043f, 0.059f, 0.96f), Mild = new Color(0.67f, 0.71f, 0.78f), Faint = new Color(1f, 1f, 1f, 0.12f);
         public static RoadPeople Now { get; private set; }
@@ -58,7 +58,7 @@ namespace ARO.Game
 
         // ------------------------------------------------------------------ the meeting place
         /// <summary>The meeting place of this road, for the maps.</summary>
-        public static bool Meeting(out float x, out float z, out string name) { x = z = 0f; name = ""; if (Now == null || Now._who == null) return false; x = Now._place.X; z = Now._place.Z; name = Now._name; return true; }
+        public static bool Meeting(out float x, out float z, out string name) { x = z = 0f; name = ""; if (Now == null) return false; if (Now._who == null) { if (!Now._meetHere) return false; x = Now._meetAt.x; z = Now._meetAt.z; name = "Car meet"; return true; } x = Now._place.X; z = Now._place.Z; name = Now._name; return true; }
         public bool Mine => _who != null && _who.IsMine; public NetworkVehicle Who => _who; public string PlaceName => _name; public MeetPlace Place => _place;
         public int There => _there.Count; public static int All { get { int n = 0; foreach (var a in NetworkVehicle.Active) if (a.IsMine || a.Shown != null) n++; return n; } }
         string Named(float x, float z)
@@ -98,9 +98,10 @@ namespace ARO.Game
             if (near) Say(NameOf(a) + " wants to meet right here"); else if (_nav != null && !_nav.CanChoose) Say(NameOf(a) + " wants to meet at " + _name + ". It is on your map", Severity.Info, 7f);
             else { ulong id = a.OwnerClientId; Put(new Ask { Icon = "ic_pin", Text = NameOf(a) + " wants to meet you", More = _name + "  \u00b7  " + far, Yes = "Go", No = "Not now", Do = GoThere, Holds = () => _who != null && _who.OwnerClientId == id }); }
         }
-        void Over(string why) { _who = null; _place = default; _name = ""; _there.Clear(); if (_sign != null) _sign.SetActive(false); if (why != null) Say(why); }
+        void Over(string why) { _who = null; _place = default; _name = ""; _there.Clear(); if (_sign != null) _sign.SetActive(false); _meetSign = false; if (why != null) Say(why); }
 
-        void ShowSign()
+        void ShowSign() { _meetSign = false; SignAt(_place.X, (_route != null ? _route.GroundY(_place.X, _place.Z) : 0f) + 5.5f, _place.Z); }
+        void SignAt(float x, float y, float z)
         {
             if (_sign == null)
             {
@@ -108,12 +109,12 @@ namespace ARO.Game
                 var r = pin.GetComponent<MeshRenderer>(); r.sharedMaterial = new Material(font.material) { mainTexture = CarIcons.Get("pin").texture, color = Blue }; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
                 var go = new GameObject("Text"); go.transform.SetParent(_sign.transform, false); go.transform.localPosition = new Vector3(0f, -0.15f, 0f); _signText = go.AddComponent<TextMesh>(); _signText.font = font; go.GetComponent<MeshRenderer>().sharedMaterial = font.material; _signText.fontSize = 48; _signText.characterSize = 0.075f; _signText.anchor = TextAnchor.UpperCenter; _signText.alignment = TextAlignment.Center; _signText.color = Color.white;
             }
-            _sign.transform.position = new Vector3(_place.X, (_route != null ? _route.GroundY(_place.X, _place.Z) : 0f) + 5.5f, _place.Z); _sign.SetActive(true);
+            _sign.transform.position = new Vector3(x, y, z); _sign.SetActive(true);
         }
         void LateUpdate()
         {
             if (_sign == null || !_sign.activeSelf) return; var cam = Camera.main; if (cam == null) return; var to = _sign.transform.position - cam.transform.position; float far = to.magnitude; if (far < 0.5f) return; _sign.transform.rotation = Quaternion.LookRotation(to); _sign.transform.localScale = Vector3.one * Mathf.Clamp(far / 22f, 0.8f, 30f);      // as large on the screen from a street away as from a kilometre
-            string s = "Meet here\n" + (far > 45f ? NavWords.Metres(far) : _there.Count + " of " + All); if (_signText.text != s) _signText.text = s;
+            string s = _meetSign ? "Car meet\n" + (far > 45f ? NavWords.Metres(far) : MeetDrivers()) : "Meet here\n" + (far > 45f ? NavWords.Metres(far) : _there.Count + " of " + All); if (_signText.text != s) _signText.text = s;
         }
 
         // ------------------------------------------------------------------ friends
@@ -216,18 +217,22 @@ namespace ARO.Game
 
         void Update()
         {
-            if (Time.unscaledTime >= _nextScan) { _nextScan = Time.unscaledTime + 0.25f; Scan(); if (_drive.Active) Invites(); }
+            if (Time.unscaledTime >= _nextScan) { _nextScan = Time.unscaledTime + 0.25f; Scan(); if (_drive.Active) { Invites(); Meets(); } }
             for (int i = _asks.Count - 1; i >= 0; i--) if (_asks[i].Else && Time.unscaledTime > _asks[i].Until) { var e = _asks[i]; _asks.RemoveAt(i); if (_shown == e) { _shown = null; if (_card != null) _card.SetActive(false); } e.Do(); return; } else if (Time.unscaledTime > _asks[i].Until || _asks[i].Holds != null && !_asks[i].Holds()) _asks.RemoveAt(i);
             var a = _drive.Active && _asks.Count > 0 ? _asks[0] : null; if (a != _shown) { _shown = a; if (a != null && _card == null) Build(); if (_card != null) _card.SetActive(a != null); if (a != null) Write(a); }
             if (a == null) return; if (UnityEngine.Input.GetKeyDown(KeyCode.Y)) Close(true); else if (UnityEngine.Input.GetKeyDown(KeyCode.N)) Close(false);
         }
         void Close(bool yes) { var a = _shown; if (a == null) return; _asks.Remove(a); _shown = null; _card.SetActive(false); Debug.Log($"[People] card: {(yes ? a.Yes : a.No)}"); if (yes) a.Do?.Invoke(); else a.Leave?.Invoke(); }
-        void Write(Ask a) { _icon.sprite = Brand.Icon(a.Icon); CarGlance.Fit(_text, a.Text, 430f); CarGlance.Fit(_more, a.More ?? "", 430f); _yes.text = a.Yes; _no.text = a.No; }
+        void Write(Ask a) { _icon.sprite = Brand.Icon(a.Icon); Words(_text, a.Text, 32); Words(_more, a.More ?? "", 26); _yes.text = a.Yes; _no.text = a.No; }
+
+        const float Room = 560f;
+        /// <summary>A long name makes the words a little smaller before anything is cut.</summary>
+        static void Words(Text t, string s, int size) { t.fontSize = size; t.text = s; while (t.fontSize > size - 8 && t.preferredWidth > Room) t.fontSize--; t.name = ""; CarGlance.Fit(t, s, Room); }
 
         void Build()
         {
             var canvas = UIKit.CreateCanvas("RoadPeople", 22); _card = canvas.gameObject; var stage = UIKit.Box(canvas.transform, "Stage", Color.clear, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-960, -540), new Vector2(960, 540)); stage.GetComponent<Image>().raycastTarget = false; stage.gameObject.AddComponent<StageFitter>();
-            const float w = 900f, h = 132f; var c = Ui.Rounded(stage, "Ask", Back, 960f - w / 2f, 226, w, h, 34); c.raycastTarget = true; _icon = Ui.Icon(c.transform, "ic_people", Brand.Gold, 30, 36, 60); _text = Ui.Label(c.transform, "", "Bold", 32, Color.white, 112, 20, 430, 46, TextAnchor.MiddleLeft); _more = Ui.Label(c.transform, "", "Regular", 26, Mild, 112, 68, 430, 38, TextAnchor.MiddleLeft);
+            const float w = 1040f, h = 132f; var c = Ui.Rounded(stage, "Ask", Back, 1410f - w, 226, w, h, 34); c.raycastTarget = true; _icon = Ui.Icon(c.transform, "ic_people", Brand.Gold, 30, 36, 60); _text = Ui.Label(c.transform, "", "Bold", 32, Color.white, 112, 20, Room, 46, TextAnchor.MiddleLeft); _more = Ui.Label(c.transform, "", "Regular", 26, Mild, 112, 68, Room, 38, TextAnchor.MiddleLeft);
             var y = Ui.Rounded(c.transform, "Yes", Brand.Gold, w - 340, 20, 156, 92, 26); _yes = Ui.Label(y.transform, "", "ExtraBold", 32, Brand.Ink, 0, 0, 156, 92, TextAnchor.MiddleCenter); Ui.Click(y.transform, "Btn_PeopleYes", 0, 0, 156, 92, () => Close(true));
             var n = Ui.Rounded(c.transform, "No", Faint, w - 172, 20, 152, 92, 26); _no = Ui.Label(n.transform, "", "SemiBold", 29, Color.white, 0, 0, 152, 92, TextAnchor.MiddleCenter); Ui.Click(n.transform, "Btn_PeopleNo", 0, 0, 152, 92, () => Close(false));
         }

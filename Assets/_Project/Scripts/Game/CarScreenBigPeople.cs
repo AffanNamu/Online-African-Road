@@ -18,7 +18,7 @@ namespace ARO.Game
         string PeopleSig(List<NetworkVehicle> l)
         {
             var sb = new StringBuilder(); double now = Time.unscaledTimeAsDouble; foreach (var a in l) sb.Append(a.OwnerClientId).Append(a.PlayerNameText).Append((int)a.Friend.Look(now)).Append(a.Muted ? 'm' : '-').Append('|');
-            var r = RoadPeople.Now; if (r != null && r.Who != null) sb.Append(r.Who.OwnerClientId).Append(r.PlaceName).Append(r.There).Append('/').Append(RoadPeople.All); if (r != null) sb.Append(r.FriendsVersion).Append(',').Append(RoadPeople.CitiesVersion).Append(_friendsShown); return sb.Append((int)_s.Nav.For).Append(_s.Nav.Goal).ToString();
+            var r = RoadPeople.Now; if (r != null && r.Who != null) sb.Append(r.Who.OwnerClientId).Append(r.PlaceName).Append(r.There).Append('/').Append(RoadPeople.All); if (r != null) sb.Append(r.MeetWhen).Append(r.FriendsVersion).Append(',').Append(RoadPeople.CitiesVersion).Append(_friendsShown); return sb.Append((int)_s.Nav.For).Append(_s.Nav.Goal).ToString();
         }
 
         void BuildPeople()
@@ -30,7 +30,7 @@ namespace ARO.Game
             {
                 Ui.Icon(_page, "ic_people", new Color(1f, 1f, 1f, 0.16f), PW / 2f - 80, 210, 160); Ui.Label(_page, "Nobody else is on this road now", "Bold", 38, Color.white, 0, 396, PW, 54, TextAnchor.MiddleCenter); Ui.Paragraph(_page, "When another player drives here, they show up on this page by themselves. To drive with your friends, invite them to a convoy.", "Regular", 29, Mild, PW / 2f - 420, 458, 840, 90, TextAnchor.UpperCenter);
                 if (road != null && road.OpenConvoys != null) { var c = Ui.Rounded(_page, "Convoys", Brand.Gold, PW / 2f - 170, 580, 340, 96, 28); Ui.Label(c.transform, "Open convoys", "ExtraBold", 32, Brand.Ink, 0, 0, 340, 96, TextAnchor.MiddleCenter); Ui.Click(c.transform, "Btn_CarConvoys", 0, 0, 340, 96, () => { Close(); road.OpenConvoys(); }); }
-                return;
+                if (road != null) MeetRow(road, 40, 696, PW - 80, free); return;
             }
 
             // who is here
@@ -74,10 +74,10 @@ namespace ARO.Game
         /// <summary>The friends who are online: where they drive, the road to their city, an invitation to the convoy.</summary>
         void BuildFriends(RoadPeople road, bool wide)
         {
-            const float lx = 40; float lw = wide ? PW - 80 : 830; var l = road.Friends; var busy = road.Busy(); int all = l.Length + busy.Count; Title(l.Length == 0 && busy.Count > 0 ? "Players" : "Friends", l.Length == 0 && busy.Count > 0 ? "Where other players drive now" : l.Length == 0 ? (road.FriendsKnown ? "None of your friends is online now" : "Looking for your friends") : l.Length == 1 ? "1 friend is online" : l.Length + " friends are online"); int pages = Mathf.Max(1, (all + PeopleRows - 1) / PeopleRows); if (_friendsPage >= pages) _friendsPage = 0; bool free = _s.Nav.CanChoose;
+            const float lx = 40; float lw = wide ? PW - 80 : 830; var l = road.Friends; var busy = road.Busy(); int all = 1 + l.Length + busy.Count; Title(l.Length == 0 && busy.Count > 0 ? "Players" : "Friends", l.Length == 0 && busy.Count > 0 ? "Where other players drive now" : l.Length == 0 ? (road.FriendsKnown ? "None of your friends is online now" : "Looking for your friends") : l.Length == 1 ? "1 friend is online" : l.Length + " friends are online"); int pages = Mathf.Max(1, (all + PeopleRows - 1) / PeopleRows); if (_friendsPage >= pages) _friendsPage = 0; bool free = _s.Nav.CanChoose;
             for (int i = 0; i < PeopleRows && _friendsPage * PeopleRows + i < all; i++)
             {
-                int k = _friendsPage * PeopleRows + i; if (k >= l.Length)
+                int k = _friendsPage * PeopleRows + i - 1; if (k < 0) { MeetRow(road, lx, 146, lw, free); continue; } if (k >= l.Length)
                 {   // after the friends: the cities where anybody drives
                     var (where, players, road2) = busy[k - l.Length]; bool can = road2.HasValue && free; float space = lw - 40 - (can ? 210 : 0) - 76; var b = Ui.Rounded(_page, "City", Row, lx, 146 + i * 116, lw, 104, 26); Ui.Icon(b.transform, "ic_people", Brand.Gold, 26, 28, 48);
                     CarGlance.Fit(Ui.Label(b.transform, "", "Bold", 32, Color.white, 96, 10, space, 44, TextAnchor.MiddleLeft), where.Name, space); CarGlance.Fit(Ui.Label(b.transform, "", "Regular", 26, Mild, 96, 54, space, 36, TextAnchor.MiddleLeft), RoadPeople.Drivers(players) + (road2.HasValue ? "  \u00b7  " + Mathf.RoundToInt(road2.Value.Km) + " km by road" : ""), space);
@@ -89,6 +89,13 @@ namespace ARO.Game
                 if (invite) { x -= 190; Small(r.transform, "Btn_FriendInvite_" + i, sent ? "Invited" : "Invite", x, 184, Faint, sent ? Mild : Color.white, () => { if (!sent) road.Invite(f); }); }
             }
             if (pages > 1) { var m = Ui.Rounded(_page, "More", Row, lx, 726, lw, 70, 22); Ui.Label(m.transform, "More", "SemiBold", 27, Brand.Gold, 0, 0, lw, 70, TextAnchor.MiddleCenter); Ui.Click(m.transform, "Btn_FriendsMore", 0, 0, lw, 70, () => { _friendsPage++; Turn("people"); }); }
+        }
+        /// <summary>The next car meet: when, where, and the way there.</summary>
+        void MeetRow(RoadPeople road, float x, float y, float w, bool free)
+        {
+            var r = Ui.Rounded(_page, "CarMeet", Row, x, y, w, 104, 26); Sign(r.transform, "pin", RoadPeople.Blue, 26, 26, 52); bool can = free && road.MeetWay; float room = w - 120 - (can ? 214 : 0);
+            CarGlance.Fit(Ui.Label(r.transform, "", "Bold", 32, Color.white, 100, 10, room, 44, TextAnchor.MiddleLeft), "Car meet in " + road.MeetCity, room); CarGlance.Fit(Ui.Label(r.transform, "", "Regular", 26, Mild, 100, 54, room, 36, TextAnchor.MiddleLeft), road.MeetWhen + "  \u00b7  " + road.MeetFar, room);
+            if (can) Small(r.transform, "Btn_CarMeet", road.MeetIsHere ? "Go" : "Drive there", w - 206, 194, Brand.Gold, Brand.Ink, () => { road.GoToMeet(); Turn("map"); _s.Mode = CarScreen.Look.Whole; });
         }
         string MeetLine(RoadPeople r) => MeetPlace.Count(r.There, RoadPeople.All) + "  \u00b7  " + NavWords.Metres(Straight(new Vector2(r.Place.X, r.Place.Z)));
         static void Small(Transform p, string name, string word, float x, float w, Color back, Color ink, System.Action act) => Wide(p, name, word, x, 6, w, back, ink, act);

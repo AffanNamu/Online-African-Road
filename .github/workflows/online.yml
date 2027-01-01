@@ -162,7 +162,9 @@ jobs:
       - uses: actions/checkout@v4
       - id: from
         env: { MSG: '${{ github.event.head_commit.message }}' }
-        run: echo "run=$(printf '%s' "$MSG" | grep -oE '\[test-build:[0-9]+\]' | grep -oE '[0-9]+' | head -1)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "run=$(printf '%s' "$MSG" | grep -oE '\[test-build:[0-9]+\]' | grep -oE '[0-9]+' | head -1)" >> "$GITHUB_OUTPUT"
+          echo "only=$(printf '%s' "$MSG" | grep -oE '\[only:[a-z ]+\]' | sed 's/\[only://; s/\]//' | head -1)" >> "$GITHUB_OUTPUT"      # "[only:drive]": just that part of the convoy test
       - uses: actions/download-artifact@v4
         with: { name: webgl-build, path: Builds/WebGL, run-id: "${{ steps.from.outputs.run || github.run_id }}", github-token: "${{ github.token }}" }
       - uses: ./.github/actions/postgres
@@ -176,7 +178,7 @@ jobs:
         run: |
           E2E_BUILD_DIR="$PWD/Builds/WebGL" tools/e2e/up.sh
           source /tmp/aro-e2e.env
-          node tools/webgl-rooms.js webgl-rooms
+          node tools/webgl-rooms.js webgl-rooms ${{ steps.from.outputs.only }}
       - if: failure()
         run: tail -n 60 /tmp/aro-e2e-postgrest.log /tmp/aro-e2e-shim.log || true
       - if: always()
