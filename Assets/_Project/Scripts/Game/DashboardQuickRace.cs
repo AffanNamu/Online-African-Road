@@ -10,9 +10,9 @@ namespace ARO.Game
     /// <summary>"Race real players" of the race menu: finds a convoy that waits for a race and joins it, or opens one that others can find. From there everything is the convoy page as it is (ready, start, chat).</summary>
     public sealed partial class DashboardScreen
     {
-        string _quick, _quickRace; float _quickSince, _quickLook, _quickGo; bool _quickSaid;      // the convoy a quick race is in: it starts by itself, and brings its players onto the road by itself
+        string _quick, _quickRace; float _quickSince, _quickLook, _quickGo, _quickNext; bool _quickSaid, _quickDrove; int _quickTries;      // the convoy a quick race is in: it starts by itself, and brings its players onto the road by itself
         static QuickRace.Open[] Waiting(OpenConvoyList l) => (l.items ?? new OpenConvoy[0]).Select(c => new QuickRace.Open { Id = c.id, Activity = c.activity, Place = c.place, Race = c.race, Phase = c.phase, Members = c.member_count, Capacity = c.capacity, Joinable = c.joinable, Password = c.has_password }).ToArray();
-        void QuickIn(string race) { _quick = _mpMine != null ? _mpMine.id : null; _quickRace = race; _quickSince = Time.unscaledTime; _quickLook = Time.unscaledTime + QuickRace.LookEvery(0f); _quickGo = -1f; _quickSaid = false; Refill("MpMain", BuildMpMain); }
+        void QuickIn(string race) { _quick = _mpMine != null ? _mpMine.id : null; _quickRace = race; _quickSince = Time.unscaledTime; _quickLook = Time.unscaledTime + QuickRace.LookEvery(0f); _quickGo = -1f; _quickNext = 0f; _quickTries = 0; _quickSaid = _quickDrove = false; Refill("MpMain", BuildMpMain); }
         /// <summary>In the lobby of a quick race: what happens next, so that nobody wonders what to press.</summary>
         void BuildQuickNote(float X, float Y, float W, int rows)
         {
@@ -26,13 +26,26 @@ namespace ARO.Game
         void QuickTick(float now)
         {
             if (_quick == null || _mpBusy) return; var c = _mpMine; if (c == null || c.id != _quick || c.activity != RoomPlan.Race) { _quick = null; return; }
-            if (c.Driving) { _quick = null; Debug.Log("[QuickRace] the race begins"); _act.ConvoyDrive(c); return; }
-            if (!c.is_leader) return; int n = c.member_count;
+            bool inside = _svc.Session.State == SessionState.InSession && !_svc.Session.IsStreet;
+            if (c.Driving)
+            {   // the convoy drives a moment before its live session stands: the others come when there is something to join, and try again when that fails
+                if (inside) { _quick = null; return; } _quickDrove = true; if (c.is_leader || !c.session_active || now < _quickNext) return;
+                _quickNext = now + 15f; Debug.Log("[QuickRace] the race begins"); _act.ConvoyDrive(c); return;
+            }
+            if (!c.is_leader)
+            {   // back in the lobby because the start did not work: still in, so ready again
+                var me = c.members.FirstOrDefault(m => m.player_id == _svc.Profile.id); if (_quickDrove && me != null && !me.ready && now > _quickNext) { _quickDrove = false; _quickNext = now + 5f; _ = SetReady(true); } return;
+            }
+            if (now < _quickNext) return; int n = c.member_count;
             if (n < 2) { _quickGo = -1f; if (now > _quickLook) { _quickLook = now + QuickRace.LookEvery(now - _quickSince); _ = QuickLook(); } return; }
             if (!MpStartCheck().Allowed || !c.members.All(m => m.player_id == c.leader_id || m.ready)) { _quickGo = -1f; return; }
             float wait = QuickRace.StartsIn(n); if (_quickGo < 0f) { _quickGo = now + wait; _quickSaid = wait <= 5f; Toast(n + " drivers are ready. The race starts in " + (int)wait + " seconds, or when you press Start.", Mathf.Min(wait, 12f)); } else _quickGo = Mathf.Min(_quickGo, now + wait);
             if (!_quickSaid && now > _quickGo - 5f) { _quickSaid = true; Toast("The race starts in 5 seconds.", 5f); }
-            if (now > _quickGo) { _quick = null; Debug.Log("[QuickRace] starts with " + n); _act.ConvoyDrive(c); }
+            if (now > _quickGo)
+            {
+                _quickGo = -1f; _quickSaid = false; _quickNext = now + 20f; Debug.Log("[QuickRace] starts with " + n); _act.ConvoyDrive(c);
+                if (++_quickTries >= 3) { _quick = null; Refill("MpMain", BuildMpMain); }      // after three starts that did not work the leader decides, with the button
+            }
         }
         async Task QuickLook()
         {
