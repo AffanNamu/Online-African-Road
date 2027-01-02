@@ -1,0 +1,108 @@
+[
+ {
+  "n": "the test browser really has several fingers",
+  "ok": true,
+  "d": "fingers 1, fingers 2, left 1, left 0"
+ },
+ {
+  "n": "the game started with the controls on the screen",
+  "ok": true
+ },
+ {
+  "n": "pedals, steering and lever are there",
+  "ok": true
+ },
+ {
+  "n": "the right thumb drives the car",
+  "ok": true,
+  "d": "[Touch] t=10.48 steer=0.00 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=31.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+ },
+ {
+  "n": "the left thumb steers at the same time",
+  "ok": true,
+  "d": "[Touch] t=25.17 steer=0.27 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=1.2 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=9.6\n"
+ },
+ {
+  "n": "and the other way",
+  "ok": true,
+  "d": "[Touch] t=41.75 steer=-0.45 gas=1.00 brake=0.00 hand=False gear=1 lever=D kmh=0.1 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=-8.8\n"
+ },
+ {
+  "n": "the brake stops it",
+  "ok": true,
+  "d": "[Touch] t=69.92 steer=0.00 gas=0.00 brake=0.00 hand=True gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+ },
+ {
+  "n": "and holds it, without going into reverse",
+  "ok": true,
+  "d": "[Touch] t=71.50 steer=0.00 gas=0.00 brake=0.00 hand=True gear=1 lever=D kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+ },
+ {
+  "n": "the lever goes to R",
+  "ok": true,
+  "d": "[Touch] t=79.16 steer=0.00 gas=0.00 brake=0.00 hand=False gear=1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+ },
+ {
+  "n": "in R the gas goes back",
+  "ok": false,
+  "d": "[Touch] t=92.59 steer=0.00 gas=0.00 brake=1.00 hand=False gear=-1 lever=R kmh=0.0 view=RearChase panel=None orbit=0,0,1.00 horn=False lights=False ind=0 hazard=False wheel=0.0\n"
+ },
+ {
+  "n": "and the brake stops it there too",
+  "ok": true
+ },
+ {
+  "n": "lights on",
+  "ok": true
+ },
+ {
+  "n": "then high beam",
+  "ok": true
+ },
+ {
+  "n": "then off",
+  "ok": true
+ },
+ {
+  "n": "left indicator",
+  "ok": true
+ },
+ {
+  "n": "right indicator",
+  "ok": true
+ },
+ {
+  "n": "hazard lights",
+  "ok": true
+ },
+ {
+  "n": "horn while it is held",
+  "ok": true
+ },
+ {
+  "n": "and silent after",
+  "ok": true
+ },
+ {
+  "n": "handbrake",
+  "ok": true
+ },
+ {
+  "n": "the inside view is chosen",
+  "ok": true
+ },
+ {
+  "n": "no control covers the car's own screen (a corner of 5% at most on the smallest phone)",
+  "ok": true,
+  "d": "none 0.0%; screen at 598,130 163 x 93; [Touch] head turn=5.0 wider=2\n"
+ },
+ {
+  "n": "the menu button reaches the menu",
+  "ok": true
+ },
+ {
+  "n": "nothing threw",
+  "ok": true,
+  "d": ""
+ }
+]
