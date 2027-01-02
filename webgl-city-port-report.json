@@ -1,0 +1,83 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "port",
+   "area": [
+    "[Area] ng-lagos-apapa is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 11.6 s: planning 8.3 s, 66 models 1.0 s, building 2.3 s\n",
+    "[Area] loading map 1 was up for 16.7 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Terrain of chunk (-6, -10) took 62 ms\n"
+   ]
+  },
+  {
+   "id": "boats",
+   "area": [
+    "[Area] ng-lagos-apapa is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 10.8 s: planning 8.3 s, 66 models 0.8 s, building 1.7 s\n",
+    "[Area] loading map 1 was up for 15.9 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "eko",
+   "area": [
+    "[Area] ng-lagos-apapa is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 10.3 s: planning 8.6 s, 47 models 0.6 s, building 1.1 s\n",
+    "[Area] loading map 1 was up for 15.0 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Terrain of chunk (-8, 3) took 72 ms\n"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "name": "port: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 11.6 s: planning 8.3 s, 66 models 1.0 s, building 2.3 s\n"
+  },
+  {
+   "name": "port: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.1s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "port: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "boats: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 10.8 s: planning 8.3 s, 66 models 0.8 s, building 1.7 s\n"
+  },
+  {
+   "name": "boats: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.1s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "boats: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "eko: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 10.3 s: planning 8.6 s, 47 models 0.6 s, building 1.1 s\n"
+  },
+  {
+   "name": "eko: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.2s at y=15.96; vehicle released\n"
+  },
+  {
+   "name": "eko: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

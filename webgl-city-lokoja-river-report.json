@@ -1,0 +1,55 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "patti",
+   "area": [
+    "[Area] ng-lokoja-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 6.9 s: planning 5.5 s, 41 models 0.6 s, building 0.7 s\n",
+    "[Area] loading map 1 was up for 12.1 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "rivers",
+   "area": [
+    "[Area] ng-lokoja-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 5.9 s: planning 4.8 s, 32 models 0.3 s, building 0.8 s\n",
+    "[Area] loading map 1 was up for 10.8 s (start of the drive)\n"
+   ],
+   "slow": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "patti: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 6.9 s: planning 5.5 s, 41 models 0.6 s, building 0.7 s\n"
+  },
+  {
+   "name": "patti: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.1s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "patti: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "rivers: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 5.9 s: planning 4.8 s, 32 models 0.3 s, building 0.8 s\n"
+  },
+  {
+   "name": "rivers: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "rivers: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

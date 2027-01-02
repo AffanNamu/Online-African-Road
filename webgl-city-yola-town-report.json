@@ -1,0 +1,62 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "jimeta",
+   "area": [
+    "[Area] ng-yola-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 19.6 s: planning 19.1 s, 50 models 0.2 s, building 0.2 s\n",
+    "[Area] loading map 1 was up for 26.4 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (-8, 14) took 136 ms\n"
+   ]
+  },
+  {
+   "id": "yolamosque",
+   "area": [
+    "[Area] ng-yola-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 16.6 s: planning 15.7 s, 48 models 0.3 s, building 0.7 s\n",
+    "[Area] loading map 1 was up for 23.0 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (19, -21) took 121 ms\n",
+    "[World] slow stage: Props of chunk (20, -21) took 61 ms\n",
+    "[World] slow stage: Props of chunk (19, -23) took 76 ms\n",
+    "[World] slow stage: Props of chunk (17, -21) took 79 ms\n"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "name": "jimeta: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 19.6 s: planning 19.1 s, 50 models 0.2 s, building 0.2 s\n"
+  },
+  {
+   "name": "jimeta: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.1s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "jimeta: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "yolamosque: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 16.6 s: planning 15.7 s, 48 models 0.3 s, building 0.7 s\n"
+  },
+  {
+   "name": "yolamosque: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "yolamosque: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

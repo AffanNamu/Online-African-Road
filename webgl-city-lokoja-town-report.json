@@ -1,0 +1,55 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "loktown",
+   "area": [
+    "[Area] ng-lokoja-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.9 s: planning 4.0 s, 39 models 0.4 s, building 0.5 s\n",
+    "[Area] loading map 1 was up for 8.9 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "ganaja",
+   "area": [
+    "[Area] ng-lokoja-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.4 s: planning 3.7 s, 34 models 0.2 s, building 0.5 s\n",
+    "[Area] loading map 1 was up for 8.0 s (start of the drive)\n"
+   ],
+   "slow": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "loktown: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.9 s: planning 4.0 s, 39 models 0.4 s, building 0.5 s\n"
+  },
+  {
+   "name": "loktown: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "loktown: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ganaja: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.4 s: planning 3.7 s, 34 models 0.2 s, building 0.5 s\n"
+  },
+  {
+   "name": "ganaja: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "ganaja: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

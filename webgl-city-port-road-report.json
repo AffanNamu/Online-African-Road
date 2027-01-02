@@ -1,0 +1,81 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "theatre",
+   "area": [
+    "[Area] ng-lagos-apapa is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 12.7 s: planning 9.4 s, 43 models 0.5 s, building 2.8 s\n",
+    "[Area] loading map 1 was up for 17.9 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Terrain of chunk (-14, 7) took 67 ms\n"
+   ]
+  },
+  {
+   "id": "badroad",
+   "area": [
+    "[Area] ng-lagos-apapa is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 10.7 s: planning 8.3 s, 58 models 0.9 s, building 1.5 s\n",
+    "[Area] loading map 1 was up for 15.4 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "terminal",
+   "area": [
+    "[Area] ng-lagos-island is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 7.0 s: planning 5.4 s, 68 models 0.5 s, building 1.1 s\n",
+    "[Area] loading map 1 was up for 11.9 s (start of the drive)\n"
+   ],
+   "slow": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "theatre: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 12.7 s: planning 9.4 s, 43 models 0.5 s, building 2.8 s\n"
+  },
+  {
+   "name": "theatre: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.1s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "theatre: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "badroad: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 10.7 s: planning 8.3 s, 58 models 0.9 s, building 1.5 s\n"
+  },
+  {
+   "name": "badroad: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.1s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "badroad: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "terminal: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 7.0 s: planning 5.4 s, 68 models 0.5 s, building 1.1 s\n"
+  },
+  {
+   "name": "terminal: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "terminal: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

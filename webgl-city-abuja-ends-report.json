@@ -1,0 +1,79 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "gate",
+   "area": [
+    "[Area] ng-abuja-central is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.9 s: planning 3.8 s, 47 models 0.5 s, building 0.6 s\n",
+    "[Area] loading map 1 was up for 8.4 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "assembly",
+   "area": [
+    "[Area] ng-abuja-central is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.7 s: planning 4.1 s, 45 models 0.2 s, building 0.5 s\n",
+    "[Area] loading map 1 was up for 8.0 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "independence",
+   "area": [
+    "[Area] ng-abuja-central is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 7.5 s: planning 6.6 s, 54 models 0.3 s, building 0.6 s\n",
+    "[Area] loading map 1 was up for 10.9 s (start of the drive)\n"
+   ],
+   "slow": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "gate: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.9 s: planning 3.8 s, 47 models 0.5 s, building 0.6 s\n"
+  },
+  {
+   "name": "gate: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.99; vehicle released\n"
+  },
+  {
+   "name": "gate: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "assembly: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.7 s: planning 4.1 s, 45 models 0.2 s, building 0.5 s\n"
+  },
+  {
+   "name": "assembly: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "assembly: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "independence: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 7.5 s: planning 6.6 s, 54 models 0.3 s, building 0.6 s\n"
+  },
+  {
+   "name": "independence: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "independence: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

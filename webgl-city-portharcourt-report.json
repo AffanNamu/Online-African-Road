@@ -1,0 +1,57 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "phport",
+   "area": [
+    "[Area] ng-portharcourt-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 13.4 s: planning 11.2 s, 65 models 0.6 s, building 1.6 s\n",
+    "[Area] loading map 1 was up for 20.5 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "phtown",
+   "area": [
+    "[Area] ng-portharcourt-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 15.5 s: planning 14.1 s, 61 models 0.4 s, building 1.0 s\n",
+    "[Area] loading map 1 was up for 22.4 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (-8, -2) took 83 ms\n"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "name": "phport: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 13.4 s: planning 11.2 s, 65 models 0.6 s, building 1.6 s\n"
+  },
+  {
+   "name": "phport: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "phport: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "phtown: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 15.5 s: planning 14.1 s, 61 models 0.4 s, building 1.0 s\n"
+  },
+  {
+   "name": "phtown: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "phtown: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

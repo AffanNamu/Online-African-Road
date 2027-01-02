@@ -1,0 +1,55 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "kanodust",
+   "area": [
+    "[Area] ng-kano-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 7.4 s: planning 4.2 s, 78 models 0.8 s, building 2.4 s\n",
+    "[Area] loading map 1 was up for 13.4 s (start of the drive)\n"
+   ],
+   "slow": []
+  },
+  {
+   "id": "lagosrain",
+   "area": [
+    "[Area] ng-lagos-island is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.7 s: planning 3.5 s, 66 models 0.5 s, building 0.7 s\n",
+    "[Area] loading map 1 was up for 8.8 s (start of the drive)\n"
+   ],
+   "slow": []
+  }
+ ],
+ "checks": [
+  {
+   "name": "kanodust: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 7.4 s: planning 4.2 s, 78 models 0.8 s, building 2.4 s\n"
+  },
+  {
+   "name": "kanodust: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.1s at y=9.95; vehicle released\n"
+  },
+  {
+   "name": "kanodust: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "lagosrain: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 4.7 s: planning 3.5 s, 66 models 0.5 s, building 0.7 s\n"
+  },
+  {
+   "name": "lagosrain: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.0s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "lagosrain: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

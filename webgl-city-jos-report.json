@@ -1,0 +1,59 @@
+{
+ "quality": "medium",
+ "pages": [
+  {
+   "id": "josterminus",
+   "area": [
+    "[Area] ng-jos-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 20.9 s: planning 20.3 s, 54 models 0.2 s, building 0.4 s\n",
+    "[Area] loading map 1 was up for 26.5 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (4, -7) took 158 ms\n"
+   ]
+  },
+  {
+   "id": "josfarin",
+   "area": [
+    "[Area] ng-jos-city is driven in areas: loading map every 1500 m from the middle of an area\n",
+    "[Area] prepared 421 new chunks (421 planned) within 2200 m in 14.1 s: planning 13.0 s, 45 models 0.3 s, building 0.7 s\n",
+    "[Area] loading map 1 was up for 19.6 s (start of the drive)\n"
+   ],
+   "slow": [
+    "[World] slow stage: Props of chunk (-13, 15) took 68 ms\n"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "name": "josterminus: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 20.9 s: planning 20.3 s, 54 models 0.2 s, building 0.4 s\n"
+  },
+  {
+   "name": "josterminus: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.1s at y=9.96; vehicle released\n"
+  },
+  {
+   "name": "josterminus: nothing threw",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "josfarin: the area was prepared",
+   "ok": true,
+   "detail": "[Area] prepared 421 new chunks (421 planned) within 2200 m in 14.1 s: planning 13.0 s, 45 models 0.3 s, building 0.7 s\n"
+  },
+  {
+   "name": "josfarin: the vehicle stood on real ground and was held",
+   "ok": true,
+   "detail": "[Drive] ground ready after 0.1s at y=9.99; vehicle released\n"
+  },
+  {
+   "name": "josfarin: nothing threw",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
