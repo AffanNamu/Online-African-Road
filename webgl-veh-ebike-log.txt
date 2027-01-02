@@ -1,0 +1,1346 @@
+car_saloon_01/ebike-day  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffers
+car_saloon_01/ebike-day GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_com
+car_saloon_01/ebike-day [Smoke] driving the test corridor ng-kano-city
+
+car_saloon_01/ebike-day [Render] tier=medium (url='http://127.0.0.1:38833/index.html?smoke=drive&vehicle=car_saloon_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=11&quality=medium&ebikes=1&style=hurried&hold=1&orbit=-32:10:5,148:11:5.5&watch=ebike_01,ebike_01') shadows=110m x2 msaa=2 renderScale=1.0 loadRadius=3 post=on (tonemap=True(neutral) grade=True vignette=True bloom=False) pip
+car_saloon_01/ebike-day [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+car_saloon_01/ebike-day [Light] sky=clouds (ARO/SkyClouds)
+
+car_saloon_01/ebike-day [Light] cloud sky detail=full
+
+car_saloon_01/ebike-day [Crowd] ready: 10 designs, budget 60 people within 140 m
+
+car_saloon_01/ebike-day [Crowd] real people: 10 designs, atlas 2048 px, LOD0 3577 / LOD1 1139 / far 365 triangles, own material=True
+
+car_saloon_01/ebike-day [Traffic] model car_saloon_01: triangles 0/24900/5919, 819 KB
+
+car_saloon_01/ebike-day [Light] grade postExposure=0.000 night=False hour=9.00
+
+car_saloon_01/ebike-day [Traffic] model aro_titan_560: triangles 33345/13533/8505, 1345 KB
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Smoke] drive scenario: skipping sign-in
+
+car_saloon_01/ebike-day [Vehicles] car_saloon_01 read from its vehicle file: 34 meshes, triangles 193141/92933/50645/34005, 6120 KB
+
+car_saloon_01/ebike-day [Camera] bound vehicle=Zuma Saloon category=Car view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+
+car_saloon_01/ebike-day [Crowd] agents=0 visible=0 tris=0 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=1.10
+
+car_saloon_01/ebike-day [Sound] engine Four for car_saloon_01: loops ready
+
+car_saloon_01/ebike-day [Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True
+
+car_saloon_01/ebike-day [Light] beam=Off lights=2 highBeamLamps=0
+
+car_saloon_01/ebike-day [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.14 on=False
+
+car_saloon_01/ebike-day [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.14 on=False
+
+car_saloon_01/ebike-day [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.0 lights=False t=0.02
+
+car_saloon_01/ebike-day [Traffic] model car_hatch_01: triangles 0/24049/5658, 800 KB
+
+car_saloon_01/ebike-day [Drive] ground ready after 3.5s at y=9.68; vehicle released
+
+car_saloon_01/ebike-day [Traffic] model van_family_01: triangles 0/26507/6270, 871 KB
+
+car_saloon_01/ebike-day [Drive] t=0.5 pos=(1418.0,11.42,1675.3) kmh=0.0 dist=0.3 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] model suv_family_01: triangles 0/24945/5860, 833 KB
+
+car_saloon_01/ebike-day [Traffic] model pickup_01: triangles 0/24437/5812, 811 KB
+
+car_saloon_01/ebike-day [Traffic] model car_lux_01: triangles 0/25267/5985, 839 KB
+
+car_saloon_01/ebike-day [Traffic] model keke_01: triangles 0/10809/3870, 465 KB
+
+car_saloon_01/ebike-day [Traffic] model okada_01: triangles 0/10740/3730, 432 KB
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=190023 drawEstimate=39 visibleRenderers=17 chunks=49 textures=211 textureMB=20.5 heapMB=43.8 avgFrameMs=668.1 engineDraws=65 engineTris=379589 setPass=26 instancedBuildings=0 instancedDraws=12 terrainTris=0 roadTris=7160 propTris=0 props=0 pending=294 buildMs=53 worstStageMs=19
+
+car_saloon_01/ebike-day [Traffic] model ebike_01: triangles 0/13884/4318, 476 KB
+
+car_saloon_01/ebike-day [Traffic] model van_danfo_01: triangles 0/15046/3576, 578 KB
+
+car_saloon_01/ebike-day [Drive] t=1.3 pos=(1418.0,9.98,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Traffic] model suv_sahel_01: triangles 0/26418/6376, 874 KB
+
+car_saloon_01/ebike-day [Crowd] agents=0 visible=0 tris=0 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=0.21
+
+car_saloon_01/ebike-day [Drive] smoke hold: pose snapped to the spawn point (moved 0.00 m, turned 0.0 deg)
+
+car_saloon_01/ebike-day [Drive] smoke hold: vehicle frozen at (1418.0,9.96,1675.3) yaw=303 upright=1.00 tries=0 for reproducible screenshots
+
+car_saloon_01/ebike-day [Traffic] model truck_light_01: triangles 0/24844/6002, 900 KB
+
+car_saloon_01/ebike-day [Traffic] model truck_medium_01: triangles 0/25283/6756, 932 KB
+
+car_saloon_01/ebike-day [Drive] t=2.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] model bus_city_01: triangles 0/19218/5462, 760 KB
+
+car_saloon_01/ebike-day [TrafficNet] ng-kano-city: drivers hurried; 5562 lanes and junction connectors, built in 151 ms; cap 40 vehicles
+
+car_saloon_01/ebike-day [Crowd] street sellers: 191 places where the traffic waits
+
+car_saloon_01/ebike-day [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok glow=0 ms=0.02 step=0.00
+
+car_saloon_01/ebike-day [TrafficNet] agents=1 main=0 roads=1 rings=0 junctions=0 waiting=0 target=40 cutins=0 squeezes=0 stops=0 horns=0
+
+car_saloon_01/ebike-day [Drive] t=2.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=192743 drawEstimate=45 visibleRenderers=18 chunks=49 textures=210 textureMB=20.5 heapMB=40.0 avgFrameMs=717.4 engineDraws=83 engineTris=388549 setPass=27 instancedBuildings=0 instancedDraws=12 terrainTris=0 roadTris=19988 propTris=0 props=0 pending=287 buildMs=127 worstStageMs=19
+
+car_saloon_01/ebike-day [Drive] t=3.7 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=0 visible=0 tris=0 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=6.54
+
+car_saloon_01/ebike-day [Review] shot 0 yaw=-32 height=10 distance=5
+
+car_saloon_01/ebike-day [Review] watching ebike_01 (asked for ebike_01)
+
+car_saloon_01/ebike-day [Drive] t=4.4 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=5.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=159324 drawEstimate=113 visibleRenderers=40 chunks=49 textures=210 textureMB=20.5 heapMB=40.9 avgFrameMs=467.9 engineDraws=187 engineTris=275258 setPass=28 instancedBuildings=0 instancedDraws=12 terrainTris=0 roadTris=36987 propTris=0 props=0 pending=276 buildMs=203 worstStageMs=19
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=5 lampBoxes=160 lampMaterials=ok glow=0 ms=0.07 step=1.08
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=40 rings=0 junctions=0 waiting=0 target=40 cutins=0 squeezes=0 stops=1 horns=0
+
+car_saloon_01/ebike-day [Drive] t=5.7 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=6.4 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=7.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=0 visible=0 tris=0 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=0.22
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=146982 drawEstimate=122 visibleRenderers=44 chunks=49 textures=210 textureMB=20.5 heapMB=42.1 avgFrameMs=540.5 engineDraws=180 engineTris=232838 setPass=31 instancedBuildings=0 instancedDraws=12 terrainTris=0 roadTris=45167 propTris=0 props=0 pending=267 buildMs=240 worstStageMs=19
+
+car_saloon_01/ebike-day [Drive] t=8.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=6 lampBoxes=160 lampMaterials=ok glow=7 ms=0.06 step=0.78
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=40 rings=0 junctions=0 waiting=0 target=40 cutins=0 squeezes=0 stops=1 horns=0
+
+car_saloon_01/ebike-day [Drive] t=9.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=10.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=11.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=143480 drawEstimate=125 visibleRenderers=42 chunks=49 textures=210 textureMB=20.5 heapMB=44.3 avgFrameMs=432.6 engineDraws=179 engineTris=204206 setPass=30 instancedBuildings=0 instancedDraws=12 terrainTris=0 roadTris=65091 propTris=0 props=0 pending=257 buildMs=300 worstStageMs=19
+
+car_saloon_01/ebike-day [Crowd] agents=0 visible=0 tris=0 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=0.19
+
+car_saloon_01/ebike-day [Drive] t=12.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=6 lampBoxes=160 lampMaterials=ok glow=3 ms=0.12 step=0.75
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=37 rings=0 junctions=3 waiting=1 target=40 cutins=0 squeezes=0 stops=2 horns=0
+
+car_saloon_01/ebike-day [Drive] t=13.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=214881 drawEstimate=163 visibleRenderers=47 chunks=49 textures=294 textureMB=20.5 heapMB=49.2 avgFrameMs=721.7 engineDraws=253 engineTris=332097 setPass=56 instancedBuildings=11 instancedDraws=31 terrainTris=3424 roadTris=72567 propTris=0 props=21 pending=114 buildMs=2290 worstStageMs=1946
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=106 visible=30 tris=47602 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=1.83
+
+car_saloon_01/ebike-day [Drive] t=14.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=6 lampBoxes=160 lampMaterials=ok glow=6 ms=0.02 step=0.79
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=39 rings=0 junctions=1 waiting=2 target=40 cutins=0 squeezes=0 stops=4 horns=0
+
+car_saloon_01/ebike-day [Drive] t=15.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=16.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=214898 drawEstimate=200 visibleRenderers=43 chunks=49 textures=400 textureMB=20.5 heapMB=51.8 avgFrameMs=351.4 engineDraws=360 engineTris=447048 setPass=80 instancedBuildings=45 instancedDraws=68 terrainTris=23424 roadTris=72567 propTris=0 props=211 pending=102 buildMs=2785 worstStageMs=1946
+
+car_saloon_01/ebike-day [Drive] t=16.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=367 visible=57 tris=61057 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=1.91
+
+car_saloon_01/ebike-day [Drive] t=17.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=7 lampBoxes=160 lampMaterials=ok glow=0 ms=0.02 step=0.99
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=39 rings=0 junctions=1 waiting=2 target=40 cutins=0 squeezes=0 stops=4 horns=0
+
+car_saloon_01/ebike-day [Drive] t=18.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=244541 drawEstimate=179 visibleRenderers=37 chunks=49 textures=426 textureMB=20.5 heapMB=52.6 avgFrameMs=573.7 engineDraws=335 engineTris=600311 setPass=78 instancedBuildings=51 instancedDraws=64 terrainTris=31978 roadTris=72567 propTris=0 props=306 pending=95 buildMs=2998 worstStageMs=1946
+
+car_saloon_01/ebike-day [Drive] t=18.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=19.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=20.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=526 visible=58 tris=61464 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=2.52
+
+car_saloon_01/ebike-day [Drive] t=20.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=253562 drawEstimate=185 visibleRenderers=39 chunks=49 textures=426 textureMB=20.5 heapMB=53.4 avgFrameMs=586.0 engineDraws=357 engineTris=590021 setPass=74 instancedBuildings=57 instancedDraws=64 terrainTris=34848 roadTris=72567 propTris=0 props=440 pending=88 buildMs=3145 worstStageMs=1946
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=8 lampBoxes=160 lampMaterials=ok glow=3 ms=0.09 step=1.00
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=39 rings=0 junctions=1 waiting=1 target=40 cutins=0 squeezes=0 stops=4 horns=0
+
+car_saloon_01/ebike-day [Drive] t=21.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=22.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=22.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=278621 drawEstimate=193 visibleRenderers=44 chunks=49 textures=426 textureMB=20.5 heapMB=53.3 avgFrameMs=675.2 engineDraws=352 engineTris=583431 setPass=72 instancedBuildings=59 instancedDraws=62 terrainTris=38668 roadTris=72567 propTris=0 props=473 pending=81 buildMs=3212 worstStageMs=1946
+
+car_saloon_01/ebike-day [Crowd] agents=685 visible=56 tris=62650 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=1.90
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=9 lampBoxes=160 lampMaterials=ok glow=6 ms=0.04 step=0.95
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=39 rings=0 junctions=1 waiting=2 target=40 cutins=0 squeezes=5 stops=4 horns=0
+
+car_saloon_01/ebike-day [Drive] t=23.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=24.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=24.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=268422 drawEstimate=190 visibleRenderers=44 chunks=49 textures=434 textureMB=20.5 heapMB=53.3 avgFrameMs=675.2 engineDraws=344 engineTris=547026 setPass=68 instancedBuildings=63 instancedDraws=64 terrainTris=41462 roadTris=72567 propTris=0 props=588 pending=75 buildMs=3355 worstStageMs=1946
+
+car_saloon_01/ebike-day [Drive] t=25.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=848 visible=55 tris=62249 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=1.83
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=9 lampBoxes=160 lampMaterials=ok glow=8 ms=0.06 step=0.79
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=38 rings=0 junctions=2 waiting=2 target=40 cutins=0 squeezes=6 stops=4 horns=1
+
+car_saloon_01/ebike-day [Drive] t=26.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=26.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] model stand_tyres_01: triangles 0/8305/2212, 302 KB
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=384841 drawEstimate=244 visibleRenderers=65 chunks=49 textures=434 textureMB=20.5 heapMB=57.4 avgFrameMs=655.7 engineDraws=441 engineTris=776507 setPass=77 instancedBuildings=104 instancedDraws=82 terrainTris=45294 roadTris=72567 propTris=0 props=717 pending=67 buildMs=3524 worstStageMs=1946
+
+car_saloon_01/ebike-day [Drive] t=27.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=28.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=1008 visible=57 tris=66392 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=2.86
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=9 lampBoxes=160 lampMaterials=ok glow=6 ms=0.07 step=0.89
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=39 rings=0 junctions=1 waiting=2 target=40 cutins=0 squeezes=6 stops=4 horns=2
+
+car_saloon_01/ebike-day [Drive] t=28.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=370979 drawEstimate=243 visibleRenderers=65 chunks=49 textures=442 textureMB=20.5 heapMB=59.0 avgFrameMs=759.8 engineDraws=427 engineTris=761665 setPass=77 instancedBuildings=94 instancedDraws=75 terrainTris=45854 roadTris=83597 propTris=0 props=798 pending=60 buildMs=3647 worstStageMs=1946
+
+car_saloon_01/ebike-day [Drive] t=29.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=30.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=11 lampBoxes=160 lampMaterials=ok glow=1 ms=0.03 step=0.90
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=39 rings=0 junctions=1 waiting=2 target=40 cutins=0 squeezes=6 stops=4 horns=3
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=1100 visible=55 tris=62476 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=2.27
+
+car_saloon_01/ebike-day [Drive] t=30.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=369851 drawEstimate=250 visibleRenderers=67 chunks=49 textures=442 textureMB=20.5 heapMB=57.7 avgFrameMs=825.4 engineDraws=412 engineTris=675627 setPass=77 instancedBuildings=93 instancedDraws=70 terrainTris=46410 roadTris=91465 propTris=0 props=860 pending=54 buildMs=3744 worstStageMs=1946
+
+car_saloon_01/ebike-day [Drive] t=31.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=32.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=11 lampBoxes=160 lampMaterials=ok glow=0 ms=0.06 step=0.97
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=38 rings=0 junctions=2 waiting=1 target=40 cutins=0 squeezes=10 stops=4 horns=4
+
+car_saloon_01/ebike-day [Drive] t=32.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=337336 drawEstimate=248 visibleRenderers=62 chunks=49 textures=448 textureMB=20.5 heapMB=58.1 avgFrameMs=715.3 engineDraws=398 engineTris=544102 setPass=77 instancedBuildings=95 instancedDraws=70 terrainTris=47246 roadTris=98347 propTris=0 props=930 pending=46 buildMs=3848 worstStageMs=1946
+
+car_saloon_01/ebike-day [Crowd] agents=1245 visible=55 tris=63580 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=2.67
+
+car_saloon_01/ebike-day [Drive] t=33.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=34.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=34.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=332574 drawEstimate=254 visibleRenderers=57 chunks=49 textures=456 textureMB=20.5 heapMB=60.1 avgFrameMs=670.3 engineDraws=423 engineTris=563696 setPass=76 instancedBuildings=99 instancedDraws=77 terrainTris=48364 roadTris=106181 propTris=0 props=1016 pending=37 buildMs=3955 worstStageMs=1946
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=12 lampBoxes=160 lampMaterials=ok glow=0 ms=0.06 step=0.85
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=36 rings=0 junctions=4 waiting=2 target=40 cutins=0 squeezes=14 stops=5 horns=6
+
+car_saloon_01/ebike-day [Drive] t=35.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=1398 visible=55 tris=63580 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=2.40
+
+car_saloon_01/ebike-day [Drive] t=36.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=36.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=300528 drawEstimate=270 visibleRenderers=61 chunks=49 textures=456 textureMB=20.5 heapMB=54.9 avgFrameMs=621.3 engineDraws=452 engineTris=475204 setPass=84 instancedBuildings=99 instancedDraws=88 terrainTris=49204 roadTris=115399 propTris=0 props=1116 pending=28 buildMs=4095 worstStageMs=1946
+
+car_saloon_01/ebike-day [Drive] t=37.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=12 lampBoxes=160 lampMaterials=ok glow=0 ms=0.34 step=1.02
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=38 rings=0 junctions=2 waiting=2 target=40 cutins=0 squeezes=14 stops=6 horns=7
+
+car_saloon_01/ebike-day [Drive] t=38.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=1517 visible=57 tris=63243 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=3.49
+
+car_saloon_01/ebike-day [Drive] t=38.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=39.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=400502 drawEstimate=309 visibleRenderers=78 chunks=49 textures=478 textureMB=20.5 heapMB=57.2 avgFrameMs=641.9 engineDraws=516 engineTris=655458 setPass=85 instancedBuildings=99 instancedDraws=94 terrainTris=50044 roadTris=121251 propTris=0 props=1231 pending=19 buildMs=4257 worstStageMs=1946
+
+car_saloon_01/ebike-day [Drive] t=40.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=13 lampBoxes=160 lampMaterials=ok glow=0 ms=0.03 step=1.06
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=38 rings=0 junctions=2 waiting=3 target=40 cutins=0 squeezes=14 stops=6 horns=8
+
+car_saloon_01/ebike-day [Drive] t=40.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=1658 visible=58 tris=61004 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=3.25
+
+car_saloon_01/ebike-day [Drive] t=41.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=340419 drawEstimate=309 visibleRenderers=76 chunks=49 textures=486 textureMB=20.5 heapMB=63.1 avgFrameMs=680.9 engineDraws=508 engineTris=596764 setPass=84 instancedBuildings=96 instancedDraws=92 terrainTris=51444 roadTris=133015 propTris=0 props=1359 pending=6 buildMs=4408 worstStageMs=1946
+
+car_saloon_01/ebike-day [Review] shot 1 yaw=148 height=11 distance=5.5
+
+car_saloon_01/ebike-day [Review] watching ebike_01 (asked for ebike_01)
+
+car_saloon_01/ebike-day [Drive] t=42.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=13 lampBoxes=160 lampMaterials=ok glow=0 ms=0.07 step=0.78
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=38 rings=0 junctions=2 waiting=2 target=40 cutins=0 squeezes=14 stops=6 horns=10
+
+car_saloon_01/ebike-day [Drive] t=42.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=43.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=304744 drawEstimate=240 visibleRenderers=70 chunks=49 textures=486 textureMB=20.5 heapMB=59.3 avgFrameMs=811.4 engineDraws=427 engineTris=561470 setPass=85 instancedBuildings=73 instancedDraws=77 terrainTris=52004 roadTris=139159 propTris=0 props=1385 pending=1 buildMs=4468 worstStageMs=1946
+
+car_saloon_01/ebike-day [Crowd] agents=1799 visible=58 tris=59307 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=2.37
+
+car_saloon_01/ebike-day [Drive] t=44.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=44.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=13 lampBoxes=160 lampMaterials=ok glow=8 ms=0.03 step=0.99
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=40 rings=0 junctions=0 waiting=1 target=40 cutins=0 squeezes=14 stops=6 horns=13
+
+car_saloon_01/ebike-day [Drive] t=45.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=304858 drawEstimate=246 visibleRenderers=71 chunks=49 textures=486 textureMB=20.5 heapMB=56.0 avgFrameMs=587.9 engineDraws=444 engineTris=620276 setPass=90 instancedBuildings=72 instancedDraws=82 terrainTris=52004 roadTris=139159 propTris=0 props=1421 pending=0 buildMs=4497 worstStageMs=1946
+
+car_saloon_01/ebike-day [Drive] t=46.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Light] hour=11.000 source=url night=False elev=0.966 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) 
+car_saloon_01/ebike-day [Crowd] agents=1799 visible=57 tris=58210 density=1.00 hour=11.0 transient=0 people=real react=0 ran=0 pushed=0 ms=2.49
+
+car_saloon_01/ebike-day [Drive] t=46.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Drive] t=47.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=49 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-day [Perf] tier=medium visibleTris=307779 drawEstimate=237 visibleRenderers=68 chunks=49 textures=486 textureMB=20.5 heapMB=57.4 avgFrameMs=703.0 engineDraws=447 engineTris=630572 setPass=93 instancedBuildings=72 instancedDraws=81 terrainTris=52004 roadTris=139159 propTris=0 props=1421 pending=0 buildMs=4497 worstStageMs=1946
+
+car_saloon_01/ebike-day [Traffic] active=40 pooled=15 lampBoxes=160 lampMaterials=ok glow=8 ms=0.09 step=0.71
+
+car_saloon_01/ebike-day [TrafficNet] agents=40 main=0 roads=37 rings=0 junctions=3 waiting=1 target=40 cutins=0 squeezes=14 stops=6 horns=16
+
+car_saloon_01/ebike-night  EXT_clip_control EXT_color_buffer_float EXT_color_buffer_half_float EXT_conservative_depth EXT_depth_clamp EXT_disjoint_timer_query_webgl2 EXT_float_blend EXT_polygon_offset_clamp EXT_texture_compression_bptc EXT_texture_compression_rgtc EXT_texture_filter_anisotropic EXT_texture_mirror_clamp_to_edge EXT_texture_norm16 NV_shader_noperspective_interpolation OES_draw_buffe
+car_saloon_01/ebike-night GL_EXT_texture_compression_rgtc GL_EXT_texture_filter_anisotropic GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_NV_shader_noperspective_interpolation GL_OES_draw_buffers_indexed GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_texture_float_linear GL_OVR_multiview2 GL_WEBGL_clip_cull_distance GL_WEBGL_compressed_texture_astc GL_WEBGL_c
+car_saloon_01/ebike-night [Smoke] driving the test corridor ng-kano-city
+
+car_saloon_01/ebike-night [Render] tier=low (url='http://127.0.0.1:38833/index.html?smoke=drive&vehicle=car_saloon_01&route=ng-kano-city&corridor=fi02_street_1&start=400&hour=20.5&quality=low&ebikes=1&style=hurried&hold=1&orbit=-32:10:5,148:11:5.5&watch=ebike_01,ebike_01,car_lux_01,van_danfo_01') shadows=60m x1 msaa=1 renderScale=0.8 loadRadius=2 post=on (tonemap=True(neutral) grade=False vignette
+car_saloon_01/ebike-night [Camera] manager ready on 'Main Camera' tag=MainCamera isMainCamera=True cameras=1
+
+car_saloon_01/ebike-night [Light] sky=clouds (ARO/SkyClouds)
+
+car_saloon_01/ebike-night [Light] cloud sky detail=low
+
+car_saloon_01/ebike-night [Crowd] ready: 10 designs, budget 20 people within 140 m
+
+car_saloon_01/ebike-night [Crowd] real people: 10 designs, atlas 2048 px, LOD0 3577 / LOD1 1139 / far 365 triangles, own material=True
+
+car_saloon_01/ebike-night [Traffic] model car_saloon_01: triangles 0/24900/5919, 819 KB
+
+car_saloon_01/ebike-night [Traffic] model aro_titan_560: triangles 33345/13533/8505, 1345 KB
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Light] lamps auto on=True hour=20.500 lampFactor=1.000
+
+car_saloon_01/ebike-night [Smoke] drive scenario: skipping sign-in
+
+car_saloon_01/ebike-night [Vehicles] car_saloon_01 read from its vehicle file: 34 meshes, triangles 193141/92933/50645/34005, 6120 KB
+
+car_saloon_01/ebike-night [Camera] bound vehicle=Zuma Saloon category=Car view=RearChase available=8/8 cockpitAnchor=True bumperAnchor=True driverRig=complete
+
+car_saloon_01/ebike-night [Crowd] agents=0 visible=0 tris=0 density=0.60 hour=20.5 transient=0 people=real react=0 ran=0 pushed=0 ms=1.00
+
+car_saloon_01/ebike-night [Sound] engine Four for car_saloon_01: loops ready
+
+car_saloon_01/ebike-night [Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True
+
+car_saloon_01/ebike-night [Light] beam=Low lights=2 highBeamLamps=0
+
+car_saloon_01/ebike-night [Light] lamp low 0 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.14 on=False
+
+car_saloon_01/ebike-night [Light] lamp low 1 intensity=240 range=100 angle=55 pitchDown=1.5 height=12.14 on=False
+
+car_saloon_01/ebike-night [Light] headlights on=True lights=2 type=Spot angle=55 range=100 intensity=240.0 enabled=True pixelLightCount=2
+
+car_saloon_01/ebike-night [Light] rear indicatorLeft=False indicatorRight=False hazard=False indicatorState=0 brakeLamp=False tailLevel=0.2 lights=True t=0.02
+
+car_saloon_01/ebike-night [Traffic] model car_hatch_01: triangles 0/24049/5658, 800 KB
+
+car_saloon_01/ebike-night [Drive] ground ready after 3.2s at y=9.68; vehicle released
+
+car_saloon_01/ebike-night [Traffic] model van_family_01: triangles 0/26507/6270, 871 KB
+
+car_saloon_01/ebike-night [Drive] t=0.4 pos=(1418.0,11.45,1675.3) kmh=0.0 dist=0.4 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] model suv_family_01: triangles 0/24945/5860, 833 KB
+
+car_saloon_01/ebike-night [Traffic] model pickup_01: triangles 0/24437/5812, 811 KB
+
+car_saloon_01/ebike-night [Traffic] model car_lux_01: triangles 0/25267/5985, 839 KB
+
+car_saloon_01/ebike-night [Traffic] model keke_01: triangles 0/10809/3870, 465 KB
+
+car_saloon_01/ebike-night [Traffic] model okada_01: triangles 0/10740/3730, 432 KB
+
+car_saloon_01/ebike-night [Traffic] model ebike_01: triangles 0/13884/4318, 476 KB
+
+car_saloon_01/ebike-night [Traffic] model van_danfo_01: triangles 0/15046/3576, 578 KB
+
+car_saloon_01/ebike-night [Traffic] model suv_sahel_01: triangles 0/26418/6376, 874 KB
+
+car_saloon_01/ebike-night [Traffic] model truck_light_01: triangles 0/24844/6002, 900 KB
+
+car_saloon_01/ebike-night [Drive] t=1.4 pos=(1418.0,9.98,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=190005 drawEstimate=34 visibleRenderers=18 chunks=25 textures=209 textureMB=8.1 heapMB=43.6 avgFrameMs=534.1 engineDraws=43 engineTris=212237 setPass=22 instancedBuildings=0 instancedDraws=8 terrainTris=0 roadTris=16916 propTris=0 props=0 pending=158 buildMs=79 worstStageMs=13
+
+car_saloon_01/ebike-night [Traffic] model truck_medium_01: triangles 0/25283/6756, 932 KB
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Traffic] model bus_city_01: triangles 0/19218/5462, 760 KB
+
+car_saloon_01/ebike-night [Crowd] agents=0 visible=0 tris=0 density=0.60 hour=20.5 transient=0 people=real react=0 ran=0 pushed=0 ms=0.22
+
+car_saloon_01/ebike-night [TrafficNet] ng-kano-city: drivers hurried; 5562 lanes and junction connectors, built in 127 ms; cap 20 vehicles
+
+car_saloon_01/ebike-night [Crowd] street sellers: 191 places where the traffic waits
+
+car_saloon_01/ebike-night [Traffic] active=0 pooled=0 lampBoxes=0 lampMaterials=ok glow=0 ms=0.01 step=0.00
+
+car_saloon_01/ebike-night [TrafficNet] agents=1 main=0 roads=1 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=0 horns=0
+
+car_saloon_01/ebike-night [Drive] t=2.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] smoke hold: pose snapped to the spawn point (moved 0.00 m, turned 0.0 deg)
+
+car_saloon_01/ebike-night [Drive] smoke hold: vehicle frozen at (1418.0,9.96,1675.3) yaw=303 upright=1.00 tries=0 for reproducible screenshots
+
+car_saloon_01/ebike-night [Drive] t=3.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=4.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=5.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=221580 drawEstimate=50 visibleRenderers=26 chunks=25 textures=209 textureMB=8.1 heapMB=40.8 avgFrameMs=263.7 engineDraws=58 engineTris=243812 setPass=27 instancedBuildings=0 instancedDraws=8 terrainTris=0 roadTris=47823 propTris=0 props=0 pending=140 buildMs=197 worstStageMs=16
+
+car_saloon_01/ebike-night [Drive] t=6.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=0 visible=0 tris=0 density=0.60 hour=20.5 transient=0 people=real react=0 ran=0 pushed=0 ms=3.74
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=4 lampBoxes=80 lampMaterials=ok glow=32 ms=0.06 step=0.40
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=0 stops=1 horns=0
+
+car_saloon_01/ebike-night [Review] shot 0 yaw=-32 height=10 distance=5
+
+car_saloon_01/ebike-night [Review] watching ebike_01 (asked for ebike_01)
+
+car_saloon_01/ebike-night [Drive] t=7.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=8.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=9.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=65612 drawEstimate=49 visibleRenderers=14 chunks=25 textures=209 textureMB=8.1 heapMB=44.0 avgFrameMs=355.8 engineDraws=55 engineTris=67262 setPass=19 instancedBuildings=0 instancedDraws=8 terrainTris=0 roadTris=65091 propTris=0 props=0 pending=127 buildMs=263 worstStageMs=16
+
+car_saloon_01/ebike-night [Drive] t=10.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=38 visible=18 tris=29808 density=0.60 hour=20.5 transient=0 people=real react=0 ran=0 pushed=0 ms=0.38
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=12 lampBoxes=80 lampMaterials=ok glow=20 ms=0.09 step=0.36
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=2 horns=0
+
+car_saloon_01/ebike-night [Drive] t=11.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=119355 drawEstimate=70 visibleRenderers=21 chunks=25 textures=263 textureMB=8.1 heapMB=47.8 avgFrameMs=575.6 engineDraws=76 engineTris=121021 setPass=24 instancedBuildings=2 instancedDraws=14 terrainTris=1916 roadTris=72567 propTris=0 props=16 pending=47 buildMs=2059 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=12.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=13.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=14.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=396 visible=20 tris=23769 density=0.60 hour=20.5 transient=0 people=real react=0 ran=0 pushed=0 ms=0.85
+
+car_saloon_01/ebike-night [Drive] t=15.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=116025 drawEstimate=88 visibleRenderers=23 chunks=25 textures=409 textureMB=8.1 heapMB=52.9 avgFrameMs=201.1 engineDraws=94 engineTris=111072 setPass=43 instancedBuildings=17 instancedDraws=34 terrainTris=9974 roadTris=72567 propTris=0 props=327 pending=22 buildMs=2650 worstStageMs=1760
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=12 lampBoxes=80 lampMaterials=ok glow=24 ms=0.06 step=0.42
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=18 rings=0 junctions=2 waiting=0 target=20 cutins=0 squeezes=0 stops=2 horns=0
+
+car_saloon_01/ebike-night [Drive] t=16.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=17.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=18.7 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=165326 drawEstimate=141 visibleRenderers=50 chunks=25 textures=425 textureMB=8.1 heapMB=50.4 avgFrameMs=276.0 engineDraws=148 engineTris=166144 setPass=49 instancedBuildings=29 instancedDraws=48 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=26942 density=0.60 hour=20.5 transient=0 people=real react=0 ran=0 pushed=0 ms=1.19
+
+car_saloon_01/ebike-night [Drive] t=19.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=12 lampBoxes=80 lampMaterials=ok glow=10 ms=0.07 step=0.32
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=0 stops=2 horns=0
+
+car_saloon_01/ebike-night [Drive] t=21.0 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=22.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=23.4 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=175183 drawEstimate=143 visibleRenderers=52 chunks=25 textures=425 textureMB=8.1 heapMB=51.4 avgFrameMs=270.0 engineDraws=150 engineTris=176217 setPass=53 instancedBuildings=31 instancedDraws=48 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=24.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=27186 density=0.60 hour=20.5 transient=0 people=real react=0 ran=0 pushed=0 ms=1.79
+
+car_saloon_01/ebike-night [Review] watching ebike_01 (asked for ebike_01)
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=4 ms=0.02 step=0.37
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=4 horns=0
+
+car_saloon_01/ebike-night [Drive] t=25.7 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=27.0 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=108344 drawEstimate=56 visibleRenderers=19 chunks=25 textures=425 textureMB=8.1 heapMB=57.9 avgFrameMs=307.3 engineDraws=62 engineTris=109438 setPass=27 instancedBuildings=12 instancedDraws=17 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=28.0 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=29.0 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=27173 density=0.60 hour=20.5 transient=0 people=real react=1 ran=1 pushed=0 ms=1.36
+
+car_saloon_01/ebike-night [Drive] t=30.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=36 ms=0.04 step=0.48
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=0 stops=4 horns=1
+
+car_saloon_01/ebike-night [Drive] t=31.3 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=118623 drawEstimate=62 visibleRenderers=23 chunks=25 textures=425 textureMB=8.1 heapMB=56.9 avgFrameMs=271.8 engineDraws=68 engineTris=113649 setPass=24 instancedBuildings=13 instancedDraws=15 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=32.4 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=33.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=34.7 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=17137 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.42
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=20 ms=0.05 step=0.45
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=4 horns=3
+
+car_saloon_01/ebike-night [Drive] t=35.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=104091 drawEstimate=58 visibleRenderers=22 chunks=25 textures=425 textureMB=8.1 heapMB=52.7 avgFrameMs=246.6 engineDraws=64 engineTris=95100 setPass=27 instancedBuildings=13 instancedDraws=15 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=37.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=38.4 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=39.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=19463 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.50
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=105630 drawEstimate=64 visibleRenderers=25 chunks=25 textures=425 textureMB=8.1 heapMB=54.4 avgFrameMs=241.8 engineDraws=70 engineTris=98957 setPass=26 instancedBuildings=12 instancedDraws=16 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=12 ms=0.01 step=0.47
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=0 stops=5 horns=6
+
+car_saloon_01/ebike-night [Drive] t=40.7 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=42.0 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=43.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Review] watching ebike_01 (asked for ebike_01)
+
+car_saloon_01/ebike-night [Traffic] model stand_tyres_01: triangles 0/8305/2212, 302 KB
+
+car_saloon_01/ebike-night [Drive] t=44.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=141305 drawEstimate=110 visibleRenderers=28 chunks=25 textures=425 textureMB=8.1 heapMB=52.7 avgFrameMs=245.6 engineDraws=113 engineTris=141886 setPass=47 instancedBuildings=34 instancedDraws=41 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=26661 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.51
+
+car_saloon_01/ebike-night [Drive] t=45.4 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=34 ms=0.18 step=0.53
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=9
+
+car_saloon_01/ebike-night [Drive] t=46.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=47.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=163856 drawEstimate=127 visibleRenderers=40 chunks=25 textures=425 textureMB=8.1 heapMB=54.5 avgFrameMs=303.1 engineDraws=130 engineTris=164546 setPass=48 instancedBuildings=25 instancedDraws=39 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=48.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=28134 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.19
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=30 ms=0.03 step=0.58
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=17 rings=0 junctions=3 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=12
+
+car_saloon_01/ebike-night [Drive] t=49.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=49.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=163856 drawEstimate=127 visibleRenderers=40 chunks=25 textures=425 textureMB=8.1 heapMB=55.4 avgFrameMs=782.5 engineDraws=130 engineTris=165890 setPass=48 instancedBuildings=25 instancedDraws=39 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=50.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=51.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=24851 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.04
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=30 ms=0.04 step=0.57
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=13
+
+car_saloon_01/ebike-night [Drive] t=52.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=163856 drawEstimate=127 visibleRenderers=40 chunks=25 textures=425 textureMB=8.1 heapMB=51.1 avgFrameMs=531.4 engineDraws=130 engineTris=162607 setPass=48 instancedBuildings=25 instancedDraws=39 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=53.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=54.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=28 ms=0.04 step=0.70
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=17
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=24851 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.09
+
+car_saloon_01/ebike-night [Drive] t=55.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=199867 drawEstimate=140 visibleRenderers=46 chunks=25 textures=425 textureMB=8.1 heapMB=52.4 avgFrameMs=482.6 engineDraws=143 engineTris=198614 setPass=48 instancedBuildings=25 instancedDraws=39 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=56.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=57.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=58.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=28 ms=0.04 step=0.61
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=21
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=28132 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.87
+
+car_saloon_01/ebike-night [Drive] t=58.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=179479 drawEstimate=134 visibleRenderers=44 chunks=25 textures=425 textureMB=8.1 heapMB=53.8 avgFrameMs=494.3 engineDraws=137 engineTris=181507 setPass=48 instancedBuildings=25 instancedDraws=39 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=59.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=60.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=60.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=61.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=179479 drawEstimate=134 visibleRenderers=44 chunks=25 textures=425 textureMB=8.1 heapMB=55.0 avgFrameMs=501.9 engineDraws=137 engineTris=178454 setPass=48 instancedBuildings=25 instancedDraws=39 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=28 ms=0.05 step=0.47
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=24
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=25079 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.65
+
+car_saloon_01/ebike-night [Drive] t=62.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=63.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=63.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=179479 drawEstimate=134 visibleRenderers=44 chunks=25 textures=425 textureMB=8.1 heapMB=51.1 avgFrameMs=503.1 engineDraws=137 engineTris=177668 setPass=48 instancedBuildings=25 instancedDraws=39 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Review] shot 1 yaw=148 height=11 distance=5.5
+
+car_saloon_01/ebike-night [Review] watching ebike_01 (asked for ebike_01)
+
+car_saloon_01/ebike-night [Drive] t=64.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=13 lampBoxes=80 lampMaterials=ok glow=26 ms=0.03 step=0.47
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=27
+
+car_saloon_01/ebike-night [Drive] t=65.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=24301 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.34
+
+car_saloon_01/ebike-night [Drive] t=66.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=67.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=302898 drawEstimate=124 visibleRenderers=43 chunks=25 textures=425 textureMB=8.1 heapMB=52.5 avgFrameMs=500.1 engineDraws=132 engineTris=318402 setPass=69 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] draws by owner: instanced buildings 52, Roads 29, Traffic/near 9, Terrain 8, Zuma Saloon/wheel 4, Traffic/wheel 4, Traffic/far 2, Zuma Saloon/steering 1, Zuma Saloon/brake 1, Zuma Saloon/right 1, TrafficGlow 1, RoadsideStands/far 1, Zuma Saloon/reverse 1, Zuma Saloon/screen 1, Zuma Saloon/display 1
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 302898 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=68.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=14 lampBoxes=80 lampMaterials=ok glow=28 ms=0.01 step=0.43
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=31
+
+car_saloon_01/ebike-night [Drive] t=68.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=20374 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.73
+
+car_saloon_01/ebike-night [Drive] t=69.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=302898 drawEstimate=124 visibleRenderers=43 chunks=25 textures=425 textureMB=8.1 heapMB=53.5 avgFrameMs=618.3 engineDraws=132 engineTris=317714 setPass=69 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] draws by owner: instanced buildings 52, Roads 29, Traffic/near 9, Terrain 8, Zuma Saloon/wheel 4, Traffic/wheel 4, Traffic/far 2, Zuma Saloon/steering 1, Zuma Saloon/brake 1, Zuma Saloon/right 1, TrafficGlow 1, RoadsideStands/far 1, Zuma Saloon/reverse 1, Zuma Saloon/screen 1, Zuma Saloon/display 1
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 302898 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=70.3 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=71.0 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=15 lampBoxes=80 lampMaterials=ok glow=26 ms=0.02 step=0.55
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=36
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=20186 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=2.50
+
+car_saloon_01/ebike-night [Drive] t=71.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=72.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=302898 drawEstimate=124 visibleRenderers=43 chunks=25 textures=425 textureMB=8.1 heapMB=54.6 avgFrameMs=517.0 engineDraws=132 engineTris=317530 setPass=69 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] draws by owner: instanced buildings 52, Roads 29, Traffic/near 9, Terrain 8, Zuma Saloon/wheel 4, Traffic/wheel 4, Traffic/far 2, Zuma Saloon/steering 1, Zuma Saloon/brake 1, Zuma Saloon/right 1, TrafficGlow 1, RoadsideStands/far 1, Zuma Saloon/reverse 1, Zuma Saloon/screen 1, Zuma Saloon/display 1
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 302898 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=72.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=73.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=16 lampBoxes=80 lampMaterials=ok glow=28 ms=0.01 step=0.55
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=39
+
+car_saloon_01/ebike-night [Drive] t=74.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=296896 drawEstimate=123 visibleRenderers=42 chunks=25 textures=425 textureMB=8.1 heapMB=55.6 avgFrameMs=596.7 engineDraws=131 engineTris=312306 setPass=67 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] draws by owner: instanced buildings 52, Roads 29, Traffic/near 9, Terrain 8, Zuma Saloon/wheel 4, Traffic/wheel 4, StreetLights/LampGlow 1, Crowd 1, Zuma Saloon/body 1, Zuma Saloon/head 1, Zuma Saloon/left 1, Zuma Saloon/LampGlow 1, Zuma Saloon/display 1, Traffic/far 1, Zuma Saloon/reverse 1
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 296896 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=20964 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.54
+
+car_saloon_01/ebike-night [Drive] t=74.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=75.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=76.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=76.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=296896 drawEstimate=123 visibleRenderers=42 chunks=25 textures=425 textureMB=8.1 heapMB=51.7 avgFrameMs=588.0 engineDraws=131 engineTris=312435 setPass=67 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] draws by owner: instanced buildings 52, Roads 29, Traffic/near 9, Terrain 8, Zuma Saloon/wheel 4, Traffic/wheel 4, StreetLights/LampGlow 1, Crowd 1, Zuma Saloon/body 1, Zuma Saloon/head 1, Zuma Saloon/left 1, Zuma Saloon/LampGlow 1, Zuma Saloon/display 1, Traffic/far 1, Zuma Saloon/reverse 1
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 296896 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=17 lampBoxes=80 lampMaterials=ok glow=28 ms=0.02 step=0.64
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=43
+
+car_saloon_01/ebike-night [Drive] t=77.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=21093 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.43
+
+car_saloon_01/ebike-night [Drive] t=78.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=78.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=296896 drawEstimate=123 visibleRenderers=42 chunks=25 textures=425 textureMB=8.1 heapMB=52.6 avgFrameMs=584.9 engineDraws=131 engineTris=312431 setPass=67 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] draws by owner: instanced buildings 52, Roads 29, Traffic/near 9, Terrain 8, Zuma Saloon/wheel 4, Traffic/wheel 4, StreetLights/LampGlow 1, Crowd 1, Zuma Saloon/body 1, Zuma Saloon/head 1, Zuma Saloon/left 1, Zuma Saloon/LampGlow 1, Zuma Saloon/display 1, Traffic/far 1, Zuma Saloon/reverse 1
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 296896 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=79.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=17 lampBoxes=80 lampMaterials=ok glow=28 ms=0.01 step=0.44
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=46
+
+car_saloon_01/ebike-night [Drive] t=80.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=21820 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.47
+
+car_saloon_01/ebike-night [Drive] t=80.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=81.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=296896 drawEstimate=123 visibleRenderers=42 chunks=25 textures=425 textureMB=8.1 heapMB=53.7 avgFrameMs=591.0 engineDraws=131 engineTris=313162 setPass=67 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 296896 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=82.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=18 lampBoxes=80 lampMaterials=ok glow=28 ms=0.02 step=0.55
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=49
+
+car_saloon_01/ebike-night [Drive] t=82.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=83.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=21781 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.57
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=301214 drawEstimate=125 visibleRenderers=43 chunks=25 textures=425 textureMB=8.1 heapMB=54.8 avgFrameMs=587.1 engineDraws=133 engineTris=317441 setPass=67 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 301214 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=84.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=84.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=85.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=19 lampBoxes=80 lampMaterials=ok glow=26 ms=0.04 step=0.53
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=52
+
+car_saloon_01/ebike-night [Drive] t=86.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=301214 drawEstimate=125 visibleRenderers=43 chunks=25 textures=425 textureMB=8.1 heapMB=51.3 avgFrameMs=588.1 engineDraws=133 engineTris=322773 setPass=67 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 301214 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=27109 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=2.28
+
+car_saloon_01/ebike-night [Drive] t=86.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=87.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=88.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=19 lampBoxes=80 lampMaterials=ok glow=36 ms=0.05 step=0.56
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=54
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=301214 drawEstimate=125 visibleRenderers=43 chunks=25 textures=425 textureMB=8.1 heapMB=51.9 avgFrameMs=586.1 engineDraws=133 engineTris=322785 setPass=67 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 301214 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=88.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=89.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=27608 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=2.44
+
+car_saloon_01/ebike-night [Drive] t=90.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=90.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=301214 drawEstimate=125 visibleRenderers=43 chunks=25 textures=425 textureMB=8.1 heapMB=52.9 avgFrameMs=593.1 engineDraws=133 engineTris=323292 setPass=67 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 301214 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=19 lampBoxes=80 lampMaterials=ok glow=40 ms=0.02 step=0.52
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=59
+
+car_saloon_01/ebike-night [Drive] t=91.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=92.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=27660 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.88
+
+car_saloon_01/ebike-night [Drive] t=92.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=301214 drawEstimate=125 visibleRenderers=43 chunks=25 textures=425 textureMB=8.1 heapMB=53.9 avgFrameMs=585.4 engineDraws=133 engineTris=323354 setPass=67 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 301214 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=93.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=19 lampBoxes=80 lampMaterials=ok glow=46 ms=0.03 step=0.52
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=63
+
+car_saloon_01/ebike-night [Drive] t=94.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=94.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=95.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=296896 drawEstimate=123 visibleRenderers=42 chunks=25 textures=425 textureMB=8.1 heapMB=55.0 avgFrameMs=587.4 engineDraws=131 engineTris=319054 setPass=67 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 296896 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=27660 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=2.52
+
+car_saloon_01/ebike-night [Drive] t=96.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=96.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=19 lampBoxes=80 lampMaterials=ok glow=54 ms=0.02 step=0.59
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=67
+
+car_saloon_01/ebike-night [Drive] t=97.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=293320 drawEstimate=122 visibleRenderers=41 chunks=25 textures=425 textureMB=8.1 heapMB=51.3 avgFrameMs=591.0 engineDraws=130 engineTris=315535 setPass=65 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 293320 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=98.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=28145 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.41
+
+car_saloon_01/ebike-night [Drive] t=98.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=99.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=19 lampBoxes=80 lampMaterials=ok glow=54 ms=0.03 step=0.54
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=5 horns=71
+
+car_saloon_01/ebike-night [Drive] t=100.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=293320 drawEstimate=122 visibleRenderers=41 chunks=25 textures=425 textureMB=8.1 heapMB=52.1 avgFrameMs=585.0 engineDraws=130 engineTris=316740 setPass=65 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 293320 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=100.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=101.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=28922 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.87
+
+car_saloon_01/ebike-night [Drive] t=102.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=293320 drawEstimate=122 visibleRenderers=41 chunks=25 textures=425 textureMB=8.1 heapMB=53.2 avgFrameMs=585.3 engineDraws=130 engineTris=313373 setPass=65 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 293320 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Drive] t=102.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=19 lampBoxes=80 lampMaterials=ok glow=56 ms=0.06 step=0.49
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=17 rings=0 junctions=3 waiting=0 target=20 cutins=0 squeezes=7 stops=6 horns=74
+
+car_saloon_01/ebike-night [Drive] t=103.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=104.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=24945 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=2.07
+
+car_saloon_01/ebike-night [Review] shot 2 yaw=-32 height=10 distance=5
+
+car_saloon_01/ebike-night [Drive] t=104.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=262958 drawEstimate=106 visibleRenderers=34 chunks=25 textures=425 textureMB=8.1 heapMB=54.2 avgFrameMs=586.1 engineDraws=116 engineTris=292737 setPass=69 instancedBuildings=32 instancedDraws=52 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Perf] BUDGET EXCEEDED: triangles 262958 > 250000 (budget mobile)
+
+car_saloon_01/ebike-night [Review] watching car_lux_01 (asked for car_lux_01)
+
+car_saloon_01/ebike-night [Drive] t=105.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=27 lampBoxes=80 lampMaterials=ok glow=26 ms=0.04 step=0.54
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=6 horns=78
+
+car_saloon_01/ebike-night [Drive] t=106.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=106.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=149755 drawEstimate=112 visibleRenderers=36 chunks=25 textures=425 textureMB=8.1 heapMB=55.1 avgFrameMs=590.3 engineDraws=115 engineTris=151321 setPass=42 instancedBuildings=23 instancedDraws=38 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=107.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=27674 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=2.20
+
+car_saloon_01/ebike-night [Drive] t=108.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=27 lampBoxes=80 lampMaterials=ok glow=36 ms=0.02 step=0.48
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=7 horns=78
+
+car_saloon_01/ebike-night [Drive] t=108.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=109.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=152583 drawEstimate=115 visibleRenderers=38 chunks=25 textures=425 textureMB=8.1 heapMB=51.3 avgFrameMs=612.1 engineDraws=118 engineTris=153442 setPass=39 instancedBuildings=18 instancedDraws=35 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=110.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=24621 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.59
+
+car_saloon_01/ebike-night [Drive] t=111.4 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=27 lampBoxes=80 lampMaterials=ok glow=58 ms=0.02 step=0.54
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=7 horns=78
+
+car_saloon_01/ebike-night [Drive] t=112.0 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=176595 drawEstimate=134 visibleRenderers=42 chunks=25 textures=425 textureMB=8.1 heapMB=52.1 avgFrameMs=494.0 engineDraws=137 engineTris=177831 setPass=46 instancedBuildings=18 instancedDraws=42 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=112.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=113.4 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=26522 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.92
+
+car_saloon_01/ebike-night [Drive] t=114.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=27 lampBoxes=80 lampMaterials=ok glow=26 ms=0.04 step=0.46
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=17 rings=0 junctions=3 waiting=0 target=20 cutins=0 squeezes=7 stops=8 horns=78
+
+car_saloon_01/ebike-night [Drive] t=115.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=168346 drawEstimate=129 visibleRenderers=41 chunks=25 textures=425 textureMB=8.1 heapMB=53.1 avgFrameMs=464.1 engineDraws=132 engineTris=168760 setPass=51 instancedBuildings=25 instancedDraws=41 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=115.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=116.4 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=117.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=23844 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.75
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=165911 drawEstimate=134 visibleRenderers=51 chunks=25 textures=425 textureMB=8.1 heapMB=54.1 avgFrameMs=594.3 engineDraws=137 engineTris=163667 setPass=52 instancedBuildings=27 instancedDraws=37 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=117.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=27 lampBoxes=80 lampMaterials=ok glow=36 ms=0.02 step=0.51
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=8 horns=78
+
+car_saloon_01/ebike-night [Drive] t=118.4 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=119.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=119.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=169829 drawEstimate=136 visibleRenderers=52 chunks=25 textures=425 textureMB=8.1 heapMB=55.2 avgFrameMs=471.8 engineDraws=139 engineTris=164274 setPass=52 instancedBuildings=28 instancedDraws=38 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=120.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=20561 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.63
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=27 lampBoxes=80 lampMaterials=ok glow=22 ms=0.03 step=0.52
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=8 horns=78
+
+car_saloon_01/ebike-night [Drive] t=121.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=121.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=122.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=180793 drawEstimate=143 visibleRenderers=56 chunks=25 textures=425 textureMB=8.1 heapMB=51.4 avgFrameMs=575.6 engineDraws=146 engineTris=174491 setPass=50 instancedBuildings=23 instancedDraws=36 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=123.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=16446 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=2.40
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=28 lampBoxes=80 lampMaterials=ok glow=20 ms=0.05 step=0.60
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=8 horns=78
+
+car_saloon_01/ebike-night [Drive] t=124.3 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=124.7 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=125.3 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=185492 drawEstimate=142 visibleRenderers=57 chunks=25 textures=425 textureMB=8.1 heapMB=52.2 avgFrameMs=522.1 engineDraws=145 engineTris=179050 setPass=49 instancedBuildings=20 instancedDraws=34 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=126.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=126.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=19582 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.92
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=29 lampBoxes=80 lampMaterials=ok glow=12 ms=0.06 step=0.55
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=8 horns=78
+
+car_saloon_01/ebike-night [Drive] t=127.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=128072 drawEstimate=96 visibleRenderers=29 chunks=25 textures=425 textureMB=8.1 heapMB=53.2 avgFrameMs=513.5 engineDraws=99 engineTris=120868 setPass=43 instancedBuildings=24 instancedDraws=36 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=128.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=128.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=129.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=19581 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.56
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=30 lampBoxes=80 lampMaterials=ok glow=30 ms=0.05 step=0.49
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=18 rings=0 junctions=2 waiting=0 target=20 cutins=0 squeezes=7 stops=9 horns=78
+
+car_saloon_01/ebike-night [Drive] t=130.3 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=127946 drawEstimate=91 visibleRenderers=28 chunks=25 textures=425 textureMB=8.1 heapMB=54.2 avgFrameMs=513.9 engineDraws=94 engineTris=120777 setPass=38 instancedBuildings=31 instancedDraws=33 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=131.3 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=132.0 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=132.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=122141 drawEstimate=109 visibleRenderers=30 chunks=25 textures=425 textureMB=8.1 heapMB=55.4 avgFrameMs=460.9 engineDraws=112 engineTris=115622 setPass=42 instancedBuildings=37 instancedDraws=39 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=17683 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.44
+
+car_saloon_01/ebike-night [Drive] t=133.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=30 lampBoxes=80 lampMaterials=ok glow=30 ms=0.04 step=0.55
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=9 horns=78
+
+car_saloon_01/ebike-night [Drive] t=134.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=134.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=135.6 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=139353 drawEstimate=106 visibleRenderers=34 chunks=25 textures=425 textureMB=8.1 heapMB=51.5 avgFrameMs=511.1 engineDraws=109 engineTris=140937 setPass=43 instancedBuildings=33 instancedDraws=32 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=136.2 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=27735 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=2.33
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=30 lampBoxes=80 lampMaterials=ok glow=24 ms=0.02 step=0.54
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=18 rings=0 junctions=2 waiting=0 target=20 cutins=0 squeezes=7 stops=9 horns=78
+
+car_saloon_01/ebike-night [Drive] t=136.9 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=137.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=138.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=144012 drawEstimate=114 visibleRenderers=36 chunks=25 textures=425 textureMB=8.1 heapMB=52.3 avgFrameMs=560.1 engineDraws=117 engineTris=145635 setPass=44 instancedBuildings=36 instancedDraws=35 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=139.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=27735 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=2.21
+
+car_saloon_01/ebike-night [Drive] t=139.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=30 lampBoxes=80 lampMaterials=ok glow=34 ms=0.04 step=0.49
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=9 horns=78
+
+car_saloon_01/ebike-night [Drive] t=140.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=159844 drawEstimate=117 visibleRenderers=38 chunks=25 textures=425 textureMB=8.1 heapMB=53.3 avgFrameMs=455.2 engineDraws=120 engineTris=161487 setPass=47 instancedBuildings=38 instancedDraws=34 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=141.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=142.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=142.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=25049 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.52
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=30 lampBoxes=80 lampMaterials=ok glow=24 ms=0.04 step=0.53
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=20 rings=0 junctions=0 waiting=0 target=20 cutins=0 squeezes=7 stops=9 horns=78
+
+car_saloon_01/ebike-night [Drive] t=143.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=168841 drawEstimate=121 visibleRenderers=42 chunks=25 textures=425 textureMB=8.1 heapMB=54.4 avgFrameMs=523.0 engineDraws=124 engineTris=167780 setPass=42 instancedBuildings=35 instancedDraws=30 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=144.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=144.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=145.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=146.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=30 lampBoxes=80 lampMaterials=ok glow=15 ms=0.04 step=0.57
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=18 rings=0 junctions=2 waiting=0 target=20 cutins=0 squeezes=7 stops=9 horns=78
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=184379 drawEstimate=140 visibleRenderers=56 chunks=25 textures=425 textureMB=8.1 heapMB=55.6 avgFrameMs=524.9 engineDraws=143 engineTris=185643 setPass=45 instancedBuildings=31 instancedDraws=31 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=27394 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.31
+
+car_saloon_01/ebike-night [Drive] t=146.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=147.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Review] shot 3 yaw=148 height=11 distance=5.5
+
+car_saloon_01/ebike-night [Review] watching van_danfo_01 (asked for van_danfo_01)
+
+car_saloon_01/ebike-night [Drive] t=148.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=148.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=119436 drawEstimate=93 visibleRenderers=27 chunks=25 textures=425 textureMB=8.1 heapMB=51.6 avgFrameMs=509.5 engineDraws=99 engineTris=121443 setPass=43 instancedBuildings=25 instancedDraws=37 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=149.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=30 lampBoxes=80 lampMaterials=ok glow=23 ms=0.03 step=0.57
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=17 rings=0 junctions=3 waiting=1 target=20 cutins=0 squeezes=7 stops=10 horns=78
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=28121 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=1.34
+
+car_saloon_01/ebike-night [Drive] t=150.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=150.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=151.5 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=116077 drawEstimate=87 visibleRenderers=25 chunks=25 textures=425 textureMB=8.1 heapMB=52.4 avgFrameMs=531.1 engineDraws=93 engineTris=118102 setPass=43 instancedBuildings=25 instancedDraws=37 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=152.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Traffic] active=20 pooled=30 lampBoxes=80 lampMaterials=ok glow=32 ms=0.08 step=0.63
+
+car_saloon_01/ebike-night [TrafficNet] agents=20 main=0 roads=19 rings=0 junctions=1 waiting=0 target=20 cutins=0 squeezes=7 stops=10 horns=78
+
+car_saloon_01/ebike-night [Drive] t=153.1 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Light] hour=20.500 source=url night=True elev=-0.609 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=1.096 skyTint=(0.450,0.500,0.600
+car_saloon_01/ebike-night [Crowd] agents=870 visible=20 tris=28121 density=0.60 hour=20.5 transient=0 people=real react=0 ran=1 pushed=0 ms=2.09
+
+car_saloon_01/ebike-night [Drive] t=153.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Perf] tier=low visibleTris=104173 drawEstimate=85 visibleRenderers=23 chunks=25 textures=425 textureMB=8.1 heapMB=53.5 avgFrameMs=522.9 engineDraws=91 engineTris=103011 setPass=43 instancedBuildings=25 instancedDraws=37 terrainTris=13052 roadTris=72567 propTris=0 props=556 pending=0 buildMs=2950 worstStageMs=1760
+
+car_saloon_01/ebike-night [Drive] t=154.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
+
+car_saloon_01/ebike-night [Drive] t=155.8 pos=(1418.0,9.96,1675.3) kmh=0.0 dist=1.1 ground=9.96 fuel=120.0 chunks=25 yaw=303 cam=RearChase
