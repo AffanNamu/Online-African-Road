@@ -1,0 +1,134 @@
+[
+ {
+  "n": "meet: Musa stands on the road",
+  "ok": true
+ },
+ {
+  "n": "meet: Musa is on a street",
+  "ok": true,
+  "d": "[Online] on street p5:ng-kano-city:test-cicg3qpueg as host\n"
+ },
+ {
+  "n": "meet: Ada stands on the road",
+  "ok": true
+ },
+ {
+  "n": "meet: Ada is on a street",
+  "ok": true,
+  "d": "[Online] on street p5:ng-kano-city:test-cicg3qpueg as guest\n"
+ },
+ {
+  "n": "meet: Musa sees Ada's car",
+  "ok": true,
+  "d": "[Online] at=1798852291946 sees Ada in suv_sahel_01 pos=(1397.4,10.0,1683.9) kmh=0.0 drawn=True age=7.08 solid=False flags=1\n"
+ },
+ {
+  "n": "meet: Ada sees Musa's car",
+  "ok": true,
+  "d": "[Online] at=1798852286953 sees Musa in car_sport_01 pos=(1418.0,9.8,1675.3) kmh=0.0 drawn=True age=24.90 solid=False flags=0\n"
+ },
+ {
+  "n": "Musa sees a driver in Ada's car",
+  "ok": true,
+  "d": "[Online] Ada is here in suv_sahel_01, look 36, driver at the wheel\n"
+ },
+ {
+  "n": "Ada sees a driver in Musa's car",
+  "ok": true,
+  "d": "[Online] Musa is here in car_sport_01, look 8, driver at the wheel\n"
+ },
+ {
+  "n": "no page stood still while driving",
+  "ok": true
+ },
+ {
+  "n": "Musa drove",
+  "ok": true,
+  "d": "288 m, top 172 km/h"
+ },
+ {
+  "n": "Ada saw the car where Musa was",
+  "ok": true,
+  "d": "33 moments, 0.0 m apart at the same instant, 0.0 m allowing for a delay of 0 ms"
+ },
+ {
+  "n": "standing still, both agree on the place",
+  "ok": true,
+  "d": "0.0,0.0"
+ },
+ {
+  "n": "Ada finds a street again after the host left",
+  "ok": true,
+  "d": "[Online] on street p5:ng-kano-city:test-cicg3qpueg as host\n"
+ },
+ {
+  "n": "Musa's car is gone for Ada",
+  "ok": true
+ },
+ {
+  "n": "Musa drives in Jos now",
+  "ok": true,
+  "d": "[Online] on street p5:ng-jos-city:test-cicg3qpueg as host\n"
+ },
+ {
+  "n": "Ada, in Kano, sees that somebody drives in Jos",
+  "ok": true,
+  "d": "[People] players drive in ng-kano-city=1 ng-jos-city=1\n"
+ },
+ {
+  "n": "no exception",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "pictures: Musa stands on the road",
+  "ok": true
+ },
+ {
+  "n": "pictures: Musa is on a street",
+  "ok": true,
+  "d": "[Online] on street p5:ng-kano-city:test-ci7b8pdog3 as host\n"
+ },
+ {
+  "n": "pictures: Ada stands on the road",
+  "ok": true
+ },
+ {
+  "n": "pictures: Ada is on a street",
+  "ok": true,
+  "d": "[Online] on street p5:ng-kano-city:test-ci7b8pdog3 as guest\n"
+ },
+ {
+  "n": "pictures: Musa sees Ada's car",
+  "ok": true,
+  "d": "[Online] at=1798852596656 sees Ada in suv_sahel_01 pos=(1397.4,10.0,1683.9) kmh=0.0 drawn=True age=5.84 solid=False flags=1\n"
+ },
+ {
+  "n": "pictures: Ada sees Musa's car",
+  "ok": true,
+  "d": "[Online] at=1798852592007 sees Musa in car_sport_01 pos=(1418.0,9.8,1675.3) kmh=0.0 drawn=True age=23.68 solid=False flags=0\n"
+ },
+ {
+  "n": "Musa: picture 0",
+  "ok": true
+ },
+ {
+  "n": "Musa hears what Ada says",
+  "ok": true,
+  "d": "[People] says: Ada: Hello!\n"
+ },
+ {
+  "n": "Ada: picture 0",
+  "ok": true
+ },
+ {
+  "n": "Ada hears what Musa says",
+  "ok": true,
+  "d": "[People] says: Musa: Hello!\n"
+ },
+ {
+  "n": "the test ran to its end",
+  "ok": false,
+  "d": "TimeoutError: page.screenshot: Timeout 60000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
+ }
+]
