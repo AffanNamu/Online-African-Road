@@ -1,0 +1,241 @@
+[
+ {
+  "n": "cars: Musa stands on the road",
+  "ok": true
+ },
+ {
+  "n": "cars: Musa is on a street",
+  "ok": true,
+  "d": "[Online] on street p5:ng-kano-city:test-cijxeolwck as host\n"
+ },
+ {
+  "n": "cars: Ada stands on the road",
+  "ok": true
+ },
+ {
+  "n": "cars: Ada is on a street",
+  "ok": true,
+  "d": "[Online] on street p5:ng-kano-city:test-cijxeolwck as guest\n"
+ },
+ {
+  "n": "cars: Musa sees Ada's car",
+  "ok": true,
+  "d": "[Online] at=1798852270621 sees Ada in suv_sahel_01 pos=(1406.3,10.0,1683.0) kmh=0.0 drawn=True age=1.50 solid=False flags=1\n"
+ },
+ {
+  "n": "cars: Ada sees Musa's car",
+  "ok": true,
+  "d": "[Online] at=1798852270017 sees Musa in car_sport_01 pos=(1418.0,9.8,1675.3) kmh=0.0 drawn=True age=16.36 solid=False flags=0\n"
+ },
+ {
+  "n": "cars: the two cars are solid for each other",
+  "ok": true,
+  "d": "[Online] at=1798852277886 sees Ada in suv_sahel_01 pos=(1406.3,10.0,1683.0) kmh=0.0 drawn=True age=0.13 solid=True flags=0\n | [Online] at=1798852280592 sees Musa in car_sport_01 pos=(1418.0,9.8,1675.3) kmh=0.0 drawn=True age=26.75 solid=True flags=0\n"
+ },
+ {
+  "n": "first hit: Musa hits Ada",
+  "ok": true,
+  "d": "[Bump] hit with Ada closing=40 km/h blame=1.00 seen=here speed 40 to 13 km/h lift=0.0\n"
+ },
+ {
+  "n": "first hit: Ada feels it too",
+  "ok": true,
+  "d": "[Bump] hit with Musa closing=37 km/h blame=0.00 seen=here speed 0 to 16 km/h lift=0.0"
+ },
+ {
+  "n": "first hit: nobody is thrown into the air",
+  "ok": true,
+  "d": "highest 0.01 m above where it stood, 87 moments"
+ },
+ {
+  "n": "first hit: no car jumps",
+  "ok": true,
+  "d": "the largest step beyond its own speed is 0.38 m"
+ },
+ {
+  "n": "first hit: they stop at each other's metal",
+  "ok": true,
+  "d": "deepest 0.04 m"
+ },
+ {
+  "n": "first hit: it was a real one",
+  "ok": true,
+  "d": "40 km/h, Musa from 40 to 13 km/h, Ada ends 2.5 m further"
+ },
+ {
+  "n": "first hit: Musa is to blame, Ada is not",
+  "ok": true,
+  "d": "1 and 0"
+ },
+ {
+  "n": "first hit: Ada is pushed away",
+  "ok": true,
+  "d": "2.5 m"
+ },
+ {
+  "n": "first hit: both games have both cars in the same place",
+  "ok": true,
+  "d": "0.00 m, 0.00 m"
+ },
+ {
+  "n": "second hit: Musa hits Ada",
+  "ok": false,
+  "d": null
+ },
+ {
+  "n": "third hit: Musa hits Ada",
+  "ok": false,
+  "d": null
+ },
+ {
+  "n": "fourth hit: Musa hits Ada",
+  "ok": false,
+  "d": null
+ },
+ {
+  "n": "whoever rams again and again is taken out",
+  "ok": false,
+  "d": null
+ },
+ {
+  "n": "Ada's game lets them pass through",
+  "ok": false,
+  "d": null
+ },
+ {
+  "n": "the games ran fast enough for this to mean something",
+  "ok": true,
+  "d": "31.7 and 32.2 pictures a second"
+ },
+ {
+  "n": "cars: no exception",
+  "ok": true
+ },
+ {
+  "n": "truck: Musa stands on the road",
+  "ok": true
+ },
+ {
+  "n": "truck: Musa is on a street",
+  "ok": true,
+  "d": "[Online] on street p5:ng-kano-city:test-ci0adgrq29 as host\n"
+ },
+ {
+  "n": "truck: Ada stands on the road",
+  "ok": true
+ },
+ {
+  "n": "truck: Ada is on a street",
+  "ok": true,
+  "d": "[Online] on street p5:ng-kano-city:test-ci0adgrq29 as guest\n"
+ },
+ {
+  "n": "truck: Musa sees Ada's car",
+  "ok": true,
+  "d": "[Online] at=1798852482253 sees Ada in aro_titan_480 pos=(1392.4,9.9,1691.9) kmh=0.3 drawn=True age=0.95 solid=False flags=1\n"
+ },
+ {
+  "n": "truck: Ada sees Musa's car",
+  "ok": true,
+  "d": "[Online] at=1798852481056 sees Musa in car_sport_01 pos=(1418.0,9.8,1675.3) kmh=0.0 drawn=True age=16.85 solid=False flags=0\n"
+ },
+ {
+  "n": "Musa sees the body behind the truck",
+  "ok": true,
+  "d": "[Online] Ada pulls a trailer_box_01, 27200 kg\n"
+ },
+ {
+  "n": "truck: the two cars are solid for each other",
+  "ok": true,
+  "d": "[Online] at=1798852489124 sees Ada in aro_titan_480 pos=(1392.2,9.9,1692.1) kmh=0.1 drawn=True age=0.91 solid=True flags=0\n | [Online] at=1798852488637 sees Musa in car_sport_01 pos=(1418.0,9.8,1675.3) kmh=0.0 drawn=True age=24.16 solid=True flags=0\n"
+ },
+ {
+  "n": "into the body: Musa hits Ada",
+  "ok": true,
+  "d": "[Bump] hit with Ada closing=52 km/h blame=1.00 seen=here speed 52 to 4 km/h lift=0.0\n"
+ },
+ {
+  "n": "into the body: Ada feels it too",
+  "ok": true,
+  "d": "[Bump] hit with Musa closing=52 km/h blame=0.00 seen=here speed 0 to 2 km/h lift=0.0"
+ },
+ {
+  "n": "into the body: nobody is thrown into the air",
+  "ok": true,
+  "d": "highest 0.03 m above where it stood, 83 moments"
+ },
+ {
+  "n": "into the body: no car jumps",
+  "ok": true,
+  "d": "the largest step beyond its own speed is 0.01 m"
+ },
+ {
+  "n": "into the body: they stop at each other's metal",
+  "ok": true,
+  "d": "deepest 0.00 m"
+ },
+ {
+  "n": "into the body: the car stops, the truck hardly moves",
+  "ok": true,
+  "d": "Musa from 52 to 4 km/h, the truck moved 0.00 m"
+ },
+ {
+  "n": "into the body: Musa is still behind the truck",
+  "ok": true,
+  "d": "18.8 m"
+ },
+ {
+  "n": "into the body: both games have both cars in the same place",
+  "ok": true,
+  "d": "0.22 m, 0.00 m"
+ },
+ {
+  "n": "whoever stands in the way for three seconds can be driven through",
+  "ok": true,
+  "d": "[Bump] Ada bars the road: passing through\n"
+ },
+ {
+  "n": "Musa came through",
+  "ok": true,
+  "d": "12 m ahead of the truck's head"
+ },
+ {
+  "n": "the truck hits the car: Ada hits Musa",
+  "ok": true,
+  "d": "[Bump] hit with Musa closing=9 km/h blame=1.00 seen=here speed 9 to 9 km/h lift=0.0\n"
+ },
+ {
+  "n": "the truck hits the car: Musa feels it too",
+  "ok": true,
+  "d": "[Bump] hit with Ada closing=8 km/h blame=0.00 seen=here speed 0 to 9 km/h lift=0.0"
+ },
+ {
+  "n": "the truck hits the car: nobody is thrown into the air",
+  "ok": true,
+  "d": "highest 0.04 m above where it stood, 91 moments"
+ },
+ {
+  "n": "the truck hits the car: no car jumps",
+  "ok": true,
+  "d": "the largest step beyond its own speed is 0.01 m"
+ },
+ {
+  "n": "the truck hits the car: they stop at each other's metal",
+  "ok": true,
+  "d": "deepest 0.07 m"
+ },
+ {
+  "n": "the truck pushes the car away",
+  "ok": true,
+  "d": "9 km/h, the car moved 11.5 m, the truck went from 9 to 9 km/h"
+ },
+ {
+  "n": "the truck hits the car: both games have both cars in the same place",
+  "ok": true,
+  "d": "0.00 m, 0.00 m"
+ },
+ {
+  "n": "truck: no exception",
+  "ok": true
+ }
+]
