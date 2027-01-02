@@ -1,0 +1,1183 @@
+{
+  "quality": "medium",
+  "regions": {
+    "whole": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "sky": [
+      0.25,
+      0.03,
+      0.72,
+      0.25
+    ],
+    "road": [
+      0.3,
+      0.62,
+      0.7,
+      0.88
+    ],
+    "chase": {
+      "roadSurface": [
+        0.3,
+        0.48,
+        0.42,
+        0.56
+      ],
+      "truck": [
+        0.45,
+        0.5,
+        0.56,
+        0.57
+      ],
+      "ground": [
+        0.72,
+        0.48,
+        0.98,
+        0.72
+      ],
+      "skyHorizon": [
+        0.25,
+        0.26,
+        0.72,
+        0.32
+      ],
+      "skyHigh": [
+        0.25,
+        0.02,
+        0.72,
+        0.1
+      ]
+    },
+    "bumper": {
+      "roadSurface": [
+        0.3,
+        0.55,
+        0.7,
+        0.64
+      ]
+    }
+  },
+  "presets": [
+    [
+      "dawn",
+      6.4
+    ],
+    [
+      "noon",
+      12
+    ],
+    [
+      "sunset",
+      17.6
+    ],
+    [
+      "night",
+      23
+    ]
+  ],
+  "thresholds": {
+    "dawn": {
+      "chase": {
+        "whole": {
+          "min": 45,
+          "max": 130
+        },
+        "sky": {
+          "min": 80
+        },
+        "road": {
+          "min": 25
+        }
+      }
+    },
+    "noon": {
+      "chase": {
+        "whole": {
+          "min": 110,
+          "max": 200,
+          "maxBlown": 0.03
+        },
+        "road": {
+          "min": 80
+        }
+      }
+    },
+    "sunset": {
+      "chase": {
+        "whole": {
+          "min": 45,
+          "max": 130
+        },
+        "sky": {
+          "min": 80
+        },
+        "road": {
+          "min": 25
+        }
+      }
+    },
+    "night": {
+      "chase": {
+        "whole": {
+          "min": 28,
+          "max": 90,
+          "maxCrushed": 0.1
+        },
+        "road": {
+          "min": 12
+        },
+        "sky": {
+          "min": 30
+        }
+      }
+    }
+  },
+  "advisory": {
+    "dawn": {
+      "chase": {
+        "ground": {
+          "min": 70
+        }
+      }
+    },
+    "sunset": {
+      "chase": {
+        "ground": {
+          "min": 70
+        }
+      }
+    },
+    "noon": {
+      "chase": {
+        "truck": {
+          "maxClip2": 0.05
+        },
+        "ground": {
+          "maxSat": 0.42
+        }
+      }
+    },
+    "night": {
+      "chase": {
+        "roadSurface": {
+          "min": 20
+        }
+      },
+      "bumper": {
+        "roadSurface": {
+          "min": 25,
+          "maxBlown": 0.1
+        }
+      }
+    }
+  },
+  "advisoryFailures": [
+    "dawn chase ground: mean 60.2 is below 70",
+    "noon chase ground: saturation 0.49 is above 0.42",
+    "sunset chase ground: mean 60.2 is below 70",
+    "night chase roadSurface: mean 17.3 is below 20",
+    "night bumper roadSurface: 12.9% of pixels are blown white (limit 10%)"
+  ],
+  "metrics": {
+    "dawn": {
+      "softwareFrameMs": 375.65,
+      "chase": {
+        "whole": {
+          "mean": 71.72438489789081,
+          "std": 45.55553196321655,
+          "p5": 13,
+          "p95": 156,
+          "crushed": 0.0010477701822916667,
+          "blown": 0.00009663899739583333,
+          "sat": 0.3970071545726151,
+          "clip2": 0.00009494357638888889,
+          "r": 84.01848856608073,
+          "g": 69.04629007975261,
+          "b": 62.0519053141276,
+          "pixels": 589824
+        },
+        "sky": {
+          "mean": 129.12627056555934,
+          "std": 18.376557710989346,
+          "p5": 111,
+          "p95": 155,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.27297925139242885,
+          "clip2": 0,
+          "r": 133.30265952233148,
+          "g": 126.36475316104159,
+          "b": 144.18356911817557,
+          "pixels": 61214
+        },
+        "road": {
+          "mean": 42.89538781464375,
+          "std": 17.85784770266542,
+          "p5": 25,
+          "p95": 61,
+          "crushed": 0.010016260162601626,
+          "blown": 0,
+          "sat": 0.26387688360558365,
+          "clip2": 0,
+          "r": 48.65816260162602,
+          "g": 42.07586991869919,
+          "b": 34.04432520325203,
+          "pixels": 61500
+        },
+        "roadSurface": {
+          "mean": 44.95300425531481,
+          "std": 13.60031332788551,
+          "p5": 40,
+          "p95": 48,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.1816195869918898,
+          "clip2": 0,
+          "r": 48.897563486616335,
+          "g": 44.316918325326014,
+          "b": 39.63881262868909,
+          "pixels": 5828
+        },
+        "truck": {
+          "mean": 59.2081602481849,
+          "std": 8.792169361376834,
+          "p5": 34,
+          "p95": 61,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.18701573159320267,
+          "clip2": 0,
+          "r": 65.76379974326059,
+          "g": 57.80487804878049,
+          "b": 53.805091998288404,
+          "pixels": 4674
+        },
+        "ground": {
+          "mean": 60.15462510171451,
+          "std": 6.506368538572422,
+          "p5": 51,
+          "p95": 67,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.6193792205529558,
+          "clip2": 0,
+          "r": 88.07611888017676,
+          "g": 54.55487295556813,
+          "b": 33.4071619109207,
+          "pixels": 37113
+        },
+        "skyHorizon": {
+          "mean": 133.62098291838592,
+          "std": 39.9815571402496,
+          "p5": 51,
+          "p95": 161,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.4615422428979013,
+          "clip2": 0,
+          "r": 175.4455970493315,
+          "g": 125.6018326417704,
+          "b": 89.90053019824803,
+          "pixels": 17352
+        },
+        "skyHigh": {
+          "mean": 117.71897890880565,
+          "std": 21.58664747015189,
+          "p5": 56,
+          "p95": 138,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.37041604529335576,
+          "clip2": 0,
+          "r": 100.94636708749007,
+          "g": 118.81632382802154,
+          "b": 156.23748565374768,
+          "pixels": 22654
+        },
+        "vignette": 0.80264274274686,
+        "cornerLuma": 109.37147154471582
+      },
+      "bumper": {
+        "whole": {
+          "mean": 79.82758367432606,
+          "std": 53.04717438821726,
+          "p5": 13,
+          "p95": 163,
+          "crushed": 0,
+          "blown": 0.00009663899739583333,
+          "sat": 0.2876587099083634,
+          "clip2": 0.00009494357638888889,
+          "r": 82.01859707302518,
+          "g": 78.77849494086371,
+          "b": 83.76801045735677,
+          "pixels": 589824
+        },
+        "sky": {
+          "mean": 123.27475981965534,
+          "std": 21.034122316467464,
+          "p5": 101,
+          "p95": 157,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.43897812588350005,
+          "clip2": 0,
+          "r": 98.07318587251282,
+          "g": 125.57081713333551,
+          "b": 174.7389486065279,
+          "pixels": 61214
+        },
+        "road": {
+          "mean": 39.96751493658781,
+          "std": 6.06962877032431,
+          "p5": 30,
+          "p95": 50,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.18628070996359627,
+          "clip2": 0,
+          "r": 43.0899674796748,
+          "g": 39.53138211382114,
+          "b": 35.09339837398374,
+          "pixels": 61500
+        },
+        "roadSurface": {
+          "mean": 48.148098352510715,
+          "std": 13.5353179196368,
+          "p5": 40,
+          "p95": 52,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.17189318599830322,
+          "clip2": 0,
+          "r": 52.608467556373675,
+          "g": 47.455131155085134,
+          "b": 41.87850897376898,
+          "pixels": 21730
+        },
+        "vignette": 1.1335094187243377,
+        "cornerLuma": 114.16060630081307
+      }
+    },
+    "noon": {
+      "softwareFrameMs": 376,
+      "chase": {
+        "whole": {
+          "mean": 101.35259587123439,
+          "std": 46.37825634513123,
+          "p5": 13,
+          "p95": 184,
+          "crushed": 0.0004730224609375,
+          "blown": 0.00008477105034722222,
+          "sat": 0.28017684873293325,
+          "clip2": 0.00008477105034722222,
+          "r": 103.00872294108073,
+          "g": 101.26673380533855,
+          "b": 97.32650078667535,
+          "pixels": 589824
+        },
+        "sky": {
+          "mean": 152.73613892901014,
+          "std": 24.677070014161114,
+          "p5": 132,
+          "p95": 186,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.27515288324997844,
+          "clip2": 0,
+          "r": 131.36351161499005,
+          "g": 156.08133760250922,
+          "b": 182.53301532329206,
+          "pixels": 61214
+        },
+        "road": {
+          "mean": 82.65978114145565,
+          "std": 29.349323247293878,
+          "p5": 40,
+          "p95": 96,
+          "crushed": 0.004536585365853658,
+          "blown": 0,
+          "sat": 0.06309607324651931,
+          "clip2": 0,
+          "r": 82.94456910569106,
+          "g": 83.16582113821138,
+          "b": 76.80845528455285,
+          "pixels": 61500
+        },
+        "roadSurface": {
+          "mean": 93.53439498970516,
+          "std": 21.518710977628853,
+          "p5": 84,
+          "p95": 103,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.05327563821001271,
+          "clip2": 0,
+          "r": 93.7675017158545,
+          "g": 93.71362388469458,
+          "b": 91.0725806451613,
+          "pixels": 5828
+        },
+        "truck": {
+          "mean": 71.57863705605656,
+          "std": 8.978750087158938,
+          "p5": 47,
+          "p95": 76,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.025250976575392423,
+          "clip2": 0,
+          "r": 70.39901583226359,
+          "g": 71.98245614035088,
+          "b": 71.05198973042361,
+          "pixels": 4674
+        },
+        "ground": {
+          "mean": 114.87100185919235,
+          "std": 10.535533867169214,
+          "p5": 96,
+          "p95": 126,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.4922984136304115,
+          "clip2": 0,
+          "r": 145.6794115269582,
+          "g": 109.85964486837496,
+          "b": 73.79419610379112,
+          "pixels": 37113
+        },
+        "skyHorizon": {
+          "mean": 161.62800320424358,
+          "std": 45.100954522434726,
+          "p5": 59,
+          "p95": 189,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.17646352013099922,
+          "clip2": 0,
+          "r": 151.01757722452743,
+          "g": 163.47994467496542,
+          "b": 174.52645228215766,
+          "pixels": 17352
+        },
+        "skyHigh": {
+          "mean": 136.0662837026541,
+          "std": 25.8343209346706,
+          "p5": 60,
+          "p95": 161,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.3816570432683511,
+          "clip2": 0,
+          "r": 106.79663635561049,
+          "g": 140.75417144875078,
+          "b": 175.81627968570672,
+          "pixels": 22654
+        },
+        "vignette": 0.8034781139057067,
+        "cornerLuma": 114.99054776422724
+      },
+      "bumper": {
+        "whole": {
+          "mean": 104.13893803611137,
+          "std": 47.86853943871996,
+          "p5": 13,
+          "p95": 181,
+          "crushed": 0.0000033908420138888887,
+          "blown": 0.00008477105034722222,
+          "sat": 0.22228852103355073,
+          "clip2": 0.00008477105034722222,
+          "r": 92.99016655815973,
+          "g": 106.14892069498698,
+          "b": 117.05707126193576,
+          "pixels": 589824
+        },
+        "sky": {
+          "mean": 134.7556877446342,
+          "std": 19.75002720544834,
+          "p5": 114,
+          "p95": 160,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.5009478016443601,
+          "clip2": 0,
+          "r": 94.77799196262293,
+          "g": 141.07161760381612,
+          "b": 189.90949782729442,
+          "pixels": 61214
+        },
+        "road": {
+          "mean": 84.29143373008222,
+          "std": 12.952347913115084,
+          "p5": 64,
+          "p95": 105,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.032184097923759085,
+          "clip2": 0,
+          "r": 82.82840650406504,
+          "g": 84.82082926829268,
+          "b": 83.35536585365854,
+          "pixels": 61500
+        },
+        "roadSurface": {
+          "mean": 95.14946127014183,
+          "std": 21.303490121700488,
+          "p5": 81,
+          "p95": 105,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.04858203139558924,
+          "clip2": 0,
+          "r": 94.23074091118269,
+          "g": 95.84325816843074,
+          "b": 90.98209848136217,
+          "pixels": 21730
+        },
+        "vignette": 1.2209063712433295,
+        "cornerLuma": 134.60353719512025
+      }
+    },
+    "sunset": {
+      "softwareFrameMs": 382.95000000000005,
+      "chase": {
+        "whole": {
+          "mean": 68.61984465556301,
+          "std": 41.898533728836604,
+          "p5": 13,
+          "p95": 147,
+          "crushed": 0.001300387912326389,
+          "blown": 0.00008816189236111111,
+          "sat": 0.5295888019312779,
+          "clip2": 0.00008816189236111111,
+          "r": 87.93392774793837,
+          "g": 64.97821384006076,
+          "b": 47.820956759982636,
+          "pixels": 589824
+        },
+        "sky": {
+          "mean": 121.64860093116314,
+          "std": 17.162098839774,
+          "p5": 106,
+          "p95": 146,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.30695610343890845,
+          "clip2": 0,
+          "r": 129.79282517071258,
+          "g": 118.748603260692,
+          "b": 126.39397850164995,
+          "pixels": 61214
+        },
+        "road": {
+          "mean": 41.98064743414679,
+          "std": 17.532883736947387,
+          "p5": 25,
+          "p95": 59,
+          "crushed": 0.012422764227642276,
+          "blown": 0,
+          "sat": 0.5146532855083045,
+          "clip2": 0,
+          "r": 52.48866666666667,
+          "g": 40.64120325203252,
+          "b": 24.307040650406503,
+          "pixels": 61500
+        },
+        "roadSurface": {
+          "mean": 44.07082855181755,
+          "std": 13.232999116278268,
+          "p5": 39,
+          "p95": 47,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.4482325245300035,
+          "clip2": 0,
+          "r": 52.992278654770075,
+          "g": 42.94200411805079,
+          "b": 28.982669869595057,
+          "pixels": 5828
+        },
+        "truck": {
+          "mean": 56.90053465982348,
+          "std": 8.608087672974674,
+          "p5": 33,
+          "p95": 60,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.48366885196009635,
+          "clip2": 0,
+          "r": 72.34231921266581,
+          "g": 54.281343602909715,
+          "b": 37.375909285408646,
+          "pixels": 4674
+        },
+        "ground": {
+          "mean": 60.16874276399361,
+          "std": 6.485883913203863,
+          "p5": 51,
+          "p95": 66,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.7554797471998924,
+          "clip2": 0,
+          "r": 96.7378277153558,
+          "g": 52.9926979764503,
+          "b": 23.57206369735672,
+          "pixels": 37113
+        },
+        "skyHorizon": {
+          "mean": 117.22322495389504,
+          "std": 32.20639599933914,
+          "p5": 49,
+          "p95": 144,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.7182142279083207,
+          "clip2": 0,
+          "r": 179.59860534808666,
+          "g": 106.03290686952512,
+          "b": 44.4020285846012,
+          "pixels": 17352
+        },
+        "skyHigh": {
+          "mean": 112.32989500309313,
+          "std": 21.857556649872176,
+          "p5": 50,
+          "p95": 133,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.28488529465398105,
+          "clip2": 0,
+          "r": 106.06382978723404,
+          "g": 112.19171007327624,
+          "b": 132.1497748741944,
+          "pixels": 22654
+        },
+        "vignette": 0.9381268549875936,
+        "cornerLuma": 112.00408780487821
+      },
+      "bumper": {
+        "whole": {
+          "mean": 75.32366382404676,
+          "std": 48.408855198048926,
+          "p5": 13,
+          "p95": 157,
+          "crushed": 0.000005086263020833333,
+          "blown": 0.00008816189236111111,
+          "sat": 0.4081299060609471,
+          "clip2": 0.00008816189236111111,
+          "r": 84.10087076822917,
+          "g": 73.55377705891927,
+          "b": 67.01048956976996,
+          "pixels": 589824
+        },
+        "sky": {
+          "mean": 117.99396420099625,
+          "std": 18.66729759006124,
+          "p5": 98,
+          "p95": 149,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.2696168135241784,
+          "clip2": 0,
+          "r": 113.89750710621753,
+          "g": 117.1732283464567,
+          "b": 138.18644427745286,
+          "pixels": 61214
+        },
+        "road": {
+          "mean": 39.12967917073611,
+          "std": 5.963477331861749,
+          "p5": 30,
+          "p95": 49,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.46482461538725817,
+          "clip2": 0,
+          "r": 46.65245528455284,
+          "g": 38.32370731707317,
+          "b": 24.961934959349595,
+          "pixels": 61500
+        },
+        "roadSurface": {
+          "mean": 47.20605267372149,
+          "std": 13.323433204172332,
+          "p5": 40,
+          "p95": 51,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.44315988811650076,
+          "clip2": 0,
+          "r": 56.70828347906121,
+          "g": 46.085227795674186,
+          "b": 30.328485964104924,
+          "pixels": 21730
+        },
+        "vignette": 1.2245207361004935,
+        "cornerLuma": 113.60834796747974
+      }
+    },
+    "night": {
+      "softwareFrameMs": 378.7,
+      "chase": {
+        "whole": {
+          "mean": 30.330062761538297,
+          "std": 24.96211472804536,
+          "p5": 8,
+          "p95": 76,
+          "crushed": 0.004094441731770833,
+          "blown": 0.00008477105034722222,
+          "sat": 0.44484361754738266,
+          "clip2": 0.00008477105034722222,
+          "r": 27.539610120985245,
+          "g": 30.225513034396702,
+          "b": 39.58247545030382,
+          "pixels": 589824
+        },
+        "sky": {
+          "mean": 40.044197356817214,
+          "std": 9.046125319376307,
+          "p5": 27,
+          "p95": 54,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.6642053458692037,
+          "clip2": 0,
+          "r": 26.31014147090535,
+          "g": 40.2986735060607,
+          "b": 77.96468128205966,
+          "pixels": 61214
+        },
+        "road": {
+          "mean": 23.27441693658319,
+          "std": 16.170655998747968,
+          "p5": 10,
+          "p95": 56,
+          "crushed": 0.03510569105691057,
+          "blown": 0,
+          "sat": 0.3524324909288213,
+          "clip2": 0,
+          "r": 23.632520325203252,
+          "g": 23.064634146341465,
+          "b": 24.2980162601626,
+          "pixels": 61500
+        },
+        "roadSurface": {
+          "mean": 17.330252814000634,
+          "std": 4.143077075828056,
+          "p5": 16,
+          "p95": 21,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.4982984906172878,
+          "clip2": 0,
+          "r": 13.00531914893617,
+          "g": 17.733699382292382,
+          "b": 26.068977350720658,
+          "pixels": 5828
+        },
+        "truck": {
+          "mean": 21.087767864783878,
+          "std": 3.6454817934318435,
+          "p5": 12,
+          "p95": 24,
+          "crushed": 0.014120667522464698,
+          "blown": 0,
+          "sat": 0.4717683056415675,
+          "clip2": 0,
+          "r": 17.022464698331195,
+          "g": 21.170731707317074,
+          "b": 32.23662815575524,
+          "pixels": 4674
+        },
+        "ground": {
+          "mean": 15.875607188856705,
+          "std": 5.675514472135509,
+          "p5": 12,
+          "p95": 26,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.19478200525815864,
+          "clip2": 0,
+          "r": 16.441812841861342,
+          "g": 15.602699862581845,
+          "b": 16.911729043731306,
+          "pixels": 37113
+        },
+        "skyHorizon": {
+          "mean": 52.763803619179356,
+          "std": 14.32390528129665,
+          "p5": 20,
+          "p95": 61,
+          "crushed": 0.0021323190410327338,
+          "blown": 0,
+          "sat": 0.5899061128271544,
+          "clip2": 0,
+          "r": 35.19721069617335,
+          "g": 54.01452282157676,
+          "b": 92.10096818810511,
+          "pixels": 17352
+        },
+        "skyHigh": {
+          "mean": 38.14397110443813,
+          "std": 10.1786275337226,
+          "p5": 25,
+          "p95": 42,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.6715391758045766,
+          "clip2": 0,
+          "r": 24.896133133221507,
+          "g": 38.34956299108325,
+          "b": 75.11697713428092,
+          "pixels": 22654
+        },
+        "vignette": 0.9780496863777918,
+        "cornerLuma": 39.84811036585383
+      },
+      "bumper": {
+        "whole": {
+          "mean": 48.662817331900726,
+          "std": 60.45663249782222,
+          "p5": 8,
+          "p95": 229,
+          "crushed": 0.0005577935112847222,
+          "blown": 0.029593573676215276,
+          "sat": 0.5086569594640502,
+          "clip2": 0.00008477105034722222,
+          "r": 39.73347303602431,
+          "g": 49.36838616265191,
+          "b": 67.96691385904948,
+          "pixels": 589824
+        },
+        "sky": {
+          "mean": 39.569120822034655,
+          "std": 8.047051345057016,
+          "p5": 31,
+          "p95": 46,
+          "crushed": 0,
+          "blown": 0,
+          "sat": 0.6558504505539973,
+          "clip2": 0,
+          "r": 26.526186820008494,
+          "g": 39.71880615545464,
+          "b": 76.49256705982292,
+          "pixels": 61214
+        },
+        "road": {
+          "mean": 93.39930049111307,
+          "std": 102.15856243095956,
+          "p5": 10,
+          "p95": 251,
+          "crushed": 0,
+          "blown": 0.1512520325203252,
+          "sat": 0.36372684049372445,
+          "clip2": 0,
+          "r": 86.71291056910569,
+          "g": 94.65082926829268,
+          "b": 100.69061788617886,
+          "pixels": 61500
+        },
+        "roadSurface": {
+          "mean": 191.2106025494995,
+          "std": 57.316469164365586,
+          "p5": 57,
+          "p95": 251,
+          "crushed": 0,
+          "blown": 0.12926829268292683,
+          "sat": 0.1356698066603653,
+          "clip2": 0,
+          "r": 180.91711919005982,
+          "g": 193.77271053842614,
+          "b": 196.14100322135297,
+          "pixels": 21730
+        },
+        "vignette": 0.8563522884535075,
+        "cornerLuma": 30.542451219512248
+      }
+    },
+    "separation": {
+      "skyHigh": {
+        "dawnWarm": 0.6461084973628328,
+        "sunsetWarm": 0.8026031817928256,
+        "warmDelta": 0.15649468442999281,
+        "dawnLuma": 117.71897890880565,
+        "sunsetLuma": 112.32989500309313,
+        "lumaDelta": -5.389083905712525
+      },
+      "skyHorizon": {
+        "dawnWarm": 1.9515524175712875,
+        "sunsetWarm": 4.044828830419072,
+        "warmDelta": 2.0932764128477848,
+        "dawnLuma": 133.62098291838592,
+        "sunsetLuma": 117.22322495389504,
+        "lumaDelta": -16.39775796449088
+      },
+      "ground": {
+        "dawnWarm": 2.6364442186088533,
+        "sunsetWarm": 4.103918475589543,
+        "warmDelta": 1.4674742569806898,
+        "dawnLuma": 60.15462510171451,
+        "sunsetLuma": 60.16874276399361,
+        "lumaDelta": 0.014117662279105048
+      },
+      "truck": {
+        "dawnWarm": 1.2222597769250652,
+        "sunsetWarm": 1.93553335813847,
+        "warmDelta": 0.7132735812134048,
+        "dawnLuma": 59.2081602481849,
+        "sunsetLuma": 56.90053465982348,
+        "lumaDelta": -2.307625588361425
+      },
+      "roadSurface": {
+        "dawnWarm": 1.2335779061965673,
+        "sunsetWarm": 1.8284125959824997,
+        "warmDelta": 0.5948346897859325,
+        "dawnLuma": 44.95300425531481,
+        "sunsetLuma": 44.07082855181755,
+        "lumaDelta": -0.8821757034972606
+      }
+    }
+  },
+  "lines": {
+    "dawn": {
+      "render": "[Render] tier=medium (url='http://127.0.0.1:45595/index.html?smoke=drive&hold=1&hour=dawn&quality=medium&probe=1&shadows=off') shadows=110m x2 msaa=2 renderScale=1.0 loadRadius=3 post=on (tonemap=True(neutral) grade=True vignette=True bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=PerPixel maxAdditionalLights=6 lampLights=4 lampGlowRange=400 wetEffects=True graphicsApi=OpenGLES3 rendererPostProcessData=present\n",
+      "light": "[Light] hour=6.400 source=url night=False elev=0.105 sun=on sunIntensity=1.034 sunColor=(1.000,0.807,0.649) sky=clouds skyExposure=0.859 ambientSky=(0.310,0.341,0.443) ambientEquator=(0.333,0.307,0.279) ambientGround=(0.138,0.120,0.102) fogDensity=0.001 overcast=0.000 moon=on moonIntensity=0.002 golden=0.815 postExposure=0.098 atmosphere=1.250 skyTint=(0.455,0.495,0.600) fogColor=(0.617,0.552,0.566) fogDensityExact=0.00086\n",
+      "grade": "[Light] grade postExposure=0.098 night=False hour=6.40\n",
+      "postCheck": "[Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True\n",
+      "hold": "[Drive] smoke hold: pose snapped to the spawn point (moved 0.01 m, turned 0.0 deg)\n",
+      "lampInit": "[Lamp] init glow=ok puddles=ok emissive=ok trafficLamps=ok realLights=4 glowRange=400 wetEffects=True mode=Auto additionalLights=PerPixel perObjectLimit=6\n",
+      "lampState": "[Lamp] level=0.188 clock=0.188 hour=6.40 mode=Auto chunks=17 lamps=51 halos=51 pools=47 streaks=27 glowVerts=951 puddles=6 wet=0.00 realLights=3/4 beacons=0 glowDraw=on puddleDraw=off rebuilds=7\n",
+      "beamLine": "[Light] beam=Off lights=2 highBeamLamps=0\n",
+      "probe": [
+        "[Probe] camera pos=(16.2,8.8,-5.5) euler=(11,103) fov=56 near=0.30 far=1500\n",
+        "[Probe] r d=0.0 ChunkStreamer/Chunk_0_-1/Roads enabled=True active=True mats=ARO_Asphalt,ARO_Shoulder,ARO_Verge,ARO_MarkWhite,ARO_MarkYellow, centre=(100,4.4,-22) size=(203,1.3,62) shadow=On tris=1088\n",
+        "[Probe] r d=0.0 Savanna 4x2 Light Truck/LampGlow enabled=False active=True mats=ARO_VehicleGlow, centre=(29,4.9,-8) size=(9,1.6,5) shadow=Off tris=0\n",
+        "[Probe] r d=0.0 Crowd enabled=False active=True mats=People, centre=(16,8.8,-6) size=(300,60.0,300) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod1 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod3 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod2 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.6 Savanna 4x2 Light Truck/left enabled=True active=True mats=truck_light_01_lamp, centre=(29,4.9,-7) size=(7,0.3,2) shadow=Off tris=0\n",
+        "[Probe] r d=0.7 Savanna 4x2 Light Truck/right enabled=True active=True mats=truck_light_01_lamp, centre=(29,4.9,-9) size=(7,0.3,2) shadow=Off tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.2,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.2,1) shadow=On tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass/lod1 enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass/lod2 enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.9 Savanna 4x2 Light Truck/wheel_0/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.2,0) shadow=On tris=0\n",
+        "[Probe] r d=2.9 Savanna 4x2 Light Truck/steering enabled=True active=True mats=truck_light_01_inner, centre=(31,6.1,-8) size=(0,0.3,1) shadow=Off tris=0\n",
+        "[Probe] r d=3.0 Savanna 4x2 Light Truck/brake enabled=True active=True mats=truck_light_01_lamp, centre=(26,4.9,-8) size=(0,0.1,2) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/reverse enabled=True active=True mats=truck_light_01_lamp, centre=(26,4.9,-8) size=(0,0.1,1) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/selector enabled=True active=True mats=truck_light_01_inner, centre=(31,5.8,-9) size=(0,0.1,0) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/head enabled=True active=True mats=truck_light_01_lamp, centre=(32,4.8,-9) size=(0,0.1,2) shadow=Off tris=0\n",
+        "[Probe] r d=3.4 Savanna 4x2 Light Truck/display enabled=True active=True mats=truck_light_01_display, centre=(32,6.2,-9) size=(0,0.2,0) shadow=Off tris=0\n",
+        "[Probe] r d=3.5 Savanna 4x2 Light Truck/screen enabled=True active=True mats=truck_light_01_dash, centre=(32,6.2,-9) size=(0,0.2,1) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 StreetLights/Puddles enabled=False active=True mats=ARO_Puddle_Live, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 StreetLights/LampGlow enabled=False active=True mats=ARO_LampGlow_Live, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 TrafficGlow enabled=False active=True mats=TrafficGlow, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] 38 renderers within 45 m\n",
+        "[Probe] ground z=+18 (x -18..+18): 3.5:TerrainCollision  3.3:TerrainCollision  3.2:TerrainCollision  3.2:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  \n",
+        "[Probe] ground z=+12 (x -18..+18): 3.9:RoadCollision_ng-lagos-ibadan  3.9:RoadCollision_ng-lagos-ibadan  3.9:RoadCollision_ng-lagos-ibadan  3.5:TerrainCollision  3.5:TerrainCollision  3.4:TerrainCollision  3.4:TerrainCollision  \n",
+        "[Probe] ground z=+6 (x -18..+18): 4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=0 (x -18..+18): 3.9:RoadCollision_ng-lagos-ibadan  4.0:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  7.5:Savanna 4x2 Light Truck  4.2:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=-6 (x -18..+18): 3.3:TerrainCollision  3.4:TerrainCollision  3.9:RoadCollision_ng-lagos-ibadan  4.0:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=-12 (x -18..+18): 3.0:TerrainCollision  3.0:TerrainCollision  3.1:TerrainCollision  3.3:TerrainCollision  3.4:TerrainCollision  3.5:TerrainCollision  3.6:TerrainCollision  \n",
+        "[Probe] ground z=-18 (x -18..+18): 2.9:TerrainCollision  2.9:TerrainCollision  2.9:TerrainCollision  3.0:TerrainCollision  3.0:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  \n"
+      ]
+    },
+    "noon": {
+      "render": "[Render] tier=medium (url='http://127.0.0.1:45595/index.html?smoke=drive&hold=1&hour=noon&quality=medium&probe=1&shadows=off') shadows=110m x2 msaa=2 renderScale=1.0 loadRadius=3 post=on (tonemap=True(neutral) grade=True vignette=True bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=PerPixel maxAdditionalLights=6 lampLights=4 lampGlowRange=400 wetEffects=True graphicsApi=OpenGLES3 rendererPostProcessData=present\n",
+      "light": "[Light] hour=12.000 source=url night=False elev=1.000 sun=on sunIntensity=0.850 sunColor=(1.000,0.980,0.940) sky=clouds skyExposure=1.250 ambientSky=(0.300,0.380,0.520) ambientEquator=(0.360,0.360,0.340) ambientGround=(0.170,0.150,0.120) fogDensity=0.000 overcast=0.000 moon=off moonIntensity=0.000 golden=0.000 postExposure=0.000 atmosphere=0.900 skyTint=(0.450,0.500,0.600) fogColor=(0.720,0.760,0.800) fogDensityExact=0.00035\n",
+      "grade": "[Light] grade postExposure=0.000 night=False hour=9.00\n",
+      "postCheck": "[Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True\n",
+      "hold": "[Drive] smoke hold: pose snapped to the spawn point (moved 0.01 m, turned 0.0 deg)\n",
+      "lampInit": "[Lamp] init glow=ok puddles=ok emissive=ok trafficLamps=ok realLights=4 glowRange=400 wetEffects=True mode=Auto additionalLights=PerPixel perObjectLimit=6\n",
+      "lampState": "[Lamp] level=0.000 clock=0.000 hour=12.00 mode=Auto chunks=20 lamps=51 halos=51 pools=47 streaks=27 glowVerts=951 puddles=6 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=7\n",
+      "beamLine": "[Light] beam=Off lights=2 highBeamLamps=0\n",
+      "probe": [
+        "[Probe] camera pos=(16.2,8.8,-5.5) euler=(11,103) fov=56 near=0.30 far=1500\n",
+        "[Probe] r d=0.0 Savanna 4x2 Light Truck/LampGlow enabled=False active=True mats=ARO_VehicleGlow, centre=(29,4.9,-8) size=(9,1.6,5) shadow=Off tris=0\n",
+        "[Probe] r d=0.0 ChunkStreamer/Chunk_0_-1/Roads enabled=True active=True mats=ARO_Asphalt,ARO_Shoulder,ARO_Verge,ARO_MarkWhite,ARO_MarkYellow, centre=(100,4.4,-22) size=(203,1.3,62) shadow=On tris=1088\n",
+        "[Probe] r d=0.0 Crowd enabled=False active=True mats=People, centre=(16,8.8,-6) size=(300,60.0,300) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod1 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod3 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod2 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.6 Savanna 4x2 Light Truck/left enabled=True active=True mats=truck_light_01_lamp, centre=(29,4.9,-7) size=(7,0.3,2) shadow=Off tris=0\n",
+        "[Probe] r d=0.7 Savanna 4x2 Light Truck/right enabled=True active=True mats=truck_light_01_lamp, centre=(29,4.9,-9) size=(7,0.3,2) shadow=Off tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.2,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.2,1) shadow=On tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass/lod1 enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass/lod2 enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.9 Savanna 4x2 Light Truck/wheel_0/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.2,0) shadow=On tris=0\n",
+        "[Probe] r d=2.9 Savanna 4x2 Light Truck/steering enabled=True active=True mats=truck_light_01_inner, centre=(31,6.1,-8) size=(0,0.3,1) shadow=Off tris=0\n",
+        "[Probe] r d=3.0 Savanna 4x2 Light Truck/brake enabled=True active=True mats=truck_light_01_lamp, centre=(26,5.0,-8) size=(0,0.1,2) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/reverse enabled=True active=True mats=truck_light_01_lamp, centre=(26,5.0,-8) size=(0,0.1,1) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/selector enabled=True active=True mats=truck_light_01_inner, centre=(31,5.8,-9) size=(0,0.1,0) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/head enabled=True active=True mats=truck_light_01_lamp, centre=(32,4.8,-9) size=(0,0.1,2) shadow=Off tris=0\n",
+        "[Probe] r d=3.4 Savanna 4x2 Light Truck/display enabled=True active=True mats=truck_light_01_display, centre=(32,6.2,-9) size=(0,0.2,0) shadow=Off tris=0\n",
+        "[Probe] r d=3.5 Savanna 4x2 Light Truck/screen enabled=True active=True mats=truck_light_01_dash, centre=(32,6.2,-9) size=(0,0.2,1) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 TrafficGlow enabled=False active=True mats=TrafficGlow, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 StreetLights/LampGlow enabled=False active=True mats=ARO_LampGlow_Live, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 StreetLights/Puddles enabled=False active=True mats=ARO_Puddle_Live, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] 38 renderers within 45 m\n",
+        "[Probe] ground z=+18 (x -18..+18): 3.5:TerrainCollision  3.3:TerrainCollision  3.2:TerrainCollision  3.2:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  \n",
+        "[Probe] ground z=+12 (x -18..+18): 3.9:RoadCollision_ng-lagos-ibadan  3.9:RoadCollision_ng-lagos-ibadan  3.9:RoadCollision_ng-lagos-ibadan  3.5:TerrainCollision  3.5:TerrainCollision  3.4:TerrainCollision  3.4:TerrainCollision  \n",
+        "[Probe] ground z=+6 (x -18..+18): 4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=0 (x -18..+18): 3.9:RoadCollision_ng-lagos-ibadan  4.0:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  7.5:Savanna 4x2 Light Truck  4.2:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=-6 (x -18..+18): 3.3:TerrainCollision  3.4:TerrainCollision  3.9:RoadCollision_ng-lagos-ibadan  4.0:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=-12 (x -18..+18): 3.0:TerrainCollision  3.0:TerrainCollision  3.1:TerrainCollision  3.3:TerrainCollision  3.4:TerrainCollision  3.5:TerrainCollision  3.6:TerrainCollision  \n",
+        "[Probe] ground z=-18 (x -18..+18): 2.9:TerrainCollision  2.9:TerrainCollision  2.9:TerrainCollision  3.0:TerrainCollision  3.0:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  \n"
+      ]
+    },
+    "sunset": {
+      "render": "[Render] tier=medium (url='http://127.0.0.1:45595/index.html?smoke=drive&hold=1&hour=sunset&quality=medium&probe=1&shadows=off') shadows=110m x2 msaa=2 renderScale=1.0 loadRadius=3 post=on (tonemap=True(neutral) grade=True vignette=True bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=PerPixel maxAdditionalLights=6 lampLights=4 lampGlowRange=400 wetEffects=True graphicsApi=OpenGLES3 rendererPostProcessData=present\n",
+      "light": "[Light] hour=17.600 source=url night=False elev=0.105 sun=on sunIntensity=1.106 sunColor=(1.000,0.769,0.528) sky=clouds skyExposure=0.859 ambientSky=(0.338,0.306,0.325) ambientEquator=(0.361,0.293,0.237) ambientGround=(0.152,0.120,0.095) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.002 golden=0.815 postExposure=0.098 atmosphere=1.503 skyTint=(0.484,0.495,0.561) fogColor=(0.645,0.527,0.460) fogDensityExact=0.00035\n",
+      "grade": "[Light] grade postExposure=0.098 night=False hour=17.60\n",
+      "postCheck": "[Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True\n",
+      "hold": "[Drive] smoke hold: pose snapped to the spawn point (moved 0.01 m, turned 0.0 deg)\n",
+      "lampInit": "[Lamp] init glow=ok puddles=ok emissive=ok trafficLamps=ok realLights=4 glowRange=400 wetEffects=True mode=Auto additionalLights=PerPixel perObjectLimit=6\n",
+      "lampState": "[Lamp] level=0.188 clock=0.188 hour=17.60 mode=Auto chunks=20 lamps=51 halos=51 pools=47 streaks=27 glowVerts=951 puddles=6 wet=0.00 realLights=3/4 beacons=0 glowDraw=on puddleDraw=off rebuilds=7\n",
+      "beamLine": "[Light] beam=Off lights=2 highBeamLamps=0\n",
+      "probe": [
+        "[Probe] camera pos=(16.2,8.8,-5.5) euler=(11,103) fov=56 near=0.30 far=1500\n",
+        "[Probe] r d=0.0 Crowd enabled=False active=True mats=People, centre=(16,8.8,-6) size=(300,60.0,300) shadow=On tris=0\n",
+        "[Probe] r d=0.0 Savanna 4x2 Light Truck/LampGlow enabled=False active=True mats=ARO_VehicleGlow, centre=(29,4.9,-8) size=(9,1.6,5) shadow=Off tris=0\n",
+        "[Probe] r d=0.0 ChunkStreamer/Chunk_0_-1/Roads enabled=True active=True mats=ARO_Asphalt,ARO_Shoulder,ARO_Verge,ARO_MarkWhite,ARO_MarkYellow, centre=(100,4.4,-22) size=(203,1.3,62) shadow=On tris=1088\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod1 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod3 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod2 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.6 Savanna 4x2 Light Truck/left enabled=True active=True mats=truck_light_01_lamp, centre=(29,4.9,-7) size=(7,0.3,2) shadow=Off tris=0\n",
+        "[Probe] r d=0.7 Savanna 4x2 Light Truck/right enabled=True active=True mats=truck_light_01_lamp, centre=(29,4.9,-9) size=(7,0.3,2) shadow=Off tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.2,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.2,1) shadow=On tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass/lod1 enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass/lod2 enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.7,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.9 Savanna 4x2 Light Truck/wheel_0/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.2,0) shadow=On tris=0\n",
+        "[Probe] r d=2.9 Savanna 4x2 Light Truck/steering enabled=True active=True mats=truck_light_01_inner, centre=(31,6.1,-8) size=(0,0.3,1) shadow=Off tris=0\n",
+        "[Probe] r d=3.0 Savanna 4x2 Light Truck/brake enabled=True active=True mats=truck_light_01_lamp, centre=(26,5.0,-8) size=(0,0.1,2) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/reverse enabled=True active=True mats=truck_light_01_lamp, centre=(26,5.0,-8) size=(0,0.1,1) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/selector enabled=True active=True mats=truck_light_01_inner, centre=(31,5.8,-9) size=(0,0.1,0) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/head enabled=True active=True mats=truck_light_01_lamp, centre=(32,4.8,-9) size=(0,0.1,2) shadow=Off tris=0\n",
+        "[Probe] r d=3.4 Savanna 4x2 Light Truck/display enabled=True active=True mats=truck_light_01_display, centre=(32,6.2,-9) size=(0,0.2,0) shadow=Off tris=0\n",
+        "[Probe] r d=3.5 Savanna 4x2 Light Truck/screen enabled=True active=True mats=truck_light_01_dash, centre=(32,6.2,-9) size=(0,0.2,1) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 TrafficGlow enabled=False active=True mats=TrafficGlow, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 StreetLights/Puddles enabled=False active=True mats=ARO_Puddle_Live, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 StreetLights/LampGlow enabled=False active=True mats=ARO_LampGlow_Live, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] 38 renderers within 45 m\n",
+        "[Probe] ground z=+18 (x -18..+18): 3.5:TerrainCollision  3.3:TerrainCollision  3.2:TerrainCollision  3.2:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  \n",
+        "[Probe] ground z=+12 (x -18..+18): 3.9:RoadCollision_ng-lagos-ibadan  3.9:RoadCollision_ng-lagos-ibadan  3.9:RoadCollision_ng-lagos-ibadan  3.5:TerrainCollision  3.5:TerrainCollision  3.4:TerrainCollision  3.4:TerrainCollision  \n",
+        "[Probe] ground z=+6 (x -18..+18): 4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=0 (x -18..+18): 3.9:RoadCollision_ng-lagos-ibadan  4.0:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  7.5:Savanna 4x2 Light Truck  4.2:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=-6 (x -18..+18): 3.3:TerrainCollision  3.4:TerrainCollision  3.9:RoadCollision_ng-lagos-ibadan  4.0:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=-12 (x -18..+18): 3.0:TerrainCollision  3.0:TerrainCollision  3.1:TerrainCollision  3.3:TerrainCollision  3.4:TerrainCollision  3.5:TerrainCollision  3.6:TerrainCollision  \n",
+        "[Probe] ground z=-18 (x -18..+18): 2.9:TerrainCollision  2.9:TerrainCollision  2.9:TerrainCollision  3.0:TerrainCollision  3.0:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  \n"
+      ]
+    },
+    "night": {
+      "render": "[Render] tier=medium (url='http://127.0.0.1:45595/index.html?smoke=drive&hold=1&hour=night&quality=medium&probe=1&shadows=off') shadows=110m x2 msaa=2 renderScale=1.0 loadRadius=3 post=on (tonemap=True(neutral) grade=True vignette=True bloom=False) pipeline=ARO_URP colorSpace=Gamma hdr=True cameraHdr=True additionalLights=PerPixel maxAdditionalLights=6 lampLights=4 lampGlowRange=400 wetEffects=True graphicsApi=OpenGLES3 rendererPostProcessData=present\n",
+      "light": "[Light] hour=23.000 source=url night=True elev=-0.966 sun=off sunIntensity=0.000 sunColor=(1.000,0.450,0.180) sky=clouds skyExposure=0.300 ambientSky=(0.050,0.070,0.130) ambientEquator=(0.040,0.048,0.075) ambientGround=(0.025,0.025,0.030) fogDensity=0.000 overcast=0.000 moon=on moonIntensity=0.200 golden=0.000 postExposure=0.000 atmosphere=0.917 skyTint=(0.450,0.500,0.600) fogColor=(0.030,0.040,0.075) fogDensityExact=0.00035\n",
+      "grade": "[Light] grade postExposure=0.000 night=False hour=9.00\n",
+      "head": "[Light] headlights on=True lights=2 type=Spot angle=55 range=100 intensity=240.0 enabled=True pixelLightCount=2\n",
+      "postCheck": "[Render] post-processing check rendererPostProcessData=present volumeTonemap=Neutral cameraPost=True settingOn=True\n",
+      "hold": "[Drive] smoke hold: pose snapped to the spawn point (moved 0.01 m, turned 0.0 deg)\n",
+      "lampInit": "[Lamp] init glow=ok puddles=ok emissive=ok trafficLamps=ok realLights=4 glowRange=400 wetEffects=True mode=Auto additionalLights=PerPixel perObjectLimit=6\n",
+      "lampState": "[Lamp] level=1.000 clock=1.000 hour=23.00 mode=Auto chunks=0 lamps=0 halos=0 pools=0 streaks=0 glowVerts=0 puddles=0 wet=0.00 realLights=0/4 beacons=0 glowDraw=off puddleDraw=off rebuilds=0\n",
+      "beamLine": "[Light] beam=Low lights=2 highBeamLamps=0\n",
+      "probe": [
+        "[Probe] camera pos=(16.2,8.9,-5.5) euler=(11,103) fov=56 near=0.30 far=1500\n",
+        "[Probe] r d=0.0 Crowd enabled=False active=True mats=People, centre=(16,8.9,-6) size=(300,60.0,300) shadow=On tris=0\n",
+        "[Probe] r d=0.0 Savanna 4x2 Light Truck/LampGlow enabled=True active=True mats=ARO_VehicleGlow, centre=(29,4.9,-8) size=(9,1.6,5) shadow=Off tris=0\n",
+        "[Probe] r d=0.0 ChunkStreamer/Chunk_0_-1/Roads enabled=True active=True mats=ARO_Asphalt,ARO_Shoulder,ARO_Verge,ARO_MarkWhite,ARO_MarkYellow, centre=(100,4.4,-22) size=(203,1.3,62) shadow=On tris=1088\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod2 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod3 enabled=True active=True mats=truck_light_01_paint, centre=(29,6.0,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.2 Savanna 4x2 Light Truck/body/lod1 enabled=True active=True mats=truck_light_01_paint, centre=(29,5.9,-8) size=(7,3.2,4) shadow=On tris=0\n",
+        "[Probe] r d=0.6 Savanna 4x2 Light Truck/left enabled=True active=True mats=truck_light_01_lamp, centre=(29,4.9,-7) size=(7,0.3,2) shadow=Off tris=0\n",
+        "[Probe] r d=0.7 Savanna 4x2 Light Truck/right enabled=True active=True mats=truck_light_01_lamp, centre=(29,4.9,-9) size=(7,0.3,2) shadow=Off tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.2,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.4 Savanna 4x2 Light Truck/wheel_2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.5,-7) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.5 Savanna 4x2 Light Truck/wheel_3/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(27,4.7,-9) size=(1,1.2,1) shadow=On tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass/lod1 enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.6 Savanna 4x2 Light Truck/glass/lod2 enabled=True active=True mats=ARO_VehicleGlass, centre=(31,5.8,-9) size=(2,2.2,3) shadow=Off tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.8,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_0/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.8,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.8,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.8 Savanna 4x2 Light Truck/wheel_1/lod2 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.8,-10) size=(1,1.1,1) shadow=On tris=0\n",
+        "[Probe] r d=1.9 Savanna 4x2 Light Truck/wheel_0/lod3 enabled=True active=True mats=truck_light_01_inner, centre=(31,4.5,-8) size=(1,1.2,0) shadow=On tris=0\n",
+        "[Probe] r d=2.9 Savanna 4x2 Light Truck/steering enabled=True active=True mats=truck_light_01_inner, centre=(31,6.1,-8) size=(0,0.3,1) shadow=Off tris=0\n",
+        "[Probe] r d=3.0 Savanna 4x2 Light Truck/brake enabled=True active=True mats=truck_light_01_lamp, centre=(26,5.0,-8) size=(0,0.1,2) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/reverse enabled=True active=True mats=truck_light_01_lamp, centre=(26,5.0,-8) size=(0,0.1,1) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/selector enabled=True active=True mats=truck_light_01_inner, centre=(31,5.8,-9) size=(0,0.1,0) shadow=Off tris=0\n",
+        "[Probe] r d=3.1 Savanna 4x2 Light Truck/head enabled=True active=True mats=truck_light_01_lamp, centre=(32,4.8,-9) size=(0,0.1,2) shadow=Off tris=0\n",
+        "[Probe] r d=3.4 Savanna 4x2 Light Truck/display enabled=True active=True mats=truck_light_01_display, centre=(32,6.2,-9) size=(0,0.2,0) shadow=Off tris=0\n",
+        "[Probe] r d=3.5 Savanna 4x2 Light Truck/screen enabled=True active=True mats=truck_light_01_dash, centre=(32,6.2,-9) size=(0,0.2,1) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 TrafficGlow enabled=False active=True mats=TrafficGlow, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 StreetLights/Puddles enabled=False active=True mats=ARO_Puddle_Live, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] r d=30.3 StreetLights/LampGlow enabled=False active=True mats=ARO_LampGlow_Live, centre=(0,0.0,0) size=(0,0.0,0) shadow=Off tris=0\n",
+        "[Probe] 38 renderers within 45 m\n",
+        "[Probe] ground z=+18 (x -18..+18): 3.5:TerrainCollision  3.3:TerrainCollision  3.2:TerrainCollision  3.2:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  \n",
+        "[Probe] ground z=+12 (x -18..+18): 3.9:RoadCollision_ng-lagos-ibadan  3.9:RoadCollision_ng-lagos-ibadan  3.9:RoadCollision_ng-lagos-ibadan  3.5:TerrainCollision  3.5:TerrainCollision  3.4:TerrainCollision  3.4:TerrainCollision  \n",
+        "[Probe] ground z=+6 (x -18..+18): 4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=0 (x -18..+18): 3.9:RoadCollision_ng-lagos-ibadan  4.0:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  7.5:Savanna 4x2 Light Truck  4.2:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=-6 (x -18..+18): 3.3:TerrainCollision  3.4:TerrainCollision  3.9:RoadCollision_ng-lagos-ibadan  4.0:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.1:RoadCollision_ng-lagos-ibadan  4.2:RoadCollision_ng-lagos-ibadan  \n",
+        "[Probe] ground z=-12 (x -18..+18): 3.0:TerrainCollision  3.0:TerrainCollision  3.1:TerrainCollision  3.3:TerrainCollision  3.4:TerrainCollision  3.5:TerrainCollision  3.6:TerrainCollision  \n",
+        "[Probe] ground z=-18 (x -18..+18): 2.9:TerrainCollision  2.9:TerrainCollision  2.9:TerrainCollision  3.0:TerrainCollision  3.0:TerrainCollision  3.1:TerrainCollision  3.1:TerrainCollision  \n"
+      ]
+    }
+  }
+}
